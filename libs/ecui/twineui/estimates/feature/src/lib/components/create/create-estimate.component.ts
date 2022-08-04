@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { MEPEstimateDto, CreateMEPEstimateDto, EcuiEstimatesFacade, EcuiEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
+import { MEPEstimateDto, CreateMEPEstimateDto, EstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
 import { Subject } from 'rxjs';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import {
@@ -70,10 +70,10 @@ export class EstimateValidator {
 export class CreateEstimateComponent implements OnInit, OnDestroy {
   consts = {
     name: {
-      minLength: EcuiEstimateDto.constraints.name.minLength,
-      maxLength: EcuiEstimateDto.constraints.name.maxLength,
+      minLength: MEPEstimateDto.constraints.name.minLength,
+      maxLength: MEPEstimateDto.constraints.name.maxLength,
     },
-    //projectSize: { maxLength: EcuiEstimateDto.constraints.size.maxLength }
+    //projectSize: { maxLength: MEPEstimateDto.constraints.size.maxLength }
   };
 
   name: TextInputLogic = new TextInputLogic();
@@ -93,7 +93,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     private readonly route: ActivatedRoute,
     private readonly translation: TranslocoService,
     private unitRepository: UnitRepository,
-    private readonly estimatesFacade: EcuiEstimatesFacade,
+    private readonly estimatesFacade: EstimatesFacade,
     private readonly projectService: ProjectService
   ) {
     this.name.validatorKey = () => this.validateNameKey();
@@ -117,7 +117,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     //check for loaded flag first and then fetch the estimates list
     //while checking the estimates list directly, if it is not loaded then it will return [], which leads to bug MEPTW-2723
     this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((isLoaded) => {
-      this.estimatesFacade.allEcuiEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimates) => {
+      this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimates) => {
         if (estimates && isLoaded && !this.creating) {
           this.estimates = estimates;
 
@@ -225,7 +225,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
       this.router.url.includes('projects') ? this.projectId : undefined
     );
     createDto.initPayload(this.sizeLogic.floatingPointValue, unit);
-    this.estimatesFacade.createEcuiEstimate(createDto);
+    this.estimatesFacade.createEstimate(createDto);
   }
 
   onUnitSelected(selected: SuggestionSelection) {

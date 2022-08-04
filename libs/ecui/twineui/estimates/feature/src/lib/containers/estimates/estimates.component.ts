@@ -9,11 +9,10 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import {
   MEPEstimateDto,
-  EcuiEstimatesFacade,
+  EstimatesFacade,
   MEPEstimateCustomPayload,
   CreateMEPEstimateDto,
   EstimateItemService,
-  EcuiEstimateDto,
 } from '@hcworkspace/ecui/estimates/data-access';
 import { DataType, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ProjectDetails, ProjectItemTypes, ProjectService, ProjectDto } from '@hcworkspace/ecui/projects/data-access';
@@ -116,7 +115,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
     // TODO: Replace facade w/ servce in future
-    private readonly estimatesFacade: EcuiEstimatesFacade,
+    private readonly estimatesFacade: EstimatesFacade,
     //private readonly systemWbsesFacade: SystemwbsesFacade,
     private readonly wbsTypeService: WbsTypeService,
     private readonly wbsService: WbsService,
@@ -152,15 +151,12 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         this.title = this.translation.translate('projects.project.breadcrumbTableName');
       }*/
     });
-    // this.estimatesFacade.allEcuiEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimates) => {
-    //   this.init(estimates);
-    // });
 
     this.estimatesFacade.loaded$
     .pipe(
       takeUntil(this.ngUnSubscribe),
       filter((loaded) => loaded),
-      withLatestFrom(this.estimatesFacade.allEcuiEstimates$)
+      withLatestFrom(this.estimatesFacade.allEstimates$)
     )
     .subscribe(([, allEstimates]) => {
       this.init(allEstimates);
@@ -663,7 +659,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     const modalData = new ConfirmModalData();
     modalData.width = '360px';
-    modalData.inputLength = EcuiEstimateDto.constraints.name.maxLength + 1;
+    modalData.inputLength = MEPEstimateDto.constraints.name.maxLength + 1;
 
     modalData.title = this.translation.translate('estimates.duplicateEstimate.title');
     modalData.paragraphs = [this.translation.translate('estimates.duplicateEstimate.para1')];
@@ -673,9 +669,9 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     modalData.cancelText = this.translation.translate('cancel');
 
     modalData.validatorKey = (logic): boolean => {
-      if (logic.value && logic.value.length > EcuiEstimateDto.constraints.name.maxLength) {
+      if (logic.value && logic.value.length > MEPEstimateDto.constraints.name.maxLength) {
         logic.errorCode = TextInputErrorCodes.FieldMustBeFewerChars;
-        logic.errorArgs = { maxLength: EcuiEstimateDto.constraints.name.maxLength };
+        logic.errorArgs = { maxLength: MEPEstimateDto.constraints.name.maxLength };
         return false;
       }
       logic.errorCode = '';
@@ -719,7 +715,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       createDto.customPayload = payload.toString();
     }
     // If really needed, use duplicate API
-    this.estimatesFacade.createEcuiEstimate(createDto);
+    this.estimatesFacade.createEstimate(createDto);
   }
 
   duplicateEstimateData(newId: string) {

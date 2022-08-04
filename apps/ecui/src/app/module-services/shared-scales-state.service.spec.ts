@@ -7,15 +7,15 @@ describe('SharedScalesStateService', () => {
   const appSettingsFacadeStub = {
     get companySettings$() {
       return of(<any>{ region: null });
-    }
+    },
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         SharedScalesStateService,
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
-      ]
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+      ],
     });
   });
 
@@ -27,5 +27,4 @@ describe('SharedScalesStateService', () => {
     subject.region$.subscribe((res) => result.push(res));
     expect(result[0]).toEqual('US');
   });
-
 });

@@ -8,16 +8,16 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 describe('SharedLayerStateService', () => {
   const licenseFacadeStub = <any>{
-    featureFlagData$: of()
-  }
+    featureFlagData$: of(),
+  };
   const stylesFacadeStub = <any>{
-    styles$: of([])
-  }
+    styles$: of([]),
+  };
 
   const annotationsFacadeStub = <any>{
     selectedAnnotationLayerId$: of(),
-    selectedAnnotationLayerChanged() { }
-  }
+    selectedAnnotationLayerChanged() {},
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -56,7 +56,7 @@ describe('SharedLayerStateService', () => {
 
   it('should call selectedAnnotationLayerChanged on the annotationsFacade', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-    annotationsFacadeStub.selectedAnnotationLayerChanged = () => { };
+    annotationsFacadeStub.selectedAnnotationLayerChanged = () => {};
 
     const facadeSpy = spyOn(annotationsFacadeStub, 'selectedAnnotationLayerChanged');
     const subject = TestBed.inject(SharedLayerStateService);
@@ -65,5 +65,4 @@ describe('SharedLayerStateService', () => {
 
     expect(facadeSpy).toHaveBeenCalled();
   });
-
 });

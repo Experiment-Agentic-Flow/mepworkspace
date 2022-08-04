@@ -25,7 +25,7 @@ import {
   AddEstimateTakeoffItem,
   SharedEstimateService,
   EstimateTotalsService,
-  EcuiEstimatesFacade,
+  EstimatesFacade,
   EstimateItemHistoryService
 } from '@hcworkspace/ecui/estimates/data-access';
 import { takeUntil } from 'rxjs/operators';
@@ -404,7 +404,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private formulaEngineService: FormulaEngineService,
     private estimateTotalsService: EstimateTotalsService,
     private commandRouter: CommandRouter,
-    private readonly estimatesFacade: EcuiEstimatesFacade,
+    private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
     private readonly systemWbsesFacade: SystemwbsesFacade,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
@@ -977,7 +977,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     });
 
-    this.estimatesFacade.allEcuiEstimates$.pipe(takeUntil(this.unsubscribe)).subscribe(estimates => {
+    this.estimatesFacade.allEstimates$.pipe(takeUntil(this.unsubscribe)).subscribe(estimates => {
       if (estimates && estimates.length > 0 && this.estimate && this.estimate.projectId) {
         const projectEstimates = estimates.filter((item) => item.projectId === this.estimate.projectId);
         this.sharedEstimateService.setMepEstimates(projectEstimates);

@@ -6,14 +6,12 @@ import { EstimatesPartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate, ClearUpdatedEstimate } from './estimates.actions';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import * as fromEstimates from './estimates.reducer';
 
 // DEV: Please sync up with EstimatesFacadeStub (in spec) whenever you change EstimatesFacade
 @Injectable()
-export class EcuiEstimatesFacade /* extends EstimatesFacade */ {
+export class EstimatesFacade {
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
-  allEcuiEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
+  allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
   error$ = this.store.pipe(select(estimatesQuery.getError));
   seletedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
   selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
@@ -21,15 +19,13 @@ export class EcuiEstimatesFacade /* extends EstimatesFacade */ {
   createdEstimate$ = this.store.pipe(select(estimatesQuery.getCreatedEstimateId));
   getUpdated$ = this.store.pipe(select(estimatesQuery.getUpdated));
 
-  constructor(private store: Store<EstimatesPartialState>) { //store: Store<fromEstimates.EstimatesPartialState>
-   // super(store);
-  }
+  constructor(private store: Store<EstimatesPartialState>) { }
 
   loadAll() {
     this.store.dispatch(new LoadEstimates());
   }
 
-  createEcuiEstimate(estimate: CreateMEPEstimateDto) {
+  createEstimate(estimate: CreateMEPEstimateDto) {
     this.store.dispatch(new CreateEstimate(estimate));
   }
 

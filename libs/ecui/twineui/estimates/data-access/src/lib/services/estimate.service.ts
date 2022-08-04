@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders  } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { EcuiEstimatesConfig } from '../config/estimate.config';
+import { EstimatesConfig } from '../config/estimate.config';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 
 @Injectable({
@@ -11,7 +11,7 @@ export class EstimateService {
   private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US', 'X-Application': 'EstimationConstruct' });
   private readonly apiUri: string;
 
-  constructor(protected client: HttpClient, @Inject(EcuiEstimatesConfig) public env: EcuiEstimatesConfig) {
+  constructor(protected client: HttpClient, @Inject(EstimatesConfig) public env: EstimatesConfig) {
     this.apiUri = env.estimateURI;
   }
 

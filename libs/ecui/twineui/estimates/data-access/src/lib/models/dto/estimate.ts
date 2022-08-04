@@ -1,31 +1,48 @@
-import { FormatParse } from "@hcworkspace/ecui/utils-common";
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { DiscriminatorIndustry, LaborUnits, PhysicalDrawing, Region } from "@hcworkspace/data-models/estimate-models";
+import { Currency, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { EstimateStatus, MeasurementSystem, SubJob } from "@hcworkspace/shared/estimates/model";
 
 // Estimate View/input
-export interface MEPEstimateDto extends Estimate{
+export class MEPEstimateDto {
+    static constraints = {
+    name: { minLength: 1, maxLength: 256 },
+    //size: { maxLength: 18 }
+  };
   id: string;
   name: string;
   createdDate: Date;
   modifiedDate: Date;
 
-  isDeleted: boolean;
+  isDeleted = false;
   // Stores lastModifiedBy for now since Manta's doesn't have it
   estimatorName: string;
   // TODO: Ask them to add it?
-  lastModifiedBy: string;
+  //lastModifiedBy: string;
   customPayload: string;
   projectId: string;
   projectName?: string;  // For non-project estimates page only
   // TODO: Project size and unit for above?
-}
 
-export class EcuiEstimateDto {
-    static constraints = {
-    name: { minLength: 1, maxLength: 256 },
-    //size: { maxLength: 18 }
-  };
+  // shared estimate models
+  estimateid: string; // the end user creates this value, it's for their use only and it's not to be confused with an identifier
+  dueDate: Date;
+  firstDrawingThumbUri?: string;
+  firstDrawingRotation?: number;
+  measurementSystem: MeasurementSystem;
+  laborUnits: LaborUnits;
+  priceUpdateAvailable: Boolean;
+  datePriceUpdateAvailable: Date;
+  physicalDrawings: PhysicalDrawing[];
+  currency: Currency;
+  mcaaLaborChosen: boolean;
+  region: Region;
+  industry: DiscriminatorIndustry;
+  status: EstimateStatus;
+  contentLanguage: string;
+  version?: number;
+  isModelBased: boolean;
+  subJobs?: SubJob[];
 }
-
 export class MEPEstimateCustomPayload {
   attributeWbsTypeIds: string[];
   alternateWbsTypeIds: string[];

@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/drawings/feature';
-import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { map } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { environment } from '../../environments/environment';
@@ -9,7 +8,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
-import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 
@@ -40,7 +39,7 @@ export class SharedDrawingsStateService extends StateService {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
-    private estimatesFacade: EcuiEstimatesFacade,
+    private estimatesFacade: EstimatesFacade,
     private config: DrawingsDataAccessConfig
   ) {
     super();
@@ -61,9 +60,7 @@ export class SharedDrawingsStateService extends StateService {
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
     );
-    this.drawingExportDisabled$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => !(data.TruEst_LC_DrawingExport || environmentFeatures.drawingExport))
-    );
+    this.drawingExportDisabled$ = of(true);
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -88,12 +85,12 @@ export class SharedDrawingsStateService extends StateService {
     this.mepAuthenticateFacade.clearToken();
   }
 
-  saveEstimate(estimate: Estimate) {
-    // this.estimatesFacade.editEstimate(estimate);
+  saveEstimate(estimate: MEPEstimateDto) {
+    // this.estimatesFacade.updateEstimate(estimate);
   }
 
   loadEstimate(id: string) {
-    // this.estimatesFacade.loadEstimate(id);
+    //this.estimatesFacade.loadEstimate(id);
   }
 
   selectPhysicalDrawing(drawingId: string) {

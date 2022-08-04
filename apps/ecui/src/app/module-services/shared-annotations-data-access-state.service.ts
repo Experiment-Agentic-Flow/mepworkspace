@@ -7,19 +7,24 @@ import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-export class SharedAnnotationsDataAccessStateService  {
-
+export class SharedAnnotationsDataAccessStateService {
   userId$: Observable<string>;
   userName$: Observable<string>;
   enableDetachedWindows$: Observable<boolean>;
 
-  constructor(private mepAuthenticationFacade: MepAuthenticateFacade,  private licenseFacade: LicenseFacade, private notifyDetachedWindowService: NotifyDetachedWindowService) {
+  constructor(
+    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private licenseFacade: LicenseFacade,
+    private notifyDetachedWindowService: NotifyDetachedWindowService
+  ) {
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
-    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows));
+    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
+    );
   }
 
   notifyDetachedWindows() {

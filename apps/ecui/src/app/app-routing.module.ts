@@ -57,25 +57,15 @@ const appRoutes: Routes = [
   {
     path: 'drawings',
     children: [...drawingRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard], // TODO: Add a guard for estimate same as JobsGuard
-    resolve: [DrawingsResolver],
-    data: {
-      estimatesGuard: { redirectTo: 'estimates' },
-      menuType: "Estimates",
-      menuItemIds: ['menuDrawings'],
-    },
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    resolve: [DrawingsResolver]
   },
   { path: "takeoff", redirectTo: "graphical-takeoff", pathMatch: 'full' },
   {
     path: "graphical-takeoff",
     loadChildren: () =>
       import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard], // TODO: Add a guard for estimate same as JobsGuard
-    data: {
-      jobsGuard: { redirectTo: "jobs" },
-      menuType: "Jobs",
-      menuItemIds: ['menuGraphicalTakeoff'],
-    },
+    canActivate: [MepAuthenticateGuard, AccessGuard]
   },
   {
     path: 'customers',

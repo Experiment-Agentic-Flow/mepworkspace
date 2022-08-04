@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { LayersStateService } from '@hcworkspace/shared/layers/data-access';
 import { Observable } from 'rxjs';
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
-import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { map } from 'rxjs/operators';
@@ -16,7 +15,7 @@ export class LayersStateApiService extends LayersStateService {
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
-    private estimatesFacade: EcuiEstimatesFacade
+    private estimatesFacade: EstimatesFacade
   ) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;

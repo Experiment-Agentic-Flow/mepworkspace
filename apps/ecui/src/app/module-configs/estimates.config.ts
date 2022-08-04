@@ -1,11 +1,10 @@
 import { environment } from '../../environments/environment';
-import { EcuiEstimatesConfig } from '@hcworkspace/ecui/estimates/data-access';
-export const estimatesConfig: EcuiEstimatesConfig = {
-
+import { EstimatesConfig } from '@hcworkspace/ecui/estimates/data-access';
+export const estimatesConfig: EstimatesConfig = {
   estimateURI: environment.estimateURI,
-  takeoffURI : environment.takeoffURI,
+  takeoffURI: environment.takeoffURI,
   batchTakeoffURI: environment.batchTakeoffURI,
-  estimateTotalsURI:environment.estimateTotalsURI,
+  estimateTotalsURI: environment.estimateTotalsURI,
   estimateItemURI: environment.estimateItemURI,
   estimateDataURI: environment.estimateDataURI,
   drawingsURI: environment.drawingsURI,

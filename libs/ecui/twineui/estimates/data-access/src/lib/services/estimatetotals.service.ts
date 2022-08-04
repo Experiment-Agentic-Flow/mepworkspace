@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
-import { EcuiEstimatesConfig } from '../config/estimate.config';
+import { EstimatesConfig } from '../config/estimate.config';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TotalsPageItemDto } from '@hcworkspace/ecui/estimates/feature';
@@ -10,7 +10,7 @@ import { TotalsPageItemDto } from '@hcworkspace/ecui/estimates/feature';
   providedIn: 'root'
 })
 export class EstimateTotalsService extends CrudService {
-  constructor(protected http: HttpClient, @Inject(EcuiEstimatesConfig) public env: EcuiEstimatesConfig) {
+  constructor(protected http: HttpClient, @Inject(EstimatesConfig) public env: EstimatesConfig) {
     super(env.estimateTotalsURI, 'estimatetotals', http);
   }
   // Create an Estimate Total item

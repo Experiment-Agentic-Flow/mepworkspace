@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EstimateInfoComponent } from './estimate-info.component';
 //import { Estimate } from '../spreadsheet/data/Estimate';
-import { EstimateError, EcuiEstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimateError, EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/units/data-access';
 import { UiCommonModule, SuggestionSelection, UnitSearchType } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
@@ -59,7 +59,7 @@ describe(EstimateInfoComponent.name, () => {
       declarations: [EstimateInfoComponent, FormatDatePipe],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: EcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub }
       ]
@@ -166,7 +166,7 @@ describe(EstimateInfoComponent.name, () => {
   });
 
   it('ngOnInit', () => {
-    const estimatesFacade = TestBed.inject(EcuiEstimatesFacade);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
     let estimate = new MEPEstimateDto();
     estimate.id = '2';
     estimate.name = 'project';

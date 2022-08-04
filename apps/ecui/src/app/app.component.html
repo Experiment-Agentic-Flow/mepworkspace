@@ -164,20 +164,6 @@
           </div>
         </div>
       </feature-toggle-provider>
-      <div *ngFor="let item of menuItems">
-        <div
-          [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
-          routerLink="{{ item.link }}"
-          id="{{ item.id }}"
-          (click)="clickMenu(item.text)"
-          tabindex="0"
-          (keyup)="onKeyMenu($event, item.text, item.link)"
-          [title]="isMenuExpanded ? '' : item.text"
-        >
-          <div style="display:inline-block;"><i [ngClass]="'menu-icon ticons ticons-' + item.icon"></i></div>
-          <div class="menu-link">{{ item.text }}</div>
-        </div>
-      </div>
     </div>
       <!-- general.css controls overflow -->
       <!-- Snackbar requires relative position -->

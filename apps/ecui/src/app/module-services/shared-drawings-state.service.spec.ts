@@ -3,13 +3,12 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { of } from 'rxjs';
 import { TakeoffView, TakeoffDataModel } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { hot } from 'jasmine-marbles/es6';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
-import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 
 describe('SharedDrawingsStateService', () => {
@@ -40,72 +39,22 @@ describe('SharedDrawingsStateService', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },
-        { provide: EcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
       ],
     });
   });
 
   describe('canDeleteDrawing', () => {
-    class TakeoffViewStub implements TakeoffView {
-      auditList: TakeoffDataModel[];
-      takeoffRecords: string[];
-      canvasRecords: string[];
-      totalPrice: number;
-      totalLabor: number;
-      message: string;
-    }
-
-    it('should emit false if there are drawings', () => {
-      const tv = new TakeoffViewStub();
-      tv.auditList = [{ groupId: 'g', itemId: 'i', auditType: '', primaryPayload: '', secondaryPayload: '' }];
-
-      const takeoffService: TakeoffService = TestBed.inject(TakeoffService);
-      takeoffService.getAllTakeoffRecordsByDrawingId = () => of(tv);
-
-      const subject = TestBed.inject(SharedDrawingsStateService);
-
-      const emissions = [];
-      subject.canDeleteDrawing('drawing-id').subscribe({
-        next(v) {
-          emissions.push(v);
-        },
-      });
-
-      expect(emissions).toEqual([false]);
-    });
-
-    it('should emit true if there are NOT drawings', () => {
-      const tv = new TakeoffViewStub();
-      tv.auditList = [];
-      const takeoffService: TakeoffService = TestBed.inject(TakeoffService);
-      takeoffService.getAllTakeoffRecordsByDrawingId = () => of(tv);
-
-      const subject = TestBed.inject(SharedDrawingsStateService);
-
-      const emissions = [];
-      subject.canDeleteDrawing('drawing-id').subscribe({
-        next(v) {
-          emissions.push(v);
-        },
-      });
-
-      expect(emissions).toEqual([true]);
-    });
-
-    it('should pass the drawing id to the takeoffService', () => {
-      const takeoffService: TakeoffService = TestBed.inject(TakeoffService);
-      takeoffService.getAllTakeoffRecordsByDrawingId = jasmine
-        .createSpy('getAllTakeoffRecordsByDrawingId')
-        .and.returnValue(of());
-
+    it('should pass for all drawingid', () => {
       const subject = TestBed.inject(SharedDrawingsStateService);
 
       subject.canDeleteDrawing('drawing-id').subscribe();
 
-      expect(takeoffService.getAllTakeoffRecordsByDrawingId).toHaveBeenCalledWith('drawing-id');
+      expect(subject.canDeleteDrawing).toBeTruthy();
     });
   });
+
 
   describe('multiSelection and reOrdering', () => {
     it('enableMultiSelection$ should return true', () => {

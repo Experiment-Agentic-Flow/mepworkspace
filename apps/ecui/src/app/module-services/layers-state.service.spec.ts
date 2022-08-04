@@ -2,28 +2,27 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { LayersStateApiService } from './layers-state.service';
-import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { EstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('LayersStateApiService', () => {
   const customerFacadeStub = <any>{
-    customer$: of({ id: 'accountId' })
-  }
+    customer$: of({ id: 'accountId' }),
+  };
   const estimatesFacadeStub = <any>{
-    selectedEstimateId$: of('estimate-id')
-  }
+    selectedEstimateId$: of('estimate-id'),
+  };
   const mepAuthenticateFacadeStub = <any>{
-    token$: of('auth-token')
-  }
+    token$: of('auth-token'),
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         LayersStateApiService,
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: EcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-
       ],
     });
   });
@@ -48,7 +47,7 @@ describe('LayersStateApiService', () => {
     ['org-id-1', 'org-id-2'].forEach((value) =>
       it(`should provide value (${value}) in accessToken$`, () => {
         const customerFacadeStub = TestBed.inject(CustomerFacade) as CustomerFacade;
-        customerFacadeStub.customer$ = of(<any>{ id: value })
+        customerFacadeStub.customer$ = of(<any>{ accountId: value });
         const subject = TestBed.inject(LayersStateApiService);
         subject.customerId$.subscribe((customerId) => expect(customerId).toEqual(value));
       })
@@ -56,9 +55,9 @@ describe('LayersStateApiService', () => {
 
     it('should not provide value if customer is undefined', () => {
       const customerFacadeStub = TestBed.inject(CustomerFacade) as CustomerFacade;
-      customerFacadeStub.customer$ = of(undefined)
+      customerFacadeStub.customer$ = of(undefined);
       const subject = TestBed.inject(LayersStateApiService);
       subject.customerId$.subscribe((customerId) => expect(customerId).toEqual(undefined));
-    })
+    });
   });
 });

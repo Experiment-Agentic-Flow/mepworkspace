@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles/es6';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { EMPTY, Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
-import { EcuiEstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { EstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { linePatternMap, LinePatternType, Scale, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, Scale, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
@@ -113,7 +113,7 @@ describe('SharedAnnotationStateService', () => {
         SharedAnnotationStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: EcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
@@ -169,7 +169,7 @@ describe('SharedAnnotationStateService', () => {
 
       subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
 
-      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }  as Scale, 'activeDrawScaleId');
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' } as Scale, 'activeDrawScaleId');
     });
 
     it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
@@ -283,57 +283,6 @@ describe('SharedAnnotationStateService', () => {
         scaleType: ScaleType.Metric,
       },
     ]);
-
-    it('should return only Imperial Scales when US Scale system is selected', () => {
-      const scalesFacadeStub = TestBed.inject(ScalesFacade);
-      scalesFacadeStub.scales$ = mockScales;
-      const estimatesFacadeStub = TestBed.inject(EcuiEstimatesFacade);
-      estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
-
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
-
-      expect(emits[0]).toEqual([
-        {
-          id: '132557',
-          name: '1/39 = 1',
-          screenLength: 1,
-          screenLengthUoM: 'Inches',
-          drawingLength: 5,
-          drawingUoM: null,
-          category: 'Imperial',
-          scaleType: ScaleType.Imperial,
-        },
-      ]);
-    });
-
-    it('should return only Metric Scales when UK Scale system is selected', () => {
-      const scalesFacadeStub = TestBed.inject(ScalesFacade);
-      scalesFacadeStub.scales$ = mockScales;
-
-      const estimatesFacadeStub = TestBed.inject(EcuiEstimatesFacade);
-      estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
-
-      const subject = TestBed.inject(SharedAnnotationStateService);
-
-      const emits = [];
-      subject.allNewScales$.subscribe((e) => emits.push(e));
-
-      expect(emits[0]).toEqual([
-        {
-          id: '132558',
-          name: '1/39 = 1',
-          screenLength: 1,
-          screenLengthUoM: 'Inches',
-          drawingLength: 5,
-          drawingUoM: null,
-          category: 'Metric',
-          scaleType: ScaleType.Metric,
-        },
-      ]);
-    });
   });
 
   describe('featureAnnotationProperties$', () => {
@@ -672,7 +621,10 @@ describe('SharedAnnotationStateService', () => {
       const subject = TestBed.inject(SharedAnnotationStateService);
       subject.createLinkedView(<any>{ id: 'opening_link' }, <any>{ id: 'closing_link' });
 
-      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({id:"opening_link"}  as View, {id:"closing_link"}  as View);
+      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith(
+        { id: 'opening_link' } as View,
+        { id: 'closing_link' } as View
+      );
     });
   });
 

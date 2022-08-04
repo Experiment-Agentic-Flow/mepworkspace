@@ -34,35 +34,14 @@ export const environment = {
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
-  get drawingsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/drawings';
-    //return "http://localhost:29791/drawings";
-  },
-  get drawingConvertServerlessURI() {
-    return 'https://dev-mepplatform.azure-api.net/conversionserverless';
-  },
-  get drawingConvertURI() {
-    return 'https://dev-services.trimbleplatform.ninja/conversions';
-  },
-  get drawingScalesURI() {
-    return 'https://dev-services.trimbleplatform.ninja/canvasutilities';
-    //return "http://localhost:49795/canvasutilities";
-  },
-  get azureSignalRConnectionInfoURI() {
-    return 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection';
-  },
-  get annotationsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/annotations';
-    //return "http://localhost:12485/annotations";
-  },
-  get trimbleConversionURI() {
-    // return 'http://localhost:47162';
-    return 'https://dev-portal.mepdevelopment.com/conversion';
-  },
-  get trimbleNotificationsURI() {
-    // return 'http://localhost:57009/signalr';
-    return 'https://dev-portal.mepdevelopment.com/signalr';
-  },
+  drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
+  drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
+  drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
+  drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
+  azureSignalRConnectionInfoURI: 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection',
+  annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
+  trimbleConversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
+  trimbleNotificationsURI: 'https://dev-portal.mepdevelopment.com/signalr',
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
@@ -71,10 +50,7 @@ export const environment = {
       drawingCompareFeaturePercent: 40,
     };
   },
-  get estimateDataURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate';
-    // return 'http://localhost:50013/estimatedata/estimate';
-  },
+  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',

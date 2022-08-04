@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstimateItemBatchDeleteRequest, EstimateItemDeleteRequest } from '../+state/estimate-items/estimate-items.actions';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { EcuiEstimatesConfig } from '../config/estimate.config';
+import { EstimatesConfig } from '../config/estimate.config';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +14,7 @@ export class EstimateItemService {
   private readonly apiUri: string;
   private readonly apiUriBatch: string;
   private readonly apiUriItem : string;
-  constructor(protected client: HttpClient, @Inject(EcuiEstimatesConfig) public env: EcuiEstimatesConfig) {
+  constructor(protected client: HttpClient, @Inject(EstimatesConfig) public env: EstimatesConfig) {
     // estimateURL may be https://dev-services.trimbleplatform.ninja/estimates/estimate
     this.apiUri = env.takeoffURI;
       // MEP folks request that this be a separte controller, so instead of "takeoff", it is "batchtakeoff"
