@@ -222,7 +222,7 @@ export class AlertSetupComponent implements OnInit {
   disableFilterSelection() {
     const vals = this.alertForm.value;
     return (vals.selectedAds.length < 1) &&
-            (vals.companies.length < 1 || vals.catalogNumbers.length < 1);
+            (vals.catalogNumbers.length < 1);
   }
 
   dateValidator(daysInFuture: number): ValidatorFn {
@@ -249,7 +249,7 @@ export class AlertSetupComponent implements OnInit {
       count: this.alertForm.value.triggerCount,
       monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
       ads: this.alertForm.value.selectedAds.length === 0 ? null : this.alertForm.value.selectedAds,
-      companies: this.checkCompanies(),
+      companies: [],
       commodities: this.sortCommodities(),
       dataEndDate: this.convertToUtc(this.alertForm.value.start[1]),
       dataStartDate: this.convertToUtc(this.alertForm.value.start[0]),
