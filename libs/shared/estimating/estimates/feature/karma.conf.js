@@ -11,7 +11,7 @@ module.exports = function (config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../../../../testreports/shared-estimating-estimates-feature',
-      outputFile: 'shared-estimates-feature.xml',
+      outputFile: 'shared-estimating-estimates-feature.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
