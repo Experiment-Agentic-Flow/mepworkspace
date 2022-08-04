@@ -116,7 +116,7 @@ describe(CostLibrarySettingsComponent.name, () => {
 
   it('Should validate name', () => {
     component.name.setValueDirect('');
-    expect(component.validateNameBlur()).toBeFalsy();
+    expect(component.name.validatorBlur()).toBeFalsy();
 
     component.name.setInitialValue('name');
     component.name.setValueDirect('hi');
@@ -173,8 +173,15 @@ describe(CostLibrarySettingsComponent.name, () => {
     expect(component.name.value).toBe('Sample edited');
     expect(component.name.hasError).toBeFalsy();
 
-    const error: any = { status: 409 };
-    spyOn(costLibraryServiceStub, 'update').and.returnValue(throwError(error) as any);
+    let error: any = { status: 409 };
+    let spy = spyOn(costLibraryServiceStub, 'update').and.returnValue(throwError(error) as any);
+    component.name.value = 'value';
+    component.name.setInitialValue('valuenew');
+    component.changeName();
+    expect(component.showSnackbar).toBeTruthy();
+
+    error = { status: 500 };
+    spy.and.returnValue(throwError(error) as any);
     component.name.value = 'value';
     component.name.setInitialValue('valuenew');
     component.changeName();
@@ -376,7 +383,7 @@ describe(CostLibrarySettingsComponent.name, () => {
     component.centerName.setInitialValue('new');
     component.centerName.setValueDirect('CostCenter1');
     component.editingCenterId = '2';
-    expect(component.validateCenterRenameBlur()).toBeFalsy();
+    expect(component.centerName.validatorBlur()).toBeFalsy();
     expect(component.centerName.errorCode).toBe(CostCenterErrorCodes.costCenterAlreadyExists);
     expect(component.showSpace).toBeTruthy();
 
@@ -451,7 +458,7 @@ describe(CostLibrarySettingsComponent.name, () => {
     expect(spyEmit).toHaveBeenCalled();
     expect(component.editingCenterId).toBe(undefined);
 
-    spy.and.returnValue(of(new HttpErrorResponse({ status: 409 })) as any);
+    spy.and.returnValue(throwError("error"));
     component.applyChanges();
   });
 });
