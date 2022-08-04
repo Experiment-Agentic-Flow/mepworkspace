@@ -1,7 +1,7 @@
-@PrimaryAutoCount
+@PrimarySearchAutoCount
 Feature: New Primary AutoCount search create and delete
 
-@ignore 
+@basicPrimarySearchAutoCount
 Scenario: Create new Primary AutoCount search with default layer, style and using original rotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
