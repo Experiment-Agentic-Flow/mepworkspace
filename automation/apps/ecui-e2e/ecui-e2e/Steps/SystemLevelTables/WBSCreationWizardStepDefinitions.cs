@@ -10,9 +10,9 @@ using Xunit;
 
 namespace ecui_e2e
 {
-    [Binding]
-    public class WBSCreationWizardStepDefinitions
-    {
+  [Binding]
+  public class WBSCreationWizardStepDefinitions
+  {
     private ActionsHelper _actionsHelper;
     private WebDriverManager _webDriverManager;
     private SystemLevelTablesMenuPage _systemLevelTablesMenuPage;
@@ -33,30 +33,25 @@ namespace ecui_e2e
     }
 
     [Given(@"WBS creation wizard is displayed")]
-        public void GivenWBSCreationWizardIsDisplayed()
-        {
+    public void GivenWBSCreationWizardIsDisplayed()
+    {
       string currentUrl = _actionsHelper.GetUrl();
-      if (currentUrl == ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries")
-      {
-        _systemLevelTablesMenuPage.ClickNewTableButton();
-        _systemLevelTablesMenuPage.ClickNewTableDropDownListItems();
-      }
-
+      if (currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/wbs/create")
       {
         _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/wbs/create");
       }
     }
 
-        [When(@"the user clicks the Create button")]
-        public void WhenTheUserClicksTheCreateButton()
-        {
+    [When(@"the user clicks the Create button")]
+    public void WhenTheUserClicksTheCreateButton()
+    {
       _scenarioContext["wbsName"] = _wbsCreationWizardPage.GetWBSName().ToUpper();
       _wbsCreationWizardHelper.ClickCreateButton();
     }
 
-        [Then(@"WBS is created")]
-        public void ThenWBSIsCreated()
-        {
+    [Then(@"WBS is created")]
+    public void ThenWBSIsCreated()
+    {
       Assert.Equal(_scenarioContext["wbsName"], _breadcrumbsPage.GetTextFrom1stBreadcrumb());
     }
   }
