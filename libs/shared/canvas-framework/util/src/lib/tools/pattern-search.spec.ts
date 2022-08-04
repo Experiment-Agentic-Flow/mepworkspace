@@ -243,8 +243,8 @@ describe('PatternSearchTool', () => {
 
       patternSearchTool.onMouseUp({ button: 1 });
 
-      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
+      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
+      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
         .args[0];
       expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
       expect(spyResetToolState).toHaveBeenCalled();
@@ -291,8 +291,8 @@ describe('PatternSearchTool', () => {
 
       patternSearchTool.onMouseUp({ button: 1 });
 
-      expect(CallbackHandler.invokePatternSearchArea).toHaveBeenCalled();
-      const actualArea: PatternSearchArea = (CallbackHandler.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
+      expect(CallbackInvoker.invokePatternSearchArea).toHaveBeenCalled();
+      const actualArea: PatternSearchArea = (CallbackInvoker.invokePatternSearchArea as jasmine.Spy).calls.mostRecent()
         .args[0];
       expect(actualArea.secondarySearchArea).toEqual(secondarySearchArea);
       expect(spyResetToolState).toHaveBeenCalled();
