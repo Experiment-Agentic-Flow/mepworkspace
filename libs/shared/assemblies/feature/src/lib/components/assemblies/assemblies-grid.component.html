@@ -4,10 +4,24 @@
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium"
 >
-  <ng-container *ngIf="selectedFolderValue; else noSelectedFolder">
-    <mep-grid *ngIf="hasAssemblies; else noAssemblies" id="assembliesGrid" [gridOptions]="gridOptions"></mep-grid>
+  <ng-container *ngIf="hasNoFolders; else selectedFolder">
+    <div id="noFoldersContainer">
+      <div id="noFoldersCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div id="noFoldersMessage">
+          {{ t('createInitialFolder') }}
+        </div>
+        <div id="noFoldersDescription">
+          {{ t('createInitialFolderDescription') }}
+        </div>
+      </div>
+    </div>
   </ng-container>
 
+  <ng-template #selectedFolder>
+    <ng-container *ngIf="selectedFolderValue; else noSelectedFolder">
+      <mep-grid *ngIf="hasAssemblies; else noAssemblies" id="assembliesGrid" [gridOptions]="gridOptions"></mep-grid>
+    </ng-container>
+  </ng-template>
   <ng-template #noSelectedFolder>
     <div id="noSelectedFolderContainer">
       <div id="noSelectedFolderCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
