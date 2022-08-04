@@ -15,7 +15,6 @@ import { StateService } from '../application-services/state.service';
 import { combineLatest, Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 export interface NotifyHandlerOptions {
   cannotDeleteMultiDrawingLinkCallback?(): void;
@@ -51,14 +50,13 @@ export class CanvasCallbackHandler {
     private annotationSerializer: AnnotationSerializer,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationFiltersService: AnnotationFiltersService,
-    private estimateFacade: EstimatesFacade,
     private stateService: StateService
   ) {
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.selectedEstimateId = estimateId;
     });
 
-    combineLatest([this.annotationsFacade.annotationGroups$, this.estimateFacade.selectedSubJob$])
+    combineLatest([this.annotationsFacade.annotationGroups$, this.stateService.selectedSubJob$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
         this.selectedSubJob = selectedSubJob;
@@ -93,11 +91,11 @@ export class CanvasCallbackHandler {
     }
   }
 
-  handleDataCallback(event, dataHandlerOptions: DataHandlerOptions, activeDrawingId: string) { 
+  handleDataCallback(event, dataHandlerOptions: DataHandlerOptions, activeDrawingId: string) {
     if (!event.data) {
       return;
     }
-    
+
     switch (event?.action) {
       case 'save': {
         if (
@@ -140,13 +138,14 @@ export class CanvasCallbackHandler {
 
           this.annotationFiltersService.appendTakeoffIdsToFilter(takeoffIds);
         } else if (annotationGroupSaveObjects.length > 0) {
-          if (event.data.options.actionType === ActionType.split) {
-            this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
-          } else if (event.data.options.actionType === ActionType.merge) {
-            this.annotationsFacade.mergeSaveAnnotationGroups(annotationGroupSaveObjects);
-          } else {
-            this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
-          }
+          this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroupSaveObjects);
+          // if (event.data.options.actionType === ActionType.split) {
+          //   this.annotationsFacade.splitSaveAnnotationGroups(annotationGroupSaveObjects);
+          // } else if (event.data.options.actionType === ActionType.merge) {
+          //   this.annotationsFacade.mergeSaveAnnotationGroups(annotationGroupSaveObjects);
+          // } else {
+          //   this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
+          // }
         }
         break;
       }

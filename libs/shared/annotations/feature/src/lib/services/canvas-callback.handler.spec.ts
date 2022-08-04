@@ -1,14 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { DeletePreventedCallbackData } from '@hcworkspace/shared/canvas-framework/util';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MockService } from 'ng-mocks';
 import { CanvasCallbackHandler, DataHandlerOptions } from './canvas-callback.handler';
 import { AnnotationFiltersService } from './annotation-filters.service';
 import { StateService } from '../application-services/state.service';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import {
+  ActionType,
+  Annotation,
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  CrudOperation,
+} from '@hcworkspace/shared/annotations/model';
 import { EMPTY, Subject, of } from 'rxjs';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
 
@@ -18,7 +23,6 @@ fdescribe('CanvasCallbackHandler', () => {
   let annotationSerializer: AnnotationSerializer;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationFiltersService: AnnotationFiltersService;
-  let estimateFacade: EstimatesFacade;
   let stateService: StateService;
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
@@ -34,13 +38,10 @@ fdescribe('CanvasCallbackHandler', () => {
     annotationFiltersService = MockService(AnnotationFiltersService);
     spyOnAllFunctions(annotationFiltersService);
 
-    estimateFacade = MockService(EstimatesFacade);
-    spyOnAllFunctions(estimateFacade);
-    estimateFacade.selectedSubJob$ = new Subject<SubJob>();
-
     stateService = MockService(StateService);
-    spyOnAllFunctions(stateService);    
+    spyOnAllFunctions(stateService);
     stateService.selectedEstimateId$ = new Subject<string>();
+    stateService.selectedSubJob$ = new Subject<SubJob>();
 
     TestBed.configureTestingModule({
       imports: [],
@@ -49,7 +50,6 @@ fdescribe('CanvasCallbackHandler', () => {
         { provide: AnnotationSerializer, useValue: annotationSerializer },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
-        { provide: EstimatesFacade, useValue: estimateFacade },
         { provide: StateService, useValue: stateService },
       ],
     });
@@ -213,7 +213,303 @@ fdescribe('CanvasCallbackHandler', () => {
       expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
     });
 
-    describe('on "save" action', () => {});
+    describe('on "save" action', () => {
+      it(`should call saveNewIsometricCallback if annotation is new, isometric and type is connectedLine`, () => {
+        const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42' } as Annotation;
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43', isIsometric: true }] as (Annotation & {
+          rawShape: string;
+        })[];
+
+        (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+          annotations: mockCanvasObjects,
+        });
+
+        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
+        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+
+        const fakeEvent = {
+          action: 'save',
+          data: { objects: mockCanvasObjects, options: { runEnded: false, isNew: true } },
+        };
+
+        const spySaveAnnotationObjects = spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
+        canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, '');
+
+        expect(saveNewIsometricCallback).toHaveBeenCalledWith({
+          objects: mockCanvasObjects,
+          options: { runEnded: false, isNew: true },
+        });
+        expect(spySaveAnnotationObjects).not.toHaveBeenCalled();
+      });
+
+      [
+        { isIsometric: false, isNew: false, groupType: 'connectedLine' },
+        { isIsometric: true, isNew: false, groupType: 'connectedLine' },
+        { isIsometric: false, isNew: true, groupType: 'connectedLine' },
+        { isIsometric: true, isNew: true, groupType: 'something' },
+      ].forEach((testCase) => {
+        it(`should call saveAnnotationObjects if annotation isNew is ${testCase.isNew}, isometric is ${testCase.isIsometric} and type is ${testCase.groupType}`, () => {
+          const mockObject = { groupType: testCase.groupType, groupId: 'a1', id: 'foo42' } as Annotation;
+          const mockCanvasObjects = [
+            mockObject,
+            { ...mockObject, id: 'foo43', isIsometric: testCase.isIsometric },
+          ] as (Annotation & {
+            rawShape: string;
+          })[];
+
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects,
+          });
+
+          (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+          (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
+          (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+
+          const groupCount = { countedLength: 20, countedCount: 30 };
+          const options = { runEnded: false, isNew: testCase.isNew };
+          const fakeEvent = {
+            action: 'save',
+            data: { objects: mockCanvasObjects, options, groupCount },
+          };
+
+          const spySaveAnnotationObjects = spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
+
+          canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, 'testId');
+
+          expect(saveNewIsometricCallback).not.toHaveBeenCalled();
+          expect(spySaveAnnotationObjects).toHaveBeenCalledWith(
+            mockCanvasObjects,
+            groupCount,
+            options,
+            undefined,
+            dataHandlerOptions,
+            'testId'
+          );
+        });
+      });
+    });
+
+    describe('on "saveGroups" action', () => {
+      let takeoffId: string;
+
+      beforeEach(() => {
+        takeoffId = null;
+        (annotationObjectInfo.isLinked as jasmine.Spy).and.callFake((annotation) => {
+          return annotation.takeoffId ? true : false;
+        });
+      });
+
+      it(`should call deleteLinkedViewAnnotations on the facade passing in an array containing the groups to delete when actionType is linkedViewDelete `, () => {
+        const fakeEvent = {
+          action: 'saveGroups',
+          data: {
+            objects: [
+              { annotationGroup: { id: '123' }, crudOperation: 'delete' },
+              { annotationGroup: { id: '456' }, crudOperation: 'delete' },
+            ],
+            options: { actionType: ActionType.linkedViewDelete },
+          },
+        };
+
+        canvasCallbackHandler.handleDataCallback(fakeEvent, dataHandlerOptions, 'activeDrawingId');
+
+        expect(annotationsFacade.deleteLinkedViewAnnotations).toHaveBeenCalledWith([
+          { annotationGroup: { id: '123' }, crudOperation: 'delete' },
+          { annotationGroup: { id: '456' }, crudOperation: 'delete' },
+        ] as AnnotationGroupSaveObject[]);
+      });
+
+      it('should append takeoffIds to actual takeoff filters', () => {
+        takeoffId = 'test-takeoffId';
+
+        const commandObject = {
+          objects: [{ takeoffId }],
+        };
+
+        (annotationSerializer.groupObjects as jasmine.Spy).and.returnValue({
+          annotations: [{ id: '1', takeoffId, groupType: 'pointGroup' }],
+        });
+
+        const eventData = {
+          action: 'saveGroups',
+          data: {
+            objects: [{ command: commandObject, crudOperation: 'save' }],
+            options: { actionType: ActionType.split },
+          },
+        };
+
+        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([
+          { estimateLineItemId: takeoffId } as AnnotationGroup,
+        ]);
+
+        canvasCallbackHandler.handleDataCallback(eventData, dataHandlerOptions, 'activeDrawingId');
+
+        expect(annotationFiltersService.appendTakeoffIdsToFilter).toHaveBeenCalledWith([takeoffId]);
+      });
+
+      [
+        { action: ActionType.split },
+        { action: ActionType.merge },
+        { action: ActionType.addPoint },
+        { action: ActionType.linkedViewUpdate },
+      ].forEach((testCase) => {
+        it(`should use existing annotation group when update non-takeoff annotations`, () => {
+          const mockObject = { groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as Annotation[];
+          const commandObject = {
+            objects: mockCanvasObjects,
+          };
+
+          const eventData = {
+            action: 'saveGroups',
+            data: {
+              objects: [{ command: commandObject, crudOperation: CrudOperation.save }],
+              options: { runEnded: false, isNew: false, actionType: testCase.action },
+            },
+          };
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects,
+          });
+
+          const existingGroup = {
+            id: 'a1',
+            drawingId: 'c8',
+            estimateId: 'b9',
+            measureType: null,
+            estimateLineItemId: null,
+            annotations: [],
+            user: { id: 'asdf1', name: 'pirithous' },
+          };
+          (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([
+            existingGroup,
+            { ...existingGroup, id: 'a0' },
+          ] as AnnotationGroup[]);
+          (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+          (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+
+          canvasCallbackHandler.handleDataCallback(eventData, dataHandlerOptions, 'c3');
+
+          expect(annotationsFacade.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
+            {
+              annotationGroup: { ...existingGroup, annotations: mockCanvasObjects },
+              crudOperation: CrudOperation.save,
+              actionType: testCase.action,
+            },
+          ] as AnnotationGroupSaveObject[]);
+          expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
+        });
+      });
+
+      [
+        { action: ActionType.split },
+        { action: ActionType.merge },
+        { action: ActionType.addPoint },
+        { action: ActionType.linkedViewUpdate },
+      ].forEach((testCase) => {
+        it(`should call saveAnnotationGroupsByAction on the facade passing in an array containing a new annotation group and an updated annotation group when update unlinked annotations`, () => {
+          const mockObject = { groupType: 'shapeName', groupId: 'a1', id: 'test1', takeoffId } as Annotation;
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1' }] as Annotation[];
+          const mockObject2 = { groupType: 'shapeName', groupId: 'a2', id: 'test2', takeoffId } as Annotation;
+          const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1' }] as Annotation[];
+
+          const commandObject1 = {
+            objects: mockCanvasObjects,
+          };
+          const commandObject2 = {
+            objects: mockCanvasObjects2,
+          };
+
+          const eventData = {
+            action: 'saveGroups',
+            data: {
+              objects: [
+                { command: commandObject1, crudOperation: CrudOperation.save },
+                { command: commandObject2, crudOperation: CrudOperation.save },
+              ],
+              options: { runEnded: false, isNew: false, actionType: testCase.action },
+            },
+          };
+
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects,
+            multiPageId: null,
+          });
+
+          const existingGroup = {
+            id: 'a1',
+            drawingId: 'c8',
+            estimateId: 'b9',
+            estimateLineItemId: null,
+            annotations: [],
+            user: { id: 'asdf1', name: 'pirithous' },
+          };
+
+          (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([
+            existingGroup,
+            { ...existingGroup, id: 'a0' },
+          ] as AnnotationGroup[]);
+          (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+          (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+
+          canvasCallbackHandler.handleDataCallback(eventData, dataHandlerOptions, 'c3');
+
+          const saveObject1 = {
+            annotationGroup: { ...existingGroup, annotations: mockCanvasObjects, multiPageId: null },
+            crudOperation: CrudOperation.save,
+            actionType: testCase.action,
+          };
+          const saveObject2 = {
+            annotationGroup: {
+              id: 'a2',
+              drawingId: 'c3',
+              estimateId: 'b2',
+              estimateLineItemId: null,
+              annotations: mockCanvasObjects,
+              multiPageId: undefined,
+              subJobId: undefined,
+              totalIsoLength: null,
+            },
+            crudOperation: CrudOperation.save,
+            actionType: testCase.action,
+          };
+
+          expect(annotationsFacade.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
+            saveObject1,
+            saveObject2,
+          ] as AnnotationGroupSaveObject[]);
+        });
+      });
+
+      [
+        { action: ActionType.split },
+        { action: ActionType.merge },
+        { action: ActionType.addPoint },
+        { action: ActionType.linkedViewUpdate },
+      ].forEach((testCase) => {
+        it(`should NOT call saveAnnotationGroups on the facade, when command objects is empty`, () => {
+          const commandObject = {
+            objects: [],
+          };
+          const eventData = {
+            action: 'saveGroups',
+            data: {
+              objects: [{ command: commandObject, crudOperation: CrudOperation.save }],
+              options: { runEnded: false, isNew: false, actionType: testCase.action },
+            },
+          };
+
+          (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([] as AnnotationGroup[]);
+          (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+          (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+
+          canvasCallbackHandler.handleDataCallback(eventData, dataHandlerOptions, 'c3');
+
+          expect(annotationsFacade.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
+        });
+      });
+    });
   });
 
   describe('saveAnnotationObjects', () => {
@@ -236,7 +532,7 @@ fdescribe('CanvasCallbackHandler', () => {
     it('should do nothing if there are no annotation objects passed in', () => {
       const options = { runEnded: false, isNew: false };
       const groupCount = { countedLength: 5, countedCount: 20 };
-      
+
       canvasCallbackHandler.saveAnnotationObjects([], groupCount, options, [], dataHandlerOptions, '');
 
       expect(endRunCallBack).not.toHaveBeenCalled();
@@ -249,6 +545,7 @@ fdescribe('CanvasCallbackHandler', () => {
 
       beforeEach(() => {
         takeoffId = null;
+        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(false);
       });
 
       it(`should use a new annotation group when creating non-takeoff annotations`, () => {
@@ -263,14 +560,21 @@ fdescribe('CanvasCallbackHandler', () => {
         (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
           annotations: mockCanvasObjects,
         });
-        (stateService.selectedEstimateId$ as Subject<string>).next('b2');        
+        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
         (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([]);
-        (estimateFacade.selectedSubJob$ as Subject<SubJob>).next(null);
 
         const options = { runEnded: false, isNew: false };
         const groupCount = { countedLength: 5, countedCount: 20 };
 
-        canvasCallbackHandler.saveAnnotationObjects(mockCanvasObjects, groupCount, options, [], dataHandlerOptions, 'c3');
+        canvasCallbackHandler.saveAnnotationObjects(
+          mockCanvasObjects,
+          groupCount,
+          options,
+          [],
+          dataHandlerOptions,
+          'c3'
+        );
 
         expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith({
           id: 'a1',
@@ -283,6 +587,194 @@ fdescribe('CanvasCallbackHandler', () => {
           totalIsoLength: null,
         });
         expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
+      });
+
+      it(`should use existing annotation group when editing non-takeoff annotations`, () => {
+        const mockObject = { groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (Annotation & { rawShape: string })[];
+
+        (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+          annotations: mockCanvasObjects,
+        });
+
+        const existingGroup = {
+          id: 'a1',
+          drawingId: 'c3',
+          estimateId: 'b9',
+          measureType: null,
+          estimateLineItemId: null,
+          annotations: [],
+          user: { id: 'asdf1', name: 'pirithous' },
+        } as AnnotationGroup;
+
+        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([
+          existingGroup,
+          { ...existingGroup, id: 'a0' },
+        ]);
+        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+
+        const options = { runEnded: false, isNew: false };
+        const groupCount = { countedLength: 5, countedCount: 20 };
+
+        canvasCallbackHandler.saveAnnotationObjects(
+          mockCanvasObjects,
+          groupCount,
+          options,
+          [],
+          dataHandlerOptions,
+          'c3'
+        );
+
+        expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith({
+          ...existingGroup,
+          annotations: mockCanvasObjects,
+        });
+        expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
+      });
+    });
+
+    describe('if annotations are linked', () => {
+      let takeoffId: string;
+      let groupType: string;
+
+      beforeEach(() => {
+        takeoffId = 'test-takeoff-id';
+        groupType = AnnotationsConstants.GROUP_TYPE.connectedLine;
+        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
+      });
+
+      it('should NOT save as non-takeoff', () => {
+        const mockObject = { groupType, groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (Annotation & { rawShape: string })[];
+
+        (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+          annotations: mockCanvasObjects,
+        });
+
+        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
+        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+        const options = { runEnded: false, isNew: false };
+        const groupCount = { countedLength: 5, countedCount: 20 };
+
+        canvasCallbackHandler.saveAnnotationObjects(
+          mockCanvasObjects,
+          groupCount,
+          options,
+          [],
+          dataHandlerOptions,
+          'c3'
+        );
+
+        expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalled();
+      });
+
+      it('should append takeoffId to actual takeoff filters', () => {
+        const mockObject = { groupType, groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+        const mockCanvasObjects = [mockObject] as (Annotation & { rawShape: string })[];
+
+        (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+          annotations: mockCanvasObjects,
+        });
+
+        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
+        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+        const options = { runEnded: true, isNew: true };
+        const groupCount = { countedLength: 5, countedCount: 20 };
+
+        canvasCallbackHandler.saveAnnotationObjects(
+          mockCanvasObjects,
+          groupCount,
+          options,
+          [],
+          dataHandlerOptions,
+          'c3'
+        );
+
+        expect(annotationFiltersService.appendTakeoffIdsToFilter).toHaveBeenCalledWith([takeoffId]);
+      });
+
+      it('should emit endRun if run ended and is new', () => {
+        const mockObject = { groupType, groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+        const mockCanvasObjects = [mockObject] as (Annotation & { rawShape: string })[];
+
+        (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+          annotations: mockCanvasObjects,
+        });
+
+        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
+        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+        const options = { runEnded: true, isNew: true };
+        const groupCount = { countedLength: 5, countedCount: 20 };
+
+        canvasCallbackHandler.saveAnnotationObjects(
+          mockCanvasObjects,
+          groupCount,
+          options,
+          [],
+          dataHandlerOptions,
+          'c3'
+        );
+
+        const expectedGroup = {
+          id: 'a1',
+          drawingId: 'c3',
+          estimateId: 'b2',
+          multiPageId: undefined,
+          subJobId: undefined,
+          totalIsoLength: null,
+          estimateLineItemId: takeoffId,
+          annotations: [mockObject],
+        } as AnnotationGroup;
+
+        expect(endRunCallBack).toHaveBeenCalledWith(expectedGroup);
+      });
+
+      [
+        { runEnded: false, isNew: false },
+        { runEnded: true, isNew: false },
+        { runEnded: false, isNew: true },
+      ].forEach((testCase) => {
+        it(`should emit updateLinkedAnnotationsCallback if run ended is ${testCase.runEnded} and is new is ${testCase.isNew}`, () => {
+          const mockObject = { groupType, groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
+          const mockCanvasObjects = [mockObject] as (Annotation & { rawShape: string })[];
+
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects,
+          });
+
+          (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+          (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([{ id: '1' } as AnnotationGroup]);
+          (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+          const options = { runEnded: testCase.runEnded, isNew: testCase.isNew };
+          const groupCount = { countedLength: 5, countedCount: 20 };
+
+          canvasCallbackHandler.saveAnnotationObjects(
+            mockCanvasObjects,
+            groupCount,
+            options,
+            [],
+            dataHandlerOptions,
+            'c3'
+          );
+
+          const expectedGroup = {
+            id: 'a1',
+            drawingId: 'c3',
+            estimateId: 'b2',
+            multiPageId: undefined,
+            subJobId: undefined,
+            totalIsoLength: null,
+            estimateLineItemId: takeoffId,
+            annotations: [mockObject],
+          } as AnnotationGroup;
+
+          const args = { annotationGroup: expectedGroup, countedCount: 20, countedLength: 5, takeoffIdsToDelete: [] };
+          expect(updateLinkedAnnotationsCallback).toHaveBeenCalledWith(args);
+        });
       });
     });
   });
