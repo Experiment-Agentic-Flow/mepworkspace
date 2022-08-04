@@ -331,6 +331,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   private createEstItemViewFromWbsLabel: string = "";
   private includeWbsTableInViewManager = false;
+  private includeTotalsByWbsInViewManager = false;
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -572,11 +573,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           if (flagLoaded && data != undefined) {
             this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates;
             this.enable2DTakeOff = data.Twine_2DTO;
-            this.featureEnableWbsQuantities = data.Twine_WbsQuantities;
+            this.featureEnableWbsQuantities = data.Twine_WBSQuantities;
             this.includeWbsTableInViewManager = false;//this.featureEnableWbsQuantities;
+            this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
 
             if (this.estimate)
-              this.estimate.enableWbsQuantities = data.Twine_WbsQuantities;
+              this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
           }
         });
       });
