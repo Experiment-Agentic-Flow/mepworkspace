@@ -297,7 +297,7 @@ describe('AutomaticFittingsSolverService', () => {
     it('should return the angle from the node solution', () => {
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
 
-      const result = automaticFittingsSolverService.getAngleFromNS(testCase.node);
+      const result = automaticFittingsSolverService.getAngleFromNodeSolverResult(testCase.node);
       expect(result).toEqual(testCase.expectedAngle);
     });
   });
