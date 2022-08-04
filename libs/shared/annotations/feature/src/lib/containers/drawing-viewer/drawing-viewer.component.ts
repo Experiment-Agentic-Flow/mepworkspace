@@ -7,6 +7,7 @@ import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimates/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
@@ -62,6 +63,7 @@ export class DrawingViewerComponent implements OnInit {
     private drawingViewerStore: DrawingViewerStore,
     private multiWindowService: MultiWindowService,
     private stateService: StateService,
+    private toastService: ToastService,
     private translocoService: TranslocoService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
@@ -193,8 +195,14 @@ export class DrawingViewerComponent implements OnInit {
 
   onNotifyUser(e) {
     this.canvasCallbackHandler.handleNotifyCallback(e, {
-      //TODO: multi?
+      cannotDeleteMultiDrawingLinkCallback: () => {
+        this.showToastMultiRunDeleteWarning();
+      },
     });
+  }
+
+  private showToastMultiRunDeleteWarning() {
+    this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
   }
 
   onRotationChangedEvent(event) {

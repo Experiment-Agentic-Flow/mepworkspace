@@ -55,6 +55,7 @@ describe('DrawingViewerComponent', () => {
       spyOnAllFunctions(annotationsFacade);
 
       toastService = MockService(ToastService);
+      spyOnAllFunctions(toastService);
 
       multiWindowService = MockService(MultiWindowService);
 
@@ -342,6 +343,17 @@ describe('DrawingViewerComponent', () => {
         });
       }
     );
+
+    describe('cannotDeleteMultiDrawingLinkCallback', () => {
+      it('should show warning toast', () => {
+        createComponent();
+        component.onNotifyUser({});
+        const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+        options.cannotDeleteMultiDrawingLinkCallback();
+
+        expect(toastService.warning).toHaveBeenCalledWith('en.sharedAnnotations.multiPageRun.toast.deleteWarning');
+      });
+    });
   });
 
   describe('isCanvasRefreshEnabled$ subscribe in ngOnInit', () => {
