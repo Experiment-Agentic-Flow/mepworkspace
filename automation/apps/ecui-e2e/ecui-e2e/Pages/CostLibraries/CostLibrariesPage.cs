@@ -15,5 +15,9 @@ namespace ecui_e2e.Pages.CostLibraries
     private IWebElement _addCostLibraryButton => WebDriver.FindElement(_byAddCostLibraryButton);
 
     public void WaitUntilAddCostLibraryButtonIsVisible() => ActionsHelper.IsElementVisible(_byAddCostLibraryButton);
+
+    public void ClickAddCostLibraryButton() => ActionsHelper.Click(_addCostLibraryButton);
+
+
   }
 }
