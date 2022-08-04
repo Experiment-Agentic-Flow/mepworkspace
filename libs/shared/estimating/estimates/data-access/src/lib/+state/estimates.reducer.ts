@@ -1,5 +1,5 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimates/model';
+import { Estimate, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import * as EstimateActions from './estimates.actions';

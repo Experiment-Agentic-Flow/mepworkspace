@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Estimate, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimates/model';
+import { Estimate, EstimateWithCustomerId, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 import * as EstimateActions from './estimates.actions';
