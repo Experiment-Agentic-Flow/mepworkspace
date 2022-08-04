@@ -65,6 +65,7 @@
     "estimateCreated": "Offerte erstellt",
     "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten",
     "estimateStatus": "Status",
+    "industry": "Branche",
     "submitDate": "Termin für die Angebotseingabe",
     "submitDatePlaceholder": "TT.MM.JJJJ",
     "submitDateDisplayFormat": "dd.MM.yyyy",
@@ -95,6 +96,10 @@
     "lost": "Verloren",
     "pending": "Anstehend",
     "won": "Gewonnen"
+  },
+  "industry": {
+    "mechanical": "Gebäudetechnik",
+    "electrical": "Elektro"
   },
   "projectPlaceholder": "Projekt auswählen",
   "requiredProject": "Projekt ist erforderlich",

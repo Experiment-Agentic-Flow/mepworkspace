@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { Style } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
@@ -15,8 +16,9 @@ import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { NEVER, of } from 'rxjs';
+import { EMPTY, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { DrawingViewCanvasToolbarComponent } from '../../components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingViewerComponent } from './drawing-viewer.component';
@@ -38,14 +40,14 @@ describe('DrawingViewerComponent', () => {
       spyOnAllFunctions(annotationSerializer);
       (annotationSerializer.ungroup as jasmine.Spy).and.returnValue([]);
 
-      stateService = <any>{
-        getDrawingsForEstimate() {},
-        selectedEstimateId$: of(<any>{ id: '123' }),
-        allLayers$: of(),
-        selectedOrDefaultStyle$: of(),
-        allScales$: of(),
-        selectedSubJob$: of(),
-      };
+      stateService = MockService(StateService);
+      stateService.selectedEstimateId$ = of(<any>{ id: '123' });
+      stateService.allLayers$ = EMPTY;
+      stateService.selectedOrDefaultStyle$ = EMPTY;
+      stateService.allScales$ = EMPTY;
+      stateService.selectedSubJob$ = EMPTY;
+      stateService.enableDetachedWindowSelect$ = of(true);
+      stateService.selectedOrDefaultStyle$ = EMPTY;
 
       canvasCallbackHandler = MockService(CanvasCallbackHandler);
       spyOnAllFunctions(canvasCallbackHandler);
@@ -88,6 +90,7 @@ describe('DrawingViewerComponent', () => {
           DrawingViewerComponent,
           MockComponent(CanvasComponent),
           MockComponent(DrawingViewToolbarComponent),
+          MockComponent(DrawingViewCanvasToolbarComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -107,6 +110,11 @@ describe('DrawingViewerComponent', () => {
 
   let component: DrawingViewerComponent;
   let fixture: ComponentFixture<DrawingViewerComponent>;
+
+  beforeEach(() => {
+    component = undefined;
+    fixture = undefined;
+  });
 
   function createComponent() {
     fixture = TestBed.createComponent(DrawingViewerComponent);
@@ -160,14 +168,45 @@ describe('DrawingViewerComponent', () => {
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
 
-    it('should not call loadAnnotationsForDrawing on retrieveNotification when drawingid is different ', () => {
-      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-      drawingViewerStore.selectedDrawingId$ = of('drawing-8');
-      const multiWindowService = TestBed.inject(MultiWindowService);
-      spyOn(multiWindowService, 'onMessage').and.returnValue(of(<any>{ data: { drawingId: 'drawing2' } }));
+    [true, false].forEach((enableDetachedWindowSelect) => {
+      it(`should have displayCanvasToolbar = "${enableDetachedWindowSelect}" when stateService.enableDetachedWindowSelect$ = "${enableDetachedWindowSelect}"`, () => {
+        stateService.enableDetachedWindowSelect$ = of(enableDetachedWindowSelect);
 
-      fixture.detectChanges();
-      expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
+        createComponent();
+        component.startSubscriptions();
+
+        expect(component.displayCanvasToolbar).toEqual(enableDetachedWindowSelect);
+      });
+    });
+
+    [true, false].forEach((enableDetachedWindowSelect) => {
+      it(`takeoffMasterContainer element should ${
+        enableDetachedWindowSelect ? '' : 'NOT '
+      } contains dynamic-height when stateService.enableDetachedWindowSelect$ = "${enableDetachedWindowSelect}"`, () => {
+        stateService.enableDetachedWindowSelect$ = of(enableDetachedWindowSelect);
+
+        createComponent();
+        component.startSubscriptions();
+        fixture.detectChanges();
+
+        const takeoffMasterContainer = fixture.debugElement.query(By.css('#takeoffMasterContainer'));
+
+        if (enableDetachedWindowSelect) {
+          expect(takeoffMasterContainer.classes['dynamic-height']).toBeTruthy();
+        } else {
+          expect(takeoffMasterContainer.classes['dynamic-height']).toBeFalsy();
+        }
+      });
+    });
+
+    it('should set active style from state.selectedOrDefaultStyle$', () => {
+      const style = { id: 'styleId', name: 'style-name' } as Style;
+      stateService.selectedOrDefaultStyle$ = of(style);
+
+      createComponent();
+      component.startSubscriptions();
+
+      expect(component.activeStyle).toEqual(style);
     });
   });
 
@@ -311,6 +350,7 @@ describe('DrawingViewerComponent', () => {
   describe('processCommand', () => {
     let canvasComponent: CanvasComponent;
     beforeEach(() => {
+      createComponent();
       canvasComponent = fixture.debugElement.query(By.directive(CanvasComponent)).componentInstance;
       spyOnAllFunctions(canvasComponent);
     });
@@ -324,6 +364,28 @@ describe('DrawingViewerComponent', () => {
     it('should do nothing if command is null', () => {
       component.processCommand(null);
       expect(canvasComponent.processCommand).not.toHaveBeenCalled();
+    });
+
+    it('should set active style on command if it contains the "tool" property', () => {
+      const style = { id: 'styleId', name: 'style-name' } as Style;
+      component.activeStyle = style;
+
+      const command = { id: 'commandId', name: 'command-name', tool: {} } as CanvasCommand;
+      component.processCommand({ ...command });
+
+      const canvasCommandArgs = (canvasComponent.processCommand as jasmine.Spy).calls.mostRecent().args[0];
+      expect(canvasCommandArgs).toEqual({ ...command, tool: { style } });
+    });
+
+    it('should not set active style on canvas command', () => {
+      const style = { id: 'styleId', name: 'style-name' } as Style;
+      component.activeStyle = style;
+
+      const command = { id: 'commandId', name: 'command-name' } as CanvasCommand;
+      component.processCommand({ ...command });
+
+      const canvasCommandArgs = (canvasComponent.processCommand as jasmine.Spy).calls.mostRecent().args[0];
+      expect(canvasCommandArgs).toEqual(command);
     });
   });
 
@@ -348,7 +410,8 @@ describe('DrawingViewerComponent', () => {
       it('should show warning toast', () => {
         createComponent();
         component.onNotifyUser({});
-        const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+        const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
+          .args[1] as NotifyHandlerOptions;
         options.cannotDeleteMultiDrawingLinkCallback();
 
         expect(toastService.warning).toHaveBeenCalledWith('en.sharedAnnotations.multiPageRun.toast.deleteWarning');

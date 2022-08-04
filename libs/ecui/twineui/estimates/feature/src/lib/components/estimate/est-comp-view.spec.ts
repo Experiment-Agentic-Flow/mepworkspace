@@ -23,7 +23,7 @@ describe('EstimateComponent View Tests', () => {
 
     beforeEach(() => {
         fixture = TestBed.createComponent(EstimateComponent);
-        component = fixture.componentInstance;
+        component = fixture.componentInstance;       
         fixture.detectChanges();
     });
 

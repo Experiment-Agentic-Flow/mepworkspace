@@ -123,7 +123,7 @@ describe(BsComboBoxComponent.name, () => {
     const event = {stopPropagation: () => {}} as MouseEvent;
     component.onItem = new EventEmitter();
     component.isHierarchyAvailable = true;
-    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { text: "item3", key: "3" }];
+    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { text: "item3", key: "3" }] as unknown as BsBaseItem[];
     component.itemClicked(items[2], event);
     fixture.detectChanges();
     component.itemClicked(items[1], event);
@@ -134,7 +134,7 @@ describe(BsComboBoxComponent.name, () => {
     expect(component.items.length).toBe(3);
     expect(component.items[2].childList).toBeUndefined();
     fixture.detectChanges();
-    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }];
+    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }] as unknown as BsBaseItem[];
     component.itemClicked({key:'key'}, event);
 
     //set value to selectedItem and selectedvalue properities
@@ -168,7 +168,7 @@ describe(BsComboBoxComponent.name, () => {
     const event = {stopPropagation: () => {}} as MouseEvent;
     const source = [{ name: "name", id: "1", key: "1", text: "name", textPath, keyPath }, { name: "name1", id: "2", key: "2", text: "name1", textPath, keyPath }, { name: "name3", id: "4", key: "4", text: "name3", textPath, keyPath }, { name: "name", id: "1", key: "1", text: undefined, textPath, keyPath }];
     const items = HierarchicalItem.sourceToHierachichalItems(source, text => new HierarchicalItem(text), textPath, keyPath);
-    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1" }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { text: "item3", key: "3" }];
+    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1" }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { text: "item3", key: "3" }] as unknown as BsBaseItem[];
     component.itemClicked(items[3], event);
     expect(component.items.length).toBe(3)
   })
@@ -184,7 +184,7 @@ describe(BsComboBoxComponent.name, () => {
     fixture.detectChanges();
     expect(component._selectedValue).toBe(undefined);
 
-    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", childList :{ name: "item1child", id: "101", text: "item1child", key: "1@item1"} }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1" }, { text: "item3", key: "3" }];
+    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", childList :{ name: "item1child", id: "101", text: "item1child", key: "1@item1"} }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1" }, { text: "item3", key: "3" }] as unknown as BsBaseItem[];
     component.selectedValue = '1@item1';
     fixture.detectChanges();
     expect(component._selectedValue).toBe('1@item1');
@@ -208,7 +208,7 @@ describe(BsComboBoxComponent.name, () => {
   });
 
   it('on item KeyUp', () => {
-    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1" }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1" }, { text: "item3", key: "3" }];
+    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1" }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1" }, { text: "item3", key: "3" }] as unknown as BsBaseItem[];
     const event = { key: KeyboardEventKey.Space } as KeyboardEvent;
     component.onKeyUpChoice(event, component.items[1]);
     expect(component.items.length).toBe(3);
@@ -239,7 +239,7 @@ describe(BsComboBoxComponent.name, () => {
     fixture.detectChanges();
 
     component.isHierarchyAvailable = false;
-    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { text: "item3", key: "3" }];
+    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { text: "item3", key: "3" }] as unknown as BsBaseItem[];
 
     component.itemsSource = component.items;
 
@@ -261,7 +261,7 @@ describe(BsComboBoxComponent.name, () => {
     component.ngOnChanges({ items: <any>{ currentValue: items } });
     fixture.detectChanges();
 
-    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { text: "item3", key: "3" }];
+    component.items = [{ name: "item1", id: "1", text: "item1", key: "1", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { name: "item2", id: "2", text: "item2", key: "2", url: "item1", isHierarchyAvailable: true, HierarchicalItem: items, childList: items }, { text: "item3", key: "3" }]  as unknown as BsBaseItem[];
     component.isHierarchyAvailable = true;
     component.itemsSource = component.items;
     component.ngOnChanges({ itemsSource: <any>{ currentValue: component.items } });
@@ -277,12 +277,15 @@ describe(BsComboBoxComponent.name, () => {
     fixture.detectChanges();
 
     component.editable = false;
+    
     component.inputKeyDown({ key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
+    component.onClickEditableText({} as MouseEvent);
     component.onBlurEditableText({} as FocusEvent);
 
     component.editable = true;
     component.inputKeyDown({ key: KeyboardEventKey.ArrowDown} as KeyboardEvent);
     component.onBlurEditableText({} as FocusEvent);
+    component.editable = false;
 
     component.inputKeyUp({ target: elm, key: KeyboardEventKey.Tab, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
     component.inputKeyUp({ target: elm, key: KeyboardEventKey.Shift, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
@@ -295,6 +298,9 @@ describe(BsComboBoxComponent.name, () => {
     component.inputKeyUp({ target: elm, key: KeyboardEventKey.ArrowDown, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
     component.inputKeyUp({ target: elm, code: "ctrl", preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
 
+    component.editable = true;
+    component.inputKeyUp({ target: elm, key: KeyboardEventKey.ArrowUp, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
+    component.inputKeyUp({ target: elm, key: KeyboardEventKey.ArrowDown, preventDefault:()=>{}, stopPropagation:()=>{} } as KeyboardEvent);
     component.editable = false;
     component.itemBlur();
 
@@ -361,10 +367,11 @@ describe(BsComboBoxComponent.name, () => {
   });
 
   it('should validate onKeyDownItem()', () => {
-    const item = {disabled: false, key: "A Substructure", text: "A Substructure", visible: true };
-    const item1 = {disabled: false, key: "B Shell", text: "B Shell", visible: true };
+    const item = {disabled: false, key: "A Substructure", text: "A Substructure", visible: true } as BsBaseItem;
+    const item1 = {disabled: false, key: "B Shell", text: "B Shell", visible: true } as BsBaseItem;
     component.items = [item, item1];
     component.id = "123";
+    component.editable = true;
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
     expect(component.visibleItems.length).toBe(2);
 

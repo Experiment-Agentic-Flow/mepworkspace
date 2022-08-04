@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
@@ -23,7 +23,7 @@ import { DrawingViewerStore } from './store/drawing-viewer.component.store';
   styleUrls: ['./drawing-viewer.component.scss'],
   providers: [DrawingViewerStore],
 })
-export class DrawingViewerComponent implements OnInit {
+export class DrawingViewerComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
@@ -54,6 +54,8 @@ export class DrawingViewerComponent implements OnInit {
     },
   ];
   readonly unsubscribe = new Subject();
+  displayCanvasToolbar = false;
+  activeStyle: any;
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -75,6 +77,16 @@ export class DrawingViewerComponent implements OnInit {
   }
 
   startSubscriptions() {
+    this.stateService.selectedOrDefaultStyle$.pipe(takeUntil(this.unsubscribe)).subscribe((activeStyle) => {
+      this.activeStyle = activeStyle;
+    });
+
+    this.stateService.enableDetachedWindowSelect$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((enableDetachedWindowSelect) => {
+        this.displayCanvasToolbar = enableDetachedWindowSelect;
+      });
+
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.selectedEstimateId = estimateId;
       this.drawingViewerStore.loadDrawingsForEstimate(estimateId);
@@ -190,6 +202,11 @@ export class DrawingViewerComponent implements OnInit {
     if (!command) {
       return;
     }
+
+    if (command.tool) {
+      command.tool.style = this.activeStyle;
+    }
+
     this.canvasComponent.processCommand(command);
   }
 

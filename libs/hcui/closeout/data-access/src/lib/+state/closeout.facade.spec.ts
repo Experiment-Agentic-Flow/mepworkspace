@@ -1,21 +1,17 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles';
-import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
-
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
-
 import { NxModule } from '@nrwl/angular';
-
 import { CloseoutFacade } from './closeout.facade';
-
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { closeoutQuery } from './closeout.selectors';
 import { EMPTY, of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { BreakdownsPayload } from '../models';
 
 interface TestSchema {
@@ -303,8 +299,8 @@ describe('CloseoutFacade', () => {
    * Use `CloseoutLoaded` to manually submit list for state management
    */
   it('allCloseout$ should return the loaded list; and loaded flag == true', async () => {
-    let laborTotals = await readFirst(facade.labor$);
-    let isLoaded = await readFirst(facade.loadedLabor$);
+    let laborTotals = await facade.labor$.pipe(take(1)).toPromise();
+    let isLoaded = await facade.loadedLabor$.pipe(take(1)).toPromise();
 
     expect(laborTotals).toBeFalsy();
     expect(isLoaded).toBe(false);
@@ -312,8 +308,8 @@ describe('CloseoutFacade', () => {
     const mock = <any>{ id: 'AAA' };
     store.dispatch(new CloseoutActions.LaborLoaded(mock));
 
-    laborTotals = await readFirst(facade.labor$);
-    isLoaded = await readFirst(facade.loadedLabor$);
+    laborTotals = await facade.labor$.pipe(take(1)).toPromise();
+    isLoaded = await facade.loadedLabor$.pipe(take(1)).toPromise();
 
     expect(laborTotals.id).toBe('AAA');
     expect(isLoaded).toBe(true);

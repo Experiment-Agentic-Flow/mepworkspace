@@ -15,10 +15,12 @@ namespace ecui_e2e.Pages.Common
     {
     }
 
-    private By _byHeaderTitle = By.CssSelector("div[id='estimateNameId'] div div div div[id='title-header-text']");
+    private By _byHeaderTitle = By.CssSelector("div[id='title-header-text']");
 
     private IWebElement _headerTitle => WebDriver.FindElement(_byHeaderTitle);
 
     public string GetHeaderTitle() => ActionsHelper.ReturnText(_headerTitle, _byHeaderTitle);
+
+    public bool HasHeaderTitle() => ActionsHelper.IsElementVisible(_byHeaderTitle);
   }
 }
