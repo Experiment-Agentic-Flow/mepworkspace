@@ -2,15 +2,19 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
 import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
-import { date } from 'faker';
 import moment from 'moment';
 import { AdViewModel } from '../../models/ad-view-model';
 import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
 import { AlertViewModel } from '../../models/alert-view-model';
 import { StateService } from '../../services/state.service';
-import { AdsService } from 'apps/analytics-portal/src/app/services/ads.service';
+import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
+import { CompanyViewModel } from '../../models/company-view-model';
+import { CatalogViewModel } from '../../models/catalog-view-model';
+import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
+import { CommodityViewModel } from '../../models/commodity-view-model';
+import { CompanyRole } from '../../models/company-role';
 
 @Component({
   selector: 'app-alert-setup',
@@ -32,15 +36,39 @@ export class AlertSetupComponent implements OnInit {
   bsInlineValue = new Date();
   bsInlineRangeValue: Date[];
   maxDate = new Date();
+  public companySelect: CompanyViewModel[] = [];
+  public catalogNumberSelect: CatalogViewModel[] = [];
+  public allCatalogsSelected = false;
+  public allCompaniesSelected = false;
+
 
   constructor(
     public stateService: StateService,
     public alertsService: AlertsService,
     public errorService: ErrorService,
-    public adsService: AdsService) {
+    public filtersService: FiltersService) {
     this.maxDate.setDate(this.maxDate.getDate() + 7);
     this.bsInlineRangeValue = [this.bsInlineValue, this.maxDate];
   }
+
+  public get adSelection(): boolean {
+    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.AdClick] ||
+    this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.AdImpressions];
+  }
+
+  public get searchSelection(): boolean {
+    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ItemSearches];
+  }
+
+  public get filterInfoText(): string {
+    if(this.adSelection){
+        return 'Which advertisement(s) do you want to include in each notification report?';
+      }
+    else {
+      return null;
+    }
+  }
+
 
   ngOnInit(): void {
     this.alertForm = new FormGroup({
@@ -52,15 +80,15 @@ export class AlertSetupComponent implements OnInit {
         [new Date(moment().format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]),
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail === undefined ? false : this.alert.isNotifiedByEmail),
-      selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : [], [Validators.required, Validators.minLength(1)]),
+      selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : []),
+      companies: new FormControl(this.alert.companies !== undefined ? this.alert.companies : []),
+      catalogNumbers: new FormControl(this.alert.commodities !== undefined ? this.commoditiesToCatalogs : []),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
       notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
         new Date(this.alert.notificationEndDate) : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
-         [Validators.required, this.dateValidator(1)])
+         [Validators.required, this.dateValidator(1)]),
     });
-    this.adsService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
-      this.adList = response.data;
-    });
+
 
     this.userEmail = this.stateService.currentUser.email;
 
@@ -86,6 +114,23 @@ export class AlertSetupComponent implements OnInit {
     });
   }
 
+  commoditiesToCatalogs(){
+    const selectedCatalogs: CatalogViewModel[] = [];
+    this.alert.commodities.forEach((x) => {
+      x.catalogKeys.forEach((y) => {
+        selectedCatalogs.push({
+          catalogKey: y,
+          commodity: x.name
+        });
+      });
+    });
+    return selectedCatalogs;
+  }
+
+  public getRoleName(role: CompanyRole) {
+    return CompanyRole[role];
+  }
+
   proceedToNextStep(nextstep: number) {
     if(nextstep === 4){
       this.alertForm.disable();
@@ -97,6 +142,21 @@ export class AlertSetupComponent implements OnInit {
       this.alertForm.controls['triggerCount'].disable();
       this.alertForm.get('triggerCount').patchValue(null);
     }
+    if(nextstep === 2){
+      const monitor = this.alertForm.get('monitorSelection').value;
+      if(monitor === 'AdClick' || monitor === 'AdImpressions'){
+        this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
+          this.adList = response.data;
+        });
+      }
+      else if(monitor === 'ItemSearches'){
+        //this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {});
+        this.filtersService.getSearch().subscribe((response: SearchFiltersViewModel) => {
+          this.companySelect = response.companies;
+          this.catalogNumberSelect = response.catalog;
+        });
+      }
+    };
     this.step = nextstep;
   }
 
@@ -112,6 +172,7 @@ export class AlertSetupComponent implements OnInit {
   }
 
   cancel(){
+    console.log('canceled');
     this.returnEvent.emit(null);
   }
 
@@ -158,6 +219,12 @@ export class AlertSetupComponent implements OnInit {
     }
   }
 
+  disableFilterSelection() {
+    const vals = this.alertForm.value;
+    return (vals.selectedAds.length < 1) &&
+            (vals.companies.length < 1 || vals.catalogNumbers.length < 1);
+  }
+
   dateValidator(daysInFuture: number): ValidatorFn {
     return (control: AbstractControl): {[key: string]: any} | null => {
       const oneDay = 24 * 60 * 60 * 1000;
@@ -181,7 +248,9 @@ export class AlertSetupComponent implements OnInit {
       trigger: +AlertTrigger[this.alertForm.value.triggerSelection],
       count: this.alertForm.value.triggerCount,
       monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
-      ads: this.alertForm.value.selectedAds,
+      ads: this.alertForm.value.selectedAds.length === 0 ? null : this.alertForm.value.selectedAds,
+      companies: this.checkCompanies(),
+      commodities: this.sortCommodities(),
       dataEndDate: this.convertToUtc(this.alertForm.value.start[1]),
       dataStartDate: this.convertToUtc(this.alertForm.value.start[0]),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
@@ -215,5 +284,66 @@ export class AlertSetupComponent implements OnInit {
     else{
       this.validDateRange = true;
     }
+  }
+
+  checkForm(){
+    console.log(this.alertForm);
+    this.sortCommodities();
+  }
+
+  searchCommodities(term: string, item: any){
+    term = term.toLowerCase();
+    return item.commodity.toLowerCase().indexOf(term) > -1
+    || item.catalogKey.toLowerCase().indexOf(term) > -1;
+  }
+
+  checkCompanies() {
+    if(this.alertForm.value.companies.length === 0){
+      return null;
+    }
+    if(this.alertForm.value.companies.length === this.companySelect.length){
+      return [];
+    }
+    return this.alertForm.value.companies;
+  }
+
+  sortCommodities() {
+    if(this.alertForm.value.catalogNumbers.length === 0){
+      return null;
+    }
+    const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
+    if(selectedCatalogs.length === this.catalogNumberSelect.length){
+      return [];
+    }
+    selectedCatalogs.sort((a, b) => a.commodity < b.commodity ? -1 : 1);
+    const selectedCommodities: CommodityViewModel[] = [];
+    let current: CommodityViewModel = null;
+    selectedCatalogs.forEach((a) => {
+      if(current === null || current.name !== a.commodity){
+        if(current !== null) {
+          selectedCommodities.push(current);
+        }
+        current = {
+          name: a.commodity,
+          catalogKeys: []
+        };
+      }
+      current.catalogKeys.push(a.catalogKey);
+    });
+    selectedCommodities.push(current);
+    console.log(selectedCommodities);
+    return selectedCommodities;
+  }
+
+  selectAllCatalogs() {
+    this.alertForm.patchValue({
+        catalogNumbers: this.catalogNumberSelect
+      });
+  }
+
+  selectAllCompanies() {
+    this.alertForm.patchValue({
+      companies: this.companySelect
+    });
   }
 }

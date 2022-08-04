@@ -13,7 +13,7 @@
                     <div>
                         <input id="ad-impressions-count" type="radio" value="AdImpressions" name="monitorSelection"
                             formControlName="monitorSelection">
-                        <label for="ad-impressions-count" class="radio-label">Ad Impressions Count</label>
+                        <label for="ad-impressions-count" class="radio-label">Ad Impression Count</label>
                     </div>
 
                     <div>
@@ -21,6 +21,12 @@
                             formControlName="monitorSelection">
                         <label for="ad-click-count" class="radio-label">Ad Click Count</label>
                     </div>
+
+                    <div>
+                      <input id="item-searches-count" type="radio" value="ItemSearches" name="monitorSelection"
+                          formControlName="monitorSelection">
+                      <label for="item-searches" class="radio-label">Item Search Count</label>
+                  </div>
                 </div>
 
                 <div class="form-group">
@@ -92,15 +98,14 @@
         </form>
     </div>
 </div>
-<div id="step-2" *ngIf="step===2">
-    <p class="info-text">Notification Filters <span class="step-text"><em>Step 2 of 4</em></span></p>
-    <p class="info-text">Which advertisement(s) do you want to include in each notification report?</p>
-    <div class="form-container">
 
+<div id="step-2" *ngIf="step===2">
+  <p class="info-text">Notification Filters <span class="step-text"><em>Step 2 of 4</em></span></p>
+    <p class="info-text">{{filterInfoText}}</p>
+    <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
             <div class="form-border shadow-sm">
-
-
+              <div class="ads-page" *ngIf="adSelection">
                 <div *ngFor="let ad of adList">
                     <div class="form-group">
                         <div style="display: flex;">
@@ -110,13 +115,83 @@
                         <img src="{{ad.adImageUri}}" (error)="ad.adImageUri = '../../../assets/images/Blocker-Image.png'" class="ad-image shadow-sm" alt="Ad-Image">
                     </div>
                 </div>
+              </div>
+                <div class="searches-page" *ngIf="searchSelection">
+                  <div class="form-group">
+                      <label for="company">Company(ies)</label>
+                      <div>
+                        <ng-select
+                            formControlName="companies"
+                            [items]="companySelect"
+                            [closeOnSelect]="false"
+                            [multiple]="true"
+                            bindLabel="name">
+                            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                              <div class="ng-value" *ngFor="let item of items | slice:0:10">
+                                  <span class="ng-value-label">{{item.name}}</span>
+                                  <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                              </div>
+                              <div class="ng-value" *ngIf="items.length > 10">
+                                  <span class="ng-value-label">{{items.length - 10}} more...</span>
+                              </div>
+                          </ng-template>
+                            <ng-template ng-header-tmp>
+                              <div>
+                                <button class="btn btn-link" type="button" (click)="selectAllCompanies()"> Select All </button>
+                              </div>
+                            </ng-template>
+                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                              <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
+                              [ngModelOptions]="{ standalone : true }"/> {{item.name}} ({{getRoleName(item.role)}})
+                            </ng-template>
+                        </ng-select>
+                      </div>
+                      <label for="catalog-number"> Commodity(ies) and Catalog Number(s)</label>
+                      <div>
+                        <ng-select
+                            formControlName="catalogNumbers"
+                            [items]="catalogNumberSelect"
+                            [closeOnSelect]="false"
+                            [multiple]="true"
+                            bindLabel="catalogKey"
+                            groupBy="commodity"
+                            [selectableGroup]="true"
+                            [selectableGroupAsModel]="false"
+                            [searchFn]="searchCommodities">
+                            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                              <div class="ng-value" *ngFor="let item of items | slice:0:10">
+                                  <span class="ng-value-label">{{item.catalogKey}}</span>
+                                  <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                              </div>
+                              <div class="ng-value" *ngIf="items.length > 10">
+                                  <span class="ng-value-label">{{items.length - 10}} more...</span>
+                              </div>
+                            </ng-template>
+                            <ng-template ng-header-tmp>
+                              <div>
+                                <button class="btn btn-link" type="button" (click)="selectAllCatalogs()"> Select All </button>
+                              </div>
+                            </ng-template>
+                            <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index">
+                              <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
+                              [ngModelOptions]="{ standalone : true }"/> {{item.commodity | uppercase}}
+                            </ng-template>
+                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                              <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
+                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogKey}}
+                            </ng-template>
+                        </ng-select>
+                      </div>
+                  </div>
+                </div>
             </div>
-            <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.selectedAds.length < 1" type="submit">Next</button>
+            <button class="btn btn-primary next-button" [disabled]="disableFilterSelection()" type="submit">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>
             <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
         </form>
     </div>
 </div>
+
 <div id="step-3" *ngIf="step===3">
     <p class="info-text">Details <span class="step-text"><em>Step 3 of 4</em></span></p>
     <div class="form-container">
@@ -151,6 +226,7 @@
         </form>
     </div>
 </div>
+
 <div id="step-4" *ngIf="step===4">
     <p class="info-text">Summary <span class="step-text"><em>Step 4 of 4</em></span></p>
     <div class="form-container">
@@ -169,6 +245,12 @@
                             formControlName="monitorSelection">
                         <label for="ad-click-count" class="radio-label">Ad Click Count</label>
                     </div>
+
+                    <div>
+                      <input id="item-search-count" type="radio" value="ItemSearches" name="monitorSelection"
+                          formControlName="monitorSelection">
+                      <label for="item-search-count" class="radio-label">Item Search Count</label>
+                  </div>
                 </div>
 
                 <div class="form-group">
@@ -227,12 +309,24 @@
                             {{userEmail}}</label>
                     </div>
                 </div>
-                <div class="form-group">
+                <div class="form-group" *ngIf="adSelection">
                     <label for="ads-selection">Number of Ads Selected</label>
                     <div style="display: flex;">
                         <div><input class="form-control" id="ads-selection" value="{{this.alertForm.value.selectedAds.length}}" [disabled]="true">
                     </div>
                     </div>
+                </div>
+                <div class="form-group" *ngIf="searchSelection">
+                  <label for="companies-selection">Number of Companies Selected</label>
+                  <div style="display: flex;">
+                      <div><input class="form-control" id="companies-selection" value="{{this.alertForm.value.companies.length}}" [disabled]="true">
+                  </div>
+                  </div>
+                  <label for="catalog-numbers-selection">Number of Catalog Numbers Selected</label>
+                  <div style="display: flex;">
+                      <div><input class="form-control" id="catalog-numbers-selection" value="{{this.alertForm.value.catalogNumbers.length}}" [disabled]="true">
+                  </div>
+                  </div>
                 </div>
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
@@ -256,8 +350,8 @@
                </div>
             </div>
             <button class="btn btn-primary next-button" type="submit">Submit</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="submit">Back</button>
-            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="button">Back</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()" type="button">Cancel</button>
         </form>
     </div>
 </div>
