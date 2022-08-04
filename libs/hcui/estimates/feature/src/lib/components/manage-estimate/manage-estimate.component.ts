@@ -70,6 +70,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   createNewProjectOption: ProjectModel;
   isFormSubmitted = false;
   selectIndustryEnabled = false;
+  private selectedIndustries = [];
 
   constructor(
     private formBuilder: FormBuilder,
@@ -132,21 +133,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     combineLatest([this.estimateStateService.companySettings$,this.estimateStateService.featureFlagData$]).pipe(take(1)).subscribe(([companySettings,featureFlagData]) => {
       this.selectIndustryEnabled = featureFlagData.TruEst_ImproveIndustrySelection;
       this.region = companySettings.region;
-      let selectedIndustries;
       
       if (!this.selectIndustryEnabled || !companySettings.selectedIndustries || companySettings.selectedIndustries.length < 1) {
-        selectedIndustries = [companySettings.industry];
+        this.selectedIndustries = [companySettings.industry];
       }
       else{
-        selectedIndustries = companySettings.selectedIndustries;
+        this.selectedIndustries = companySettings.selectedIndustries;
       }
 
-      Object.values(DiscriminatorIndustry).forEach((industry) => {
-        if (selectedIndustries.includes(industry)){
-          const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
-          this.availableIndustries.push({type: industry, name: localisedIndustry});
-        }
-      });  
+      this.setAvailableIndustries();
 
       this.currentIndustry = this.availableIndustries[0];
       this.setIsMechanicalNA(this.currentIndustry.type);      
@@ -178,10 +173,17 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       name: value,
     }));
 
-    
-    
-
     locale(this.translocoService.getActiveLang());
+  }
+
+  setAvailableIndustries(){
+    this.availableIndustries = [];
+    Object.values(DiscriminatorIndustry).forEach((industry) => {
+      if (this.selectedIndustries.includes(industry)){
+        const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${industry.toLowerCase()}`);
+        this.availableIndustries.push({type: industry, name: localisedIndustry});
+      }
+    });  
   }
 
   ngOnDestroy(): void {
@@ -233,8 +235,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.defaultMeasurementUnits$
       .pipe(take(1))
       .subscribe((defaultMeasurementUnits) => (this.defaultMeasurementUnits = defaultMeasurementUnits));
-      
-      this.currentIndustry = this.availableIndustries[0]
+    
+    this.setAvailableIndustries();
+    this.currentIndustry = this.availableIndustries[0]
+
     if (this.isUkLicense || this.isCHLicense) {
       this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
       this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
@@ -262,11 +266,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.isProjectRequired =
       this.isProjectSelectionEnabled && (this.isNewEstimate || (!this.isNewEstimate && this.projectId !== NO_PROJECT));
 
+      this.isUkLicense || this.isCHLicense ? (this.allowedLaborUnits = []) : this.setAllowedLaborUnits(this.isNewEstimate);
+
     if (this.isNewEstimate) {
-      this.isUkLicense || this.isCHLicense ? (this.allowedLaborUnits = []) : this.setAllowedIndustryForCreate();
       this.setDefaultValues();
     } else {
-      this.isUkLicense || this.isCHLicense ? (this.allowedLaborUnits = []) : this.setAllowedIndustryForUpdate();
       this.mapViewModelToFormFields();
     }
   }
@@ -351,6 +355,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       (key) => MeasurementSystem[key] === this.estimateViewModel.measurementSystem
     )[0];
     this.setControlValue('measurementUnits', this.currentMeasuringUnit);
+
+    const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${this.estimateViewModel.industry.toLowerCase()}`);
+    this.availableIndustries = [{type: this.estimateViewModel.industry, name: localisedIndustry}];
+    this.currentIndustry = this.availableIndustries[0];
+
     if (this.isCHLicense) {
       const currentContentLanguageType =
         Object.keys(ContentLanguage)[
@@ -450,26 +459,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     return this.estimateForm.invalid;
   }
 
-  setAllowedIndustryForUpdate() {
+  setAllowedLaborUnits(isCreate) {
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
       if (laborUnit === LaborUnits.MCAALabor) {
-        return this.estimateViewModel.industry === DiscriminatorIndustry.Mechanical;
-      }
-      if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
-        return false;
-      }
-      return true;
-    });
-
-    const localisedIndustry = this.translocoService.translate(`mepEstimates.industry.${this.estimateViewModel.industry.toLowerCase()}`);
-    this.availableIndustries = [{type: this.estimateViewModel.industry, name: localisedIndustry}];
-    this.currentIndustry = this.availableIndustries[0];
-  }
-
-  setAllowedIndustryForCreate() {
-    this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
-      if (laborUnit === LaborUnits.MCAALabor) {
-        return this.isMechanicalNA;
+        if (isCreate){
+          return this.isMechanicalNA;
+        }
+        else{
+          return this.estimateViewModel.industry === DiscriminatorIndustry.Mechanical;
+        }
       }
       if (laborUnit === LaborUnits.UKLabour || laborUnit === LaborUnits.CHLabour) {
         return false;
@@ -500,7 +498,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   onIndustryChanged(e){    
     this.setIsMechanicalNA(e.type);
     this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
-    this.setAllowedIndustryForCreate();
+    this.setAllowedLaborUnits(true);
   }
 
   setIsMechanicalNA(industry){

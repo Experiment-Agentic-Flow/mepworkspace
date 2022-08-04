@@ -36,6 +36,10 @@ describe('RepriceComponent', () => {
     fixture.detectChanges();
     component.ngOnChanges();
     expect(component.costLibraries).toBeDefined();
+
+    component.costLibraries[0].id = '1';
+    component.originalCLId = '1';
+    component.ngOnChanges();
   });
 
   it('should create', () => {
@@ -102,5 +106,10 @@ describe('RepriceComponent', () => {
     const spyEmit = spyOn(component.close, 'emit');
     component.onApply();
     expect(spyEmit).toHaveBeenCalled();
+  });
+  it('should focusout', () => {
+    component.init({repriceMode:RepriceMode[0],selectedFields:['a']})
+    component.focusout()
+    expect(component.searchTextLogic.errorCode).toBe('');
   });
 });
