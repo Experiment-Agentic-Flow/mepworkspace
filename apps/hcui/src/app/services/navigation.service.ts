@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { HideSystemsService } from './hide-systems.service';
 
@@ -27,7 +27,8 @@ export class NavigationService {
     const drawingsLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimate$]).pipe(
       map(([menuText, estimate]) => {
         const entry = [];
-        const isEstimateNoPhysicalDrawings = estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0;
+        const isEstimateNoPhysicalDrawings =
+          estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0;
         if (isEstimateNoPhysicalDrawings || estimate?.version === 2) {
           entry.push({ text: menuText.drawings, link: '/drawings', dataTest: 'drawings-link' });
         }

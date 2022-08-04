@@ -1,7 +1,7 @@
 import { PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
-import { LaborUnits } from '@hcworkspace/shared/estimates/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import * as HcuiEstimateActions from './estimates.actions';
 import { reducer } from './estimates.reducer';
 
