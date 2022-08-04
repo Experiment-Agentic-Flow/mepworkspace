@@ -1,26 +1,26 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { CanvasComponent} from '@hcworkspace/shared/canvas-framework/feature';
-import { StateService } from '../../application-services/state.service';
+import { ActivatedRoute } from '@angular/router';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
-import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { DrawingViewerStore } from './store/drawing-viewer.component.store';
-import { ActivatedRoute } from '@angular/router';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { MultiWindowService } from 'ngx-multi-window';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { MultiWindowService } from 'ngx-multi-window';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
+import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 
 @Component({
   selector: 'mep-drawing-viewer',
   templateUrl: './drawing-viewer.component.html',
   styleUrls: ['./drawing-viewer.component.scss'],
-  providers: [DrawingViewerStore]
+  providers: [DrawingViewerStore],
 })
 export class DrawingViewerComponent implements OnInit {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
@@ -33,7 +33,7 @@ export class DrawingViewerComponent implements OnInit {
   activeCommand$: Observable<CanvasCommand>;
   annotations$: Observable<AnnotationGroup[]>;
   annotationGroups: AnnotationGroup[];
-  canvasRefreshEnabled: boolean;
+  canvasRefreshEnabled = false;
   currentRotation = 0;
   drawingChanged = false;
   drawings$: Observable<any>;
@@ -41,7 +41,7 @@ export class DrawingViewerComponent implements OnInit {
   drawingAndScale$: Observable<Drawing>;
   drawingSearchText$ = this.drawingSearchText.asObservable();
   private selectedSubJob: SubJob;
-  
+
   filterAndViewsPanelTitleText: string;
   isFilterAndViewsPanelOpen = false;
   selectedEstimateId = null;
@@ -54,16 +54,15 @@ export class DrawingViewerComponent implements OnInit {
   ];
   readonly unsubscribe = new Subject();
 
-
   constructor(
-    private stateService: StateService,
-    private annotationsFacade: AnnotationsFacade,
+    private activatedRoute: ActivatedRoute,
     private annotationSerializer: AnnotationSerializer,
+    private annotationsFacade: AnnotationsFacade,
     private canvasCallbackHandler: CanvasCallbackHandler,
-    public drawingViewerStore: DrawingViewerStore,
-    public activeRoute: ActivatedRoute,
-    public  multiWindowService: MultiWindowService,
-    private translocoService: TranslocoService,
+    private drawingViewerStore: DrawingViewerStore,
+    private multiWindowService: MultiWindowService,
+    private stateService: StateService,
+    private translocoService: TranslocoService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -78,48 +77,61 @@ export class DrawingViewerComponent implements OnInit {
       this.selectedEstimateId = estimateId;
       this.drawingViewerStore.loadDrawingsForEstimate(estimateId);
     });
-    this.activeRoute.queryParams.subscribe(params => {
+
+    this.activatedRoute.queryParams.subscribe((params) => {
       if (params.drawingId) {
         this.drawingViewerStore.updateSelectedDrawing(params.drawingId);
       }
     });
+
     this.drawingViewerStore.selectedDrawing$
-      .pipe((takeUntil(this.unsubscribe)),
-        filter((drawing) => !!drawing),    
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((drawing) => !!drawing)
       )
       .subscribe((drawing) => {
-        this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
-        this.canvasRefreshEnabled = this.drawingChanged = (this.activeDrawing?.id !== drawing?.id);
+        this.drawingChanged = this.activeDrawing?.id !== drawing.id;
         this.activeDrawing = drawing;
-        this.activeAnnotations = null;
-          this.drawingViewerStore.loadAnnotationsForDrawing(drawing.id);
+
+        if (this.drawingChanged) {
+          this.resetAnnotations(drawing.id, this.drawingChanged);
+        }
       });
-    combineLatest([
-      this.drawingViewerStore.annotations$,
-      this.stateService.selectedSubJob$
-    ])
+
+    combineLatest([this.annotationsFacade.annotationGroups$, this.stateService.selectedSubJob$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
         this.selectedSubJob = selectedSubJob;
-        this.annotationGroups = this.selectedSubJob ? annotationGroups.filter(annotationGroup => annotationGroup.subJobId === this.selectedSubJob.id) : annotationGroups;
+        this.annotationGroups = this.selectedSubJob
+          ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === this.selectedSubJob.id)
+          : annotationGroups;
         this.loadAnnotations();
       });
 
-    combineLatest([
-      this.multiWindowService.onMessage(),
-      this.drawingViewerStore.selectedDrawingId$]).pipe(distinctUntilChanged(),
+    combineLatest([this.multiWindowService.onMessage(), this.drawingViewerStore.selectedDrawingId$])
+      .pipe(
+        distinctUntilChanged(),
         map(([_, id]) => id)
-      ).subscribe((drawingId) => {
-        this.drawingViewerStore.loadAnnotationsForDrawing(drawingId)
-      })
+      )
+      .subscribe((drawingId) => {
+        this.resetAnnotations(drawingId, this.drawingChanged);
+      });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isCanvasRefreshEnabled) =>
-        this.canvasRefreshEnabled = isCanvasRefreshEnabled
-      );
+      .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
   }
- 
+
+  private resetAnnotations(drawingId: string, refreshCanvas: boolean) {
+    this.annotationsFacade.toggleCanvasRefresh(refreshCanvas);
+    if (refreshCanvas) {
+      // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
+      this.activeAnnotations = null;
+    }
+
+    this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
+  }
+
   loadAnnotations() {
     const objects = this.annotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))
@@ -136,10 +148,7 @@ export class DrawingViewerComponent implements OnInit {
   }
 
   defineObservables() {
-    this.drawings$ = combineLatest([
-      this.drawingViewerStore.drawingsList$,
-      this.drawingSearchText$,
-    ]).pipe(
+    this.drawings$ = combineLatest([this.drawingViewerStore.drawingsList$, this.drawingSearchText$]).pipe(
       map(([allDrawings, searchText]) => {
         let sortedFiltered = [];
         if (allDrawings && allDrawings.length > 0) {
@@ -183,7 +192,9 @@ export class DrawingViewerComponent implements OnInit {
   }
 
   onNotifyUser(e) {
-    this.canvasCallbackHandler.handleNotifyCallback(e, {});
+    this.canvasCallbackHandler.handleNotifyCallback(e, {
+      //TODO: multi?
+    });
   }
 
   onRotationChangedEvent(event) {
