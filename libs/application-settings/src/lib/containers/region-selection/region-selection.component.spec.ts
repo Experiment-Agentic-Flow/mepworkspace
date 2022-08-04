@@ -144,6 +144,21 @@ describe('RegionSelectionComponent', () => {
         {industry: DiscriminatorIndustry.Electrical, checked: true, localisedIndustry: undefined}
       ]);
     });
+
+    it('should set selectedIndustry to an empty array if the current industry isnt set and the selectedIndustries is null', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ 
+        region: 'UK', 
+        selectedIndustries:null,
+        industry: undefined
+      });
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.companySettingsModel.selectedIndustries).toEqual([]);
+    });
     
     it('should set industry checked to true if the industry is in the selectedIndustries list ', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
