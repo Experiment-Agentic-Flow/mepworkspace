@@ -1,6 +1,9 @@
 import { estimatesQuery } from './estimates.selectors';
 import { MEPEstimateDto } from '../models/dto/estimate';
 import { EstimateError } from '../models/model';
+import { Currency } from '@hcworkspace/ecui/utils-common';
+import { LaborUnits, PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, EstimateStatus, SubJob } from '@hcworkspace/shared/estimates/model';
 
 describe('Estimates Selectors', () => {
 
@@ -14,7 +17,26 @@ describe('Estimates Selectors', () => {
     modifiedDate: Date = undefined,
     customPayload: string = '',
     isDeleted: boolean = true,
-    projectId: string
+    projectId: string,
+    // shared estimate models
+    estimateid: string, // the end user creates this value, it's for their use only and it's not to be confused with an identifier
+    dueDate: Date,
+    measurementSystem: MeasurementSystem,
+    laborUnits: LaborUnits,
+    priceUpdateAvailable: Boolean,
+    datePriceUpdateAvailable: Date,
+    physicalDrawings: PhysicalDrawing[],
+    currency: Currency,
+    mcaaLaborChosen: boolean,
+    region: Region,
+    industry: DiscriminatorIndustry,
+    status: EstimateStatus,
+    contentLanguage: string,
+    isModelBased: boolean,
+    firstDrawingRotation?: number,
+    firstDrawingThumbUri?: string,
+    version?: number,
+    subJobs?: SubJob[],
   ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
@@ -23,13 +45,31 @@ describe('Estimates Selectors', () => {
     modifiedDate,
     customPayload,
     isDeleted,
-    projectId
+    projectId,
+    estimateid,
+    dueDate,
+    measurementSystem,
+    laborUnits,
+    priceUpdateAvailable,
+    datePriceUpdateAvailable,
+    physicalDrawings,
+    currency,
+    mcaaLaborChosen,
+    region,
+    industry,
+    status,
+    contentLanguage,
+    isModelBased,
+    firstDrawingRotation,
+    firstDrawingThumbUri,
+    version,
+    subJobs,
   });
 
   beforeEach(() => {
     storeState = {
       estimates: {
-        list: [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1'), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2')],
+        list: [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])],
         error: new EstimateError('add', 'error'),
         loaded: true,
         selectedEstimate: undefined,
@@ -84,7 +124,7 @@ describe('Estimates Selectors', () => {
   });
 
   it("getSelectedEstimate() should return the current 'error' storeState", () => {
-    const estimate = createEstimate('1', 'test 2', 'DEF', new Date(), new Date(), 'something', false, '3');
+    const estimate = createEstimate('1', 'test 2', 'DEF', new Date(), new Date(), 'something', false, '3', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
     let result = estimatesQuery.getSelectedEstimate(storeState);
     expect(result).toBeUndefined();
 
@@ -113,4 +153,20 @@ describe('Estimates Selectors', () => {
     result = estimatesQuery.getDeletedEstimateId(storeState);
     expect(result).toBe('1');
   });
+
+  it("getSelectedId() should return the current selectedId storeState", () => {
+    let result = estimatesQuery.getSelectedId(storeState);
+    expect(result).toBeUndefined();
+
+    storeState ={
+      estimates:{
+        ...storeState.estimates,
+        selectedId: '1'
+      }
+    }
+
+    result = estimatesQuery.getSelectedId(storeState);
+    expect(result).toBe('1');
+  });
+
 });

@@ -6,6 +6,9 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 import { EstimateService } from './estimate.service';
 import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
 import { of } from 'rxjs';
+import { Currency } from '@hcworkspace/ecui/utils-common';
+import { LaborUnits, PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, EstimateStatus, SubJob } from '@hcworkspace/shared/estimates/model';
 
 const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
@@ -18,7 +21,26 @@ describe(EstimateService.name, () => {
     modifiedDate: Date = undefined,
     customPayload: string = '',
     isDeleted: boolean = true,
-    projectId: string
+    projectId: string,
+    // shared estimate models
+    estimateid: string, // the end user creates this value, it's for their use only and it's not to be confused with an identifier
+    dueDate: Date,
+    measurementSystem: MeasurementSystem,
+    laborUnits: LaborUnits,
+    priceUpdateAvailable: Boolean,
+    datePriceUpdateAvailable: Date,
+    physicalDrawings: PhysicalDrawing[],
+    currency: Currency,
+    mcaaLaborChosen: boolean,
+    region: Region,
+    industry: DiscriminatorIndustry,
+    status: EstimateStatus,
+    contentLanguage: string,
+    isModelBased: boolean,
+    firstDrawingRotation?: number,
+    firstDrawingThumbUri?: string,
+    version?: number,
+    subJobs?: SubJob[],
   ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
@@ -27,7 +49,25 @@ describe(EstimateService.name, () => {
     modifiedDate,
     customPayload,
     isDeleted,
-    projectId
+    projectId,
+    estimateid,
+    dueDate,
+    measurementSystem,
+    laborUnits,
+    priceUpdateAvailable,
+    datePriceUpdateAvailable,
+    physicalDrawings,
+    currency,
+    mcaaLaborChosen,
+    region,
+    industry,
+    status,
+    contentLanguage,
+    isModelBased,
+    firstDrawingRotation,
+    firstDrawingThumbUri,
+    version,
+    subJobs,
   });
 
   beforeEach(() => TestBed.configureTestingModule({
@@ -45,7 +85,7 @@ describe(EstimateService.name, () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
-    const estimates = [estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1'), estimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2')];
+    const estimates = [estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), estimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])];
     service.get().subscribe(result => {
       results.push(result);
     })
@@ -72,7 +112,7 @@ describe(EstimateService.name, () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
-    const est = estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1');
+    const est = estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
     service.getById('1').subscribe(result => {
       results.push(result);
     })
@@ -142,7 +182,7 @@ describe(EstimateService.name, () => {
     spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl-SX' as any)
 
     const results = [];
-    const est = estimate('1', 'code', 'ABC', undefined, undefined, 'customPayload', false, '1');
+    const est = estimate('1', 'code', 'ABC', undefined, undefined, 'customPayload', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
     service.update(est).subscribe(result => {
       results.push(result);
     })
