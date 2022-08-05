@@ -32,7 +32,7 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/model';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { NotificationService } from '../../services/notification.service';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
