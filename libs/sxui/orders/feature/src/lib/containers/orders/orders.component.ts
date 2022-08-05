@@ -8,7 +8,6 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import {
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
-  defaultSecondaryButtonToolbarItem,
   defaultCustomButtonToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -16,7 +15,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
-import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
@@ -34,10 +33,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
   hasUnsavedChanges = false;
+  saveOrderButtonStatus$: Observable<any>;
   sendOrderButtonStatus$: Observable<any>;
   isEmailToSupplierCheckValid$ = new BehaviorSubject<boolean>(false);
   areRequiredOrderDetailsValid$ = new BehaviorSubject<boolean>(false);
   isUserModifiedOrderLineQuantityValid$ = new BehaviorSubject<boolean>(true);
+  areExistingOrderLinesValid = false;
 
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
   @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
@@ -77,6 +78,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.hasUnsavedChanges = false;
       });
 
+    this.saveOrderButtonStatus$ = combineLatest([
+      this.areRequiredOrderDetailsValid$,
+      this.isUserModifiedOrderLineQuantityValid$,
+    ]).pipe(
+      takeUntil(this.unsubscribe$),
+      map(([areRequiredOrderDetailsValid, isExistingOrderLinesWithZeroQty]) =>
+        this.calculateSaveOrderButtonStatus(areRequiredOrderDetailsValid, isExistingOrderLinesWithZeroQty)
+      )
+    );
+
     this.sendOrderButtonStatus$ = combineLatest([
       this.isEmailToSupplierCheckValid$,
       this.areRequiredOrderDetailsValid$,
@@ -113,6 +124,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.hasUnsavedChanges = true;
   }
 
+  orderStatusChanged(newStatus: OrderStatusEnum) {
+    this.order.status = newStatus;
+  }
+
   onOrderLineChanged() {
     this.hasUnsavedChanges = true;
   }
@@ -142,6 +157,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderLineQuantityValidationChanged(event) {
     this.isUserModifiedOrderLineQuantityValid$.next(event);
+  }
+
+  calculateSaveOrderButtonStatus(areRequiredOrderDetailsValid: boolean, isExistingOrderLinesWithZeroQty: boolean) {
+    this.areExistingOrderLinesValid = isExistingOrderLinesWithZeroQty;
+    return { isDisabled: !areRequiredOrderDetailsValid };
   }
 
   calculateSendOrderButtonStatus(
@@ -219,8 +239,13 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         },
       },
       {
-        ...defaultSecondaryButtonToolbarItem,
+        ...defaultCustomButtonToolbarItem,
+        templateCssClass: 'theme-button-primary',
         text: this.translocoService.translateObject('orders.save'),
+        disableItem$: this.saveOrderButtonStatus$.pipe(map((status) => status.isDisabled)),
+        itemClicked: () => {
+          this.saveOrder();
+        },
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -231,6 +256,29 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         tooltipText$: this.sendOrderButtonStatus$.pipe(map((status) => status.tooltipText)),
       },
     ] as MEPToolbarItem[];
+  }
+
+  private saveOrder() {
+    if (this.areExistingOrderLinesValid) {
+      //!MW! -- TODO : Proceed to save
+    } else {
+      if (this.order.status !== OrderStatusEnum.Draft) {
+        this.showZeroQuantityItemsErrorDialog();
+      }
+    }
+  }
+
+  private showZeroQuantityItemsErrorDialog() {
+    const deleteOrderConfirmationKey = 'orders.zeroQtyItemsDialog';
+    const confirmationDialogTitle = `${deleteOrderConfirmationKey}.title`;
+    const confirmationDialogMessage = `${deleteOrderConfirmationKey}.message`;
+    const confirmationDialogCancel = `${deleteOrderConfirmationKey}.ok`;
+
+    this.confirmationDialog.customOkConfirmation(
+      confirmationDialogTitle,
+      confirmationDialogMessage,
+      confirmationDialogCancel
+    );
   }
 
   private confirmDeleteOrder() {

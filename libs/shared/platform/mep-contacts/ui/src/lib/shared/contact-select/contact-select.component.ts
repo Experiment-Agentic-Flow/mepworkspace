@@ -157,7 +157,6 @@ export class ContactSelectComponent implements OnInit {
   chipsValidator(control: AbstractControl) {
     const contactsFromSelectedChips = ((control && control.value) || []) as Contact[];
     const hasInvalidChips = contactsFromSelectedChips.some((contact) => !this.hasValidEmail(contact));
-
     return hasInvalidChips ? { invalidChips: true } : null;
   }
 
