@@ -15,7 +15,7 @@ import {
 } from '@hcworkspace/ecui/estimates/data-access';
 import { EstimatesComponent } from './estimates.component';
 import { ProjectDto, ProjectService, ProjectDetails, ConnectFolderItem } from '@hcworkspace/ecui/projects/data-access';
-import { MEPEstimateDto, EcuiEstimatesFacade, EstimateService } from '@hcworkspace/ecui/estimates/data-access';
+import { MEPEstimateDto, EstimatesFacade, EstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
   WbsTypeDto,
@@ -216,7 +216,7 @@ describe('EstimatesComponent', () => {
 
   it('Coverage - ngOnInit', () => {
     const est = createEstimate('1', 'Estimate 1');
-    const estStub = TestBed.inject(EcuiEstimatesFacade);
+    const estStub = TestBed.inject(EstimatesFacade);
     const spy = spyOnProperty(estStub, 'deletedEstimate$').and.returnValue(of(est.id) as any);
     spyOnProperty(estStub, 'allEstimates$').and.returnValue(of([est]) as any);
     spyOnProperty(estStub, 'getUpdated$').and.returnValue(of(est) as any);
@@ -249,7 +249,7 @@ describe('EstimatesComponent', () => {
     expect(component.allEstimateWbsTypes.length).toBe(1);
 
     //OK delete
-    const facadeStub = TestBed.inject(EcuiEstimatesFacade);
+    const facadeStub = TestBed.inject(EstimatesFacade);
     const svc = spyOn(facadeStub, 'deleteEstimate');
     //const spy1 = spyOn(wbsFacadeStub, 'deleteWbsType');
     component.confirmOk(eventArg);
@@ -273,12 +273,14 @@ describe('EstimatesComponent', () => {
   it('should navigate correctly with navToCreate & navigateToEstimate', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    const selectEstimateSpy = spyOn(facadeStub, 'selectEstimate');
     component.navToCreate();
     expect(routerSpy).toHaveBeenCalled();
 
     component.navigateToEstimate('123');
     expect(routerSpy).toHaveBeenCalled();
-
+    expect(selectEstimateSpy).toHaveBeenCalled();
     spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213' as any);
     component.navigateToEstimate('123');
   });
@@ -296,7 +298,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('error check with estimateFacade while loading', () => {
-    const estimatesFacade = TestBed.inject(EcuiEstimatesFacade);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
     const estLoadError = new EstimateError('load', 'error');
     const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError) as any);
     component.ngOnInit();
@@ -305,7 +307,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('error check with estimateFacade while delete', () => {
-    const estimatesFacade = TestBed.inject(EcuiEstimatesFacade);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
     const estDeleteError = new EstimateError('delete', 'error');
     const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estDeleteError) as any);
     component.ngOnInit();
@@ -314,7 +316,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('error check with estimateFacade while update', () => {
-    const estimateFacade = TestBed.inject(EcuiEstimatesFacade);
+    const estimateFacade = TestBed.inject(EstimatesFacade);
     const estUpdateError = new EstimateError('update', 'error');
     const spy2 = spyOnProperty(estimateFacade, 'error$').and.returnValue(of(estUpdateError) as any);
 
@@ -340,7 +342,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('error check with estimateFacade', () => {
-    const estimateFacade = TestBed.inject(EcuiEstimatesFacade);
+    const estimateFacade = TestBed.inject(EstimatesFacade);
     const estUpdateError = new EstimateError('add', 'error');
     const spy2 = spyOnProperty(estimateFacade, 'error$').and.returnValue(of(estUpdateError) as any);
     component.ngOnInit();
@@ -385,7 +387,7 @@ describe('EstimatesComponent', () => {
       },
     } as any);
 
-    const estimatesFacade = TestBed.inject(EcuiEstimatesFacade);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
     const estLoadError = new EstimateError('create', 'estimateAlreadyExists');
     const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError) as any);
     component.ngOnInit();
@@ -399,7 +401,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('Estimate duplication error - other', () => {
-    const estimatesFacade = TestBed.inject(EcuiEstimatesFacade);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
     const estLoadError = new EstimateError('create', 'other');
     const spy1 = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(estLoadError) as any);
     component.ngOnInit();
@@ -562,7 +564,7 @@ describe('EstimatesComponent', () => {
     component.confirmModal.value = component.estimates[0].name + '.1';
 
     // Click OK
-    const facade = TestBed.inject(EcuiEstimatesFacade);
+    const facade = TestBed.inject(EstimatesFacade);
     const spy = spyOn(facade, 'createEstimate');
     component.confirmOk({});
     expect(spy).toHaveBeenCalled();
@@ -681,7 +683,7 @@ describe('EstimatesComponent', () => {
     const spy2 = spyOn(projectSvc, 'getDetails').and.returnValue(of(projectDetails) as any);
     component.projectId = p2.id;
 
-    const estimateSvc = TestBed.inject(EcuiEstimatesFacade);
+    const estimateSvc = TestBed.inject(EstimatesFacade);
     const spy3 = spyOnProperty(estimateSvc, 'allEstimates$').and.returnValue(
       of([{ id: '1', name: 'Estimate 1', projectId: p1.id } as MEPEstimateDto]) as any
     );

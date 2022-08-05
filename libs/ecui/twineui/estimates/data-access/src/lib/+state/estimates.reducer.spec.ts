@@ -1,6 +1,9 @@
 import { EstimatesLoaded, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError } from './estimates.actions';
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
 import { MEPEstimateDto } from '../models/dto/estimate';
+import { LaborUnits, PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, EstimateStatus, SubJob } from '@hcworkspace/shared/estimates/model';
+import { Currency } from '@hcworkspace/ecui/utils-common';
 
 describe('Estimates Reducer', () => {
   const createEstimate = (
@@ -11,7 +14,26 @@ describe('Estimates Reducer', () => {
     modifiedDate: Date = undefined,
     customPayload: string = '',
     isDeleted: boolean = true,
-    projectId: string
+    projectId: string,
+    // shared estimate models
+    estimateid: string, // the end user creates this value, it's for their use only and it's not to be confused with an identifier
+    dueDate: Date,
+    measurementSystem: MeasurementSystem,
+    laborUnits: LaborUnits,
+    priceUpdateAvailable: Boolean,
+    datePriceUpdateAvailable: Date,
+    physicalDrawings: PhysicalDrawing[],
+    currency: Currency,
+    mcaaLaborChosen: boolean,
+    region: Region,
+    industry: DiscriminatorIndustry,
+    status: EstimateStatus,
+    contentLanguage: string,
+    isModelBased: boolean,
+    firstDrawingRotation?: number,
+    firstDrawingThumbUri?: string,
+    version?: number,
+    subJobs?: SubJob[],
   ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
@@ -20,7 +42,25 @@ describe('Estimates Reducer', () => {
     modifiedDate,
     customPayload,
     isDeleted,
-    projectId
+    projectId,
+    estimateid,
+    dueDate,
+    measurementSystem,
+    laborUnits,
+    priceUpdateAvailable,
+    datePriceUpdateAvailable,
+    physicalDrawings,
+    currency,
+    mcaaLaborChosen,
+    region,
+    industry,
+    status,
+    contentLanguage,
+    isModelBased,
+    firstDrawingRotation,
+    firstDrawingThumbUri,
+    version,
+    subJobs,
   });
 
   describe('unknown action', () => {
@@ -34,7 +74,7 @@ describe('Estimates Reducer', () => {
   describe('Should check each actions', () => {
     it('should check load, add, update, delete, clear and all error', () => {
       //load
-      const estimates = [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1'), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2')];
+      const estimates = [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])];
       const loadAction = new EstimatesLoaded(estimates);
       const loadResult: EstimatesState = estimatesReducer(initialEstimatesState, loadAction);
 
@@ -51,7 +91,7 @@ describe('Estimates Reducer', () => {
       expect(loadErrorResult.error.message).toBe('error');
 
       //create
-      const createAction = new EstimateCreated(createEstimate('3', 'test 2', 'DEF', new Date(), new Date(), 'something', false, '3'));
+      const createAction = new EstimateCreated(createEstimate('3', 'test 2', 'DEF', new Date(), new Date(), 'something', false, '3', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []));
       const createResult: EstimatesState = estimatesReducer(loadErrorResult, createAction);
 
       expect(createResult.createdEstimateId).toBe('3');
