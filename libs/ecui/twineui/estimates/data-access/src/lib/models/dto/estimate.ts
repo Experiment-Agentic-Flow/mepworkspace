@@ -1,6 +1,6 @@
 import { DiscriminatorIndustry, LaborUnits, PhysicalDrawing, Region } from "@hcworkspace/data-models/estimate-models";
 import { Currency, FormatParse } from "@hcworkspace/ecui/utils-common";
-import { EstimateStatus, MeasurementSystem, SubJob } from "@hcworkspace/shared/estimates/model";
+import { EstimateStatus, MeasurementSystem, SubJob } from "@hcworkspace/shared/estimating/estimates/model";
 
 // Estimate View/input
 export class MEPEstimateDto {
