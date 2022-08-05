@@ -224,7 +224,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   showAddItemScreen: boolean;
   enable2DTakeOff: boolean;
-  featureEnableWbsQuantities: boolean = true;
+  featureEnableWbsQuantities: boolean = false;
+  includeWbsTableInViewManager: boolean = false;
+  includeTotalsByWbsInViewManager: boolean = false;
+
   //commandExecuter: EstimateItemsExecuter;
   eiSpreadCmdExecuter: EstimateItemsSpreadsheetRowCellCommandExecuter;
   tpiSpreadCmdExecuter: TotalsPageItemsSpreadsheetRowCellCommandExecuter;
@@ -329,9 +332,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
 
-  private createEstItemViewFromWbsLabel: string = "";
-  private includeWbsTableInViewManager = false;
-  private includeTotalsByWbsInViewManager = false;
+  //private createEstItemViewFromWbsLabel: string = "";
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -1342,11 +1343,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         wbsViewExists = this.views.any(viewInfo => this.transition.defaultTwineViews.isTotalsByWbsView(viewInfo, wbsHierarchy));
       }
 
-      let buttonKey = "estimates.views.createWbsTotalEstItemViewLabel";
-      if (wbsViewExists)
-        buttonKey = "estimates.views.showWbsTotalEstItemViewLabel";
+      // let buttonKey = "estimates.views.createWbsTotalEstItemViewLabel";
+      // if (wbsViewExists)
+      //   buttonKey = "estimates.views.showWbsTotalEstItemViewLabel";
 
-      this.createEstItemViewFromWbsLabel = this.translation.translate(buttonKey);
+      // this.createEstItemViewFromWbsLabel = this.translation.translate(buttonKey);
 
       this.updateGridGolumnsForWbsType(viewInfo, wbsHierarchy, wbsType);
 
