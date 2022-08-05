@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Resolve, Router, RouterStateSnapshot } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { Actions, ofType } from '@ngrx/effects';
@@ -43,7 +43,7 @@ export class EstimatesResolverService implements Resolve<boolean> {
                 alert(
                   'During the beta testing for the new LiveCount, only jobs whose name starts with "LiveCount Beta" can be opened. Please copy or rename the job if you want to open this job with the new LiveCount.'
                 );
-                
+
                 // this is necessary to rename an open job from Desktop application.
                 this.estimatesFacade.loadEstimatesSuccess([nextEstimate]);
                 this.estimatesFacade.setNextEstimate(null);
