@@ -12,6 +12,7 @@
     <div class="details-container">
       <mep-sxui-order-details
         (orderDetailsChanged)="onOrderDetailsChanged()"
+        (orderStatusChanged)="orderStatusChanged($event)"
         (orderEmailToSupplierCheckChanged)="onOrderEmailToSupplierCheckChanged($event)"
         (orderRequiredDetailsValidationChanged)="onOrderRequiredDetailsValidationChanged($event)"
       ></mep-sxui-order-details>

@@ -17,7 +17,7 @@
   "billingAddress": "Rechnungsadresse",
   "internalNotes": "Interne Notizen",
   "save": "Speichern",
-  "sendOrder" :{
+  "sendOrder": {
     "buttonLabel": "Bestellung senden",
     "enabledButtonTooltip": "Bestellung senden",
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Bestellung per E-Mail an den Lieferanten\" muss eingestellt werden, um eine Bestellung zu senden",
@@ -70,5 +70,12 @@
     "message": "Es gibt ungespeicherte Änderungen an der Bestellung. Beim Fortfahren werden diese Änderungen verworfen.",
     "cancel": "Abbrechen",
     "continue": "Fortfahren"
-  }
+  },
+  "zeroQtyItemsDialog": {
+    "title": "Nullmengen-Positionen",
+    "message": "Die Bestellung kann nicht gespeichert werden, wenn sie Positionen mit Nullmengen enthält. Bitte entfernen oder ändern Sie diese",
+    "ok": "OK"
+  },
+  "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
+  "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden"
 }

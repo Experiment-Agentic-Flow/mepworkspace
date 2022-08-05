@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -19,6 +19,7 @@ export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
   @Output() orderDetailsChanged = new EventEmitter();
+  @Output() orderStatusChanged = new EventEmitter<OrderStatusEnum>();
   @Output() orderEmailToSupplierCheckChanged = new EventEmitter<boolean>();
   @Output() orderRequiredDetailsValidationChanged = new EventEmitter<boolean>();
 
@@ -50,8 +51,6 @@ export class OrderDetailsComponent implements OnInit {
       this.setupOrderStatuses();
     });
 
-    this.setupOrderForm();
-
     this.ordersFacade.order$
       .pipe(
         filter((order) => !!order),
@@ -59,8 +58,28 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe((order) => {
         this.order = cloneDeep(order);
+        this.setupOrderForm();
         this.resetForm();
       });
+  }
+
+  onStatusChanged(event) {
+    this.order.status = event.key;
+    this.orderForm.markAsDirty();
+    this.orderForm.get('status').setValue(event.key);
+    this.forceRevalidation();
+    this.orderStatusChanged.emit(this.order.status);
+  }
+
+  private forceRevalidation() {
+    const contactEmails = this.orderForm.get('contactEmails');
+    contactEmails.setValue(contactEmails.value);
+
+    const requiredByDate = this.orderForm.get('requiredByDate');
+    requiredByDate.setValue(requiredByDate.value);
+
+    const shippingAddress = this.orderForm.get('shippingAddress');
+    shippingAddress.setValue(shippingAddress.value);
   }
 
   onSelectedContactsChange(event) {
@@ -78,14 +97,24 @@ export class OrderDetailsComponent implements OnInit {
   whitespaceValidator(control: AbstractControl) {
     const value = control?.value?.toString() || '';
     const isEmpty = value.trim() === '';
-    return isEmpty ? { whitespace: true } : null;
+    return isEmpty && this.order.status !== OrderStatusEnum.Draft ? { whitespace: true } : null;
   }
 
   contactEmailsValidator(control: AbstractControl) {
+    const hasInvalidChips = !this.contactSelectComponent?.validateSelectedContacts();
+    if (hasInvalidChips) {
+      return { invalidChips: true };
+    }
+
     const value = control?.value || [];
     const isEmpty = value.length === 0;
+    return isEmpty && this.order.status !== OrderStatusEnum.Draft ? { required: true } : null;
+  }
 
-    return isEmpty ? { required: true } : null;
+  requiredByDateValidator(control: AbstractControl) {
+    const value = control?.value || undefined;
+    const isEmpty = !value;
+    return isEmpty && this.order.status !== OrderStatusEnum.Draft ? { required: true } : null;
   }
 
   private setupOrderStatuses() {
@@ -113,9 +142,9 @@ export class OrderDetailsComponent implements OnInit {
     this.orderForm = this.formBuilder.group({
       status: null,
       isEmailToSupplier: false,
-      contactEmails: [[], [this.contactEmailsValidator]],
-      requiredByDate: [null, Validators.required],
-      shippingAddress: [null, [this.whitespaceValidator]],
+      contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
+      requiredByDate: [null, [this.requiredByDateValidator.bind(this)]],
+      shippingAddress: [null, [this.whitespaceValidator.bind(this)]],
       internalNotes: null,
     });
 

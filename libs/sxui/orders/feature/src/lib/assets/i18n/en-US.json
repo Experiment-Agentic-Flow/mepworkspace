@@ -17,7 +17,7 @@
   "billingAddress": "Billing Address",
   "internalNotes": "Internal Notes",
   "save": "Save",
-  "sendOrder" :{
+  "sendOrder": {
     "buttonLabel": "Send Order",
     "enabledButtonTooltip": "Send Order",
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Email order to supplier\" needs to be set to send an order",
@@ -70,5 +70,12 @@
     "message": "There are unsaved changes to the purchase order. Proceeding will discard these changes.",
     "cancel": "Cancel",
     "continue": "Proceed"
-  }
+  },
+  "zeroQtyItemsDialog": {
+    "title": "Zero Quantity Items",
+    "message": "The purchase order can not be saved with zero quantity items included, please remove or amend them",
+    "ok": "OK"
+  },
+  "requiredByDateWarning": "A Need By Date must be entered",
+  "shippingAddressWarning": "A shipping address must be entered"
 }
