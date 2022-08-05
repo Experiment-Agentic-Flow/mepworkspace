@@ -3,7 +3,7 @@ import { MEPEstimateDto } from '../models/dto/estimate';
 import { EstimateError } from '../models/model';
 import { Currency } from '@hcworkspace/ecui/utils-common';
 import { LaborUnits, PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem, EstimateStatus, SubJob } from '@hcworkspace/shared/estimates/model';
+import { MeasurementSystem, EstimateStatus, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Estimates Selectors', () => {
 

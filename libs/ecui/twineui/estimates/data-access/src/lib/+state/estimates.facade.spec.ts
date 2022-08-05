@@ -16,7 +16,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 import { EMPTY, of } from 'rxjs';
 import { LaborUnits, PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem, EstimateStatus, SubJob } from '@hcworkspace/shared/estimates/model';
+import { MeasurementSystem, EstimateStatus, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/ecui/utils-common';
 import { estimatesQuery } from './estimates.selectors';
 

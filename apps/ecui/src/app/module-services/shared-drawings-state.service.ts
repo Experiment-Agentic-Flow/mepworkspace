@@ -10,7 +10,7 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
