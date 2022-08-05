@@ -65,6 +65,10 @@ describe('OrderItemsComponent', () => {
         customOkConfirmation: () => ({ afterClosed$: EMPTY }),
       });
 
+      const toastServiceStub = MockService(MepToastService, {
+        success: () => {},
+        error: () => {},
+      });
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [OrderItemsComponent, MockComponent(MEPGridComponent)],
@@ -74,6 +78,7 @@ describe('OrderItemsComponent', () => {
           { provide: OrderItemsGridConfig, useFactory: () => gridConfigFactoryStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+          { provide: MepToastService, useFactory: () => toastServiceStub },
           { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
@@ -308,9 +313,22 @@ describe('OrderItemsComponent', () => {
   });
 
   describe('Quantity Changed', () => {
-    it('should call orderQuantityUpdated when the quantity cell is edited', () => {
-      const ordersFacade = TestBed.inject(OrdersFacade);
+    let isRecalculateOrderLineFailureSubject;
+    let ordersFacade: OrdersFacade;
+    let toastService: MepToastService;
+    beforeEach(() => {
+      ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'orderLineQuantityUpdated');
+      isRecalculateOrderLineFailureSubject = new Subject();
+      ordersFacade.isRecalculateOrderLineFailure$ = isRecalculateOrderLineFailureSubject.asObservable();
+      toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject')
+        .withArgs('ordersGrid.saveOrderQuantityUpdateFailed' as any)
+        .and.returnValue(<any>'saveOrderQuantityUpdateFailed');
+    });
+    it('should call orderQuantityUpdated when the quantity cell is edited', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const rowUpdateArgs = <any>{
         newData: { quantity: 2 },
@@ -322,12 +340,14 @@ describe('OrderItemsComponent', () => {
         },
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-
+      
       expect(ordersFacade.orderLineQuantityUpdated).toHaveBeenCalled();
     });
 
     it('should emit the orderLineChanged event when the quantity cell is edited', () => {
       spyOn(component.orderLineChanged, 'emit');
+      ordersFacade.isRecalculateOrderLineFailure$ = isRecalculateOrderLineFailureSubject.asObservable();
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const rowUpdateArgs = <any>{
         newData: { quantity: 2 },
@@ -376,6 +396,24 @@ describe('OrderItemsComponent', () => {
       mepGrid.gridOptions.onEditCanceled(rowEditCanceledArgs);
 
       expect(component.orderLineQuantityValidationChanged.emit).not.toHaveBeenCalled();
+    });
+
+    describe('Recalculate order line result ', () => {
+      
+      it('should show toast message when order line recalcullation failed', () => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const rowUpdateArgs = <any>{
+          newData: { quantity: 2 },
+          oldData: {
+            id: 'test-id',
+          },
+        };
+
+        mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+        isRecalculateOrderLineFailureSubject.next();
+        expect(toastService.error).toHaveBeenCalledWith('saveOrderQuantityUpdateFailed');
+      });
     });
   });
 });
