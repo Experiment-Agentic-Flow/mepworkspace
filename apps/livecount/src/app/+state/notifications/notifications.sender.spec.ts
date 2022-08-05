@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { DetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
@@ -17,6 +18,7 @@ describe('NotificationsSender', () => {
   let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
   let notificationsSender: NotificationsSender;
+  let detachedWindowService: DetachedWindowService;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
@@ -34,6 +36,10 @@ describe('NotificationsSender', () => {
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.selectedId$ = NEVER;
     spyOnAllFunctions(drawingsFacade);
+
+    detachedWindowService = MockService(DetachedWindowService);
+    spyOnAllFunctions(detachedWindowService);
+    (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(false);
 
     notificationsSender = TestBed.configureTestingModule({
       providers: [
