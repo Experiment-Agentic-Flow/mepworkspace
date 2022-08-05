@@ -1056,14 +1056,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleHoverPanel(event.data.tooltipInfo);
         break;
       case CANVAS_CALLBACK_NAME.linkedViewPointPlaced:
-        this.linkedViewService.linkAdded(this.getAnnotationObjectsAsAnnotationGroup(event.data.linkData), {
-          a: event.data.viewData.zoomValue,
-          b: 0,
-          c: 0,
-          d: event.data.viewData.zoomValue,
-          tx: event.data.viewData.absolutePanX,
-          ty: event.data.viewData.absolutePanY,
-        });
+        const existingGroup = this.annotationGroups.find((g) => g.id === event.data.linkData[0].groupId);
+        this.linkedViewService.linkAdded(
+          this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+            event.data.linkData,
+            this.activeDrawing.id,
+            this.selectedEstimateId,
+            this.selectedSubJob?.id,
+            existingGroup
+          ),
+          {
+            a: event.data.viewData.zoomValue,
+            b: 0,
+            c: 0,
+            d: event.data.viewData.zoomValue,
+            tx: event.data.viewData.absolutePanX,
+            ty: event.data.viewData.absolutePanY,
+          }
+        );
         break;
       case CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds: {
         this.annotationFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
@@ -1205,34 +1215,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       );
     });
     this.toggleQuantityPopup(false);
-  }
-
-  private getAnnotationObjectsAsAnnotationGroup(objects: (Annotation & { rawShape: string })[]): AnnotationGroup {
-    const partialGroup = this.annotationSerializer.groupObjects(objects);
-    const existingGroup = this.annotationGroups.find((g) => g.id === objects[0].groupId);
-    let annotationGroup: AnnotationGroup;
-
-    if (existingGroup) {
-      const groupClone = cloneDeep(existingGroup);
-      annotationGroup = {
-        ...groupClone,
-        ...partialGroup,
-      };
-    } else {
-      annotationGroup = {
-        ...partialGroup,
-        id: objects[0].groupId,
-        drawingId: this.activeDrawing.id,
-        estimateId: this.selectedEstimateId,
-        estimateLineItemId: objects[0].takeoffId,
-        multiPageId: objects[0].multiPageId,
-        subJobId: this.selectedSubJob?.id,
-        totalIsoLength: partialGroup?.annotations[1]?.isIsometric
-          ? JSON.parse(objects[1]?.rawShape).totalIsoLength
-          : null,
-      } as AnnotationGroup;
-    }
-    return annotationGroup;
   }
 
   onCanvasInputRequiredEvent(event: CanvasCallback) {
