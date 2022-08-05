@@ -1110,7 +1110,7 @@
     "lastNameRequired": "Last name is required",
     "emailIsInvalid": "Email is invalid",
     "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
-    "pleaseAddContact": "Please add a contact first",
+    "emailAddressRequired": "Please add a contact first",
     "sidePanelButton": "Create Contact",
     "contactsPanel": {
       "titleForCreate": "Create Contact",
