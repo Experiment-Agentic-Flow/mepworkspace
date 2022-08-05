@@ -213,6 +213,31 @@ describe('HttpInterceptService', () => {
     expect(logSpy).not.toHaveBeenCalled();
   });
 
+  it('should NOT log error for http status code 400', () => {
+    const logsFacade = TestBed.inject(LogsFacade);
+    const logSpy = spyOn(logsFacade, 'saveLog');
+
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine
+      .createSpy('handle')
+      .and.returnValue(throwError(new HttpErrorResponse({ status: 400 })));
+
+    const fakeRequest = {
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
+    } as any;
+
+    const subject = TestBed.inject(HttpInterceptService);
+    subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
+      () => {},
+      () => {}
+    );
+
+    expect(logSpy).not.toHaveBeenCalled();
+  });
+
   it('should log all non authentication related http request failures', () => {
     const logsFacade = TestBed.inject(LogsFacade);
     const logSpy = spyOn(logsFacade, 'saveLog');

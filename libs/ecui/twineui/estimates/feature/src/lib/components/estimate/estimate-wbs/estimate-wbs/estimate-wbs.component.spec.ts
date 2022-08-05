@@ -82,35 +82,36 @@ describe('EstimateWbsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should check ngOnInit - AllSystemWbses, delete wbstype', () => {
-    component.estimate = new Estimate('3', 'test');
-    component.estimate.projectId = '1';
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
+  //no longer needed
+  // it('should check ngOnInit - AllSystemWbses, delete wbstype', () => {
+  //   component.estimate = new Estimate('3', 'test');
+  //   component.estimate.projectId = '1';
+  //   component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
 
-    const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
-    const wbses = [];
-    let wbs = new WbsTypeDto();
-    wbs.id = '1';
-    wbs.isOnline = true;
-    wbs.wbsTypeClient = WbsTypeClients.system;
-    wbses.push(wbs);
+  //   const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
+  //   const wbses = [];
+  //   let wbs = new WbsTypeDto();
+  //   wbs.id = '1';
+  //   wbs.isOnline = true;
+  //   wbs.wbsTypeClient = WbsTypeClients.system;
+  //   wbses.push(wbs);
 
-    wbs = new WbsTypeDto();
-    wbs.id = '2';
-    wbs.isOnline = true;
-    wbs.wbsTypeClient = WbsTypeClients.estimate;
-    wbs.clientId = '3';
-    wbses.push(wbs);
+  //   wbs = new WbsTypeDto();
+  //   wbs.id = '2';
+  //   wbs.isOnline = true;
+  //   wbs.wbsTypeClient = WbsTypeClients.estimate;
+  //   wbs.clientId = '3';
+  //   wbses.push(wbs);
 
-    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
-    component.ngOnInit();
-    expect(component.wbsHierarchies.length).toBe(0);
+  //   //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
+  //   component.ngOnInit();
+  //   expect(component.wbsHierarchies.length).toBe(0);
 
-    component.estimate = new Estimate('4', 'test1');
-    component.estimate.projectId = '1';
+  //   component.estimate = new Estimate('4', 'test1');
+  //   component.estimate.projectId = '1';
 
-    component.notifyOpenWbsItems(wbs);
-  });
+  //   component.notifyOpenWbsItems(wbs);
+  // });
 
   // it('should check else part of ngOnInit - AllSystemWbses', () => {
   //   const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);

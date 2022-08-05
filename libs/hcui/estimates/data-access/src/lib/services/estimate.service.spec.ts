@@ -6,7 +6,7 @@ import { httpStreamMocker } from './http-stream-mocker';
 import { HcuiEstimatesConfig } from '../config/estimates.config';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
-import { DRAFT } from '@hcworkspace/shared/estimates/model';
+import { DRAFT } from '@hcworkspace/shared/estimating/estimates/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 describe('EstimateService', () => {
