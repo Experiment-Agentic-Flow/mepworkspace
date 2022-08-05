@@ -1,4 +1,4 @@
-import { EstimatesConfig } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Injectable } from '@angular/core';
 
 @Injectable()

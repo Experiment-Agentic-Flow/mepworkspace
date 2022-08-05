@@ -16,14 +16,16 @@ import {
 import { Wbs, WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
-import { BrowserListItem } from '@hcworkspace/ecui/estimates/data-access';
+import { AddEstimateTakeoffItem, BrowserListItem } from '@hcworkspace/ecui/estimates/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/estimates/feature';
 import {
   BsConfirmModalComponent,
   TableComponent,
   FormulaDefinitionChanges,
   MoreKeys,
-  UiCommonModule
+  UiCommonModule,
+  ConfirmModalData,
+  TextInputLogic
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CompiledFormulaResult, FormulaEngineErrorReturn } from '@hcworkspace/ecui/formula-engine/data-access';
@@ -37,6 +39,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 /* TODO: REvisit
 Commented out due to strange error below:
@@ -83,6 +86,9 @@ describe(EditAssembliesContainerComponent.name, () => {
     },
     assemblyFormulaRepository: <any>{
       deleteAssembly(assembly: any) {
+        return;
+      },
+      deleteAssemblyMemberById(id: any){
         return;
       }
     },
@@ -214,6 +220,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
   it('should return selected flat wbs types', () => {
     //component.library.systemWbsTypes = new Array<WbsTypeVM>();
+    expect(component.selectedFlatWbsTypes.length).toBe(0);
     component.library.wbsHierarchies = [];
 
     let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 1);
@@ -263,14 +270,17 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.assemblyMember = new AssemblyMember();
     component.assemblyMember.id = '1';
     component.assembly.formulaMetaData =
-      '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
+      '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": ["old"], "formulasUsed": [], "errors": []}';
     component.assemblyMembers.push(component.assemblyMember);
 
     component.onChangeMember({ fieldName: FieldPath.nameof<AssemblyMember>('unit'), value: 'sqft' });
     expect(component.assemblyMember.unit).toBe('sqft');
 
     component.assemblyVariable = new Variable();
-    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: '', newValue: 'bag' });
+    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
+
+    component.units = [new UnitWithCode('old',new UnitBase('unit','type','unit type',1,1)), new UnitWithCode('bag',new UnitBase('unit','type','unit type',1,1))]
+    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('unit'), oldValue: 'old', newValue: 'bag' });
     expect(component.assemblyVariable.unit).toEqual('bag');
   });
 
@@ -319,6 +329,25 @@ describe(EditAssembliesContainerComponent.name, () => {
 
     component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>("initialValue"), oldValue: 1, newValue: undefined });
     expect(component.assemblyVariable.initialValue).toBe(undefined);
+
+    component.assemblyVariable.name = "variable";
+    component.assemblyVariables = [component.assemblyVariable];
+    component.assemblyMember.formulaMetaData =
+    '{"isProcedure": false, "hasDefinitionError": true, "variablesUsed": ["old"], "formulasUsed": [], "errors": []}';
+    component.assemblyMember.formulaDefinition =  'old * 2';
+
+    component.assemblyMembers = [component.assemblyMember];
+    component.assembly.formulaMetaData =
+    '{"isProcedure": false, "hasDefinitionError": true, "variablesUsed": ["old"], "formulasUsed": [], "errors": []}';
+    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
+    expect(component.assemblyVariable.name).toBe('variable');
+
+    component.assemblyMembers = [component.assemblyMember];
+    component.assembly.formulaMetaData =
+    '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": ["old"], "formulasUsed": [], "errors": []}';
+    component.onChangeVariable({ fieldName: FieldPath.nameof<Variable>('name'), oldValue: 'old', newValue: 'variable' });
+    expect(component.assemblyVariable.name).toBe('variable');
+
   });
 
   it('on Item Add', () => {
@@ -332,6 +361,8 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.assembly.wbses = {};
 
     component.assemblyMember = new AssemblyMember();
+    component.onSetMemberItem(new AddEstimateTakeoffItem());
+
     component.onSetMemberItem(assemblyMemberData);
     expect(component.assemblyMember.description).toBe('desc');
     expect(component.assemblyMember.code).toBe('code');
@@ -348,7 +379,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.setAssembly = undefined;
     expect(component.assembly).toBeDefined();
 
-    const assembly = new Assembly();
+    let assembly = new Assembly();
     assembly.id = '1';
     assembly.code = '1';
     const assemblyMember = new AssemblyMember();
@@ -362,6 +393,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     const assemblyVariables = [];
     assemblyVariable.name = 'variable 1';
     //assemblyVariable.variableType = AssemblyVariableType.Dimensional;
+    assemblyVariables.push(assemblyVariable);
     assemblyVariables.push(assemblyVariable);
     assembly.variables = assemblyVariables;
     assembly.members = assemblyMembers;
@@ -393,6 +425,17 @@ describe(EditAssembliesContainerComponent.name, () => {
     const spy = TestBed.inject(FormulaEngineManager);
     spyOn(spy, 'validateFormula').and.returnValue(of(result) as any);
 
+    component.setAssembly = assembly;
+    expect(component.assembly).toBeDefined();
+
+    assembly = new Assembly();
+    assembly.id = '1';
+    assembly.code = '1';
+    assembly.formulaDefinition = '10 * 2';
+    assembly.formulaMetaData =
+    '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
+    assembly.variables = undefined;
+    
     component.setAssembly = assembly;
     expect(component.assembly).toBeDefined();
 
@@ -462,6 +505,10 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.assemblyMemberDeleteConfirmModal = undefined;
     component.showAssemblyMemberDeleteConfirmModal();
     expect(component.assemblyMemberDeleteConfirmModal).toBeUndefined();
+
+    component.assemblyMemberDeleteConfirmModal = new BsConfirmModalComponent();
+    component.showAssemblyMemberDeleteConfirmModal();
+    expect(component.assemblyMemberDeleteConfirmModal.validatorBlur({value: 'new'})).toBeTruthy();
   });
 
   it('else part with deleteAssemblyMember', () => {
@@ -576,6 +623,10 @@ describe(EditAssembliesContainerComponent.name, () => {
     component.assemblyVariableDeleteConfirmModal = undefined;
     component.showAssemblyVariableDeleteConfirmModal(false);
     expect(component.assemblyVariableDeleteConfirmModal).toBeUndefined();
+
+    component.assemblyVariableDeleteConfirmModal = new BsConfirmModalComponent();
+    component.showAssemblyVariableDeleteConfirmModal(false);
+    expect(component.assemblyVariableDeleteConfirmModal.validatorBlur({value: 'new'})).toBeTruthy();
   });
 
   it('on members Row order change', () => {
@@ -703,6 +754,10 @@ describe(EditAssembliesContainerComponent.name, () => {
     const spy = spyOn(component, 'saveAssembly');
     component.onFormulaChanged(changes);
     // expect(spy).toHaveBeenCalled();
+
+    component.assembly = undefined;
+    component.onFormulaChanged(changes, true);
+
   });
 
   it('should select the next row on deleting a member', () => {
@@ -755,8 +810,8 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   //TODO: fix it
-  xit('should validate error', () => {
-    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$').and.returnValue(throwError('error') as any);    
+  it('should validate error', () => {
+    spyOnProperty(assembliesFacadeStub, 'createAssemblyError$').and.returnValue(of(undefined));    
     component.ngOnInit();
     expect(component.showSnackbar).toBeTruthy();
   })
@@ -786,25 +841,96 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('should remove deleted wbses', () => {  
+    component.removeWbsHierarchyIds = undefined;
+
     let wbsItem = new Wbs();
     wbsItem.id = "001";
     wbsItem.wbsType = new WbsTypeVM();
     wbsItem.wbsType.code = 'testWbs';
     wbsItem.wbsType.wbsHierarchyId = 'removewbs';
+    component.removeWbsHierarchyIds = ['removewbs'];
+
     component.assembly.wbses = { ['testWbs']: wbsItem };
+    component.removeWbsHierarchyIds = ['remove'];
+
     component.removeWbsHierarchyIds = ['removewbs'];
     expect(component.assembly.wbses[wbsItem.wbsType.code]).toBeUndefined();
   });
+
+  it("to String Safe",()=>{
+    expect(component.toStringSafe(1)).toEqual("");
+    expect(component.toStringSafe('1')).toEqual("1");
+  });
+
+  it('should confirm assembly Member Delete',()=>{
+    let member = new AssemblyMember();
+    member.id = '1';
+    member.description = 'name';
+    member.formulaDefinition = 'formula';
+    member.unit = 'sqft';
+    member.formulaMetaData =
+      '{"isProcedure":false,"hasDefinitionError":false,"variablesUsed":[],"formulasUsed":[],"errors":[]}';
+
+    let member1 = new AssemblyMember();
+    member1.id = undefined;
+    member1.description = 'name1';
+    member1.unit = 'sqft';
+
+    let member2 = new AssemblyMember();
+    member2.id = '2';
+    member2.description = 'name2';
+    member2.unit = 'sqft';
+
+    component.assemblyMember = member;
+    component.assembly.members = [member, member1, member2];
+    component.assemblyMembers = [member, member1, member2];
+    component.deleteDefinedMember = member;
+    expect(component.assemblyMembers.length).toEqual(3);
+
+    component.assemblyMemberDeleteConfirmOk();
+    expect(component.assemblyMembers.length).toEqual(2);
+
+    component.assemblyMember = member1;
+    component.assembly.members = [member1, member2];
+    component.assemblyMembers = [member1, member2];
+    component.deleteDefinedMember = member1;
+    component.assemblyMemberDeleteConfirmOk();
+    expect(component.assemblyMembers.length).toEqual(1)
+  })
   
+  it('should initialize Assembly Members', () => {
+
+    component.assemblyMembers = undefined;
+    component.doAssemblyValidate(new Assembly());
+    component.assembly = undefined;
+    component.initializeAssemblyMembers();
+    
+    component.assembly = new Assembly();
+    component.assembly.id = '1234';
+    component.assembly.formulaMetaData = 'formula 1';
+
+    let member1 = new AssemblyMember();
+    member1.id = undefined;
+    member1.description = 'name1';
+    member1.unit = 'sqft';
+    member1.order = 1;
+
+    let member2 = new AssemblyMember();
+    member2.id = '2';
+    member2.description = 'name2';
+    member2.unit = 'sqft';
+    member2.order = 2;
+
+    member1.formulaMetaData = '{"isProcedure":false,"hasDefinitionError":false,"variablesUsed":[],"formulasUsed":[],"errors":[]}';
+    component.assembly.members = [member1, member2];
+    component.assembly.variables = undefined;
+    component.assemblyMembers = [];
+    component.initializeAssemblyMembers();
+
+    expect(component.assemblyMembers.length).toEqual(2);
+  });
+
   afterAll(() => {
     TestBed.resetTestingModule();
   });
-  // TODO: Revisit
-  xit('on members order change', fakeAsync(() => {
-
-    component.onMembersRowOrderChange();
-    tick(0);
-    expect(component.membersColumnHeadersLogic.rows.length).toEqual(component.assemblyMembers.length);
-    
-  }));
 });
