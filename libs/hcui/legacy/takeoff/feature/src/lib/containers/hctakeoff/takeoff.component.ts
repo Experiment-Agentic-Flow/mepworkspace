@@ -20,7 +20,7 @@ import {
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import notify from 'devextreme/ui/notify';
 import cloneDeep from 'lodash/cloneDeep';
