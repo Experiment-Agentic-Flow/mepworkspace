@@ -23,7 +23,6 @@ export class DrawingViewerStore extends ComponentStore<DrawingViewerState> {
     super({ annotations: [], drawingsList: [], selectedDrawingId: '' });
   }
   annotations$: Observable<AnnotationGroup[]> = this.select((state) => state.annotations);
-  drawingsList$: Observable<Drawing[]> = this.select((state) => state.drawingsList);
   selectedDrawingId$: Observable<string> = this.select((state) => state.selectedDrawingId);
   selectedDrawing$: Observable<Drawing> = this.select((state) =>
     state.drawingsList.find((m) => m.id === state.selectedDrawingId)
