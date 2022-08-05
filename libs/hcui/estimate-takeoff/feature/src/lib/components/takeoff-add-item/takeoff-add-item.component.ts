@@ -253,11 +253,11 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
     if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
-      if(this.generateAutomaticFittings){
+      if (this.generateAutomaticFittings) {
         this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
-      }else{
+      } else {
         this.estimateTakeoffFacade.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
-      }      
+      }
     } else {
       this.commitWithDistinctRequests();
     }
