@@ -31,6 +31,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
+import { off } from 'process';
 import { of } from 'rxjs';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
@@ -1391,7 +1392,7 @@ describe('CanvasManager', () => {
       canvasManager.setBackgroundImage('image-url', 0, undefined);
     });
 
-    it('should apply the transform matrix to the image if one has been set', (done) => {
+    it('should apply the transform matrix to the image if one has been set but not the translations if matrix has rotation or skew', (done) => {
       (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
       const mockImage = {
         width: 4032,
@@ -1403,6 +1404,9 @@ describe('CanvasManager', () => {
 
       const optionsSpy = spyOn(mockImage, 'setOptions');
       const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
+      spyOn(canvasManager,"getTopOffsetFromOrigin");
+      spyOn(canvasManager,"getLeftOffsetFromOrigin");
+      spyOn(canvasManager,"isTransformationOnlyTranslations");
 
       ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
 
@@ -1418,12 +1422,58 @@ describe('CanvasManager', () => {
           originY: 'center',
         });
 
+        expect(canvasManager.getLeftOffsetFromOrigin).not.toHaveBeenCalled();
+        expect(canvasManager.getTopOffsetFromOrigin).not.toHaveBeenCalled();
+        expect(canvasManager.isTransformationOnlyTranslations({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }))
+
         done();
 
         return ActiveCanvas.canvas;
       });
 
       canvasManager.setBackgroundImage('image-url', 90, { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+    });
+
+    it('should apply the transform matrix to the image if one has been set including the translations if matrix has no rotation and no skew', (done) => {
+      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      const mockImage = {
+        width: 4032,
+        height: 2880,
+        top: 75,
+        left: 150,
+        setOptions(options) {},
+      } as fabric.Image;
+
+      const optionsSpy = spyOn(mockImage, 'setOptions');
+      const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
+      spyOn(canvasManager,"getTopOffsetFromOrigin").and.returnValue(10);
+      spyOn(canvasManager,"getLeftOffsetFromOrigin").and.returnValue(200);
+      spyOn(canvasManager,"isTransformationOnlyTranslations").and.returnValue(true);
+
+      ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
+
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+        callback();
+
+        expect(transformSpy).toHaveBeenCalledWith(jasmine.objectContaining(mockImage), [1, 0, 0, 1, -50, -65]);
+        expect(optionsSpy).toHaveBeenCalledWith({
+          top: 10,
+          left: 200,
+          stroke: 'red',
+          originX: 'center',
+          originY: 'center',
+        });
+
+        expect(canvasManager.getLeftOffsetFromOrigin).toHaveBeenCalledWith(150,-50);
+        expect(canvasManager.getTopOffsetFromOrigin).toHaveBeenCalledWith(75,-65);
+        expect(canvasManager.isTransformationOnlyTranslations).toHaveBeenCalledWith({ a: 1, b: 0, c: 0, d: 1, tx: -50, ty: -65 });
+
+        done();
+
+        return ActiveCanvas.canvas;
+      });
+
+      canvasManager.setBackgroundImage('image-url', 90, { a: 1, b: 0, c: 0, d: 1, tx: -50, ty: -65 });
     });
 
     it('should not apply a transform matrix to the image if one has not been set', (done) => {
@@ -1489,6 +1539,57 @@ describe('CanvasManager', () => {
       });
 
       canvasManager.setBackgroundImage('image-url', 0, undefined);
+    });
+  });
+  
+  describe('getLeftOffsetFromOrigin', () => {
+    it('it should return the original current left value if tx is null', () => {
+      const offset = canvasManager.getLeftOffsetFromOrigin(150,null);
+
+      expect(offset).toEqual(150);
+    });
+    it('it should return the original current left value if tx is 0', () => {
+      const offset = canvasManager.getLeftOffsetFromOrigin(150,0);
+
+      expect(offset).toEqual(150);
+    });
+
+    it('it should return the current left value plus the positive of teh tx value if tx is less than 0', () => {
+      const offset = canvasManager.getLeftOffsetFromOrigin(150,-50);
+
+      expect(offset).toEqual(200);
+    });
+
+    it('it should return the current left value minus the positive of the tx value if tx is greater than 0', () => {
+      const offset = canvasManager.getLeftOffsetFromOrigin(150,50);
+
+      expect(offset).toEqual(100);
+    });
+  });
+
+  describe('getTopOffsetFromOrigin', () => {
+    it('it should return the original current top value if ty is null', () => {
+      const offset = canvasManager.getTopOffsetFromOrigin(75,null);
+
+      expect(offset).toEqual(75);
+    });
+
+    it('it should return the original current top value if ty is 0', () => {
+      const offset = canvasManager.getTopOffsetFromOrigin(75,0);
+
+      expect(offset).toEqual(75);
+    });
+
+    it('it should return the current top value plus the positive of the ty value if ty is greater than 0', () => {
+      const offset = canvasManager.getTopOffsetFromOrigin(75,90);
+
+      expect(offset).toEqual(165);
+    });
+
+    it('it should return the current top value minus the positive of the ty value if ty is less than 0', () => {
+      const offset = canvasManager.getTopOffsetFromOrigin(75,-50);
+
+      expect(offset).toEqual(25);
     });
   });
 
@@ -3323,6 +3424,9 @@ describe('CanvasManager', () => {
       const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
       const textureSpy = spyOn(canvasManager, 'setTextureSize');
       const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
+      spyOn(canvasManager,"getLeftOffsetFromOrigin");
+      spyOn(canvasManager,"getTopOffsetFromOrigin");
+      spyOn(canvasManager,"isTransformationOnlyTranslations");
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
 
@@ -3332,14 +3436,16 @@ describe('CanvasManager', () => {
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
       loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));      
 
-      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix,false);
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
       expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
       expect(textureSpy).toHaveBeenCalledWith(2300);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
       expect(resetSpy).toHaveBeenCalled();
-      expect(drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms).not.toHaveBeenCalled();
+      expect(canvasManager.getLeftOffsetFromOrigin).not.toHaveBeenCalled();
+      expect(canvasManager.getTopOffsetFromOrigin).not.toHaveBeenCalled();
+      expect(canvasManager.isTransformationOnlyTranslations).toHaveBeenCalledWith({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
       expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
       expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
@@ -3399,6 +3505,8 @@ describe('CanvasManager', () => {
       const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
       const textureSpy = spyOn(canvasManager, 'setTextureSize');
       const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
+      spyOn(canvasManager,"getLeftOffsetFromOrigin");
+      spyOn(canvasManager,"getTopOffsetFromOrigin");
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
 
@@ -3408,7 +3516,7 @@ describe('CanvasManager', () => {
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
       loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));
 
-      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix,true);
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
 
@@ -3416,7 +3524,8 @@ describe('CanvasManager', () => {
       expect(textureSpy).toHaveBeenCalledWith(2300);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
       expect(resetSpy).toHaveBeenCalled();
-      expect(drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms).toHaveBeenCalled();
+      expect(canvasManager.getLeftOffsetFromOrigin).toHaveBeenCalledWith(150,6);
+      expect(canvasManager.getTopOffsetFromOrigin).toHaveBeenCalledWith(75,7);
 
 
       expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
@@ -3486,7 +3595,7 @@ describe('CanvasManager', () => {
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
       loadImageSpy.and.returnValues(Promise.reject(), Promise.resolve(<any>revisedImg));
 
-      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix, false);
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
       expect(confirmSpy).toHaveBeenCalledWith(undefined, true);
@@ -3542,7 +3651,7 @@ describe('CanvasManager', () => {
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
       loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.reject());
 
-      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix,false);
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
       expect(confirmSpy).toHaveBeenCalledWith(undefined, true);
@@ -3597,7 +3706,7 @@ describe('CanvasManager', () => {
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
       loadImageSpy.and.returnValues(Promise.reject(), Promise.reject());
 
-      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix, false);
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
       expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
@@ -3652,7 +3761,7 @@ describe('CanvasManager', () => {
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
       loadImageSpy.and.returnValues(Promise.reject(), Promise.reject());
 
-      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix,false);
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
       expect(CallbackHandler.invokeNotify).not.toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
@@ -3668,6 +3777,67 @@ describe('CanvasManager', () => {
 
       expect(fabric.textureSize).toBe(42);
     });
+  });
+
+  describe('determineIfisTransformationOnlyTranslations()', () => {
+    it('should return false if the matrix is null', () => {
+      const result = canvasManager.isTransformationOnlyTranslations(null);
+
+      expect(result).toBe(false);
+    });
+
+    [
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
+        result: true, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: -1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
+        result: true, aParameter: "-1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87,},
+        result: true, aParameter: "1.0", bParameter: "0.0",cParameter: "-1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 15.1 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87},
+        result: false, aParameter: "not equal to 1.0 or -1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "0.0", tyParameter: "0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -15.000009, tx: 45.12, ty: 37.87,},
+        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "not equal to 1.0 or -1.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 1.00009, c: 0.00008 ,d: 1.0, tx: 45.12, ty: 37.87,},
+        result: false, aParameter: "1.0", bParameter: "not equal to 0.0",cParameter: "1.0", dParameter: "1.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 1.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
+        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "not equal to 0.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 0.000012, ty: 37.87,},
+        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "0.0", tyParameter: "not 0.0"
+      },
+      {
+        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 0.000008,},
+        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "0.0"
+      },
+    ].forEach(value => {
+      it(`should return ${value.result} if matrix property a to one decimal place is ${value.aParameter} and
+          property b to one decimal place is ${value.bParameter} and
+          property c to one decimal place is ${value.cParameter} and
+          property d to one decimal place is ${value.dParameter} and
+          tx to one decimal place is ${value.txParameter} and
+          tx to one decimal place is ${value.tyParameter}`, () => {
+
+          const result = canvasManager.isTransformationOnlyTranslations({a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87,});
+
+          expect(result).toBe(true);
+      });
+    });
+
+   
   });
 
   describe('activateManualAlignmentMode()', () => {
@@ -3891,6 +4061,8 @@ describe('CanvasManager', () => {
     ActiveCanvas.canvas.viewportTransform = [1, 2, 4, 5];
     expect(canvasManager.getViewportTransform()).toEqual([1, 2, 4, 5]);
   });
+
+  
 
   describe('updateObjectColor()', () => {
     it('should do nothing if groupId is not set', () => {

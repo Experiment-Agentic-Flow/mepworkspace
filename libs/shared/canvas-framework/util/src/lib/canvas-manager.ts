@@ -677,7 +677,7 @@ export class CanvasManager {
       revisedImageConfig.image = revisedImage as fabric.Image;
       
       // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
-      if (this.transformationIsOnlyTranslations(revisedImageConfig.transformMatrix)) {
+      if (this.isTransformationOnlyTranslations(revisedImageConfig.transformMatrix)) {
         if (originalImageConfig.transformMatrix){
           originalImageConfig.image.left = this.getLeftOffsetFromOrigin(originalImageConfig.image.left,originalImageConfig.transformMatrix.tx);
           originalImageConfig.image.top = this.getTopOffsetFromOrigin(originalImageConfig.image.top,originalImageConfig.transformMatrix.ty);
@@ -712,7 +712,7 @@ export class CanvasManager {
     }
   }
 
-  transformationIsOnlyTranslations(matrix: TransformMatrix): boolean {
+  isTransformationOnlyTranslations(matrix: TransformMatrix): boolean {
     if (!matrix) {
       return false;
     }
@@ -1973,7 +1973,7 @@ export class CanvasManager {
     let adjustedTop = center.top
     let adjustedLeft = center.left
 
-    if (transformMatrix && this.transformationIsOnlyTranslations(transformMatrix)){
+    if (transformMatrix && this.isTransformationOnlyTranslations(transformMatrix)){
       adjustedTop = this.getTopOffsetFromOrigin(adjustedTop,transformMatrix.ty);
       adjustedLeft = this.getLeftOffsetFromOrigin(adjustedLeft,transformMatrix.tx);
     }
@@ -2008,15 +2008,15 @@ export class CanvasManager {
    /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
    getLeftOffsetFromOrigin(currentLeft, tx) {
       
-    // move image right from the center
+    // move image right from the origin
     if (tx < 0){
      return currentLeft + Math.abs(tx);
     }
-    // move image left from the center
+    // move image left from the origin
     else if (tx > 0){
       return currentLeft - Math.abs(tx);
     }
-    //No move from center
+    //No move from origin
     else{
       return currentLeft;
     }
@@ -2026,15 +2026,15 @@ export class CanvasManager {
    /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
    getTopOffsetFromOrigin(currentTop, ty) {
       
-    // move image right from the center
+    // move image up from the origin
     if (ty < 0){
      return currentTop - Math.abs(ty);
     }
-    // move image left from the center
+    // move image down from the origin
     else if (ty > 0){
       return currentTop + Math.abs(ty);
     }
-    //No move from center
+    //No move from origin
     else{
       return currentTop;
     }
