@@ -2,28 +2,8 @@ import { DiscriminatorIndustry, LaborUnits, PhysicalDrawing, Region } from "@hcw
 import { Currency, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { EstimateStatus, MeasurementSystem, SubJob } from "@hcworkspace/shared/estimating/estimates/model";
 
-// Estimate View/input
-export class MEPEstimateDto {
-    static constraints = {
-    name: { minLength: 1, maxLength: 256 },
-    //size: { maxLength: 18 }
-  };
-  id: string;
-  name: string;
-  createdDate: Date;
-  modifiedDate: Date;
-
-  isDeleted = false;
-  // Stores lastModifiedBy for now since Manta's doesn't have it
-  estimatorName: string;
-  // TODO: Ask them to add it?
-  //lastModifiedBy: string;
-  customPayload: string;
-  projectId: string;
-  projectName?: string;  // For non-project estimates page only
-  // TODO: Project size and unit for above?
-
-  // shared estimate models
+// Shared estimate model
+export class SharedEstimate {
   estimateid: string; // the end user creates this value, it's for their use only and it's not to be confused with an identifier
   dueDate: Date;
   firstDrawingThumbUri?: string;
@@ -43,6 +23,29 @@ export class MEPEstimateDto {
   isModelBased: boolean;
   subJobs?: SubJob[];
 }
+
+// Estimate View/input
+export class MEPEstimateDto extends SharedEstimate {
+  static constraints = {
+    name: { minLength: 1, maxLength: 256 },
+    //size: { maxLength: 18 }
+  };
+  id: string;
+  name: string;
+  createdDate: Date;
+  modifiedDate: Date;
+
+  isDeleted = false;
+  // Stores lastModifiedBy for now since Manta's doesn't have it
+  estimatorName: string;
+  // TODO: Ask them to add it?
+  //lastModifiedBy: string;
+  customPayload: string;
+  projectId: string;
+  projectName?: string;  // For non-project estimates page only
+  // TODO: Project size and unit for above?
+}
+
 export class MEPEstimateCustomPayload {
   attributeWbsTypeIds: string[];
   alternateWbsTypeIds: string[];
