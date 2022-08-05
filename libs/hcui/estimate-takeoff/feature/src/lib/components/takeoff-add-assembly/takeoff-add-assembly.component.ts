@@ -257,10 +257,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
       if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
-        this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
+        this.estimateTakeoffFacade.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
       } else {
         this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
-      }
+      }      
 
       this.takeoffCommitted.emit();
       this.startAssemblyCommitSuccessStream();
