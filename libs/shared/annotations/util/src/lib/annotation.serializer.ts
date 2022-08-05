@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({
   providedIn: 'root',
@@ -173,6 +174,39 @@ export class AnnotationSerializer {
       return annotationClone;
     });
     return result;
+  }
+
+  public getAnnotationObjectsAsAnnotationGroup(
+    objects: (Annotation & { rawShape: string })[],
+    activeDrawingId: string,
+    estimateId: string,
+    subJobId:string,
+    existingGroup?: AnnotationGroup
+  ): AnnotationGroup {
+    const partialGroup = this.groupObjects(objects);
+    let annotationGroup: AnnotationGroup;
+
+    if (existingGroup) {
+      const groupClone = cloneDeep(existingGroup);
+      annotationGroup = {
+        ...groupClone,
+        ...partialGroup,
+      };
+    } else {
+      annotationGroup = {
+        ...partialGroup,
+        id: objects[0].groupId,
+        drawingId: activeDrawingId,
+        estimateId,
+        estimateLineItemId: objects[0].takeoffId,
+        multiPageId: objects[0].multiPageId,
+        subJobId,
+        totalIsoLength: partialGroup?.annotations[1]?.isIsometric
+          ? JSON.parse(objects[1]?.rawShape).totalIsoLength
+          : null,
+      } as AnnotationGroup;
+    }
+    return annotationGroup;
   }
 
   private tryParseRawShape(doc: string) {

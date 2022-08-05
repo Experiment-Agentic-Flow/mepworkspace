@@ -13,7 +13,7 @@ import { takeUntil } from 'rxjs/operators';
 import { AnnotationFiltersService } from './annotation-filters.service';
 import { StateService } from '../application-services/state.service';
 import { combineLatest, Subject } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
+
 export interface NotifyHandlerOptions {
   cannotDeleteMultiDrawingLinkCallback?(): void;
   deleteLinkedAnnotationGroupCallback?(args: { takeoffId?: string; groupId: string }): void;
@@ -154,7 +154,14 @@ export class CanvasCallbackHandler {
     if (objects?.length < 1) {
       return;
     }
-    const annotationGroup = this.getAnnotationObjectsAsAnnotationGroup(objects, activeDrawingId);
+    const existingGroup = this.annotationGroups.find((g) => g.id === objects[0].groupId);
+    const annotationGroup = this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+      objects,
+      activeDrawingId,
+      this.selectedEstimateId,
+      this.subJobId,
+      existingGroup
+    );
     if (this.isLinked(annotationGroup)) {
       if (options.runEnded && options.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
@@ -190,8 +197,15 @@ export class CanvasCallbackHandler {
         return;
       }
 
+      const existingGroup = this.annotationGroups.find((g) => g.id === objects[0].groupId);
       annotationGroupSaveObjects.push({
-        annotationGroup: this.getAnnotationObjectsAsAnnotationGroup(objects, activeDrawingId),
+        annotationGroup: this.annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+          objects,
+          activeDrawingId,
+          this.selectedEstimateId,
+          this.subJobId,
+          existingGroup
+        ),
         crudOperation: saveObject.crudOperation,
         actionType: actionType,
       });
@@ -211,37 +225,6 @@ export class CanvasCallbackHandler {
 
     const args = { annotationGroup, countedCount, countedLength, takeoffIdsToDelete };
     dataHandlerOptions.updateLinkedAnnotationsCallback?.(args);
-  }
-
-  private getAnnotationObjectsAsAnnotationGroup(
-    objects: (Annotation & { rawShape: string })[],
-    activeDrawingId: string
-  ): AnnotationGroup {
-    const partialGroup = this.annotationSerializer.groupObjects(objects);
-    const existingGroup = this.annotationGroups.find((g) => g.id === objects[0].groupId);
-    let annotationGroup: AnnotationGroup;
-
-    if (existingGroup) {
-      const groupClone = cloneDeep(existingGroup);
-      annotationGroup = {
-        ...groupClone,
-        ...partialGroup,
-      };
-    } else {
-      annotationGroup = {
-        ...partialGroup,
-        id: objects[0].groupId,
-        drawingId: activeDrawingId,
-        estimateId: this.selectedEstimateId,
-        estimateLineItemId: objects[0].takeoffId,
-        multiPageId: objects[0].multiPageId,
-        subJobId: this.subJobId,
-        totalIsoLength: partialGroup?.annotations[1]?.isIsometric
-          ? JSON.parse(objects[1]?.rawShape).totalIsoLength
-          : null,
-      } as AnnotationGroup;
-    }
-    return annotationGroup;
   }
 
   private isLinked(group: AnnotationGroup) {

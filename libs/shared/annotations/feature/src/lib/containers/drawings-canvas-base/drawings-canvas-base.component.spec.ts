@@ -2492,7 +2492,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       spyOn(component.canvasLineItemAnnotationsUpdated, 'emit');
     });
 
-    it('should call canvasCallbackHandler.handleDataCallback', () => {
+    it('should call canvasCallbackHandler.handleDataCallback and notifyDetachedWindows', () => {
       spyOn(notifyDetachedWindowService, 'notifyDetachedWindows').and.returnValue();
       const data = {
         objects: [],
@@ -2504,13 +2504,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         data,
       };
 
-      component.activeDrawing = { id: 'test' } as Drawing;
+      component.activeDrawing = { id: 'drawingId' } as Drawing;
       component.onDataChanged(fakeEvent);
-      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, jasmine.any(Object), 'test');
+
+      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, jasmine.any(Object), 'drawingId');
       const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
         .args[1] as NotifyHandlerOptions;
       expect(options).toBeDefined();
-
       expect(notifyDetachedWindowService.notifyDetachedWindows).toHaveBeenCalled();
     });
 
