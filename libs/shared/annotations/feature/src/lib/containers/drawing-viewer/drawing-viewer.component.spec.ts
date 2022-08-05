@@ -53,6 +53,7 @@ describe('DrawingViewerComponent', () => {
       stateService.selectedSubJob$ = EMPTY;
       stateService.enableDetachedWindowSelect$ = of(true);
       stateService.selectedOrDefaultStyle$ = EMPTY;
+      stateService.allDrawings$ = EMPTY;
 
       canvasStateService = <any>{};
 
@@ -232,6 +233,7 @@ describe('DrawingViewerComponent', () => {
 
   describe('defineObservables', () => {
     it('should get list of drawings when no drawingSearchText', () => {
+      const stateService = TestBed.inject(StateService);
       component.drawingSearchText.next('');
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       const drawings = <any>[
@@ -239,7 +241,7 @@ describe('DrawingViewerComponent', () => {
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
       ];
-      drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
+      stateService.allDrawings$ = hot('a', { a: drawings });
 
       component.defineObservables();
       fixture.detectChanges();
@@ -248,13 +250,14 @@ describe('DrawingViewerComponent', () => {
     });
 
     it('should get list of drawings when it have drawingSearchText', () => {
+      const stateService = TestBed.inject(StateService);
       component.drawingSearchText.next('ABC');
       const drawings = <any>[
         { id: 'id1', name: 'ABC', order: 1000000, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
         { id: 'id3', name: 'def', order: 2, isDigitalDrawing: true },
       ];
-      component.drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
+      stateService.allDrawings$ = hot('a', { a: drawings });
       component.defineObservables();
       fixture.detectChanges();
 
@@ -269,9 +272,10 @@ describe('DrawingViewerComponent', () => {
     });
 
     it('should not return drawings when no drawings in state', () => {
+      const stateService = TestBed.inject(StateService);
       component.drawingSearchText.next('');
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
-      drawingViewerStore.drawingsList$ = hot('a', { a: [] });
+      stateService.allDrawings$ = hot('a', { a: [] });
       component.defineObservables();
       fixture.detectChanges();
 
@@ -283,7 +287,7 @@ describe('DrawingViewerComponent', () => {
       stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       component.drawingSearchText.next('drawing1');
       const drawings = <any>[{ name: 'drawing1', scale: undefined }];
-      component.drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
+      stateService.allDrawings$ = hot('a', { a: drawings });
       component.defineObservables();
 
       fixture.detectChanges();
@@ -297,7 +301,7 @@ describe('DrawingViewerComponent', () => {
       stateService.allScales$ = of(<any>[{ id: '123', scale: null, drawingUoM: {} }]);
       component.drawingSearchText.next('drawing1');
       const drawings = <any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }];
-      component.drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
+      stateService.allDrawings$ = hot('a', { a: drawings });
 
       component.defineObservables();
       fixture.detectChanges();
