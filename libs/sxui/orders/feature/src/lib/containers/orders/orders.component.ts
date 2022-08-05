@@ -290,7 +290,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
     });
   }
-
+  
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }

@@ -35,6 +35,6 @@
     "oneOrMoreContactsHasInvalidEmail": "Eine oder mehrere E-Mail-Adressen sind ungültig"
   },
   "ordersGrid": {
-    "saveOrderQuantityUpdateFailed": "[Failed to update order quantity]"
+    "saveOrderQuantityUpdateFailed": "Neuberechnung der bearbeiteten Artikelwerte fehlgeschlagen"
   }
 }
