@@ -59,6 +59,7 @@ describe('NotificationsSender', () => {
           provide: DrawingsFacade,
           useValue: drawingsFacade,
         },
+        { provide: DetachedWindowService, useValue: detachedWindowService },
       ],
     }).inject(NotificationsSender);
   });
@@ -495,6 +496,23 @@ describe('NotificationsSender', () => {
 
         selectedAnnotationGroupSubject.next(annotationGroup);
         expect(sendMessage).not.toHaveBeenCalled();
+      });
+
+      it('should do nothing if window is detached', () => {        
+        (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(true);
+
+        const takeoffId = 'takeoffId';
+        const annotationGroup: AnnotationGroup = { estimateLineItemId: takeoffId } as AnnotationGroup;
+        const selectedAnnotationGroupSubject = new Subject<AnnotationGroup>();
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroupSubject;
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        selectedAnnotationGroupSubject.next(annotationGroup);
+        //annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+        expect(sendMessage).not.toHaveBeenCalled();
+
       });
     });
   });
