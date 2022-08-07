@@ -129,6 +129,7 @@ describe('NotificationsHandler', () => {
           provide: StateService,
           useValue: stateService,
         },
+        { provide: DetachedWindowService, useValue: detachedWindowService },
       ],
     }).inject(NotificationsHandler);
   });
@@ -427,6 +428,23 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(true, layerId, layerName);
           });
         });
+      });
+
+      it('should do nothing if window is detached', () => {
+        (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(true);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.addTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+            takeoffMode: 'Count',
+            drawingId: 'test-drawingId',
+            systemId: 'test-layerId',
+            systemName: 'Test Layer Name',
+          },
+        });
+
+        expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
       });
     });
 
@@ -1115,23 +1133,5 @@ describe('NotificationsHandler', () => {
         });
       });
     });
-
-    it('should do nothing if window is detached',()=> {
-      (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(true);
-
-      notificationsHandler.handle({
-        action: NOTIFICATION_COMMANDS.addTakeoff,
-        actionParams: {
-          takeoffId: 'test-takeoffId',
-          takeoffMode: 'Count',
-          drawingId: 'test-drawingId',
-          systemId: 'test-layerId',
-          systemName: 'Test Layer Name',
-        },
-      });
-
-      expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
-
-    })
   });
 });
