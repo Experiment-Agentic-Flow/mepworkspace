@@ -30,6 +30,13 @@ describe('GroupSortPanelComponent', () => {
     component = fixture.componentInstance;
     const sortInfo = new EditingViewSortInfo();
     component.setDeleteSortedChip = sortInfo;
+    
+    const ViewSortInfo: ViewSortInfo[]=[];
+    component.setAllViewSortInfo = ViewSortInfo;
+    component.allEditingViewSortInfo = [sortInfo];
+    component.isActive = true
+    component.isActive = false
+    component.setDeleteSortedChip = undefined;
     fixture.detectChanges();
   });
 

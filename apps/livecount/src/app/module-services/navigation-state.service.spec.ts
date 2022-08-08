@@ -10,7 +10,7 @@ import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { NavigationStateService } from './navigation-state.service';
 import { menuType } from '../menu/menu-type';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {

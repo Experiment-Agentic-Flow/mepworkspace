@@ -17,6 +17,7 @@ import { AssembliesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { UiCommonModule } from '../../ui-common.module';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { SnackbarService } from '../snackbar/snackbar.service';
+import { KeyboardEventKey } from '../common/keyboard';
 
 describe(WbsRowComponent.name, () => {
   const itemServiceStub = <any>{
@@ -365,7 +366,8 @@ describe(WbsRowComponent.name, () => {
     comp.unassignText = '(Unassigned)';
     comp.isItemExplorer = true;
     comp.selectWbs('3', '(Unassigned)');
-
+    comp.isItemExplorer = false;
+    comp.selectWbs('3', '(Unassigned)');
     comp.selectWbs('2', '2 Div 2');
 
     comp.collapseLists = undefined;
@@ -463,6 +465,24 @@ describe(WbsRowComponent.name, () => {
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, comp.wbses[2].wbsType.id);
     fixture.detectChanges();
     helper.mustHaveIds([`droplist${comp.wbses[2].wbsType.id}`]);
+
+    const event = { key: KeyboardEventKey.Escape, target:document.getElementById(`wbs2`) as EventTarget, preventDefault: () => {} } as KeyboardEvent;
+    const wt = new WbsTypeVM();
+    wt.id = '2';
+    wt.code = '';
+    wt.name = 'div';
+    wt.wbses = [];
+    const wbs = new WbsVM();
+    wbs.id = '2';
+    wbs.code = '';
+    wbs.name = 'Div 1';
+    wbs.wbsType = wt;
+    wbs.workBreakDownTypeId = wt.id;
+
+    wt.wbses.push(wbs);
+    comp.isItemExplorer = true;
+    comp.onkeydown(event);
+    expect(comp.unassignText).toBeTruthy();
   });
 
   it('wbs cell click', () => {

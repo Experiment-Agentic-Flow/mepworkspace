@@ -198,7 +198,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   //private estimateItemBeingEdited: EstimateItem; // Can use item id instead; just find item when applied
   //estimateItemForItemExplorer: EstimateItem; // Clone
 
-  findState: FindState = new FindState();
+  findState: FindState;
 
   editingWbsInEstimateWbsTypeId: string;
   wbsCreateCaller: string;
@@ -412,6 +412,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private costLibraryFacade: CostLibrariesFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
+
+    this.findState = new FindState(this.viewState);
+
     this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
       this.userAppData.loadFromDto(userAppDataDto);
     });
@@ -494,6 +497,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       assemblyFormulaRepository,
       formulaEngineService
     );
+
     this.takeoffCalculatorState = new TakeoffCalculatorState(translation, this.formulaEngineManager, (unit1, unit2) =>
       this.canConvertUnits(unit1, unit2)
     );
@@ -502,7 +506,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.findCmdExecuter = new FindCommandExecuter(
       this.findState,
-      this.viewState,
+      //this.viewState,
       this.snackbarService,
       this.translation
     );
@@ -551,7 +555,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     );
     // assume EstimateItems to start with
     this.commandRouter.addCommandExecuter(this.eiSpreadCmdExecuter);
-    this._selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => this.gridSelectionChanged());
+    this._selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => { 
+      this.gridSelectionChanged();
+    });
 
     this._selectedItemChangedSubscription = this.viewState.selectedItemChanged$.subscribe(() => {
       const row = this.viewState.getActiveRow();
@@ -875,6 +881,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   gridSelectionChanged() {
     const selection = this.viewState.getSelection();
     this.updateToolbarButtonTooltips(selection);
+    this.spreadsheet.updateMenuForSelection(selection);
     const row = this.viewState.getActiveRow();
     this.gridSelectedItemChanged(row);
     this.changeHistorySelectionChanged(selection);
@@ -2429,14 +2436,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
   wbsTypeDeleted(wbsTypeId: string) {
+    this.loadItemTotalsByWbsViews();
+
     if (this.estimate.info.alternateWbsTypeIds.indexOf(wbsTypeId) >= 0) {
       const oldValue = [...this.estimate.info.alternateWbsTypeIds];
       this.estimate.info.alternateWbsTypeIds.remove(wbsTypeId);
       this.updateEstimate({ fieldName: this.fieldNameForAlternateIds, oldValue: oldValue });
       this.reloadAlternateComponent();
-
-      this.loadItemTotalsByWbsViews();
-
       this.updateAlternateAndRefresh();
     }
   }
