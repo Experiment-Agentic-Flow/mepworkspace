@@ -31,13 +31,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
-import {
-  Catalog,
-  LaborUnits,
-  Tier,
-  WbsTreeFilter,
-  WorkBreakdownTree,
-} from '@hcworkspace/data-models/estimate-models';
+import { Catalog, LaborUnits, Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
@@ -53,6 +47,9 @@ import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/da
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -72,7 +69,8 @@ export class OrchestrationEffects {
     private licenseService: RestLicenseService,
     private wbsFacade: WbsFacade,
     private layersStateService: SharedLayerStateService,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {}
 
   updateLicenseAccessToken$ = createEffect(
@@ -312,7 +310,11 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
       map((action) => {
-        return GraphicalTakeoffActions.updateLineItemAnnotationGroup({ annotationGroup: action.annotationDetails.annotationGroup, count: action.annotationDetails.countedCount, length: action.annotationDetails.countedLength });
+        return GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+          annotationGroup: action.annotationDetails.annotationGroup,
+          count: action.annotationDetails.countedCount,
+          length: action.annotationDetails.countedLength,
+        });
       })
     )
   );
@@ -417,6 +419,65 @@ export class OrchestrationEffects {
         pendingEstimate.projectId = action.payload.id;
 
         return EstimateActions.editEstimate({ estimate: pendingEstimate });
+      })
+    )
+  );
+
+  takeoffWithSagaCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.TakeoffCreated),
+      mergeMap((action) => {
+        return [
+          EstimateTakeoffActions.saveLineItemsBySagaSuccess({
+            lineItems: [action.takeoffInformation.estimateLineItem],
+          }),
+          AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup),
+        ];
+      })
+    )
+  );
+
+  saveAnnotationGroupBySagaSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.saveAnnotationGroupBySagaSuccess),
+      withLatestFrom(this.estimateTakeoffFacade.isLineItemCreated$),
+      filter(([_, isLineItemCreated]) => isLineItemCreated),
+      map(() => {
+        return GraphicalTakeoffActions.saveTakeoffBySagaCompleted();
+      })
+    )
+  );
+
+  saveTakeoffBySagaCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.saveTakeoffBySagaCompleted),
+      mergeMap(() => [
+        EstimateTakeoffActions.initializeStateForSagaTakeoff(),
+        GraphicalTakeoffActions.initializeStateForSagaTakeoff(),
+      ])
+    )
+  );
+
+  takeoffWithSagaError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.TakeoffError),
+      mergeMap((action) => {
+
+        if (action?.takeoffInformation?.estimateLineItem.isAssembly) {
+          return [
+            EstimateTakeoffActions.saveTakeoffBySagaError(),
+            GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
+          ];
+        }
+        return action?.takeoffInformation?.error.status === 409
+          ? [
+              EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }),
+              GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
+            ]
+          : [
+              EstimateTakeoffActions.saveTakeoffBySagaError(),
+              GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
+            ];
       })
     )
   );

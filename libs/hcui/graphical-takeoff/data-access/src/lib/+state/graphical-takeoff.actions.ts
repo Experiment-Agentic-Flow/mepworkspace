@@ -92,3 +92,11 @@ export const deleteLineItemsByAnnotations = createAction(
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
   }>()
 );
+
+export const saveTakeoffBySagaCompleted = createAction(
+  '[GraphicalTakeoff] Save Takeoff By Saga Completed'
+);
+
+export const initializeStateForSagaTakeoff = createAction(
+  '[GraphicalTakeoff] Initialize State For Saga Takeoff'
+);

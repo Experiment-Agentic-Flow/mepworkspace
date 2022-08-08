@@ -1,13 +1,83 @@
-import { Injectable } from '@angular/core';
-import { Actions, createEffect } from '@ngrx/effects';
-
-
+import { Inject, Injectable } from '@angular/core';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import {
+  ofHub,
+  HubAction,
+  mergeMapHubToAction,
+  SIGNALR_CONNECTED,
+  SIGNALR_HUB_UNSTARTED,
+  SIGNALR_DISCONNECTED,
+  startSignalRHub,
+  createReconnectEffect,
+} from 'ngrx-signalr-core';
+import { merge, of } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 @Injectable()
 export class TakeoffOrchestratorEffects {
 
+  constructor(
+    private actionsHub$: Actions<HubAction>,
+    private actions$: Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+  ) {}
 
+  listenToTakeoffEvents$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(SIGNALR_HUB_UNSTARTED),
+      mergeMapHubToAction(({ hub }) => {
+        console.log(hub);
+        const onTakeoffCreated$ = hub
+          .on<{ estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup }>(
+            'CreateLineItemAnnotationCompleted'
+          )
+          .pipe(
+            map((takeoffResultInformation) => {
+              const lineItems = [takeoffResultInformation.estimateLineItem];
+              const isAutomaticFitting = lineItems[0].isAutomaticFitting;
+              const itemDescription = lineItems[0].itemDescription;
+              if (isAutomaticFitting) {
+                const numberOfFittings = lineItems.length - 1;
+                this.toastService.success(
+                  this.translocoService.translate('estimateTakeoff.insertItem.automaticFittingsSuccess', {
+                    itemDescription,
+                    numberOfFittings,
+                  })
+                );
+              } else {
+                this.toastService.success(
+                  this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
+                );
+              }
+              return TakeoffOrchestratorActions.TakeoffCreated({ takeoffInformation: takeoffResultInformation });
+            })
+          );
+        const onTakeoffError$ = hub.on<string>('CreateLineItemAnnotationError').pipe(
+          map((takeoffResultInformation) => {
+            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+            return TakeoffOrchestratorActions.TakeoffError({ takeoffInformation: null });
+          })
+        );
+        return merge(onTakeoffCreated$, onTakeoffError$, of(startSignalRHub(hub)));
+      })
+    )
+  );
 
-  constructor(private actions$: Actions) {}
+  hubDisconnected$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(SIGNALR_DISCONNECTED),
+      map(() => {
+        return TakeoffOrchestratorActions.TakeoffOrchestratorDisconnected();
+      })
+    )
+  );
 
+  whenDisconnected$ = createReconnectEffect(this.actions$);
 }

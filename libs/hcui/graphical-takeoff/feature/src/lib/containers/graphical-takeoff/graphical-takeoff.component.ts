@@ -19,6 +19,7 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -61,7 +62,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private navigationFacade: NavigationFacade,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     this.stateService.selectedDrawing$
       .pipe(
@@ -123,9 +125,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.setupSaveAnnotations();
-    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
-      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
-    });
 
     this.stateService.isAutoFittingsToggled$.pipe(takeWhile(() => this.alive)).subscribe((isAutoFittingsToggled) => {
       this.isAutoFittingsToggled = isAutoFittingsToggled;
@@ -138,6 +137,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe((lineItem) => {
         this.estimateLineItem = cloneDeep(lineItem);
+      });
+
+    combineLatest([this.stateService.isDevAddTakeoffSagaEnabled$, this.stateService.selectedEstimateId$])
+      .pipe(
+        take(1),
+        filter(([isDevAddTakeoffSagaEnabled, _]) => isDevAddTakeoffSagaEnabled)
+      )
+      .subscribe(([isDevAddTakeoffSagaEnabled, selectedEstimateId]) => {
+        this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSagaEnabled;
+        this.takeoffOrchestratorFacade.createTakeoffHubConnection(selectedEstimateId);
       });
   }
 
@@ -472,6 +481,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.isDevAddTakeoffSagaEnabled) {
+      this.takeoffOrchestratorFacade.disconnectTakeoffHub(this.selectedEstimateId);
+    }
+
     this.alive = false;
     /*
         -- When you on mid of canvas changes and refresh page
