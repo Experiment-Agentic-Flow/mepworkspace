@@ -54,4 +54,9 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\CostLibraries\Items\" />
+    <Folder Include="Helper\SystemLevelTables\" />
+  </ItemGroup>
+
 </Project>

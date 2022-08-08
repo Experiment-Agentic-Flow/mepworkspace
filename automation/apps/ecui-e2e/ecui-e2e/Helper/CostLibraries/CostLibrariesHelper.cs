@@ -8,18 +8,18 @@ using System.Threading.Tasks;
 
 namespace ecui_e2e.Helper.CostLibraries
 {
-  public class CostLibraryCreationWizardHelper
+  public class CostLibrariesHelper
   {
     private CostLibraryCreationWizardPage _costLibraryCreationWizardPage;
     private SpinnerContainerPage _spinnerContainerPage;
 
-    public CostLibraryCreationWizardHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage)
+    public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage)
     {
       _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
       _spinnerContainerPage = spinnerContainerPage;
     }
 
-    public void ClickCreateButton()
+    public void ClickCreateButtonInTheCLCreationWizard()
     {
       _costLibraryCreationWizardPage.ClickCreateButton();
       _spinnerContainerPage.WaitForSpinnerToBeVisible();

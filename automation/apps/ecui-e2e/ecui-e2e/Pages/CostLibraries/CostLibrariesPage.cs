@@ -12,6 +12,12 @@ namespace ecui_e2e.Pages.CostLibraries
 
     private By _byAddCostLibraryButton = By.Id("add-cost-libraryButton");
 
+    // IReadOnlyCollection<IWebElement>
+
+    private IReadOnlyCollection<IWebElement> _costLibraryCards => WebDriver.FindElements(By.Id("cost-library-tile-view-card"));
+    private IReadOnlyCollection<IWebElement> _costLibraryCardNames => WebDriver.FindElements(By.Id("cost-library-card-name"));
+
+    // IWebElement
     private IWebElement _addCostLibraryButton => WebDriver.FindElement(_byAddCostLibraryButton);
 
     public void WaitUntilAddCostLibraryButtonIsVisible() => ActionsHelper.IsElementVisible(_byAddCostLibraryButton);
