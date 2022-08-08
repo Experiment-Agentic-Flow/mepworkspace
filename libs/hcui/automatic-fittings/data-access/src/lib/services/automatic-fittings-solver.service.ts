@@ -25,7 +25,11 @@ export class AutomaticFittingsSolverService {
         bendAngle = this.getBendAngle(annotationLines[0], annotationLines[1]);
 
         if (bendAngle > 0) {
-          jsonNode = this.getNodeByAngle(bendAngle);
+          if (bendAngle === 45) {
+            jsonNode = jsonNode45;
+          } else {
+            jsonNode = jsonNode90;
+          }
         }
       }
     });
@@ -33,7 +37,7 @@ export class AutomaticFittingsSolverService {
     return annotationDetails;
   }
 
-  getAngleFromNS(node: any) {
+  getAngleFromNodeSolverResult(node: any) {
     let angle = null;
     node?.solution?.forEach((solution) => {
       solution.elements?.find((element) => {
@@ -138,14 +142,6 @@ export class AutomaticFittingsSolverService {
       return 45;
     }
     return 90;
-  }
-
-  private getNodeByAngle(bendAngle: number) {
-    let jsonNode = jsonNode90;
-    if (bendAngle === 45) {
-      jsonNode = jsonNode45;
-    }
-    return jsonNode;
   }
 
   private getSmallestAngleBetweenVectors(firstVector: Vector, secondVector: Vector) {

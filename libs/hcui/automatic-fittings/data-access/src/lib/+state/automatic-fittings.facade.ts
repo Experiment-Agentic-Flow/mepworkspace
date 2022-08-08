@@ -5,11 +5,11 @@ import { automaticFittingsQuery } from './automatic-fittings.selectors';
 
 @Injectable()
 export class AutomaticFittingsFacade {
-  nodeResponse$ = this.store.select(automaticFittingsQuery.getNodeSolverNodes);
+  nodeSolverResults$ = this.store.select(automaticFittingsQuery.getNodeSolverResults);
   
   constructor(private readonly store: Store) {}
 
-  setNodeResponse(nodeResponse: any[]) {
-    this.store.dispatch(AutomaticFittingsActions.setNodeResponse({ nodeResponse: nodeResponse }));
+  setNodeSolverResults(nodeResponse: any[]) {
+    this.store.dispatch(AutomaticFittingsActions.setNodeSolverResults({ nodeSolverResults: nodeResponse }));
   }
 }

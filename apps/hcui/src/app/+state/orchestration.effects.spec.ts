@@ -951,7 +951,7 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Items Success', () => {
+  it('should dispatch [Wbs] Set Last Used WorkBreakdowns and [GraphicalTakeoff] Save Annotations on [EstimateTakeoff] Create Line Items Success', () => {
     const estimateLineItem: EstimateLineItem = <any>{
       estimateId: '123',
       workBreakdown1: 'Level x',
@@ -973,7 +973,10 @@ describe('Orchestration effects', () => {
     const effect = TestBed.inject(OrchestrationEffects);
 
     expect(effect.createLineItemsSuccess$).toBeObservable(
-      hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }) })
+      hot('(ab)', {
+        a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }),
+        b: GraphicalTakeoffActions.saveAnnotations(),
+      })
     );
   });
 
@@ -1009,5 +1012,15 @@ describe('Orchestration effects', () => {
         })
       );
     });
+  });
+
+  it('should dispatch [AutomaticFittings] Clear Nodes action on [Drawings] Clear Drawings action', () => {
+    actions$ = hot('a', {
+      a: new DrawingsActions.ClearDrawings(),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.clearNodesFromNodeSolver$).toBeObservable(hot('a', { a: AutomaticFittingsActions.clearNodes() }));
   });
 });

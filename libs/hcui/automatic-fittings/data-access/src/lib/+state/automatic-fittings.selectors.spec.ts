@@ -3,14 +3,14 @@ import { automaticFittingsQuery } from "./automatic-fittings.selectors";
 describe('AutomaticFittings Selectors', () => {
     let storeState;
     beforeEach(() => {
-        storeState = { automaticFittings: { nodeResponse: [] }};
+        storeState = { automaticFittings: { nodeSolverResults: [] }};
     });
 
-    it("getNodeSolverNodes() should return the value of 'nodeResponse'", () => {
-        const nodeResponse = <any>[{ connectorId: '1234', bendAngle: 90 }];
-        const storeState = { automaticFittings: { nodeResponse: [nodeResponse] } };
-        const result = automaticFittingsQuery.getNodeSolverNodes(storeState);
+    it("getNodeSolverResults() should return the value of 'nodeSolverResults'", () => {
+        const nodeSolverResults = <any>[{ connectorId: '1234', bendAngle: 90 }];
+        const storeState = { automaticFittings: { nodeSolverResults: [nodeSolverResults] } };
+        const result = automaticFittingsQuery.getNodeSolverResults(storeState);
 
-        expect(result).toEqual([nodeResponse]);
+        expect(result).toEqual([nodeSolverResults]);
     });
 });
