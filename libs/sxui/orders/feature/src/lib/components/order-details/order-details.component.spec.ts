@@ -16,6 +16,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
   let fixture: ComponentFixture<OrderDetailsComponent>;
+  let orderBehaviorSubject$: Subject<OrderViewModel>;
 
   beforeEach(
     waitForAsync(() => {
@@ -60,9 +61,13 @@ describe('OrderDetailsComponent', () => {
         ],
       }).compileComponents();
 
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      orderBehaviorSubject$ = new Subject<OrderViewModel>();
+      ordersFacade.order$ = orderBehaviorSubject$.asObservable();
       fixture = TestBed.createComponent(OrderDetailsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
+      orderBehaviorSubject$.next({} as any);
     })
   );
 
@@ -96,16 +101,19 @@ describe('OrderDetailsComponent', () => {
     expect(component.orderForm.get('contactEmails').markAsDirty).toHaveBeenCalled();
   });
 
+  it('onStatusChanged() should emit an orderStatusChanged event', () => {
+    spyOn(component.orderStatusChanged, 'emit');
+
+    component.onStatusChanged({});
+
+    expect(component.orderStatusChanged.emit).toHaveBeenCalled();
+  });
+
   it('should reset form after order details have been received', () => {
-    const orderSubject = new Subject<OrderViewModel>();
-    const ordersFacade = TestBed.inject(OrdersFacade);
-    ordersFacade.order$ = orderSubject.asObservable();
-    fixture = TestBed.createComponent(OrderDetailsComponent);
-    fixture.detectChanges();
-    spyOn(fixture.componentInstance.orderForm, 'reset');
+    spyOn(component.orderForm, 'reset');
 
     const requiredByDate = new Date();
-    orderSubject.next({
+    orderBehaviorSubject$.next({
       accountNo: 'account-no-1',
       billingAddress: 'billing-address-1',
       bomName: 'bom-name-1',
@@ -123,28 +131,26 @@ describe('OrderDetailsComponent', () => {
       totalOrderQuantity: 10,
     });
 
-    expect(fixture.componentInstance.orderForm.reset).toHaveBeenCalledWith({
-      status: OrderStatusEnum.Draft,
-      isEmailToSupplier: false,
-      contactEmails: ['contact-email-1'],
-      requiredByDate,
-      shippingAddress: 'shipping-address-1',
-      internalNotes: 'internal-notes-1',
+    fixture.whenStable().then(() => {
+      expect(component.orderForm.reset).toHaveBeenCalledWith({
+        status: OrderStatusEnum.Draft,
+        isEmailToSupplier: false,
+        contactEmails: ['contact-email-1'],
+        requiredByDate,
+        shippingAddress: 'shipping-address-1',
+        internalNotes: 'internal-notes-1',
+      });
     });
   });
 
   it('should clear selected contacts after order details have been received', () => {
-    const orderSubject = new Subject<OrderViewModel>();
-    const ordersFacade = TestBed.inject(OrdersFacade);
-    ordersFacade.order$ = orderSubject.asObservable();
-    fixture = TestBed.createComponent(OrderDetailsComponent);
-    fixture.detectChanges();
-    fixture.componentInstance.contactSelectComponent = <any>{
+    component.contactSelectComponent = {
       clearSelectedContacts: jasmine.createSpy('clearSelectedContacts'),
-    };
+      validateSelectedContacts: () => {},
+    } as any;
 
     const requiredByDate = new Date();
-    orderSubject.next({
+    orderBehaviorSubject$.next({
       accountNo: 'account-no-1',
       billingAddress: 'billing-address-1',
       bomName: 'bom-name-1',
@@ -162,7 +168,9 @@ describe('OrderDetailsComponent', () => {
       totalOrderQuantity: 10,
     });
 
-    expect(fixture.componentInstance.contactSelectComponent.clearSelectedContacts).toHaveBeenCalled();
+    fixture.detectChanges();
+
+    expect(component.contactSelectComponent.clearSelectedContacts).toHaveBeenCalled();
   });
 
   it('should emit order details changed event when the form is changed and is not pristine', () => {
@@ -191,17 +199,67 @@ describe('OrderDetailsComponent', () => {
   });
 
   [
-    { contactEmails: [], requiredByDate: null, shippingAddress: null, valid: false },
     {
-      contactEmails: ['trimblecorp@net.com'],
+      status: OrderStatusEnum.Draft,
+      contactEmails: [],
+      requiredByDate: null,
+      shippingAddress: null,
+      valid: false,
+    },
+    {
+      status: OrderStatusEnum.Draft,
+      contactEmails: ['a@test.com'],
+      requiredByDate: null,
+      shippingAddress: null,
+      valid: true,
+    },
+    {
+      status: OrderStatusEnum.Draft,
+      contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
-      shippingAddress: 'USA Westminster CO12',
+      shippingAddress: 'test',
+      valid: true,
+    },
+    {
+      status: OrderStatusEnum.Submitted,
+      contactEmails: [],
+      requiredByDate: null,
+      shippingAddress: null,
+      valid: false,
+    },
+    {
+      status: OrderStatusEnum.Submitted,
+      contactEmails: ['a@test.com'],
+      requiredByDate: null,
+      shippingAddress: null,
+      valid: false,
+    },
+    {
+      status: OrderStatusEnum.Submitted,
+      contactEmails: ['a@test.com'],
+      requiredByDate: new Date(),
+      shippingAddress: null,
+      valid: false,
+    },
+    {
+      status: OrderStatusEnum.Submitted,
+      contactEmails: ['a@test.com'],
+      requiredByDate: null,
+      shippingAddress: 'test',
+      valid: false,
+    },
+    {
+      status: OrderStatusEnum.Submitted,
+      contactEmails: ['a@test.com'],
+      requiredByDate: new Date(),
+      shippingAddress: 'test',
       valid: true,
     },
   ].forEach((data) =>
     it('orderRequiredDetailsValidationChanged event should emit validation status of required order details', () => {
       const statusChangeSpy = spyOn(component.orderRequiredDetailsValidationChanged, 'emit');
 
+      component.order.status = data.status;
       component.orderForm.markAsDirty();
       component.orderForm.get('contactEmails').setValue(data.contactEmails);
       component.orderForm.get('requiredByDate').setValue(data.requiredByDate);
@@ -229,6 +287,16 @@ describe('OrderDetailsComponent', () => {
   ].forEach((data) => {
     it('contactEmailsValidator should validate required control values', () => {
       expect(component.contactEmailsValidator(<any>data.control)).toEqual(data.result);
+    });
+  });
+
+  [
+    { control: { value: new Date() }, result: null },
+    { control: { value: null }, result: { required: true } },
+    { control: null, result: { required: true } },
+  ].forEach((data) => {
+    it('requiredByDate should validate required values', () => {
+      expect(component.requiredByDateValidator(<any>data.control)).toEqual(data.result);
     });
   });
 });
