@@ -40,7 +40,7 @@ import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';

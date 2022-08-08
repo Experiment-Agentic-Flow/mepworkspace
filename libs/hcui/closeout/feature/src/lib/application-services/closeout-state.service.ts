@@ -1,8 +1,8 @@
-import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { WorkBreakdownTree } from "@hcworkspace/data-models/estimate-models";
-import { Drawing } from "@hcworkspace/shared/drawings/model";
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 export abstract class CloseoutStateService {
   abstract allEstimates$: Observable<Estimate[]>;
