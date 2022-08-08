@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/legacy/content-data';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class ContentDataStateService extends StateService {

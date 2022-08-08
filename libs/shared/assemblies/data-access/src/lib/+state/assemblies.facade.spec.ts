@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
@@ -13,6 +13,8 @@ describe('AssembliesFacade', () => {
     folders: [],
     assemblyItems: [],
     selectedFolder: undefined,
+    error: null,
+    saveFolderStatus: null,
   };
 
   let store: MockStore<AssembliesPartialState>;
@@ -161,5 +163,57 @@ describe('AssembliesFacade', () => {
     subject.selectedFolderChanged(expectedAssemblyFolder);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.selectFolder({ folder: expectedAssemblyFolder }));
+  });
+
+  it('getError$ should return  error', () => {
+    const store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === assembliesQuery.getError) {
+        return of({ error: 'error' });
+      }
+      return EMPTY;
+    });
+
+    const subject = new AssembliesFacade(store);
+    const emits = [];
+
+    subject.error$.subscribe((result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toEqual({ error: 'error' });
+  });
+
+  it('saveFolderStatus$ should return  save folder status', () => {
+    const store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === assembliesQuery.getSaveFolderStatus) {
+        return of(FolderStatusMode.Done);
+      }
+      return EMPTY;
+    });
+
+    const subject = new AssembliesFacade(store);
+    const emits = [];
+
+    subject.saveFolderStatus$.subscribe((result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toEqual(FolderStatusMode.Done);
+  });
+
+  it('resetError should dispatch a resetError action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+
+    subject.resetError();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.resetError()
+    );
   });
 });

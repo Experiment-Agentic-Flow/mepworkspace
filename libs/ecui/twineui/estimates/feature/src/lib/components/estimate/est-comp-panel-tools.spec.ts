@@ -184,7 +184,7 @@ describe('EstimateComponent tests for side panel, panel toolbar, and toolbar', (
     it('printExportFunctors', () => {
         expect(component.printExportFunctors).toBeUndefined();
     
-        component.selectedEstimateView = ViewInfoKeys.TotalsPage;
+        component.selectedEstimateViewId = ViewInfoKeys.TotalsPage;
         expect(component.printExportFunctors).toBeDefined();
     
         const dataItem = new TotalsPageRowItem('1', '2', '');

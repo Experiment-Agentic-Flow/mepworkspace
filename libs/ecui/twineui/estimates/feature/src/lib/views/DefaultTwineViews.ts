@@ -980,7 +980,7 @@ export class DefaultTwineViews {
     view.id = (wbsTypeSingle ? (wbsHierarchy.code + ":" + wbsTypeSingle.code) : wbsHierarchy.code);
     view.key = ViewInfoKeys.ItemTotalsByWbs;
     
-    console.log(JSON.stringify(view));
+    //console.log(JSON.stringify(view));
     return view;
   }
 
