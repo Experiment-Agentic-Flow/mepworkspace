@@ -5,8 +5,8 @@
         </ng-container>
     </div>
     <div id="items-list" class="flex-grow-1 item-list">
-        <ng-container *ngIf="library?.items?.length > 0 && itemRows?.length > 0; else noItems">
             <item-row-container
+                *ngIf="library?.items?.length > 0 && itemRows?.length > 0; else noItems" 
                 [class.d-none]="!expanded.isExpanded"
                 [library]="library"
                 [selectedChipWbsHierarchies]="selectedChipWbsHierarchies"
@@ -60,7 +60,6 @@
                 </ng-container>
                 <!-- TODO: Switch CheckBoxComboBoxComponent to BS4 so that it can drop UP -->
             </cdk-virtual-scroll-viewport>
-        </ng-container>
         <ng-template #noItems>
             <twineworkspace-empty-state 
                 *ngIf="!isLoading"
