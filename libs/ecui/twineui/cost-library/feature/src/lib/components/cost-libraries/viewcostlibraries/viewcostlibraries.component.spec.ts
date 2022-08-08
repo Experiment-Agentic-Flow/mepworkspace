@@ -65,9 +65,9 @@ describe(ViewCostLibrariesComponent.name, () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [
-        ViewCostLibrariesComponent, 
-        FormatDatePipe, 
-        MockComponent(MoreMenuComponent), 
+        ViewCostLibrariesComponent,
+        FormatDatePipe,
+        MockComponent(MoreMenuComponent),
         BsConfirmModalComponent,
         PrimaryButtonComponent,
         TextInputErrorComponent
@@ -117,6 +117,49 @@ describe(ViewCostLibrariesComponent.name, () => {
         { id: '2', isOnline: true, name: 'cost2' },
       ];
       spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of(costLibrary) as any);
+      spyOn(costlibrariesFacadeStub, 'clearCostLibraryError').and.callThrough();
+
+      const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+      expect(subject.newCostLibraries$).toBeTruthy();
+    });
+
+    it('should assign systemwbses observables.', () => {
+      const costlibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
+      const costLibrary: CostLibraryDto[] = [
+        { id: '1', isOnline: true, name: 'Sample Cost Library' },
+        { id: '2', isOnline: true, name: 'cost2' },
+      ];
+      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of(costLibrary) as any);
+      spyOnProperty(costlibrariesFacadeStub, 'loadError$').and.returnValue(of(undefined));
+
+      const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+      expect(subject.newCostLibraries$).toBeTruthy();
+    });
+
+    it('should assign systemwbses observables.', () => {
+      const costlibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
+      const costLibrary: CostLibraryDto[] = [
+        { id: '1', isOnline: true, name: 'cost1' },
+        { id: '2', isOnline: true, name: 'Sample Cost Library' },
+      ];
+      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of(costLibrary) as any);
+      spyOnProperty(costlibrariesFacadeStub, 'deletedLibrary$').and.returnValue(of(undefined));
+      spyOnProperty(costlibrariesFacadeStub, 'deleteError$').and.returnValue(of(undefined));
+      spyOnProperty(costlibrariesFacadeStub, 'updateError$').and.returnValue(of(undefined));
+
+      const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+      expect(subject.newCostLibraries$).toBeTruthy();
+    });
+
+    it('should assign systemwbses observables.', () => {
+      const costlibrariesFacadeStub = TestBed.inject(CostLibrariesFacade);
+      spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(throwError("error"));
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
       const subject = testFixture.componentInstance;
@@ -142,17 +185,33 @@ describe(ViewCostLibrariesComponent.name, () => {
     patch.replace('isOnline', cdto.IsOnline);
     library.isOnline = true;
     const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
-    const updatedLibrarySpy = spyOnProperty(costLibrariesFacadeStub, 'updatedLibrary$').and.returnValue(of(library) as any);
+    let updatedLibrarySpy = spyOnProperty(costLibrariesFacadeStub, 'updatedLibrary$').and.returnValue(of(library) as any);
 
     component.moreClicked('Enable Library Sharing', library);
     fixture.detectChanges();
     expect(editCostTypeSpy).toHaveBeenCalled();
     expect(updatedLibrarySpy).toHaveBeenCalled();
 
+    component.costLibraryCollection = [library,
+      { id: '1', isOnline: true, name: 'cost1' },
+      { id: '2', isOnline: true, name: 'Sample Cost Library' },
+    ];
     library.isOnline = false;
     component.moreClicked('Disable Library Sharing', library);
     fixture.detectChanges();
     //  expect(editCostTypeSpy).toHaveBeenCalled();
+    expect(updatedLibrarySpy).toHaveBeenCalled();
+
+    const lib = {
+      name: null,
+      id: '234',
+      isOnline: false,
+    };
+    component.moreClicked('Disable Library Sharing', lib);
+    expect(updatedLibrarySpy).toHaveBeenCalled();
+    
+    updatedLibrarySpy.and.returnValue(of(undefined) as any);
+    component.moreClicked('Disable Library Sharing', lib);
     expect(updatedLibrarySpy).toHaveBeenCalled();
   });
 
@@ -176,13 +235,14 @@ describe(ViewCostLibrariesComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  xit('should delete cost library 2', () => {
+  it('should delete cost library 2', () => {
     component.costLibraryDeleteConfirmModal = undefined;
     component.showCostLibraryDeleteConfirmModal();
 
     component.costLibraryDeleteConfirmModal = new BsConfirmModalComponent();
     component.showCostLibraryDeleteConfirmModal();
     fixture.detectChanges();
+    expect(component.costLibraryDeleteConfirmModal.validatorBlur({ value: "" })).toBeTruthy();
   });
 
   it('on Tab by space key should navigate to respective Cost Library page', () => {
