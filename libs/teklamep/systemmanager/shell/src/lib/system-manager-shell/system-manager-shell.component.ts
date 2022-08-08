@@ -95,7 +95,7 @@ export class SystemManagerShellComponent implements OnInit {
     this.gainsightHelper.consent.subscribe((userConsent) => (this.consent = userConsent));
     this.gainsightHelper.setupDataSharing(
       this.gainisghtKey,
-      IdentifyService.defaultCBAccount,
+      IdentifyService.defaultSMAccount,
       UserConfig.Consent,
       this.boundObjectName
     );

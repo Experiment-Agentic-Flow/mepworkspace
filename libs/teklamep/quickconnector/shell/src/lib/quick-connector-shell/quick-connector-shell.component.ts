@@ -78,7 +78,7 @@ export class QuickConnectorShellComponent implements OnInit {
     this.gainsightHelper.consent.subscribe((userConsent) => (this.consent = userConsent));
     this.gainsightHelper.setupDataSharing(
       this.gainsightKey,
-      IdentifyService.defaultCBAccount,
+      IdentifyService.defaultQCAccount,
       UserConfig.Consent,
       this.boundObjectName
     );
