@@ -52,7 +52,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the custom item is created")]
     public void ThenTheCustomItemIsCreated()
     {
-      Thread.Sleep(2000);                           //HON-16964
       Assert.False(_createAndTakeoffItemSliderPage.IsCustomItemPanelDisplayed());
     }
 
