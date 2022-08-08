@@ -107,6 +107,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Output() focus = new EventEmitter();
   @Output() focusout = new EventEmitter();
   @Output() editingComplete = new EventEmitter<boolean>();
+  @Output() onKey = new EventEmitter<KeyboardEvent>();
   @Output() rightIconClick = new EventEmitter<any>();
   @Output() initialized = new EventEmitter();
   @Output() escape = new EventEmitter();
@@ -271,6 +272,12 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   onKeyDown(event: KeyboardEvent) {
     //console.log("TextInput onKeyDown", event.key);
 
+    if (event.key == KeyboardEventKey.F3) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
     //if (event.keyCode <= Key.Delete)
     //    console.log(`ti(${this.id}).onKeyDown: ${event.keyCode}`);
     const isTab = (event.key === KeyboardEventKey.Tab);
@@ -304,6 +311,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   onKeyUp(event: KeyboardEvent) {
     //console.log("TextInput onKeyUp", event.key);
+    this.onKey.emit(event);
 
     if (this._fieldChangeTimer !== undefined) {
       //console.log("clear edit timer");

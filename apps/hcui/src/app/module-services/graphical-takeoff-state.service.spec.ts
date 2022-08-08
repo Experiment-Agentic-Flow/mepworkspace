@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   Catalog,
   DiscriminatorIndustry,
@@ -10,7 +10,7 @@ import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service'
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';

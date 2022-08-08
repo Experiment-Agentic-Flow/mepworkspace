@@ -7,7 +7,7 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import { CancelRunCallBackData } from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -32,7 +32,7 @@ export default class PolygonTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return (
+    return super.isActive() && (
       ActiveTool.tool &&
       (ActiveTool.tool.name === GROUP_TYPE.connectedPolygon || ActiveTool.tool.name === GROUP_TYPE.areaAnnotation)
     );

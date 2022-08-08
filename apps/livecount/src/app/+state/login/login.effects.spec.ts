@@ -2,18 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ApplicationSettingsError, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   GetSession,
   MepAuthenticateActionTypes,
   SessionAcquired,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
-import {
-  CustomerFacade,
-  LicenseActions,
-  CustomerActions
-} from '@hcworkspace/shared/mep-license-v3/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerFacade, LicenseActions, CustomerActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';

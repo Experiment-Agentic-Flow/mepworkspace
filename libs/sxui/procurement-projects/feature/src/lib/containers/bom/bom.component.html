@@ -1,8 +1,11 @@
 <div class="bom-items-container">
   <div class="bom-navigation-breadcrumbs">
-    <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
   </div>
   <div class="bom-item-grid-container">
-    <mep-sxui-bom-item-grid (createOrdersSuccess)="onCreateOrdersSuccess()" (createOrdersFailure)="onCreateOrdersFailure()"></mep-sxui-bom-item-grid>
+    <mep-sxui-bom-item-grid
+      (createOrdersSuccess)="onCreateOrdersSuccess()"
+      (createOrdersFailure)="onCreateOrdersFailure()"
+    ></mep-sxui-bom-item-grid>
   </div>
 </div>

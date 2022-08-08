@@ -1,8 +1,9 @@
 import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
+import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
-import { CancelRunCallBackData } from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-invoker';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
@@ -178,6 +179,6 @@ export default class HighlighterLineTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.highlighterLine;
+    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.highlighterLine;
   }
 }

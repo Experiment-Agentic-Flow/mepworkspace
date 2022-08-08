@@ -11,7 +11,7 @@ import Constants, { MODES } from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import PendingSelectionManager from '../core/pending-selection.manager';
 import Selector from '../core/selector';
@@ -86,8 +86,8 @@ describe('ObjectEventsProcessor', () => {
     spyOn(Calculate, 'setAndRenderPolygonArea');
     spyOn(Calculate, 'setAndRenderPolygonPerimeter');
 
-    CallbackHandler.invoke = () => {};
-    spyOn(CallbackHandler, 'invoke');
+    CallbackInvoker.invoke = () => {};
+    spyOn(CallbackInvoker, 'invoke');
 
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
    
@@ -133,7 +133,7 @@ describe('ObjectEventsProcessor', () => {
         const e = { which: Constants.KEY_CODES.Delete, shiftKey: false };
         objectEventsProcessor.onKeyUp(e);
 
-        expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+        expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
         expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith(false);
       });
 
@@ -141,7 +141,7 @@ describe('ObjectEventsProcessor', () => {
         const e = { which: Constants.KEY_CODES.Delete, shiftKey: true };
         objectEventsProcessor.onKeyUp(e);
 
-        expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+        expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
         expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith(true);
       });
     });
@@ -392,9 +392,9 @@ describe('ObjectEventsProcessor', () => {
           testCase.groupType === GROUP_TYPE.polygonWorkspaceCircle ||
           testCase.groupType === GROUP_TYPE.polygonCircle
         ) {
-          expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+          expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
         } else {
-          expect(CallbackHandler.invoke).toHaveBeenCalledWith(
+          expect(CallbackInvoker.invoke).toHaveBeenCalledWith(
             jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack })
           );
         }
@@ -506,7 +506,7 @@ describe('ObjectEventsProcessor', () => {
         expect(circle).toBe(addedCirclesOnCanvas[index]);
       });
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith(
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith(
         jasmine.objectContaining({ name: CANVAS_CALLBACK_NAME.selectionClearedCallBack })
       );
     });
@@ -659,19 +659,19 @@ describe('ObjectEventsProcessor', () => {
     it('should invoke sortLegend call back', () => {
       const invocation = {
         name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
-        type: 'legend',
+        type: 'legend' as const,
         data: { columnHeaderId: 'columnHeaderId' },
       };
       const subTargets = [{ id: 'columnHeaderId' }];
       objectEventsProcessor.onMouseDown({ target: legend, subTargets: subTargets });
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith(invocation);
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
     });
 
     [null, undefined].forEach((item) => {
       it('should not invoke sortLegend without target', () => {
         objectEventsProcessor.onMouseDown({ target: item });
-        expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+        expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
       });
     });
 
@@ -679,14 +679,14 @@ describe('ObjectEventsProcessor', () => {
       legend.selectable = false;
       objectEventsProcessor.onMouseDown({ target: legend });
 
-      expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
     });
 
     it('should not invoke sortLegend if target is not legend', () => {
       legend.groupType = AnnotationsConstants.GROUP_TYPE.areaAnnotation;
       objectEventsProcessor.onMouseDown({ target: legend });
 
-      expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
     });
   });
 
@@ -711,7 +711,7 @@ describe('ObjectEventsProcessor', () => {
       const e = { target: getGroup(GROUP_ID)[3] };
       objectEventsProcessor.onMouseDoubleClick(e);
 
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e);
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e as Event);
       const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
       expect(activeSelection.type).toBe('mockActiveSelection');
       expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));
@@ -722,7 +722,7 @@ describe('ObjectEventsProcessor', () => {
       const e = { target: new fabric.ActiveSelection([getGroup(GROUP_ID)[2]]) };
       objectEventsProcessor.onMouseDoubleClick(e);
 
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e);
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e as any);
       const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
       expect(activeSelection.type).toBe('mockActiveSelection');
       expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));

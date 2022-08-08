@@ -308,7 +308,7 @@ export class AttributeComponent implements OnInit {
       if (list) {
         const items = list.children;
 
-        if (index < items.length - 1) {
+        if (index < items?.length - 1) {
           const next = items[index + 1] as HTMLElement;
           if (next) {
             next.focus();
@@ -357,7 +357,8 @@ export class AttributeComponent implements OnInit {
 
   clickWbs(index: number) {
     const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
-    if (filterTextInput) filterTextInput.focus();
+    if (filterTextInput && filterTextInput.focus) 
+      filterTextInput.focus();
 
     if (index === 0) {
       //unassign this attribute from the selected Takeoff item

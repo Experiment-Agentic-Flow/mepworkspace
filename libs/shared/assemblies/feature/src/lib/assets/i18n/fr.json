@@ -7,6 +7,8 @@
       "modifiedBy":"Modifié par",
       "selectFolder": "Sélectionner un dossier",
       "selectFolderDescription": "Sélectionnez un dossier sur la gauche pour voir vos assemblages.",
+      "createInitialFolder": "Créer un dossier initial",
+      "createInitialFolderDescription":"Ajoutez un dossier initial en sélectionnant l'icône «+» dans le coin supérieur gauche",
       "noAssemblies": "Le dossier sélectionné ne contient pas d'assemblages",
       "noAssembliesDescription": "Passez à un autre dossier pour voir vos assemblages",
       "deleteButtonTooltip": "Supprimer un assemblage",
@@ -44,7 +46,8 @@
       "successDelete": "Le dossier a été supprimé",
       "failureDelete": "Le dossier n'a pas été supprimé",
       "permanentlyDeleteFolder": "Confirmez que vous voulez supprimer le dossier et l'intégralité de son contenu",
-      "addAssembliesFolder": "Ajouter un dossier"
+      "addAssembliesFolder": "Ajouter un dossier",
+      "noData": "Pas de données"
     },
     "manageFolder": {
       "createNewFolder": "Créer un nouveau dossier",
@@ -55,6 +58,10 @@
       "addTopLevelFolder":"Ajouter un dossier racine",
       "folderNamePlaceholder": "Entrer un nom",
       "createNewFolderSuccess": "Le nouveau dossier a été créé avec succès.",
-      "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout"
-    }
+      "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout",
+      "invalidFolderName": "You entered an invalid name"
+    },
+    "folderTree":{
+      "searchPlaceholder": "Rechercher dans toute la bibliothèque des assemblages"
+     }
 }

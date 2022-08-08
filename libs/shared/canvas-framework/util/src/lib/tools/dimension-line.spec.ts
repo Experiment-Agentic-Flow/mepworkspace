@@ -1,8 +1,9 @@
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
-import Constants from '../config/constants';
+import ActiveMode from '../+state/active-mode';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -69,8 +70,8 @@ describe('DimensionLineTool', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
-    CallbackHandler.invoke = () => {};
-    spyOnAllFunctions(CallbackHandler);
+    CallbackInvoker.invoke = () => {};
+    spyOnAllFunctions(CallbackInvoker);
 
     spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => spyResults.PolarUtils.getPointerOrPolarCoords);
 
@@ -83,6 +84,9 @@ describe('DimensionLineTool', () => {
 
     spyOn(Utilities, 'resetActiveTool');
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
+
+    ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
 
     subject = new DimensionLineTool(connection, dataSerializer, decoration, workspaceUtil);
     subject.initialize(canvas);

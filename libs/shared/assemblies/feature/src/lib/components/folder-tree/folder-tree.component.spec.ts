@@ -5,9 +5,10 @@ import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
 
@@ -524,6 +525,12 @@ describe('FolderTreeComponent', () => {
           location: 'after',
         })
       );
+      expect(component.toolbarItems[2]).toEqual(
+        jasmine.objectContaining({
+          htmlTemplateRef: component.searchPanel,
+          location: 'before',
+        })
+      );
     });
 
     it('should call translate for add tooltip text', () => {
@@ -621,6 +628,17 @@ describe('FolderTreeComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    it('should call translate for no data text', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+
+      component.ngOnInit();
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesFoldersTree.noData');
+    });
+
     it('should call loadFolders', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const fixture = TestBed.createComponent(FolderTreeComponent);

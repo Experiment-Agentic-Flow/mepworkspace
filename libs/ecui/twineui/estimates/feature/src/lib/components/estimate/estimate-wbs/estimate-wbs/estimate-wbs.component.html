@@ -2,8 +2,9 @@
   <div class="col">
     <div>
       <div
-        *ngFor="let wbsHierarchy of wbsHierarchies"
+        *ngFor="let wbsHierarchy of wbsHierarchies; let last = last;" 
         class="row align-items-center wbs-type-row"
+        [ngStyle]="{'border-bottom': last ? '1px solid #e5f0f8' : '' }"
       >
         <div
           class="col pl-3 wbs-type-name text-truncate"

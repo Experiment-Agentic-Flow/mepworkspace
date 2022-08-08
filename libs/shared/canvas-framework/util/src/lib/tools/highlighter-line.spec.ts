@@ -1,9 +1,10 @@
 import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import Constants, { MODES } from '../config/constants';
+import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
@@ -32,9 +33,9 @@ describe('HighlighterLineTool', () => {
       requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
     } as any;
 
-    CallbackHandler.invoke = () => {};
-    spyOn(CallbackHandler, 'invoke');
-    spyOn(CallbackHandler, 'invokeCancelRunCallback');
+    CallbackInvoker.invoke = () => {};
+    spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (connection.connect as jasmine.Spy).and.callFake((obj) => {
       obj.removeConnection = jasmine.createSpy('obj.removeConnection');
@@ -75,6 +76,9 @@ describe('HighlighterLineTool', () => {
     spyOn(ObjectUtils, 'generateGuid');
     spyOn(Utilities, 'resetActiveTool');
 
+    ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
+    
     subject = new HighlighterLineTool(connection, dataSerializer);
     subject.initialize(canvas);
   });
@@ -207,7 +211,7 @@ describe('HighlighterLineTool', () => {
         subject.onMouseUp({ e: new MouseEvent('upTest') });
         subject.onMouseMove(moveArg);
 
-        expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalledWith(moveArg, 66, 55);
+        expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalledWith(moveArg as any, 66, 55);
 
         const addedObjects = (canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
         const line = addedObjects[1];

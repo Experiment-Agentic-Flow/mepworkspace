@@ -5,21 +5,22 @@ Feature: ContentSearch
 Scenario: Content search in Trade Service, Luckins and IGH
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project 
-	When the user clicks on Continue without drawing button
+#	When the user clicks on Continue without drawing button
+  When the user selects an option to continue without drawing
 	And the user searches for content
 	And the user takes off the content
 	Then the content is displayed in the audit trail
 
   Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 @contentSearch
 Scenario: Cancel content search in Trade Service, Luckins and IGH
@@ -32,14 +33,14 @@ Scenario: Cancel content search in Trade Service, Luckins and IGH
 
   Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 @contentSearch
 Scenario: Content Search for NA Elec Assemblies
@@ -52,7 +53,7 @@ Scenario: Content Search for NA Elec Assemblies
 
   Examples:
 		| regionIndustry |
-		| CAElec         |    
+#		| CAElec         |    
 		| USElec         |
 
 @contentSearch
@@ -66,5 +67,5 @@ Scenario: Cancel Content Search for NA Elec Assemblies
 
   Examples:
 		| regionIndustry |
-		| CAElec         |    
+#		| CAElec         |    
 		| USElec         |

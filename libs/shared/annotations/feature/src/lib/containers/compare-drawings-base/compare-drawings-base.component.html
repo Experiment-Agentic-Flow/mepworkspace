@@ -1,9 +1,9 @@
 <mep-compare-drawings-toolbar 
-  *ngIf="!isInManualAlignMode"
   [originalDrawingName]="drawingCompareConfig.originalDrawing.name"
   [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
   [drawingCompareMode]="drawingCompareMode"
-  (cancelDrawingCompareMode)="onCancelDrawingCompareMode($event)"
+  [isInManualAlignMode]="isInManualAlignMode"
+  (cancelDrawingCompareMode)="onCancelDrawingCompareMode()"
   (activateManualAlignMode)="onActivateManualAlignMode()"
   (copyAllAnnotations)="onCopyAllAnnotations()"
 >
@@ -31,12 +31,7 @@
   [config]="snackbarService.manualAlignStepTwoConfig"
 ></mep-snackbar>
 
-<div id="takeoffMasterContainer" 
-  [ngClass]="{
-    'drawing-compare-canvas-container': !isInManualAlignMode,
-    'manual-alignment-canvas-container': isInManualAlignMode
-  }"
->
+<div id="takeoffMasterContainer" class="drawing-compare-canvas-container">
   <mep-drawing-view-toolbar
     [isInDrawingCompareMode]="true"
     (toolSelected)="onToolSelected($event)"
@@ -46,6 +41,5 @@
     [isInDrawingCompareMode]="true"
     [canvasCommand]="activeCommand"
     (notificationEvent)="onNotifyUser($event)"
-    (canvasResized)="onCanvasResized()"
   ></mep-canvas>
 </div>

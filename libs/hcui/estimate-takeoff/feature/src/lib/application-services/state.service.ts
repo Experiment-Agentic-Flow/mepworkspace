@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 export abstract class StateService {

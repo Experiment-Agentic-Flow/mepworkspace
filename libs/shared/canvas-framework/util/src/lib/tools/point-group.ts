@@ -7,7 +7,7 @@ import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
-import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
+import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -117,7 +117,7 @@ export default class PointGroupTool extends AnnotationTool {
 
       ActiveRun.run = this.objectsToSave;
 
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
@@ -185,7 +185,7 @@ export default class PointGroupTool extends AnnotationTool {
   }
 
   isActive(methodName?: keyof AnnotationTool): boolean {
-    return (
+    return super.isActive() && (
       ActiveTool.tool &&
       ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroup &&
       (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')
@@ -206,7 +206,7 @@ export default class PointGroupTool extends AnnotationTool {
     this.canvas.requestRenderAll();
     ActiveRun.run = this.objectsToSave;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },

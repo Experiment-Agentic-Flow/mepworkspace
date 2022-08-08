@@ -5,7 +5,6 @@ using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 
 namespace hcui_e2e.Pages.Summary
 {
@@ -19,6 +18,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byAllRowsInSummaryGrid = By.TagName("tr");
     private By _byGridCellInputBox = By.CssSelector("div.dx-texteditor-input-container > input");
     private By _byFooterRow = By.CssSelector("#mepGrid > div > div.dx-datagrid-total-footer > div > table > tbody > tr");
+    private By _byCellEditor = By.XPath("div[@class^='dx-editor-cell']");
 
     private IWebElement _summaryGrid => WebDriver.FindElement(By.Id("summaryGrid"));
     private IWebElement _summaryDataTable => _summaryGrid.FindElement(_bySummaryDataTable);
@@ -48,7 +48,7 @@ namespace hcui_e2e.Pages.Summary
       SummaryGridData ukSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[2];
       SummaryGridData chSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[3];
       SummaryGridData naElecAssembliesSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[4];
-      Thread.Sleep(3000);             //HON-16962
+   
       ActionsHelper.Click(_getByForRequiredColumn(column), this._getRequiredField(rowNumber, column));
 
       switch (scenarioRegionIndustry)
@@ -72,10 +72,11 @@ namespace hcui_e2e.Pages.Summary
         default:
           break;
       }
+      WaitHelper.WaitUntilElementStalenessOf(_gridCellInputBox);
     }
     public string GetGridCellValue(int rowNumber, SummaryGridColumns column)
     {
-      Thread.Sleep(2000);                                     ////HON-16962
+      WaitHelper.WaitUntilElementIsInvisible(_byCellEditor);
       return this._getRequiredField(rowNumber, column).Text;
     }
     public string TotalPriceOnFooter()
@@ -91,7 +92,6 @@ namespace hcui_e2e.Pages.Summary
       SummaryGridData chSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[2];
       SummaryGridData ukSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[3];
       SummaryGridData naElecAssembliesSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[4];
-      Thread.Sleep(2000);
 
       switch (scenarioRegionIndustry)
       {

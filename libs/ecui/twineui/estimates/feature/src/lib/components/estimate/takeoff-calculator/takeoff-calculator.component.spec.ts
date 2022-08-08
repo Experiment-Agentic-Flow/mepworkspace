@@ -54,6 +54,8 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should emit value on changed quantity result', () => {
+    component.setResultValue = new FormulaResult("", "", NaN, "ft");
+
     component.setResultValue = new FormulaResult("", "", 2, "ft");
     component.setvariablesList = undefined;
     expect(component.setvariablesList).toBeUndefined();
