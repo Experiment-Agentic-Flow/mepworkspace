@@ -141,13 +141,11 @@ describe('TableComponent', () => {
     component.onMoreMenu(MoreKeys.Delete, undefined);
     expect(spy).toHaveBeenCalled();
   });
+
   //TODO: commented below test to prevent randon failing
-  xit('click duplicate more menu item', () => {
+  it('click duplicate more menu item', () => {
     component.onMoreMenu('Undefined', undefined);
-    const eve = TestBed.inject(Event);
     const spy = spyOn(component.onMoreMenuItem, 'emit');
-    spyOn(eve, 'stopPropagation').and.callThrough();
-    spyOn(eve, 'stopImmediatePropagation').and.callFake( ()=> {return});
     component.onMoreMenu(MoreKeys.Duplicate, undefined);
     expect(spy).toHaveBeenCalled();
   });
@@ -260,6 +258,18 @@ describe('TableComponent', () => {
     const info: { isRowToDrag: boolean } = { isRowToDrag: false };
     component.getRowDragDropInfo = () => info;
     expect(component.getCursor(1)).toBeFalsy();
+  });
+
+  it('get row display info', () => {
+    expect(component.bkgdColor(1)).toBe('');
+
+    const data: { bkgdColor: string } = { bkgdColor: '#000000' };
+    component.getRowDisplayInfo = () => data;
+    expect(component.bkgdColor(1)).toBe('#000000');
+
+    const info: { bkgdColor: string } = undefined;
+    component.getRowDisplayInfo = () => info;
+    expect(component.bkgdColor(1)).toBe('');
   });
 
   it('get Toggle State, Toggle Disabled and Toggle Visible', () => {

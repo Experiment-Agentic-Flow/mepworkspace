@@ -30,7 +30,7 @@ import {
   CostCenterDto,
   Cost as CostVM,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
@@ -64,7 +64,8 @@ import {
   TrackableChangeUpdate,
   TextInputComponent,
   SimpleTextInputWithAutoSuggestOptionsComponent,
-  UiCommonModule
+  UiCommonModule,
+  FilterItem
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { TestHelper, MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
@@ -79,6 +80,8 @@ import {
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { ElementRef } from '@angular/core';
+import { catchError } from 'rxjs/operators';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -321,7 +324,7 @@ describe(CostLibraryComponent.name, () => {
 
     TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule,
+        RouterTestingModule.withRoutes([{ path: 'libraries', component: CostLibraryComponent }]),
         MatIconModule,
         ScrollingModule,
         HttpClientTestingModule,
@@ -411,6 +414,7 @@ describe(CostLibraryComponent.name, () => {
     component.library = libraryData;
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
     component.panelCostCentersEditor = new TextInputComponent(null);
+    localStorage.setItem('selectedFeature',"libraries");
     fixture.detectChanges();
   });
 
@@ -533,6 +537,10 @@ describe(CostLibraryComponent.name, () => {
 
     result = CostLibraryComponent.filterByItemCode(item, 'code', filterColumnValues, condition);
     expect(result).toBeFalsy();
+
+    item.id = undefined;
+    result = CostLibraryComponent.filterByItemCode(item, 'code', filterColumnValues, condition);
+    expect(result).toBeFalsy();
   });
 
   it('can filter by cost category', () => {
@@ -622,14 +630,19 @@ describe(CostLibraryComponent.name, () => {
     // component.itemsContainerComponent.library = new LibraryDataVM();
     // component.itemsContainerComponent.library.costCenters = [...costCenter];
     component.itemSelected = true;
+    component.showFilter = true;
     component.addItem();
     expect(component.library.items.length).toBe(1);
+
+    component.showFilter = false;
+    component.addItem();
+    expect(component.library.items.length).toBe(2);
 
     // Else part
     component.itemSelected = false;
     addItemSpy.and.returnValue(false as any);
     component.addItem();
-    expect(component.library.items.length).toBe(1);
+    expect(component.library.items.length).toBe(2);
   });
 
   it('should import items', () => {
@@ -750,10 +763,35 @@ describe(CostLibraryComponent.name, () => {
     const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto) as any);
     component.addCostCenter();
     expect(svc).toHaveBeenCalled();
+
+    component.library.items = undefined;
+    component.itemsContainerComponent = undefined;
     component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
+    component.costCenterInput.value = "East";
+    costCenters[0].name = "new";
+    component.onCostCenterRenamed(costCenters[0]);
+
+    let item = new ItemVM();
+    item.code = 'code';
+    item.id = '3';
+    item.costs = {"1": {costType: new CostType()} as CostVM};
+    component.library.items = [item];
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
+    component.costCenterInput.value = "East";
+    costCenters[0].name = "new";
     component.onCostCenterRenamed(costCenters[0]);
     component.costCenterInput.value = 'a';
     costCenters[0].name = 'b';
+
+    const CLservice = TestBed.inject(CostLibraryService);
+    spyOn(CLservice, 'getById').and.returnValue(throwError("error"));
+
+    item = new ItemVM();
+    item.code = 'code';
+    item.id = '3';
+    item.costs = {"1": {costType: new CostType()} as CostVM};
+    component.library.items = [item];
     component.onCostCenterRenamed(costCenters[0]);
     expect(component.costCenterInput.errorCode).toBeDefined;
     expect(spy).toHaveBeenCalled();
@@ -803,6 +841,12 @@ describe(CostLibraryComponent.name, () => {
     component.onWbsHierarchyAdd(wbsHierarchy);
     fixture.detectChanges();
     expect(component.selectedChipWbsHierarchies.length).toBe(1);
+
+    svc.and.returnValue(throwError("error"));
+    //component.library.wbsHierarchies = [];
+
+    component.onWbsHierarchyAdd(wbsHierarchy);
+    fixture.detectChanges();
     done();
   });
 
@@ -1070,6 +1114,20 @@ describe(CostLibraryComponent.name, () => {
     component.onItemFieldChanged(event);
     expect(svc).toHaveBeenCalled();
 
+    svc.and.returnValue(throwError("error"));
+    component.dataItemCode = new FilterSource('code', 'code');
+    let fitem = new FilterItem();
+    fitem.value = item1.id;
+    component.dataItemCode.dispalySource = [fitem];
+    trackableChangeUpdate = new TrackableChangeUpdate("", "", 'code', item1.code, "123");
+    event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
+    component.onItemFieldChanged(event);
+    expect(svc).toHaveBeenCalled();
+
+    trackableChangeUpdate = new TrackableChangeUpdate("", "", 'costTypes', item1.costs, "123");
+    event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
+    component.onItemFieldChanged(event);
+    expect(svc).toHaveBeenCalled();
   });
 
   it('on add WbsType Validator', () => {
@@ -1111,6 +1169,7 @@ describe(CostLibraryComponent.name, () => {
     component.costCenterInput.value = 'south';
     component.costCenterInput.dirty = true;
     expect(component.validateCostCenterInputBlur()).toBeTruthy();
+    expect(component.costCenterInput.validateBlur()).toBeTruthy();
 
     component.costCenterInput.value = 'East';
     component.costCenterInput.dirty = true;
@@ -1148,13 +1207,12 @@ describe(CostLibraryComponent.name, () => {
 
   //TODO: fix intermittent failure: Error getting library
   xit('should catchError when an error happens - ngOnInit()', () => {
-    const error = 'Error getting library';
     const Service = TestBed.inject(CostLibraryService);
-    spyOn(Service, 'getLibraryForSpreadsheet').and.returnValue(throwError(error) as any);
-    spyOn(window.console, 'log').and.returnValue(<any>{ log: error } as any);
+    spyOn(Service, 'getLibraryForSpreadsheet').and.returnValue(throwError("error") as any);
+    spyOn(window.console, 'log').and.returnValue(<any>{ log: "error" } as any);
     component.ngOnInit();
-    //expect(() => component.ngOnInit()).toThrow(error);
-    expect(window.console.log).toHaveBeenCalledWith(error, error);
+    catchError(()=>of());
+    expect(window.console.log).toHaveBeenCalledWith('Error getting library', 'error');
   });
 
   it('should catchError when an error happens - onLibraryUpdated', () => {
@@ -1219,6 +1277,8 @@ describe(CostLibraryComponent.name, () => {
     item1.code = 'code';
     item1.id = '1';
     item1.costs = {};
+    component.onItemDeleted(item1);
+
     component.dataItemCode.filterComponent = {originalRecordSrc: ['1']};
     component.onItemDeleted(item1);
 
@@ -1392,7 +1452,35 @@ describe(CostLibraryComponent.name, () => {
     expect(component.panelWbsTypesEditor.input.nativeElement).toBeDefined();
 
     component.panelWbsTypesEditor.input =  { nativeElement: undefined };
+    component.onKeyDown( { key: KeyboardEventKey.Tab,shiftKey:true } as KeyboardEvent );
+    expect(component.panelWbsTypesEditor.input.nativeElement).toBeUndefined();
+
+    component.panelWbsTypesEditor.input =  { nativeElement: undefined };
     component.onKeyDown( { key: KeyboardEventKey.Tab } as KeyboardEvent );
     expect(component.panelWbsTypesEditor.input.nativeElement).toBeUndefined();
   });
+
+  it("wbs Loaded",()=>{
+    component.removeWbsHierarchyIds =['1'];
+    component.wbsLoaded(false);
+    expect(component.removeWbsHierarchyIds.length).toEqual(1);
+
+    component.wbsLoaded(true);
+    expect(component.removeWbsHierarchyIds.length).toEqual(0);
+
+  });
+
+  it("should save UserApp Data",()=>{
+    component.userAppData.value = undefined;
+    component.saveUserAppData();
+    expect(component.userAppData.value).toBeDefined();
+  });
+
+  it("should get textInput Position Top and left",()=>{
+    component.panelCostCentersEditor = new TextInputComponent(null);
+    component.panelCostCentersEditor.input = { nativeElement: document.createElement('input') } as ElementRef;
+    expect(component.textInputPositionLeft.length).toBeGreaterThan(0);
+    expect(component.textInputPositionTop).toEqual('-156px');
+    
+  })
 });

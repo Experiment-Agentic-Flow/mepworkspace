@@ -28,7 +28,7 @@ import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 export class ViewSection {
   viewType: ViewInfoType;
   title: string;
-  items: any[] = [];
+  items: ViewItem[] = [];
   isExpanded = false;
 
   hovering = false;
@@ -38,8 +38,9 @@ export class ViewSection {
   }
 }
 
-class ViewItem extends BsBaseItem {
-  type: string;
+export class ViewItem extends BsBaseItem {
+  viewInfoType: string;
+  viewInfoKey: string;
 }
 
 @Component({
@@ -87,6 +88,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
   }
 
   @Input() defaultViewId: string;
+  @Input() includeWbsTable = false;
 
   // Result for view managed (dupilcate/delete/etc from EC)
   @Input() set viewManaged(value: ViewOperationData) {
@@ -114,7 +116,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
   isSearching = false;
 
   private _selectedSourceItem: any;
-  private _selectedItem: BsBaseItem;
+  private _selectedItem: ViewItem;
   private _selectedValue: string;
 
   @Input() set edited(value: boolean) {
@@ -211,7 +213,10 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
         this.itemsSource.forEach((src: ViewInfo) => {
           const item = new ViewItem(src.name);
           item.key = src.id;
-          item.type = src.type;
+
+          item.viewInfoKey = src.key;
+       
+          item.viewInfoType = src.type;
           this.items.push(item);
         });
       }
@@ -224,32 +229,48 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
       section.title = this.translateEstimateView('twineViews');
       this.viewSections.push(section);
 
-      const itTakeoff = this.items.firstOrDefault(it => it.key === ViewInfoKeys.Takeoff);
+      const itTakeoff = this.items.firstOrDefault((it: ViewItem) => it.viewInfoKey === ViewInfoKeys.Takeoff);
       if (itTakeoff) {
         this.takeoffItem = itTakeoff;
       }
 
-      const itTotalsPage = this.items.firstOrDefault(it => it.key === ViewInfoKeys.TotalsPage);
+      const itTotalsPage = this.items.firstOrDefault((it: ViewItem) => it.viewInfoKey === ViewInfoKeys.TotalsPage);
       if (itTotalsPage) {
         this.totalsPageItem = itTotalsPage;
       }
 
-      this.items
+      const twineViews = this.items
         .filter(
-          it =>
-            it.type === ViewInfoType.TrimbleSupplied &&
-            (it.key !== ViewInfoKeys.Takeoff && it.key !== ViewInfoKeys.TotalsPage)
-        )
-        .forEach(it => section.items.push(it));
+          (it: ViewItem) =>
+            it.viewInfoType === ViewInfoType.TrimbleSupplied &&
+            it.viewInfoKey !== ViewInfoKeys.Takeoff && 
+            it.viewInfoKey !== ViewInfoKeys.TotalsPage && 
+            !(it.viewInfoKey === ViewInfoKeys.WbsItems && this.includeWbsTable) &&
+            it.viewInfoKey !== ViewInfoKeys.ItemTotalsByWbs);
 
-      [
+        
+      twineViews.forEach((it: ViewItem) => section.items.push(it));
+
+      section = new ViewSection();
+      section.viewType = ViewInfoType.TrimbleSupplied;
+      section.title = this.translateEstimateView("itemTotalsByWbs");
+      this.viewSections.push(section);
+      const wbsTotals = this.items.filter((it: ViewItem) =>
+            (it.viewInfoType === ViewInfoType.TrimbleSupplied && it.viewInfoKey === ViewInfoKeys.ItemTotalsByWbs)
+      );
+        
+      wbsTotals.forEach((it: ViewItem) => section.items.push(it));
+
+      const otherSectionPairs = [
         { type: ViewInfoType.User, key: 'userDefinedViews' },
         { type: ViewInfoType.Project, key: 'projectViews' }
-      ].forEach(pair => {
-        const temp = this.items.filter(it => it.type === pair.type);
+      ];
+      
+      otherSectionPairs.forEach(pair => {
+        const temp = this.items.filter((it: ViewItem) => it.viewInfoType === pair.type);
         if (temp.length) {
           section = this.findCreateViewSection(pair.type, pair.key);
-          temp.forEach(it => {
+          temp.forEach((it: ViewItem) => {
             section.items.push(it);
           });
         }
@@ -274,7 +295,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
     return section;
   }
 
-  itemClicked(item: BsBaseItem) {
+  itemClicked(item: ViewItem) {
     if (this.edited) {
       this.promptSave.emit(item.key);
     } else {
@@ -285,7 +306,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
     if (elem) elem.focus();
   }
 
-  onKeyUpItem(event: KeyboardEvent, item: BsBaseItem) {
+  onKeyUpItem(event: KeyboardEvent, item: ViewItem) {
     if (event.key === KeyboardEventKey.Space) {
       this.itemClicked(item);
       $(`#${this.id}List`).dropdown('toggle');
@@ -340,7 +361,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
     if (value && this.items && this.items.length > 0) {
       const key = value[this.keyPath];
 
-      const selectedItem = this.items.find(i => i.key === key);
+      const selectedItem = this.items.firstOrDefault(i => i.key === key) as ViewItem;
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
@@ -350,7 +371,7 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
 
   private findSelectedValue(value: any) {
     if (value && this.items && this.items.length > 0) {
-      const selectedItem = this.items.find(i => i.key === value) || undefined;
+      const selectedItem = this.items.firstOrDefault(i => i.key === value) as ViewItem;
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
@@ -372,12 +393,12 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
     if (this.subMenuItems.length > 0) {
       // TODO: In future, logic to show sub-items based on user's role, estimate's project and project permissions
       this.findsubMenu(ViewInfoOperations.Save).visible =
-        this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
+        this.edited && this._selectedItem && this._selectedItem.viewInfoType !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(ViewInfoOperations.SaveAs).visible = this.edited && this._selectedItem !== undefined;
       this.findsubMenu(ViewInfoOperations.Rename).visible =
-        !this.edited && this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
+        !this.edited && this._selectedItem && this._selectedItem.viewInfoType !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(MoreKeys.Delete).visible =
-        this._selectedItem && this._selectedItem['type'] !== ViewInfoType.TrimbleSupplied;
+        this._selectedItem && this._selectedItem.viewInfoType !== ViewInfoType.TrimbleSupplied;
       this.findsubMenu(MoreKeys.Duplicate).visible = !this.edited;
     }
   }
@@ -417,14 +438,14 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
   }
 
   private onViewManaged(data: ViewOperationData) {
-    let item: BsBaseItem;
+    let item: ViewItem;
 
     switch (data.operation) {
       case MoreKeys.Duplicate:
       case ViewInfoOperations.SaveAs:
-        item = this.items.firstOrDefault(it => it.key === data.clone.id);
+        item = this.items.firstOrDefault(it => it.key === data.clone.id) as ViewItem;
         if (!this.items.any(it => it.key === data.clone.id)) {
-          item = new BsBaseItem(data.clone.name);
+          item = new BsBaseItem(data.clone.name) as ViewItem;
           item.key = data.clone.id;
 
           const section = this.findCreateViewSection(
