@@ -124,7 +124,7 @@ export class CanvasManager {
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private patternUtils: PatternUtils 
+    private patternUtils: PatternUtils
   ) {
     fabricExtensionsService.initialize();
 
@@ -644,10 +644,10 @@ export class CanvasManager {
   }
 
   async loadDrawingsForCompare(
-    drawingCompareConfig: DrawingCompareConfig, 
-    transformMatrix: TransformMatrix,     
+    drawingCompareConfig: DrawingCompareConfig,
+    transformMatrix: TransformMatrix,
     transformationIsOnlyXandY: boolean
-    ) {
+  ) {
     //Remove any existing images or annotations before loading the drawing compare images
     this.resetDrawingCompare();
 
@@ -943,7 +943,7 @@ export class CanvasManager {
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
-    const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({...secondarySearchArea});
+    const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({ ...secondarySearchArea });
     ActiveCanvas.canvas.add(rectangle);
     ActiveCanvas.canvas.requestRenderAll();
 
@@ -1653,11 +1653,11 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  disableAllTakeoff(renderCanvas: any) {
+  private disableAllTakeoff(renderCanvas: any) {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId !== '' && objects[obj].takeoffId !== null) {
+        if (this.annotationObjectInfo.isLinked(objects[obj])) {          
           objects[obj].set({
             selectable: false,
             hasControls: false,
@@ -1670,11 +1670,11 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  enableAllTakeoff() {
+  private enableAllTakeoff() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId !== '' && objects[obj].takeoffId !== null) {
+        if (this.annotationObjectInfo.isLinked(objects[obj])) {
           objects[obj].set({
             locked: false,
           });
