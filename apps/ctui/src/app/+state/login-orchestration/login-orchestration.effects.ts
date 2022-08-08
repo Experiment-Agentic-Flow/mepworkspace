@@ -25,10 +25,18 @@ export class LoginOrchestrationEffects {
 
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActions.loadLicenseSuccess),
+      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
     )
   );
+
+
+//   clearApplicationSettings$ = createEffect(() =>
+//   this.actions$.pipe(
+//     ofType(LicenseActions.loadLicenseSuccess),
+//     map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
+//   )
+// );
 
   checkSessionAcquired$ = createEffect(() =>
     this.actions$.pipe(
@@ -99,9 +107,9 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  loadLicense$ = createEffect(() =>
+    loadLicense$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+      ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) =>
         LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
@@ -111,9 +119,28 @@ export class LoginOrchestrationEffects {
 
   getAcceptanceTermsStatus$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomerActions.CustomerSelected),
+      ofType(LicenseActions.loadLicenseSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
+
+
+  // loadLicense$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+  //     withLatestFrom(this.customerFacade.customer$),
+  //     map(([_, customer]) =>
+  //       LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
+  //     )
+  //   )
+  // );
+
+  // getAcceptanceTermsStatus$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(CustomerActions.CustomerSelected),
+  //     withLatestFrom(this.customerFacade.customer$),
+  //     map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
+  //   )
+  // );
 }
