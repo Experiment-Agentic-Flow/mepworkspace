@@ -7,9 +7,10 @@ import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
+
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -51,7 +52,8 @@ describe('AssembliesGridComponent', () => {
     } as any;
 
     const assembliesFacadeStub = {
-      selectedFolder$: of({ id: 'testFolder', path: '' } as AssemblyFolder)
+      selectedFolder$: of({ id: 'testFolder', path: '' } as AssemblyFolder,),
+      folders$: of([])
     } as AssembliesFacade;
 
     TestBed.configureTestingModule({
@@ -81,6 +83,47 @@ describe('AssembliesGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ngOnInit', () => {
+    it('should set hasNoFolders on true if there are no folders in the tree', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const folders =[];
+      assembliesFacade.folders$ = of(folders);
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.hasNoFolders).toEqual(true);
+    });
+
+    it('should set hasNoFolders on true if there are no folders in the tree', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const folders =[{
+        id: '1',
+        path: 'path1',
+        parentId: 'id1',
+        folderName: 'Folder1',
+        hasItems: true,
+      },
+      {
+        id: '2',
+        path: 'path2',
+        parentId: 'id2',
+        folderName: 'Folder2',
+        hasItems: true,
+      }];
+      assembliesFacade.folders$ = of(folders);
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.hasNoFolders).toEqual(false);
+    });
+  });
+
   describe('Grid configuration', () => {
     it('should set grid configurations', () => {
       const assembliesService = TestBed.inject(AssembliesService);
@@ -103,6 +146,7 @@ describe('AssembliesGridComponent', () => {
       fixture.detectChanges();
 
       component.selectedFolderValue = { id: 'testFolder' } as AssemblyFolder;
+      component.hasNoFolders= false;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);

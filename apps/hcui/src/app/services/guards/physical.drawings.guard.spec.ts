@@ -3,8 +3,8 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { PhysicalDrawingsGuard } from './physical.drawings.guard';
 import { EMPTY, of } from 'rxjs';
 import { Router } from '@angular/router';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 
 describe('Physical Drawings Guard', () => {
