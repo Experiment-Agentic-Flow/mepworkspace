@@ -39,6 +39,7 @@ export class ContactSelectComponent implements OnInit {
     }
   }
   @Input() hideDropdown = false;
+  @Input() required = true;
 
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
@@ -162,7 +163,7 @@ export class ContactSelectComponent implements OnInit {
 
   customRequiredValidator(control: AbstractControl) {
     const contactsFromSelectedChips = ((control && control.value) || []) as Contact[];
-    if (this.showRequiredValidatorError && contactsFromSelectedChips.length === 0) {
+    if (this.showRequiredValidatorError && contactsFromSelectedChips.length === 0 && this.required) {
       return { required: true };
     }
     return null;

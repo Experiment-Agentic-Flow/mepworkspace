@@ -101,13 +101,13 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   contactEmailsValidator(control: AbstractControl) {
-    const hasInvalidChips = this.contactSelectComponent && !this.contactSelectComponent.validateSelectedContacts();
+    const value = control?.value || [];
+    const isEmpty = value.length === 0;
+    const hasInvalidChips = !isEmpty && this.contactSelectComponent && !this.contactSelectComponent.validateSelectedContacts();
     if (hasInvalidChips) {
       return { invalidChips: true };
     }
 
-    const value = control?.value || [];
-    const isEmpty = value.length === 0;
     return isEmpty && this.order.status !== OrderStatusEnum.Draft ? { required: true } : null;
   }
 

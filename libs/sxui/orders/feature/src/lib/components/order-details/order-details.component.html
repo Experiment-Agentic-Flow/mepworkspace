@@ -74,6 +74,7 @@
           placeholder="{{ t('contactEmailPlaceholder') }}"
           (selectedContactsChange)="onSelectedContactsChange($event)"
           [hideDropdown]="true"
+          [required]="order.status !== 'Draft'"
         ></mep-contact-select>
       </div>
     </div>
