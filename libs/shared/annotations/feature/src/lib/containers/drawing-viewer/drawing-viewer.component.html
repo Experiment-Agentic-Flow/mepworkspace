@@ -34,7 +34,7 @@
           [detachedMode] = "true"
           (viewsSelected)="onViewsSelected($event)"
         ></mep-drawing-view-toolbar>
-      
+
         <mep-canvas       
           id="canvas"
           [activeDrawing]="activeDrawing"
@@ -44,6 +44,7 @@
           [activeAnnotations]="activeAnnotations"
           [rotationChange]="currentRotation"
           [isCanvasRefreshEnabled]="canvasRefreshEnabled"
+          (notificationEvent)="onNotifyUser($event)"
         >
         </mep-canvas>
       </div>

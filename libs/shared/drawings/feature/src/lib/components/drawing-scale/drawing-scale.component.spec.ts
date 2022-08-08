@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
