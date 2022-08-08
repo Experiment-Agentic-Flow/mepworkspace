@@ -1,3 +1,4 @@
+import { width1 } from './../../../../../../../teklamep/shared/content-service/src/lib/services/content-service-attributes';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -136,6 +137,36 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       this.isRepaint = true;
     }
     this.openDropDown.next(true);
+
+    this.setMinAndMaxPopupWidth(e);
+  }
+
+  // set min and max width of wbs dropdown base on longer wbs string or column width
+  private setMinAndMaxPopupWidth(e: any) {
+    let popup = e.component.content().parentNode;
+
+    let popupWidth = Number(popup.style.width?.slice(0, -2));
+
+    let maxCharNumber = 1;
+
+    e.component.getDataSource()._items.forEach((item) => {
+      let charNumber = 0;
+      if (item.items?.length > 0) {// This is for items on panel for takoff item
+        item.items.forEach((wbs) => {
+          charNumber = wbs.nodeName.length > charNumber ? wbs.nodeName.length : charNumber;
+        });
+      } else {
+        charNumber = item.nodeName.length > maxCharNumber ? item.nodeName.length : maxCharNumber;
+      }
+      maxCharNumber = charNumber > maxCharNumber ? charNumber : maxCharNumber;
+    });
+
+    let minWidthCh = maxCharNumber * 1.70;
+
+    if (minWidthCh > popupWidth / 7) {
+      popup.style.minWidth = minWidthCh + 'ch';
+    }
+    popup.style.maxWidth = "500px";
   }
 
   onManageWbsClicked() {
