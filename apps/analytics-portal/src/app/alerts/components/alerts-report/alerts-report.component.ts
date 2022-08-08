@@ -228,4 +228,14 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   public closeAlert() {
     this.closeEvent.emit();
   }
+
+  public formatName(name: string) {
+    const lowercase = name.toLowerCase();
+    const nameArray = lowercase.split(' ');
+    for(let i = 0; i < nameArray.length; i++) {
+      const first = nameArray[i].charAt(0).toUpperCase();
+      nameArray[i] = first + nameArray[i].slice(1);
+    }
+    return nameArray.join(' ');
+  }
 }
