@@ -15,7 +15,7 @@ import {
   CanvasCommandRequest,
 } from '@hcworkspace/data-models/estimate-models';
 import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';

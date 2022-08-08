@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { SharedEstimatesDataAccessModule } from '@hcworkspace/shared/estimates/data-access';
-import { SharedEstimatesModelModule } from '@hcworkspace/shared/estimates/model';
+import { SharedEstimatesDataAccessModule } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedEstimatesModelModule } from '@hcworkspace/shared/estimating/estimates/model';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { HcuiEstimatesEffects } from './+state/estimates.effects';

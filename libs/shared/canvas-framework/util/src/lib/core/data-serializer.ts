@@ -5,7 +5,7 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model
 import { LegendPosition } from '@hcworkspace/shared/drawings/model';
 import groupBy from 'lodash/groupBy';
 import Config from '../config/config';
-import CallbackHandler from './callback-handler';
+import CallbackInvoker from './callback-invoker';
 import Selector from './selector';
 import Utilities from './utilities';
 
@@ -90,7 +90,7 @@ export default class DataSerializer {
       }
     });
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
       type: 'data',
       action: 'saveGroups',
@@ -116,7 +116,7 @@ export default class DataSerializer {
       };
 
       // save legend position
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
         type: 'notify',
         data: legendPosition,
@@ -144,7 +144,7 @@ export default class DataSerializer {
 
         // prevent null saves
         if (commandData?.objects.length > 0) {
-          CallbackHandler.invoke({
+          CallbackInvoker.invoke({
             name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
             type: 'data',
             action: 'save',

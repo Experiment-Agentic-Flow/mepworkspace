@@ -12,14 +12,14 @@ Scenario: Estimator creates and commits custom items
 	Then the custom item is created
   	Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Estimator cancels create and commit custom item
 	Given the user for <regionIndustry> has logged in
@@ -29,13 +29,13 @@ Scenario: Estimator cancels create and commit custom item
 	When the estimator cancels the creation of custom item
 	Then the custom item slider is closed 
 
-	Examples:
+ 	Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
