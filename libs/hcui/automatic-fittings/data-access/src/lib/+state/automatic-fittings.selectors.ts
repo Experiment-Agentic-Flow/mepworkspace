@@ -3,11 +3,11 @@ import { AutomaticFittingsState } from "./automatic-fittings.reducer";
 
 export const getAutomaticFittingsState = createFeatureSelector<AutomaticFittingsState>('automaticFittings');
 
-export const getNodeSolverNodes = createSelector(
+export const getNodeSolverResults = createSelector(
     getAutomaticFittingsState,
-    (state: AutomaticFittingsState) => state.nodeResponse
+    (state: AutomaticFittingsState) => state.nodeSolverResults
 );
 
 export const automaticFittingsQuery = {
-    getNodeSolverNodes,
+    getNodeSolverResults,
 };

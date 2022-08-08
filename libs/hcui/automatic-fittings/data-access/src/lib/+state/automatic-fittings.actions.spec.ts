@@ -39,9 +39,9 @@ describe('AutomaticFittings Actions', () => {
     );
   });
 
-  it('should return setNodeResponse action', () => {
-    expect(AutomaticFittingsActions.setNodeResponse({ nodeResponse: <any[]>{} }).type).toBe(
-      '[AutomaticFittings] Set Node Response'
+  it('should return setNodeSolverResults action', () => {
+    expect(AutomaticFittingsActions.setNodeSolverResults({ nodeSolverResults: <any[]>{} }).type).toBe(
+      '[AutomaticFittings] Set NodeSolver Results'
     );
   });
 

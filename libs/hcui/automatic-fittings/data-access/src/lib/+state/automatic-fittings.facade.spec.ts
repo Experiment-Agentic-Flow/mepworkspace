@@ -18,16 +18,16 @@ describe('AutomaticFittingsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('setNodeResponse() should dispatch a setNodeResponse() action to set the node response from Node Solver in state', () => {
+  it('setNodeSolverResults() should dispatch a setNodeSolverResults() action to set the node response from Node Solver in state', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(AutomaticFittingsFacade);
 
-    const nodeResponse = <any>[{ connectorId: '1234', bendAngle: 90 }];
-    subject.setNodeResponse(nodeResponse);
+    const nodeSolverResults = <any>[{ connectorId: '1234', bendAngle: 90 }];
+    subject.setNodeSolverResults(nodeSolverResults);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      AutomaticFittingsActions.setNodeResponse({ nodeResponse: nodeResponse })
+      AutomaticFittingsActions.setNodeSolverResults({ nodeSolverResults: nodeSolverResults })
     );
   });
 
@@ -36,7 +36,7 @@ describe('AutomaticFittingsFacade', () => {
     const nodeResponse = <any>[{ connectorId: '1234', bendAngle: 90 }];
 
     spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === AutomaticFittingsSelectors.getNodeSolverNodes) {
+      if (selector === AutomaticFittingsSelectors.getNodeSolverResults) {
         return of(nodeResponse);
       }
       return of([]);
@@ -45,7 +45,7 @@ describe('AutomaticFittingsFacade', () => {
     const subject = TestBed.inject(AutomaticFittingsFacade);
 
     const emits = [];
-    subject.nodeResponse$.subscribe((result) => emits.push(result));
+    subject.nodeSolverResults$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toEqual(nodeResponse);
   });

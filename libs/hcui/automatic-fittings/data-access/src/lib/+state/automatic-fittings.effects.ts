@@ -45,12 +45,10 @@ export class AutomaticFittingsEffects {
           annotationDetailsList.push(annotationDetails);
         });
 
-        if (annotationDetailsList.length > 0) {
-          return AutomaticFittingsActions.getNodeSolverSolution({
-            annotationDetails: annotationDetailsList,
-            estimateLineItem: action.estimateLineItem,
-          });
-        }
+        return AutomaticFittingsActions.getNodeSolverSolution({
+          annotationDetails: annotationDetailsList,
+          estimateLineItem: action.estimateLineItem,
+        });
       })
     )
   );
@@ -72,17 +70,17 @@ export class AutomaticFittingsEffects {
         });
 
         return zip(...nodeResponse).pipe(
-          map((result) => {
+          map((nsResults) => {
             const lineItemsBends: EstimateLineItem[] = [];
 
-            this.automaticFittingsFacade.setNodeResponse(result);
+            this.automaticFittingsFacade.setNodeSolverResults(nsResults);
 
-            result.forEach((node) => {
-              const angle = this.automaticFittingsSolverService.getAngleFromNS(node);
+            nsResults.forEach((nodeResult) => {
+              const angle = this.automaticFittingsSolverService.getAngleFromNodeSolverResult(nodeResult);
               const lineItemBendSolution = this.automaticFittingsSolverService.getLineItemBendSolution(
-                angle ?? node.bendAngle,
+                angle ?? nodeResult.bendAngle,
                 currentAnnotation.id,
-                node.connectorId,
+                nodeResult.connectorId,
                 action.estimateLineItem
               );
 
@@ -103,7 +101,7 @@ export class AutomaticFittingsEffects {
     )
   );
 
-  updateAnnotationGroup$ = createEffect(() =>
+  updateAnnotationGroupAndCreateFittings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutomaticFittingsActions.generateAutomaticFittings),
       withLatestFrom(this.annotationsFacade.currentAnnotation$),
@@ -118,7 +116,7 @@ export class AutomaticFittingsEffects {
           }
         });
 
-        this.annotationsFacade.updateAnnotationGroup(currentAnnotationCopy);
+        this.annotationsFacade.updateCurrentAnnotationGroup(currentAnnotationCopy);
         return AutomaticFittingsActions.generateAutomaticFittingsSuccess({
           estimateLineItem: action.estimateLineItem,
           automaticFittings: action.automaticFittings,

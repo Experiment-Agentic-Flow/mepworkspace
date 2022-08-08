@@ -784,64 +784,33 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('Takeoff AddItem Committed', () => {
-      [
-        {
-          isDevAddTakeoffSagaEnabled: false,
-          isAutoFittingsToggled: true,
-          selectedLineItem: <EstimateLineItem>{
-            measureType: ItemMeasureType.Length,
-          },
-        },
-        {
-          isDevAddTakeoffSagaEnabled: true,
-          isAutoFittingsToggled: true,
-          selectedLineItem: <EstimateLineItem>{
-            measureType: ItemMeasureType.Length,
-          },
-        },
-        {
-          isDevAddTakeoffSagaEnabled: false,
-          isAutoFittingsToggled: true,
-          selectedLineItem: <EstimateLineItem>{
-            measureType: ItemMeasureType.Count,
-          },
-        },
-      ].forEach((testCase) =>
-        it('should save annotations after add takeoff item is committed and isDevAddTakeoffSagaEnabled is false', () => {
-          const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-          spyOn(graphicalTakeoffFacade, 'saveAnnotations');
-          const stateService = TestBed.inject(StateService);
-          stateService.isDevAddTakeoffSagaEnabled$ = of(testCase.isDevAddTakeoffSagaEnabled);
-          stateService.isAutoFittingsToggled$ = of(testCase.isAutoFittingsToggled);
-          stateService.selectedLineItem$ = of(testCase.selectedLineItem);
+      it('should save annotations after add takeoff item is committed, isDevAddTakeoffSagaEnabled and isAutoFittingsToggled are false', () => {
+        const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+        spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+        const stateService = TestBed.inject(StateService);
+        stateService.isDevAddTakeoffSagaEnabled$ = of(false);
+        stateService.isAutoFittingsToggled$ = of(false);
 
-          fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          component = fixture.componentInstance;
-          fixture.detectChanges();
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-          const takeoffBottomPanelComponent = fixture.debugElement
-            .query(By.directive(TakeoffBottomPanelComponent))
-            .injector.get(TakeoffBottomPanelComponent);
-          takeoffBottomPanelComponent.takeoffCommitted.emit();
+        const takeoffBottomPanelComponent = fixture.debugElement
+          .query(By.directive(TakeoffBottomPanelComponent))
+          .injector.get(TakeoffBottomPanelComponent);
+        takeoffBottomPanelComponent.takeoffCommitted.emit();
 
-          expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalled();
-        })
-      );
+        expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalled();
+      });
 
       [
         {
           isDevAddTakeoffSagaEnabled: true,
           isAutoFittingsToggled: false,
-          selectedLineItem: <EstimateLineItem>{
-            measureType: ItemMeasureType.Length,
-          },
         },
         {
           isDevAddTakeoffSagaEnabled: true,
-          isAutoFittingsToggled: true,
-          selectedLineItem: <EstimateLineItem>{
-            measureType: ItemMeasureType.Count,
-          },
+          isAutoFittingsToggled: false,
         },
       ].forEach((testCase) =>
         it('should NOT call saveAnnotations after add takeoff item is committed', () => {
@@ -850,7 +819,9 @@ describe('GraphicalTakeoffComponent', () => {
           const stateService = TestBed.inject(StateService);
           stateService.isDevAddTakeoffSagaEnabled$ = of(testCase.isDevAddTakeoffSagaEnabled);
           stateService.isAutoFittingsToggled$ = of(testCase.isAutoFittingsToggled);
-          stateService.selectedLineItem$ = of(testCase.selectedLineItem);
+          stateService.selectedLineItem$ = of(<EstimateLineItem>{
+            measureType: ItemMeasureType.Length,
+          },);
 
           fixture = TestBed.createComponent(GraphicalTakeoffComponent);
           component = fixture.componentInstance;
