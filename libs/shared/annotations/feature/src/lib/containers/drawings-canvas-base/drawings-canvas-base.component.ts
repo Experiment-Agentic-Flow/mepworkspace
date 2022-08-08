@@ -727,7 +727,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.setDefaultAddersValue();
     }
 
-    this.onFilterAndViewsPanelClose();
+    this.closeFilterAndViewsPanel();
     this.cancelMerge();
     this.cancelSplit();
   };
@@ -814,6 +814,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onFilterAndViewsPanelClose() {
+    this.closeFilterAndViewsPanel();
+  }
+
+  closeFilterAndViewsPanel() {
     this.isFilterAndViewsPanelOpen = false;
     this.drawingViewToolbarComponent.deselectFiltersAndViews();
   }
