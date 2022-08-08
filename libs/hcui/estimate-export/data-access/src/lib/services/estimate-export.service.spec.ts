@@ -12,7 +12,7 @@ import {
   RentalEquipmentPricingModel,
   SubContractorsPricingModel,
 } from '@hcworkspace/hcui/closeout/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { using } from 'jasmine-test-cases';
 import { Worksheet, Workbook } from 'exceljs';
