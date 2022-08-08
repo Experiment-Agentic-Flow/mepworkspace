@@ -70,7 +70,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.isBusy$ = this.drawingsFacade.busy$;
-    
+
     this.drawingsFacade.activeSort$.pipe(takeWhile(() => this.alive), distinctUntilChanged()).subscribe(
       (activeSort) => {
         if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
@@ -93,7 +93,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
             this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
           }
        }, 0);
-       
+
         this.gridOptions = {
           ...this.gridOptions,
           columns: [...columns, newCol]
@@ -107,14 +107,26 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
+      // tap(([all, converting]) => console.log('all', all, ' converting', converting)),
       map(([all, converting]) => [
         ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
         ...(converting as Drawing[]),
-      ])
+      ]),
+
+      tap(([all, converting]) => console.log('all', all, ' converting', converting)),
     );
 
+    this.drawingsFacade.allScales$.subscribe(scales => {
+      console.log(' subscribe drawing scales', scales );
+    })
+
+    this.scalesService.scales$.subscribe(scales => {
+      console.log(' subscribe scale scales', scales );
+    })
+
     combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$])
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeWhile(() => this.alive),
+      tap(([drawings, drawingScales, scales]) => console.log('drawings', drawings, ' drawingScales', drawingScales, ' scales', scales)))
       .subscribe(([allDrawings, oldScales, allScales]) => {
         this.drawings = allDrawings.map((drawing) => {
           const oldScale = oldScales.find((x) => x.id === drawing?.scaleId);
@@ -229,7 +241,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   setSortingOrderInState(component) {
     const state = component.state();
     const col = state.columns.find(c => c.sortOrder);
-    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder; 
+    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder;
     if(sortBy !== col.name || sortOrder !== col.sortOrder){
       this.currentOrDefaultSortOrder = {
         sortBy: col.name,
@@ -238,9 +250,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       if (col.sortIndex === 0) {
         this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
       }
-      
+
     }
-    
+
   }
 
   onToolbarPreparing(e) {

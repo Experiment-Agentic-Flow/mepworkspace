@@ -192,7 +192,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.estimatesFacade.clearEstimatesState();
+    //this.estimatesFacade.clearEstimatesState();
 
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();

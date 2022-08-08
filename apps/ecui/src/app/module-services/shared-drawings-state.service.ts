@@ -54,9 +54,11 @@ export class SharedDrawingsStateService extends StateService {
     // this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
     // this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
     // this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
-    // this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
+    this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_ServerlessConversion)
+    );
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
-    // this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.isMetric$ = of(true);
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
     );

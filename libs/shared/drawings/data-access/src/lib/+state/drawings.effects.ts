@@ -426,6 +426,7 @@ export class DrawingsEffects implements OnInitEffects {
 
   loadDrawingScales$ = createEffect(() => this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
     run: (action: LoadDrawingScales, state: any) => {
+      debugger;
       const isMetric: boolean = state.estimates.estimateList
         .find((x) => x.id === state.estimates.selectedId)
         .measurementSystem.startsWith('Metric');
