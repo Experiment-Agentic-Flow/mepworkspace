@@ -51,7 +51,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -997,6 +997,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.annotationFiltersInUse = testCase.annotationFiltersInUse;
         component.isActiveTakeoff = testCase.isActiveTakeoff;
         component.activeDrawing = <any>{ transformMatrix: testCase.activeDrawingMatrix };
+
+        component.setCanRotate();
 
         component.setCanRotate();
 
