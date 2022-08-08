@@ -682,11 +682,10 @@ export class CanvasManager {
           originalImageConfig.image.left = this.getLeftOffsetFromOrigin(originalImageConfig.image.left,originalImageConfig.transformMatrix.tx);
           originalImageConfig.image.top = this.getTopOffsetFromOrigin(originalImageConfig.image.top,originalImageConfig.transformMatrix.ty);
         }
-
-        if (revisedImageConfig.transformMatrix){
-          revisedImageConfig.image.left = this.getLeftOffsetFromOrigin(revisedImageConfig.image.left,revisedImageConfig.transformMatrix.tx);
-          revisedImageConfig.image.top = this.getTopOffsetFromOrigin(revisedImageConfig.image.top,revisedImageConfig.transformMatrix.ty);
-        }
+        
+        revisedImageConfig.image.left = this.getLeftOffsetFromOrigin(revisedImageConfig.image.left,revisedImageConfig.transformMatrix.tx);
+        revisedImageConfig.image.top = this.getTopOffsetFromOrigin(revisedImageConfig.image.top,revisedImageConfig.transformMatrix.ty);
+        
       }
       
       

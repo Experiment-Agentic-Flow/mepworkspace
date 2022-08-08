@@ -3426,7 +3426,7 @@ describe('CanvasManager', () => {
       const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
       spyOn(canvasManager,"getLeftOffsetFromOrigin");
       spyOn(canvasManager,"getTopOffsetFromOrigin");
-      spyOn(canvasManager,"isTransformationOnlyTranslations");
+      spyOn(canvasManager,"isTransformationOnlyTranslations").and.returnValue(false);
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
 
@@ -3464,9 +3464,8 @@ describe('CanvasManager', () => {
       expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }));
 
-    it('should adjust the images position if transformation is only an x and y change ', fakeAsync(() => {
-      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
+    it('should adjust the images position if revised image transformation is only an x and y change ', fakeAsync(() => {
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };     
       const drawingsConfig = <any>{
         originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
@@ -3476,12 +3475,12 @@ describe('CanvasManager', () => {
         75,
         150,
         drawingsConfig.originalDrawing.imagePath,
-        originalMatrix,
+        null,
         drawingsConfig.originalDrawing.rotation
       );
       const revisedImageConfig = new RevisedImageConfig(
-        75,
-        150,
+        50,
+        100,
         drawingsConfig.revisedDrawing.imagePath,
         transformMatrix
       );
@@ -3498,6 +3497,12 @@ describe('CanvasManager', () => {
       };
       const revisedImg = {
         ...originalImg,
+        top: 50,
+        left: 100,
+        originX: 'center',
+        originY: 'center',
+        width: 2300,
+        height: 1800,
         opacity: 0.65,
         name: 'revised',
       };
@@ -3505,8 +3510,9 @@ describe('CanvasManager', () => {
       const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
       const textureSpy = spyOn(canvasManager, 'setTextureSize');
       const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
-      spyOn(canvasManager,"getLeftOffsetFromOrigin");
-      spyOn(canvasManager,"getTopOffsetFromOrigin");
+      const getLeftOffsetSpy = spyOn(canvasManager,"getLeftOffsetFromOrigin");
+      const getTopOffsetSpy = spyOn(canvasManager,"getTopOffsetFromOrigin");
+      spyOn(canvasManager,"isTransformationOnlyTranslations").and.returnValue(true);
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
 
@@ -3524,9 +3530,101 @@ describe('CanvasManager', () => {
       expect(textureSpy).toHaveBeenCalledWith(2300);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
       expect(resetSpy).toHaveBeenCalled();
-      expect(canvasManager.getLeftOffsetFromOrigin).toHaveBeenCalledWith(150,6);
-      expect(canvasManager.getTopOffsetFromOrigin).toHaveBeenCalledWith(75,7);
+      expect(getLeftOffsetSpy).toHaveBeenCalledWith(100,5);
+      expect(getLeftOffsetSpy).toHaveBeenCalledTimes(1);
+      expect(getTopOffsetSpy).toHaveBeenCalledWith(50,6);   
+      expect(getTopOffsetSpy).toHaveBeenCalledTimes(1);
 
+      expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
+      expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
+      expect(loadImageSpy.calls.all()[0].args[0].options.opacity).toEqual(1);
+      expect(loadImageSpy.calls.all()[1].args[0].url).toEqual('blah://location/of/image2.svg');
+      expect(loadImageSpy.calls.all()[1].args[0].transformMatrix).toEqual(transformMatrix);
+      expect(loadImageSpy.calls.all()[1].args[0].options.name).toEqual('revised');
+      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(0.65);
+
+      expect(applyColorSpy.calls.all()[0].args).toEqual([<any>originalImg, '#A10000']);
+      expect(applyColorSpy.calls.all()[1].args).toEqual([<any>revisedImg, '#012394']);
+
+      expect(addImgSpy.calls.all()[0].args).toEqual([<any>originalImg]);
+      expect(addImgSpy.calls.all()[1].args).toEqual([<any>revisedImg]);
+
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
+    }));
+
+    it('should adjust the image position for original image if revised image transformation is only an x and y change and original image has a matrix', fakeAsync(() => {
+      const originalMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };     
+      const transformMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };     
+      const drawingsConfig = <any>{
+        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
+        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
+      };
+
+      const originalImageConfig = new OriginalImageConfig(
+        75,
+        150,
+        drawingsConfig.originalDrawing.imagePath,
+        originalMatrix,
+        drawingsConfig.originalDrawing.rotation
+      );
+      const revisedImageConfig = new RevisedImageConfig(
+        50,
+        100,
+        drawingsConfig.revisedDrawing.imagePath,
+        transformMatrix
+      );
+
+      const originalImg = {
+        top: 75,
+        left: 150,
+        originX: 'center',
+        originY: 'center',
+        width: 2300,
+        height: 1800,
+        opacity: 1,
+        name: 'original',
+      };
+      const revisedImg = {
+        ...originalImg,
+        top: 50,
+        left: 100,
+        originX: 'center',
+        originY: 'center',
+        width: 2300,
+        height: 1800,
+        opacity: 0.65,
+        name: 'revised',
+      };
+
+      const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
+      const textureSpy = spyOn(canvasManager, 'setTextureSize');
+      const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
+      const getLeftOffsetSpy = spyOn(canvasManager,"getLeftOffsetFromOrigin");
+      const getTopOffsetSpy = spyOn(canvasManager,"getTopOffsetFromOrigin");
+     
+      spyOn(canvasManager,"isTransformationOnlyTranslations").and.returnValue(true);
+      const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
+      const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
+
+      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);     
+
+      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
+      loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));
+
+      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
+      flush();
+
+
+      expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
+      expect(textureSpy).toHaveBeenCalledWith(2300);
+      expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
+      expect(resetSpy).toHaveBeenCalled();
+    
+      expect(getTopOffsetSpy.calls.all()[0].args).toEqual([75,6]);
+      expect(getTopOffsetSpy.calls.all()[1].args).toEqual([50,12]);  
+      expect(getLeftOffsetSpy.calls.all()[0].args).toEqual([150,5]);
+      expect(getLeftOffsetSpy.calls.all()[1].args).toEqual([100,11]);          
 
       expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
       expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
@@ -3779,7 +3877,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('determineIfisTransformationOnlyTranslations()', () => {
+  describe('isTransformationOnlyTranslations()', () => {
     it('should return false if the matrix is null', () => {
       const result = canvasManager.isTransformationOnlyTranslations(null);
 
