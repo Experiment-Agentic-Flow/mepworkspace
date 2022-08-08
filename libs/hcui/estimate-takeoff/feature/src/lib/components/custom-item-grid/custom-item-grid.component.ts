@@ -23,6 +23,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   isAlive = true;
+  isSplitPriceLaborEnabled = false;
   @Input() dataSource: DataSource;
   @Input() deselectRow: Observable<boolean>;
   @Input() isGridEditingDisabled = false;
@@ -39,8 +40,15 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   constructor(
     private customItemGridConfigFactory: CustomItemGridConfigFactory,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {
+    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(
+      take(1)
+    )
+    .subscribe(isEnabled => {
+      this.isSplitPriceLaborEnabled = isEnabled;
+    });
+
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
       this.setUpGridOptions();
@@ -113,7 +121,14 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         ...defaultCreateToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         text: this.translocoService.translate('estimateTakeoff.customItem.takeoff'),
-        itemClicked: (_) => this.takeoffSelectedCustomItem.emit(this.selectedRows.value[0]),
+        itemClicked: (_) => {
+          const selectedCustomItem = this.selectedRows.value[0];
+          if(!this.isSplitPriceLaborEnabled) {
+            selectedCustomItem.laborQuantity =  0;
+            selectedCustomItem.priceQuantity =  0;
+          }
+          this.takeoffSelectedCustomItem.emit(selectedCustomItem)
+        },
       },
     ];
     this.gridOptions.trimValues = true;

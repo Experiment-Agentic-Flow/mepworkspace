@@ -1,5 +1,5 @@
 import { ViewInfo, ViewColumnInfo, ViewSortInfo, ViewConditionInfo, ViewInfoKeys, GroupMode, ViewInfoType } from "@hcworkspace/ecui/ui-common"
-import { ConditionCriteria } from "@hcworkspace/ecui/utils-common";
+import { ConditionCriteria, DataType } from "@hcworkspace/ecui/utils-common";
 import { EstimateItem } from '../data/EstimateItem';
 import { CostItem } from '../data/CostItem';
 import { CostType } from '../data/CostType';
@@ -13,6 +13,7 @@ import { TypeId } from "../data/TypeId";
 import { TotalsPageItemCalculatedValue } from "../data/totalspageitem";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { EstimateViewSortOrGroup } from "./EstimateViewSortOrGroup";
+import { WbsHierarchy } from "../data/wbs-hierarchy-type-item";
 
 export class DefaultTwineViews {
   private descriptionOrNameField = FieldPath.nameof<EstimateItem>("description");
@@ -25,7 +26,7 @@ export class DefaultTwineViews {
   private labelOverride: { [fieldName: string]: string; } = {};
   private translationLanguageChanged: TranslationLanguageChanged;
 
-  constructor(private translation: TranslocoService, public masterEstimateItemFieldList: FieldInfo[], public masterTotalsPageItemFieldList: FieldInfo[], public costTypes: CostType[], public keyWbsType?: WbsType) {
+  constructor(private translation: TranslocoService, public masterEstimateItemFieldList: FieldInfo[], public masterTotalsPageItemFieldList: FieldInfo[], public masterWbsItemFieldList: FieldInfo[], public costTypes: CostType[], public keyWbsType?: WbsType) {
     /*if (this.masterEstimateItemFieldList) {
       console.log(`\tDisplay Name\tInternal Field Name\tWidth\talign\tFormat\t`);
       this.masterEstimateItemFieldList.forEach(fieldInfo => {
@@ -64,6 +65,8 @@ export class DefaultTwineViews {
       fieldInfo = this.masterEstimateItemFieldList.firstOrDefault(f => f.fieldName === fieldName);
     else if (viewRecTypeId === TypeId.TotalsPageRowItem)
       fieldInfo = this.masterTotalsPageItemFieldList.firstOrDefault(f => f.fieldName === fieldName);
+    else if (viewRecTypeId === TypeId.WbsItem)
+      fieldInfo = this.masterWbsItemFieldList.firstOrDefault(f => f.fieldName === fieldName);
 
     if (!fieldInfo) {
       // possible fallback logic here to make a best temp fit?
@@ -71,6 +74,68 @@ export class DefaultTwineViews {
 
     return fieldInfo;
   }
+
+  static getWbsInUseCondition(): ViewConditionInfo {
+    return undefined;
+
+    const condInUse = new ViewConditionInfo(
+      WbsItem.typeId,
+      WbsItem.nameof("isAssigned"),
+      "Is Assigned",
+      DataType.Boolean,
+      ConditionCriteria.EqualTo,
+      true
+    );
+
+    condInUse.booleanOr = false;
+    return condInUse;
+  }
+
+  static getIsWbsHierarchyConditions(wbsHierarchy: WbsHierarchy): ViewConditionInfo[] {
+    const cond = new ViewConditionInfo(
+      WbsItem.typeId,
+      FieldPath.makeObjectPath(WbsItem.nameof("wbsType"), WbsType.nameof("code")),
+      'Wbs Type Hierarchy',
+      DataType.String,
+      ConditionCriteria.EndsWith,
+      wbsHierarchy.code
+    );
+
+    cond.value = wbsHierarchy.code;
+    cond.booleanOr = false;
+
+    const conds = [cond];
+
+    const condInUse = DefaultTwineViews.getWbsInUseCondition();
+    if (condInUse)
+        conds.push(condInUse);
+
+    return conds;
+  }
+
+  static getIsWbsTypeConditions(wbsType: WbsType): ViewConditionInfo[] {
+    const cond = new ViewConditionInfo(
+      WbsItem.typeId,
+      FieldPath.makeObjectPath(WbsItem.nameof("wbsType"), WbsType.nameof("code")),
+      "Wbs Type: " + wbsType.name,
+      DataType.String,
+      ConditionCriteria.EqualTo
+    );
+
+    cond.value = wbsType.code;
+    cond.booleanOr = false;
+
+    const conds = [cond];
+
+    const condInUse = DefaultTwineViews.getWbsInUseCondition();
+    if (condInUse)
+        conds.push(condInUse);
+
+    return conds;
+  }
+
+
+
 
   // given a list of fieldNames, make a list of columns, using the master field list
   private createColumns(fieldNames: string[], viewName: string, viewRecTypeId = TypeId.EstimateItem): ViewColumnInfo[] {
@@ -513,9 +578,9 @@ export class DefaultTwineViews {
     return view;
   }
 
-  // create the Unit Prices view
+  // create the takeoff view
   public createTakeoffView(): ViewInfo {
-    const viewName = ViewInfoKeys.Takeoff;
+    const viewName = "Takeoff";
     const laborCostTypeCode: string = this.laborCostType ? this.laborCostType.code : "";
     const equipmentCostTypeCode: string = this.equipCostType ? this.equipCostType.code : "";
     const materialCostTypeCode: string = this.matCostType ? this.matCostType.code : "";
@@ -825,6 +890,109 @@ export class DefaultTwineViews {
     return view;
   }
 
+  // create the wbs view
+  public createWbsItemView(): ViewInfo {
+    const viewName = "Wbs items Estimate settings"
+
+    const columnFieldNames = [
+      FieldPath.makeObjectPath(FieldPath.nameof<WbsItem>("wbsType"), FieldPath.nameof<WbsType>("name")),
+      FieldPath.nameof<WbsItem>("isAlternateActive"),
+      FieldPath.nameof<WbsItem>("isAlternateChildrenExclusive"),
+      //FieldPath.nameof<WbsItem>("usedByCount"),
+      FieldPath.nameof<WbsItem>("code"),
+      FieldPath.nameof<WbsItem>("name"),
+      FieldPath.nameof<WbsItem>("quantity"),
+      FieldPath.nameof<WbsItem>("unit"),
+      FieldPath.nameof<WbsItem>("unitCost"),
+      FieldPath.nameof<WbsItem>("total"),
+    ];
+
+    const sortFieldNames = [
+      FieldPath.nameof<WbsItem>("order"),
+      //FieldPath.nameof<WbsItem>("name")
+    ];
+
+    const columns = this.createColumns(columnFieldNames, viewName, WbsItem.typeId);
+
+    const sorts = this.createSorts(sortFieldNames, WbsItem.typeId);
+
+    let conditions: ViewConditionInfo[] = [];
+
+  
+    const view = new ViewInfo(WbsItem.typeId, viewName, FieldPath.nameof<WbsItem>("name"), undefined, columns, sorts, conditions);
+    view.viewRecTypeId = WbsItem.typeId;
+    view.key = ViewInfoKeys.WbsItems;
+    view.type = ViewInfoType.TrimbleSupplied;
+    view.name = this.translation.translate('estimates.views.twineViews.wbsItem');
+    view.id = viewName;
+
+    return view;
+  }
+
+  public createTotalsByWbsView(wbsHierarchy: WbsHierarchy, wbsTypeSingle?: WbsType): ViewInfo {
+    const viewName = this.translation.translate('estimates.views.twineViews.itemTotalsByWbsNameTemplate', { wbsName: (wbsTypeSingle ? (wbsHierarchy.name + ": " + wbsTypeSingle.name) : wbsHierarchy.name)});
+    const columnFieldNames = [
+      FieldPath.nameof<EstimateItem>("code"),
+      FieldPath.nameof<EstimateItem>("description"),
+      FieldPath.nameof<EstimateItem>("takeoffQuantity"),
+      FieldPath.nameof<EstimateItem>("takeoffUnit"),
+      FieldPath.nameof<EstimateItem>("totalUnitCost"),
+      FieldPath.nameof<EstimateItem>("total")
+    ];
+
+    const sortFieldNames = [
+      // this is the final sort, after we generat the hierachical sort
+      FieldPath.nameof<EstimateItem>("code")
+    ];
+
+    //let conditionNonZeroFieldNames = [
+    //    FieldPath.nameof<EstimateItem>("takeoffQuantity")
+    //];
+
+    const columns = this.createColumns(columnFieldNames, viewName);
+
+    const groupSorts = [];
+    const extraSorts = this.createSorts(sortFieldNames);
+    const conditions = [];
+
+    wbsHierarchy.wbsTypes.forEach(wbsType => {
+      if ( ! wbsTypeSingle || wbsTypeSingle === wbsType) {
+        const hasCodes = wbsType.wbsItems.any(wi => !!wi.code);
+        const hasNames = wbsType.wbsItems.any(wi => !!wi.name);
+        let fieldName: string;
+        if ( ! hasCodes && hasNames)
+          fieldName = this.makeWbsFieldName(wbsType.code, FieldPath.nameof<WbsItem>("name"));
+        else
+          fieldName = this.makeWbsFieldName(wbsType.code, FieldPath.nameof<WbsItem>("code"));
+
+        const fieldInfo = this.findField(fieldName);
+        groupSorts.push(this.createWbsSortWithHeadingTotals(fieldInfo));
+      }
+    });
+
+    const sorts = [...groupSorts, ...extraSorts];
+
+    const view = new ViewInfo(EstimateItem.typeId, viewName, this.descriptionOrNameField, undefined, columns, sorts, conditions);
+    view.type = ViewInfoType.TrimbleSupplied;
+    view.name = viewName;
+    
+    // kkep this in sync with isTotalsByWbsView
+    view.id = (wbsTypeSingle ? (wbsHierarchy.code + ":" + wbsTypeSingle.code) : wbsHierarchy.code);
+    view.key = ViewInfoKeys.ItemTotalsByWbs;
+    
+    console.log(JSON.stringify(view));
+    return view;
+  }
+
+  public isTotalsByWbsView(viewInfo: ViewInfo, wbsHierarchy: WbsHierarchy, wbsTypeSingle?: WbsType): boolean {
+    if (viewInfo.id === (wbsTypeSingle ? (wbsHierarchy.code + ":" + wbsTypeSingle.code) : wbsHierarchy.code))
+      return viewInfo.key === ViewInfoKeys.ItemTotalsByWbs;
+  
+    return false;
+  }
+
+
+
 
   // temp hack;
   getViewByName(name: string): ViewInfo {
@@ -886,6 +1054,10 @@ export class DefaultTwineViews {
     if (view)
       this.namedViews.push({ name: view.name, creator: () => this.createTotalsPageView() });
 
+      view = this.createWbsItemView();
+      if (view)
+        this.namedViews.push({ name: view.name, creator: () => this.createWbsItemView() });
+  
     // Uncomment If needed
     // view = this.createTotalsByHierachyView();
     // if (view)

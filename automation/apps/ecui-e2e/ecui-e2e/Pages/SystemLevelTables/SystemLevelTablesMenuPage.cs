@@ -13,17 +13,18 @@ namespace ecui_e2e.Pages.SystemLevelTables
   {
     public SystemLevelTablesMenuPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-
     }
+    private IWebElement _newTablebutton => WebDriver.FindElement(By.Id("system-new-tableButton"));
+    private IWebElement _workBreakdownStructuresOption => WebDriver.FindElement(By.Id("bsdropdown-noroute-item-Work Breakdown Structures (WBS)"));
 
-    private IReadOnlyCollection<IWebElement> _expandCollapseIcon => WebDriver.FindElements(By.Id("grid-icon-button"));
-    private IWebElement _costTypeTableExpandCollapseIcon => _expandCollapseIcon.ElementAt(0);
-    private IWebElement _costTypeTableSubMenu => WebDriver.FindElement(By.Id("table-name-cost"));
+    public void ClickNewTableButton() => ActionsHelper.Click(_newTablebutton);
 
-    // Methods
+    public void ClickWorkBreakDownStructuresOption() => ActionsHelper.Click(_workBreakdownStructuresOption);
 
-    public void WaitUntilCostTypeTableExpandCollapseIsVisible() => ActionsHelper.IsElementInvisible((By)_costTypeTableExpandCollapseIcon);
-    public void ClickCostTypeTableExpandCollapseIcon() => ActionsHelper.Click(_costTypeTableExpandCollapseIcon);
-    public void ClickCostTypeTableSubMenu() => ActionsHelper.Click(_costTypeTableSubMenu);
+    public void OpenWBSCreationWizard()
+    {
+      ClickNewTableButton();
+      ClickWorkBreakDownStructuresOption();
+    }
   }
 }

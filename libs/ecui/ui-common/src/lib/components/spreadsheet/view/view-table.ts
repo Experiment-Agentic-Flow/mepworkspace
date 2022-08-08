@@ -577,11 +577,11 @@ export class ViewTable {
                             if (groupDescripOrName.displayUnassigned && groupDescripOrName.fieldNameTestUnassigned) {
                                 let isUnassigned = false;
                                 const valueTest = this.getFieldValue(copyFrom, groupDescripOrName.fieldNameTestUnassigned);
-                                if (groupDescripOrName.testUnassigned) {
-                                    isUnassigned = groupDescripOrName.testUnassigned(valueTest);
-                                } else {
+                                // if (groupDescripOrName.testUnassigned) {
+                                //     isUnassigned = groupDescripOrName.testUnassigned(valueTest);
+                                // } else {
                                     isUnassigned = !valueTest;
-                                }
+                                //}
 
                                 if (isUnassigned)
                                     value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.displayUnassigned, groupDescripOrName.dataType, groupDescripOrName.dataTypeMap);
