@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxPopupTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ContentSearchDialogComponent } from './content-search-dialog.component';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoPipe } from '@ngneat/transloco';
 import {
@@ -12,7 +15,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EMPTY, of, Subject } from 'rxjs';
 import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('ContentSearchDialogComponent', () => {
   beforeEach(async () => {
