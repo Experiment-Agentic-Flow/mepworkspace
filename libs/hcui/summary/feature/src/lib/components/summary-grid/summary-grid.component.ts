@@ -58,7 +58,7 @@ import { NotificationService } from '../../services/notification.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({

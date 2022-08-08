@@ -3,13 +3,10 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
-import {
-  LicenseFacade,
-  LicenseActions
-} from '@hcworkspace/shared/mep-license-v3/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
 import * as OrchestrationActions from './orchestration.actions';
@@ -28,7 +25,7 @@ import {
 } from '@hcworkspace/application-settings';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,

@@ -7,6 +7,8 @@
       "modifiedBy":"Geändert von",
       "selectFolder": "Ordner auswählen",
       "selectFolderDescription": "Wählen Sie einen Ordner auf der linken Seite aus, um Ihre Baugruppen zu sehen",
+      "createInitialFolder": "Ersten Ordner erstellen",
+      "createInitialFolderDescription":"Fügen Sie den ersten Ordner hinzu, indem Sie auf das \"+\"-Symbol in der oberen linken Ecke klicken",
       "noAssemblies": "Ausgewählter Ordner enthält keine Baugruppen",
       "noAssembliesDescription": "Gehen Sie nach unten in einen anderen Ordner, um Ihre Baugruppen zu sehen",
       "deleteButtonTooltip": "Eine Baugruppe löschen",
@@ -44,7 +46,8 @@
       "successDelete": "Ordner wurde gelöscht",
       "failureDelete": "Ordner wurde nicht gelöscht",
       "permanentlyDeleteFolder": "Bestätigen Sie, dass Sie den Ordner und seinen gesamten Inhalt löschen möchten",
-      "addAssembliesFolder": "Ordner hinzufügen"
+      "addAssembliesFolder": "Ordner hinzufügen",
+      "noData": "Keine Daten"
     },
     "manageFolder": {
       "createNewFolder": "Neuen Ordner erstellen",
@@ -55,6 +58,10 @@
       "addTopLevelFolder":"Ordner der obersten Ebene hinzufügen",
       "folderNamePlaceholder": "Name eingeben",
       "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt",
-      "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt"
+      "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt",
+      "invalidFolderName": "You entered an invalid name"
+    },
+     "folderTree":{
+     "searchPlaceholder": "Suche in der gesamten Baugruppenbibliothek"
     }
 }

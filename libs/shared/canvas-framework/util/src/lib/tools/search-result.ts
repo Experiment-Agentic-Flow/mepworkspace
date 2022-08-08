@@ -7,7 +7,7 @@ import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
-import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
+import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -29,9 +29,7 @@ export default class SearchResultsTool extends AnnotationTool {
 
   isActive(): boolean {
     return (
-      ActiveTool.tool &&
-      AnnotationsConstants.GROUP_TYPE.searchResults === ActiveTool.tool.name &&
-      ActiveMode.mode.name !== MODES.pan
+      super.isActive() && ActiveTool.tool && AnnotationsConstants.GROUP_TYPE.searchResults === ActiveTool.tool.name
     );
   }
 
@@ -97,7 +95,7 @@ export default class SearchResultsTool extends AnnotationTool {
     this.objectsToSave.push(point);
     ActiveRun.run = this.objectsToSave;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: ActiveRun.run },

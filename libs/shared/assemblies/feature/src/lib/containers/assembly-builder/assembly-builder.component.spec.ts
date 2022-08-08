@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AssembliesFacade, AssembliesService, AssetManagerConfig } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -38,7 +38,7 @@ describe('AssemblyBuilderComponent', () => {
         return of(true);
       },
       getViewer() {
-        return null;
+        return '<div>viewer<div/>';
       },
       fitGridToView() {
 
@@ -50,7 +50,7 @@ describe('AssemblyBuilderComponent', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      declarations: [AssemblyBuilderComponent, MockComponent(NavigationBreadcrumbsComponent)],
+      declarations: [AssemblyBuilderComponent, MockComponent(MepBreadcrumbComponent)],
       providers: [
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },

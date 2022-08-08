@@ -1,5 +1,7 @@
 import { Canvas, IEvent } from 'fabric/fabric-impl';
-import { CancelRunCallBackData } from '../core/callback-handler';
+import ActiveMode from '../+state/active-mode';
+import { MODES } from '../config/constants';
+import { CancelRunCallBackData } from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 
 export abstract class AnnotationTool {
@@ -23,7 +25,10 @@ export abstract class AnnotationTool {
   setElevation?(args: { elevation: number }): void;
   onPathCreated?(args: { path: fabric.Path }): void;
 
-  abstract isActive(methodName?: string): boolean;
+  isActive(methodName?: string): boolean {
+    return !ActiveMode.isPanning &&
+      ActiveMode.mode.name !== MODES.pan;
+  }
 
   protected resetOptions(options = {}) {
     return Object.assign(options, this.getDefaultOptions());
