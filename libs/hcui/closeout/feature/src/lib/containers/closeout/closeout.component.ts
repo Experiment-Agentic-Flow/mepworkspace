@@ -16,7 +16,7 @@ import {
   LaborPayloadModel,
   LaborRateType,
 } from '@hcworkspace/hcui/closeout/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 

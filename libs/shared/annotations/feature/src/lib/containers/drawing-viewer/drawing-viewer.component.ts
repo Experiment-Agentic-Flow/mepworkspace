@@ -1,19 +1,21 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
-import { StateService } from '../../application-services/state.service';
+import { ActivatedRoute } from '@angular/router';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
-import { SubJob } from '@hcworkspace/shared/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { DrawingViewerStore } from './store/drawing-viewer.component.store';
-import { ActivatedRoute } from '@angular/router';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { MultiWindowService } from 'ngx-multi-window';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { MultiWindowService } from 'ngx-multi-window';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
+import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
+import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 
 @Component({
   selector: 'mep-drawing-viewer',
@@ -32,7 +34,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   activeCommand$: Observable<CanvasCommand>;
   annotations$: Observable<AnnotationGroup[]>;
   annotationGroups: AnnotationGroup[];
-  canvasRefreshEnabled: boolean;
+  canvasRefreshEnabled = false;
   currentRotation = 0;
   drawingChanged = false;
   drawings$: Observable<any>;
@@ -56,12 +58,14 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   activeStyle: any;
 
   constructor(
-    private stateService: StateService,
-    private annotationsFacade: AnnotationsFacade,
+    private activatedRoute: ActivatedRoute,
     private annotationSerializer: AnnotationSerializer,
-    public drawingViewerStore: DrawingViewerStore,
-    public activeRoute: ActivatedRoute,
-    public multiWindowService: MultiWindowService,
+    private annotationsFacade: AnnotationsFacade,
+    private canvasCallbackHandler: CanvasCallbackHandler,
+    private drawingViewerStore: DrawingViewerStore,
+    private multiWindowService: MultiWindowService,
+    private stateService: StateService,
+    private toastService: ToastService,
     private translocoService: TranslocoService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
@@ -87,24 +91,28 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
       this.selectedEstimateId = estimateId;
       this.drawingViewerStore.loadDrawingsForEstimate(estimateId);
     });
-    this.activeRoute.queryParams.subscribe((params) => {
+
+    this.activatedRoute.queryParams.subscribe((params) => {
       if (params.drawingId) {
         this.drawingViewerStore.updateSelectedDrawing(params.drawingId);
       }
     });
+
     this.drawingViewerStore.selectedDrawing$
       .pipe(
         takeUntil(this.unsubscribe),
         filter((drawing) => !!drawing)
       )
       .subscribe((drawing) => {
-        this.annotationsFacade.toggleCanvasRefresh(true); // seems unnecessary, default state should be true
-        this.canvasRefreshEnabled = this.drawingChanged = this.activeDrawing?.id !== drawing?.id;
+        this.drawingChanged = this.activeDrawing?.id !== drawing.id;
         this.activeDrawing = drawing;
-        this.activeAnnotations = null;
-        this.drawingViewerStore.loadAnnotationsForDrawing(drawing.id);
+
+        if (this.drawingChanged) {
+          this.resetAnnotations(drawing.id, this.drawingChanged);
+        }
       });
-    combineLatest([this.drawingViewerStore.annotations$, this.stateService.selectedSubJob$])
+
+    combineLatest([this.annotationsFacade.annotationGroups$, this.stateService.selectedSubJob$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([annotationGroups, selectedSubJob]) => {
         this.selectedSubJob = selectedSubJob;
@@ -120,12 +128,22 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
         map(([_, id]) => id)
       )
       .subscribe((drawingId) => {
-        this.drawingViewerStore.loadAnnotationsForDrawing(drawingId);
+        this.resetAnnotations(drawingId, this.drawingChanged);
       });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
+  }
+
+  private resetAnnotations(drawingId: string, refreshCanvas: boolean) {
+    this.annotationsFacade.toggleCanvasRefresh(refreshCanvas);
+    if (refreshCanvas) {
+      // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
+      this.activeAnnotations = null;
+    }
+
+    this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 
   loadAnnotations() {
@@ -192,10 +210,23 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     this.canvasComponent.processCommand(command);
   }
 
+  onNotifyUser(e) {
+    this.canvasCallbackHandler.handleNotifyCallback(e, {
+      cannotDeleteMultiDrawingLinkCallback: () => {
+        this.showToastMultiRunDeleteWarning();
+      },
+    });
+  }
+
+  private showToastMultiRunDeleteWarning() {
+    this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
+  }
+
   onRotationChangedEvent(event) {
     this.activeDrawing.rotation = event;
     this.currentRotation = this.activeDrawing.rotation;
   }
+
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);
 
   onDrawingSearchChanged(searchText: string) {

@@ -129,7 +129,7 @@ import {
   DrawingsNavigationService,
   StateService as SharedDrawingsStateServiceInterface,
 } from '@hcworkspace/shared/drawings/feature';
-import { EstimatesConfig } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
