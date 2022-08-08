@@ -71,24 +71,6 @@ export class AppComponent implements OnInit, OnDestroy {
       this.store.dispatch(new Storage(event.key));
     });
 
-    this.mepAuthenticateFacade.sessionToken$
-      .pipe(
-        filter((token) => token !== null),
-        withLatestFrom(
-          this.mepAuthenticateFacade.isLogRocketEnabled$,
-          this.mepAuthenticateFacade.sessionToken$,
-          this.licenseFacade.license$,
-          this.customerFacade.customer$,
-          this.appSettingsFacade.companySettings$
-        ),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([x, lr, sessionToken, license, customer, companySettings]) => {
-        if (lr) {
-          this.aptrinsicService.initializeGainsight();
-          this.initAptrinsicIdentify(sessionToken, license, customer, companySettings);
-        }
-      });
 
     this.translocoService.events$
       .pipe(
@@ -109,39 +91,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.logRocketService.initLogRocket();
   }
 
-  initAptrinsicIdentify(sessionToken, license, customer, companySettings) {
-    const userFields = new GainsightUser();
-    let userDetails;
 
-    try {
-      userDetails = this._jwt_decode<{
-        given_name;
-        family_name;
-        ['http://wso2.org/claims/firstname'];
-        ['http://wso2.org/claims/lastname'];
-      }>(sessionToken.jwt);
-    } catch {
-      userDetails = {
-        given_name: 'unknown',
-        family_name: 'unknown',
-      };
-    }
-
-    userFields.id = sessionToken.uuid;
-    userFields.email = sessionToken.email;
-    userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];
-    userFields.firstName = userDetails.given_name ?? userDetails['http://wso2.org/claims/firstname'];
-    userFields.subscriptionId = license?.productSku;
-    userFields.RegionNameCustom = companySettings?.region;
-    userFields.IndustrySettingCustom = companySettings?.industry;
-    userFields.BrowserLanguage = getBrowserCultureLang();
-
-    const accountFields = new GainsightAccount();
-    accountFields.id = customer?.accountId;
-    accountFields.name = customer?.accountName;
-    accountFields.Program = customer?.sku;
-    this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
-  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

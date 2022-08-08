@@ -7,6 +7,7 @@ import {
   LoadCompanySettings,
   UpdateCompanySettingsLoading,
 } from '@hcworkspace/application-settings';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   DrawingsActionTypes,
   RefreshDrawings,
@@ -19,6 +20,7 @@ import {
   LicenseActions,
   LicenseFacade,
 } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -26,6 +28,11 @@ import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationFacade } from './orchestration.facade';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
+import { TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -34,7 +41,12 @@ export class OrchestrationEffects {
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
     private orchestrationFacade: OrchestrationFacade,
-    private layersStateService: SharedLayerStateService
+    private layersStateService: SharedLayerStateService,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private customerFacade: CustomerFacade,
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private tokenParserService: TokenParserService,
+    private aptrinsicService: AptrinsicService,
   ) {}
 
   loadSettings$ = createEffect(() =>
@@ -164,6 +176,7 @@ export class OrchestrationEffects {
         AppSettingsActionTypes.CompanySettingsSaved
       ),
       mergeMap((action) => [
+        OrchestrationActions.sendGainsightInfo(),
         LicenseActions.loadFeatureFlagsByGroup({ region: action.payload.region }),
         new UpdateCompanySettingsLoading(true),
       ])
@@ -201,5 +214,49 @@ export class OrchestrationEffects {
         return new RefreshDrawings(selectedEstimate.id);
       })
     )
+  );
+
+  sendGainSightInfo$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(OrchestrationActions.sendGainsightInfo),
+        withLatestFrom(
+          this.mepAuthenticateFacade.sessionToken$,
+          this.licenseFacade.license$,
+          this.customerFacade.customer$,
+          this.appSettingsFacade.companySettings$
+        ),
+        map(([_, sessionToken, license, customer, companySettings]) => {
+          const userFields = new GainsightUser();
+          let userDetails;
+          try {
+            userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
+          } catch {
+            userDetails = {
+              given_name: 'unknown',
+              family_name: 'unknown',
+            };
+          }
+
+          userFields.id = sessionToken.uuid;
+          userFields.email = sessionToken.email;
+          userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];
+          userFields.firstName = userDetails.given_name ?? userDetails['http://wso2.org/claims/firstname'];
+          // don't have sign up date
+          // userFields.plan = license.productSku;
+          userFields.subscriptionId = license.productSku;
+          userFields.RegionNameCustom = companySettings.region;
+          userFields.IndustrySettingCustom = companySettings.industry;
+          userFields.BrowserLanguage = getBrowserCultureLang();
+
+          const accountFields = new GainsightAccount();
+          accountFields.id = customer.accountId;
+          accountFields.name = customer.accountName;
+          accountFields.Program = customer.sku;
+
+          this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
+        })
+      ),
+    { dispatch: false }
   );
 }
