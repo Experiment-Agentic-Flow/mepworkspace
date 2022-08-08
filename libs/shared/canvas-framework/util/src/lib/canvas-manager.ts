@@ -645,8 +645,7 @@ export class CanvasManager {
 
   async loadDrawingsForCompare(
     drawingCompareConfig: DrawingCompareConfig, 
-    transformMatrix: TransformMatrix,     
-    transformationIsOnlyXandY: boolean
+    transformMatrix: TransformMatrix
     ) {
     //Remove any existing images or annotations before loading the drawing compare images
     this.resetDrawingCompare();
@@ -676,11 +675,20 @@ export class CanvasManager {
     } else {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
-
+      
       // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
-      if (transformationIsOnlyXandY) {
-        this.drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(revisedImageConfig);
+      if (this.isTransformationOnlyTranslations(revisedImageConfig.transformMatrix)) {
+        if (originalImageConfig.transformMatrix){
+          originalImageConfig.image.left = this.getLeftOffsetFromOrigin(originalImageConfig.image.left,originalImageConfig.transformMatrix.tx);
+          originalImageConfig.image.top = this.getTopOffsetFromOrigin(originalImageConfig.image.top,originalImageConfig.transformMatrix.ty);
+        }
+        
+        revisedImageConfig.image.left = this.getLeftOffsetFromOrigin(revisedImageConfig.image.left,revisedImageConfig.transformMatrix.tx);
+        revisedImageConfig.image.top = this.getTopOffsetFromOrigin(revisedImageConfig.image.top,revisedImageConfig.transformMatrix.ty);
+        
       }
+      
+      
 
       this.fitImageToViewport(originalImageConfig.image);
 
@@ -701,6 +709,23 @@ export class CanvasManager {
       CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }
   }
+
+  isTransformationOnlyTranslations(matrix: TransformMatrix): boolean {
+    if (!matrix) {
+      return false;
+    }
+    const { a, b, c, d, tx, ty } = matrix;
+
+    return (
+      a.toFixed(1) === "1.0" || "-1.0" && 
+      d.toFixed(1) === "1.0" || "-1.0" && 
+      b.toFixed(1) === "0.0" &&
+      c.toFixed(1) === "0.0" &&
+      Math.abs(tx).toFixed(1) !== "0.0" && 
+      Math.abs(ty).toFixed(1) !== "0.0"
+    );
+  }
+
 
   setTextureSize(size: number) {
     fabric.textureSize = size;
@@ -1943,9 +1968,17 @@ export class CanvasManager {
   setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
     const center = ActiveCanvas.backgroundCanvas.getCenter();
 
+    let adjustedTop = center.top
+    let adjustedLeft = center.left
+
+    if (transformMatrix && this.isTransformationOnlyTranslations(transformMatrix)){
+      adjustedTop = this.getTopOffsetFromOrigin(adjustedTop,transformMatrix.ty);
+      adjustedLeft = this.getLeftOffsetFromOrigin(adjustedLeft,transformMatrix.tx);
+    }
+
     const imageOptions = {
-      top: center.top,
-      left: center.left,
+      top: adjustedTop,
+      left: adjustedLeft,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
@@ -1968,6 +2001,42 @@ export class CanvasManager {
       },
       { crossOrigin: 'anonymous' }
     );
+  }
+
+   /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
+   getLeftOffsetFromOrigin(currentLeft, tx) {
+      
+    // move image right from the origin
+    if (tx < 0){
+     return currentLeft + Math.abs(tx);
+    }
+    // move image left from the origin
+    else if (tx > 0){
+      return currentLeft - Math.abs(tx);
+    }
+    //No move from origin
+    else{
+      return currentLeft;
+    }
+  
+  }
+
+   /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
+   getTopOffsetFromOrigin(currentTop, ty) {
+      
+    // move image up from the origin
+    if (ty < 0){
+     return currentTop - Math.abs(ty);
+    }
+    // move image down from the origin
+    else if (ty > 0){
+      return currentTop + Math.abs(ty);
+    }
+    //No move from origin
+    else{
+      return currentTop;
+    }
+  
   }
 
   drawPaths(paths: any) {
