@@ -81,7 +81,7 @@ describe('EstimateComponent View Tests', () => {
             fixture.detectChanges();
 
             expect(component.viewState.getViewInfo().id).toBe(component.views[0].id);
-            expect(component.selectedEstimateView).toBe(component.views[0].id);
+            expect(component.selectedEstimateViewId).toBe(component.views[0].id);
 
             expect(component.chipHelper.chipItems.length).toBe(2);
             expect(component.chipHelper.chipItemsFilter.length).toBe(2);
@@ -109,7 +109,7 @@ describe('EstimateComponent View Tests', () => {
             fixture.detectChanges();
 
             expect(component.viewState.getViewInfo().id).toBe(component.views[1].id);
-            expect(component.selectedEstimateView).toBe(component.views[1].id);
+            expect(component.selectedEstimateViewId).toBe(component.views[1].id);
             expect(component.chipHelper.chipItems.length).toBe(0);
 
             component.panelToolbarHelper.panelToolbarItemTakeoffCalc.selected = true;
@@ -259,7 +259,7 @@ describe('EstimateComponent View Tests', () => {
           component.closeViewModal(data);
           expect(component.viewMenuResult).toBeDefined();
           expect(component.snackbarService.onShow.emit).toHaveBeenCalled();
-          expect(component.selectedEstimateView).toBe(ViewInfoKeys.Takeoff);
+          expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
           expect(component.viewState.getViewInfo().id).toBe(ViewInfoKeys.Takeoff);
         });
     

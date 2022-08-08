@@ -19,7 +19,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 

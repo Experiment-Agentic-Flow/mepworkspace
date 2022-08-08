@@ -192,6 +192,8 @@ describe('EditMemberComponent', () => {
     // diff id
     changes.id = "100";
     changes.formulaDefinition = "5 * 5";
+    component.onFormulaChanged(changes, undefined);
+
     changes.unit = "cuyd";
     const spy = spyOn(component.fieldChanged,'emit');
     component.onFormulaChanged(changes, undefined);
@@ -235,7 +237,7 @@ describe('EditMemberComponent', () => {
     component.showAddItemPopup();
 
     component.library.wbsHierarchies = [];
-    component.library.wbsTypes = [];
+    component.library.wbsTypes = [new WbsType('1','001','new')];
     let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
 
     component.library.wbsHierarchies.push(wbsHierarchy);
@@ -279,6 +281,7 @@ describe('EditMemberComponent', () => {
   it('validate item description on blur', () => {
     component.itemDescriptionLogic.value = '';
     component.validateItemDescriptionBlur();
+    component.itemDescriptionLogic.validatorBlur();
     expect(component.itemDescriptionLogic.errorCode).toBe('');
 
     component.itemDescriptionLogic.value = 'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
@@ -302,6 +305,7 @@ describe('EditMemberComponent', () => {
 
     component.itemDescriptionLogic.value = 'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
     component.validateItemDescriptionKey();
+    component.ngOnDestroy();
     expect(component.itemDescriptionLogic.errorCode).toBe('fieldMustBeFewerChars');
     expect(component.itemDescriptionLogic.validateKey()).toBeFalsy();
   });

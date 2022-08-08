@@ -56,3 +56,5 @@ export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Succ
 export const deleteFolderFailure = createAction('[Assemblies] Delete Folder Failure', props<{ error: any }>());
 
 export const selectFolder = createAction('[Assemblies] Select Folder', props<{ folder: AssemblyFolder }>());
+
+export const resetError = createAction('[Assemblies] Reset error');

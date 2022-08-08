@@ -64,11 +64,17 @@ describe(FieldListDropdownComponent.name, () => {
 
     component.onFocusOut({} as FocusEvent);
   });
+  it('else part for onKeyUp', () => {
+    component.id = undefined
+    component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+    expect(component.focused).toBeTruthy();
+  })
 
   it('onKeyUp', () => {
     component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent);
     fixture.detectChanges();
     expect(component.focused).toBeTruthy();
+    
 
     component.focused = false;
     component.onKeyUp(({ key: KeyboardEventKey.ArrowDown } || { key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
