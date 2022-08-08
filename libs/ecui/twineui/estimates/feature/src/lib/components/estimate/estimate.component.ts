@@ -332,8 +332,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
 
-  //private createEstItemViewFromWbsLabel: string = "";
-
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
   // Helpers
@@ -434,7 +432,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           this.wbsHierarchiesChanged();
         }
 
-          this.setupWbsTypesForWbsItemGrid();        
+          this.setupWbsTypesForWbsItemGrid();
       });
     }
 
@@ -556,7 +554,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     );
     // assume EstimateItems to start with
     this.commandRouter.addCommandExecuter(this.eiSpreadCmdExecuter);
-    this._selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => { 
+    this._selectionChangedSubscription = this.viewState.selectionChanged$.subscribe(() => {
       this.gridSelectionChanged();
     });
 
@@ -863,13 +861,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         break;
       case "collapseAllRows":
         this.commandRouter.execute(SpreadsheetRowCellCommandNames.CollapseAllRows);
-        break;        
+        break;
       case "expandRow":
         this.commandRouter.execute(SpreadsheetRowCellCommandNames.ExpandRow);
         break;
       case "collapseRow":
         this.commandRouter.execute(SpreadsheetRowCellCommandNames.CollapseRow);
-        break;        
+        break;
     }
   }
 
@@ -929,7 +927,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   loadItemTotalsByWbsViews() {
-      
+
     // remove existing
     this.views = this.views.filter(vi => vi.key != ViewInfoKeys.ItemTotalsByWbs);
     if (this.estimate) {
@@ -1322,12 +1320,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   wbsTypeForWbsItemGridChanged(id: string) {
       this.updateWbsItemGridByWbsType(this.viewState.getViewInfo(), id);
   }
-  
+
   updateWbsItemGridByWbsType(viewInfo: ViewInfo, wbsTypeId: string) {
       const wbsHierarchy = this.estimate.wbsHierarchies.getById(wbsTypeId) as WbsHierarchy;
       let wbsType = this.estimate.wbsTypes.getById(wbsTypeId) as WbsType;
       let wbsViewExists = false;
-      
+
       this.selectedWbsTypeIdForWbsItemGrid = wbsTypeId;
       this.viewState.nonViewInfoConditions = [];
       if (wbsType) {
@@ -1379,7 +1377,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             }
           }
         });
-        
+
         if (columnsChanged)
           this.viewState.columnsChanged(false);
       }
@@ -2038,7 +2036,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private restoreView(view: ViewInfo): ViewInfo {
-    let found: ViewInfo; 
+    let found: ViewInfo;
     if (view.key == ViewInfoKeys.ItemTotalsByWbs) {
         this.loadItemTotalsByWbsViews();
         found = this.views.firstOrDefault((uv) => uv.id === view.id);
@@ -3106,18 +3104,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.itemExplorerDialog.show();
       }
       const row = this.viewState.getRowAtIndex(rowIndex);
-  
+
       if (ViewRow.isDataItemRow(row)) {
         this.estimateItemBeingEdited = row.dataItem as EstimateItem;
         if (this.estimateItemBeingEdited && this.estimateItemBeingEdited.estimate) {
           const estimateItem = this.estimateItemBeingEdited.clone(undefined, true);
-  
+
           // the item is competely ready, now assign it to the input
           this.estimateItemForItemExplorer = estimateItem;
         }
       }
     }
-  
+
     hideItemExplorerOld(estimateItem: EstimateItem) {
       if (this.itemExplorerDialog) {
         if (estimateItem) {
@@ -3178,7 +3176,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         );
       }
     }
-  
+
     hideRepriceDialog(event: { estimateItems: EstimateItem[]; repricedItemIds: string[]; selectedItemIds: string[]; toShowSnackBar:boolean; selectedFields: string[] }) {
       if(this.repriceDialog){
         event.repricedItemIds.forEach(repricedItemId => {
@@ -3195,7 +3193,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             noOfItemsRepriced: event.repricedItemIds.length,
             noOfItemsSelected: event.selectedItemIds.length,
           });
-  
+
           if (!this.userAppData.value)
             this.userAppData.value = {
               addItemsToEstimateBrowser: undefined,
@@ -3215,11 +3213,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.repriceItemDisplayCategories = [...this.repriceItemDisplayCategories];
       }
     }
-  
+
     private processEstimateItem(estimateItem: EstimateItem, isRepricing: boolean) {
       estimateItem.ensureUnassignedWbsItems();
       this.estimateItemBeingEdited.ensureUnassignedWbsItems();
-  
+
       // Commented w/ estimateItemChangesEffectTotalsPage
       //const calculateTotalsPage = this.estimateItemChangesEffectTotalsPage(this.estimateItemBeingEdited, estimateItem);
       // Assemble an UndoableChanges object for this editing session
@@ -3232,7 +3230,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.undoRedoStack.addChange(tcu, this.uiContext);
       const tcuToChangeHappened = cloneDeep(tcu);
       this.trackableChangeHappened(tcuToChangeHappened);
-  
+
       estimateItem.clone(this.estimateItemBeingEdited, true);
       // Commented out to avoid race condition, will pass tcu to updateItem near the end
       //this.estimateDataAccess.trackableChangeUpdate = tcu;
@@ -3242,7 +3240,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       //   this.estimateDataAccess.wbsChangeCodeName = key;
       // }
       this.estimateDataAccess.updateItem(estimateItem.typeId, estimateItem, '', tcu, changeMethod);
-  
+
       //if (calculateTotalsPage)
       this.estimateViewRecManager.calculateTotalsPage();
     }
@@ -3632,7 +3630,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.spreadSheetSelectionChanged();
     return executed;
   }
-  
+
   findTextOnKeyUp(event: KeyboardEvent) {
     const key = event.key;
     const shift = event.shiftKey;
@@ -3654,13 +3652,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   //findTextInputCompleted() {
     //this.executeCommand(FindCommandNames.FindNext);
   //}
-  
+
   findTextInputEscaped() {
     //this.executeCommand(FindCommandNames.Find);
     this.findState.findIsExpanded = false;
     this.setFocusOnItem();
   }
-  
+
   /*
   toggleFind() {
     this.toolbarHelper.findIsExpanded = !this.toolbarHelper.findIsExpanded;
