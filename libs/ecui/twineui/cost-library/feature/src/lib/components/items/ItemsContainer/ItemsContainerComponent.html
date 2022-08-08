@@ -6,7 +6,7 @@
     </div>
     <div id="items-list" class="flex-grow-1 item-list">
             <item-row-container
-                *ngIf="library?.items?.length > 0 && itemRows?.length > 0; else noItems"
+                *ngIf="library?.items?.length > 0 && itemRows?.length > 0; else noItems" 
                 [class.d-none]="!expanded.isExpanded"
                 [library]="library"
                 [selectedChipWbsHierarchies]="selectedChipWbsHierarchies"
