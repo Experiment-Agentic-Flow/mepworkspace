@@ -3,27 +3,27 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScalesService } from './scales.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { StateService } from '../application-services/state.service';
 import { IsometricScalesService } from '@hcworkspace/shared/drawings/data-access';
 
 describe('ScalesService', () => {
   const scalesFacadeStub: ScalesFacade = <any>{
-    scales$: of([])
+    scales$: of([]),
   };
   const estimatesFacadeStub: EstimatesFacade = <any>{
-    selectedEstimateMeasurementSystem$: of([])
+    selectedEstimateMeasurementSystem$: of([]),
   };
 
   const stateServiceStub: StateService = <any>{
     isometricScale$: of(false),
-    isMetric$: of()
-  }
+    isMetric$: of(),
+  };
   const isometricScaleServiceStub = <any>{
-    getIsoScale() { },
-    getIsoMetricScale() { },
+    getIsoScale() {},
+    getIsoMetricScale() {},
   };
 
   beforeEach(() =>
@@ -33,9 +33,9 @@ describe('ScalesService', () => {
         ScalesService,
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: StateService, usefactory: () => stateServiceStub},
+        { provide: StateService, usefactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub }
+        { provide: IsometricScalesService, useFactory: () => isometricScaleServiceStub },
       ],
     })
   );
@@ -48,13 +48,25 @@ describe('ScalesService', () => {
   describe('allNewScales$', () => {
     const mockScales = of([
       {
-        id: "132557", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-        drawingLength: 5, drawingUoM: null, category: "Imperial", scaleType: ScaleType.Imperial
+        id: '132557',
+        name: '1/39 = 1',
+        screenLength: 1,
+        screenLengthUoM: 'Inches',
+        drawingLength: 5,
+        drawingUoM: null,
+        category: 'Imperial',
+        scaleType: ScaleType.Imperial,
       },
       {
-        id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-        drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: ScaleType.Metric
-      }
+        id: '132558',
+        name: '1/39 = 1',
+        screenLength: 1,
+        screenLengthUoM: 'Inches',
+        drawingLength: 5,
+        drawingUoM: null,
+        category: 'Metric',
+        scaleType: ScaleType.Metric,
+      },
     ]);
 
     it('should return only Imperial Scales when US Scale system is selected', () => {
@@ -70,7 +82,7 @@ describe('ScalesService', () => {
       const subject = TestBed.inject(ScalesService);
 
       const emits = [];
-      subject.allNewScales$.subscribe(e => emits.push(e));
+      subject.allNewScales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(2);
     });
@@ -81,7 +93,7 @@ describe('ScalesService', () => {
 
       const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
       estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
-      
+
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.isometricScale$ = of(true);
       stateServiceStub.isMetric$ = of(false);
@@ -89,11 +101,9 @@ describe('ScalesService', () => {
       const subject = TestBed.inject(ScalesService);
 
       const emits = [];
-      subject.allNewScales$.subscribe(e => emits.push(e));
+      subject.allNewScales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(2);
     });
   });
 });
-
-

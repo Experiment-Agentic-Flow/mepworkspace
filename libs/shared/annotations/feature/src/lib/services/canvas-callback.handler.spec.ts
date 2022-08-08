@@ -15,7 +15,8 @@ import {
   CrudOperation,
 } from '@hcworkspace/shared/annotations/model';
 import { Subject } from 'rxjs';
-import { SubJob } from '@hcworkspace/shared/estimates/model';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+
 
 describe('CanvasCallbackHandler', () => {
   let canvasCallbackHandler: CanvasCallbackHandler;

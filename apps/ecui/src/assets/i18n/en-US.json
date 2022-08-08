@@ -1065,7 +1065,7 @@
     "viewManager": {
       "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
-      "itemTotalsByWbs": "Items Totals By WBS",
+      "itemTotalsByWbs": "Item Totals By WBS",
       "manageCurrentView": "Manage Current View",
       "numberOfEstimates": "# of estimates in project:",
       "returnToEstimate": "Return To Project Estimates Page",
