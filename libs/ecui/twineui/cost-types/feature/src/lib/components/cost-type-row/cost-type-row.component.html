@@ -7,9 +7,11 @@
 >
   <div
     class="row align-items-center w-100 ml-0"
-    style="height: 56px; font-size: 14px; border-bottom: 1px solid #e2e2e7"
+    style="height: 56px; font-size: 14px; border-bottom: 1px solid #e2e2e7; cursor: grab;"
   >
     <div class="col-1" style="width: 56px; text-align: center; font-size: 24px; padding-top: 10px">
+      <!-- <mat-icon [svgIcon]="drag" [ngClass]="iconClass"></mat-icon> -->
+      <i class="ticons ticons-drag_vert dragIcon"></i>
       <i class="ticons ticons-{{ costType?.costTypeTemplate?.iconName }}"></i>
     </div>
     <div
@@ -27,7 +29,7 @@
         [backgroundColor]="getColor"
         [cssBorderBottom]="borderBottom"
         [title]="costType?.name"
-        [isCssNoBorder]="true"
+        [isCssNoBorder]="false"
         (editingComplete)="saveOrUpdate()"
         [simulateNextInputControlOnEnter]="false"
         data-role="tagsinput"
@@ -64,7 +66,7 @@
           [cssBorderBottom]="borderBottom"
           [disabled]="isDisabled"
           (focusout)="onCostTypeFocusOut()"
-          isCssNoBorder="true"
+          isCssNoBorder="false"
           [isBubbleErrorToolTip]="true"
         >
         </bs-combo-box>
