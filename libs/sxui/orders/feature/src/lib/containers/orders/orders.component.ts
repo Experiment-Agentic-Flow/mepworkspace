@@ -240,6 +240,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
       {
         ...defaultCustomButtonToolbarItem,
+        id: 'save-order-button',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translateObject('orders.save'),
         disableItem$: this.saveOrderButtonStatus$.pipe(map((status) => status.isDisabled)),

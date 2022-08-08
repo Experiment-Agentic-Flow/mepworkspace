@@ -342,16 +342,18 @@ describe('OrdersComponent', () => {
     });
 
     describe('Save Button', () => {
-      it('should use default secondary toolbar button', () => {
-        const saveButton = ordersToolbarItems[3];
+      let saveOrderToolbarItem: MEPToolbarItem;
 
-        expect(saveButton).toEqual(jasmine.objectContaining({ ...defaultSecondaryButtonToolbarItem }));
+      beforeEach(() => {
+        saveOrderToolbarItem = ordersToolbarItems[3];
+      });
+
+      it('should provide id to identify save toolbar item', () => {
+        expect(saveOrderToolbarItem.id).toEqual('save-order-button');
       });
 
       it('should have translated text', () => {
-        const saveButton = ordersToolbarItems[3];
-
-        expect(saveButton.text).toEqual('save');
+        expect(saveOrderToolbarItem.text).toEqual('save');
       });
     });
 

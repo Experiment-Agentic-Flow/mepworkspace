@@ -556,7 +556,7 @@ describe('ContactSelectComponent', () => {
         tick();
 
         const inputError = fixture.debugElement.query(By.css('.t-input-error-message'));
-        expect(inputError.nativeElement.outerText).toContain('.contacts.pleaseAddContact');
+        expect(inputError.nativeElement.outerText).toContain('.contacts.emailAddressRequired');
       })
     );
   });

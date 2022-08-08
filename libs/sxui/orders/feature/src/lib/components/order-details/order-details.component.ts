@@ -101,7 +101,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   contactEmailsValidator(control: AbstractControl) {
-    const hasInvalidChips = !this.contactSelectComponent?.validateSelectedContacts();
+    const hasInvalidChips = this.contactSelectComponent && !this.contactSelectComponent.validateSelectedContacts();
     if (hasInvalidChips) {
       return { invalidChips: true };
     }
