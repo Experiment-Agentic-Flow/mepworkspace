@@ -580,7 +580,7 @@ export class ViewTable {
                                 // if (groupDescripOrName.testUnassigned) {
                                 //     isUnassigned = groupDescripOrName.testUnassigned(valueTest);
                                 // } else {
-                                    isUnassigned = !!valueTest;
+                                    isUnassigned = !valueTest;
                                 //}
 
                                 if (isUnassigned)

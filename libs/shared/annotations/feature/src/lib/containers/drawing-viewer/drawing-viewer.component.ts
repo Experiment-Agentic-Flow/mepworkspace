@@ -6,7 +6,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { SubJob } from '@hcworkspace/shared/estimates/model';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
