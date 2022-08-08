@@ -17,7 +17,6 @@
 */
 
 import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor';
-import { AlertSearchFiltersViewModel } from 'apps/analytics-portal/src/app/models/alert-search-filters-view-model';
 import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
 
 export class AlertViewModel {
@@ -25,8 +24,7 @@ export class AlertViewModel {
   public trigger: AlertTrigger;
   public count: number;
   public monitor: AlertMonitor;
-  public ads?: string[];
-  public searchFilters?: AlertSearchFiltersViewModel;
+  public ads: string[];
   public name: string;
   public dataStartDate: string;
   public dataEndDate: string;

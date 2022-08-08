@@ -11,8 +11,6 @@ import {
   SimpleChanges,
   ViewChild
 } from '@angular/core';
-import { CommodityViewModel } from 'apps/analytics-portal/src/app/models/commodity-view-model';
-import { CompanyViewModel } from 'apps/analytics-portal/src/app/models/company-view-model';
 import moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
@@ -42,8 +40,6 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
 
   public bsModalRef: BsModalRef;
   public subscriptions: Subscription[] = [];
-  public companies: CompanyViewModel[];
-  public catalogKeys: string[];
   private expirationTimers: any[] = [];
 
   constructor(public modalService: ModalService,
@@ -128,13 +124,8 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     return monitor === AlertMonitor.AdClick || monitor === AlertMonitor.AdImpressions;
   }
 
-  public isSearchType(monitor: AlertMonitor): boolean {
-    return monitor === AlertMonitor.ItemSearches;
-  }
-
   ngOnInit(): void {
   }
-
   ngAfterViewInit(): void{
     this.initReportsExternal();
   }
@@ -143,11 +134,6 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     this.subscriptions.forEach(s => s.unsubscribe());
   }
   ngOnChanges(changes: SimpleChanges): void {
-    this.companies = this.alert.searchFilters.companies;
-    this.catalogKeys = [];
-    for(let i = 0; i < this.alert.searchFilters.commodities.length; i++) {
-      this.catalogKeys = [...this.catalogKeys, ...this.alert.searchFilters.commodities[i].catalogKeys];
-    }
     this.expirationTimers.forEach(e => clearInterval(e));
      if(!changes.alert.firstChange){
       this.reportService.resetHtmlElement(this.report.nativeElement);
@@ -229,13 +215,4 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     this.closeEvent.emit();
   }
 
-  public formatName(name: string) {
-    const lowercase = name.toLowerCase();
-    const nameArray = lowercase.split(' ');
-    for(let i = 0; i < nameArray.length; i++) {
-      const first = nameArray[i].charAt(0).toUpperCase();
-      nameArray[i] = first + nameArray[i].slice(1);
-    }
-    return nameArray.join(' ');
-  }
 }
