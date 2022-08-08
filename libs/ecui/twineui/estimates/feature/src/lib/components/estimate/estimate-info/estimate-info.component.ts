@@ -105,7 +105,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
     }
 
     ngOnDestroy() {
-        this.estimatesFacade.clearEstimatesState();
+        //this.estimatesFacade.clearEstimatesState();
         this.ngUnSubscribe.next();
         this.ngUnSubscribe.complete();
         this.translationLanguageChanged.destroy();
