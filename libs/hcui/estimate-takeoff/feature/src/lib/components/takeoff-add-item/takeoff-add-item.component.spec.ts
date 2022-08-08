@@ -260,7 +260,7 @@ describe('TakeoffAddItemComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     component.isOpen = true;
-    component.showBusy = true;
+    component.showBusy$.next(true);
 
     fixture.detectChanges();
     const sliderPanel = fixture.debugElement
@@ -275,7 +275,7 @@ describe('TakeoffAddItemComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     component.isOpen = true;
-    component.showBusy = false;
+    component.showBusy$.next(false);
 
     fixture.detectChanges();
     const sliderPanel = fixture.debugElement
@@ -462,7 +462,7 @@ describe('TakeoffAddItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.showBusy = false;
+      component.showBusy$.next(false);
 
       component.estimateLineItem = <any>{};
       component.annotationGroupId = '1';
@@ -472,14 +472,14 @@ describe('TakeoffAddItemComponent', () => {
 
       component.onCommit();
 
-      expect(component.showBusy).toEqual(true);
+      expect(component.showBusy$.value).toEqual(true);
     });
 
     it('should set showBusy on false when the addTakeoffForm is invalid', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.showBusy = false;
+      component.showBusy$.next(false);
 
       component.estimateLineItem = <any>{};
       component.annotationGroupId = '1';
@@ -489,7 +489,7 @@ describe('TakeoffAddItemComponent', () => {
 
       component.onCommit();
 
-      expect(component.showBusy).toEqual(false);
+      expect(component.showBusy$.value).toEqual(false);
     });
 
     it('should call setWbsPropertiesForLineItem with the selected wbs nodes', () => {

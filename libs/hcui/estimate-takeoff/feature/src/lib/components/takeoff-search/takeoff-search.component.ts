@@ -37,6 +37,8 @@ export class TakeoffSearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
   selectedLineItem$: Observable<EstimateLineItem>;
+  showBusy$ = new BehaviorSubject(false);
+
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -46,6 +48,7 @@ export class TakeoffSearchComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$.subscribe((item) => {
+      this.showBusy$.next(true);
       this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey);
       this.showAddTakeoffPanel$.next(true);
       this.takeoffPanelOpenChange.emit(true);

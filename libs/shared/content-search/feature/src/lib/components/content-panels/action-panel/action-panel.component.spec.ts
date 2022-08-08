@@ -5,6 +5,9 @@ import { By } from '@angular/platform-browser';
 import { of, EMPTY } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { StateService } from '../../../application-services/state.service';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { ContentSearchEventKeys } from '../../../models/events/content-search-event-keys';
 
 describe('ActionPanelComponent', () => {
   beforeEach(
@@ -15,6 +18,9 @@ describe('ActionPanelComponent', () => {
       const searchProviderFacadeStub = MockService(SearchProviderFacade, {
         selectedSearchProvider$: EMPTY,
       });
+      const stateServiceStub = MockService(StateService, {
+        selectedLineItem$: EMPTY,
+      });
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
@@ -23,6 +29,7 @@ describe('ActionPanelComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: SearchFacade, useValue: searchFacadeStub },
           { provide: SearchProviderFacade, useValue: searchProviderFacadeStub },
+          { provide: StateService, useValue: stateServiceStub },
         ],
       }).compileComponents();
     })
@@ -132,11 +139,21 @@ describe('ActionPanelComponent', () => {
     });
 
     it('should emit the actionClicked event with the actionKey and action args when clicked', () => {
+      debugger
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = of(<any>[{}]);
 
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ key: 'provider-key' });
+
+      const selectedLineItem: EstimateLineItem = <any>{
+        discountMultiplier: 1,
+        estimateId: 'estimateId',
+        id: 'id',
+        itemDescription: 'description',
+      };
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedLineItem$ = of(selectedLineItem);
 
       const fixture = TestBed.createComponent(ActionPanelComponent);
 
@@ -203,5 +220,61 @@ describe('ActionPanelComponent', () => {
 
       expect(action).toEqual({ actionKey: 'createNewItem' });
     });
+  });
+
+  it('should emit the action was clicked when the slider is open and another line item is selected', () => {
+    const selectedResults = <any>[{ id: 'id' }];
+    const selectedProvider = <any>{ key: 'key' };
+    const selectedLineItem: EstimateLineItem = <any>{
+      discountMultiplier: 1,
+      estimateId: 'estimateId',
+      id: 'id',
+      itemDescription: 'description',
+    };
+
+    const searchFacade = TestBed.inject(SearchFacade);
+    searchFacade.selectedSearchResults$ = of(selectedResults);
+    const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+    searchProviderFacade.selectedSearchProvider$ = of(selectedProvider);
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedLineItem$ = of(selectedLineItem);
+
+    const fixture = TestBed.createComponent(ActionPanelComponent);
+    const subject = fixture.componentInstance;
+    const actionClickedSpy = spyOn(subject.actionClicked, 'emit');
+
+    fixture.detectChanges();
+
+    expect(subject.selectedResults).toEqual(selectedResults);
+    expect(subject.selectedProvider).toEqual(selectedProvider);
+
+    expect(actionClickedSpy).toHaveBeenCalledTimes(1);
+    expect(actionClickedSpy).toHaveBeenCalledWith({
+      actionKey: ContentSearchEventKeys.actions.addSearchItem,
+      args: { providerKey: selectedProvider.key, data: selectedResults[0] },
+    });
+  });
+
+  it('should NOT emit the action was clicked when a line item it is not selected', () => {
+    const selectedResults = <any>[{ id: 'id' }];
+    const selectedProvider = <any>{ key: 'key' };
+
+    const searchFacade = TestBed.inject(SearchFacade);
+    searchFacade.selectedSearchResults$ = of(selectedResults);
+    const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+    searchProviderFacade.selectedSearchProvider$ = of(selectedProvider);
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedLineItem$ = of(null);
+
+    const fixture = TestBed.createComponent(ActionPanelComponent);
+    const subject = fixture.componentInstance;
+    const actionClickedSpy = spyOn(subject.actionClicked, 'emit');
+
+    fixture.detectChanges();
+
+    expect(subject.selectedResults).toEqual(selectedResults);
+    expect(subject.selectedProvider).toEqual(selectedProvider);
+
+    expect(actionClickedSpy).not.toHaveBeenCalled();
   });
 });
