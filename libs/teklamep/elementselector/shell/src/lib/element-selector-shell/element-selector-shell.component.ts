@@ -102,7 +102,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.gainsightHelper.consent.subscribe((userConsent) => (this.consent = userConsent));
     this.gainsightHelper.setupDataSharing(
       this.gainsightKey,
-      IdentifyService.defaultCBAccount,
+      IdentifyService.defaultESAccount,
       UserConfig.Consent,
       this.boundObjectName
     );
