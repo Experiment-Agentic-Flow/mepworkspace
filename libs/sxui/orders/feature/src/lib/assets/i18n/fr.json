@@ -34,6 +34,8 @@
     "continue": "Oui, supprimer",
     "cancel": "Annuler"
   },
+  "saveOrderSuccess": "La commande a bien été enregistrée",
+  "saveOrderFailure": "Erreur lors de l’enregistrement de la commande",
   "orderStatuses": {
     "draft": "En traitement",
     "submitted": "Soumis(e)",

@@ -245,7 +245,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         text: this.translocoService.translateObject('orders.save'),
         disableItem$: this.saveOrderButtonStatus$.pipe(map((status) => status.isDisabled)),
         itemClicked: () => {
-          this.saveOrder();
+          this.saveOrder(this.order);
         },
       },
       {
@@ -257,16 +257,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         tooltipText$: this.sendOrderButtonStatus$.pipe(map((status) => status.tooltipText)),
       },
     ] as MEPToolbarItem[];
-  }
-
-  private saveOrder() {
-    if (this.areExistingOrderLinesValid) {
-      //!MW! -- TODO : Proceed to save
-    } else {
-      if (this.order.status !== OrderStatusEnum.Draft) {
-        this.showZeroQuantityItemsErrorDialog();
-      }
-    }
   }
 
   private showZeroQuantityItemsErrorDialog() {
@@ -337,6 +327,27 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
+    });
+  }
+
+  private saveOrder(selectedOrder: OrderViewModel) {
+    if (this.areExistingOrderLinesValid && this.order.status !== OrderStatusEnum.Draft) {
+      this.showZeroQuantityItemsErrorDialog();
+      return;
+    }
+
+    this.isBusy = true;
+    this.ordersFacade.saveOrder(selectedOrder);
+
+    this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.hasUnsavedChanges = false;
+      this.toastService.success(this.translocoService.translateObject('orders.saveOrderSuccess'));
+    });
+
+    this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
     });
   }
 

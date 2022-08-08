@@ -8,6 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 
 import * as OrdersActions from './orders.actions';
 import { OrdersFacade } from './orders.facade';
+import { SaveOrderRequest } from '@hcworkspace/sxui/orders/model';
 
 @Injectable()
 export class OrdersEffects {
@@ -75,6 +76,35 @@ export class OrdersEffects {
     )
   );
 
+  saveOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.saveOrder),
+      switchMap((action) => {
+        const orderToSave: SaveOrderRequest = {
+          id: action.order.id,
+          isEmailToSupplier: action.order.isEmailToSupplier,
+          requiredByDate: action.order.requiredByDate,
+          shippingAddress: action.order.shippingAddress,
+          status: action.order.status,
+          contactEmails: action.order.contactEmails,
+          internalNotes: action.order.internalNotes,
+        };
+        return this.orderService.saveOrder(orderToSave).pipe(
+          map((isSaved) => {
+            if (isSaved) {
+              return OrdersActions.saveOrderSuccess({ id: action.order.id });
+            } else {
+              return OrdersActions.saveOrderFailure();
+            }
+          }),
+          catchError(() => {
+            return of(OrdersActions.saveOrderFailure());
+          })
+        );
+      })
+    )
+  );
+
   orderSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.orderSelected),
@@ -87,22 +117,27 @@ export class OrdersEffects {
       ofType(OrdersActions.orderLineQuantityUpdated),
       withLatestFrom(this.ordersFacade.orderLines$),
       switchMap(([action, orderLines]) => {
-        let orderLineItem = orderLines.find(ol => ol.id === action.lineId);
-        return this.orderService.calculateOrderLineTotalPrice(orderLineItem.unitPrice, orderLineItem.uom, action.newQuantity).pipe(
-          map((totalPrice) =>
-            OrdersActions.orderLineRecalculateSuccess({
-              lineId: action.lineId,
-              newQuantity: action.newQuantity, 
-              newTotalPrice: totalPrice,
+        let orderLineItem = orderLines.find((ol) => ol.id === action.lineId);
+        return this.orderService
+          .calculateOrderLineTotalPrice(orderLineItem.unitPrice, orderLineItem.uom, action.newQuantity)
+          .pipe(
+            map((totalPrice) =>
+              OrdersActions.orderLineRecalculateSuccess({
+                lineId: action.lineId,
+                newQuantity: action.newQuantity,
+                newTotalPrice: totalPrice,
+              })
+            ),
+            catchError(() => {
+              this.toastService.error(this.translocoService.translate('ordersGrid.saveOrderQuantityUpdateFailed'));
+              return of(
+                OrdersActions.orderLineRecalculateFailure({
+                  lineId: action.lineId,
+                  oldQuantity: orderLineItem.quantity,
+                })
+              );
             })
-          ),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('ordersGrid.saveOrderQuantityUpdateFailed'));
-            return of(
-              OrdersActions.orderLineRecalculateFailure({ lineId: action.lineId, oldQuantity: orderLineItem.quantity })
-            );
-          })
-        );
+          );
       })
     )
   );

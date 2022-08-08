@@ -51,6 +51,8 @@ export class OrderDetailsComponent implements OnInit {
       this.setupOrderStatuses();
     });
 
+    this.setupOrderForm();
+
     this.ordersFacade.order$
       .pipe(
         filter((order) => !!order),
@@ -58,7 +60,6 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe((order) => {
         this.order = cloneDeep(order);
-        this.setupOrderForm();
         this.resetForm();
       });
   }
@@ -67,19 +68,20 @@ export class OrderDetailsComponent implements OnInit {
     this.order.status = event.key;
     this.orderForm.markAsDirty();
     this.orderForm.get('status').setValue(event.key);
+
     this.forceRevalidation();
+
     this.orderStatusChanged.emit(this.order.status);
   }
 
+  private getOrderStatus() {
+    return this.orderForm.get('status').value;
+  }
+
   private forceRevalidation() {
-    const contactEmails = this.orderForm.get('contactEmails');
-    contactEmails.setValue(contactEmails.value);
-
-    const requiredByDate = this.orderForm.get('requiredByDate');
-    requiredByDate.setValue(requiredByDate.value);
-
-    const shippingAddress = this.orderForm.get('shippingAddress');
-    shippingAddress.setValue(shippingAddress.value);
+    this.orderForm.get('contactEmails').updateValueAndValidity();
+    this.orderForm.get('requiredByDate').updateValueAndValidity();
+    this.orderForm.get('shippingAddress').updateValueAndValidity();
   }
 
   onSelectedContactsChange(event) {
@@ -103,12 +105,10 @@ export class OrderDetailsComponent implements OnInit {
   contactEmailsValidator(control: AbstractControl) {
     const value = control?.value || [];
     const isEmpty = value.length === 0;
-    const hasInvalidChips = !isEmpty && this.contactSelectComponent && !this.contactSelectComponent.validateSelectedContacts();
-    if (hasInvalidChips) {
-      return { invalidChips: true };
+    if (!this.contactSelectComponent?.validateSelectedContacts()) {
+      return isEmpty ? { required: true } : null;
     }
-
-    return isEmpty && this.order.status !== OrderStatusEnum.Draft ? { required: true } : null;
+    return null;
   }
 
   requiredByDateValidator(control: AbstractControl) {

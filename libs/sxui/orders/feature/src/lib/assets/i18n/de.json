@@ -34,6 +34,8 @@
     "continue": "Ja, löschen",
     "cancel": "Abbrechen"
   },
+  "saveOrderSuccess": "Die Bestellung wurde erfolgreich gespeichert",
+  "saveOrderFailure": "Die Bestellung konnte nicht gespeichert werden",
   "orderStatuses": {
     "draft": "In Bearbeitung",
     "submitted": "Abschicken",

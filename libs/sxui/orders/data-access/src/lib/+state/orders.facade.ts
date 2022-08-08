@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import * as OrdersActions from './orders.actions';
 import * as OrdersSelectors from './orders.selectors';
 
-import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Injectable()
@@ -20,6 +20,8 @@ export class OrdersFacade {
   isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
   isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
   isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
+  isSaveOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.saveOrderSuccess));
+  isSaveOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.saveOrderFailure));
 
   constructor(private store: Store, private actions$: Actions) {}
 
@@ -37,6 +39,10 @@ export class OrdersFacade {
 
   orderSelected(id: string) {
     this.store.dispatch(OrdersActions.orderSelected({ id }));
+  }
+
+  saveOrder(order: OrderViewModel) {
+    this.store.dispatch(OrdersActions.saveOrder({ order }));
   }
 
   orderLineQuantityUpdated(lineId: string, newQuantity: number) {
