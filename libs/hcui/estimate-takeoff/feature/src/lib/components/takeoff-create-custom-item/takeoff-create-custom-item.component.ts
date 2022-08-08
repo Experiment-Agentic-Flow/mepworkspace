@@ -95,6 +95,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   generateAutomaticFittings = false;
   isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
+  userId: string;
+  userName: string;
 
   //For graphical takeoff need to create id for annotation mapping
   private estimateLineItemId = Guid.create().toString();
@@ -168,9 +170,13 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
       this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
     });
+
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+
+    this.stateService.userId$.pipe(take(1)).subscribe((result) => (this.userId = result));
+    this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
   }
 
   ngAfterViewInit() {
@@ -236,6 +242,12 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     this.takeoffWbsService.setWbsPropertiesForLineItem(customLineItem, wbsNodes);
 
     if (this.isDevAddTakeoffSagaEnabled && !this.generateAutomaticFittings && this.annotationGroupId != null) {
+      if (!this.currentAnnotation.user) {
+        this.currentAnnotation.user = {
+          id: this.userId,
+          name: this.userName,
+        };
+      }
       this.estimateTakeoffFacade.saveTakeoff(customLineItem, this.currentAnnotation);
     } else {
       this.commitWithDistinctRequests(customLineItem);

@@ -5,7 +5,7 @@ import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from '
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
-import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
@@ -60,6 +60,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   generateAutomaticFittings = false;
   isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
+  userName: string;
 
   get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity');
@@ -116,6 +117,17 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.estimateTakeoffFacade.availableLineItemSizes$.subscribe((sizes) => {
       this.sizes = sizes;
     });
+
+    this.estimateTakeoffFacade.isLineItemError$
+      .pipe(
+        withLatestFrom(this.stateService.isDevAddTakeoffSagaEnabled$),
+        filter(([error, isDevAddTakeoffSagaEnabled]) => isDevAddTakeoffSagaEnabled && this.isOpen && !!error),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() => {
+        this.showBusy = false;
+        this.estimateTakeoffFacade.initializeStateForSagaTakeoff();
+      });
 
     this.estimateTakeoffFacade.selectedLineItem$
       .pipe(
@@ -218,9 +230,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
       this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
     });
+
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+
+    this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
   }
 
   ngAfterViewInit() {
@@ -253,6 +268,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
     if (this.isDevAddTakeoffSagaEnabled && !this.generateAutomaticFittings && this.annotationGroupId != null) {
+      if (!this.currentAnnotation.user) {
+        this.currentAnnotation.user = {
+          id: this.userId,
+          name: this.userName,
+        };
+      }
       this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
     } else {
       this.commitWithDistinctRequests();

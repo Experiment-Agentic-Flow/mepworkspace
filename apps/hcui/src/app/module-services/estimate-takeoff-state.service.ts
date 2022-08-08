@@ -60,6 +60,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isAssembliesTakeoffEnabled$: Observable<boolean>;
   isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   currentAnnotation$: Observable<AnnotationGroup>;
+  userName$: Observable<string>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -136,6 +137,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
+    this.userName$ = this.mepAuthenticateFacade.userName$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

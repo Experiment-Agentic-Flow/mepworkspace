@@ -63,6 +63,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   assemblyType$ = this.assemblyTypeChanges.asObservable();
   isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
+  userName: string;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -180,6 +181,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+
+    this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
   }
 
   ngAfterViewInit() {
@@ -257,6 +260,12 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
       if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+        if (!this.currentAnnotation.user) {
+          this.currentAnnotation.user = {
+            id: this.userId,
+            name: this.userName,
+          };
+        }
         this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
       } else {
         this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);

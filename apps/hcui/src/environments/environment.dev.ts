@@ -159,5 +159,5 @@ export const environment: IEnvironment = {
   requestSupplierFromName: 'Trade Service',
   requestSupplierToAddress: 'suppliertoaddress_dev@mailinator.com',
   requestSupplierToName: 'Supplier To Name',
-  takeoffSagaHubConfig: { hubName:  'CreateLineItemAnnotationHub', url: '' },
+  takeoffSagaHubConfig: { hubName:  'CreateLineItemAnnotationSignalRHub', url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/createlineitemannotationsignalrhub' },
 };

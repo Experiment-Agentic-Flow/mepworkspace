@@ -92,7 +92,7 @@ export interface IEnvironment {
   readonly requestSupplierFromName: string;
   readonly requestSupplierToAddress: string;
   readonly requestSupplierToName: string;
-  readonly takeoffSagaHubConfig: {hubName: string, url: string}
+  readonly takeoffSagaHubConfig: { hubName: string; url: string };
 }
 
 interface IEnvironmentFeatures {
@@ -219,5 +219,5 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierFromName = null;
   requestSupplierToAddress = null;
   requestSupplierToName = null;
-  takeoffSagaHubConfig: { hubName: string; url: string; };
+  takeoffSagaHubConfig: { hubName: string; url: string };
 }

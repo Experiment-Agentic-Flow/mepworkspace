@@ -129,4 +129,8 @@ export class EstimateTakeoffFacade {
       EstimateTakeoffActions.saveTakeoff({ estimateLineItem: estimateLineItem, annotationGroup: annotationGroup })
     );
   }
+
+  initializeStateForSagaTakeoff() {
+    this.store.dispatch(EstimateTakeoffActions.initializeStateForSagaTakeoff());
+  }
 }

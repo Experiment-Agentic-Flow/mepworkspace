@@ -278,7 +278,7 @@ export const environment: IEnvironment = {
   },
   get takeoffOrchestratorURI() {
     return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
-    // return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+    //return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
   },
   get takeoffV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';
@@ -334,6 +334,7 @@ export const environment: IEnvironment = {
     return 'Supplier To Name';
   },
   get takeoffSagaHubConfig() {
-    return { hubName:  'CreateLineItemAnnotationHub', url: '' };
+    return { hubName: 'CreateLineItemAnnotationSignalRHub', url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/createlineitemannotationsignalrhub' };
+    //return { hubName: 'CreateLineItemAnnotationSignalRHub', url: 'http://localhost:57947/takeofforchestrators/createlineitemannotationsignalrhub' };
   },
 };
