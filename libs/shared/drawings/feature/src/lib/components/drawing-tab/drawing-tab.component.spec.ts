@@ -1,7 +1,7 @@
-import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync} from '@angular/core/testing';
-import { FormsModule} from '@angular/forms';
+import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DrawingListComponent } from '@hcworkspace/shared/drawings/feature';
 import { MockComponent } from 'ng-mocks';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -20,28 +20,33 @@ describe('DrawingTabComponent', () => {
     serializeUrl() {
       return of();
     },
-    createUrlTree(){
-
-    }
+    createUrlTree() {},
   };
-  beforeEach(waitForAsync(() => {
-
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), NgSelectModule, DevextremeTestDoublesModule, FormsModule],
-      declarations: [DrawingTabComponent, MockComponent(DrawingListComponent)],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: Router, useFactory: () => routerStub },
-        {
-          provide: StateService, useValue: {
-            enableDetachedWindows$: of(false),
-            clearSession() { },
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+          NgSelectModule,
+          DevextremeTestDoublesModule,
+          FormsModule,
+        ],
+        declarations: [DrawingTabComponent, MockComponent(DrawingListComponent)],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: Router, useFactory: () => routerStub },
+          {
+            provide: StateService,
+            useValue: {
+              enableDetachedWindows$: of(false),
+              clearSession() {},
+            },
           },
-        },
-      ]
+        ],
+      }).compileComponents();
     })
-      .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingTabComponent);
@@ -53,23 +58,30 @@ describe('DrawingTabComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
   describe('onSelectedDrawingChanged()', () => {
     it('should emit the selectedDrawing if it is in the filtered list of drawings', () => {
-      component.drawingsAndScales = <any>[{ id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' }];
+      component.drawingsAndScales = <any>[
+        { id: 'id1', name: 'ABC' },
+        { id: 'id2', name: 'abc' },
+        { id: 'id3', name: 'def' },
+      ];
 
       const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
-      const expected = { id: "id2", name: "abc" };
+      const expected = { id: 'id2', name: 'abc' };
       component.onSelectedDrawingChanged(expected);
 
       expect(selectedDrawingChangedSpy).toHaveBeenCalledWith(expected);
     });
 
     it('should NOT emit the selectedDrawing if it is not in the filtered list of drawings', () => {
-      component.drawingsAndScales = <any>[{ id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' }];
+      component.drawingsAndScales = <any>[
+        { id: 'id1', name: 'ABC' },
+        { id: 'id2', name: 'abc' },
+        { id: 'id3', name: 'def' },
+      ];
 
       const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
-      const expected = { id: "notadrawing", name: "not a drawing" };
+      const expected = { id: 'notadrawing', name: 'not a drawing' };
       component.onSelectedDrawingChanged(expected);
 
       expect(selectedDrawingChangedSpy).not.toHaveBeenCalled();
@@ -79,7 +91,7 @@ describe('DrawingTabComponent', () => {
   describe('onCloseDrawingSelect()', () => {
     it('should detect if the drawing list is being filtered and clear the search text', () => {
       const clearSpy = spyOn(component, 'clearDrawingSearch');
-      component.drawingSearchText = "hamburger";
+      component.drawingSearchText = 'hamburger';
 
       component.onCloseDrawingSelect();
 
@@ -91,9 +103,9 @@ describe('DrawingTabComponent', () => {
       component.selectedDrawing = {
         scale: {
           id: '10',
-          scaleType: ScaleType.NoScale
-        }
-      }
+          scaleType: ScaleType.NoScale,
+        },
+      };
       spyOn(component, 'showIsometricWarningToast');
 
       component.onCloseDrawingSelect();
@@ -106,9 +118,9 @@ describe('DrawingTabComponent', () => {
       component.selectedDrawing = {
         scale: {
           id: '10',
-          scaleType: ScaleType.NoScale
-        }
-      }
+          scaleType: ScaleType.NoScale,
+        },
+      };
       spyOn(component.drawingsSelect, 'close');
 
       component.onCloseDrawingSelect();
@@ -120,18 +132,32 @@ describe('DrawingTabComponent', () => {
   it('should call serializeUrl in detachWindow mode', () => {
     let router: Router;
     router = TestBed.inject(Router);
-    const searchSpy = spyOn(router, 'serializeUrl');
-    const openSpy = spyOn(window, 'open');
-    
-    component.detachWindow('test')
-    expect(searchSpy).toHaveBeenCalled();
+    const serializeUrlSpy = spyOn(router, 'serializeUrl');
+    const detachedWindow = {} as Window;
+    spyOn(window, 'open').and.returnValue(detachedWindow);
+
+    component.detachWindow('test');
+
+    expect(serializeUrlSpy).toHaveBeenCalled();
+  });
+
+  it('should call open window and set stateOptions in detachWindow mode', () => {
+    let router: Router;
+    router = TestBed.inject(Router);
+    spyOn(router, 'serializeUrl');
+    const detachedWindow = {} as Window;
+    const openSpy = spyOn(window, 'open').and.returnValue(detachedWindow);
+
+    component.detachWindow('test');
+
     expect(openSpy).toHaveBeenCalled();
+    expect(detachedWindow['stateOptions']).toEqual({ isDetached: true, activeDrawingId: 'test' });
   });
 
   it('handleDrawingSearch() should set and emit the search text', () => {
-    component.drawingSearchText = "";
+    component.drawingSearchText = '';
     const searchSpy = spyOn(component.drawingSearchChanged, 'emit');
-    const expected = "search123";
+    const expected = 'search123';
 
     component.handleDrawingSearch(expected);
 
@@ -140,9 +166,9 @@ describe('DrawingTabComponent', () => {
   });
 
   it('clearDrawingSearch() should set and emit empty string as the search text', () => {
-    component.drawingSearchText = "search123";
+    component.drawingSearchText = 'search123';
     const searchSpy = spyOn(component.drawingSearchChanged, 'emit');
-    const expected = "";
+    const expected = '';
 
     component.clearDrawingSearch();
 
@@ -194,5 +220,4 @@ describe('DrawingTabComponent', () => {
 
     expect(component.drawingsSelect.close).toHaveBeenCalled();
   });
-
 });
