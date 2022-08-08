@@ -16,7 +16,7 @@ export class FiltersService {
   constructor(public http: HttpClient) { }
 
   public getAds() {
-    return this.http.get(`${environment.notificationServiceUrl}Ads`);
+    return this.http.get(`${environment.notificationServiceUrl}Filters/Ads`);
   }
 
   public getSearch(): Observable<SearchFiltersViewModel> {
