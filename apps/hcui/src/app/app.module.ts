@@ -260,6 +260,7 @@ import { DrawingsDataAccessStateService } from './module-services/drawings-data-
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { EstimateTakeoffDataAccessStateService } from './module-services/estimate-takeoff-data-access-state.service';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
+import { ContentSearchStateService } from './module-services/content-search-state.service';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { GraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
@@ -301,6 +302,9 @@ import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
 import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimates/data-access';
+import {
+  StateService as ContentSearchStateServiceInterface,
+} from '@hcworkspace/shared/content-search/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -438,6 +442,7 @@ import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     OrchestrationFacade,
     MenuConfigFactory,
+    { provide: ContentSearchStateServiceInterface, useExisting: ContentSearchStateService },
   ],
   imports: [
     SharedLegacyUtilsCommonModule,
