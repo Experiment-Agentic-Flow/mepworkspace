@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import Constants, { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
@@ -33,9 +33,9 @@ describe('HighlighterLineTool', () => {
       requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
     } as any;
 
-    CallbackHandler.invoke = () => {};
-    spyOn(CallbackHandler, 'invoke');
-    spyOn(CallbackHandler, 'invokeCancelRunCallback');
+    CallbackInvoker.invoke = () => {};
+    spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (connection.connect as jasmine.Spy).and.callFake((obj) => {
       obj.removeConnection = jasmine.createSpy('obj.removeConnection');
