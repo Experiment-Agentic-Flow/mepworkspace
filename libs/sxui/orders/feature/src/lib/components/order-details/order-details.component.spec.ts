@@ -204,7 +204,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: [],
       requiredByDate: null,
       shippingAddress: null,
-      valid: false,
+      valid: true,
     },
     {
       status: OrderStatusEnum.Draft,
