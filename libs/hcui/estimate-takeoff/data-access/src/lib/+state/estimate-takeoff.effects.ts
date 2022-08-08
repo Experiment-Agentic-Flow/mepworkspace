@@ -247,18 +247,9 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.saveTakeoff),
       switchMap((action) =>
-        this.estimateItemService.saveTakeoff(action.lineItems, action.annotationGroup).pipe(
-          map(() => {
-            return EstimateTakeoffActions.createLineItemSuccess({ item: action.lineItems[0] }); //will be handled on HON-15407
-          }),
-          catchError((err) => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-            return err.status === 409
-              ? of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
-              : of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
+        this.estimateItemService.saveTakeoff(action.lineItems, action.annotationGroup)
       )
-    )
+    ),
+    { dispatch: false }
   );
 }
