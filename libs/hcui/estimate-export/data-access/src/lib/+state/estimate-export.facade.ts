@@ -1,4 +1,4 @@
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
 import { ReadExportEstimateTemplate } from './estimate-export.actions';
 import { EstimateExportPartialState } from './estimate-export.reducer';
