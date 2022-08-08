@@ -202,7 +202,7 @@ export class AnnotationSerializer {
         multiPageId: objects[0].multiPageId,
         subJobId,
         totalIsoLength: partialGroup?.annotations[1]?.isIsometric
-          ? JSON.parse(objects[1]?.rawShape).totalIsoLength
+          ? this.tryParseRawShape(objects[1].rawShape)?.totalIsoLength
           : null,
       } as AnnotationGroup;
     }

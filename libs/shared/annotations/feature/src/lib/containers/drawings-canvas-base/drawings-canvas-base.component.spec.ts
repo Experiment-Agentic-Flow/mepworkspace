@@ -2245,7 +2245,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('linkedViewPointPlaced Callback', () => {
       it(`should convert the annotations in the linkData to an annotation group and create a transform matrix from the absolutePanX,
         absolutePanY and zoomValue in the viewdata and call linkAdded on the linkedViewService`, () => {
+        const annotationGroup = {
+          id: 'group_123',
+          drawingId: 'draw_123',
+        } as AnnotationGroup;
+
         spyOn(linkedViewService, 'linkAdded');
+        spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').and.returnValue(annotationGroup);
         component.annotationGroups = [];
         component.activeDrawing = <any>{ id: 'draw_123' };
         const event = {
@@ -2507,7 +2513,11 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.activeDrawing = { id: 'drawingId' } as Drawing;
       component.onDataChanged(fakeEvent);
 
-      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, jasmine.any(Object), 'drawingId');
+      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(
+        fakeEvent,
+        jasmine.any(Object),
+        'drawingId'
+      );
       const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
         .args[1] as NotifyHandlerOptions;
       expect(options).toBeDefined();
@@ -4104,7 +4114,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.isIsometric = true;
       component.annotationGroups = <any>[{ id: '1' }];
       component.quantityEventData = fakeEvent.data;
-      
+
       component.isIsoQuantityHandled = false;
       component.onQuantityCanceled();
 
