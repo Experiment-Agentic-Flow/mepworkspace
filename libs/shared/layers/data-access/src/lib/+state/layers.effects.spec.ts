@@ -3,7 +3,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/angular';
-import { hot } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
 import { LayersEffects } from './layers.effects';
 import * as LayersActions from './layers.actions';
 import { LayersStateService } from '../application-services/layers-state.service';
@@ -367,7 +367,6 @@ describe('LayersEffects', () => {
       const layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
       layersFacadeStub.activeForestId$ = of('active-forest-id');
       layersFacadeStub.activeTreeId$ = of('active-tree-id');
-      layersFacadeStub.selectedLayerId$ = of('active-layer-id');
 
       const layerNode: LayerNode = <LayerNode>{
         forestId: 'forestId',
@@ -380,15 +379,44 @@ describe('LayersEffects', () => {
           forestId: layerNode.forestId,
           treeId: layerNode.treeId,
           id: layerNode.id,
+          name: 'created-layer-name',
         },
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
-      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'editNode').and.returnValue(of(serviceResponse));
+      const layersOrganizerService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const layersOrganizerServiceSpy = spyOn(layersOrganizerService, 'editNode').and.returnValue(of(serviceResponse));
+      const layerId = 'layer-id',
+        layerName = 'layer-name',
+        styleId = 'style-id-1';
 
-      actions = hot('-a-|', { a: LayersActions.editLayerNode({ layerName: 'nodeName', styleId: 'style-id-1' }) });
+      actions = hot('-a-|', { a: LayersActions.editLayerNode({ layerId, layerName, styleId }) });
+      const effects = TestBed.inject(LayersEffects);
 
-      effects.editLayerNode$.subscribe((result) => expect(result.type).toEqual('[Layers] Edit Layer Node Success'));
+      expect(effects.editLayerNode$).toBeObservable(
+        cold('-b-|', {
+          b: LayersActions.editLayerNodeSuccess({
+            node: {
+              forestId: serviceResponse.data.forestId,
+              treeId: serviceResponse.data.treeId,
+              id: serviceResponse.data.id,
+              nodeName: serviceResponse.data.name,
+              metadata: {
+                styleReferenceId: styleId,
+              },
+            },
+          }),
+        })
+      );
+
+      expect(layersOrganizerServiceSpy).toHaveBeenCalledWith({
+        forestId: 'active-forest-id',
+        treeId: 'active-tree-id',
+        id: layerId,
+        nodeName: layerName,
+        metadata: {
+          styleReferenceId: styleId,
+        },
+      });
     }));
 
     it('should dispatch editLayerNodeFailure', fakeAsync(() => {
@@ -409,7 +437,9 @@ describe('LayersEffects', () => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
       const serviceSpy = spyOn(service, 'editNode').and.returnValue(of(serviceResponse));
 
-      actions = hot('-a-|', { a: LayersActions.editLayerNode({ layerName: 'nodeName', styleId: 'style-id-1' }) });
+      actions = hot('-a-|', {
+        a: LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'nodeName', styleId: 'style-id-1' }),
+      });
 
       effects.editLayerNode$.subscribe((result) => expect(result.type).toEqual('[Layers] Edit Layer Node Failure'));
     }));
@@ -426,7 +456,9 @@ describe('LayersEffects', () => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
       const serviceSpy = spyOn(service, 'editNode').and.returnValue(throwError('failed'));
 
-      actions = hot('-a-|', { a: LayersActions.editLayerNode({ layerName: 'nodeName', styleId: 'style-id-1' }) });
+      actions = hot('-a-|', {
+        a: LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'nodeName', styleId: 'style-id-1' }),
+      });
 
       effects.editLayerNode$.subscribe((result) => expect(result.type).toEqual('[Layers] Edit Layer Node Failure'));
     }));
