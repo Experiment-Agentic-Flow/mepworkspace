@@ -5,7 +5,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { EMPTY, of } from 'rxjs';
 import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcui/summary/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('EstimateExportStateService', () => {
   const closeoutFacadeStub = <any>{
@@ -82,9 +82,8 @@ describe('EstimateExportStateService', () => {
   });
 
   it('should getSummary on click', () => {
-    const estimateLineItemSummaryService: EstimateLineItemSummaryService = TestBed.inject(
-      EstimateLineItemSummaryService
-    );
+    const estimateLineItemSummaryService: EstimateLineItemSummaryService =
+      TestBed.inject(EstimateLineItemSummaryService);
     const getSummarySpy = spyOn(estimateLineItemSummaryService, 'getSummary');
 
     const estimateId = 'estimateId';

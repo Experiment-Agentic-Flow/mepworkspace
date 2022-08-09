@@ -6,7 +6,7 @@ import { take } from 'rxjs/operators';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Jobs Guard', () => {
   let subject: JobsGuard;
