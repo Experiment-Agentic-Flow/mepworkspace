@@ -139,7 +139,6 @@ describe('ActionPanelComponent', () => {
     });
 
     it('should emit the actionClicked event with the actionKey and action args when clicked', () => {
-      debugger
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = of(<any>[{}]);
 
@@ -222,7 +221,7 @@ describe('ActionPanelComponent', () => {
     });
   });
 
-  it('should emit the action was clicked when the slider is open and another line item is selected', () => {
+  it('should emit that the addSearchItem action was clicked when the slider is open and another line item is selected', () => {
     const selectedResults = <any>[{ id: 'id' }];
     const selectedProvider = <any>{ key: 'key' };
     const selectedLineItem: EstimateLineItem = <any>{
@@ -255,7 +254,7 @@ describe('ActionPanelComponent', () => {
     });
   });
 
-  it('should NOT emit the action was clicked when a line item it is not selected', () => {
+  it('should NOT emit that the addSearchItem action was clicked when a line item it is not selected', () => {
     const selectedResults = <any>[{ id: 'id' }];
     const selectedProvider = <any>{ key: 'key' };
 
