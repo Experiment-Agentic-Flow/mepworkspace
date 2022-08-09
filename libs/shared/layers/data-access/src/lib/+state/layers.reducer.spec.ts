@@ -356,7 +356,7 @@ describe('Layers Reducer', () => {
  
     it('isLayerSaveInProgress should set true when editLayerNode is received', fakeAsync(() => {
       const state = { isLayerSaveInProgress: false };
-      const result = reducer(<any>state, LayersActions.editLayerNode({ layerName: 'layerName', styleId: 'style-id' }));
+      const result = reducer(<any>state, LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'layerName', styleId: 'style-id' }));
       expect(result.isLayerSaveInProgress).toBeTruthy();
     }));
 
