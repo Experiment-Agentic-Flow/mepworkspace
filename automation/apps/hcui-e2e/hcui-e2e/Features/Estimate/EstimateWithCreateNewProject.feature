@@ -1,9 +1,9 @@
 Feature: EstimateWithCreateNewProject
 
 
-Scenario: Create Estimate
+Scenario: Create Estimate without creating a project first test
 Given the user for <regionIndustry> has logged in
-When Estimator click create estimate,enter valid data, Select Project as Create New Project and click on create button
+When Estimator creates an estimate by selecting a new project
 	Then Estimate is created and takeoff options page is shown
   And Estimate details are displayed in estimates overview page grid
 
@@ -11,7 +11,7 @@ When Estimator click create estimate,enter valid data, Select Project as Create 
     | regionIndustry |
 		| USElec         |
 
-Scenario: Cancel Create Estimate
+Scenario: Cancel Create Estimate without creating a project first test
   Given the user for <regionIndustry> has logged in
 	When Estimator click create estimate,enter valid data, Select Project as Create New Project  and click on cancel button
 	Then Estimate is not created and remains in Projects page
