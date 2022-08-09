@@ -18,6 +18,7 @@ export class DrawingTabComponent {
   @Input() isDisabled = false;
   @Input() selectedDrawing: any;
   @Input() isMultiPageRunPanelOpen: boolean;
+  @Input() detachedMode: boolean = false;
   @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   drawingSearchText;
