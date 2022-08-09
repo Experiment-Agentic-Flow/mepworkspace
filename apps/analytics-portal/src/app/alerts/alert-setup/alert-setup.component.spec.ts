@@ -553,5 +553,4 @@ describe('AlertSetupComponent', () => {
 
     expect(component.catalogNumberBuffer.length).toEqual(100);
   });
-
 });
