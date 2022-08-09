@@ -81,7 +81,9 @@
   <div class="delivery-details" fxLayout="column" fxLayoutGap="13px">
     <h3 id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
     <div>
-      <label class="theme-input-label theme-input-required-asterisk">{{ t('requiredDate') }}</label>
+      <label class="this.order.status === OrderStatusEnum.Draft ? 'theme-input-label' : 'theme-input-label theme-input-required-asterisk'">
+        {{ t('requiredDate') }}
+      </label>
       <dx-date-box
         id="requiredDate"
         type="date"
@@ -102,7 +104,9 @@
     </div>
 
     <div>
-      <label class="theme-input-label theme-input-required-asterisk">{{ t('shippingAddress') }}</label>
+      <label class="this.order.status === OrderStatusEnum.Draft ? 'theme-input-label' : 'theme-input-label theme-input-required-asterisk'">
+        {{ t('shippingAddress') }}
+      </label>
       <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" />
       <label *ngIf="orderForm?.get('shippingAddress').errors?.whitespace" class="t-input-error-message">
         {{ t('shippingAddressWarning') }}

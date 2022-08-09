@@ -75,7 +75,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private isEmailRequired() {
-    return this.isEmailToSupplierControl.value && this.order.status !== OrderStatusEnum.Draft;
+    return this.isEmailToSupplierControl?.value;
   }
 
   private forceRevalidation() {
@@ -107,7 +107,7 @@ export class OrderDetailsComponent implements OnInit {
   contactEmailsValidator(control: AbstractControl) {
     const value = control?.value || [];
     const isEmpty = value.length === 0;
-    if (!this.contactSelectComponent?.validateSelectedContacts()) {
+    if (this.isEmailRequired() && !this.contactSelectComponent?.validateSelectedContacts()) {
       return isEmpty ? { required: true } : null;
     }
     return null;
