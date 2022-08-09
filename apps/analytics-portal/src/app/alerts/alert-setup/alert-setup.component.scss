@@ -12,6 +12,10 @@
     overflow:visible;
 }
 
+#start-date{
+  max-width: 165px;
+}
+
 .form-frame{
     margin: 50px 50px 50px 50px;
 }
@@ -58,8 +62,4 @@ input{
 
 .radio-label{
     margin-left: 5px;
-}
-
-.summary-input{
-  width:  200px;
 }
