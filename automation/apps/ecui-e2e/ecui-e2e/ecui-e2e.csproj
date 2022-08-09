@@ -49,6 +49,9 @@
     <None Update="TestData\Common\ApplicationHeader.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\SystemLevelTables\CostTypeTablePage\CostTypeTablePage.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

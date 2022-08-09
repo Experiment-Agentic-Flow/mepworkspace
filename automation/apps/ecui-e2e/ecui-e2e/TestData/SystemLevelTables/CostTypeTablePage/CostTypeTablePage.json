@@ -1,0 +1,9 @@
+{
+  "snackBarText": {
+    "costTypeSuccessfullyAdded": "Cost Type successfully added.",
+    "costTypeSuccessfullyDeleted": "Cost Type successfully deleted"
+  },
+  "text": {
+    "copyOf": "Copy of "
+  }
+}

@@ -1,4 +1,4 @@
-@CostLibraries
+
 Feature: Cost Type Table Page Feature
 
 Background:
@@ -24,3 +24,4 @@ Scenario: Delete a cost type
   When the user clicks the more button
   And selects Delete option from the more menu
   Then the cost type should be deleted
+  And the snackbar should appear with a delete message on it
