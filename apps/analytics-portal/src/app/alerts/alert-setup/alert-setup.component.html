@@ -150,14 +150,18 @@
                       <div>
                         <ng-select
                             formControlName="catalogNumbers"
-                            [items]="catalogNumberSelect"
+                            [items]="catalogNumberBuffer"
+                            [virtualScroll]="true"
                             [closeOnSelect]="false"
                             [multiple]="true"
                             bindLabel="catalogCode"
                             groupBy="commodity"
                             [selectableGroup]="true"
                             [selectableGroupAsModel]="false"
-                            [searchFn]="searchCommodities">
+                            (search)="searchCommodities($event)"
+                            [searchFn]="searchFn"
+                            (scroll)="onScroll($event)"
+                            (scrollToEnd)="onScrollToEnd()">
                             <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
                               <div class="ng-value" *ngFor="let item of items | slice:0:10">
                                   <span class="ng-value-label">{{item.catalogCode}}</span>

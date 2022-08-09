@@ -38,7 +38,9 @@ export class AlertSetupComponent implements OnInit {
   maxDate = new Date();
   public companySelect: CompanyViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
-  public catalogNumberSelectPreview: CatalogViewModel[] = [];
+  public catalogNumberBuffer: CatalogViewModel[] = [];
+  public buffersize = 30;
+  public fetchMore = 5;
   public allCatalogsSelected = false;
   public allCompaniesSelected = false;
 
@@ -153,8 +155,9 @@ export class AlertSetupComponent implements OnInit {
       else if(monitor === 'ItemSearches'){
         this.stateService.showModalProgress('Getting Filters...');
         this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
-          this.companySelect = response.data.companies;
+          //this.companySelect = response.data.companies;
           this.catalogNumberSelect = response.data.catalogs;
+          this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
           this.stateService.hideModalProgress();
         });
       }
@@ -293,10 +296,28 @@ export class AlertSetupComponent implements OnInit {
     this.sortCommodities();
   }
 
-  searchCommodities(term: string, item: any){
-    term = term.toLowerCase();
-    return item.commodity.toLowerCase().indexOf(term) > -1
-    || item.catalogKey.toLowerCase().indexOf(term) > -1;
+  searchCommodities(term) {//term: string, item: any){
+    let searchTerm: string = term.term;
+    if(searchTerm === ''){
+      this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
+      return;
+    }
+    searchTerm = searchTerm.toLowerCase();
+    const filteredArray = this.catalogNumberSelect.filter(
+      (it) => {
+        const commodity = it.commodity ? it.commodity : '';
+        return commodity.toLowerCase().indexOf(searchTerm) > -1
+      || it.catalogCode.toLowerCase().indexOf(searchTerm) > -1;
+    }
+    );
+    this.catalogNumberBuffer = filteredArray;
+    console.log(this.catalogNumberBuffer.length);
+  }
+
+  searchFn(term: string, item: CatalogViewModel){
+    const commodity = item.commodity ? item.commodity : '';
+    return commodity.toLowerCase().indexOf(term) > -1
+    || item.catalogCode.toLowerCase().indexOf(term) > -1;
   }
 
   checkCompanies() {
@@ -347,5 +368,24 @@ export class AlertSetupComponent implements OnInit {
     this.alertForm.patchValue({
       companies: this.companySelect
     });
+  }
+
+  onScrollToEnd(){
+    this.loadMore();
+  }
+
+  onScroll({ end }) {
+    if(this.catalogNumberSelect.length <= this.catalogNumberBuffer.length){
+      return;
+    }
+    if(end + this.fetchMore >= this.catalogNumberBuffer.length) {
+      this.loadMore();
+    }
+  }
+
+  loadMore(){
+    const len = this.catalogNumberBuffer.length;
+    const more = this.catalogNumberSelect.slice(len, this.buffersize + len);
+    this.catalogNumberBuffer = this.catalogNumberBuffer.concat(more);
   }
 }
