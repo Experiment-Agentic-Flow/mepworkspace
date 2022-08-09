@@ -97,14 +97,9 @@ export class SharedAnnotationStateService extends StateService {
     this.allScales$ = this.drawingsFacade.allScales$;
     this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
-    this.allNewScales$ = combineLatest([
-      this.scalesFacade.scales$,
-      this.estimatesFacade.selectedEstimateMeasurementSystem$,
-    ]).pipe(
-      map(([scales, measurementSystem]) => {
-        return measurementSystem === MeasurementSystem.UsScale
-          ? scales.filter((scale) => scale.scaleType !== ScaleType.Metric)
-          : scales.filter((scale) => scale.scaleType !== ScaleType.Imperial);
+    this.allNewScales$ = combineLatest([this.scalesFacade.scales$]).pipe(
+      map(([scales]) => {
+        return scales.filter((scale) => scale.scaleType !== ScaleType.Imperial);
       })
     );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
