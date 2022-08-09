@@ -81,17 +81,9 @@ $MobileBreak: 576px;
 
 }
 
-
 .tabset, .tab-content, .tab-pane, .tabbable {
   //keeps report from being limited to a single modus row
   height: calc(100vh - 182px);
-}
-
-@media only screen and (max-width: 1210px) {
-  .tabset, .tab-content, .tab-pane, .tabbable {
-    //keeps report from being limited to a single modus row
-    height: calc(100vh - 229px);
-  }
 }
 
 ::ng-deep{
@@ -109,8 +101,3 @@ $MobileBreak: 576px;
     color: #b6b7bb;
   }
 }
-
-.tab-content{
-  height: 100%;
-}
-
