@@ -39,8 +39,9 @@ export class AlertSetupComponent implements OnInit {
   public companySelect: CompanyViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
-  public buffersize = 30;
-  public fetchMore = 5;
+  public buffersize = 500;
+  public fetchMore = 10;
+  public catalogSearching = false;
   public allCatalogsSelected = false;
   public allCompaniesSelected = false;
 
@@ -157,6 +158,7 @@ export class AlertSetupComponent implements OnInit {
         this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
           //this.companySelect = response.data.companies;
           this.catalogNumberSelect = response.data.catalogs;
+          this.catalogNumberSelect.sort((a, b) => a.commodity < b.commodity ? -1 : 1);
           this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
           this.stateService.hideModalProgress();
         });
@@ -299,12 +301,17 @@ export class AlertSetupComponent implements OnInit {
   searchCommodities(term) {//term: string, item: any){
     let searchTerm: string = term.term;
     if(searchTerm === ''){
+      this.catalogSearching = false;
       this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
       return;
     }
+    this.catalogSearching = true;
     searchTerm = searchTerm.toLowerCase();
     const filteredArray = this.catalogNumberSelect.filter(
       (it) => {
+        if(it.commodity === null){
+          console.log(it.catalogCode);
+        }
         const commodity = it.commodity ? it.commodity : '';
         return commodity.toLowerCase().indexOf(searchTerm) > -1
       || it.catalogCode.toLowerCase().indexOf(searchTerm) > -1;
@@ -358,6 +365,7 @@ export class AlertSetupComponent implements OnInit {
     return selectedCommodities;
   }
 
+
   selectAllCatalogs() {
     this.alertForm.patchValue({
         catalogNumbers: this.catalogNumberSelect
@@ -384,6 +392,9 @@ export class AlertSetupComponent implements OnInit {
   }
 
   loadMore(){
+    if(this.catalogSearching) {
+      return;
+    }
     const len = this.catalogNumberBuffer.length;
     const more = this.catalogNumberSelect.slice(len, this.buffersize + len);
     this.catalogNumberBuffer = this.catalogNumberBuffer.concat(more);
