@@ -61,9 +61,8 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private annotationSerializer: AnnotationSerializer,
     private canvasCallbackHandler: CanvasCallbackHandler,
-    public drawingViewerStore: DrawingViewerStore,
-    public activeRoute: ActivatedRoute,
-    public multiWindowService: MultiWindowService,
+    private drawingViewerStore: DrawingViewerStore,    
+    private multiWindowService: MultiWindowService,
     private annotationsFacade: AnnotationsFacade,
     private stateService: StateService,
     private toastService: ToastService,
@@ -174,7 +173,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
               drawing.name.toLowerCase().includes(searchText.toLowerCase())
             );
           }
-          // sortedFiltered = sortedFiltered.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
+           sortedFiltered = sortedFiltered.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
           // Now manually reorder "No Drawing" to the head/top of the list
           const ndIndex = sortedFiltered.findIndex((drawing) => drawing.order === 1000000);
           if (ndIndex > -1) {
