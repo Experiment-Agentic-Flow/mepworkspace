@@ -462,22 +462,17 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.TakeoffError),
       mergeMap((action) => {
-
-        if (action?.takeoffInformation?.estimateLineItem.isAssembly) {
+        if (action.takeoffErrorInformation?.descriptionNotUniqueError) {
           return [
-            EstimateTakeoffActions.saveTakeoffBySagaError(),
+            EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }),
             GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
           ];
         }
-        return action?.takeoffInformation?.error.status === 409
-          ? [
-              EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }),
-              GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
-            ]
-          : [
-              EstimateTakeoffActions.saveTakeoffBySagaError(),
-              GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
-            ];
+
+        return [
+          EstimateTakeoffActions.saveTakeoffBySagaError(),
+          GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
+        ];
       })
     )
   );
