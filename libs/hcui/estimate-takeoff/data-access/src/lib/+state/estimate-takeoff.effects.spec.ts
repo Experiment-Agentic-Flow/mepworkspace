@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
+import { getEffectsMetadata } from '@ngrx/effects';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -807,15 +808,19 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'saveTakeoff');
 
-      actions$.next(
+      actions$.next( 
         EstimateTakeoffActions.saveTakeoff({
-          lineItems: lineItems,
+          lineItems: lineItems,  
           annotationGroup: annotation as AnnotationGroup,
         })
       );
       const effect = TestBed.inject(EstimateTakeoffEffects);
-      effect.saveTakeoff$.subscribe();
 
+      const emits = [];
+      effect.saveTakeoff$.subscribe(x => emits.push(x));     
+      
+      expect(emits[0]).toBeUndefined();
+      expect(getEffectsMetadata(effect).saveTakeoff$.dispatch).toBe(false);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
