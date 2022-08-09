@@ -358,7 +358,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
-   // this.estimatesFacade.clearEstimatesState();
+    this.estimatesFacade.clearCreatedEstimate();
     this.ngUnSubscribe.next();
     this.ngUnSubscribe.complete();
   }
