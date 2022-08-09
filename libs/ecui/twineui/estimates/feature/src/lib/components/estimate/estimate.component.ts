@@ -216,7 +216,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   // TWINE's, user's, a project's, and in future, a compony's views
   views: ViewInfo[] = [];
-  selectedEstimateView: string;
+  selectedEstimateViewId: string;
   estimateIsLoading = false;
   // It's used in template but EDA may not be ready yet
   get estimateIsBatchAdding(): boolean {
@@ -224,7 +224,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   showAddItemScreen: boolean;
   enable2DTakeOff: boolean;
-  featureEnableWbsQuantities: boolean = true;
+  featureEnableWbsQuantities: boolean = false;
+  includeWbsTableInViewManager: boolean = false;
+  includeTotalsByWbsInViewManager: boolean = false;
+
   //commandExecuter: EstimateItemsExecuter;
   eiSpreadCmdExecuter: EstimateItemsSpreadsheetRowCellCommandExecuter;
   tpiSpreadCmdExecuter: TotalsPageItemsSpreadsheetRowCellCommandExecuter;
@@ -328,9 +331,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private undoRedoActiveEntryChangedSubject: Subscription;
   private wbsHierarchyChangedSubscription: Subscription;
   private wbsItemChangedSubscription: Subscription;
-
-  private createEstItemViewFromWbsLabel: string = "";
-  private includeWbsTableInViewManager = false;
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -572,11 +572,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           if (flagLoaded && data != undefined) {
             this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates;
             this.enable2DTakeOff = data.Twine_2DTO;
-            this.featureEnableWbsQuantities = data.Twine_WbsQuantities;
+            this.featureEnableWbsQuantities = data.Twine_WBSQuantities;
             this.includeWbsTableInViewManager = false;//this.featureEnableWbsQuantities;
+            this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
 
             if (this.estimate)
-              this.estimate.enableWbsQuantities = data.Twine_WbsQuantities;
+              this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
           }
         });
       });
@@ -944,14 +945,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.loadItemTotalsByWbsViews();
 
     // Double check defaultViewId
-    this.selectedEstimateView = this.viewInfoLoader.getDefaultViewId();
-    const found = this.views.firstOrDefault((vi) => vi.id === this.selectedEstimateView);
+    this.selectedEstimateViewId = this.viewInfoLoader.getDefaultViewId();
+    const found = this.views.firstOrDefault((vi) => vi.id === this.selectedEstimateViewId);
     if (!found) {
-      this.selectedEstimateView = ViewInfoKeys.Takeoff;
-      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateView);
+      this.selectedEstimateViewId = ViewInfoKeys.Takeoff;
+      this.viewInfoLoader.setDefaultViewId(this.selectedEstimateViewId);
     }
 
-    console.log("------------------------------- this.selectedEstimateView:",   this.selectedEstimateView);
+    //console.log("------------------------------- this.selectedEstimateView:",   this.selectedEstimateViewId);
 
     // simulate user change of the view
     //MEPTW-1823 Commented the below lines- the grid is getting loaded with no records before reloading the grid header on Language change
@@ -1163,8 +1164,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     //MEPTW-1823 Added the below lines- the grid is getting loaded with no records before reloading the grid header on Language change.
     //So loading the grid after fetching data.
-    if (this.selectedEstimateView)
-      this.changeView(this.selectedEstimateView);
+    if (this.selectedEstimateViewId)
+      this.changeView(this.selectedEstimateViewId);
 
     if (this.routerUrlIncludes('wbs')) {
       this.selectPanelTooblarItem(PtbItemNames.estimateWbs);
@@ -1340,11 +1341,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         wbsViewExists = this.views.any(viewInfo => this.transition.defaultTwineViews.isTotalsByWbsView(viewInfo, wbsHierarchy));
       }
 
-      let buttonKey = "estimates.views.createWbsTotalEstItemViewLabel";
-      if (wbsViewExists)
-        buttonKey = "estimates.views.showWbsTotalEstItemViewLabel";
+      // let buttonKey = "estimates.views.createWbsTotalEstItemViewLabel";
+      // if (wbsViewExists)
+      //   buttonKey = "estimates.views.showWbsTotalEstItemViewLabel";
 
-      this.createEstItemViewFromWbsLabel = this.translation.translate(buttonKey);
+      // this.createEstItemViewFromWbsLabel = this.translation.translate(buttonKey);
 
       this.updateGridGolumnsForWbsType(viewInfo, wbsHierarchy, wbsType);
 
@@ -1871,7 +1872,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   };
 
   get printExportFunctors() {
-    return this.selectedEstimateView === ViewInfoKeys.TotalsPage ? this.totalFunctors : undefined;
+    return this.selectedEstimateViewId === ViewInfoKeys.TotalsPage ? this.totalFunctors : undefined;
   }
 
   private isTakeoffView(view: ViewInfo) {
@@ -1884,7 +1885,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private doChangeView(synchronousRefresh = false) {
-    if (this.selectedEstimateView !== this.viewToChange) {
+    if (this.selectedEstimateViewId !== this.viewToChange) {
       //const flexGrid = this.spreadsheet.flexGrid;
       //flexGrid.select(0, 0);
       this.viewState.setSelectionToCell(0, 0);
@@ -1892,7 +1893,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //On selecting the active view option, the chips are getting removed so added the below condition
     if (
       this.viewToChange === this.viewInfoLoader.getDefaultViewId() ||
-      this.selectedEstimateView !== this.viewToChange
+      this.selectedEstimateViewId !== this.viewToChange
     ) {
       /* TODO
       let selection = this.viewState.getSelection();
@@ -1906,7 +1907,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
       */
 
-      this.selectedEstimateView = this.viewToChange;
+      this.selectedEstimateViewId = this.viewToChange;
 
       if (this.viewToChange) {
         const view = this.views.firstOrDefault((ev) => ev.id === this.viewToChange);
@@ -2035,9 +2036,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private restoreView(view: ViewInfo): ViewInfo {
-    const index = this.views.indexOf(this.views.mustFind((uv) => uv.id === view.id));
-    const found = this.viewState.restoreView(view, this.viewInfoLoader);
-    this.views[index] = found;
+    let found: ViewInfo;
+    if (view.key == ViewInfoKeys.ItemTotalsByWbs) {
+        this.loadItemTotalsByWbsViews();
+        found = this.views.firstOrDefault((uv) => uv.id === view.id);
+    } else {
+      const index = this.views.indexOf(this.views.mustFind((uv) => uv.id === view.id));
+      found = this.viewState.restoreView(view, this.viewInfoLoader);
+      this.views[index] = found;
+    }
+
     return found;
   }
 

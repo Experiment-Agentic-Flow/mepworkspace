@@ -15,7 +15,7 @@ export {
   CancelRunCallBackData,
   SaveWorkspaceCallbackData,
   DeletePreventedCallbackData,
-} from './lib/core/callback-handler';
+} from './lib/core/callback-invoker';
 export { ObjectFactory } from './lib/core/object-factory';
 export * from './lib/core/annotation-split.processor';
 export * from './lib/core/annotation-add-point.processor';

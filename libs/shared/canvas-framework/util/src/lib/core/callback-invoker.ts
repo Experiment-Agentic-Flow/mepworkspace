@@ -2,7 +2,7 @@ import { ScaleType, UnitOfMeasure } from '@hcworkspace/data-models/estimate-mode
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 
-export default class CallbackHandler {
+export default class CallbackInvoker {
   static invoke = function (args: {
     type: 'input' | 'notify' | 'switchCanvas' | 'keyboard' | 'data' | 'legend';
     name: string;
@@ -13,7 +13,7 @@ export default class CallbackHandler {
   };
 
   static invokeInput(name, data = {}) {
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       type: 'input',
       name,
       data,
@@ -21,7 +21,7 @@ export default class CallbackHandler {
   }
 
   static invokeNotify(name: string, data = {}) {
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       type: 'notify',
       name,
       data,
@@ -37,7 +37,7 @@ export default class CallbackHandler {
   }
 
   static invokeToggleForegroundCanvasCallback(visible: boolean) {
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       type: 'switchCanvas',
       name: 'foregroundCanvasCallback',
       data: { visibleForegroundCanvas: visible },
