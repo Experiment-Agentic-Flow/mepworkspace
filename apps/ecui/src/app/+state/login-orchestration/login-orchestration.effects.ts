@@ -5,8 +5,9 @@ import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-plat
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, tap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import { loadScales } from '@hcworkspace/shared/scales/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -44,7 +45,7 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => LicenseActions.loadInitialFeatureFlags())
+      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), loadScales()])
     )
   );
 

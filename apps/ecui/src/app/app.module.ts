@@ -161,6 +161,7 @@ import {
   LivecountGraphicalTakeoffDataAccessModule,
   StateService as GraphicalTakeoffDataAccessStateServiceInterface,
 } from '@hcworkspace/livecount/graphical-takeoff/data-access';
+import { LivecountGraphicalTakeoffFeatureModule, StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LiveCountGraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 import {
   SharedUserSettingsDataAccessModule,
@@ -194,6 +195,12 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { LiveCountGraphicalTakeoffStateService } from './module-services/livecount-graphical-takeoff-state.service';
+import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
+import { autocountConfig } from './module-configs/autocount.config';
+import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
+
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
@@ -223,12 +230,14 @@ const env = browserWindow['__environment'] || {};
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
     { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
     {
@@ -276,6 +285,7 @@ const env = browserWindow['__environment'] || {};
     TwineuiCostTypesDataAccessModule.forRoot(costLibraryConfig),
     TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAutocountDataAccessModule.forRoot(autocountConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),
@@ -325,6 +335,7 @@ const env = browserWindow['__environment'] || {};
     FeatureToggleModule,
     ApplicationSettingsModule.forRoot(appSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
+    LivecountGraphicalTakeoffFeatureModule,
     TwineuiProjectsFeatureModule,
     TwineuiWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,

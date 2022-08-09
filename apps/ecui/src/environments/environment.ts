@@ -58,6 +58,7 @@ export const environment = {
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
+  autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
   // local URIs
   //projectURI: "http://localhost:2016/projects",
   // costLibraryURI: 'http://localhost:38035/costlibraries',
@@ -120,6 +121,7 @@ export const environment = {
     pinnedViews: false,
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
   },
 };
 

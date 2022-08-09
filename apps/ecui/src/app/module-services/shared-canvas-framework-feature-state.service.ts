@@ -167,6 +167,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
 
     this.keyboardShortcuts$ = this.sharedUserSettingsFacade.keyboardShortcuts$;
+    this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
+    );
   }
 
   saveLegend(drawingId: string, legend: Legend) {
