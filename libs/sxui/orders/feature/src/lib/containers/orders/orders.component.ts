@@ -124,7 +124,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.hasUnsavedChanges = true;
   }
 
-  orderStatusChanged(newStatus: OrderStatusEnum) {
+  onOrderStatusChanged(newStatus: OrderStatusEnum) {
     this.order.status = newStatus;
   }
 

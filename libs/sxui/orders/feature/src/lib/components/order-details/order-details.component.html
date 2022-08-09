@@ -62,9 +62,7 @@
 
       <div class="contacts-selector">
         <label
-          [ngClass]="
-            isEmailToSupplierControl?.value ? 'theme-input-label theme-input-required-asterisk' : 'theme-input-label'
-          "
+          [ngClass]="isEmailRequired() ? 'theme-input-label theme-input-required-asterisk' : 'theme-input-label'"
           >{{ t('contactEmail') }}</label
         >
         <mep-contact-select
@@ -74,7 +72,7 @@
           placeholder="{{ t('contactEmailPlaceholder') }}"
           (selectedContactsChange)="onSelectedContactsChange($event)"
           [hideDropdown]="true"
-          [isRequired]="getOrderStatus() !== 'Draft'"
+          [isRequired]="isEmailRequired()"
         ></mep-contact-select>
       </div>
     </div>
