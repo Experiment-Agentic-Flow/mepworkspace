@@ -9,14 +9,14 @@ export const TakeoffOrchestratorDisconnected = createAction('[TakeoffOrchestrato
 export const TakeoffCreated = createAction(
   '[TakeoffOrchestrator] Takeoff Created',
   props<{
-    takeoffInformation: { estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup; };
+    takeoffInformation: { estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup };
   }>()
 );
 
 export const TakeoffError = createAction(
   '[TakeoffOrchestrator] Takeoff Error',
   props<{
-    takeoffInformation: { estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup; error: { status: number } };
+    takeoffErrorInformation: { descriptionNotUniqueError?: boolean; isAssembly: boolean; isAutomaticFitting: boolean };
   }>()
 );
 
@@ -24,7 +24,7 @@ const takeoffOrchestratorActions = union({
   TakeoffOrchestratorConnected,
   TakeoffOrchestratorDisconnected,
   TakeoffCreated,
-  TakeoffError
+  TakeoffError,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

@@ -1,13 +1,13 @@
 import { createReducer, on } from '@ngrx/store';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 export const TAKEOFFORCHESTRATOR_KEY = 'takeoffOrchestrator';
 
 export interface TakeoffOrchestratorState {
-  takeoffResultInformation: { lineItemDescription: string; isAutomaticFitting: boolean; numberOfAnnotation: number };
-  takeoffSubmitInformation: { lineItemDescription: string; isAutomaticFitting: boolean; numberOfAnnotation: number };
-  hub: { hubName: string; url: string };
+  takeoffResultInformation: { estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup };
+  takeoffErrorInformation: { descriptionNotUniqueError?: boolean; isAssembly: boolean; isAutomaticFitting: boolean };
 }
 
 export interface TakeoffOrchestratorPartialState {
@@ -16,14 +16,17 @@ export interface TakeoffOrchestratorPartialState {
 
 export const initialState: TakeoffOrchestratorState = {
   takeoffResultInformation: undefined,
-  takeoffSubmitInformation: undefined,
-  hub: undefined,
+  takeoffErrorInformation: undefined,
 };
 
 export const takeoffOrchestratorReducer = createReducer(
   initialState,
-  on(createSignalRHub, (state, action) => ({
+  on(TakeoffOrchestratorActions.TakeoffCreated, (state, action) => ({
     ...state,
-    hub: { hubName: action.hubName, url: action.url },
+    takeoffResultInformation: action.takeoffInformation,
+  })),
+  on(TakeoffOrchestratorActions.TakeoffError, (state, action) => ({
+    ...state,
+    takeoffErrorInformation: action.takeoffErrorInformation,
   }))
 );

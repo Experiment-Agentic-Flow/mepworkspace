@@ -1,14 +1,12 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
-  ofHub,
   HubAction,
   mergeMapHubToAction,
-  SIGNALR_CONNECTED,
   SIGNALR_HUB_UNSTARTED,
   SIGNALR_DISCONNECTED,
   startSignalRHub,
@@ -16,17 +14,15 @@ import {
 } from 'ngrx-signalr-core';
 import { merge, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 @Injectable()
 export class TakeoffOrchestratorEffects {
-
   constructor(
     private actionsHub$: Actions<HubAction>,
     private actions$: Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 
   listenToTakeoffEvents$ = createEffect(() =>
@@ -59,12 +55,16 @@ export class TakeoffOrchestratorEffects {
               return TakeoffOrchestratorActions.TakeoffCreated({ takeoffInformation: takeoffResultInformation });
             })
           );
-        const onTakeoffError$ = hub.on<string>('CreateLineItemAnnotationError').pipe(
-          map((takeoffResultInformation) => {
-            this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
-            return TakeoffOrchestratorActions.TakeoffError({ takeoffInformation: null });
-          })
-        );
+        const onTakeoffError$ = hub
+          .on<{ descriptionNotUniqueError?: boolean; isAssembly: boolean; isAutomaticFitting: boolean }>(
+            'CreateLineItemAnnotationError'
+          )
+          .pipe(
+            map((takeoffErrorInformation) => {
+              this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
+              return TakeoffOrchestratorActions.TakeoffError({ takeoffErrorInformation: takeoffErrorInformation });
+            })
+          );
         return merge(onTakeoffCreated$, onTakeoffError$, of(startSignalRHub(hub)));
       })
     )
