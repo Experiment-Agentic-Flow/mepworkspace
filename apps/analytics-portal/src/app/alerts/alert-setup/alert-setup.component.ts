@@ -40,7 +40,7 @@ export class AlertSetupComponent implements OnInit {
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
   public buffersize = 500;
-  public fetchMore = 10;
+  public fetchMore = 50;
   public catalogSearching = false;
   public allCatalogsSelected = false;
   public allCompaniesSelected = false;
@@ -293,11 +293,6 @@ export class AlertSetupComponent implements OnInit {
     }
   }
 
-  checkForm(){
-    console.log(this.alertForm);
-    this.sortCommodities();
-  }
-
   searchCommodities(term) {//term: string, item: any){
     let searchTerm: string = term.term;
     if(searchTerm === ''){
@@ -309,9 +304,6 @@ export class AlertSetupComponent implements OnInit {
     searchTerm = searchTerm.toLowerCase();
     const filteredArray = this.catalogNumberSelect.filter(
       (it) => {
-        if(it.commodity === null){
-          console.log(it.catalogCode);
-        }
         const commodity = it.commodity ? it.commodity : '';
         return commodity.toLowerCase().indexOf(searchTerm) > -1
       || it.catalogCode.toLowerCase().indexOf(searchTerm) > -1;
@@ -322,6 +314,7 @@ export class AlertSetupComponent implements OnInit {
   }
 
   searchFn(term: string, item: CatalogViewModel){
+    term = term.toLowerCase();
     const commodity = item.commodity ? item.commodity : '';
     return commodity.toLowerCase().indexOf(term) > -1
     || item.catalogCode.toLowerCase().indexOf(term) > -1;
