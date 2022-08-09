@@ -22,15 +22,15 @@ export class AssemblyLibrarySearchService {
   ): Observable<SearchResponse<LengthCountAssemblyDetail>> {
 
     return this.httpClient.get<any>(`${this.config.assetServiceURI}/file/files/search/${searchWord}`).pipe(
-      map((files) => {
+      map((response) => {
       const searchResponse: SearchResponse<any> = {
         pageNumber: 1,
         pageSize: 4,
         sort: [],
-        itemCount: 4,
-        totalPages: 1,
-        totalItems: 4,
-        items: files.map(fileItem => this.mapFileToAssembly(fileItem))
+        itemCount: response.count,
+        totalPages: 3,
+        totalItems: 25,
+        items: response.files.map(fileItem => this.mapFileToAssembly(fileItem))
       }
 
       return searchResponse;
