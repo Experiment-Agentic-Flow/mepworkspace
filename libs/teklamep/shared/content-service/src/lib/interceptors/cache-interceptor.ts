@@ -30,8 +30,16 @@ export class CacheInterceptor implements HttpInterceptor {
           return event;
         })
       );
+    } else if (req.url.includes('trimbleplatform')) {
+      const clonedReq = req.clone({
+        setHeaders: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          Pragma: 'no-cache',
+          Expires: '-1',
+        },
+      });
+      return next.handle(clonedReq);
     }
-
     return next.handle(req);
   }
 }

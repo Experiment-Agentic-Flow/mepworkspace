@@ -28,14 +28,16 @@
             <view-manager
             [id]="'allDetailsViewCombobox'"
             [itemsSource]="views"
-            [selectedValue]="selectedEstimateView"
-            [keyPath]="'id'"
-            [textPath]="'name'"
+            [selectedValue]="selectedEstimateViewId"
+            keyPath="id"
+            textPath="name"
             height="48px"
             width="100%"
             menuWidth="360px"
             menuHeight="410px"
-            [icon]="'arrow_drop_down'"
+            icon="arrow_drop_down"
+            [includeWbsTable]="includeWbsTableInViewManager"
+            [includeTotalsByWbsSection]="includeTotalsByWbsInViewManager"
             [edited]="viewHasBeenEdited"
             [viewManaged]="viewMenuResult"
             [defaultViewId]="viewInfoLoader.getDefaultViewId()"
@@ -66,6 +68,28 @@
             (onButton)="setManageTotalsPagePanelVisibilty(true)"
             [title]="toolbarHelper.tooltips['manageTotalsPageItems']"
             ></primary-button>
+        </div>
+
+        <div *ngIf="viewTypeIsWbsItem" id="wbsitem-droplist" class="col-auto pl-3 pr-4" style="width:240px">
+          <bs-combo-box
+            #wbsTypeGridCombo
+            id="wbsTypesForWbsItemGrid"
+            [itemsSource]="wbsTypesForWbsItemGrid"
+            textPath="name"
+            keyPath="id"
+            height="34px"
+            width="100%"
+            menuWidth="100%"
+            placeholder=""
+            fontIcon="true"
+            icon="arrow_drop_down"
+            iconColor="#363545"
+            iconSize="24px"
+            fontSize="14px"
+            [selectedValue]="selectedWbsTypeIdForWbsItemGrid"
+            (onItem)="wbsTypeForWbsItemGridChanged($event)"
+          >
+          </bs-combo-box>
         </div>
         <icon-button *ngFor="let item of toolbarHelper.items" 
             [fontIcon]="true" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
@@ -197,7 +221,7 @@
                   [title]="sidePanelTitle"
                   style="top: 0px; right: 0;"
                   backgroundColor="#FFFFFF"
-                  [isFocusedClosedButton]="selectedPanelToolbarName === 'estimateInfo' || selectedPanelToolbarName === 'changeHistory'|| selectedPanelToolbarName === 'alternate' || selectedPanelToolbarName === 'estimateWbs' ? true : false"
+                  [isFocusedClosedButton]="selectedPanelToolbarName === 'estimateInfo' || selectedPanelToolbarName === 'estimateWbs' ? true : false"
                   [isOverflow]="selectedPanelToolbarName === 'takeoffCalculator' ? true : false"
                   (close)="onCloseSidePanel()"
               >
@@ -232,7 +256,7 @@
 
                   <twineworkspace-group-sort-panel
                       *ngSwitchCase="'groupSort'"
-                      [selectedView]="selectedEstimateView"
+                      [selectedViewId]="selectedEstimateViewId"
                       [allViewSortInfo]="chipHelper.allViewSortInfo"
                       [recTypeId]="estimateItemRecTypeId"
                       [descriptionOrNameField]="descriptionOrNameField"
@@ -240,7 +264,7 @@
                       (onEditingViewSortInfo)="chipHelper.displayViewSortInfoChip($event)"
                       [deleteSortedChip]="chipHelper.deleteSortedChip"
                       [isActive]="activeSidePanelIsGroupSort"
-                      showTrashIcon="true"
+                      [showTrashIcon]="true"
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [createGroupOrSortHeadingTotals]="createGroupOrSortHeadingTotals"
                       (sortRemoved)="chipHelper.onRemoveChip($event)"
@@ -256,7 +280,7 @@
                       [isActive]="activeSidePanelIsFilter"
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [isCssNoBorder]="false"
-                      showTrashIcon="true"
+                      [showTrashIcon]="true"
                       (conditionsUpdated)="chipHelper.updateViewConditionInfo($event)"
                       (editingInfoAdded)="chipHelper.displayViewConditionInfoChip($event)"
                       (editingInfoUpdated)="viewState.conditionUpdated()"

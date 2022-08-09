@@ -1,7 +1,7 @@
 import { map, filter, takeUntil } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Observable, combineLatest, of, Subject } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ContentProvider, Discriminator, DiscriminatorIndustry, FavoriteViewModel, Region } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
