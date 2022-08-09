@@ -5,7 +5,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import { MODES } from '../config/constants';
-import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
+import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import { AnnotationTool } from './tool.annotation';
@@ -65,7 +65,7 @@ export default class LinkedViewTool extends AnnotationTool {
     ActiveCanvas.canvas.add(linkedView);
     this.currentLinkAnnotations.push(linkedView);
     
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
       type: 'notify',
       data: {

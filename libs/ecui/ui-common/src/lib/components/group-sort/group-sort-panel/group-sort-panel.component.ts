@@ -37,7 +37,7 @@ export class GroupSortPanelComponent implements AfterViewChecked {
     this.isActiveState = newActiveState;
     }
 
-  @Input() selectedView: string;
+  @Input() selectedViewId: string;
   @Input() descriptionOrNameField: string;
   @Input() recTypeId: string;
   @Input() fieldInfoDisplayCategories: DisplayCategory[] = [];
@@ -67,7 +67,7 @@ export class GroupSortPanelComponent implements AfterViewChecked {
 
   addNewSortRow() {
     if (!this.hasNewSortRow) {
-      const viewSortInfo = new ViewSortInfo(this.recTypeId, this.selectedView, this.descriptionOrNameField, DataType.String, GroupMode.HeadTotals);
+      const viewSortInfo = new ViewSortInfo(this.recTypeId, this.selectedViewId, this.descriptionOrNameField, DataType.String, GroupMode.HeadTotals);
 
       const editingViewSortInfo = EditingViewSortInfo.fromViewSortInfo(viewSortInfo);
       this.allEditingViewSortInfo = [...this.allEditingViewSortInfo, editingViewSortInfo];

@@ -1,4 +1,3 @@
-
 import { Component, Input } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -13,7 +12,7 @@ import { Store, StoreModule } from 'node_modules/@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 class MockRouter {
   public navigate() {}
@@ -35,7 +34,7 @@ describe('EstimatesComponent', () => {
           return of();
         },
         loadThumbNails(a) {},
-        clearSelectedEstimate() {}
+        clearSelectedEstimate() {},
       };
 
       const activatedRouteMock = <any>{

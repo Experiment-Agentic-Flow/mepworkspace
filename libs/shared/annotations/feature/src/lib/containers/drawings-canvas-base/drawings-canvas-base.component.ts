@@ -42,8 +42,8 @@ import {
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { SubJob } from '@hcworkspace/shared/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -62,6 +62,7 @@ import { NotifyDetachedWindowService } from '../../services/notify-detached-wind
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
+import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -220,6 +221,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
+    private canvasCallbackHandler: CanvasCallbackHandler,
     private annotationFiltersService: AnnotationFiltersService,
     public stateService: StateService,
     public annotationsFacade: AnnotationsFacade,
@@ -726,6 +728,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.adderElevationMode === 'Adder') {
       this.setDefaultAddersValue();
     }
+
+    this.closeFilterAndViewsPanel();
     this.cancelMerge();
     this.cancelSplit();
   };
@@ -812,6 +816,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onFilterAndViewsPanelClose() {
+    this.closeFilterAndViewsPanel();
+  }
+
+  closeFilterAndViewsPanel() {
     this.isFilterAndViewsPanelOpen = false;
     this.drawingViewToolbarComponent.deselectFiltersAndViews();
   }
@@ -973,8 +981,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onNotifyUser(event: any) {
-    if (!event) return;
-    switch (event.name) {
+    switch (event?.name) {
       case CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
         this.focusCalibratePaneInput();
@@ -1001,29 +1008,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
         }
         break;
-      case CANVAS_CALLBACK_NAME.deleteAnnotationCallBack: {
-        this.deleteAnnotationGroup(event.data);
-        break;
-      }
-      case CANVAS_CALLBACK_NAME.deletePreventedCallBack: {
-        const { object, reason } = event.data as DeletePreventedCallbackData;
-        switch (reason) {
-          case 'cannotDeleteAnyMoreIndividualPoints':
-          case 'cannotDeleteLastLinkedPoint': {
-            this.deleteAnnotationGroup(object);
-            break;
-          }
-          case 'cannotDeleteLine': {
-            this.deleteAnnotationGroup(object);
-            break;
-          }
-          case 'cannotDeleteMultiDrawingLink': {
-            this.showToastMultiRunDeleteWarning();
-            break;
-          }
-        }
-        break;
-      }
       case CANVAS_CALLBACK_NAME.objectsSelectedCallBack:
         let groupId = '';
         let groupType = '';
@@ -1097,6 +1081,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.drawingLoadedCallback:
         this.continueMultiPageRun(this.activeDrawing);
         break;
+      default: {
+        this.canvasCallbackHandler.handleNotifyCallback(event, {
+          cannotDeleteMultiDrawingLinkCallback: () => {
+            this.showToastMultiRunDeleteWarning();
+          },
+          deleteLinkedAnnotationGroupCallback: (args) => {
+            this.deleteLinkedAnnotationGroup(args);
+          },
+        });
+        break;
+      }
     }
   }
 
@@ -1123,7 +1118,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.updateSelectedMatches(selectedMatches);
   }
 
-  private deleteAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
+  private deleteLinkedAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
     let annotationsList = [];
     annotationsList = this.annotationGroups?.find((annotationGroup) => {
       return annotationGroup.id === args.groupId;
@@ -1132,16 +1127,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //get all the takeoff ids from an annotation, including fittings and line item ids
     let takeoffIds = [...new Set(annotationsList?.map((annotation) => annotation.takeoffId))] as string[];
 
-    if (args.takeoffId) {
-      if (this.stateService.canDeleteLinkedAnnotations()) {
-        this.takeoffIdToDelete = args.takeoffId;
-        this.takeoffIdsToDelete = takeoffIds;
-        this.isDeleteTakeoffDialogVisible = true;
-      } else {
-        this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
-      }
+    if (this.stateService.canDeleteLinkedAnnotations()) {
+      this.takeoffIdToDelete = args.takeoffId;
+      this.takeoffIdsToDelete = takeoffIds;
+      this.isDeleteTakeoffDialogVisible = true;
     } else {
-      this.annotationsFacade.deleteAnnotationGroupById(args.groupId);
+      this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
     }
   }
 
@@ -1153,7 +1144,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isIsoQuantityHandled = !state;
   }
 
-  showToastMultiRunDeleteWarning() {
+  private showToastMultiRunDeleteWarning() {
     this.toastService.warning(this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning'));
   }
 
