@@ -58,7 +58,7 @@ describe('LoginOrchestrationEffects', () => {
 
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
-      expect(subject.sameCustomerSelection$).toBeObservable(actions$);
+      expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: LicenseActions.sameCustomerSelection() }));
       expect(routerSpy).toHaveBeenCalledWith(['libraries']);
     });
   });

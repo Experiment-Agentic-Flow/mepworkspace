@@ -293,6 +293,7 @@ describe('AddAssembliesHeaderComponent', () => {
     component.assemblyNameLogic.value = undefined;
     component.validateAssemblyNameBlur();
     expect(component.assemblyNameLogic.hasError).toBeTruthy();
+    expect(component.isDisabledCheckbox).toBeTruthy();
     expect(component.assemblyNameLogic.validateBlur()).toBeFalsy();
     expect(component.toolTipAssemblyCode).toBe('');
 
@@ -408,16 +409,19 @@ describe('AddAssembliesHeaderComponent', () => {
     const spy = spyOn(event, 'stopImmediatePropagation');
     component.fileBrowse(event);
     expect(spy).toHaveBeenCalled();
+    component.onAddImageDivClick(event);
 
     component.file = {};
     component.fileBrowse(event);  // else path
     component.onAddImageDivClick(event);
 
+    const service = TestBed.inject(CostLibraryAssemblyService);
+    let spy1 = spyOn(service, 'deleteImage').and.returnValue(of(true) as any);
     component.fileRemove(event);
     expect(component.file).toBeNull();
 
     spyOn(component.itemsLoaded, 'emit').and.callThrough();
-    spyOn(TestBed.inject(CostLibraryAssemblyService), 'deleteImage').and.returnValue(throwError('error') as any);
+    spy1.and.returnValue(throwError('error'));
     component.fileRemove(event);  // else path
     expect(component.fileRemoved).toBeTruthy();
     expect(component.showSnackbar).toBeTruthy();
