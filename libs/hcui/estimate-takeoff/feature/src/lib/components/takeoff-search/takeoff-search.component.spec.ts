@@ -168,6 +168,30 @@ describe('TakeoffSearchComponent', () => {
       expect(takeoffAddItemComponent.isOpen).toBeTruthy();
     });
 
+    it('should show the spinner for takeoff item panel when a search result is selected', () => {
+      const fixture = TestBed.createComponent(TakeoffSearchComponent);
+      const addItemSubject = new Subject();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            searchItemAdded$: addItemSubject.asObservable(),
+          },
+        },
+      };
+      fixture.detectChanges();
+      fixture.componentInstance.onContentSearchReady(searchOptions);
+
+      // Act
+      addItemSubject.next({ data: {} });
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent))
+        .injector.get(TakeoffAddItemComponent);
+
+      expect(takeoffAddItemComponent.showBusy$.value).toEqual(true);
+    });
+
     it('should emit panel open event when a search result is selected', () => {
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;

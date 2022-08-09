@@ -1,9 +1,8 @@
 import { Component, EventEmitter, Output, Input, OnDestroy, OnInit } from '@angular/core';
 import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
-import { map, withLatestFrom, takeUntil } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { ActionsOptions } from './action-panel.options';
 import { ContentSearchEventKeys } from '../../../models/events/content-search-event-keys';
-import { StateService } from '../../../application-services/state.service';
 import { combineLatest, Subject } from 'rxjs';
 
 @Component({
@@ -18,12 +17,9 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
   enableAddSearchItemButton$;
   selectedResults;
   selectedProvider;
+  shouldEmitItemOnSelection = false;
 
-  constructor(
-    private searchFacade: SearchFacade,
-    private searchProviderFacade: SearchProviderFacade,
-    private stateService: StateService
-  ) {
+  constructor(private searchFacade: SearchFacade, private searchProviderFacade: SearchProviderFacade) {
     this.enableAddSearchItemButton$ = searchFacade.selectedSearchResults$.pipe(
       map((selected) => selected.length === 1)
     );
@@ -31,20 +27,20 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     combineLatest([this.searchFacade.selectedSearchResults$, this.searchProviderFacade.selectedSearchProvider$])
-      .pipe(withLatestFrom(this.stateService.selectedLineItem$), takeUntil(this.unsubscribe$))
-      .subscribe(([[selectedResults, selectedProvider], selectedLineItem]) => {
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([selectedResults, selectedProvider]) => {
         this.selectedResults = selectedResults;
         this.selectedProvider = selectedProvider;
-        if (selectedLineItem && this.selectedResults[0]) {
-          this.actionClicked.emit({
-            actionKey: ContentSearchEventKeys.actions.addSearchItem,
-            args: { providerKey: this.selectedProvider.key, data: this.selectedResults[0] },
-          });
+        if (this.shouldEmitItemOnSelection && this.selectedResults[0]) {
+          this.addSearchItemClicked();
+        } else {
+          this.shouldEmitItemOnSelection = false;
         }
       });
   }
 
   addSearchItemClicked() {
+    this.shouldEmitItemOnSelection = true;
     this.actionClicked.emit({
       actionKey: ContentSearchEventKeys.actions.addSearchItem,
       args: { providerKey: this.selectedProvider.key, data: this.selectedResults[0] },
@@ -56,6 +52,7 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.shouldEmitItemOnSelection = false;
     this.unsubscribe$.next();
   }
 }
