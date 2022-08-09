@@ -11,8 +11,8 @@ import { ContentProvider, DiscriminatorIndustry, WorkBreakdownTree } from '@hcwo
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Currency } from '@ngneat/transloco-locale';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 

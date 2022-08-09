@@ -38,7 +38,7 @@ describe('AssemblyBuilderComponent', () => {
         return of(true);
       },
       getViewer() {
-        return null;
+        return '<div>viewer<div/>';
       },
       fitGridToView() {
 
