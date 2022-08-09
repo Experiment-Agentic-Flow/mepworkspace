@@ -312,7 +312,7 @@ export class EstimateLineItemService {
   saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
     const request = {
       correlationId: Guid.create().toString(),
-      estimateLineItemsViews: lineItems,
+      estimateLineItemViews: lineItems,
       annotationDomain: annotationGroup,
     };
 

@@ -1231,7 +1231,7 @@ describe('EstimateLineItemService', () => {
     expect(requestResult.request.method).toEqual('POST');
 
     expect(requestResult.request.body.correlationId).toBeDefined();
-    expect(requestResult.request.body.estimateLineItemsViews).toEqual(lineItems);
+    expect(requestResult.request.body.estimateLineItemViews).toEqual(lineItems);
     expect(requestResult.request.body.annotationDomain).toEqual(annotation);
   });
 });
