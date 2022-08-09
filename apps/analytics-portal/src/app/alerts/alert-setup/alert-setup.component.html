@@ -153,14 +153,14 @@
                             [items]="catalogNumberSelect"
                             [closeOnSelect]="false"
                             [multiple]="true"
-                            bindLabel="catalogKey"
+                            bindLabel="catalogCode"
                             groupBy="commodity"
                             [selectableGroup]="true"
                             [selectableGroupAsModel]="false"
                             [searchFn]="searchCommodities">
                             <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
                               <div class="ng-value" *ngFor="let item of items | slice:0:10">
-                                  <span class="ng-value-label">{{item.catalogKey}}</span>
+                                  <span class="ng-value-label">{{item.catalogCode}}</span>
                                   <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
                               </div>
                               <div class="ng-value" *ngIf="items.length > 10">
@@ -178,7 +178,7 @@
                             </ng-template>
                             <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogKey}}
+                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogCode}}
                             </ng-template>
                         </ng-select>
                       </div>

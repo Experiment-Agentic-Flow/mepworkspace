@@ -38,6 +38,7 @@ export class AlertSetupComponent implements OnInit {
   maxDate = new Date();
   public companySelect: CompanyViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
+  public catalogNumberSelectPreview: CatalogViewModel[] = [];
   public allCatalogsSelected = false;
   public allCompaniesSelected = false;
 
@@ -119,7 +120,7 @@ export class AlertSetupComponent implements OnInit {
     this.alert.commodities.forEach((x) => {
       x.catalogKeys.forEach((y) => {
         selectedCatalogs.push({
-          catalogKey: y,
+          catalogCode: y,
           commodity: x.name
         });
       });
@@ -150,10 +151,11 @@ export class AlertSetupComponent implements OnInit {
         });
       }
       else if(monitor === 'ItemSearches'){
-        //this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {});
-        this.filtersService.getSearch().subscribe((response: SearchFiltersViewModel) => {
-          this.companySelect = response.companies;
-          this.catalogNumberSelect = response.catalog;
+        this.stateService.showModalProgress('Getting Filters...');
+        this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
+          this.companySelect = response.data.companies;
+          this.catalogNumberSelect = response.data.catalogs;
+          this.stateService.hideModalProgress();
         });
       }
     };
@@ -328,7 +330,7 @@ export class AlertSetupComponent implements OnInit {
           catalogKeys: []
         };
       }
-      current.catalogKeys.push(a.catalogKey);
+      current.catalogKeys.push(a.catalogCode);
     });
     selectedCommodities.push(current);
     console.log(selectedCommodities);
