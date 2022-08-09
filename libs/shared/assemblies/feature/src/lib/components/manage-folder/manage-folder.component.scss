@@ -46,3 +46,7 @@
     }
   }
 }
+
+:host ::ng-deep .dx-overlay-content.dx-toast-content.dx-resizable{
+  width: 100% !important;
+}

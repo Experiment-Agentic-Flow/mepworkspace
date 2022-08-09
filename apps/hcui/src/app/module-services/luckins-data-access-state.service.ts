@@ -1,5 +1,5 @@
 import { StateService } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { combineLatest, Observable } from 'rxjs';
 import { Injectable } from '@angular/core';

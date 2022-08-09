@@ -17,12 +17,12 @@ namespace MEP.automation.core.Helper
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
     }
-
     public IWebElement GetElement(By locator)
     {
       _waitHelper.WaitUntilElementIsVisible(locator);
       return _webDriverManager.WebDriver.FindElement(locator);
     }
+
     public string GetUrl()
     {
       Thread.Sleep(2000);
@@ -52,6 +52,11 @@ namespace MEP.automation.core.Helper
     {
       _waitHelper.WaitUntilElementIsVisibleAndClickable(locator);
       elementName.Click();
+    }
+    public void Click(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisibleAndClickable(locator);
+      _webDriverManager.WebDriver.FindElement(locator).Click();
     }
     public void Clear(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {

@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs/operators';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesConfig } from '../config/estimates.config';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
