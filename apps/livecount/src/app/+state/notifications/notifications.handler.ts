@@ -17,6 +17,7 @@ import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
+import { DetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 
 @Injectable({
   providedIn: 'root',
@@ -33,10 +34,14 @@ export class NotificationsHandler {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private stylesFacade: StylesFacade,
-    private toolsProvider: ToolsProvider
+    private toolsProvider: ToolsProvider,
+    private detachedWindowService: DetachedWindowService
   ) {}
 
   handle(message: ReceivedNotificationMessage) {
+    if (this.detachedWindowService.isThisWindowDetached()) {
+      return;
+    }
     switch (message.action) {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
