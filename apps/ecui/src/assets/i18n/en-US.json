@@ -130,7 +130,7 @@
     "escText": "Esc",
     "createButton": "Create",
     "clLabel": "Cost Library Name",
-    "clPlaceholder": "Cost Library Name",
+    "clPlaceholder": "Cost library name",
     "clChipWbs": "Choose Work Breakdown Structures (WBS)",
     "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
@@ -223,7 +223,7 @@
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
     "reorderError": "An error occured while changing the order of cost types.",
-    "costTypeNamePlaceHolder": "Enter a Cost Type name",
+    "costTypeNamePlaceHolder": "Enter a cost type name",
     "costCategoryPlaceHolder": "Choose",
     "costTypesHeader": {
       "costCategory": "Cost Category",
@@ -326,7 +326,7 @@
     "breadcrumb": "FORMULAS TABLE",
     "breadcrumbFormula": "FORMULA",
     "formulaName": "Formula Name",
-    "formulaNamePlaceHolder": "Enter a unique Formula Name",
+    "formulaNamePlaceHolder": "Enter a unique formula name",
     "toggleCards": "Toggle Cards:",
     "variables": "Variables",
     "addVariable": "Add Variable",
@@ -450,7 +450,7 @@
       "maximumColumnLabel": "Max",
       "addMemberButtonText": "Add Member",
       "addVariableButtonText": "Add Variable",
-      "assemblyNamePlaceholder": "Name Your Assembly",
+      "assemblyNamePlaceholder": "Name your assembly",
       "assemblyNameLabel": "Assembly Name",
       "assemblyCodePlaceholder": "Optional",
       "assemblyCodeLabel": "Code",
@@ -687,7 +687,7 @@
   "changeHistory": {
     "estimate": "Estimate",
     "item": "Item",
-    "filterByField": "Filter by Field",
+    "filterByField": "Filter by field",
     "recalculatedChanges": "Recalculated Changes",
     "changes": "Changes",
     "initialValues": "Initial Values",
@@ -1024,7 +1024,7 @@
     },
     "createEstimate": {
       "title": "Create New Estimate",
-      "estimateName": "Estimate Name",
+      "estimateName": "Estimate name",
       "projectSize": "Project Size",
       "projectSizePlaceholder": "Optional",
       "untitled": "Estimate"
@@ -1037,8 +1037,9 @@
     },
     "views": {
       "twineViews": {
-        "totalsPage": "Totals",
+        "itemTotalsByWbsNameTemplate": "Item Totals by {{wbsName}}",
         "wbsItem": "WBS Table",
+        "totalsPage": "Totals",
         "takeoff": "Takeoff",
         "allDetails": "All Details",
         "labor": "Labor",
@@ -1064,6 +1065,7 @@
     "viewManager": {
       "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
+      "itemTotalsByWbs": "Item Totals By WBS",
       "manageCurrentView": "Manage Current View",
       "numberOfEstimates": "# of estimates in project:",
       "returnToEstimate": "Return To Project Estimates Page",
@@ -1532,7 +1534,7 @@
     "getCostLibraryData": "Failed to get cost library data",
     "loadAllAssemblies": "Failed to load assemblies",
     "checkingWbsTypeInUse": "Failed on validation",
-    "checkingWbsTypeInUseAndOnline": "Failed on validation",
+    "checkingWbsTypeInUseAndOnline": " on validation",
     "importItems": "Failed to import items",
     "deletingLibrary": "Failed to delete library",
     "updatingLibrary": "Failed to update library",

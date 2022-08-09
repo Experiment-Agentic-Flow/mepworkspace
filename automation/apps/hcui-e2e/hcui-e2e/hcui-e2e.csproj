@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\ItemLibraryCRUD.feature.cs" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\GraphicalTakeoff\NewGraphicalStageTesting\AnnotationProperties - Copy.feature.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -97,6 +98,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\NewGraphicalStageTesting\AnnotationProperties.feature">
+      <Visible>$(UsingMicrosoftNETSdk)</Visible>
+      <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
+    </SpecFlowFeatureFiles>
     <SpecFlowFeatureFiles Update="Features\GraphicalTakeoff\PinnedViews.feature">
       <Visible>$(UsingMicrosoftNETSdk)</Visible>
       <CodeBehindFile>%(RelativeDir)%(Filename).feature$(DefaultLanguageSourceExtension)</CodeBehindFile>
