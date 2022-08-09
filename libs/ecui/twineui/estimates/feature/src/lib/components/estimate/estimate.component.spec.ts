@@ -275,7 +275,7 @@ describe('EstimateComponent', () => {
   it('initialize', () => {
     component.viewInfoLoader.setDefaultViewId('none');
     component.initialize();
-    expect(component.selectedEstimateView).toBe(ViewInfoKeys.Takeoff);
+    expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
     expect(component.views.length).toBe(10);
     expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(10);
     expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);

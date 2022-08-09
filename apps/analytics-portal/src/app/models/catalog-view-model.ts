@@ -16,17 +16,8 @@
 * Trimble Inc.
 */
 
-import { Injectable } from '@angular/core';
-import { of } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root'
-})
-export class MockAdsService {
-
-  constructor() { }
-
-  public getAds() {
-    return of([]);
-  }
+export class CatalogViewModel {
+  public catalogKey: string;
+  public commodity: string;
 }

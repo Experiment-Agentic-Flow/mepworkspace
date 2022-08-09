@@ -49,6 +49,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
       this.stateService.setAlerts(alerts? alerts: []);
       this.stateService.hideModalProgress();
     }, () =>{
+      this.stateService.hideModalProgress();
       this.errorService.navigateToErrorPage();
     }));
     this.items = this.stateService.alerts$;
