@@ -3635,12 +3635,22 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onFilterAndViewsPanelClose', () => {
-    it(`should call onFilterAndViewsPanelClose and set isFilterAndViewsPanelOpen to false and
-    deselect both the view and filters icon on the drawing toolbar when close it pressed on the slider panel`, () => {
+    it(`should call closeFilterAndViewsPanel when close is pressed on the slider panel`, () => {
+      spyOn(component, 'closeFilterAndViewsPanel');
+
+      component.onFilterAndViewsPanelClose();
+
+      expect(component.closeFilterAndViewsPanel).toHaveBeenCalled();
+    });
+  });
+
+  describe('closeFilterAndViewsPanel', () => {
+    it(`should set isFilterAndViewsPanelOpen to false and 
+    deselect both the view and filters icon on the drawing toolbar`, () => {
       const deselectSpy = spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.isFilterAndViewsPanelOpen = true;
 
-      component.onFilterAndViewsPanelClose();
+      component.closeFilterAndViewsPanel();
 
       expect(deselectSpy).toHaveBeenCalled();
       expect(component.isFilterAndViewsPanelOpen).toBe(false);
@@ -3728,6 +3738,15 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.adderCanvasValue).toEqual(22);
       expect(component.adderOrElevationValue).toEqual(22);
+    });
+
+    it('should call closeFilterAndViewsPanel', () => {
+      const selectedDrawing = {};
+
+      spyOn(component, 'closeFilterAndViewsPanel');
+      component.onSelectedDrawingChanged(selectedDrawing);
+
+      expect(component.closeFilterAndViewsPanel).toHaveBeenCalled();
     });
 
     it('should call cancel run command, cancel split and cancel merge', () => {
