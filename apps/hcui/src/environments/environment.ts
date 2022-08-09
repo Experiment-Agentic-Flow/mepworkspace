@@ -110,8 +110,8 @@ export const environment: IEnvironment = {
     //return "http://localhost:50009/applicationsettings";
   },
   get assetsURI() {
-    //return 'https://dev-services.trimbleplatform.ninja/asset';
-    return "http://localhost:19832/asset";
+    return 'https://dev-services.trimbleplatform.ninja/asset';
+    //return "http://localhost:19832/asset";
   },
   get authenticationURI() {
     return 'https://dev-services.trimbleplatform.ninja/authentications/v3';
