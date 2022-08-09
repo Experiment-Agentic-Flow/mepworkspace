@@ -10,10 +10,9 @@ import * as fromESState from '../+state/elementselector-shell.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
-import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
 @Component({
@@ -42,7 +41,6 @@ export class ElementSelectorShellComponent implements OnInit {
   readonly totalColumnsNumberRef = 4;
   readonly boundMethodNamePrimaryButton = 'getSelectionResult';
   readonly boundMethodNameSecondaryButton = 'closeWindow';
-  readonly boundMethodDataSharingConsent = 'setDataSharingConsent';
   readonly secondaryButtonTextName = 'cancel';
 
   constructor(
@@ -51,12 +49,10 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeError: Store<fromSharedState.ErrorState>,
     private readonly storeFilters: Store<fromESState.FiltersState>,
     private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>,
-    private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly storeSelectedItem: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService,
-    private readonly dataSharingService: DataSharingService,
-    private readonly identifyService: IdentifyService,
+    private readonly gainsightHelper: GainsightHelper,
     @Inject('gainsightKey') gainsightKey: string
   ) {
     this.gainsightKey = gainsightKey;
@@ -98,38 +94,18 @@ export class ElementSelectorShellComponent implements OnInit {
     }
   }
 
-  /**
-   * Sets the user details and
-   */
-  private setupGainsight() {
-    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
-    this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
-      this.identifyService.setupAptrinsic(user, IdentifyService.defaultESAccount, this.gainsightKey);
-    });
-  }
 
   /**
    * Show the modal for collecting data and store the consent
    */
   private setupDataSharing() {
-    this.dataSharingService.consent.subscribe((userConsent) => {
-      this.consent = userConsent;
-      if (window[this.boundObjectName]) {
-        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent.toString());
-      }
-      if (userConsent) {
-        this.setupGainsight();
-        this.aptrinsicService.shouldTrackData(true);
-      } else {
-        this.aptrinsicService.shouldTrackData(false);
-      }
-    });
-    if (UserConfig.Consent === '') {
-      this.dataSharingService.showModal();
-    } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
-      this.setupGainsight();
-      this.consent = true;
-    }
+    this.gainsightHelper.consent.subscribe((userConsent) => (this.consent = userConsent));
+    this.gainsightHelper.setupDataSharing(
+      this.gainsightKey,
+      IdentifyService.defaultESAccount,
+      UserConfig.Consent,
+      this.boundObjectName
+    );
   }
 
   /**
