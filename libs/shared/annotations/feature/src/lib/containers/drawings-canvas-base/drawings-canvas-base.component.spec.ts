@@ -84,6 +84,8 @@ import { ScalesService } from '../../services/scales.service';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
 import { CanvasAlertComponent } from '../../components/canvas-alert/canvas-alert.component';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
+import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -96,8 +98,10 @@ describe('DrawingsCanvasBaseComponent', () => {
   let toolsProvider: ToolsProvider;
   let toolsService: ToolsService;
   let activeCanvasService: ActiveCanvasService;
+  let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
+  let toastService: ToastService;
   let stylesFacade: StylesFacade;
   let linkedViewService: LinkedViewService;
   let notifyDetachedWindowService: NotifyDetachedWindowService;
@@ -292,6 +296,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOn(linkedViewService, 'getTemporaryLinksForDrawing').and.returnValue([]);
     linkedViewService.linkingInProgress$ = of(false);
 
+    canvasCallbackHandler = MockService(CanvasCallbackHandler);
+    spyOnAllFunctions(canvasCallbackHandler)
+
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
     canvasManager.loadedDrawingUrl$ = of();
@@ -316,6 +323,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     estimatesFacade = MockService(EstimatesFacade);
     estimatesFacade.selectedSubJob$ = of();
+
+    toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
 
     stylesFacade = MockService(StylesFacade);
     stylesFacade.toggleCreateStyleDialog = () => {};
@@ -364,6 +374,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: ToolsService, useFactory: () => toolsService },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: StateService, useFactory: () => stateService },
+        { provide: CanvasCallbackHandler, useFactory: () => canvasCallbackHandler },
         { provide: CanvasStateService, useFactory: () => canvasStateService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
@@ -372,6 +383,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: ToastService, useFactory: () => toastService },
         { provide: StylesFacade, useFactory: () => stylesFacade },
         { provide: LinkedViewService, useFactory: () => linkedViewService },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
@@ -1947,111 +1959,74 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('deleteAnnotationCallBack', () => {
-      it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
-        const event = { name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
-        spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
-        component.takeoffIdToDelete = null;
-        component.isDeleteTakeoffDialogVisible = false;
+    describe('other callbacks', () => {
+      [
+        CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
+        CANVAS_CALLBACK_NAME.deletePreventedCallBack,
+      ].forEach(callbackName => {
+        it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
+          const event = { name: callbackName, data: { foo: 'bar' } };
 
-        component.onNotifyUser(event);
-        fixture.detectChanges();
+          component.onNotifyUser(event);
 
-        expect(component.takeoffIdToDelete).toBe('123456');
-        expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+          expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, jasmine.any(Object));
+          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+          expect(options).toBeDefined();
+        });
       });
 
-      it('should call warningtoast when canDeleteLinkedAnnotations is false ', () => {
-        const event = { name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
-        spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(false as any);
+      describe('cannotDeleteMultiDrawingLinkCallback', () => {
+        it('should show warning toast', () => {
+          component.onNotifyUser({});
+          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+          options.cannotDeleteMultiDrawingLinkCallback();
 
-        component.isDeleteTakeoffDialogVisible = false;
-
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-        expect(component.isDeleteTakeoffDialogVisible).toBe(false);
+          expect(toastService.warning).toHaveBeenCalledWith('en.sharedAnnotations.multiPageRun.toast.deleteWarning');
+        });
       });
 
-      it('should call deleteAnnotationGroupById with groupId if takeoffId of the object passed in is null', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
-          data: { takeoffId: null, groupId: 'groupId_234' },
-        };
+      describe('deleteLinkedAnnotationGroupCallback', () => {
+        it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+          spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
+          component.takeoffIdToDelete = null;
+          component.isDeleteTakeoffDialogVisible = false;
 
-        component.takeoffIdToDelete = null;
-        component.onNotifyUser(event);
-        fixture.detectChanges();
+          component.onNotifyUser({});
+          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+          options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
-        expect(component.takeoffIdToDelete).toBe(null);
-        expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('groupId_234');
-      });
+          expect(component.takeoffIdToDelete).toBe('123456');
+          expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+        });
+        
+        it('should show warning toast when linked annotations cannot be deleted ', () => {
+          spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(false as any);
+          component.isDeleteTakeoffDialogVisible = false;
 
-      it('should set takeoffIdsToDelete with all takeoffId from annotation group of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
-        const groups = <any>[{ id: '676', annotations: [{ takeoffId: '123' }, { takeoffId: '456' }] }];
+          component.onNotifyUser({});
+          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+          options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
-        const event = {
-          name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
-          data: { takeoffId: '123', groupId: '676' },
-        };
-        spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
-        component.annotationGroups = groups;
-        fixture.detectChanges();
+          expect(component.isDeleteTakeoffDialogVisible).toBe(false);
+          expect(toastService.warning).toHaveBeenCalledWith('en.cannotDeleteTakeoffToast');
+        });
 
-        component.takeoffIdToDelete = null;
-        component.takeoffIdsToDelete = [];
-        component.isDeleteTakeoffDialogVisible = false;
+        it('should set takeoffIdsToDelete with all takeoffId from annotation group of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+          const groups = <any>[{ id: '676', annotations: [{ takeoffId: '123' }, { takeoffId: '456' }] }];
+          spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
+          component.annotationGroups = groups;
+          component.takeoffIdToDelete = null;
+          component.takeoffIdsToDelete = [];
+          component.isDeleteTakeoffDialogVisible = false;
 
-        component.onNotifyUser(event);
-        fixture.detectChanges();
-
-        expect(component.takeoffIdToDelete).toBe('123');
-        expect(component.takeoffIdsToDelete).toEqual(['123', '456']);
-        expect(component.isDeleteTakeoffDialogVisible).toBe(true);
-      });
-    });
-
-    describe('deletePreventedCallBack', () => {
-      const reasonsToStillDelete: DeletePreventedCallbackData['reason'][] = [
-        'cannotDeleteAnyMoreIndividualPoints',
-        'cannotDeleteLastLinkedPoint',
-        'cannotDeleteLine',
-      ];
-      reasonsToStillDelete.forEach((reason) =>
-        it(`should still delete if the reason is "${reason}"`, () => {
-          const data: DeletePreventedCallbackData = {
-            object: { groupId: 'test-group-id' },
-            reason,
-          };
-
-          component.onNotifyUser({ name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data });
-
-          expect(annotationsFacade.deleteAnnotationGroupById).toHaveBeenCalledWith('test-group-id');
-        })
-      );
-
-      const reasonsNotToDelete: DeletePreventedCallbackData['reason'][] = ['cannotDeleteMultiDrawingLink'];
-      reasonsNotToDelete.forEach((reason) =>
-        it(`should NOT delete if the reason is "${reason}"`, () => {
-          const data: DeletePreventedCallbackData = {
-            object: { groupId: 'test-group-id' },
-            reason,
-          };
-
-          component.onNotifyUser({ name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data });
-
-          expect(annotationsFacade.deleteAnnotationGroupById).not.toHaveBeenCalled();
-        })
-      );
-      it('should call showToastMultiRunDeleteWarning when reason is cannotDeleteMultiDrawingLink', () => {
-        const data: DeletePreventedCallbackData = {
-          object: { groupId: 'test-group-id' },
-          reason: 'cannotDeleteMultiDrawingLink',
-        };
-        spyOn(component, 'showToastMultiRunDeleteWarning');
-        component.onNotifyUser({ name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data });
-
-        expect(annotationsFacade.deleteAnnotationGroupById).not.toHaveBeenCalled();
-        expect(component.showToastMultiRunDeleteWarning).toHaveBeenCalled();
+          component.onNotifyUser({});
+          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent().args[1] as NotifyHandlerOptions;
+          options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123', groupId: '676' });
+  
+          expect(component.takeoffIdToDelete).toBe('123');
+          expect(component.takeoffIdsToDelete).toEqual(['123', '456']);
+          expect(component.isDeleteTakeoffDialogVisible).toBe(true);
+        });
       });
     });
 
@@ -3660,12 +3635,22 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onFilterAndViewsPanelClose', () => {
-    it(`should call onFilterAndViewsPanelClose and set isFilterAndViewsPanelOpen to false and
-    deselect both the view and filters icon on the drawing toolbar when close it pressed on the slider panel`, () => {
+    it(`should call closeFilterAndViewsPanel when close is pressed on the slider panel`, () => {
+      spyOn(component, 'closeFilterAndViewsPanel');
+
+      component.onFilterAndViewsPanelClose();
+
+      expect(component.closeFilterAndViewsPanel).toHaveBeenCalled();
+    });
+  });
+
+  describe('closeFilterAndViewsPanel', () => {
+    it(`should set isFilterAndViewsPanelOpen to false and 
+    deselect both the view and filters icon on the drawing toolbar`, () => {
       const deselectSpy = spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.isFilterAndViewsPanelOpen = true;
 
-      component.onFilterAndViewsPanelClose();
+      component.closeFilterAndViewsPanel();
 
       expect(deselectSpy).toHaveBeenCalled();
       expect(component.isFilterAndViewsPanelOpen).toBe(false);
@@ -3753,6 +3738,15 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.adderCanvasValue).toEqual(22);
       expect(component.adderOrElevationValue).toEqual(22);
+    });
+
+    it('should call closeFilterAndViewsPanel', () => {
+      const selectedDrawing = {};
+
+      spyOn(component, 'closeFilterAndViewsPanel');
+      component.onSelectedDrawingChanged(selectedDrawing);
+
+      expect(component.closeFilterAndViewsPanel).toHaveBeenCalled();
     });
 
     it('should call cancel run command, cancel split and cancel merge', () => {
