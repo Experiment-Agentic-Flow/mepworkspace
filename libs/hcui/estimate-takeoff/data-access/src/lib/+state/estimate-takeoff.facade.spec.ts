@@ -450,4 +450,14 @@ describe('EstimateTakeoffFacade', () => {
       EstimateTakeoffActions.saveTakeoff({ estimateLineItem: estimateItem, annotationGroup: annotation })
     );
   });
+
+  it('initializeStateForSagaTakeoff should dispatch an initializeStateForSagaTakeoff() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.initializeStateForSagaTakeoff();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.initializeStateForSagaTakeoff());
+  });
 });
