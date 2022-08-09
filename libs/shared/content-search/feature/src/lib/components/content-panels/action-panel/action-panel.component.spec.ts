@@ -5,8 +5,6 @@ import { By } from '@angular/platform-browser';
 import { of, EMPTY } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { StateService } from '../../../application-services/state.service';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { ContentSearchEventKeys } from '../../../models/events/content-search-event-keys';
 
 describe('ActionPanelComponent', () => {
@@ -18,9 +16,6 @@ describe('ActionPanelComponent', () => {
       const searchProviderFacadeStub = MockService(SearchProviderFacade, {
         selectedSearchProvider$: EMPTY,
       });
-      const stateServiceStub = MockService(StateService, {
-        selectedLineItem$: EMPTY,
-      });
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule],
@@ -29,7 +24,6 @@ describe('ActionPanelComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: SearchFacade, useValue: searchFacadeStub },
           { provide: SearchProviderFacade, useValue: searchProviderFacadeStub },
-          { provide: StateService, useValue: stateServiceStub },
         ],
       }).compileComponents();
     })
@@ -145,15 +139,6 @@ describe('ActionPanelComponent', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       searchProviderFacade.selectedSearchProvider$ = of(<any>{ key: 'provider-key' });
 
-      const selectedLineItem: EstimateLineItem = <any>{
-        discountMultiplier: 1,
-        estimateId: 'estimateId',
-        id: 'id',
-        itemDescription: 'description',
-      };
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedLineItem$ = of(selectedLineItem);
-
       const fixture = TestBed.createComponent(ActionPanelComponent);
 
       fixture.detectChanges();
@@ -224,23 +209,16 @@ describe('ActionPanelComponent', () => {
   it('should emit that the addSearchItem action was clicked when the slider is open and another line item is selected', () => {
     const selectedResults = <any>[{ id: 'id' }];
     const selectedProvider = <any>{ key: 'key' };
-    const selectedLineItem: EstimateLineItem = <any>{
-      discountMultiplier: 1,
-      estimateId: 'estimateId',
-      id: 'id',
-      itemDescription: 'description',
-    };
 
     const searchFacade = TestBed.inject(SearchFacade);
     searchFacade.selectedSearchResults$ = of(selectedResults);
     const searchProviderFacade = TestBed.inject(SearchProviderFacade);
     searchProviderFacade.selectedSearchProvider$ = of(selectedProvider);
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedLineItem$ = of(selectedLineItem);
 
     const fixture = TestBed.createComponent(ActionPanelComponent);
     const subject = fixture.componentInstance;
     const actionClickedSpy = spyOn(subject.actionClicked, 'emit');
+    subject.shouldEmitItemOnSelection = true;
 
     fixture.detectChanges();
 
@@ -262,8 +240,6 @@ describe('ActionPanelComponent', () => {
     searchFacade.selectedSearchResults$ = of(selectedResults);
     const searchProviderFacade = TestBed.inject(SearchProviderFacade);
     searchProviderFacade.selectedSearchProvider$ = of(selectedProvider);
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedLineItem$ = of(null);
 
     const fixture = TestBed.createComponent(ActionPanelComponent);
     const subject = fixture.componentInstance;
