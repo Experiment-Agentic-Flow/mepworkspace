@@ -164,4 +164,22 @@ describe('EstimateTakeoff Actions', () => {
       }).type
     ).toBe('[EstimateTakeoff] Save Takeoff');
   });
+
+  it('should return saveLineItemsBySagaSuccess action', () => {
+    expect(
+      EstimateTakeoffActions.saveLineItemsBySagaSuccess({
+        lineItems: [<EstimateLineItem>{}],
+      }).type
+    ).toBe('[EstimateTakeoff] Save Line Item By Success');
+  });
+
+  it('should return saveTakeoffBySagaError action', () => {
+    expect(EstimateTakeoffActions.saveTakeoffBySagaError().type).toBe('[EstimateTakeoff] Save Takeoff By Saga Error');
+  });
+
+  it('should return initializeStateForSagaTakeoff action', () => {
+    expect(EstimateTakeoffActions.initializeStateForSagaTakeoff().type).toBe(
+      '[EstimateTakeoff] Initialize State For Saga Takeoff'
+    );
+  });
 });

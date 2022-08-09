@@ -180,7 +180,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     });
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+      .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
 
     this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
   }

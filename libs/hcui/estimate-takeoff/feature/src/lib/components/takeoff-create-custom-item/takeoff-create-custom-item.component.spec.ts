@@ -40,6 +40,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
+        userName$: of(undefined),
         get isAutomaticFittingsEnabled$() {
           return of(false);
         },
@@ -1314,5 +1315,185 @@ describe('TakeoffCreateCustomItemComponent', () => {
         })
       );
     });
+  });
+
+  it('should set the userId and userName on currentAnnotation if isDevAddTakeoffSagaEnabled is true, generateAutomaticFittings is false and the current line item has annotations', () => {
+    const facade = TestBed.inject(EstimateTakeoffFacade);
+    facade.saveTakeoff = jasmine.createSpy('saveTakeoff');
+
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(false));
+    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+    stateService.currentAnnotation$ = of(annotation);
+    const userId = '112221';
+    const userName = 'test user';
+    stateService.userId$ = of(userId);
+    stateService.userName$ = of(userName);
+
+    const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+    const component = fixture.componentInstance;
+    const annotationGroupId = 'id1';
+    component.annotationGroupId = annotationGroupId;
+    fixture.detectChanges();
+
+    spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
+    spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
+
+    component.itemForm = <any>{
+      value: {
+        sizeOne: '1',
+        sizeTwo: '2',
+        sizeThree: '3',
+        catalogNumber: 'catalog',
+        description: 'description',
+        itemType: 'type',
+        manufacturer: 'manufacturer',
+        material: 'material',
+        measureType: 'length',
+      },
+    };
+
+    component.priceLaborQuantity = {
+      labor: { labor: 1, totalLabor: 100 },
+      price: { price: 2, totalPrice: 200 },
+      priceLaborUnit: 1,
+      priceUnit: 1,
+      laborUnit: 1,
+      quantity: 100,
+      priceLaborUnitDisplayValue: '1',
+    };
+
+    component.onSubmit();
+
+    const expectedAnnotation = {
+      drawingId: annotation.drawingId,
+      estimateId: annotation.estimateId,
+      annotations: [],
+      user: {
+        id: userId,
+        name: userName,
+      },
+    };
+
+    expect(facade.saveTakeoff).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        catalog: Catalog.Custom,
+        sizeString: '1x2x3',
+        sizes: ['1', '2', '3'],
+        catalogNumber: 'catalog',
+        itemDescription: 'description',
+        itemType: 'type',
+        manufacturer: 'manufacturer',
+        material: 'material',
+        measureType: 'length',
+        discountMultiplier: 1,
+        labor: 1,
+        laborTotal: 100,
+        netPrice: 2,
+        priceTotal: 200,
+        unitPrice: 2,
+        quantity: 100,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+      }),
+      expectedAnnotation
+    );
+  });
+
+  it('should not set the userId and userName on currentAnnotation if are already set', () => {
+    const facade = TestBed.inject(EstimateTakeoffFacade);
+    facade.saveTakeoff = jasmine.createSpy('saveTakeoff');
+
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+      user: {
+        id: '112221',
+        name: 'test user',
+      },
+    } as AnnotationGroup;
+
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(false));
+    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+    stateService.currentAnnotation$ = of(annotation);
+    stateService.userId$ = of('221112');
+    stateService.userName$ = of('test user 2');
+
+    const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+    const component = fixture.componentInstance;
+    const annotationGroupId = 'id1';
+    component.annotationGroupId = annotationGroupId;
+    fixture.detectChanges();
+
+    spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
+    spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
+
+    component.itemForm = <any>{
+      value: {
+        sizeOne: '1',
+        sizeTwo: '2',
+        sizeThree: '3',
+        catalogNumber: 'catalog',
+        description: 'description',
+        itemType: 'type',
+        manufacturer: 'manufacturer',
+        material: 'material',
+        measureType: 'length',
+      },
+    };
+
+    component.priceLaborQuantity = {
+      labor: { labor: 1, totalLabor: 100 },
+      price: { price: 2, totalPrice: 200 },
+      priceLaborUnit: 1,
+      priceUnit: 1,
+      laborUnit: 1,
+      quantity: 100,
+      priceLaborUnitDisplayValue: '1',
+    };
+
+    component.onSubmit();
+
+    const expectedAnnotation = {
+      drawingId: annotation.drawingId,
+      estimateId: annotation.estimateId,
+      annotations: [],
+      user: {
+        id: annotation.user.id,
+        name: annotation.user.name,
+      },
+    };
+
+    expect(facade.saveTakeoff).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        catalog: Catalog.Custom,
+        sizeString: '1x2x3',
+        sizes: ['1', '2', '3'],
+        catalogNumber: 'catalog',
+        itemDescription: 'description',
+        itemType: 'type',
+        manufacturer: 'manufacturer',
+        material: 'material',
+        measureType: 'length',
+        discountMultiplier: 1,
+        labor: 1,
+        laborTotal: 100,
+        netPrice: 2,
+        priceTotal: 200,
+        unitPrice: 2,
+        quantity: 100,
+        priceLaborUnit: 1,
+        priceLaborUnitDisplayValue: '1',
+      }),
+      expectedAnnotation
+    );
   });
 });

@@ -50,6 +50,7 @@ describe('TakeoffAddItemComponent', () => {
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
+        userName$: of(undefined),
         get isAutomaticFittingsEnabled$() {
           return of(false);
         },
@@ -59,6 +60,7 @@ describe('TakeoffAddItemComponent', () => {
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
         availableLineItemSizes$: EMPTY,
         selectedLineItem$: EMPTY,
+        isLineItemError$: EMPTY,
         get isAutoFittingsToggled$() {
           return of(false);
         },
@@ -1486,5 +1488,150 @@ describe('TakeoffAddItemComponent', () => {
       expect(facade.createLineItem).toHaveBeenCalledTimes(1);
       expect(facade.createLineItem).toHaveBeenCalledWith(estimateLineItem);
     });
+  });
+
+  it('should set the userId and userName on currentAnnotation if isDevAddTakeoffSagaEnabled is true, generateAutomaticFittings is false and the current line item has annotations', () => {
+    const estimateLineItem = {
+      id: null,
+      isAssembly: true,
+    } as EstimateLineItem;
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
+    estimateTakeoffFacade.saveTakeoff = jasmine.createSpy('saveTakeoff');
+
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(false));
+    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+    stateService.currentAnnotation$ = of(annotation);
+    const userId = '112221';
+    const userName = 'test user';
+    stateService.userId$ = of(userId);
+    stateService.userName$ = of(userName);
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    const annotationGroupId = 'id1';
+    component.annotationGroupId = annotationGroupId;
+    fixture.detectChanges();
+
+    const quantityForm = {
+      value: 2,
+      invalid: false,
+      valid: true,
+      valueChanges: new Subject(),
+    };
+    spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+    component.itemQuantity = <any>{ quantityForm: quantityForm };
+
+    spyOnProperty(component.addTakeoffForm, 'invalid', 'get').and.returnValue(false);
+
+    component.onCommit();
+
+    const expectedLineItem = {
+      id: estimateLineItem.id,
+      origin: Origin.Manual,
+      annotationGroupId: annotationGroupId,
+      isAssembly: estimateLineItem.isAssembly,
+    } as EstimateLineItem;
+
+    const expectedAnnotation = {
+      drawingId: annotation.drawingId,
+      estimateId: annotation.estimateId,
+      annotations: [],
+      user: {
+        id: userId,
+        name: userName,
+      },
+    };
+
+    expect(estimateTakeoffFacade.saveTakeoff).toHaveBeenCalledWith(expectedLineItem, expectedAnnotation);
+  });
+
+  it('should not set the userId and userName on currentAnnotation if are already set', () => {
+    const estimateLineItem = {
+      id: null,
+      isAssembly: true,
+    } as EstimateLineItem;
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+      user: {
+        id: '112221',
+        name: 'test user',
+      },
+    } as AnnotationGroup;
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
+    estimateTakeoffFacade.saveTakeoff = jasmine.createSpy('saveTakeoff');
+
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(false));
+    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+    stateService.currentAnnotation$ = of(annotation);
+    stateService.userId$ = of('221112');
+    stateService.userName$ = of('test user 2');
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    const annotationGroupId = 'id1';
+    component.annotationGroupId = annotationGroupId;
+    fixture.detectChanges();
+
+    const quantityForm = {
+      value: 2,
+      invalid: false,
+      valid: true,
+      valueChanges: new Subject(),
+    };
+    spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+    component.itemQuantity = <any>{ quantityForm: quantityForm };
+
+    spyOnProperty(component.addTakeoffForm, 'invalid', 'get').and.returnValue(false);
+
+    component.onCommit();
+
+    const expectedLineItem = {
+      id: estimateLineItem.id,
+      origin: Origin.Manual,
+      annotationGroupId: annotationGroupId,
+      isAssembly: estimateLineItem.isAssembly,
+    } as EstimateLineItem;
+
+    const expectedAnnotation = {
+      drawingId: annotation.drawingId,
+      estimateId: annotation.estimateId,
+      annotations: [],
+      user: {
+        id: annotation.user.id,
+        name: annotation.user.name,
+      },
+    };
+
+    expect(estimateTakeoffFacade.saveTakeoff).toHaveBeenCalledWith(expectedLineItem, expectedAnnotation);
+  });
+
+  it('should call initializeStateForSagaTakeoff when isDevAddTakeoffSagaEnabled is true and an error is thrown for the retry mechanism', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.isLineItemError$ = of(true);
+    const initializeStateSpy = spyOn(estimateTakeoffFacade, 'initializeStateForSagaTakeoff');
+
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.isOpen = true;
+    fixture.detectChanges();
+
+    expect(initializeStateSpy).toHaveBeenCalled();
+    expect(component.showBusy).toEqual(false);
   });
 });
