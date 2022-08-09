@@ -474,53 +474,5 @@ describe('DrawingCompareProcessor', () => {
     });
   });
 
-  describe('adjustImagePositionIfNoOtherTransforms()', () => {
-    it('should add the positive of the ty to the image top value and the positive tx value to the image left value if tx < 0 and ty > 0', () => {
-      const imageConfig = {
-        image: {top:50, left: 50},
-        transformMatrix: {tx: -90.865, ty: 156.4532}
-      };
-
-      drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(<any>imageConfig);
-
-      expect(imageConfig.image.top).toBe(206.4532);
-      expect(imageConfig.image.left).toBe(140.865);
-    });
-
-    it('should add the ty value to the image top value and subtract the tx value from the image left value if tx and ty > 0', () => {
-      const imageConfig = {
-        image: {top:50, left: 50},
-        transformMatrix: {tx: 215.5646, ty: 106.465}
-      };
-
-      drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(<any>imageConfig);
-
-      expect(imageConfig.image.top).toBe(156.465);
-      expect(imageConfig.image.left).toBe(-165.5646);
-    });
-
-    it('should subtract the positive of the ty to the image top value and add the positive of the tx value to the image left value if tx < 0 and ty < 0', () => {
-      const imageConfig = {
-        image: {top:50, left: 50},
-        transformMatrix: {tx: -90.865, ty: -156.4532}
-      };
-
-      drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(<any>imageConfig);
-
-      expect(imageConfig.image.top.toFixed(4)).toBe("-106.4532");
-      expect(imageConfig.image.left.toFixed(3)).toBe("140.865");
-    });
-
-    it('should subtract the ty value from the image top value and subtract the positive of the tx value from the image left value if tx > 0 and ty < 0', () => {
-      const imageConfig = {
-        image: {top:50, left: 50},
-        transformMatrix: {tx: 90.865, ty: -156.4532}
-      };
-
-      drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(<any>imageConfig);
-
-      expect(imageConfig.image.top.toFixed(4)).toBe("-106.4532");
-      expect(imageConfig.image.left.toFixed(3)).toBe("-40.865");
-    });
-  });
+  
 });

@@ -161,6 +161,18 @@ describe('DrawingTabComponent', () => {
     expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeDefined();
   });
 
+  it('should not load new tab button if detachedMode is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.enableDetachedWindows$ = of(true);
+
+    fixture = TestBed.createComponent(DrawingTabComponent);
+    component = fixture.componentInstance;
+    component.detachedMode = true;
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
+  });
+
   it('should not load new tab button if detached window feature flag is turned off', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.enableDetachedWindows$ = of(false);
