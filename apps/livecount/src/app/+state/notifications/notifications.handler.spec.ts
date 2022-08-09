@@ -387,7 +387,7 @@ describe('NotificationsHandler', () => {
             });
 
             expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
-            expect(layersFacade.editLayer).toHaveBeenCalledWith(layerName, 'styleId2');
+            expect(layersFacade.editLayer).toHaveBeenCalledWith(layerId, layerName, 'styleId2');
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
           });
 
