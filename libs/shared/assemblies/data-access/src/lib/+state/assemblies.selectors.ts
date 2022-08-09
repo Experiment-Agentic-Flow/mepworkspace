@@ -7,9 +7,13 @@ const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEA
 const getAllFolders = createSelector(getAssembliesState, (state) => state.folders);
 const getAssemblyItems = createSelector(getAssembliesState, (state) => state.assemblyItems);
 const getSelectedFolder = createSelector(getAssembliesState, (state) => state.selectedFolder);
+const getError = createSelector(getAssembliesState, (state) => state.error);
+const getSaveFolderStatus = createSelector(getAssembliesState, (state) => state.saveFolderStatus);
 
 export const assembliesQuery = {
   getAllFolders,
   getAssemblyItems,
-  getSelectedFolder
+  getSelectedFolder,
+  getError,
+  getSaveFolderStatus
 };
