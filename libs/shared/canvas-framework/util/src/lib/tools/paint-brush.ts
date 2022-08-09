@@ -5,7 +5,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants, { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -55,7 +55,7 @@ export default class PaintBrushTool {
       const path = ObjectFactory.buildPath(event.path, options);
       objectsToSave.push(path);
       ActiveRun.run = objectsToSave;
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: ActiveRun.run },
@@ -87,7 +87,7 @@ export default class PaintBrushTool {
 
       resetToolState();
 
-      CallbackHandler.invokeCancelRunCallback({
+      CallbackInvoker.invokeCancelRunCallback({
         isExternal: args.isExternal,
       });
     }
