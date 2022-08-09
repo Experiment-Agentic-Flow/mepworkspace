@@ -153,7 +153,7 @@ import { annotationsConfig } from './module-configs/annotations.config';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
-import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
+import { SharedCanvasFrameworkFeatureModule, StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
@@ -306,6 +306,7 @@ const env = browserWindow['__environment'] || {};
     TwineuiEstimatesFeatureModule,
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
+    SharedCanvasFrameworkFeatureModule,
     TwineuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     // LicenseModule.forRoot(licenseConfig),
     TwineuiUnitsFeatureModule,
