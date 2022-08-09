@@ -151,7 +151,8 @@ export class AlertSetupComponent implements OnInit {
       if(monitor === 'AdClick' || monitor === 'AdImpressions'){
         this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
           this.adList = response.data;
-        });
+        },
+        (err) => this.errorService.navigateToErrorPage());
       }
       else if(monitor === 'ItemSearches'){
         this.stateService.showModalProgress('Getting Filters...');
@@ -161,6 +162,10 @@ export class AlertSetupComponent implements OnInit {
           this.catalogNumberSelect.sort((a, b) => a.commodity < b.commodity ? -1 : 1);
           this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
           this.stateService.hideModalProgress();
+        },
+        (err) => {
+          this.stateService.hideModalProgress();
+          this.errorService.navigateToErrorPage();
         });
       }
     };
