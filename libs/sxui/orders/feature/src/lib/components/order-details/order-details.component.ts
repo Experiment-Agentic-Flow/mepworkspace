@@ -74,8 +74,8 @@ export class OrderDetailsComponent implements OnInit {
     this.orderStatusChanged.emit(this.order.status);
   }
 
-  private getOrderStatus() {
-    return this.orderForm.get('status').value;
+  private isEmailRequired() {
+    return this.isEmailToSupplierControl.value && this.order.status !== OrderStatusEnum.Draft;
   }
 
   private forceRevalidation() {
@@ -93,6 +93,8 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onIsEmailToSupplierCheckChange(event) {
+    this.forceRevalidation();
+
     this.orderEmailToSupplierCheckChanged.emit(event.value);
   }
 
