@@ -202,7 +202,7 @@ Scenario: Update vertical adder length value for placed unlinked length annotati
   And the estimator activates adders mode by shortcut key when in run 
   And the estimator applies <adderValue>
   Then the estimator applies a new vertical adder value in the Annotation Properties Side Panel 
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>
 
         Examples: 
     | regionIndustry | unitOfMeasure                | adderValue |
@@ -246,7 +246,7 @@ Scenario: Uncount points in placed length run by annotation properties
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style
   Then the estimator ncounts 2 points by annotation properties
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -260,7 +260,7 @@ Scenario: Uncount points in placed length run by shortcut key
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style
   Then the estimator uncounts 2 points by shortcut key
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -306,7 +306,7 @@ Scenario: Uncount segments in placed length run by annotation properties
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style 
   Then the estimator uncounts 1 segment by annotation properties
-   Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -321,7 +321,7 @@ Scenario: Uncount segments in placed length run by shortcut key
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style 
   Then I uncount 1 segment by shortcut key
-   Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -397,7 +397,7 @@ Scenario: Cancel Add to Run length draw by undo
   And the estimator activates add to run by context menu
   And the estimator draws additional 2 segments
   Then the estimator cancels the add to run by undo
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -413,7 +413,7 @@ Scenario: Cancel Add to Run length draw by annotation toolbar
   And the estimator activates add to run by context menu
   And the estimator draws additional 2 segments
   Then the estimator cancels the add to run by annotation toolbar
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -429,21 +429,21 @@ Scenario: Cancel Add to Run length draw by drawing change
   And the estimator activates add to run by context menu
   And the estimator draws additional 2 segments
   Then the estimator cancels the add to run by drawing change
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @insertPoint
+@insertPoint
 Scenario: Insert points to an existing length run
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style  
-  Then the estimator inserts 1 point to placed length run
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  Then the estimator inserts point to placed length run
+  And the estimator validates the unlinked length with inserted point by the Annotation Properties Side Panel for <unitOfMeasure>  
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -458,7 +458,7 @@ Scenario: Split an existing unlinked length run on point
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style  
   Then the estimator splits the run on interior point
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -472,7 +472,7 @@ Scenario: Split an existing unlinked length run on segment
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style  
   Then the estimator splits the run on segment
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -502,7 +502,7 @@ Scenario: Merge placed length annotations
   When the estimator draws three segment unlinked length annotation on default layer with default style 
   When the estimator draws one segment unlinked length annotation on default layer with default style
   Then the estimator merges the two separate annotation groups
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
