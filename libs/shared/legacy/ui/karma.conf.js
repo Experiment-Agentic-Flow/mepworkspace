@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/shared-legacy-ui',
       outputFile: 'shared-legacy-ui.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       reports: ['html', 'lcovonly', 'clover', 'text-summary'],
       'report-config': {
         html: {

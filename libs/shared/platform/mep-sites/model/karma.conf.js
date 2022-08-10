@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../../../../testreports/shared-platform-mep-sites-model',
       outputFile: 'shared-platform-mep-sites-model.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/shared-platform-mep-sites-model/coverage'),
     },
   });

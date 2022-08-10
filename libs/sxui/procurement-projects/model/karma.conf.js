@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/sxui-procurement-projects-model',
       outputFile: 'sxui-procurement-projects-model.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/sxui-procurement-projects-model/coverage'),
       thresholds: {
         emitWarning: false,
