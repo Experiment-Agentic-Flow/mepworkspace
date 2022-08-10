@@ -96,6 +96,7 @@ export class SolutionService {
         count: 0,
         trimbleId: '',
         descriptionToDisplay: this.translocoService.translate('directConnection'),
+        trimbnail: ''
       };
       uniqueArticles.push(article);
       return uniqueArticles;
@@ -112,6 +113,7 @@ export class SolutionService {
           count: 1,
           trimbleId: element.propertySet.trimbleId,
           descriptionToDisplay: '',
+          trimbnail: ''
         };
         uniqueArticles.push(article);
       }

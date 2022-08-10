@@ -61,6 +61,9 @@ export class DiscoveryService {
         entity.id = topazEntitiy.componentId;
         entity.catalogArticleProperties = contributor.data.templateAttributes;
       }
+      if(contributor.provider === "materia"){
+        entity.trimbnail = contributor.data.trimbnail;
+      }
     });
 
     return entity;

@@ -32,7 +32,8 @@ export class StateMocks {
           {
             count: 1,
             descriptionToDisplay: '',
-            trimbleId: '25269580-5548-4003-a541-7685e624d795'
+            trimbleId: '25269580-5548-4003-a541-7685e624d795',
+            trimbnail: ''
           }
         ]
       },
