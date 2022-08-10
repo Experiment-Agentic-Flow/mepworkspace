@@ -324,7 +324,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onTakeoffCommitted() {
     if (
       !this.isDevAddTakeoffSagaEnabled ||
-      (this.isAutoFittingsToggled && this.estimateLineItem.measureType === ItemMeasureType.Length)
+      !(this.isAutoFittingsToggled && this.estimateLineItem.measureType === ItemMeasureType.Length) // saveAnnotaion needs to be called for count items and for length item only if automatic fittings toggle is false
     ) {
       this.graphicalTakeoffFacade.saveAnnotations();
     }
