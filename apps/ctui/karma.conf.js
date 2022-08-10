@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../testreports/ctui',
       outputFile: 'ctui.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../testreports/ctui/coverage'),
       thresholds: {
         emitWarning: false,
