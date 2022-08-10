@@ -5,7 +5,6 @@ import { By } from '@angular/platform-browser';
 import { of, EMPTY } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { ContentSearchEventKeys } from '../../../models/events/content-search-event-keys';
 
 describe('ActionPanelComponent', () => {
   beforeEach(
@@ -204,52 +203,5 @@ describe('ActionPanelComponent', () => {
 
       expect(action).toEqual({ actionKey: 'createNewItem' });
     });
-  });
-
-  it('should emit that the addSearchItem action was clicked when the slider is open and another line item is selected', () => {
-    const selectedResults = <any>[{ id: 'id' }];
-    const selectedProvider = <any>{ key: 'key' };
-
-    const searchFacade = TestBed.inject(SearchFacade);
-    searchFacade.selectedSearchResults$ = of(selectedResults);
-    const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-    searchProviderFacade.selectedSearchProvider$ = of(selectedProvider);
-
-    const fixture = TestBed.createComponent(ActionPanelComponent);
-    const subject = fixture.componentInstance;
-    const actionClickedSpy = spyOn(subject.actionClicked, 'emit');
-    subject.shouldEmitItemOnSelection = true;
-
-    fixture.detectChanges();
-
-    expect(subject.selectedResults).toEqual(selectedResults);
-    expect(subject.selectedProvider).toEqual(selectedProvider);
-
-    expect(actionClickedSpy).toHaveBeenCalledTimes(1);
-    expect(actionClickedSpy).toHaveBeenCalledWith({
-      actionKey: ContentSearchEventKeys.actions.addSearchItem,
-      args: { providerKey: selectedProvider.key, data: selectedResults[0] },
-    });
-  });
-
-  it('should NOT emit that the addSearchItem action was clicked when a line item it is not selected', () => {
-    const selectedResults = <any>[{ id: 'id' }];
-    const selectedProvider = <any>{ key: 'key' };
-
-    const searchFacade = TestBed.inject(SearchFacade);
-    searchFacade.selectedSearchResults$ = of(selectedResults);
-    const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-    searchProviderFacade.selectedSearchProvider$ = of(selectedProvider);
-
-    const fixture = TestBed.createComponent(ActionPanelComponent);
-    const subject = fixture.componentInstance;
-    const actionClickedSpy = spyOn(subject.actionClicked, 'emit');
-
-    fixture.detectChanges();
-
-    expect(subject.selectedResults).toEqual(selectedResults);
-    expect(subject.selectedProvider).toEqual(selectedProvider);
-
-    expect(actionClickedSpy).not.toHaveBeenCalled();
   });
 });
