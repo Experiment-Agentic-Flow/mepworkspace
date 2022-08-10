@@ -161,7 +161,7 @@ export default class Utilities {
       object.selectable = false;
     }
 
-    if (object.type === 'circle' && object.groupType === AnnotationsConstants.GROUP_TYPE.arrow) {
+    if (object.type === 'circle' && (object.groupType === AnnotationsConstants.GROUP_TYPE.arrow || object.groupType === AnnotationsConstants.GROUP_TYPE.calibrationLine)) {
       object.lockRotation = true;
       object.lockScalingX = true;
       object.lockScalingY = true;
