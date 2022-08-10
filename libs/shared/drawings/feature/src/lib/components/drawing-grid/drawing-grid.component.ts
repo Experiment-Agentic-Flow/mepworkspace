@@ -48,7 +48,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
   drawingExportDisabled$: Observable<boolean>;
-  currentOrDefaultSortOrder: { sortBy: string, sortOrder: 'asc' | 'desc' } = undefined;
+  currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -70,37 +70,44 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.isBusy$ = this.drawingsFacade.busy$;
-    
-    this.drawingsFacade.activeSort$.pipe(takeWhile(() => this.alive), distinctUntilChanged()).subscribe(
-      (activeSort) => {
+
+    this.drawingsFacade.activeSort$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged()
+      )
+      .subscribe((activeSort) => {
         if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
           return;
         }
         this.currentOrDefaultSortOrder = activeSort;
 
         const { columns } = this.gridOptions;
-        columns.forEach(c => {
+        columns.forEach((c) => {
           delete c.sortOrder;
         });
-       const newCol = columns.find(c => c.dataField === activeSort.sortBy);
+        const newCol = columns.find((c) => c.dataField === activeSort.sortBy);
         newCol.sortOrder = activeSort.sortOrder as any;
         setTimeout(() => {
           if (this.currentOrDefaultSortOrder.sortBy !== 'name') {
             this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortIndex', 0);
-            this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
+            this.mepGrid.dxGrid?.instance?.columnOption(
+              this.currentOrDefaultSortOrder.sortBy,
+              'sortOrder',
+              this.currentOrDefaultSortOrder.sortOrder
+            );
 
             this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortIndex', 1);
             this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
           }
-       }, 0);
-       
+        }, 0);
+
         this.gridOptions = {
           ...this.gridOptions,
-          columns: [...columns, newCol]
+          columns: [...columns, newCol],
         };
         this.configureGridOptions();
-      }
-    )
+      });
   }
 
   dialogFns: DialogFnsType = { alert, custom };
@@ -225,22 +232,21 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
 
     this.gridOptions.onContentReady = ({ component }) => this.setSortingOrderInState(component);
+    this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
   }
   setSortingOrderInState(component) {
     const state = component.state();
-    const col = state.columns.find(c => c.sortOrder);
-    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder; 
-    if(sortBy !== col.name || sortOrder !== col.sortOrder){
+    const col = state.columns.find((c) => c.sortOrder);
+    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder;
+    if (sortBy !== col.name || sortOrder !== col.sortOrder) {
       this.currentOrDefaultSortOrder = {
         sortBy: col.name,
-        sortOrder: col.sortOrder
+        sortOrder: col.sortOrder,
       };
       if (col.sortIndex === 0) {
         this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
       }
-      
     }
-    
   }
 
   onToolbarPreparing(e) {
@@ -249,28 +255,48 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     items[index].location = 'before';
   }
 
+  onOptionChanged(e) {
+    if (e?.name === 'editing') {
+      if (e.value?.length === 1 && e.value[0].data?.scaleId) {
+        const selectedScale = this.scalesData.find((item) => item.id === e.value[0].data.scaleId);
+        const previousValue = this.drawings.filter((x) => e.value[0].key === x.id)[0].scale as Scale;
+        this.drawingsFacade.editDrawingScale(e.value[0].key, selectedScale, previousValue.id);
+        // const previousValue = this.scalesData.find((item) => item.id === e.previousValue[0]?.data.scaleId);
+        const previousScale = previousValue || selectedScale;
+        if (selectedScale?.scaleType !== ScaleType.NoScale && previousScale.scaleType !== ScaleType.NoScale) {
+          //note: no-scale can be selected only when there is no annotations exist,
+          //in this case no need to make un-necessory call to update
+          this.updateAnnotations(selectedScale, previousScale, e.value[0].key);
+        }
+      } else if (e.value?.length === 1 && e.value[0].data?.status) {
+        this.drawingsFacade.editDrawingStatus(e.value[0].key, e.value[0].data.status, e.previousValue[0]?.data.status);
+      }
+    }
+  }
+
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
-    } else if (updatePropertyName === 'scaleId') {
-      const selectedScale = this.scalesData.find((item) => item.id === event.newData[updatePropertyName]);
-      this.drawingsFacade.editDrawingScale(event.key, selectedScale, event.oldData[updatePropertyName]);
-      const previousValue = this.scalesData.find((item) => item.id === event.oldData[updatePropertyName]);
-      const previousScale = previousValue || selectedScale;
-      if (selectedScale?.scaleType !== ScaleType.NoScale && previousScale?.scaleType !== ScaleType.NoScale) {
-        //note: no-scale can be selected only when there is no annotations exist,
-        //in this case no need to make un-necessory call to update
-        this.updateAnnotations(selectedScale, previousScale, event.key);
-      }
-    } else if (updatePropertyName === 'status') {
-      this.drawingsFacade.editDrawingStatus(
-        event.key,
-        event.newData[updatePropertyName],
-        event.oldData[updatePropertyName]
-      );
-    }
+    } 
+    // else if (updatePropertyName === 'scaleId') {
+    //   const selectedScale = this.scalesData.find((item) => item.id === event.newData[updatePropertyName]);
+    //   this.drawingsFacade.editDrawingScale(event.key, selectedScale, event.oldData[updatePropertyName]);
+    //   const previousValue = this.scalesData.find((item) => item.id === event.oldData[updatePropertyName]);
+    //   const previousScale = previousValue || selectedScale;
+    //   if (selectedScale?.scaleType !== ScaleType.NoScale && previousScale?.scaleType !== ScaleType.NoScale) {
+    //     //note: no-scale can be selected only when there is no annotations exist,
+    //     //in this case no need to make un-necessory call to update
+    //     this.updateAnnotations(selectedScale, previousScale, event.key);
+    //   }
+    // } else if (updatePropertyName === 'status') {
+    //   this.drawingsFacade.editDrawingStatus(
+    //     event.key,
+    //     event.newData[updatePropertyName],
+    //     event.oldData[updatePropertyName]
+    //   );
+    // }
   };
 
   onRowUpdated = (event) => {
