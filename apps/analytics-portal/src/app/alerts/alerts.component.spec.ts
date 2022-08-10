@@ -18,6 +18,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HomeManufacturerComponent } from 'apps/analytics-portal/src/app/home/components/home-manufacturer/home-manufacturer.component';
 import { ErrorService } from '../services/error.service';
 import { MockErrorService } from '../../testing/mocks/mock-error.service';
+import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-alert-view-model';
+import { AlertSearchFiltersViewModel } from 'apps/analytics-portal/src/app/models/alert-search-filters-view-model';
 
 describe('AlertsComponent', () => {
   let component: AlertsComponent;
@@ -62,14 +64,16 @@ describe('AlertsComponent', () => {
   });
 
   it('should call getAlerts and init alerts on init', fakeAsync(() => {
-    const response = new ResponseModel<AlertViewModel[]>();
-    response.data = [new AlertViewModel()];
+    const response = new ResponseModel<GetAlertViewModel[]>();
+    const alert = new GetAlertViewModel();
+    alert.searchFilters = new AlertSearchFiltersViewModel();
+    response.data = [alert];
     const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(new BehaviorSubject(response));
     const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
     component.ngOnInit();
     tick(10);
     expect(getAlertsSpy).toHaveBeenCalled();
-    expect(setAlertsSpy).toHaveBeenCalledWith(response.data);
+    expect(setAlertsSpy).toHaveBeenCalledWith([new AlertViewModel()]);
   }));
 
   it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {

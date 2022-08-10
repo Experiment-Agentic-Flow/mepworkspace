@@ -48,6 +48,7 @@ describe('DrawingViewerComponent', () => {
       stateService.selectedSubJob$ = EMPTY;
       stateService.enableDetachedWindowSelect$ = of(true);
       stateService.selectedOrDefaultStyle$ = EMPTY;
+      stateService.allDrawings$ = EMPTY;
 
       canvasCallbackHandler = MockService(CanvasCallbackHandler);
       spyOnAllFunctions(canvasCallbackHandler);
@@ -65,12 +66,8 @@ describe('DrawingViewerComponent', () => {
       activatedRoute.queryParams = of({ drawingId: '1234' });
 
       drawingViewerStore = MockService(DrawingViewerStore);
-      drawingViewerStore.drawingsList$ = of([
-        { name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' },
-      ] as Drawing[]);
       drawingViewerStore.selectedDrawingId$ = of('test');
       drawingViewerStore.selectedDrawing$ = of({ id: 'drawing1' } as Drawing);
-      drawingViewerStore.loadDrawingsForEstimate = jasmine.createSpy();
       drawingViewerStore.updateSelectedDrawing = jasmine.createSpy();
 
       TestBed.overrideComponent(DrawingViewerComponent, {
@@ -123,16 +120,6 @@ describe('DrawingViewerComponent', () => {
   }
 
   describe('startSubscriptions', () => {
-    it('should call loadDrawingsForEstimate when the selected estimate changes ', () => {
-      activatedRoute.queryParams = of({ drawingId: null });
-      stateService.selectedEstimateId$ = of('1234');
-
-      createComponent();
-      component.startSubscriptions();
-
-      expect(drawingViewerStore.loadDrawingsForEstimate).toHaveBeenCalledWith('1234' as string);
-    });
-
     it('should set the active drawing to the one provided by the route parameters ', () => {
       activatedRoute.queryParams = of({ drawingId: 'drawing1' });
 
@@ -214,13 +201,13 @@ describe('DrawingViewerComponent', () => {
     it('should get list of drawings when no drawingSearchText', () => {
       createComponent();
       component.drawingSearchText.next('');
-      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      const stateService = TestBed.inject(StateService);
       const drawings = <any>[
         { name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' },
         { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
         { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
       ];
-      drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
+      stateService.allDrawings$ = hot('a', { a: drawings });
 
       component.defineObservables();
       fixture.detectChanges();
@@ -236,7 +223,8 @@ describe('DrawingViewerComponent', () => {
         { id: 'id2', name: 'abc', order: 3, isDigitalDrawing: true },
         { id: 'id3', name: 'def', order: 2, isDigitalDrawing: true },
       ];
-      drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
+      const stateService = TestBed.inject(StateService);
+      stateService.allDrawings$ = hot('a', { a: drawings });
       component.defineObservables();
       fixture.detectChanges();
 
@@ -251,9 +239,10 @@ describe('DrawingViewerComponent', () => {
     });
 
     it('should not return drawings when no drawings in state', () => {
+      const stateService = TestBed.inject(StateService);
       createComponent();
       component.drawingSearchText.next('');
-      drawingViewerStore.drawingsList$ = hot('a', { a: [] });
+      stateService.allDrawings$ = hot('a', { a: [] });
       component.defineObservables();
       fixture.detectChanges();
 
@@ -265,7 +254,7 @@ describe('DrawingViewerComponent', () => {
       createComponent();
       component.drawingSearchText.next('drawing1');
       const drawings = <any>[{ name: 'drawing1', scale: undefined }];
-      drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
+      stateService.allDrawings$ = hot('a', { a: drawings });
       component.defineObservables();
 
       fixture.detectChanges();
@@ -279,7 +268,7 @@ describe('DrawingViewerComponent', () => {
       createComponent();
       component.drawingSearchText.next('drawing1');
       const drawings = <any>[{ name: 'drawing1', scale: { id: 'test1' }, scaleId: 'test1' }];
-      drawingViewerStore.drawingsList$ = hot('a', { a: drawings });
+      stateService.allDrawings$ = hot('a', { a: drawings });
 
       component.defineObservables();
       fixture.detectChanges();
@@ -416,6 +405,26 @@ describe('DrawingViewerComponent', () => {
 
         expect(toastService.warning).toHaveBeenCalledWith('en.sharedAnnotations.multiPageRun.toast.deleteWarning');
       });
+    });
+  });
+
+  describe('onDataChanged', () => {
+    it('should call canvasCallbackHandler.handleDataCallback', () => {
+      createComponent();
+      const data = {
+        objects: [],
+        groupCount: { countedLength: 456.25 },
+        options: { runEnded: false, isNew: false },
+      };
+      const fakeEvent = {
+        action: 'save',
+        data,
+      };
+
+      component.activeDrawing = { id: 'drawingId' } as Drawing;
+      component.onDataChanged(fakeEvent);
+
+      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, {}, 'drawingId');
     });
   });
 

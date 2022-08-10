@@ -28,9 +28,7 @@ namespace liveCount_e2e.Steps.JobsSteps
     [Given(@"the estimator deletes all existing jobs")]
     public void GivenTheUserDeletesAllExistingJobs()
     {
-      // *** 4/18/2022 - This is to be commented out as the LCN logins are under the company ROBCO.
-      // *** Until the logins are moved to a separate company (pending), this method could potentially delete dev jobs and should not be used
-      //_jobsHelper.DeleteAllJobs();
+      _jobsHelper.DeleteAllJobs();
     }
 
     [When(@"the estimator creates a new job without name")]
