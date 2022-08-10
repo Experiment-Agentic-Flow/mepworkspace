@@ -1,0 +1,22 @@
+{
+  "Roles": {
+    "Contractor": {
+      "DefaultPage": "Reports",
+      "SecondPage": "Home",
+      "ThirdPage": "Contacts",
+      "HelpPage": "Help"
+    },
+    "Internal": {
+      "DefaultPage": "Reports",
+      "SecondPage": "Home",
+      "HelpPage": "Help"
+    },
+    "Manufacturer": {
+      "DefaultPage": "Home",
+      "SecondPage": "Reports",
+      "ThirdPage": "Contacts",
+      "FourthPage": "Alerts",
+      "HelpPage": "Help"
+    }
+  }
+}
