@@ -6,7 +6,7 @@ import groupBy from 'lodash/groupBy';
 import pull from 'lodash/pull';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
-import CallbackHandler from './callback-handler';
+import CallbackInvoker from './callback-invoker';
 import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
@@ -124,7 +124,7 @@ export class AnnotationDeleteProcessor {
       if (objects[0]?.takeoffId) {
         this.annotationReverter.revert();
       }
-      CallbackHandler.invokeDeleteAnnotationCallBack(objects[0]);
+      CallbackInvoker.invokeDeleteAnnotationCallBack(objects[0]);
     }
 
     this.annotationReverter.clearObjectsToRevert();
@@ -149,7 +149,7 @@ export class AnnotationDeleteProcessor {
     const queuedObjectsToDelete = [];
 
     if (removeGroup === false && object.type === 'line') {
-      CallbackHandler.invokeDeletePrevented({
+      CallbackInvoker.invokeDeletePrevented({
         object,
         reason: 'cannotDeleteLine',
       });
@@ -165,7 +165,7 @@ export class AnnotationDeleteProcessor {
     } else {
        if ((connectedObjects[0].multiPageId && connectedObjects.length <= 3)
          || (object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING')) {
-        CallbackHandler.invokeDeletePrevented({
+        CallbackInvoker.invokeDeletePrevented({
           object,
           reason: 'cannotDeleteMultiDrawingLink',
         });
@@ -179,7 +179,7 @@ export class AnnotationDeleteProcessor {
           connectedObjects[0].groupType === GROUP_TYPE.searchResults)) ||  ( connectedObjects.length <= 3 &&
             connectedObjects[0].groupType === GROUP_TYPE.connectedLine ))
       ) {
-        CallbackHandler.invokeDeletePrevented({
+        CallbackInvoker.invokeDeletePrevented({
           object,
           reason: 'cannotDeleteLastLinkedPoint',
         });
@@ -202,7 +202,7 @@ export class AnnotationDeleteProcessor {
           (connectedObjects[0].groupType === GROUP_TYPE.connectedLine ||
             connectedObjects[0].groupType === GROUP_TYPE.highlighterLine)
         ) {
-          CallbackHandler.invokeDeletePrevented({
+          CallbackInvoker.invokeDeletePrevented({
             object,
             reason: 'cannotDeleteAnyMoreIndividualPoints',
           });
@@ -245,7 +245,7 @@ export class AnnotationDeleteProcessor {
       { annotationGroup: { id: selectedGroup[0].linkedView.linkedViewPartnerGroupId,  annotations:[] }, crudOperation: 'delete' },
     ];
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
       type: 'data',
       action: 'saveGroups',

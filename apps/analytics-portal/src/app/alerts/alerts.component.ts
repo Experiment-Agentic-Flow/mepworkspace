@@ -1,7 +1,9 @@
 import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
+import { CommodityViewModel } from 'apps/analytics-portal/src/app/models/commodity-view-model';
 import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
+import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-alert-view-model';
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
 import { CustomerService } from 'apps/analytics-portal/src/app/services/customer.service';
@@ -44,11 +46,33 @@ export class AlertsComponent implements OnInit, OnDestroy {
       this.router.navigateByUrl('/home');
     }
     this.stateService.showModalProgress('Getting Alerts...');
-    this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<AlertViewModel[]>) => {
-      const alerts = response ? response.data : [];
+    this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<GetAlertViewModel[]>) => {
+      const alerts: AlertViewModel[] = [];
+      const catalogKeys: CommodityViewModel[] = [];
+      console.log(JSON.stringify(response.data));
+      if(response !== null) {
+        for(let i = 0; i < response.data.length; i++) {
+          const alert = response.data[i];
+          alerts.push(new AlertViewModel(
+            alert.alertDefinitionId,
+            alert.trigger,
+            alert.count,
+            alert.monitor,
+            alert.ads,
+            alert.searchFilters.companies,
+            alert.searchFilters.commodities,
+            alert.name,
+            alert.dataStartDate,
+            alert.dataEndDate,
+            alert.notificationEndDate,
+            alert.isNotifiedByEmail
+          ));
+      }
+      }
       this.stateService.setAlerts(alerts? alerts: []);
       this.stateService.hideModalProgress();
     }, () =>{
+      this.stateService.hideModalProgress();
       this.errorService.navigateToErrorPage();
     }));
     this.items = this.stateService.alerts$;
