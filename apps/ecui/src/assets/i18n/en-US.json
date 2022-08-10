@@ -78,7 +78,7 @@
     "title-est": "Estimate WBS Table",
     "addButton": "Add Level {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
-    "breadcrumbTitle": "WORK BREAKDOWN STRUCTURES",
+    "breadcrumbTitle": "Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
     "modalPopup": {
       "deleteConfirmationTitle": "Confirm delete of WBS Item",
@@ -217,7 +217,7 @@
   },
   "costTypes": {
     "title": "Cost Types System-Level Table",
-    "breadcrumbTitle": "COST TYPES",
+    "breadcrumbTitle": "Cost Types",
     "breadcrumbTableName": "COST TYPE TABLE",
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
@@ -247,7 +247,7 @@
   },
   "units": {
     "title": "Units System-Level Table",
-    "breadcrumbTitle": "UNITS",
+    "breadcrumbTitle": "Units",
     "breadcrumbTableName": "UNITS TABLE",
     "addButton": "Add",
     "addSuccess": "Unit successfully added",
@@ -302,8 +302,8 @@
   },
   "formulas": {
     "title": "Formulas System-Level Table",
-    "breadcrumbTitle": "FORMULAS",
-    "breadcrumbTableName": "FORMULAS TABLE",
+    "breadcrumbTitle": "Formulas",
+    "breadcrumbTableName": "Formulas Table",
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
     "deleteSuccess": "Formula successfully deleted",
@@ -323,7 +323,7 @@
   },
   "editFormula": {
     "title": "EDIT SYSTEM FORMULA",
-    "breadcrumb": "FORMULAS TABLE",
+    "breadcrumb": "Formulas Table",
     "breadcrumbFormula": "FORMULA",
     "formulaName": "Formula Name",
     "formulaNamePlaceHolder": "Enter a unique formula name",
@@ -1314,7 +1314,7 @@
       "description": "Description",
       "lastModifiedBy": "Last Modified By",
       "modifiedDate": "Modified Date",
-      "breadcrumbTitle": "PROJECTS",
+      "breadcrumbTitle": "Projects",
       "breadcrumbTableName": "PROJECT INVENTORY",
       "unableToGetProject": "Unable to get project"
     },
