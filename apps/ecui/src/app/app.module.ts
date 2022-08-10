@@ -200,7 +200,8 @@ import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import { autocountConfig } from './module-configs/autocount.config';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
-
+import * as fromOrchestration from './+state/orchestration.reducer';
+import { OrchestrationFacade } from './+state/orchestration.facade';
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
@@ -227,6 +228,7 @@ const env = browserWindow['__environment'] || {};
       useValue: defaultsTranslocoConfig as TranslocoConfig,
     },
     translocoLoader,
+    OrchestrationFacade,
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
@@ -322,6 +324,7 @@ const env = browserWindow['__environment'] || {};
         strictActionSerializability: false,
       },
     }),
+    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     // StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
     // StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     // EffectsModule.forFeature([LicenseEffects]),

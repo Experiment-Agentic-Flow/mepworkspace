@@ -60,12 +60,27 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: [DrawingsResolver]
   },
-  { path: "takeoff", redirectTo: "graphical-takeoff", pathMatch: 'full' },
+  { path: 'takeoff', redirectTo: "graphical-takeoff", pathMatch: 'full' },
   {
-    path: "graphical-takeoff",
+    path: 'graphical-takeoff',
     loadChildren: () =>
       import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard]
+  },
+  {
+    path: 'settings',
+    loadChildren: () =>
+      import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: false,
+    },
   },
   {
     path: 'customers',

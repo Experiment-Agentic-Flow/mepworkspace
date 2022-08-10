@@ -62,6 +62,7 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
           createdEstimateId: action.payload.id,
           estimateList: [...state.estimateList, action.payload],
           selectedId: action.payload.id,
+          selectedEstimate: action.payload
         }
       }
       else {

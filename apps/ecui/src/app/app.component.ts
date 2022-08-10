@@ -44,6 +44,7 @@ export class AppComponent implements OnInit {
   estimateURL: string;
   projectURL: string;
   drawingsURL: string;
+  graphicalTakeoffURL: string;
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -91,6 +92,7 @@ export class AppComponent implements OnInit {
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
     this.drawingsURL = '/drawings';
+    this.graphicalTakeoffURL = '/graphical-takeoff';
 
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
@@ -323,7 +325,7 @@ export class AppComponent implements OnInit {
       },
       {
         text: this.translation.translate('takeoff.title'),
-        link: '/drawings',
+        link: '/takeoff',
         icon: 'launch_new',
         selected: false,
         featureName: 'Twine_2DTO',
