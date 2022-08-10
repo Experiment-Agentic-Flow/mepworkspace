@@ -54,7 +54,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
-  isDevAddTakeoffSagaEnabled: boolean;
+  isDevAddTakeoffSagaEnabled: boolean = false;
   isAutoFittingsToggled: boolean;
   estimateLineItem: EstimateLineItem;
 
