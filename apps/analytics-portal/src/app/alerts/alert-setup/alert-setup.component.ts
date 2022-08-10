@@ -261,8 +261,8 @@ export class AlertSetupComponent implements OnInit {
       trigger: +AlertTrigger[this.alertForm.value.triggerSelection],
       count: this.alertForm.value.triggerCount,
       monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
-      ads: this.alertForm.value.selectedAds.length === 0 ? null : this.alertForm.value.selectedAds,
-      companies: [],
+      ads: this.adSelection ? this.alertForm.value.selectedAds : null,
+      companies: this.checkCompanies(),
       commodities: this.sortCommodities(),
       dataEndDate: this.convertToUtc(this.alertForm.value.start[1]),
       dataStartDate: this.convertToUtc(this.alertForm.value.start[0]),
@@ -330,17 +330,20 @@ export class AlertSetupComponent implements OnInit {
 
   checkCompanies() {
     // Convert all selected to empty array
-    if(this.alertForm.value.companies.length === 0){
+    if(!this.searchSelection){
       return null;
     }
-    if(this.alertForm.value.companies.length === this.companySelect.length){
-      return [];
+    else{
+      return null;
     }
-    return this.alertForm.value.companies;
+   // else if(this.alertForm.value.companies.length === this.companySelect.length){
+     // return [];
+   // }
+   // return this.alertForm.value.companies;
   }
 
   sortCommodities() {
-    if(this.alertForm.value.catalogNumbers.length === 0){
+    if(!this.searchSelection){
       return null;
     }
     // All selected to empty array
