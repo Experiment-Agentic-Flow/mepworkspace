@@ -7,6 +7,7 @@ import { combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { SentNotificationMessage } from './models/notification-message';
+import { DetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 
 @Injectable({
   providedIn: 'root',
@@ -18,7 +19,8 @@ export class NotificationsSender implements OnDestroy {
     private activeCanvasService: ActiveCanvasService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
-    private drawingsFacade: DrawingsFacade
+    private drawingsFacade: DrawingsFacade,
+    private detachedWindowService: DetachedWindowService
   ) {}
 
   ngOnDestroy() {
@@ -26,6 +28,10 @@ export class NotificationsSender implements OnDestroy {
   }
 
   initialize(sendMessageCallback: (message: SentNotificationMessage) => void) {
+    if (this.detachedWindowService.isThisWindowDetached()) {
+      return;
+    }
+
     this.annotationsFacade.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe(({ annotationGroupIds }) => {
       this.getTakeoffData(annotationGroupIds)
         .pipe(filter((data) => Boolean(data)))

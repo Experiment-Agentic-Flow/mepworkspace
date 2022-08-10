@@ -15,6 +15,7 @@ export class AlertsService {
   }
 
   public createAlert(alert: AlertViewModel) {
+    console.log(alert);
     return this.http.post(`${environment.notificationServiceUrl}Alerts/AlertDefinitions`, alert);
   }
 
