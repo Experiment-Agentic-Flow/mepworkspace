@@ -73,6 +73,15 @@ export class AlertSetupComponent implements OnInit {
     }
   }
 
+  public get catalogsSelected() {
+    if(this.alertForm.value.catalogNumbers.length === this.catalogNumberSelect.length){
+      return 'all';
+    }
+    else{
+      return this.alertForm.value.catalogNumbers.length;
+    }
+  }
+
 
   ngOnInit(): void {
     this.alertForm = new FormGroup({
@@ -369,7 +378,6 @@ export class AlertSetupComponent implements OnInit {
     selectedCommodities.push(current);
     return selectedCommodities;
   }
-
 
   selectAllCatalogs() {
     this.alertForm.patchValue({
