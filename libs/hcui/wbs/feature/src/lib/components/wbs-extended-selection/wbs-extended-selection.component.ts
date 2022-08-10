@@ -142,40 +142,13 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.setMinAndMaxPopupWidth(e);
   }
 
-  // set min and max width of wbs dropdown base on longer wbs string or column width
+  // set width of wbs dropdown
   private setMinAndMaxPopupWidth(e: any) {
     let popup = e.component.content().parentNode;
 
-    let columnWidth = Number(popup.style.width?.slice(0, -2));
-
-    let maxCharNumber = 1;
-    const maxWidth = 300;
-
-    e.component.getDataSource()?._items?.forEach((item) => {
-      let charNumber = 0;
-      if (item.items?.length > 0) {// This is for items on panel for takoff item
-        return;
-      } else {
-        charNumber = item.nodeName.length > maxCharNumber ? item.nodeName.length : maxCharNumber;
-      }
-      maxCharNumber = charNumber > maxCharNumber ? charNumber : maxCharNumber;
-    });
-
-    if( maxCharNumber == 1) {
-      return;
-    }
-
-    let minWidthCh = maxCharNumber * 7;
-
-    if (minWidthCh > columnWidth && columnWidth < maxWidth) {
-      if (minWidthCh > maxWidth) {
-        popup.style.minWidth = maxWidth + 'px';
-      } else {
-        popup.style.minWidth = minWidthCh + 'ch';
-      }
-      popup.style.maxWidth = maxWidth + 'px';
-      e.component.content().style.maxWidth = maxWidth + 'px';
-    }
+    const maxWidth = '300px';
+    popup.style.width = maxWidth;
+    e.component.content().style.width = maxWidth;
   }
 
   onManageWbsClicked() {
