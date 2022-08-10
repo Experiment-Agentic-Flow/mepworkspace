@@ -98,6 +98,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onRowPrepared = this.onRowPrepared;
     this.gridOptions.filterRow.visible = true;
+    this.gridOptions.cellHintEnabled = true;
   }
 
   updateDataSource() {
@@ -145,28 +146,36 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   private setMinAndMaxPopupWidth(e: any) {
     let popup = e.component.content().parentNode;
 
-    let popupWidth = Number(popup.style.width?.slice(0, -2));
+    let columnWidth = Number(popup.style.width?.slice(0, -2));
 
     let maxCharNumber = 1;
+    const maxWidth = 300;
 
-    e.component.getDataSource()._items.forEach((item) => {
+    e.component.getDataSource()?._items?.forEach((item) => {
       let charNumber = 0;
       if (item.items?.length > 0) {// This is for items on panel for takoff item
-        item.items.forEach((wbs) => {
-          charNumber = wbs.nodeName.length > charNumber ? wbs.nodeName.length : charNumber;
-        });
+        return;
       } else {
         charNumber = item.nodeName.length > maxCharNumber ? item.nodeName.length : maxCharNumber;
       }
       maxCharNumber = charNumber > maxCharNumber ? charNumber : maxCharNumber;
     });
 
-    let minWidthCh = maxCharNumber * 1.70;
-
-    if (minWidthCh > popupWidth / 7) {
-      popup.style.minWidth = minWidthCh + 'ch';
+    if( maxCharNumber == 1) {
+      return;
     }
-    popup.style.maxWidth = "500px";
+
+    let minWidthCh = maxCharNumber * 7;
+
+    if (minWidthCh > columnWidth && columnWidth < maxWidth) {
+      if (minWidthCh > maxWidth) {
+        popup.style.minWidth = maxWidth + 'px';
+      } else {
+        popup.style.minWidth = minWidthCh + 'ch';
+      }
+      popup.style.maxWidth = maxWidth + 'px';
+      e.component.content().style.maxWidth = maxWidth + 'px';
+    }
   }
 
   onManageWbsClicked() {
