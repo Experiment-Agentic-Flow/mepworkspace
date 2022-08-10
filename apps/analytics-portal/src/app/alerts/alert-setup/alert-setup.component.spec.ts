@@ -264,6 +264,9 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should return an array of the correct size from sortCommodities', () => {
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
     component.alertForm.value.catalogNumbers = [
       {
         catalogKey: 'key1',
@@ -286,7 +289,7 @@ describe('AlertSetupComponent', () => {
     const commodities = component.sortCommodities();
     expect(commodities.length).toEqual(2);
   });
-
+  /*
   it('should return an array of the correct size from checkCompanies', () => {
     component.alertForm.value.companies = [
       {
@@ -304,8 +307,11 @@ describe('AlertSetupComponent', () => {
     const companies = component.checkCompanies();
     expect(companies.length).toEqual(2);
   });
-
+  */
   it('should return an empty array from sortCommodities if all catalog numbers are selected', () => {
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
     component.alertForm.value.catalogNumbers = [
       {
         catalogKey: 'key1',
@@ -331,7 +337,7 @@ describe('AlertSetupComponent', () => {
     const commodities = component.sortCommodities();
     expect(commodities.length).toEqual(0);
   });
-
+  /*
   it('should return an empty array from checkCompanies if all companies are selected', () => {
     component.alertForm.value.companies = [
       {
@@ -362,6 +368,7 @@ describe('AlertSetupComponent', () => {
     const companies = component.checkCompanies();
     expect(companies.length).toEqual(0);
   });
+  */
 
   it('should return true from searchCommodities if the search term is in a commodity name', () => {
     const item = {
