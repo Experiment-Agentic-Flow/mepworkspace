@@ -192,6 +192,7 @@ export class LayersEffects {
             styleReferenceId: action.styleId,
           },
         };
+        
         return this.organizerService.editNode(nodeToCreate).pipe(
           map((result) => {
             if (result.response.ok) {
