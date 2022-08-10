@@ -9,6 +9,7 @@
 
 .form-container{
     text-align: center;
+    overflow:visible;
 }
 
 #start-date{
@@ -46,6 +47,7 @@ input{
     text-align: left;
     padding: 20px 20px 20px 20px;
     overflow: auto;
+    overflow:visible;
 }
 
 .next-button{

@@ -106,8 +106,8 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     });
   }
 
-  notifyOpenWbsItems(wbsType: WbsTypeDto) {
-    this.openWbsItems.emit({wbsTypeId: wbsType.rootWorkBreakDownTypeId, caller: 'estimate-wbs'});
+  notifyOpenWbsItems(wbsHierarchy: WbsHierarchy) {
+    this.openWbsItems.emit({wbsTypeId: wbsHierarchy.id, caller: 'estimate-wbs'});
   }
 
   onOpenSidePanel() {

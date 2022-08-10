@@ -7,7 +7,7 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PatternUtils } from '../core/utilities.pattern';
@@ -136,7 +136,7 @@ export default class PatternSearchTool extends AnnotationTool {
         points = points.map((point) => Calculate.getPatternCoordsFromCanvasCoords(point.x, point.y));
       }
 
-      CallbackHandler.invokePatternSearchArea({
+      CallbackInvoker.invokePatternSearchArea({
         patternWidth,
         patternHeight,
         patternX,

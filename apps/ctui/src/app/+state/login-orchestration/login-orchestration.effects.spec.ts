@@ -22,7 +22,7 @@ import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 describe('LoginOrchestrationEffects', () => {
-  let actions$: Observable<any>;
+  let actions$;
 
   beforeEach(() => {
     const router: Router = {
