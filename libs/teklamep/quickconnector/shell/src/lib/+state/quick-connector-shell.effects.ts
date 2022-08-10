@@ -70,6 +70,7 @@ export class QCEffects {
             sol.uniqueArticleData.map((data) => {
               if (data.trimbleId === ent.id) {
                 data.descriptionToDisplay = this.getDescription(ent);
+                data.trimbnail = ent.trimbnail;
               }
             });
           });

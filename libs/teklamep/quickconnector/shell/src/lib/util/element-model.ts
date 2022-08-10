@@ -6,6 +6,7 @@ export class UniqueArticleData {
     count: number;
     trimbleId: string;
     descriptionToDisplay: string;
+    trimbnail: string;
   }
   
   export class NodeSolution {
@@ -17,6 +18,7 @@ export class UniqueArticleData {
   export class Entity {
    id: string;
    catalogArticleProperties: Object;
+   trimbnail: string;
   }
   
   export const selectedItemCss = 'selected-item';

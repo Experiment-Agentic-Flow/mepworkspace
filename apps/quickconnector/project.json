@@ -21,7 +21,22 @@
         "assets": [
           "apps/quickconnector/src/favicon.ico",  
           "apps/quickconnector/src/assets",
-          "apps/quickconnector/src/index"
+          "apps/quickconnector/src/index",
+          {
+            "glob": "**/*",
+            "input": "webgl-viewer/images/",
+            "output": "/images/"
+          },
+          {
+            "glob": "**/*",
+            "input": "webgl-viewer/fonts/",
+            "output": "/fonts/"
+          },
+          {
+            "glob": "**/*",
+            "input": "webgl-viewer-plugin-trimbim/dist/workers/",
+            "output": "/dist/workers/"
+          }
         ],
         "styles": [
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
