@@ -2099,4 +2099,38 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[2].description).toEqual(null);
     });
   });
+
+  it('should set the saved annotation in annotationGroups and currentAnnotation to null on saveAnnotationGroupBySagaSuccess', () => {
+    const newAnnotationGroup: AnnotationGroup = {
+      id: '111',
+      annotations: [],
+      drawingId: '222',
+      estimateId: '333',
+      estimateLineItemId: '999',
+      measureType: 'count',
+    };
+    const currentState = {
+      annotationGroups: [
+        {
+          id: 'groupId1',
+          estimateLineItemId: 'takeoffId_1',
+          annotations: [],
+          description: null,
+        },
+      ],
+      currentAnnotation: {
+        id: '112',
+      },
+    } as AnnotationsState;
+
+    const action = annotationsActions.saveAnnotationGroupBySagaSuccess(newAnnotationGroup);
+
+    const result: AnnotationsState = annotationsReducer(currentState, action);
+
+    expect(result).toBeDefined();
+    expect(result.annotationGroups.length).toEqual(2);
+    expect(result.annotationGroups[1]).toEqual(newAnnotationGroup);
+    expect(result.isCanvasRefreshEnabled).toBe(false);
+    expect(result.currentAnnotation).toBeNull();
+  });
 });
