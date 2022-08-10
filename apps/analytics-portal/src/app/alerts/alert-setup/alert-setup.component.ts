@@ -93,7 +93,6 @@ export class AlertSetupComponent implements OnInit {
          [Validators.required, this.dateValidator(1)]),
     });
 
-
     this.userEmail = this.stateService.currentUser.email;
 
     if (this.alert.trigger !== AlertTrigger.Count){
