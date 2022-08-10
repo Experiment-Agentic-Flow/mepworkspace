@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ApplicationSettingsError, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   GetSession,
   MepAuthenticateActionTypes,
