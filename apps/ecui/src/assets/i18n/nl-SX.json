@@ -78,7 +78,7 @@
     "title-est": "nl - Estimate Wbs Table",
     "addButton": "Niveau Toevogen {{value}}",
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
-    "breadcrumbTitle": "WERKVERDELINGSSTRUCTUREN (WBS)",
+    "breadcrumbTitle": "nl - Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
     "modalPopup": {
       "deleteConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
@@ -215,7 +215,7 @@
   },
   "costTypes": {
     "title": "Kostentypen systeemniveautabel",
-    "breadcrumbTitle": "KOSTENTYPEN",
+    "breadcrumbTitle": "nl - Cost Types",
     "breadcrumbTableName": "KOSTENTYPENTABEL",
     "addButton": "Toevoegen\t",
     "addSuccess": "Kostentype is toegevoegd.",
@@ -245,7 +245,7 @@
   },
   "units": {
     "title": "Eenheden systeemniveautabel",
-    "breadcrumbTitle": "EENHEDEN",
+    "breadcrumbTitle": "nl - Units",
     "breadcrumbTableName": "EENHEDENTABEL",
     "addButton": "Toevoegen",
     "addSuccess": "Eenheid is toegevoegd",
@@ -301,8 +301,8 @@
 
   "formulas": {
     "title": "nl - Formulas System-Level Table",
-    "breadcrumbTitle": "nl - FORMULAS",
-    "breadcrumbTableName": "nl - FORMULAS TABLE",
+    "breadcrumbTitle": "nl - Formulas",
+    "breadcrumbTableName": "nl - Formulas Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
     "deleteSuccess": "nl - Formula successfully deleted",
@@ -322,7 +322,7 @@
   },
   "editFormula": {
     "title": "nl - EDIT SYSTEM FORMULA",
-    "breadcrumb": "nl - FORMULAS TABLE",
+    "breadcrumb": "nl - Formulas Table",
     "breadcrumbFormula": "nl - FORMULA",
     "formulaName": "nl - Formula Name",
     "formulaNamePlaceHolder": "nl - Enter a unique formula name",
@@ -1297,7 +1297,7 @@
       "description": "nl - Description",
       "lastModifiedBy": "nl - Last Modified By",
       "modifiedDate": "nl - Modified Date",
-      "breadcrumbTitle": "nl - PROJECTS",
+      "breadcrumbTitle": "nl - Projects",
       "breadcrumbTableName": "nl - PROJECT INVENTORY",
       "unableToGetProject": "nl - Unable to get project"
     },

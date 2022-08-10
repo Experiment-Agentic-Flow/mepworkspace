@@ -46,6 +46,7 @@ export class BreadcrumbItem {
   get isRouteItem(): boolean { return typeof this.route === "string" && this.clickEventArg === undefined; }  
 
   static createClickItem(label: string, clickArg: any) {
+    label = label.toLowerCase().split(' ').map((s) => s.charAt(0).toUpperCase() + s.substring(1)).join(' ');
     return new BreadcrumbItem(label, undefined, clickArg);
   }
 
@@ -54,6 +55,8 @@ export class BreadcrumbItem {
   }
 
   static createLabelItem(label: string) {
+    //Lower remaining text
+    label = label.toLowerCase().split(' ').map((s) => s.charAt(0).toUpperCase() + s.substring(1)).join(' ');
     return new BreadcrumbItem(label);
   }
 }
