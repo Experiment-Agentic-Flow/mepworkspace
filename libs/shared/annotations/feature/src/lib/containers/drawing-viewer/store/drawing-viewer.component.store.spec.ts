@@ -49,10 +49,12 @@ describe('DrawingViewerStore', () => {
     });
 
     it('selectedDrawing$ should return selectedDrawing from state', (done) => {
+      const stateService = TestBed.inject(StateService);
+      stateService.allDrawings$ = of([{ id: 'test' }] as Drawing[]);
+
+      const selectedDrawing = <any>{ id: 'test' };
       const drawingViewerStore = TestBed.inject(DrawingViewerStore);
       drawingViewerStore.setState(<any>{ selectedDrawing: null });
-      const selectedDrawing = <any>{ id: 'test' };
-      drawingViewerStore.allDrawings = [{ id: 'test' }] as Drawing[];
 
       drawingViewerStore.setState(<any>{
         selectedDrawing: selectedDrawing,
@@ -80,14 +82,4 @@ describe('DrawingViewerStore', () => {
     });
   });
 
-  describe('ngOnDestroy', () => {
-    it('should call next on unsubscribe to terminate subscriptions', () => {
-      const drawingViewerStore: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
-      const subSpy = spyOn(drawingViewerStore.unsubscribe, 'next');
-
-      drawingViewerStore.ngOnDestroy();
-
-      expect(subSpy).toHaveBeenCalled();
-    });
-  });
 });
