@@ -68,7 +68,6 @@ describe('DrawingViewerComponent', () => {
       drawingViewerStore = MockService(DrawingViewerStore);
       drawingViewerStore.selectedDrawingId$ = of('test');
       drawingViewerStore.selectedDrawing$ = of({ id: 'drawing1' } as Drawing);
-      drawingViewerStore.loadDrawingsForEstimate = jasmine.createSpy();
       drawingViewerStore.updateSelectedDrawing = jasmine.createSpy();
 
       TestBed.overrideComponent(DrawingViewerComponent, {
@@ -121,16 +120,6 @@ describe('DrawingViewerComponent', () => {
   }
 
   describe('startSubscriptions', () => {
-    it('should call loadDrawingsForEstimate when the selected estimate changes ', () => {
-      activatedRoute.queryParams = of({ drawingId: null });
-      stateService.selectedEstimateId$ = of('1234');
-
-      createComponent();
-      component.startSubscriptions();
-
-      expect(drawingViewerStore.loadDrawingsForEstimate).toHaveBeenCalledWith('1234' as string);
-    });
-
     it('should set the active drawing to the one provided by the route parameters ', () => {
       activatedRoute.queryParams = of({ drawingId: 'drawing1' });
 
