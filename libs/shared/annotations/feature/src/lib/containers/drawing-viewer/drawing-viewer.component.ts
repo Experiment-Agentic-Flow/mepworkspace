@@ -9,12 +9,12 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 
 @Component({
@@ -60,10 +60,10 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   constructor(
     private activatedRoute: ActivatedRoute,
     private annotationSerializer: AnnotationSerializer,
-    private annotationsFacade: AnnotationsFacade,
     private canvasCallbackHandler: CanvasCallbackHandler,
-    private drawingViewerStore: DrawingViewerStore,
+    private drawingViewerStore: DrawingViewerStore,    
     private multiWindowService: MultiWindowService,
+    private annotationsFacade: AnnotationsFacade,
     private stateService: StateService,
     private toastService: ToastService,
     private translocoService: TranslocoService
@@ -103,7 +103,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe),
         filter((drawing) => !!drawing)
       )
-      .subscribe((drawing) => {
+      .subscribe((drawing) => {                        
         this.drawingChanged = this.activeDrawing?.id !== drawing.id;
         this.activeDrawing = drawing;
 
@@ -254,5 +254,9 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+  }
+
+  onDataChanged(event: any) {
+    this.canvasCallbackHandler.handleDataCallback(event, {}, this.activeDrawing.id);
   }
 }
