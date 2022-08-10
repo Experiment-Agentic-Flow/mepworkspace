@@ -8,14 +8,14 @@ Scenario: user creates New Folder
 
 	Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Delete Folder
 	Given the user for <regionIndustry> has logged in
@@ -24,14 +24,14 @@ Scenario: Delete Folder
 
 	Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Edit Folder
 	Given the user for <regionIndustry> has logged in
@@ -40,14 +40,14 @@ Scenario: Edit Folder
 
 	Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: user creates New Item List
 	Given the user for <regionIndustry> has logged in
@@ -56,14 +56,14 @@ Scenario: user creates New Item List
 
 	Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Delete Item List
 	Given the user for <regionIndustry> has logged in
@@ -72,14 +72,14 @@ Scenario: Delete Item List
 
 	Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Edit Item List
 	Given the user for <regionIndustry> has logged in
@@ -88,11 +88,11 @@ Scenario: Edit Item List
 
 	Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |

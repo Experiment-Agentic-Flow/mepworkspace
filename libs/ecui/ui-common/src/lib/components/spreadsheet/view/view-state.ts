@@ -46,6 +46,7 @@ export class ViewState {//extends SpreadsheetViewState {
     // so we catch nested batch calls
     private _batchForRefresh = { count: 0, reason: ViewTableRowsChangedReason.view, selectedId: "", selectedFieldName: "" };
 
+    public itemsHaveLevels: boolean;
     public doSyncViewChange = false;
     public readOnlyViewInfo: boolean;
     // TODO: Uncomment when needed
@@ -607,15 +608,15 @@ export class ViewState {//extends SpreadsheetViewState {
             this._grid.updateRows(rows);
     }
 
-    public invalidateGrid() {
+    public invalidateGrid(fullRefresh = true) {
         if (this._grid)
-            this._grid.invalidate(true);
+            this._grid.invalidate(fullRefresh);
     }
 
     public getSelectedColumnIndexes(): number[] {
         let temp: number[] = [];
         if (this._grid)
-            temp = this._grid.getSelectedColumnsIndexes();
+            temp = this._grid.getSelectedColumnIndexes();
 
         return temp;
     }

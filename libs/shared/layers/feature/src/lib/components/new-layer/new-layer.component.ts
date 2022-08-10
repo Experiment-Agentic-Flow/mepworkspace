@@ -48,7 +48,7 @@ export class NewLayerComponent implements OnInit {
       this.layersFacade.createLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
     }
     else{
-      this.layersFacade.editLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
+      this.layersFacade.editLayer(this.layer.id, this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
     }
 
   }

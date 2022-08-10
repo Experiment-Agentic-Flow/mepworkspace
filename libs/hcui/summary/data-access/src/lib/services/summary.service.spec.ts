@@ -1,4 +1,4 @@
-import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimates/model';
+import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
 import { TestBed } from '@angular/core/testing';
 import { SummaryService } from './summary.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -10,7 +10,7 @@ describe('Summary Service', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [SummaryService, { provide: SummaryDataAccessConfig, useValue: {} }]
+      providers: [SummaryService, { provide: SummaryDataAccessConfig, useValue: {} }],
     });
   });
 
@@ -47,10 +47,12 @@ describe('Summary Service', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject: SummaryService = TestBed.inject(SummaryService);
-      const drawings = [{
-        id: '123',
-        name: 'smokeyDrawing',
-      }] as Drawing[];
+      const drawings = [
+        {
+          id: '123',
+          name: 'smokeyDrawing',
+        },
+      ] as Drawing[];
       const estimate: Estimate = new EstimateViewModel('test');
       estimate.id = '456';
       estimate.name = 'smokeyEstimate';
@@ -73,14 +75,16 @@ describe('Summary Service', () => {
 
       let data: TakeoffSummary;
 
-      const drawings = [{
-        id: '123',
-        name: 'smokeyDrawing',
-      }] as Drawing[];
+      const drawings = [
+        {
+          id: '123',
+          name: 'smokeyDrawing',
+        },
+      ] as Drawing[];
       const estimate: Estimate = new EstimateViewModel('test');
       estimate.id = 'summary-item-id';
       estimate.name = 'smokeyEstimate';
-      const result = subject.getSummaryWithDrawings(drawings, estimate).subscribe(summary => (data = summary));
+      const result = subject.getSummaryWithDrawings(drawings, estimate).subscribe((summary) => (data = summary));
 
       const resultToReturn = <any>{ id: 'summary-item-id' };
 
@@ -100,10 +104,12 @@ describe('Summary Service', () => {
 
       const subject: SummaryService = TestBed.inject(SummaryService);
 
-      const drawings = [{
-        id: '123',
-        name: 'smokeyDrawing',
-      }] as Drawing[];
+      const drawings = [
+        {
+          id: '123',
+          name: 'smokeyDrawing',
+        },
+      ] as Drawing[];
       const estimate: Estimate = new EstimateViewModel('test');
       estimate.id = '456';
       estimate.name = 'smokeyEstimate';
@@ -126,16 +132,18 @@ describe('Summary Service', () => {
 
       let hasEmitted = false;
 
-      const drawings = [{
-        id: '123',
-        name: 'smokeyDrawing',
-      }] as Drawing[];
+      const drawings = [
+        {
+          id: '123',
+          name: 'smokeyDrawing',
+        },
+      ] as Drawing[];
       const estimate: Estimate = new EstimateViewModel('test');
       estimate.id = '456';
       estimate.name = 'smokeyEstimate';
       const summary: TakeoffSummary = new TakeoffSummaryModel();
       summary.id = '789';
-      subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe(_ => (hasEmitted = true));
+      subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe((_) => (hasEmitted = true));
 
       const req = httpTestingController.expectOne(config.summaryV2_URI);
       req.flush('');
@@ -169,7 +177,7 @@ describe('Summary Service', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       let result: TakeoffSummary;
       const mantaEmailRequest = <any>{};
-      service.postVendorQuote(mantaEmailRequest).subscribe(summaryResult => (result = summaryResult));
+      service.postVendorQuote(mantaEmailRequest).subscribe((summaryResult) => (result = summaryResult));
 
       const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `/vendorquote`);
       const expectedSummaryResult = <any>{};

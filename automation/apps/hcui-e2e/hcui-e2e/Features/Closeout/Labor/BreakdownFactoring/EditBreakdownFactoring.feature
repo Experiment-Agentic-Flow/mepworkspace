@@ -12,14 +12,14 @@ Scenario: Edit global factor in breakdown factoring
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
 
 @Ignore
 Scenario: Edit drawing factor in breakdown factoring
@@ -32,14 +32,14 @@ Scenario: Edit drawing factor in breakdown factoring
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
 
 @Ignore
 Scenario: Edit work breakdown factor in breakdown factoring
@@ -52,14 +52,14 @@ Scenario: Edit work breakdown factor in breakdown factoring
 
     Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |
 
 @Ignore
 Scenario: Edit takeoff and global factor in breakdown factoring
@@ -73,11 +73,11 @@ Scenario: Edit takeoff and global factor in breakdown factoring
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		#| CAElec         |
+		#| CAMech         |
+		#| CHElec         |
+		#| CHMech         |
+		#| UKElec         |
+		#| UKMech         |
 		| USElec         |
-		| USMech         |
+		#| USMech         |

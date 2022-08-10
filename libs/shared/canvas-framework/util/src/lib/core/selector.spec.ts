@@ -25,7 +25,7 @@ describe('Selector', () => {
       const obj = { groupId: null };
       const result = Selector.getGroupByObject(obj);
 
-      expect(Selector.getObjectGroup).not.toHaveBeenCalledWith();
+      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
       expect(result).toEqual([obj]);
       expect(result[0]).toBe(obj);
     });

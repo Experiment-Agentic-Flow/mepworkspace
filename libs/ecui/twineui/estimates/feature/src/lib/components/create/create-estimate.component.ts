@@ -8,18 +8,15 @@ import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import {
   TextInputLogic,
   TextInputLogicMode,
-  TextInputValidator
+  TextInputValidator,
 } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import {
   UnitSearchProvider,
-  SuggestionSelection
+  SuggestionSelection,
 } from 'libs/ecui/ui-common/src/lib/components/autoComplete/search-providers';
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import {
-  ProjectService,
-  ProjectDto
-} from '@hcworkspace/ecui/projects/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { ProjectService, ProjectDto } from '@hcworkspace/ecui/projects/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 export class EstimateValidator {
   static validateNameKey(name: TextInputLogic, maxLength: number): boolean {
@@ -38,7 +35,7 @@ export class EstimateValidator {
 
     if (estimates && name.dirty) {
       const lower = FieldUtils.toLocaleLowerCase(name.value);
-      if (estimates.any(p => FieldUtils.toLocaleLowerCase(p.name) === lower)) {
+      if (estimates.any((p) => FieldUtils.toLocaleLowerCase(p.name) === lower)) {
         name.errorCode = 'estimateAlreadyExists';
         return false;
       }
@@ -68,13 +65,13 @@ export class EstimateValidator {
 @Component({
   selector: 'twineworkspace-create-estimate',
   templateUrl: './create-estimate.component.html',
-  styleUrls: ['./create-estimate.component.css']
+  styleUrls: ['./create-estimate.component.css'],
 })
 export class CreateEstimateComponent implements OnInit, OnDestroy {
   consts = {
     name: {
       minLength: MEPEstimateDto.constraints.name.minLength,
-      maxLength: MEPEstimateDto.constraints.name.maxLength
+      maxLength: MEPEstimateDto.constraints.name.maxLength,
     },
     //projectSize: { maxLength: MEPEstimateDto.constraints.size.maxLength }
   };
@@ -108,7 +105,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     this.unitLogic.showError = false;
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-    authFacade.userName$.subscribe(data => (this.userName = data));
+    authFacade.userName$.subscribe((data) => (this.userName = data));
   }
 
   untitled: string;
@@ -119,15 +116,15 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     this.unitLogic.value = 'sqft';
     //check for loaded flag first and then fetch the estimates list
     //while checking the estimates list directly, if it is not loaded then it will return [], which leads to bug MEPTW-2723
-    this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(isLoaded => {
-      this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
+    this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((isLoaded) => {
+      this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimates) => {
         if (estimates && isLoaded && !this.creating) {
           this.estimates = estimates;
 
           let temp: string;
           for (let i = 1; ; i++) {
             temp = `${this.untitled} ${i}`;
-            if (!this.estimates.any(est => est.name === temp)) {
+            if (!this.estimates.any((est) => est.name === temp)) {
               break;
             }
           }
@@ -141,16 +138,16 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
       });
     });
 
-    this.unitRepository.getUnits().subscribe(units => {
+    this.unitRepository.getUnits().subscribe((units) => {
       this.unitSearchProvider.setItems(units);
 
-      const sqft = units.firstOrDefault(u => u.code === 'sqft');
+      const sqft = units.firstOrDefault((u) => u.code === 'sqft');
       if (sqft) {
         this.unitLogic.value = sqft.code;
       }
     });
 
-    this.estimatesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+    this.estimatesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((error) => {
       if (error) {
         if (error.type === 'load') {
           console.log('Error getting estimates', error.message);
@@ -166,23 +163,21 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.route.params.pipe(takeUntil(this.ngUnSubscribe)).subscribe(params => {
+    this.route.params.pipe(takeUntil(this.ngUnSubscribe)).subscribe((params) => {
       this.projectId = params['projectId'];
       if (this.projectId) {
-        this.projectService.getById(this.projectId).subscribe(
-          (data: ProjectDto) => {
-            if (data.unit !== null) {
-              this.unitLogic.value = data.unit;
-            }
-            if (data.size !== null) {
-              this.sizeLogic.setValueDirect(data.size); // this will format the data by locale
-            }
+        this.projectService.getById(this.projectId).subscribe((data: ProjectDto) => {
+          if (data.unit !== null) {
+            this.unitLogic.value = data.unit;
           }
-        );
+          if (data.size !== null) {
+            this.sizeLogic.setValueDirect(data.size); // this will format the data by locale
+          }
+        });
       }
     });
 
-    this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimateId => {
+    this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimateId) => {
       if (estimateId) {
         this.router.navigate([`${this.router.url.replace('create', '')}${estimateId}`]);
       }

@@ -17,6 +17,12 @@
   "billingAddress": "Rechnungsadresse",
   "internalNotes": "Interne Notizen",
   "save": "Speichern",
+  "sendOrder" :{
+    "buttonLabel": "Bestellung senden",
+    "enabledButtonTooltip": "Bestellung senden",
+    "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Bestellung per E-Mail an den Lieferanten\" muss eingestellt werden, um eine Bestellung zu senden",
+    "disabledButtonTooltipNeedValidOrderDetails": "Zum Absenden einer Bestellung müssen gültige Bestelldaten eingegeben werden "
+  },
   "returnToBOM": "Zurück zur Stückliste",
   "ordering": "Ordering",
   "deleteOrderTooltip": "Bestellung löschen",
