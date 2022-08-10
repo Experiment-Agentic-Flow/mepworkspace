@@ -12,6 +12,7 @@ using Shouldly;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using System.Threading;
 
 namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
 {
@@ -21,6 +22,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
     //Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
+    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
     CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
@@ -32,6 +34,8 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
     AnnotationProperties annotationPropertiesMetric1SegmentCustomLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[7];
     AnnotationProperties annotationPropertiesImperial3SegmentCustomLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[8];
     AnnotationProperties annotationPropertiesMetric3SegmentCustomLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[9];
+    AnnotationProperties annotationPropertiesImperialInsertedPoint = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[10];
+    AnnotationProperties annotationPropertiesMetricInsertedPoint = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[11];
 
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -41,6 +45,8 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
     private SettingsStyleHelper _settingsStyleHelper;
     private HeaderPage _headerPage;
     private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
 
     public UnlinkedLengthAnnotationFeatureSteps
       (
@@ -51,7 +57,9 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       WaitHelper waitHelper,
       SettingsStyleHelper settingsStyleHelper,
       HeaderPage headerpage,
-      CanvasLayerHelper canvasLayerHelper
+      CanvasLayerHelper canvasLayerHelper,
+      CanvasContextMenuHelper canvasContextMenuHelper,
+      CanvasAnnotationHelper canvasAnnotationHelper
       )
 
      {
@@ -63,6 +71,8 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       _settingsStyleHelper = settingsStyleHelper;
       _headerPage = headerpage;
       _canvasLayerHelper = canvasLayerHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
     }
 
     [When(@"the estimator draws one segment unlinked length annotation on default layer with default style")]
@@ -305,6 +315,46 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
       _settingsStyleHelper.DeleteStyleByName();
     }
+
+    [Then(@"the estimator inserts point to placed length run")]
+    public void ThenTheEstimatorInsertsPointToPlacedLengthRun()
+    {
+      int[] xyCoords = {
+        //start xy
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "addPoint");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    [Then(@"the estimator validates the unlinked length with inserted point by the Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheUnlinkedLengthWithInsertedPointByTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesImperialInsertedPoint.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesImperialInsertedPoint.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesImperialInsertedPoint.totalSegments);
+          break;
+
+        case "Metric (centimeters, meters)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesMetricInsertedPoint.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesMetricInsertedPoint.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesMetricInsertedPoint.totalSegments);
+          break;
+
+        default:
+          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          break;
+      }
+
+    }
+
+
+
 
   }
 }

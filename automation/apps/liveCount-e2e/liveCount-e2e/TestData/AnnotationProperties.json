@@ -189,6 +189,44 @@
     "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
     "workspaceName": "",
     "workspaceScale": ""
+  },
+  {
+    // Scenario : Draw a 3 segment unlinked length annotation then insert point - Imperial
+    "adders": "",
+    "annotationType": "",
+    "area": "",
+    "elevation": "",
+    "layer": "",
+    "linkedState": "",
+    "noteText": "",
+    "perimeter": "",
+    "pointText": "",
+    "style": "",
+    "totalCount": "5 of 5",
+    "totalLength": "13.76 ft",
+    "totalSegments": "4 of 4",
+    "userName": "",
+    "workspaceName": "",
+    "workspaceScale": ""
+  },
+  {
+    // Scenario : Draw a 3 segment unlinked length annotation then insert point - Metric
+    "adders": "",
+    "annotationType": "",
+    "area": "",
+    "elevation": "",
+    "layer": "",
+    "linkedState": "",
+    "noteText": "",
+    "perimeter": "",
+    "pointText": "",
+    "style": "",
+    "totalCount": "5 of 5",
+    "totalLength": "21.81 m",
+    "totalSegments": "4 of 4",
+    "userName": "",
+    "workspaceName": "",
+    "workspaceScale": ""
   }
 ]
 
