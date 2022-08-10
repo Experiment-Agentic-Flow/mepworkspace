@@ -81,6 +81,12 @@ export class AnnotationToolsHandler {
     if (tool.onPathCreated) {
       canvas.on('path:created', this.createSimpleHandler(tool, 'onPathCreated'));
     }
+    if (tool.calculateCalibration) {
+      canvas.on(Constants.EVENTS.calculateCalibration, this.createSimpleHandler(tool, 'calculateCalibration'));
+    }
+    if (tool.cleanupCalibration) {
+      canvas.on(Constants.EVENTS.cleanupCalibration, this.createSimpleHandler(tool, 'cleanupCalibration'));
+    }
   }
 
   /**

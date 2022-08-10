@@ -205,8 +205,6 @@ describe('CanvasManager', () => {
       activeToolSpy.and.returnValue(tool);
     });
 
-    spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
-
     CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
     spyOn(CallbackHandler, 'setCallbackHandler');
@@ -376,6 +374,9 @@ describe('CanvasManager', () => {
         jasmine.any(RectangleTool),
         jasmine.any(SearchResultsTool),
         jasmine.any(CircleTool),
+      ]);
+      expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [
+        jasmine.any(CalibrateScaleTool),
       ]);
     });
 

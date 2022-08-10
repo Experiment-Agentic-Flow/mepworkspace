@@ -66,7 +66,6 @@ export default class ActiveCanvas {
   static detached = false;
 
   static knownLength? = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
-  static uomList: any = null;
 
   static drawingId: string;
   static drawingName: string;
