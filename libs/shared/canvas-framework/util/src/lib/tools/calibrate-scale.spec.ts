@@ -7,7 +7,7 @@ import ActiveMode from '../+state/active-mode';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import Connection, { ObjectConnection } from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -56,9 +56,9 @@ describe('CalibrateScaleTool', () => {
     spyOn(PolarUtils, 'getPointerOrPolarCoords');
     spyOn(Calculate, 'getLineLength');
 
-    spyOn(CallbackHandler, 'invoke');
-    spyOn(CallbackHandler, 'invokeNotify');
-    spyOn(CallbackHandler, 'invokePresentCalibratedScaleCallBack');
+    spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeNotify');
+    spyOn(CallbackInvoker, 'invokePresentCalibratedScaleCallBack');
 
     spyOn(Utilities, 'resetActiveTool');
 
@@ -222,7 +222,7 @@ describe('CalibrateScaleTool', () => {
       expect(canvas.remove).toHaveBeenCalledWith(line);
       expect(canvas.remove).toHaveBeenCalledTimes(3);
 
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith('calibrationCompleteCallBack');
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith('calibrationCompleteCallBack');
 
       expect(canvas.requestRenderAll).toHaveBeenCalled();
     });
@@ -250,7 +250,7 @@ describe('CalibrateScaleTool', () => {
       calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
       calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
-      expect(CallbackHandler.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
     });
 
     it('should call invokePresentCalibratedScaleCallBack with null if have null knownLength', () => {
@@ -263,7 +263,7 @@ describe('CalibrateScaleTool', () => {
       calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
       calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
-      expect(CallbackHandler.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
     });
 
     it('should call invokePresentCalibratedScaleCallBack with null if knownLength value is not entered', () => {
@@ -282,7 +282,7 @@ describe('CalibrateScaleTool', () => {
       calibrateScaleTool.onMouseMove({ e: new MouseEvent('test', { clientX: 200, clientY: 300 }) });
       calibrateScaleTool.onMouseUp({ e: new MouseEvent('test', { button: 0, clientX: 700, clientY: 800 }) });
 
-      expect(CallbackHandler.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
     });
 
     it('should call invokePresentCalibratedScaleCallBack with null if nothing was drawn', () => {
@@ -296,7 +296,7 @@ describe('CalibrateScaleTool', () => {
 
       calibrateScaleTool.calculateCalibration();
 
-      expect(CallbackHandler.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(null);
     });
 
     it('should call invokePresentCalibratedScaleCallBack with a non null value', () => {
@@ -324,7 +324,7 @@ describe('CalibrateScaleTool', () => {
         scaleType: ScaleType.Calibrated,
       };
 
-      expect(CallbackHandler.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(calculatedScale);
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(calculatedScale);
     });
 
     it('should multiply the line with the value for cm', () => {
@@ -352,7 +352,7 @@ describe('CalibrateScaleTool', () => {
         scaleType: ScaleType.Calibrated,
       };
 
-      expect(CallbackHandler.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(calculatedScale);
+      expect(CallbackInvoker.invokePresentCalibratedScaleCallBack).toHaveBeenCalledWith(calculatedScale);
     });
   });
 });
