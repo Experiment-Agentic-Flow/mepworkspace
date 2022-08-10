@@ -26,8 +26,8 @@ namespace hcui_e2e.Steps.DrawingSteps
       _takeoffOptionsPage = takeoffOptionsPage;
     }
 
-    [When(@"user clicks on Continue with drawing button")]
-    public void WhenUserClicksOnContinueWithDrawingButton()
+    [When(@"estimator clicks on Continue with drawing button")]
+    public void WhenEstimatorClicksOnContinueWithDrawingButton()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
       waitHelper.WaitUntilUrlContains("takeoff-options", Times.MINUTE);
