@@ -142,6 +142,10 @@ export const environment: IEnvironment = {
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   takeoffOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
+  takeoffSagaHubConfig: {
+    hubName: 'CreateLineItemAnnotationSignalRHub',
+    url: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/createlineitemannotationsignalrhub',
+  },
   takeoffV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
@@ -160,5 +164,4 @@ export const environment: IEnvironment = {
   requestSupplierFromName: 'Trade Service',
   requestSupplierToAddress: 'suppliertoaddress_stg@mailinator.com',
   requestSupplierToName: 'Supplier To Name',
-  takeoffSagaHubConfig: { hubName:  'CreateLineItemAnnotationSignalRHub', url: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/createlineitemannotationsignalrhub' },
 };

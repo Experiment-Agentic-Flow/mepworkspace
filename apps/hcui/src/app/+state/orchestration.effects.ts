@@ -49,7 +49,6 @@ import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hc
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -69,8 +68,7 @@ export class OrchestrationEffects {
     private licenseService: RestLicenseService,
     private wbsFacade: WbsFacade,
     private layersStateService: SharedLayerStateService,
-    private estimatesFacade: HcuiEstimatesFacade,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
+    private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
   updateLicenseAccessToken$ = createEffect(
@@ -425,7 +423,7 @@ export class OrchestrationEffects {
 
   takeoffWithSagaCreated$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.TakeoffCreated),
+      ofType(TakeoffOrchestratorActions.takeoffCreated),
       mergeMap((action) => {
         return [
           EstimateTakeoffActions.saveLineItemsBySagaSuccess({
@@ -460,7 +458,7 @@ export class OrchestrationEffects {
 
   takeoffWithSagaError$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.TakeoffError),
+      ofType(TakeoffOrchestratorActions.takeoffError),
       mergeMap((action) => {
         if (action.takeoffErrorInformation?.descriptionNotUniqueError) {
           return [

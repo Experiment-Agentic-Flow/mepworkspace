@@ -122,6 +122,10 @@ export const environment: IEnvironment = {
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffOrchestratorURI: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
+  takeoffSagaHubConfig: {
+    hubName: 'CreateLineItemAnnotationSignalRHub',
+    url: 'https://euservices.trimbleplatform.com/takeofforchestrators/createlineitemannotationsignalrhub',
+  },
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
@@ -140,5 +144,4 @@ export const environment: IEnvironment = {
   requestSupplierFromName: 'Trade Service',
   requestSupplierToAddress: 'tod_moore@trimble.com',
   requestSupplierToName: 'Tod Moore',
-  takeoffSagaHubConfig: { hubName:  'CreateLineItemAnnotationSignalRHub', url: 'https://euservices.trimbleplatform.com/takeofforchestrators/createlineitemannotationsignalrhub' },
 };

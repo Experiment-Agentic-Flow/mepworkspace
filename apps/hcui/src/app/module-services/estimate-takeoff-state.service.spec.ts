@@ -69,6 +69,9 @@ describe('EstimateTakeoffStateService', () => {
     get userId$() {
       return EMPTY;
     },
+    get userName$() {
+      return EMPTY;
+    },
   };
   const annotationsFacadeStub = <any>{
     get currentAnnotation$() {
@@ -507,5 +510,17 @@ describe('EstimateTakeoffStateService', () => {
     service.currentAnnotation$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(annotation);
+  });
+
+  it('should set userName$ with the userName$ from MepAuthenticateFacade', () => {
+    const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const expected = 'userName 1';
+    spyOnProperty(mepAuthenticateFacade, 'userName$').and.returnValue(of(expected));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    const result = [];
+    service.userName$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
   });
 });

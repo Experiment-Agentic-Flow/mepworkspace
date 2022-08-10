@@ -2,18 +2,18 @@ import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { createAction, props, union } from '@ngrx/store';
 
-export const TakeoffOrchestratorConnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Connected');
+export const takeoffOrchestratorConnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Connected');
 
-export const TakeoffOrchestratorDisconnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Disconnected');
+export const takeoffOrchestratorDisconnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Disconnected');
 
-export const TakeoffCreated = createAction(
+export const takeoffCreated = createAction(
   '[TakeoffOrchestrator] Takeoff Created',
   props<{
     takeoffInformation: { estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup };
   }>()
 );
 
-export const TakeoffError = createAction(
+export const takeoffError = createAction(
   '[TakeoffOrchestrator] Takeoff Error',
   props<{
     takeoffErrorInformation: { descriptionNotUniqueError?: boolean; isAssembly: boolean; isAutomaticFitting: boolean };
@@ -21,10 +21,10 @@ export const TakeoffError = createAction(
 );
 
 const takeoffOrchestratorActions = union({
-  TakeoffOrchestratorConnected,
-  TakeoffOrchestratorDisconnected,
-  TakeoffCreated,
-  TakeoffError,
+  takeoffOrchestratorConnected,
+  takeoffOrchestratorDisconnected,
+  takeoffCreated,
+  takeoffError,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;
