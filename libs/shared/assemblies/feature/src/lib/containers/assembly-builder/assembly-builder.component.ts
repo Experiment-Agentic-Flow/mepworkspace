@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
 import { Subject } from 'rxjs';
@@ -18,10 +19,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   viewer: Web3DViewer;
   @ViewChild('viewerParent') viewerParent: ElementRef;
 
-  isAssemblyValid = true;
+  isAssemblyValid = false;
   breadCrumbs: Breadcrumb[];
   selectedFolderPath: string;
   currentCustomerId: string;
+  assemblyName: string;
+  isRowInserted = false;
+  assemblyItems: AssemblyItem[];
 
   constructor(
     private assetManager: AssetManagerService,
@@ -36,6 +40,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
       .subscribe((customerId) => (this.currentCustomerId = customerId));
 
     this.breadCrumbs = this.setupBreadCrumb();
+    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
+      this.assemblyItems = items;
+    });
+    this.assembliesFacade.selectedAssembly$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((assembly) => (this.assemblyName = assembly.assemblyDescription));
   }
 
   ngOnInit() {
@@ -45,10 +55,28 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         this.viewerParent.nativeElement.appendChild(this.viewer);
       }
     });
+    if (this.assemblyItems.length !== 0 && this.assemblyName) {
+      this.isAssemblyValid = true;
+    }
   }
 
   onValidateAssembly(e) {
     this.isAssemblyValid = e;
+  }
+
+  onAddAssemblyName(e) {
+    this.assemblyName = e;
+    if (this.assemblyItems.length !== 0) {
+      this.isAssemblyValid = true;
+    } else {
+      this.isAssemblyValid = this.isRowInserted;
+    }
+  }
+  onRowInserted(e) {
+    this.isRowInserted = e;
+    if (this.assemblyName) {
+      this.isAssemblyValid = true;
+    }
   }
 
   setupBreadCrumb() {
@@ -70,6 +98,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     const indexToRemoveFrom = this.selectedFolderPath.indexOf(pathToFilterOut) + pathToFilterOut.length;
 
     return this.selectedFolderPath.slice(indexToRemoveFrom + 1);
+  }
+
+  onSaveAssembly() {
+    this.assembliesFacade.saveAssembly(this.assemblyName);
   }
 
   ngOnDestroy(): void {

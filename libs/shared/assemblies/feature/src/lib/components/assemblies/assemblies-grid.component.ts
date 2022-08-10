@@ -96,12 +96,30 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   setupDataSource(folderId) {
     this.assembliesService
       .getAssembliesGridDataSource(folderId)
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        map((items) => {
+          const newItems = items.map((assembly) => this.mapAssemblyResponseToAssembly(assembly));
+          return newItems;
+        })
+      )
       .subscribe((data) => {
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
         this.isSpinnerVisible = false;
       });
+  }
+
+  mapAssemblyResponseToAssembly(assembly: any): Assembly {
+    return {
+      id: assembly.id,
+      assemblyDescription: JSON.parse(assembly.assemblyDescription)['name'],
+      createdDate: assembly.createdDate,
+      createdBy: JSON.parse(assembly.assemblyDescription)['owner'],
+      modifiedDate: JSON.parse(assembly.assemblyDescription)['lastModifiedDate'],
+      modifiedBy: JSON.parse(assembly.assemblyDescription)['owner'],
+      path: assembly.path,
+    } as Assembly;
   }
 
   clearDataSource() {
@@ -150,6 +168,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   onRowDblClick = (e) => {
+    this.assembliesFacade.selectAssembly(e.data);
     this.router.navigate(['/assembly-builder', e.data.id]);
   };
 
@@ -169,7 +188,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   createAssembly() {
-    this.router.navigate(['/assembly-builder']);
+    this.assembliesFacade.createAssembly();
   }
 
   createAssemblyButton() {
