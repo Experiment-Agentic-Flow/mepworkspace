@@ -10,6 +10,7 @@ import {
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
+  SaveOrderRequest,
 } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
@@ -24,6 +25,7 @@ describe('OrdersEffects', () => {
       getOrderLinesByOrderId: () => EMPTY,
       calculateOrderLineTotalPrice: () => EMPTY,
       deleteOrder: () => EMPTY,
+      saveOrder: () => EMPTY,
     });
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -191,6 +193,123 @@ describe('OrdersEffects', () => {
       );
 
       expect(emits[0]).toEqual(OrdersActions.deleteOrderFailure());
+    });
+  });
+
+  describe('saveOrder$', () => {
+    it('should return an action when save order succeeds', () => {
+      const orderService = TestBed.inject(OrderService);
+      const orderToSave: SaveOrderRequest = {
+        id: '1',
+        isEmailToSupplier: false,
+        requiredByDate: undefined,
+        shippingAddress: 'test',
+        status: OrderStatusEnum.Draft,
+        contactEmails: [],
+        internalNotes: 'test',
+      };
+      spyOn(orderService, 'saveOrder').withArgs(orderToSave).and.returnValue(of(true));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.saveOrder$.subscribe((result) => emits.push(result));
+
+      const order: OrderViewModel = {
+        id: '1',
+        accountNo: 'test',
+        billingAddress: 'test',
+        bomName: 'test',
+        contactEmails: [],
+        internalNotes: 'test',
+        isEmailToSupplier: false,
+        projectName: 'test',
+        purchaseOrderNo: 'test',
+        requiredByDate: undefined,
+        shippingAddress: 'test',
+        status: OrderStatusEnum.Draft,
+        supplierName: 'test',
+        totalOrderCost: 0,
+        totalOrderQuantity: 0,
+      };
+      actions$.next(OrdersActions.saveOrder({ order: order }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderSuccess({ id: '1' }));
+    });
+
+    it('should return an action when save order fails', () => {
+      const orderService = TestBed.inject(OrderService);
+      const orderToSave: SaveOrderRequest = {
+        id: '1',
+        isEmailToSupplier: false,
+        requiredByDate: undefined,
+        shippingAddress: 'test',
+        status: OrderStatusEnum.Draft,
+        contactEmails: [],
+        internalNotes: 'test',
+      };
+      spyOn(orderService, 'saveOrder').withArgs(orderToSave).and.returnValue(of(false));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.saveOrder$.subscribe((result) => emits.push(result));
+
+      const order: OrderViewModel = {
+        id: '1',
+        accountNo: 'test',
+        billingAddress: 'test',
+        bomName: 'test',
+        contactEmails: [],
+        internalNotes: 'test',
+        isEmailToSupplier: false,
+        projectName: 'test',
+        purchaseOrderNo: 'test',
+        requiredByDate: undefined,
+        shippingAddress: 'test',
+        status: OrderStatusEnum.Draft,
+        supplierName: 'test',
+        totalOrderCost: 0,
+        totalOrderQuantity: 0,
+      };
+      actions$.next(OrdersActions.saveOrder({ order: order }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
+    });
+
+    it('should return an action when save order throws an error', () => {
+      const orderService = TestBed.inject(OrderService);
+      const orderToSave: SaveOrderRequest = {
+        id: '1',
+        isEmailToSupplier: false,
+        requiredByDate: undefined,
+        shippingAddress: 'test',
+        status: OrderStatusEnum.Draft,
+        contactEmails: [],
+        internalNotes: 'test',
+      };
+      spyOn(orderService, 'saveOrder').withArgs(orderToSave).and.returnValue(throwError('error'));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.saveOrder$.subscribe((result) => emits.push(result));
+
+      const order: OrderViewModel = {
+        id: '1',
+        accountNo: 'test',
+        billingAddress: 'test',
+        bomName: 'test',
+        contactEmails: [],
+        internalNotes: 'test',
+        isEmailToSupplier: false,
+        projectName: 'test',
+        purchaseOrderNo: 'test',
+        requiredByDate: undefined,
+        shippingAddress: 'test',
+        status: OrderStatusEnum.Draft,
+        supplierName: 'test',
+        totalOrderCost: 0,
+        totalOrderQuantity: 0,
+      };
+      actions$.next(OrdersActions.saveOrder({ order: order }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
     });
   });
 
@@ -373,7 +492,7 @@ describe('OrdersEffects', () => {
       spyOn(orderService, 'calculateOrderLineTotalPrice').and.returnValue(of(20));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
-      effects.orderLineRecalculated$.subscribe((result) => emits.push(result));      
+      effects.orderLineRecalculated$.subscribe((result) => emits.push(result));
 
       const orderLineQtyUpdatedParams = {
         lineId: 'item-id-1',
