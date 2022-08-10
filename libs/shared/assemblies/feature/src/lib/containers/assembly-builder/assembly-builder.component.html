@@ -1,7 +1,13 @@
-<div class="assembly-builder-container" fxLayout="column">
+<div class="assembly-builder-container" fxLayout="column" *transloco="let t; read: 'assemblies.assembliesGrid'">
   <div class="action-items" fxLayout="row" fxLayoutAlign="start center">
-<mep-breadcrumb fxFlex [breadcrumbList]="breadCrumbs"></mep-breadcrumb>
-    <button id="saveAssemblyButton" class="theme-button-primary" [disabled]="!isAssemblyValid">
+    <mep-breadcrumb fxFlex [breadcrumbList]="breadCrumbs"></mep-breadcrumb>
+    <button
+      id="saveAssemblyButton"
+      class="theme-button-primary"
+      [disabled]="!isAssemblyValid"
+      [title]="isAssemblyValid ? '' : t('disabledSaveButtonTooltip')"
+      (click)="onSaveAssembly()"
+    >
       Save
     </button>
   </div>
@@ -10,7 +16,13 @@
       <as-split-area [size]="25" minSize="25">
         <as-split direction="vertical">
           <as-split-area>
-            <mep-assembly-details (validateAssembly)="onValidateAssembly($event)"></mep-assembly-details>
+            <mep-assembly-details
+              #assemblyDetails
+              (rowInserted)="onRowInserted($event)"
+              (validateAssembly)="onValidateAssembly($event)"
+              (addAssemblyName)="onAddAssemblyName($event)"
+              [assemblyName]="assemblyName"
+            ></mep-assembly-details>
           </as-split-area>
         </as-split>
       </as-split-area>
@@ -21,7 +33,7 @@
             <div id="webgl-viewer" #viewerParent></div>
           </as-split-area>
           <as-split-area [size]="50" minSize="25">
-            <mep-assembly-content-search></mep-assembly-content-search>
+            <mep-assembly-content-search (rowInserted)="onRowInserted($event)"></mep-assembly-content-search>
           </as-split-area>
         </as-split>
       </as-split-area>

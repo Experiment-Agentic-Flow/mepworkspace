@@ -19,6 +19,7 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
 })
 export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @Output() validateAssembly = new EventEmitter<boolean>();
+  @Output() rowInserted = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;

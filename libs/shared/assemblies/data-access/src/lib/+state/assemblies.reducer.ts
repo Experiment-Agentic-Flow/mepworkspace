@@ -1,4 +1,4 @@
-import { AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -9,6 +9,7 @@ export interface AssembliesState {
   folders: AssemblyFolder[],
   assemblyItems: AssemblyItem[],
   selectedFolder: AssemblyFolder,
+  selectedAssembly: Assembly,
   error: any,
   saveFolderStatus: string
 }
@@ -21,6 +22,7 @@ export const initialState: AssembliesState = {
   folders: [],
   assemblyItems: [],
   selectedFolder: null,
+  selectedAssembly: null,
   error: null,
   saveFolderStatus: null
 };
@@ -78,7 +80,11 @@ const assembliesReducer = createReducer(
     ...state,
     assemblyItems: [],
   })),
-
+  on(AssembliesActions.createAssembly, (state) => ({
+    ...state,
+    assemblyItems: [],
+    selectedAssembly: null
+  })),
   on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
     ...state,
     assemblyItems: [...action.items],
@@ -117,6 +123,11 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectFolder, (state, action) => ({
     ...state,
     selectedFolder: action.folder
+  })),
+  on(AssembliesActions.selectAssembly, (state, action) => ({
+    ...state,
+    selectedAssembly: action.assembly,
+    
   })),
 );
 
