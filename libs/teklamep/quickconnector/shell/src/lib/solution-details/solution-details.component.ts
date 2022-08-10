@@ -21,9 +21,9 @@ export class SolutionDetailsComponent implements OnInit {
   selectedSolutionLabel = 'selectedSolution';
   selectSolutionLabel = 'selectSolution';
   selectedSolution: NodeSolution;
-  uniqueData: UniqueArticleData[];
 
-  private readonly trimBimName = 'model.trb';
+  private loadedTrmbs: string[] = [];
+
   private readonly unknown = 'Unknown';
   
   @ViewChild('viewerParent') viewerParent: ElementRef;
@@ -54,6 +54,8 @@ export class SolutionDetailsComponent implements OnInit {
       if(this.selectedSolution.uniqueArticleData != null){
         this.loadWebGlViewer();
       }
+    }else{
+      this.unloadWebGlViewer();
     }
   }
 
@@ -67,7 +69,9 @@ export class SolutionDetailsComponent implements OnInit {
       this.viewerParent.nativeElement.children &&
       this.viewerParent.nativeElement.children.length > 0
     ) {
-      this.viewer.unload('model.trb').catch(() => {});
+      this.loadedTrmbs.forEach((trb) => {
+        this.viewer.unload(trb).catch(() => {});
+      })
     }
   }
 
@@ -82,9 +86,12 @@ export class SolutionDetailsComponent implements OnInit {
       // we take our trimbim file and load it into plugin
       this.viewerParent.nativeElement.appendChild(this.viewer);
     }
-    this.getGeometryAsFile(this.selectedSolution.uniqueArticleData[0].trimbnail).then(async (file) => {
-      this.viewer.load(file, { fitToView: true });
-    });
+    this.selectedSolution.uniqueArticleData.forEach((articleData) => {
+      this.getGeometryAsFile(articleData.trimbnail, articleData.trimbleId + '.trb').then(async (file) => {
+        await this.viewer.load(file, { fitToView: true});
+        await this.loadedTrmbs.push(articleData.trimbleId + '.trb')
+      });
+    })
   }
 
   /**
@@ -114,8 +121,8 @@ export class SolutionDetailsComponent implements OnInit {
    * @param url url
    * @returns geometry
    */
-  private getGeometryAsFile(url: string): Promise<File> {
-    return this.geoViewerBlob(url).then((trimBimBlob) => new File([trimBimBlob], this.trimBimName));
+  private getGeometryAsFile(url: string, fileName: string): Promise<File> {
+    return this.geoViewerBlob(url).then((trimBimBlob) => new File([trimBimBlob], fileName));
   }
 
   /**
