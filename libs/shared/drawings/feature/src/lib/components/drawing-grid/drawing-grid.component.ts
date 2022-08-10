@@ -107,22 +107,11 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
-      // tap(([all, converting]) => console.log('all', all, ' converting', converting)),
       map(([all, converting]) => [
         ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
         ...(converting as Drawing[]),
       ]),
-
-      tap(([all, converting]) => console.log('all', all, ' converting', converting)),
     );
-
-    this.drawingsFacade.allScales$.subscribe(scales => {
-      console.log(' subscribe drawing scales', scales );
-    })
-
-    this.scalesService.scales$.subscribe(scales => {
-      console.log(' subscribe scale scales', scales );
-    })
 
     combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$])
       .pipe(takeWhile(() => this.alive),

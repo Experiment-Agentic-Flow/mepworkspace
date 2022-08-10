@@ -8,6 +8,8 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, switchMap, tap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -45,7 +47,7 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), loadScales()])
+      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), new RequestLoadUserSettings(), loadScales()])
     )
   );
 
@@ -63,7 +65,7 @@ export class LoginOrchestrationEffects {
         // ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
         LicenseActions.loadInitialFeatureFlagsSuccess
       ),
-      switchMap((action) => [LoginOrchestrationActions.sendGainsightInfo()])
+      mergeMap((action) => [LoginOrchestrationActions.sendGainsightInfo(), OrchestrationActions.doWorkBehindFeatureFlag()])
     )
   );
 

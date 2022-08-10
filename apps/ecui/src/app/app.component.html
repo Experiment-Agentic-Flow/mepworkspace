@@ -101,7 +101,7 @@
       <div
         id="menu"
         class="col-auto disableSelection"
-        *ngIf="!isModal && (featureFlagLoaded$ | async) && !location.path().match(this.drawingsURL)"
+        *ngIf="!isModal && (featureFlagLoaded$ | async) && !location.path().match(this.drawingsURL || this.graphicalTakeoffURL)"
         style="background-color: #0E416C"
         [style.width]="menuWidth"
       >
@@ -143,7 +143,7 @@
       <div
       id="menu"
       class="col-auto disableSelection"
-      *ngIf="!isModal && location.path().match(this.drawingsURL)"
+      *ngIf="!isModal && location.path().match(this.drawingsURL || this.graphicalTakeoffURL)"
       style="background-color: #0E416C"
       [style.width]="menuWidth"
     >
