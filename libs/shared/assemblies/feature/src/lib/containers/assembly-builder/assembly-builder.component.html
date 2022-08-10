@@ -1,15 +1,21 @@
 <div class="assembly-builder-container" fxLayout="column" *transloco="let t; read: 'assemblies.assembliesGrid'">
   <div class="action-items" fxLayout="row" fxLayoutAlign="start center">
     <mep-breadcrumb fxFlex [breadcrumbList]="breadCrumbs"></mep-breadcrumb>
-    <button
-      id="saveAssemblyButton"
-      class="theme-button-primary"
-      [disabled]="!isAssemblyValid"
-      [title]="isAssemblyValid ? '' : t('disabledSaveButtonTooltip')"
-      (click)="onSaveAssembly()"
-    >
-      Save
-    </button>
+    <div #saveAssemblyButton>
+      <button
+        id="saveAssemblyButton"
+        class="theme-button-primary"
+        [disabled]="!isAssemblyValid"
+        (click)="onSaveAssembly()"
+      >
+        Save
+      </button>
+      <dx-tooltip [target]="saveAssemblyButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t(isAssemblyValid ? '' : 'disabledSaveButtonTooltip') }}</p>
+        </div>
+      </dx-tooltip>
+    </div>
   </div>
   <div id="assemblyBuilderContainerAreas" fxFlex>
     <as-split direction="horizontal">
