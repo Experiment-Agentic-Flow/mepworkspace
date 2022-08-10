@@ -144,21 +144,26 @@
                             </ng-template>
                         </ng-select>
                       </div> -->
-                      <label for="catalog-number"> Commodity(ies) and Catalog Number(s)</label>
+                      <label for="catalog-number"> Product Category(ies) and Catalog Number(s)</label>
                       <div>
                         <ng-select
                             formControlName="catalogNumbers"
-                            [items]="catalogNumberSelect"
+                            [items]="catalogNumberBuffer"
+                            [virtualScroll]="true"
                             [closeOnSelect]="false"
                             [multiple]="true"
-                            bindLabel="catalogKey"
+                            bindLabel="catalogCode"
                             groupBy="commodity"
                             [selectableGroup]="true"
                             [selectableGroupAsModel]="false"
-                            [searchFn]="searchCommodities">
+                            [hideSelected]="!catalogSearching"
+                            (search)="searchCommodities($event)"
+                            [searchFn]="searchFn"
+                            (scroll)="onScroll($event)"
+                            (scrollToEnd)="onScrollToEnd()">
                             <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
                               <div class="ng-value" *ngFor="let item of items | slice:0:10">
-                                  <span class="ng-value-label">{{item.catalogKey}}</span>
+                                  <span class="ng-value-label">{{item.catalogCode}}</span>
                                   <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
                               </div>
                               <div class="ng-value" *ngIf="items.length > 10">
@@ -176,7 +181,7 @@
                             </ng-template>
                             <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogKey}}
+                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogCode}}
                             </ng-template>
                         </ng-select>
                       </div>
@@ -322,7 +327,7 @@
                   </div> -->
                   <label for="catalog-numbers-selection">Number of Catalog Numbers Selected</label>
                   <div style="display: flex;">
-                      <div><input class="form-control summary-input" id="catalog-numbers-selection" value="{{this.alertForm.value.catalogNumbers.length > 0 ? this.alertForm.value.catalogNumbers.length : 'all'}}" [disabled]="true">
+                      <div><input class="form-control" id="catalog-numbers-selection" value="{{catalogsSelected}}" [disabled]="true">
                   </div>
                   </div>
                 </div>
