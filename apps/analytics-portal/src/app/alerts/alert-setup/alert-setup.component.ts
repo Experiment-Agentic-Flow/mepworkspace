@@ -159,6 +159,7 @@ export class AlertSetupComponent implements OnInit {
         this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
           //this.companySelect = response.data.companies;
           this.catalogNumberSelect = response.data.catalogs;
+          // Need to sort so that all values of a commodity are loaded into the buffer
           this.catalogNumberSelect.sort((a, b) => a.commodity < b.commodity ? -1 : 1);
           this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
           this.stateService.hideModalProgress();
@@ -298,14 +299,16 @@ export class AlertSetupComponent implements OnInit {
     }
   }
 
-  searchCommodities(term) {//term: string, item: any){
+  searchCommodities(term) {
     let searchTerm: string = term.term;
+    // To return to the buffered scroll
     if(searchTerm === ''){
       this.catalogSearching = false;
       this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
       return;
     }
     this.catalogSearching = true;
+    // Filter catalog numbers and show ALL matches
     searchTerm = searchTerm.toLowerCase();
     const filteredArray = this.catalogNumberSelect.filter(
       (it) => {
@@ -315,10 +318,10 @@ export class AlertSetupComponent implements OnInit {
     }
     );
     this.catalogNumberBuffer = filteredArray;
-    console.log(this.catalogNumberBuffer.length);
   }
 
   searchFn(term: string, item: CatalogViewModel){
+    // This only applies to the filtered array but is needed for ng-select
     term = term.toLowerCase();
     const commodity = item.commodity ? item.commodity : '';
     return commodity.toLowerCase().indexOf(term) > -1
@@ -326,6 +329,7 @@ export class AlertSetupComponent implements OnInit {
   }
 
   checkCompanies() {
+    // Convert all selected to empty array
     if(this.alertForm.value.companies.length === 0){
       return null;
     }
@@ -339,10 +343,12 @@ export class AlertSetupComponent implements OnInit {
     if(this.alertForm.value.catalogNumbers.length === 0){
       return null;
     }
+    // All selected to empty array
     const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
     if(selectedCatalogs.length === this.catalogNumberSelect.length){
       return [];
     }
+    // Catalog numbers into lists under commodity names
     selectedCatalogs.sort((a, b) => a.commodity < b.commodity ? -1 : 1);
     const selectedCommodities: CommodityViewModel[] = [];
     let current: CommodityViewModel = null;
@@ -359,7 +365,6 @@ export class AlertSetupComponent implements OnInit {
       current.catalogKeys.push(a.catalogCode);
     });
     selectedCommodities.push(current);
-    console.log(selectedCommodities);
     return selectedCommodities;
   }
 
