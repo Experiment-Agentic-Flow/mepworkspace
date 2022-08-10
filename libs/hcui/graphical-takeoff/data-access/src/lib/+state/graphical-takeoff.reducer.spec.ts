@@ -2,7 +2,6 @@ import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { initialState, reducer } from './graphical-takeoff.reducer';
 
 describe('GraphicalTakeoff Reducer', () => {
-
   beforeEach(() => {});
 
   describe('unknown action', () => {
@@ -19,8 +18,8 @@ describe('GraphicalTakeoff Reducer', () => {
     const truthyState = {
       ...initialState,
       saveAnnotationsSuccess: true,
-      saveAnnotationsFailure: true
-    }
+      saveAnnotationsFailure: true,
+    };
 
     const action = GraphicalTakeoffActions.saveAnnotations;
 
@@ -62,5 +61,29 @@ describe('GraphicalTakeoff Reducer', () => {
     const newState = reducer(initialState, action);
 
     expect(newState.updateScaleSuccess).toEqual(false);
+  });
+
+  it('should set saveAnnotationsSuccess and saveAnnotationsFailure to false on initializeStateForSagaTakeoff', () => {
+    const truthyState = {
+      ...initialState,
+      saveAnnotationsSuccess: true,
+      saveAnnotationsFailure: true,
+    };
+
+    const action = GraphicalTakeoffActions.initializeStateForSagaTakeoff;
+
+    const newState = reducer(truthyState, action);
+
+    expect(newState.saveAnnotationsSuccess).toEqual(false);
+    expect(newState.saveAnnotationsFailure).toEqual(false);
+  });
+
+  it('should set saveAnnotationsSuccess to true on saveTakeoffBySagaCompleted', () => {
+    const action = GraphicalTakeoffActions.saveTakeoffBySagaCompleted;
+
+    const newState = reducer(initialState, action);
+
+    expect(newState.saveAnnotationsSuccess).toEqual(true);
+    expect(newState.saveAnnotationsFailure).toEqual(false);
   });
 });
