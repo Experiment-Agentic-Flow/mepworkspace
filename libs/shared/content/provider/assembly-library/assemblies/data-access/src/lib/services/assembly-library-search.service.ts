@@ -5,6 +5,7 @@ import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data
 import { SearchResponse, LengthCountAssemblyDetail, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 import { take, concatMap, map, switchMap } from 'rxjs/operators';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
 @Injectable({
   providedIn: 'root',
 })
@@ -16,20 +17,15 @@ export class AssemblyLibrarySearchService {
   ) {}
 
   getAssembliesByKeywordSearch(
-    pageNumber: number,
-    pageSize: number,
-    searchWord: string
-  ): Observable<SearchResponse<LengthCountAssemblyDetail>> {
+    resultSetsize: number,
+    startFrom: number,
+    searchString: string
+  ): Observable<AssemblyLibrarySearchResponse> {
 
-    return this.httpClient.get<any>(`${this.config.assetServiceURI}/file/files/search/${searchWord}`).pipe(
+    return this.httpClient.get<any>(`${this.config.assetServiceURI}/file/files/search?searchString=${searchString}&size=${resultSetsize}&from=${startFrom}`).pipe(
       map((response) => {
-      const searchResponse: SearchResponse<any> = {
-        pageNumber: 1,
-        pageSize: 4,
-        sort: [],
-        itemCount: response.count,
-        totalPages: 3,
-        totalItems: 25,
+      const searchResponse: AssemblyLibrarySearchResponse = {
+        totalItems: response.count,
         items: response.files.map(fileItem => this.mapFileToAssembly(fileItem))
       }
 
@@ -37,7 +33,7 @@ export class AssemblyLibrarySearchService {
     }))
   }
 
-  mapFileToAssembly(file): LengthCountAssemblyDetail{
+  private mapFileToAssembly(file): LengthCountAssemblyDetail{
     let mappedData = <LengthCountAssemblyDetail>{};
   
     mappedData.assemblyId = file.id;
