@@ -41,19 +41,6 @@ describe('DrawingViewerStore', () => {
   });
 
   describe('selectors', () => {
-    it('drawingsList$ should return list of drawings from state', (done) => {
-      const drawingViewerStore: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
-      drawingViewerStore.setState(<any>{ drawingsList: [] });
-
-      const drawingsList = [<any>{ id: 'test' }];
-      drawingViewerStore.setState(<any>{ drawingsList: drawingsList });
-
-      drawingViewerStore.drawingsList$.subscribe((drawingsList) => {
-        expect(drawingsList).toEqual(drawingsList);
-        done();
-      });
-    });
-
     it('selectedDrawingId$ should return selectedDrawingId from state', (done) => {
       const drawingViewerStore: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
       drawingViewerStore.setState(<any>{ selectedDrawingId: null });

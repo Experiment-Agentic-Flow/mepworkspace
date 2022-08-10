@@ -1,16 +1,17 @@
 import { Injectable } from '@angular/core';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
-  UnlinkTakeoffId
+  UnlinkTakeoffId,
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
-  AnnotationsConstants
+  AnnotationsConstants,
 } from '@hcworkspace/shared/annotations/util';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Store } from '@ngrx/store';
@@ -293,7 +294,7 @@ export class AnnotationsFacade {
   }
 
   linkAnnotationGroup(groupId: string, takeoffId: string) {
-    this.store.dispatch(AnnotationActions.linkAnnotationGroup({ groupId, takeoffId }))
+    this.store.dispatch(AnnotationActions.linkAnnotationGroup({ groupId, takeoffId }));
   }
 
   unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
@@ -310,5 +311,16 @@ export class AnnotationsFacade {
 
   updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds: DescriptionByTakeoffIds[]) {
     this.store.dispatch(AnnotationActions.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds));
+  }
+
+  saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {
+    const actionType = annotationGroups[0].actionType;
+    if (actionType === ActionType.split) {
+      this.splitSaveAnnotationGroups(annotationGroups);
+    } else if (actionType === ActionType.merge) {
+      this.mergeSaveAnnotationGroups(annotationGroups);
+    } else {
+      this.saveAnnotationGroups(annotationGroups);
+    }
   }
 }

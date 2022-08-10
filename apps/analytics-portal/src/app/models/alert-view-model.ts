@@ -18,6 +18,8 @@
 
 import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor';
 import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
+import { CommodityViewModel } from './commodity-view-model';
+import { CompanyViewModel } from './company-view-model';
 
 export class AlertViewModel {
   public alertDefinitionId: string;
@@ -25,9 +27,36 @@ export class AlertViewModel {
   public count: number;
   public monitor: AlertMonitor;
   public ads: string[];
+  public companies: CompanyViewModel[];
+  public commodities: CommodityViewModel[];
   public name: string;
   public dataStartDate: string;
   public dataEndDate: string;
   public notificationEndDate: string;
   isNotifiedByEmail: boolean;
+  public constructor(
+    alertDefinitionId?: string,
+    trigger?: AlertTrigger,
+    count?: number,
+    monitor?: AlertMonitor,
+    ads?: string[],
+    companies?: CompanyViewModel[],
+    commodities?: CommodityViewModel[],
+    name?: string,
+    dataStartDate?: string,
+    dataEndDate?: string,
+    notificationEndDate?: string,
+    isNotifiedByEmail?: boolean){
+      alertDefinitionId = alertDefinitionId;
+      trigger = trigger;
+      count = count;
+      monitor = monitor;
+      ads = ads;
+      companies = companies;
+      commodities = commodities;
+      name = name;
+      dataStartDate = dataEndDate;
+      notificationEndDate = notificationEndDate;
+      isNotifiedByEmail = isNotifiedByEmail;
+  }
 }
