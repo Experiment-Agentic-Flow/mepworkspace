@@ -4,7 +4,7 @@ import { EMPTY, of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('WbsStateService', () => {
@@ -19,7 +19,7 @@ describe('WbsStateService', () => {
   const estimatesFacadeStub = <any>{
     selectedEstimateIndustry$: EMPTY,
     selectedEstimateRegion$: EMPTY,
-    estimateWbsTreeList$: EMPTY
+    estimateWbsTreeList$: EMPTY,
   };
 
   const licenseFacadeStub = <any>{

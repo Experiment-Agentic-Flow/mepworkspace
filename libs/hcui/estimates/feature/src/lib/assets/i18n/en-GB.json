@@ -65,6 +65,7 @@
     "estimateCreated": "Estimate created",
     "laborUnitsUpdateError": "Failed to update the labour units",
     "estimateStatus": "Status",
+    "industry": "Industry",
     "submitDate": "Submit By Date",
     "submitDatePlaceholder": "dd/mm/yyyy",
     "submitDateDisplayFormat": "dd/MM/yyyy",
@@ -95,6 +96,10 @@
     "lost": "Lost",
     "pending": "Submitted",
     "won": "Won"
+  },
+  "industry": {
+    "electrical": "Electrical",
+    "mechanical": "Mechanical"
   },
   "projectPlaceholder": "Select Project",
   "requiredProject": "Project is required",

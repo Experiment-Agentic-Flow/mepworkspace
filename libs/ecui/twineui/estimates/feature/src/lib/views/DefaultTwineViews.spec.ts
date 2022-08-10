@@ -81,7 +81,7 @@ describe('DefaultTwineViews', () => {
         subsCostType = costTypes.firstOrDefault(ct => ct.isSubcontractorCostType);
         otherCostType = costTypes.firstOrDefault(ct => ct.isOtherCostType);
 
-        defaultTwineViews = new DefaultTwineViews(translation, allFields, [], costTypes, keyWbsType);
+        defaultTwineViews = new DefaultTwineViews(translation, allFields, [], [], costTypes, keyWbsType);
     });
 
     it('should be created w/ fields', () => {
@@ -160,8 +160,8 @@ describe('DefaultTwineViews', () => {
 
         const wbs = new WbsItem('eid', 'id');
         wbs.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
-        expect(sort.groupHeadDescripOrName.testUnassigned(wbs)).toBeTruthy();
-        expect(sort.groupHeadDescripOrName.testUnassigned(false)).toBeTruthy();
-        expect(sort.groupHeadDescripOrName.testUnassigned(true)).toBeFalsy();
+        expect(sort.groupHeadDescripOrName.fieldNameTestUnassigned).toBeTruthy();
+        // expect(sort.groupHeadDescripOrName.testUnassigned(false)).toBeTruthy();
+        // expect(sort.groupHeadDescripOrName.testUnassigned(true)).toBeFalsy();
     })
 });

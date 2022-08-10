@@ -2,30 +2,29 @@ import { TestBed, inject } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { JobsGuard } from './jobs.guard';
 import { of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { hot } from 'jasmine-marbles';
-import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { using } from 'jasmine-test-cases';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Jobs Guard', () => {
   let subject: JobsGuard;
 
   beforeEach(() => {
-    const estimatesFacadeStub = <any>{
-    };
+    const estimatesFacadeStub = <any>{};
     const routerStub: Router = <any>{
       parseUrl() {
         return of();
-      }
+      },
     };
 
     TestBed.configureTestingModule({
       providers: [
         JobsGuard,
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: Router, useFactory: () => routerStub }
-      ]
+        { provide: Router, useFactory: () => routerStub },
+      ],
     });
     subject = TestBed.inject(JobsGuard);
   });
@@ -35,7 +34,7 @@ describe('Jobs Guard', () => {
   }));
 
   it('should build a tree', async () => {
-    const tree = await readFirst(subject.buildTree('url'));
+    const tree = await subject.buildTree('url').pipe(take(1)).toPromise();
     expect(tree).toBeTruthy();
   });
 
@@ -44,12 +43,12 @@ describe('Jobs Guard', () => {
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        redirectTo: 'jobs'
-      }
+        redirectTo: 'jobs',
+      },
     };
 
     estimatesFacade.selectedEstimate$ = of(<Estimate>{});
-    subject.canActivate(next).subscribe(result => emits.push(result));
+    subject.canActivate(next).subscribe((result) => emits.push(result));
 
     expect(emits).toEqual([true]);
   });
@@ -61,12 +60,12 @@ describe('Jobs Guard', () => {
     const expected$ = hot('d|', { d: 'test' });
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        estimatesGuard: { redirectTo: 'estimates' }
-      }
+        estimatesGuard: { redirectTo: 'estimates' },
+      },
     };
 
     estimatesFacade.selectedEstimate$ = of(undefined);
-    subject.canActivate(next).subscribe(result => emits.push(result));
+    subject.canActivate(next).subscribe((result) => emits.push(result));
 
     spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
@@ -76,18 +75,18 @@ describe('Jobs Guard', () => {
   using
     .cases([
       {
-        data: undefined
+        data: undefined,
       },
       {
         data: {
-          estimatesGuard: undefined
-        }
+          estimatesGuard: undefined,
+        },
       },
       {
         data: {
-          estimatesGuard: { redirectTo: undefined }
-        }
-      }
+          estimatesGuard: { redirectTo: undefined },
+        },
+      },
     ])
     .it('should not activate, when next data is undefined', (next: ActivatedRouteSnapshot) => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -95,7 +94,7 @@ describe('Jobs Guard', () => {
       const expected$ = hot('d|', { d: undefined });
 
       estimatesFacade.selectedEstimate$ = of(undefined);
-      subject.canActivate(next).subscribe(result => emits.push(result));
+      subject.canActivate(next).subscribe((result) => emits.push(result));
 
       spyOn(subject, 'buildTree').and.callFake(() => expected$);
 

@@ -142,9 +142,9 @@ describe('LayersFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(LayersFacade);
 
-      subject.editLayer('layer-name', 'style-id');
+      subject.editLayer('layer-id', 'layer-name', 'style-id');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.editLayerNode({ layerName: 'layer-name', styleId: 'style-id' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'layer-name', styleId: 'style-id' }));
     });
   });
 

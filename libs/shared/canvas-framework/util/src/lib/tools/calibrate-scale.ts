@@ -7,7 +7,7 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import Connection, { ObjectConnection } from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -107,7 +107,7 @@ export default class CalibrateScaleTool extends AnnotationTool {
   cleanupCalibration(): void {
     this.resetToolState();
     this.canvas.requestRenderAll();
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.calibrationCompleteCallBack);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.calibrationCompleteCallBack);
   }
 
   onObjectModified(): void {
@@ -119,7 +119,7 @@ export default class CalibrateScaleTool extends AnnotationTool {
   private calculate() {
     const uom = ActiveCanvas.knownLength?.uom;
     if (!uom || !(ActiveCanvas.knownLength.value > 0) || !(this.line?.rawLength > 0)) {
-      CallbackHandler.invokePresentCalibratedScaleCallBack(null);
+      CallbackInvoker.invokePresentCalibratedScaleCallBack(null);
       return;
     }
 
@@ -147,6 +147,6 @@ export default class CalibrateScaleTool extends AnnotationTool {
 
     this.canvas.requestRenderAll();
 
-    CallbackHandler.invokePresentCalibratedScaleCallBack(calculatedScale);
+    CallbackInvoker.invokePresentCalibratedScaleCallBack(calculatedScale);
   }
 }

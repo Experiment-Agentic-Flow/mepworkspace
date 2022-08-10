@@ -64,6 +64,7 @@ export default class ActiveCanvas {
   static readOnly = false;
   static isIsoMode = false;
   static detached = false;
+  static detachedWindowSelect = false;
 
   static knownLength? = { value: 0, uom: { isMetric: false } } as CalibrationKnownLength;
 

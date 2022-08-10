@@ -4,7 +4,7 @@ import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
-import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
+import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 import { AnnotationToolsHandler } from './tools.handler';
@@ -24,7 +24,7 @@ describe('AnnotationToolsHandler', () => {
     currentMultiPageRunInfo = undefined;
     spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.callFake(() => currentMultiPageRunInfo);
 
-    spyOn(CallbackHandler, 'invokeCancelRunCallback');
+    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     spyOn(Utilities, 'resetActiveTool');
 
@@ -122,7 +122,7 @@ describe('AnnotationToolsHandler', () => {
             handler({ isExternal: true });
 
             expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(false);
-            expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+            expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
               isExternal: false,
               groupId: 'tool-group-id',
             });
@@ -156,7 +156,7 @@ describe('AnnotationToolsHandler', () => {
             handler({ isExternal: true });
 
             expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-            expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+            expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
               isExternal: true,
               groupId: undefined,
             });
@@ -178,7 +178,7 @@ describe('AnnotationToolsHandler', () => {
             handler({ isExternal: true });
 
             expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-            expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+            expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
               isExternal: true,
               groupId: 'multi-page-group-id',
             });
@@ -199,7 +199,7 @@ describe('AnnotationToolsHandler', () => {
             handler({ isExternal: true });
 
             expect(activeCanvasService.cancelRun).not.toHaveBeenCalled();
-            expect(CallbackHandler.invokeCancelRunCallback).not.toHaveBeenCalled();
+            expect(CallbackInvoker.invokeCancelRunCallback).not.toHaveBeenCalled();
             expect(Utilities.resetActiveTool).toHaveBeenCalled();
           });
         });
@@ -233,7 +233,7 @@ describe('AnnotationToolsHandler', () => {
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
           expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-          expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+          expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
             isExternal: true,
             groupId: undefined,
           });
@@ -256,7 +256,7 @@ describe('AnnotationToolsHandler', () => {
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
           expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-          expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+          expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
             isExternal: true,
             groupId: 'multi-page-group-id',
           });
@@ -278,7 +278,7 @@ describe('AnnotationToolsHandler', () => {
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
           expect(activeCanvasService.cancelRun).not.toHaveBeenCalled();
-          expect(CallbackHandler.invokeCancelRunCallback).not.toHaveBeenCalled();
+          expect(CallbackInvoker.invokeCancelRunCallback).not.toHaveBeenCalled();
           expect(Utilities.resetActiveTool).toHaveBeenCalled();
         });
       });

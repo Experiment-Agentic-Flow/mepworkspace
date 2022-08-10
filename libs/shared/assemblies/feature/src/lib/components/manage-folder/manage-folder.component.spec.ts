@@ -1,7 +1,8 @@
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
@@ -13,7 +14,10 @@ describe('ManageFolderComponent', () => {
   let fixture: ComponentFixture<ManageFolderComponent>;
 
   const assembliesFacadeStub = {
-    selectedFolder$: of({} as AssemblyFolder)
+    selectedFolder$: of({} as AssemblyFolder),
+    saveFolderStatus$:  of(FolderStatusMode.Done),
+    error$ : of({}),
+    resetError() { },
   } as AssembliesFacade;
 
   beforeEach(async () => {
@@ -139,7 +143,7 @@ describe('ManageFolderComponent', () => {
       expect(component.closeManageFolderPopUp.emit).not.toHaveBeenCalledWith(false);
     });
 
-    it('should close the dialog if the form is valid', () => {
+    it('should emit the value if the form is valid', () => {
       const mockFolderData = {
         topLevelFolder: true,
         folderName: 'foldername'
@@ -150,12 +154,9 @@ describe('ManageFolderComponent', () => {
 
       component.manageFolderForm.get('folderName').setValue('foldername');
       component.manageFolderForm.get('addTopLevelFolder').setValue(true);
-      spyOn(component.closeManageFolderPopUp, 'emit');
       spyOn(component.folderAdded, 'emit');
-
       component.onSubmit();
 
-      expect(component.closeManageFolderPopUp.emit).toHaveBeenCalledWith(false);
       expect(component.folderAdded.emit).toHaveBeenCalledWith(mockFolderData);
     });
   });
@@ -204,5 +205,78 @@ describe('ManageFolderComponent', () => {
     });
   });
 
+  describe('onPopupHiding', () => {
+    it('onPopupHiding should reset error and close popup', () => {
+
+      const fixture = TestBed.createComponent(ManageFolderComponent);
+      const component = fixture.componentInstance;
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const spyResetError= spyOn(assembliesFacade, 'resetError');
+      spyOn(component.closeManageFolderPopUp, 'emit');
+      fixture.detectChanges();
+
+      component.onPopupHiding();
+
+      expect(spyResetError).toHaveBeenCalled();
+      expect(component.invalidFolderName).toBeFalsy();
+      expect(component.closeManageFolderPopUp.emit).toHaveBeenCalledWith(false);
+    });
+  })
+
+  describe('onFolderNameKeyPress', () => {
+    it('onFolderNameKeyPress should reset error and set invalidFolderName  to false', () => {
+
+      const fixture = TestBed.createComponent(ManageFolderComponent);
+      const component = fixture.componentInstance;
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const spyResetError= spyOn(assembliesFacade, 'resetError');
+      fixture.detectChanges();
+
+      component.onFolderNameKeyPress();
+
+      expect(spyResetError).toHaveBeenCalled();
+      expect(component.invalidFolderName).toBeFalsy();
+    });
+  })
+
+  it('closePopUp function is not called if the status is not Done', () => {
+
+    const fixture = TestBed.createComponent(ManageFolderComponent);
+    const component = fixture.componentInstance;
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.saveFolderStatus$ = of(FolderStatusMode.None)
+    spyOn(component.closeManageFolderPopUp, 'emit');
+
+    component.ngOnInit();
+    expect(component.closeManageFolderPopUp.emit).not.toHaveBeenCalledWith(false);
+  });
+
+  it('invalidFolderName is false when the assembliesFacade.error is null', () => {
+
+    const fixture = TestBed.createComponent(ManageFolderComponent);
+    const component = fixture.componentInstance;
+
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.error$ = of(null);
+
+    component.ngOnInit();
+    expect(component.invalidFolderName).toBeFalsy();
+  });
+
+  describe('onResetError', () => {
+    it('onResetError should reset error and set invalidFolderName  to false', () => {
+
+      const fixture = TestBed.createComponent(ManageFolderComponent);
+      const component = fixture.componentInstance;
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const spyResetError= spyOn(assembliesFacade, 'resetError');
+      fixture.detectChanges();
+
+      component.onResetError();
+
+      expect(spyResetError).toHaveBeenCalled();
+      expect(component.invalidFolderName).toBeFalsy();
+    });
+  })
 
 });

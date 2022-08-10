@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Canvas } from 'fabric/fabric-impl';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
-import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
+import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
@@ -41,7 +41,7 @@ export class AnnotationToolsHandler {
 
       allData.forEach((data) => {
         this.activeCanvasService.cancelRun(data.isExternal);
-        CallbackHandler.invokeCancelRunCallback(data);
+        CallbackInvoker.invokeCancelRunCallback(data);
       });
 
       Utilities.resetActiveTool();

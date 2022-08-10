@@ -3,7 +3,7 @@ import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localsto
 import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -29,6 +29,7 @@ export interface AppState {}
 // https://github.com/btroncone/ngrx-store-localstorage
 // usage npm install ngrx-store-localstorage --save
 const STORAGE = '@ngrx/store/storage';
+const RECOMPUTE = '@ngrx/store-devtools/recompute';
 
 export class Storage implements Action {
   readonly type = STORAGE;
@@ -60,10 +61,15 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       return { ...state, ...rehydratedState };
     }
 
+    if (action.type === RECOMPUTE) {
+      return reducer(state, action);
+    }
+
     return localStorageSync({
       keys,
       rehydrate: true,
       removeOnUndefined: true,
+      syncCondition: (nextState) => keys.some((key) => nextState[key] !== state[key]),
     })(reducer)(state, action);
   };
 }
