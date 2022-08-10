@@ -58,7 +58,6 @@ export class TakeoffSearchComponent implements OnInit {
     options.api.events.selectedItem$
       .pipe(withLatestFrom(this.stateService.contentProviders$))
       .subscribe(([selectedItemEvent, contentProviders]) => {
-        debugger
         if (this.showAddTakeoffPanel$.value) {
           if (selectedItemEvent.data == null) {
             this.estimateTakeoffFacade.setSelectedLineItem(null);
