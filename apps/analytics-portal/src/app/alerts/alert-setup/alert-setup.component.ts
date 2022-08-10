@@ -334,7 +334,7 @@ export class AlertSetupComponent implements OnInit {
       return null;
     }
     else{
-      return null;
+      return [];
     }
    // else if(this.alertForm.value.companies.length === this.companySelect.length){
      // return [];
