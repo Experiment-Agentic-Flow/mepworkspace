@@ -6,8 +6,6 @@
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)" ngNativeValidate>
             <div class="form-border shadow-sm">
-
-
                 <div class="form-group">
                     <label for="monitorSelection">What do you want to monitor?</label>
                     <div>
@@ -285,7 +283,7 @@
                     </div>
                     <div class="form-group">
                         <label for="trigger-count">What count should trigger a notification?</label>
-                        <div><input class="form-control" id="trigger-count" type="number" placeholder="e.g. 20"
+                        <div><input class="form-control  summary-input" id="trigger-count" type="number" placeholder="e.g. 20"
                                 name="triggerCount" formControlName="triggerCount">
                         </div>
                     </div>
@@ -296,7 +294,7 @@
                     <label for="start-date">What date range should be included in the notification?</label>
                     <input type="text"
                         placeholder="Daterange picker"
-                        class="form-control"
+                        class="form-control  summary-input"
                         id="start-date"
                         name="start"
                         formControlName="start"
@@ -317,16 +315,16 @@
                 <div class="form-group" *ngIf="adSelection">
                     <label for="ads-selection">Number of Ads Selected</label>
                     <div style="display: flex;">
-                        <div><input class="form-control" id="ads-selection" value="{{this.alertForm.value.selectedAds.length}}" [disabled]="true">
+                        <div><input class="form-control summary-input" id="ads-selection" value="{{this.alertForm.value.selectedAds.length}}" [disabled]="true">
                     </div>
                     </div>
                 </div>
                 <div class="form-group" *ngIf="searchSelection">
-                  <label for="companies-selection">Number of Companies Selected</label>
+                  <!-- <label for="companies-selection">Number of Companies Selected</label>
                   <div style="display: flex;">
                       <div><input class="form-control" id="companies-selection" value="{{this.alertForm.value.companies.length}}" [disabled]="true">
                   </div>
-                  </div>
+                  </div> -->
                   <label for="catalog-numbers-selection">Number of Catalog Numbers Selected</label>
                   <div style="display: flex;">
                       <div><input class="form-control" id="catalog-numbers-selection" value="{{catalogsSelected}}" [disabled]="true">
@@ -335,7 +333,7 @@
                 </div>
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
-                    <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
+                    <div><input class="form-control summary-input" id="trigger-name" placeholder="Name" name="alertName"
                             formControlName="alertName">
                     </div>
                 </div>
@@ -344,7 +342,7 @@
                     <input type="text"
                         id="notification-end-date"
                         placeholder="Datepicker"
-                        class="form-control"
+                        class="form-control summary-input"
                         name="notificationEndDate"
                         formControlName="notificationEndDate"
                         bsDatepicker
