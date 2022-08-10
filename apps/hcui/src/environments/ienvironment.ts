@@ -76,6 +76,7 @@ export interface IEnvironment {
   readonly summaryV2_URI: string;
   readonly systemURI: string;
   readonly takeoffOrchestratorURI: string;
+  readonly takeoffSagaHubConfig: { hubName: string; url: string };
   readonly takeoffV2_URI: string;
   readonly termsCommonTag: string;
   readonly termsURI: string;
@@ -92,7 +93,6 @@ export interface IEnvironment {
   readonly requestSupplierFromName: string;
   readonly requestSupplierToAddress: string;
   readonly requestSupplierToName: string;
-  readonly takeoffSagaHubConfig: { hubName: string; url: string };
 }
 
 interface IEnvironmentFeatures {
@@ -203,6 +203,7 @@ export class IEnvironmentTest implements IEnvironment {
   summaryV2_URI = null;
   systemURI = null;
   takeoffOrchestratorURI = null;
+  takeoffSagaHubConfig = null;
   takeoffV2_URI = null;
   termsCommonTag = null;
   termsURI = null;
@@ -220,5 +221,4 @@ export class IEnvironmentTest implements IEnvironment {
   requestSupplierFromName = null;
   requestSupplierToAddress = null;
   requestSupplierToName = null;
-  takeoffSagaHubConfig: { hubName: string; url: string };
 }

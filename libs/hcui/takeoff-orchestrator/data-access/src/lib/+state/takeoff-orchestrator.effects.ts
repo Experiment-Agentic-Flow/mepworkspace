@@ -52,7 +52,7 @@ export class TakeoffOrchestratorEffects {
                   this.translocoService.translate('estimateTakeoff.insertItem.successInsert', { itemDescription })
                 );
               }
-              return TakeoffOrchestratorActions.TakeoffCreated({ takeoffInformation: takeoffResultInformation });
+              return TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffResultInformation });
             })
           );
         const onTakeoffError$ = hub
@@ -62,7 +62,7 @@ export class TakeoffOrchestratorEffects {
           .pipe(
             map((takeoffErrorInformation) => {
               this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
-              return TakeoffOrchestratorActions.TakeoffError({ takeoffErrorInformation: takeoffErrorInformation });
+              return TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: takeoffErrorInformation });
             })
           );
         return merge(onTakeoffCreated$, onTakeoffError$, of(startSignalRHub(hub)));
@@ -74,7 +74,7 @@ export class TakeoffOrchestratorEffects {
     this.actionsHub$.pipe(
       ofType(SIGNALR_DISCONNECTED),
       map(() => {
-        return TakeoffOrchestratorActions.TakeoffOrchestratorDisconnected();
+        return TakeoffOrchestratorActions.takeoffOrchestratorDisconnected();
       })
     )
   );

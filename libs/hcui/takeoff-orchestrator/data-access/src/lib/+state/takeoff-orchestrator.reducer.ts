@@ -21,11 +21,11 @@ export const initialState: TakeoffOrchestratorState = {
 
 export const takeoffOrchestratorReducer = createReducer(
   initialState,
-  on(TakeoffOrchestratorActions.TakeoffCreated, (state, action) => ({
+  on(TakeoffOrchestratorActions.takeoffCreated, (state, action) => ({
     ...state,
     takeoffResultInformation: action.takeoffInformation,
   })),
-  on(TakeoffOrchestratorActions.TakeoffError, (state, action) => ({
+  on(TakeoffOrchestratorActions.takeoffError, (state, action) => ({
     ...state,
     takeoffErrorInformation: action.takeoffErrorInformation,
   }))
