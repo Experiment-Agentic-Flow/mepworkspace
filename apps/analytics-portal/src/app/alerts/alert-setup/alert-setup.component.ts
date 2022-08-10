@@ -159,8 +159,10 @@ export class AlertSetupComponent implements OnInit {
         this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
           //this.companySelect = response.data.companies;
           this.catalogNumberSelect = response.data.catalogs;
+          console.log(this.catalogNumberSelect);
           // Need to sort so that all values of a commodity are loaded into the buffer
-          this.catalogNumberSelect.sort((a, b) => a.commodity < b.commodity ? -1 : 1);
+          this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
+          console.log(this.catalogNumberSelect);
           this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
           this.stateService.hideModalProgress();
         },
@@ -349,7 +351,7 @@ export class AlertSetupComponent implements OnInit {
       return [];
     }
     // Catalog numbers into lists under commodity names
-    selectedCatalogs.sort((a, b) => a.commodity < b.commodity ? -1 : 1);
+    selectedCatalogs.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
     const selectedCommodities: CommodityViewModel[] = [];
     let current: CommodityViewModel = null;
     selectedCatalogs.forEach((a) => {
