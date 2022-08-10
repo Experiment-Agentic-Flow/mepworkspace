@@ -27,13 +27,13 @@ namespace hcui_e2e.Steps.Login
       _projectHelper = projectHelper;
     }
 
-    [Given(@"the user for (.*) has logged in")]
-    public void GivenIHaveJustLoggedInAsUser(string regionIndustry)
+    [Given(@"the estimator for (.*) has logged in")]
+    public void GivenIHaveJustLoggedInAsEstimator(string regionIndustry)
     {
       _webDriverManager.SwitchWebDriver(regionIndustry);
     }
 
-    [Then(@"the user is presented with the projects list page")]
+    [Then(@"the estimator is presented with the projects list page")]
     public void ThenIAmTakenToTheProjectsPage()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
@@ -50,8 +50,8 @@ namespace hcui_e2e.Steps.Login
       waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
     }
 
-    [When(@"the user for (.*) selects to signout")]
-    public void WhenTheUserSelectsToSignout(string regionIndustry)
+    [When(@"the estimator for (.*) selects to signout")]
+    public void WhenTheEstimatorSelectsToSignout(string regionIndustry)
     {
       _userSettingsPage.ClickUserSettings();
       _userSettingsPage.ClickSignOutButton();
@@ -63,7 +63,7 @@ namespace hcui_e2e.Steps.Login
       _userSettingsPage.ClickCancelSignOutButton();
     }
 
-    [Then(@"the user remains on projects list page")]
+    [Then(@"the estimator remains on projects list page")]
     public void ThenIRemainInProjectsPage()
     {
       string URL = _projectHelper.GetUrl();
