@@ -5,6 +5,7 @@ import {
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
+  SaveOrderRequest,
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
@@ -69,9 +70,7 @@ describe('OrderService', () => {
       const subject = TestBed.inject(OrderService);
 
       const results = [];
-      subject
-        .deleteOrder('1')
-        .subscribe((result) => results.push(result));
+      subject.deleteOrder('1').subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne('http://procurementorderuri/order/1');
       request.flush(true);
@@ -79,6 +78,26 @@ describe('OrderService', () => {
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('DELETE');
       expect(request.request.url).toEqual('http://procurementorderuri/order/1');
+    });
+  });
+
+  describe('saveOrder', () => {
+    it('should save order', () => {
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.procurementOrderURI = 'http://procurementorderuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(OrderService);
+
+      const results = [];
+      subject.saveOrder({ id: '1' } as SaveOrderRequest).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne('http://procurementorderuri/order/SaveOrder');
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.url).toEqual('http://procurementorderuri/order/SaveOrder');
     });
   });
 

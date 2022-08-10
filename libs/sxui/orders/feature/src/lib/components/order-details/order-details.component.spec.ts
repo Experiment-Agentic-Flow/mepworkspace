@@ -201,6 +201,7 @@ describe('OrderDetailsComponent', () => {
   [
     {
       status: OrderStatusEnum.Draft,
+      isEmailToSupplier: false,
       contactEmails: [],
       requiredByDate: null,
       shippingAddress: null,
@@ -208,6 +209,7 @@ describe('OrderDetailsComponent', () => {
     },
     {
       status: OrderStatusEnum.Draft,
+      isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: null,
@@ -215,6 +217,7 @@ describe('OrderDetailsComponent', () => {
     },
     {
       status: OrderStatusEnum.Draft,
+      isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: 'test',
@@ -222,6 +225,7 @@ describe('OrderDetailsComponent', () => {
     },
     {
       status: OrderStatusEnum.Submitted,
+      isEmailToSupplier: true,
       contactEmails: [],
       requiredByDate: null,
       shippingAddress: null,
@@ -229,6 +233,7 @@ describe('OrderDetailsComponent', () => {
     },
     {
       status: OrderStatusEnum.Submitted,
+      isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: null,
@@ -236,6 +241,7 @@ describe('OrderDetailsComponent', () => {
     },
     {
       status: OrderStatusEnum.Submitted,
+      isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: null,
@@ -243,6 +249,7 @@ describe('OrderDetailsComponent', () => {
     },
     {
       status: OrderStatusEnum.Submitted,
+      isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: 'test',
@@ -250,6 +257,7 @@ describe('OrderDetailsComponent', () => {
     },
     {
       status: OrderStatusEnum.Submitted,
+      isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: 'test',
@@ -261,9 +269,11 @@ describe('OrderDetailsComponent', () => {
 
       component.order.status = data.status;
       component.orderForm.markAsDirty();
-      component.orderForm.get('contactEmails').setValue(data.contactEmails);
-      component.orderForm.get('requiredByDate').setValue(data.requiredByDate);
-      component.orderForm.get('shippingAddress').setValue(data.shippingAddress);
+      component.isEmailToSupplierControl.setValue(data.isEmailToSupplier);
+      component.contactEmailsControl.setValue(data.contactEmails);
+      component.contactEmailsControl.setValue(data.contactEmails);
+      component.requiredByDateControl.setValue(data.requiredByDate);
+      component.shippingAddressControl.setValue(data.shippingAddress);
 
       expect(statusChangeSpy).toHaveBeenCalledWith(data.valid);
     })
@@ -286,6 +296,8 @@ describe('OrderDetailsComponent', () => {
     { control: null, result: { required: true } },
   ].forEach((data) => {
     it('contactEmailsValidator should validate required control values', () => {
+      component.isEmailToSupplierControl.setValue(true);
+
       expect(component.contactEmailsValidator(<any>data.control)).toEqual(data.result);
     });
   });

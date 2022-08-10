@@ -19,9 +19,9 @@ export class OrdersFacade {
   isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
   isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
   isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
-  isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
   isSaveOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.saveOrderSuccess));
   isSaveOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.saveOrderFailure));
+  isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
 
   constructor(private store: Store, private actions$: Actions) {}
 

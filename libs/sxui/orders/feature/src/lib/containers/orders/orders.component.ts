@@ -2,6 +2,7 @@ import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take } from 'rxjs/operators';
+import cloneDeep from 'lodash/cloneDeep';
 
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -73,7 +74,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((order) => {
-        this.order = order;
+        this.order = cloneDeep(order);
         this.isBusy = false;
         this.hasUnsavedChanges = false;
       });
@@ -120,7 +121,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.router.navigate([this.breadCrumbs[this.breadCrumbs.length - 2].path]);
   }
 
-  onOrderDetailsChanged() {
+  onOrderDetailsChanged(order: OrderViewModel) {
+    this.order = order;
     this.hasUnsavedChanges = true;
   }
 
@@ -161,7 +163,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   calculateSaveOrderButtonStatus(areRequiredOrderDetailsValid: boolean, isExistingOrderLinesWithZeroQty: boolean) {
     this.areExistingOrderLinesValid = isExistingOrderLinesWithZeroQty;
-    return { isDisabled: !areRequiredOrderDetailsValid };
+    return { isDisabled: !areRequiredOrderDetailsValid || !this.hasUnsavedChanges };
   }
 
   calculateSendOrderButtonStatus(
@@ -260,10 +262,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private showZeroQuantityItemsErrorDialog() {
-    const deleteOrderConfirmationKey = 'orders.zeroQtyItemsDialog';
-    const confirmationDialogTitle = `${deleteOrderConfirmationKey}.title`;
-    const confirmationDialogMessage = `${deleteOrderConfirmationKey}.message`;
-    const confirmationDialogCancel = `${deleteOrderConfirmationKey}.ok`;
+    const confirmationKey = 'orders.zeroQtyItemsDialog';
+    const confirmationDialogTitle = `${confirmationKey}.title`;
+    const confirmationDialogMessage = `${confirmationKey}.message`;
+    const confirmationDialogCancel = `${confirmationKey}.ok`;
 
     this.confirmationDialog.customOkConfirmation(
       confirmationDialogTitle,
@@ -331,7 +333,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private saveOrder(selectedOrder: OrderViewModel) {
-    if (this.areExistingOrderLinesValid && this.order.status !== OrderStatusEnum.Draft) {
+    if (!this.areExistingOrderLinesValid && this.order.status !== OrderStatusEnum.Draft) {
       this.showZeroQuantityItemsErrorDialog();
       return;
     }
@@ -342,6 +344,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.hasUnsavedChanges = false;
+      this.areRequiredOrderDetailsValid$.next(true); // Disable Save button
       this.toastService.success(this.translocoService.translateObject('orders.saveOrderSuccess'));
     });
 

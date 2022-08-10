@@ -28,8 +28,8 @@ export class OrderService {
     );
   }
 
-  saveOrder(saveOrderRequest: SaveOrderRequest): Observable<string[]> {
-    return this.httpClient.post<string[]>(`${this.config.procurementOrderURI}/order/SaveOrder`, saveOrderRequest);
+  saveOrder(saveOrderRequest: SaveOrderRequest): Observable<boolean> {
+    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/SaveOrder`, saveOrderRequest);
   }
 
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {

@@ -11,7 +11,7 @@
   <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <div class="details-container">
       <mep-sxui-order-details
-        (orderDetailsChanged)="onOrderDetailsChanged()"
+        (orderDetailsChanged)="onOrderDetailsChanged($event)"
         (orderStatusChanged)="onOrderStatusChanged($event)"
         (orderEmailToSupplierCheckChanged)="onOrderEmailToSupplierCheckChanged($event)"
         (orderRequiredDetailsValidationChanged)="onOrderRequiredDetailsValidationChanged($event)"

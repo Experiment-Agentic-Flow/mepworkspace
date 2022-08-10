@@ -31,12 +31,20 @@ export class OrderDetailsComponent implements OnInit {
 
   private unsubscribe$ = new Subject();
 
-  get internalNotesControl() {
-    return this.orderForm?.get('internalNotes');
-  }
-
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
+  }
+  get contactEmailsControl() {
+    return this.orderForm?.get('contactEmails');
+  }
+  get requiredByDateControl() {
+    return this.orderForm?.get('requiredByDate');
+  }
+  get shippingAddressControl() {
+    return this.orderForm?.get('shippingAddress');
+  }
+  get internalNotesControl() {
+    return this.orderForm?.get('internalNotes');
   }
 
   constructor(
@@ -79,15 +87,15 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private forceRevalidation() {
-    this.orderForm.get('contactEmails').updateValueAndValidity();
-    this.orderForm.get('requiredByDate').updateValueAndValidity();
-    this.orderForm.get('shippingAddress').updateValueAndValidity();
+    this.contactEmailsControl.updateValueAndValidity();
+    this.requiredByDateControl.updateValueAndValidity();
+    this.shippingAddressControl.updateValueAndValidity();
   }
 
   onSelectedContactsChange(event) {
     const contactEmails = event.map((contact) => contact.email);
     this.order.contactEmails = contactEmails;
-    const contactEmailsControl = this.orderForm.get('contactEmails');
+    const contactEmailsControl = this.contactEmailsControl;
     contactEmailsControl.markAsDirty();
     contactEmailsControl.setValue(contactEmails);
   }
@@ -156,7 +164,13 @@ export class OrderDetailsComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.orderDetailsChanged.emit();
+        this.order.isEmailToSupplier = this.isEmailToSupplierControl.value;
+        this.order.contactEmails = this.contactEmailsControl.value;
+        this.order.requiredByDate = this.requiredByDateControl.value;
+        this.order.shippingAddress = this.shippingAddressControl.value;
+        this.order.internalNotes = this.internalNotesControl.value;
+
+        this.orderDetailsChanged.emit(this.order);
       });
 
     this.orderForm.statusChanges

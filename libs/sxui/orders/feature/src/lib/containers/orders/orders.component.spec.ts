@@ -8,11 +8,10 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { OrdersComponent } from './orders.component';
 import {
   defaultCustomButtonToolbarItem,
-  defaultSecondaryButtonToolbarItem,
   MepToolbarComponent,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -30,6 +29,7 @@ import { map } from 'rxjs/operators';
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
+  let confirmationDialogStub;
 
   beforeEach(
     waitForAsync(() => {
@@ -46,15 +46,18 @@ describe('OrdersComponent', () => {
         ordersBreadcrumbs$: EMPTY,
         orderSelected: () => {},
         deleteOrder: () => {},
+        saveOrder: () => {},
         isDeleteOrderSuccess$: EMPTY,
         isDeleteOrderFailure$: EMPTY,
+        isSaveOrderSuccess$: EMPTY,
+        isSaveOrderFailure$: EMPTY,
       });
 
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
         isTranslationLoaded$: of(true),
       });
 
-      const confirmationDialogStub = MockService(MepConfirmationDialogService, {
+      confirmationDialogStub = MockService(MepConfirmationDialogService, {
         customOkConfirmation: () => ({
           afterClosed$: EMPTY,
         }),
@@ -132,6 +135,12 @@ describe('OrdersComponent', () => {
         }
         if (key === 'orders.deleteOrderFailure') {
           return 'Delete Order Failure';
+        }
+        if (key === 'orders.saveOrderSuccess') {
+          return 'Save Order Success';
+        }
+        if (key === 'orders.saveOrderFailure') {
+          return 'Save Order Failure';
         }
         if (key === 'orders.sendOrder.buttonLabel') {
           return 'Send Order';
@@ -341,10 +350,16 @@ describe('OrdersComponent', () => {
       });
     });
 
-    describe('Save Button', () => {
+    describe('Save Order', () => {
+      let ordersFacade: OrdersFacade;
       let saveOrderToolbarItem: MEPToolbarItem;
 
       beforeEach(() => {
+        ordersFacade = TestBed.inject(OrdersFacade);
+        spyOn(ordersFacade, 'saveOrder');
+
+        orderSubject.next({ id: 'test-order-id1' } as OrderViewModel);
+
         saveOrderToolbarItem = ordersToolbarItems[3];
       });
 
@@ -354,6 +369,99 @@ describe('OrdersComponent', () => {
 
       it('should have translated text', () => {
         expect(saveOrderToolbarItem.text).toEqual('save');
+      });
+
+      describe('Save Order Click', () => {
+        describe('Save Order', () => {
+          let isSaveOrderSuccessSubject;
+          let isSaveOrderFailureSubject;
+          let toastService: MepToastService;
+
+          beforeEach(() => {
+            component.areExistingOrderLinesValid = true;
+            isSaveOrderSuccessSubject = new Subject();
+            ordersFacade.isSaveOrderSuccess$ = isSaveOrderSuccessSubject.asObservable();
+            isSaveOrderFailureSubject = new Subject();
+            ordersFacade.isSaveOrderFailure$ = isSaveOrderFailureSubject.asObservable();
+            orderIdsSubject.next(['1', '2']);
+            orderSubject.next(<OrderViewModel>{ id: '1' });
+            toastService = TestBed.inject(MepToastService);
+            spyOn(toastService, 'success');
+            spyOn(toastService, 'error');
+          });
+
+          it('should show spinner when save order in progress', () => {
+            const busySpinner = fixture.debugElement
+              .query(By.directive(SpinnerDirective))
+              .injector.get(SpinnerDirective);
+            expect(busySpinner.mepSpinner).toBeTruthy();
+          });
+
+          describe('Save Order Success', () => {
+            beforeEach(() => {
+              saveOrderToolbarItem.itemClicked({});
+              isSaveOrderSuccessSubject.next();
+              fixture.detectChanges();
+            });
+
+            it('should stop the busy spinner when order is successfully saved', () => {
+              const busySpinner = fixture.debugElement
+                .query(By.directive(SpinnerDirective))
+                .injector.get(SpinnerDirective);
+              expect(busySpinner.mepSpinner).toBeFalsy();
+            });
+
+            it('should show toast message when order is successfully saved', () => {
+              expect(toastService.success).toHaveBeenCalledWith('Save Order Success');
+            });
+          });
+
+          describe('Save Order Failure', () => {
+            beforeEach(() => {
+              saveOrderToolbarItem.itemClicked({});
+              isSaveOrderFailureSubject.next();
+              fixture.detectChanges();
+            });
+
+            it('should stop the busy spinner when save order failed', () => {
+              const busySpinner = fixture.debugElement
+                .query(By.directive(SpinnerDirective))
+                .injector.get(SpinnerDirective);
+              expect(busySpinner.mepSpinner).toBeFalsy();
+            });
+
+            it('should show toast message when save order failed', () => {
+              expect(toastService.error).toHaveBeenCalledWith('Save Order Failure');
+            });
+          });
+        });
+
+        it('should NOT display a warning dialog when there are zero quantity items AND status is Draft', () => {
+          component.areExistingOrderLinesValid = false;
+          component.onOrderStatusChanged(OrderStatusEnum.Draft);
+
+          const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+          spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+
+          saveOrderToolbarItem.itemClicked({});
+          expect(confirmationDialog.customOkConfirmation).not.toHaveBeenCalled();
+        });
+
+        it('should display a warning dialog when there are zero quantity items AND status is NOT Draft', async () => {
+          component.areExistingOrderLinesValid = false;
+          component.onOrderStatusChanged(OrderStatusEnum.Submitted);
+
+          const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+          spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+
+          saveOrderToolbarItem.itemClicked({});
+
+          expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+            'orders.zeroQtyItemsDialog.title',
+            'orders.zeroQtyItemsDialog.message',
+            'orders.zeroQtyItemsDialog.ok'
+          );
+        });
       });
     });
 

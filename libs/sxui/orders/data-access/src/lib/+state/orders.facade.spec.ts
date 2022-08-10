@@ -218,15 +218,52 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('saveOrder', () => {
+    it('should dispatch an action to save order', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      const order = { id: '1' } as OrderViewModel;
+      subject.saveOrder(order);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.saveOrder({ order: order }));
+    });
+  });
+
+  describe('isSaveOrderSuccess$', () => {
+    it('should capture save order success action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSaveOrderSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(OrdersActions.saveOrderSuccess({ id: '1' }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderSuccess({ id: '1' }));
+    });
+  });
+
+  describe('isSaveOrderFailure$', () => {
+    it('should capture save order failure action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSaveOrderFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(OrdersActions.saveOrderFailure());
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
+    });
+  });
+
   describe('isLoadOrder$', () => {
     it('should capture load order action', () => {
       const subject = TestBed.inject(OrdersFacade);
       const emits = [];
       subject.isLoadOrder$.subscribe((action) => emits.push(action));
 
-      actions$.next(OrdersActions.loadOrder({id: '1'}));
+      actions$.next(OrdersActions.loadOrder({ id: '1' }));
 
-      expect(emits[0]).toEqual(OrdersActions.loadOrder({id: '1'}));
+      expect(emits[0]).toEqual(OrdersActions.loadOrder({ id: '1' }));
     });
   });
 
@@ -286,7 +323,7 @@ describe('OrdersFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      subject.orderLineQuantityUpdated('line-id',  2);
+      subject.orderLineQuantityUpdated('line-id', 2);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         OrdersActions.orderLineQuantityUpdated({
