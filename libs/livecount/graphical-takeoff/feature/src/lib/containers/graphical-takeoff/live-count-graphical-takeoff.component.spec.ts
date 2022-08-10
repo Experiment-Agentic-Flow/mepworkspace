@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {} from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -66,65 +66,23 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       expect(component.saveAnnotationGroup).toHaveBeenCalledWith(updateGroup);
     });
 
-    it('should call saveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack and no actionType is specified', () => {
+    it('should call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveAnnotationGroupsCallBack', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveAnnotationGroups');
-      spyOn(annotationsFacade, 'splitSaveAnnotationGroups');
-      spyOn(annotationsFacade, 'mergeSaveAnnotationGroups');
-      const updateGroup = <any>{
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
-      };
+      spyOn(annotationsFacade, 'saveAnnotationGroupsByAction');
+      const updateGroup = {
+        annotationGroup: { annotations: [{ takeoffId: 'test-takeoff-id' }] },
+      } as AnnotationGroupSaveObject;
       component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [updateGroup] });
 
-      expect(annotationsFacade.saveAnnotationGroups).toHaveBeenCalledWith([updateGroup]);
-      expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
-      expect(annotationsFacade.mergeSaveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationsFacade.saveAnnotationGroupsByAction).toHaveBeenCalledWith([updateGroup]);
     });
 
-    it('should call splitSaveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack and the actionType is split', () => {
+    it('should not call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveAnnotationGroupsCallBack and data does not contain groups to save', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveAnnotationGroups');
-      spyOn(annotationsFacade, 'splitSaveAnnotationGroups');
-      spyOn(annotationsFacade, 'mergeSaveAnnotationGroups');
-      const updateGroup = <any>{
-        actionType: ActionType.split,
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
-      };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [updateGroup] });
+      spyOn(annotationsFacade, 'saveAnnotationGroupsByAction');
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [] });
 
-      expect(annotationsFacade.splitSaveAnnotationGroups).toHaveBeenCalledWith([updateGroup]);
-      expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
-      expect(annotationsFacade.mergeSaveAnnotationGroups).not.toHaveBeenCalled();
-    });
-
-    it('should call mergeSaveAnnotationGroups on the annotations Facade when the callback is saveAnnotationGroupsCallBack and the actionType is merge', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveAnnotationGroups');
-      spyOn(annotationsFacade, 'splitSaveAnnotationGroups');
-      spyOn(annotationsFacade, 'mergeSaveAnnotationGroups');
-      const updateGroup = <any>{
-        actionType: ActionType.merge,
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
-      };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: [updateGroup] });
-
-      expect(annotationsFacade.mergeSaveAnnotationGroups).toHaveBeenCalledWith([updateGroup]);
-      expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
-      expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
-    });
-
-    it('should not call any saveAnnotationGroups functions on the annotations Facade when the callback is saveAnnotationGroupsCallBack if annotations group length is 0', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'saveAnnotationGroups');
-      spyOn(annotationsFacade, 'splitSaveAnnotationGroups');
-      spyOn(annotationsFacade, 'mergeSaveAnnotationGroups');
-      const updateGroups = [];
-
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack, data: updateGroups });
-
-      expect(annotationsFacade.saveAnnotationGroups).not.toHaveBeenCalled();
-      expect(annotationsFacade.splitSaveAnnotationGroups).not.toHaveBeenCalled();
-      expect(annotationsFacade.mergeSaveAnnotationGroups).not.toHaveBeenCalled();
+      expect(annotationsFacade.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
     });
   });
 

@@ -77,7 +77,7 @@ export const addLayerNodeFailure = createAction(
 
 export const editLayerNode = createAction(
     '[Layers] Edit Layer Node',
-    props<{ layerName: string, styleId: string }>());
+    props<{ layerId: string, layerName: string, styleId: string }>());
 
 export const editLayerNodeSuccess = createAction(
     '[Layers] Edit Layer Node Success',

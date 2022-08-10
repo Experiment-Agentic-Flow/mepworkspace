@@ -9,12 +9,12 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
-import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 
 @Component({
@@ -60,10 +60,10 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   constructor(
     private activatedRoute: ActivatedRoute,
     private annotationSerializer: AnnotationSerializer,
-    private annotationsFacade: AnnotationsFacade,
     private canvasCallbackHandler: CanvasCallbackHandler,
-    private drawingViewerStore: DrawingViewerStore,
+    private drawingViewerStore: DrawingViewerStore,    
     private multiWindowService: MultiWindowService,
+    private annotationsFacade: AnnotationsFacade,
     private stateService: StateService,
     private toastService: ToastService,
     private translocoService: TranslocoService
@@ -89,7 +89,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.selectedEstimateId = estimateId;
-      this.drawingViewerStore.loadDrawingsForEstimate(estimateId);
     });
 
     this.activatedRoute.queryParams.subscribe((params) => {
@@ -103,7 +102,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe),
         filter((drawing) => !!drawing)
       )
-      .subscribe((drawing) => {
+      .subscribe((drawing) => {                        
         this.drawingChanged = this.activeDrawing?.id !== drawing.id;
         this.activeDrawing = drawing;
 
@@ -162,7 +161,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   }
 
   defineObservables() {
-    this.drawings$ = combineLatest([this.drawingViewerStore.drawingsList$, this.drawingSearchText$]).pipe(
+    this.drawings$ = combineLatest([this.stateService.allDrawings$, this.drawingSearchText$]).pipe(
       map(([allDrawings, searchText]) => {
         let sortedFiltered = [];
         if (allDrawings && allDrawings.length > 0) {
@@ -173,7 +172,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
               drawing.name.toLowerCase().includes(searchText.toLowerCase())
             );
           }
-          sortedFiltered = sortedFiltered.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
           // Now manually reorder "No Drawing" to the head/top of the list
           const ndIndex = sortedFiltered.findIndex((drawing) => drawing.order === 1000000);
           if (ndIndex > -1) {
@@ -255,5 +253,9 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+  }
+
+  onDataChanged(event: any) {
+    this.canvasCallbackHandler.handleDataCallback(event, {}, this.activeDrawing.id);
   }
 }
