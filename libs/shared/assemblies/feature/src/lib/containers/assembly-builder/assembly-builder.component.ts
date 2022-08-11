@@ -40,12 +40,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
       .subscribe((customerId) => (this.currentCustomerId = customerId));
 
     this.breadCrumbs = this.setupBreadCrumb();
-    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
-      this.assemblyItems = items;
-    });
-    this.assembliesFacade.selectedAssembly$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((assembly) => (this.assemblyName = assembly.assemblyDescription));
   }
 
   ngOnInit() {
@@ -55,6 +49,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         this.viewerParent.nativeElement.appendChild(this.viewer);
       }
     });
+    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
+      this.assemblyItems = items;
+    });
+    this.assembliesFacade.selectedAssembly$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((assembly) => (this.assemblyName = assembly.assemblyDescription));
     if (this.assemblyItems.length !== 0 && this.assemblyName) {
       this.isAssemblyValid = true;
     }

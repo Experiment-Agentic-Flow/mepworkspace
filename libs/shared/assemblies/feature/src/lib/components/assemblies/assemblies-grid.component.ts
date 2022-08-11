@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
@@ -33,6 +34,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   selectedFolderValue: AssemblyFolder;
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
+  userName: string;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   constructor(
@@ -42,7 +44,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
     private toastService: ToastService,
-    private assembliesFacade: AssembliesFacade
+    private assembliesFacade: AssembliesFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade
   ) {
     this.setToolbarItems();
   }
@@ -63,6 +66,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.clearDataSource();
       }
     });
+    this.mepAuthenticateFacade.userName$.subscribe((userName) => (this.userName = userName));
   }
 
   deleteSelectedAssembly(assemblyToDetele: Assembly) {
@@ -99,7 +103,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       .pipe(
         takeUntil(this.unsubscribe$),
         map((items) => {
-          const newItems = items.map((assembly) => this.mapAssemblyResponseToAssembly(assembly));
+          const newItems = items.map((assembly) => this.mapAssemblyResponseToAssembly(assembly, this.userName));
           return newItems;
         })
       )
@@ -110,14 +114,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       });
   }
 
-  mapAssemblyResponseToAssembly(assembly: any): Assembly {
+  mapAssemblyResponseToAssembly(assembly: any, userName: string): Assembly {
     return {
       id: assembly.id,
       assemblyDescription: JSON.parse(assembly.assemblyDescription)['name'],
-      createdDate: assembly.createdDate,
+      createdDate: new Date(),
       createdBy: JSON.parse(assembly.assemblyDescription)['owner'],
       modifiedDate: JSON.parse(assembly.assemblyDescription)['lastModifiedDate'],
-      modifiedBy: JSON.parse(assembly.assemblyDescription)['owner'],
+      modifiedBy: userName,
       path: assembly.path,
     } as Assembly;
   }
