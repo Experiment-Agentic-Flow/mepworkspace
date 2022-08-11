@@ -28,6 +28,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
         case "addToRun":
          _canvasContextMenuPage.ClickAddToRunContext();
           break;
+        case "undo":
+          _canvasContextMenuPage.ClickUndoContext();
+          break;
         default:
           break;
       }
