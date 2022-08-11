@@ -13,7 +13,7 @@ Scenario: Detached Windows - Open
 	And the estimator click on Detach Window icon right alinged to drawing name in list
 	Then canvas opens in detached window
 	And annotations on main window should also be visible on detach window
-	And The top bar shall not show Hamburger menu to expand/collapse the side navigation, Gainsight / Question mark icon, Profile icon	 And The side navigation shall not be shown on a detached window( do not want estimator to be able to navigate to other pages within the application from DW.)
+	And The top bar shall not show Hamburger menu to expand/collapse the side navigation, Gainsight / Question mark icon, Profile icon	 And The side navigation shall not be shown on a detached window( do not want the estimator to be able to navigate to other pages within the application from DW.)
   And The topbar shall show the LiveCount logo but the estimator is not able to click on it.
   And The canvas toolbar (with the scale, style, layer, annotation icons, etc.) shall not be shown on a detached window
 	And the estimator shall always be in Pan mode on a detached window and therefore not be able to select or modify annotations on the drawing
@@ -39,7 +39,7 @@ Scenario: change drawings on the detached window
 	And Draw a length and count annotations
 	And the estimator click on Drawing List
 	And the opens a detach window for a drawing
-  When  a estimator selects/change a drawing from the drawing list dropdown on a detach window
+  When the estimator selects/change a drawing from the drawing list dropdown on a detach window
 	Then  the selected drawing will be displayed on the canvas
 	And Only the selected drawing (drawing that is shown on the canvas) shall be highlighted in the drawing list dropdown (in blue)
 

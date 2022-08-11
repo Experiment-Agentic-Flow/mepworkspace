@@ -49,7 +49,7 @@ Scenario: Edit Folder
 		| USElec         |
 #		| USMech         |
 
-Scenario: estimator creates New Item List
+Scenario: The estimator creates New Item List
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator creates an item list
 	Then the item list is created

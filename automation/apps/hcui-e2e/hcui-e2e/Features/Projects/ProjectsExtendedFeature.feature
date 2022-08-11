@@ -54,7 +54,7 @@ Scenario: Invite one estimator to projects while creating project
 	When the estimator clicks on Create Project button and enters project name
   And the estimator enters one email address in Invite others to the project field and press enter
   And the estimator clicks on create button
-  Then Estimators gets access to the project and receive an invitation email
+  Then the estimators gets access to the project and receive an invitation email
  Examples:
 		| regionIndustry |
 		| CAElec         |
@@ -72,7 +72,7 @@ Scenario: Invite multiple estimators to projects while creating project
 	When the estimator clicks on Create Project button and enters project name
   And the estimator enters multiple email address in Invite others to the project field and press enter
   And the estimator clicks on create button
-  Then Estimators gets access to the project and receive an invitation email
+  Then the estimators gets access to the project and receive an invitation email
  Examples:
 		| regionIndustry |
 		| CAElec         |
@@ -90,7 +90,7 @@ Scenario: Cancel Invite estimators to projects while creating project
 	When the estimator clicks on Create Project button and enters project name
   And the estimator enters email address in Invite others to the project field and press enter
   And the estimator clicks on cancel button
-  Then Project is not created and estimators don't receive an invitation email
+  Then Project is not created and the estimator don't receive an invitation email
  Examples:
 		| regionIndustry |
 		| CAElec         |
@@ -176,7 +176,7 @@ Scenario: Invite estimators to projects while editing project
 	When the estimator click on the project and click on edit icon
   And the estimator enters email address in Invite others to the project field and press enter
   And the estimator clicks on save button
-  Then Estimators gets access to the project and receive an invitation email
+  Then the estimators gets access to the project and receive an invitation email
  Examples:
 		| regionIndustry |
 		| CAElec         |
@@ -194,7 +194,7 @@ Scenario: Cancel Invite estimators to projects while editing project
 	When the estimator click on the project and click on edit icon
   And the estimator enters email address in Invite others to the project field and press enter
   And the estimator clicks on cancel button
-  Then Project is not edited and estimators don't receive an invitation email
+  Then Project is not edited and the estimator don't receive an invitation email
  Examples:
 		| regionIndustry |
 		| CAElec         |

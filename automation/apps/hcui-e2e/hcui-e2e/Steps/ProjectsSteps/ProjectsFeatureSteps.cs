@@ -65,7 +65,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     }
 
     [When(@"the estimator double click on the project in the grid")]
-    public void WhenEstimatorDoubleClickOnTheProjectInTheGrid()
+    public void WhenTheEstimatorDoubleClickOnTheProjectInTheGrid()
     {
       _projectHelper.CreateProject(OpenProjectName);
       _projectsPage.ClickProjectsLink();
@@ -82,7 +82,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     }
 
     [When(@"the estimator click on the project and click on edit icon and update data in the fields and click on save button")]
-    public void WhenEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnSaveButton()
+    public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnSaveButton()
     {
       _projectHelper.CreateProject(EditProjectName1);
       _projectsPage.ClickProjectsLink();
@@ -98,7 +98,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     }
 
     [When(@"the estimator click on the project and click on edit icon and update data in the fields and click on cancel button")]
-    public void WhenEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnCancelButton()
+    public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnCancelButton()
     {
       _projectHelper.CreateProject(CancelEditProjectName1);
       _projectsPage.ClickProjectsLink();
@@ -114,7 +114,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     }
 
     [When(@"the estimator click on the project and click on delete icon and click Yes,Delete button in the prompt")]
-    public void WhenEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickYesDeleteButtonInThePrompt()
+    public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickYesDeleteButtonInThePrompt()
     {
       _projectHelper.CreateProject(DeleteProjectName);
       _projectsPage.ClickProjectsLink();
@@ -130,7 +130,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     }
 
     [When(@"the estimator click on the project and click on delete icon and click Cancel button in the prompt")]
-    public void WhenMatorClickOnTheProjectAndClickOnDeleteIconAndClickCancelButtonInThePrompt()
+    public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickCancelButtonInThePrompt()
     {
       _projectHelper.CreateProject(CancelDeleteProjectName);
       _projectsPage.ClickProjectsLink();
