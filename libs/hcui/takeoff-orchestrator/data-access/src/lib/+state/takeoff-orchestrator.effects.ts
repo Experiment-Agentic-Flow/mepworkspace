@@ -16,11 +16,16 @@ import { merge, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
+export const ngrxSignalr = {
+  mergeMapHubToAction,
+  startSignalRHub,
+  createReconnectEffect,
+};
+
 @Injectable()
 export class TakeoffOrchestratorEffects {
   constructor(
     private actionsHub$: Actions<HubAction>,
-    private actions$: Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>,
     private toastService: ToastService,
     private translocoService: TranslocoService
   ) {}
@@ -28,8 +33,7 @@ export class TakeoffOrchestratorEffects {
   listenToTakeoffEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(SIGNALR_HUB_UNSTARTED),
-      mergeMapHubToAction(({ hub }) => {
-        console.log(hub);
+      ngrxSignalr.mergeMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
           .on<{ estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup }>(
             'CreateLineItemAnnotationCompleted'
@@ -65,7 +69,7 @@ export class TakeoffOrchestratorEffects {
               return TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: takeoffErrorInformation });
             })
           );
-        return merge(onTakeoffCreated$, onTakeoffError$, of(startSignalRHub(hub)));
+        return merge(onTakeoffCreated$, onTakeoffError$, of(ngrxSignalr.startSignalRHub(hub)));
       })
     )
   );
@@ -79,5 +83,5 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
-  whenDisconnected$ = createReconnectEffect(this.actions$);
+  whenDisconnected$ = ngrxSignalr.createReconnectEffect(this.actionsHub$);
 }

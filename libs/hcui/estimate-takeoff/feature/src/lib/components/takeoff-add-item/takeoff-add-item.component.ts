@@ -126,7 +126,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         this.showBusy = false;
-        this.estimateTakeoffFacade.initializeStateForSagaTakeoff();
+        this.estimateTakeoffFacade.initializeStateForSagaTakeoff(); //retry action
       });
 
     this.estimateTakeoffFacade.selectedLineItem$
@@ -233,7 +233,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
 
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+      .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
 
     this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
   }

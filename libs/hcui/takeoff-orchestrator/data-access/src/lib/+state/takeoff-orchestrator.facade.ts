@@ -4,6 +4,11 @@ import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { TakeoffOrchestratorConfig } from '../config/takeoff-orchestrator.config';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 
+export const ngrxSignalr = {
+  createSignalRHub,
+  stopSignalRHub,
+};
+
 @Injectable({
   providedIn: 'root',
 })
@@ -18,7 +23,7 @@ export class TakeoffOrchestratorFacade {
       url: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url + '?estimateId=' + estimateId,
       hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
     };
-    this.store.dispatch(createSignalRHub(hub));
+    this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
   }
 
   disconnectTakeoffHub(estimateId: string) {
@@ -26,6 +31,6 @@ export class TakeoffOrchestratorFacade {
       url: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url + '?estimateId=' + estimateId,
       hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
     };
-    this.store.dispatch(stopSignalRHub(hub));
+    this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 }
