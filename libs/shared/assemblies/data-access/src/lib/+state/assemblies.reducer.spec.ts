@@ -1,4 +1,4 @@
-import { AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
 
@@ -10,6 +10,7 @@ describe('Assemblies Reducer', () => {
       folders: [],
       assemblyItems: [],
       selectedFolder: {} as AssemblyFolder,
+      selectedAssembly: {} as Assembly,
       error: {},
       saveFolderStatus: FolderStatusMode.None
     };

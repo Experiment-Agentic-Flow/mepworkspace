@@ -17,6 +17,8 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('AssembliesEffects', () => {
   let effects: AssembliesEffects;
@@ -25,8 +27,15 @@ describe('AssembliesEffects', () => {
   const assembliesConfig: AssembliesConfig = <any>{
     connectURI: 'https://assemblies.service',
   };
+  const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
+    sessionToken$: of({}),
+    
+  };
 
   beforeEach(() => {
+    const router: Router = {
+      navigate: () => {},
+    } as any;
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), TranslocoTestingModule, HttpClientTestingModule],
       providers: [
@@ -40,6 +49,11 @@ describe('AssembliesEffects', () => {
         {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
+        },
+        { provide: Router, useFactory: () => router },
+        {
+          provide: MepAuthenticateFacade,
+          useFactory: () => MockService(MepAuthenticateFacade, mepAuthenticateFacadeStub),
         },
       ],
     });

@@ -115,7 +115,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     return {
       id: assembly.id,
       assemblyDescription: JSON.parse(assembly.assemblyDescription)['name'],
-      createdDate: assembly.createdDate,
+      createdDate: JSON.parse(assembly.assemblyDescription)['lastModifiedDate'],
       createdBy: JSON.parse(assembly.assemblyDescription)['owner'],
       modifiedDate: JSON.parse(assembly.assemblyDescription)['lastModifiedDate'],
       modifiedBy: JSON.parse(assembly.assemblyDescription)['owner'],
