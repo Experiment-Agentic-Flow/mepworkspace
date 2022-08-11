@@ -74,33 +74,33 @@ Scenario: Draw length annotation with active polar mode using default layer and 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |  
 
- @ignore @unlinkedLengthUndoContextMenu
+ @unlinkedLengthUndoContextMenu
 Scenario: Undo active unlinked length draw operation by context menu
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws three segment unlinked length annotation on default layer with default style 
-  And the estimator performs <countOfUndo> by context menu
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  When the estimator draws three segment unlinked length annotation on default layer with default style and remains in active draw
+  And the estimator performs undo of last placed point by context menu
+  Then the estimator validates the unlinked length with undo performed by undo via Annotation Properties Side Panel for <unitOfMeasure>  
   
       Examples:
-    | regionIndustry | unitOfMeasure                | countOfUndo | 
-    | LcSelenium     | Imperial (feet, inches)      | 2           | 
-    | LcSelenium     | Metric (centimeters, meters) | 4           |  
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) | 
 
-@ignore @unlinkedLengthUndoShortCutKey
+@unlinkedLengthUndoShortCutKey
 Scenario: Undo active unlinked length draw operation by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws a three segment unlinked length annotation on custom layer with custom style and remains in active draw
-  And the estimatorperforms undo by shortcut key
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  When the estimator draws three segment unlinked length annotation on default layer with default style and remains in active draw
+  And the estimator performs undo of last placed point by shortcut key
+  Then the estimator validates the unlinked length with undo performed by undo via Annotation Properties Side Panel for <unitOfMeasure>  
   
       Examples:
-    | regionIndustry | unitOfMeasure                | countOfUndo | 
-    | LcSelenium     | Imperial (feet, inches)      | 1           | 
-    | LcSelenium     | Metric (centimeters, meters) | 3           |
+    | regionIndustry | unitOfMeasure                |  
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) | 
 
 @ignore @UpdateLayerStyle
 Scenario: Update Layer and Style for placed length annotation
@@ -358,30 +358,30 @@ Scenario: Re-count uncounted segments in placed length run by annotation propert
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @addToRun
+@addToRun
 Scenario: Draw length annotation by Add to Run using context menu
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style 
   And the estimator activates add to run by context menu
-  And the estimator draws additional 2 segments
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  And the estimator draws additional segment
+  Then the estimator validates the Annotation Properties Side Panel for <unitOfMeasure> unlinked length increased by add to run 
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @addToRun
+@addToRun
 Scenario: Draw length annotation by Add to Run using shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style 
   And the estimator activates add to run by shortcut key
-  And the estimator draws additional 2 segments
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>
+  And the estimator draws additional segment
+  Then the estimator validates the Annotation Properties Side Panel for <unitOfMeasure> unlinked length increased by add to run 
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
