@@ -1,39 +1,68 @@
+using ecui_e2e.Helper.CostLibraries;
+using ecui_e2e.Pages.Common;
+using ecui_e2e.Pages.CostLibraries;
+using MEP.automation.core.Helper;
+using Newtonsoft.Json;
+using Shouldly;
 using System;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace ecui_e2e.Steps.CostLibraries
 {
   [Binding]
   public class ItemRowContainerStepDefinitions
   {
+    private CostLibrariesHelper _costLibrariesHelper;
+    private LibraryHeaderPage _libraryHeaderPage;
+    private ItemsPage _itemsPage;
+    private SnackbarPage _snackbarPage;
+    private ActionsHelper _actionsHelper;
+    private dynamic _snackbarText;
+
+    public ItemRowContainerStepDefinitions(CostLibrariesHelper costLibrariesHelper, ActionsHelper actionsHelper, LibraryHeaderPage libraryHeaderPage, ItemsPage itemsPage, SnackbarPage snackbarPage)
+    {
+      _costLibrariesHelper = costLibrariesHelper;
+      _actionsHelper = actionsHelper;
+      _libraryHeaderPage = libraryHeaderPage;
+      _itemsPage = itemsPage;
+      _snackbarPage = snackbarPage;
+      _snackbarText = JsonConvert.DeserializeObject<dynamic>(File.ReadAllText(@"TestData/Common/SnackbarText.json"));
+    }
+
     [Given(@"the user has navigated to the cost library items page")]
     public void GivenTheUserHasNavigatedToTheCostLibraryItemsPage()
     {
-      throw new PendingStepException();
+      _costLibrariesHelper.OpenAUserDefinedCostLibrary();
+      if (!_libraryHeaderPage.IsItemsRadioButtonSelected())
+      {
+        _libraryHeaderPage.ClickItemsRadioButton();
+      }
     }
 
     [When(@"the user clicks the \+Add button")]
     public void WhenTheUserClicksTheAddButton()
     {
-      throw new PendingStepException();
+      _itemsPage.ClickAddButton();
     }
 
     [When(@"types in the item code")]
     public void WhenTypesInTheItemCode()
     {
-      throw new PendingStepException();
+      _itemsPage.EnterItemCodeForUndefinedRow();
     }
 
     [When(@"hits the tab key")]
     public void WhenHitsTheTabKey()
     {
-      throw new PendingStepException();
+      _actionsHelper.HitTabKey();
     }
 
     [Then(@"the snackbar should appear with a success message on it")]
     public void ThenTheSnackbarShouldAppearWithASuccessMessageOnIt()
     {
-      throw new PendingStepException();
+      string expectedMsg = _snackbarText.costLibraryItems["Add"];
+      Assert.Equal(expectedMsg, _snackbarPage.GetSnackbarText());
     }
 
     [Given(@"at least one cost library item exists")]

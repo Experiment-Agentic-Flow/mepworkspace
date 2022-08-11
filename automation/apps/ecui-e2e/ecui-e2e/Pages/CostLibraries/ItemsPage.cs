@@ -1,3 +1,4 @@
+using ecui_e2e.Helper.Common;
 using MEP.automation.core;
 using MEP.automation.core.Pages;
 using OpenQA.Selenium;
@@ -11,8 +12,10 @@ namespace ecui_e2e.Pages.CostLibraries
 {
   public class ItemsPage : BasePageModel
   {
-    public ItemsPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    private RandomGeneratorHelper _randomGeneratorHelper;
+    public ItemsPage(WebDriverManager webDriverManager, RandomGeneratorHelper randomGeneratorHelper) : base(webDriverManager)
     {
+      _randomGeneratorHelper = randomGeneratorHelper;
     }
 
     // IReadOnlyCollection<IWebElement> elements
@@ -24,6 +27,10 @@ namespace ecui_e2e.Pages.CostLibraries
     private IWebElement _addButton => WebDriver.FindElement(By.Id("add-itemButton"));
     private IWebElement _itemCodeUndefinedRow => WebDriver.FindElement(By.Id("item::code"));
     private IWebElement _undefinedItemRow => WebDriver.FindElement(By.Id("ircundefinedexp"));
+
+    public void ClickAddButton() => ActionsHelper.Click(_addButton);
+
+    public void EnterItemCodeForUndefinedRow() => ActionsHelper.SendKeys(_itemCodeUndefinedRow, _randomGeneratorHelper.RandomString(5));
 
   }
 }

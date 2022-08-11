@@ -12,6 +12,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Features\CostLibraries\Items\**" />
+    <EmbeddedResource Remove="Features\CostLibraries\Items\**" />
+    <None Remove="Features\CostLibraries\Items\**" />
+    <SpecFlowFeatureFiles Remove="Features\CostLibraries\Items\**" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Features\CostLibraries\Items\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.2.0" />
     <PackageReference Include="Selenium.WebDriver" Version="4.3.0" />
     <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="103.0.5060.5300" />
@@ -49,13 +57,15 @@
     <None Update="TestData\Common\ApplicationHeader.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Common\SnackbarText.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="xunit.runner.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\CostLibraries\Items\" />
     <Folder Include="Helper\SystemLevelTables\" />
   </ItemGroup>
 
