@@ -111,6 +111,14 @@ describe('LoginEffects', () => {
     expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
+  it('should dispatch GetSession on TermsActions.acceptedTermsSuccess action', () => {
+    const subject: LoginEffects = TestBed.inject(LoginEffects);
+
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+
+    expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
+  });
+
   it('should call loadLicense$ on CustomerActions.CustomerSelected ', () => {
     const customer = { accountId: 'test', licenseType: 1 } as Customer;
     customerFacade.customer$ = of(customer);
@@ -249,11 +257,11 @@ describe('LoginEffects', () => {
       expires: new Date(),
       productSku: ''
     }
-    
+
     actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({license: trimbleLicense}) });
-    
+
     const effects = TestBed.inject(LoginEffects);
-    
+
     expect(effects.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
     );
