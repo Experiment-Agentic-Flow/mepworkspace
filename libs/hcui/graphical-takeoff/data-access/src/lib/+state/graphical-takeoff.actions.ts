@@ -1,5 +1,4 @@
 import { createAction, props } from '@ngrx/store';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 export const saveAnnotations = createAction('[GraphicalTakeoff] Save Annotations');
@@ -64,21 +63,6 @@ export const deleteTakeoffFailure = createAction(
 );
 
 export const deleteTakeoffCommandSent = createAction('[GraphicalTakeoff] Delete Takeoff Canvas Command Sent');
-
-export const generateAutomaticFittings = createAction(
-  '[GraphicalTakeoff] Generate Automatic Fittings',
-  props<{ estimateLineItem: EstimateLineItem }>()
-);
-
-export const generateAutomaticFittingsSuccess = createAction(
-  '[GraphicalTakeoff] Generate Automatic Fittings Success',
-  props<{ estimateLineItem: EstimateLineItem; automaticFittings: EstimateLineItem[] }>()
-);
-
-export const generateAutomaticFittingsFailure = createAction(
-  '[GraphicalTakeoff] Generate Automatic Fittings Failure',
-  props<{ error: any }>()
-);
 
 export const deleteLineItemsByAnnotationGroup = createAction(
   '[GraphicalTakeoff] Delete Line Items By Annotation Group',

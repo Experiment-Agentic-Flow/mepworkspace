@@ -17,8 +17,8 @@ module.exports = function(config) {
       outputDir: '../../testreports/analytics-portal',
       outputFile: 'analytics-portal.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../testreports/analytics-portal/coverage'),
       thresholds: {
         emitWarning: false,

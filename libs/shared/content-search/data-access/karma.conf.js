@@ -13,8 +13,8 @@ module.exports = function(config) {
       outputDir: '../../../../testreports/shared-content-search-data-access',
       outputFile: 'shared-content-search-data-access.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-content-search-data-access/coverage'),
       thresholds: {
         emitWarning: false,
