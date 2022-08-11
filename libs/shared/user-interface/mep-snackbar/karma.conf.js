@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/shared-user-interface-mep-snackbar',
       outputFile: 'shared-user-interface-mep-snackbar.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-user-interface-mep-snackbar/coverage'),
       thresholds: {
         emitWarning: false,
