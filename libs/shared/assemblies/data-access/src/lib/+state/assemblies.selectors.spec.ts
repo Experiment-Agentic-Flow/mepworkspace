@@ -1,4 +1,4 @@
-import { AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
@@ -67,6 +67,15 @@ describe('Assemblies Selectors', () => {
     storeState.assemblies.selectedFolder = expectedItem;
 
     const result = assembliesQuery.getSelectedFolder(storeState);
+
+    expect(result).toEqual(expectedItem);
+  });
+
+  it("getSelectedAssembly should return the 'selectedAssembly'", () => {
+    const expectedItem = { id: '123456', path: 'Folder1' } as Assembly;
+    storeState.assemblies.selectedAssembly = expectedItem;
+
+    const result = assembliesQuery.getSelectedAssembly(storeState);
 
     expect(result).toEqual(expectedItem);
   });
