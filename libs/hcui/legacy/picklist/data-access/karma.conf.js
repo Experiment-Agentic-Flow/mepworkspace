@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../../../../testreports/hcui-legacy-picklist-data-access',
       outputFile: 'hcui-legacy-picklist-data-access.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/hcui-legacy-picklist-data-access/coverage'),
       thresholds: {
         emitWarning: false,
