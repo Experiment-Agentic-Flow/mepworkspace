@@ -250,7 +250,8 @@ input {
   font-size: 14px;
   line-height: 19px;
   height: 26.38px;
-  width: 292px;
+  /* width adjusting dynamically */
+  /* width: 292px; */
 }
 
 .ctx-menu .wj-state-selected {

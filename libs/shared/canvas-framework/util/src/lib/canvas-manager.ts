@@ -124,7 +124,7 @@ export class CanvasManager {
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private patternUtils: PatternUtils 
+    private patternUtils: PatternUtils
   ) {
     fabricExtensionsService.initialize();
 
@@ -362,7 +362,6 @@ export class CanvasManager {
     this.panZoomEventsHandler.bindPanZoomEvents();
 
     //tools
-    CalibrateScaleTool.bindToolCalibrateScale(this.connection);
     StickyNoteTool.bindToolStickyNote();
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
@@ -392,6 +391,8 @@ export class CanvasManager {
       new CircleTool(this.utilities, this.workspaceUtil),
     ]);
 
+    this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [new CalibrateScaleTool(this.connection)]);
+    
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -968,7 +969,7 @@ export class CanvasManager {
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
-    const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({...secondarySearchArea});
+    const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({ ...secondarySearchArea });
     ActiveCanvas.canvas.add(rectangle);
     ActiveCanvas.canvas.requestRenderAll();
 
@@ -1678,11 +1679,11 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  disableAllTakeoff(renderCanvas: any) {
+  private disableAllTakeoff(renderCanvas: any) {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId !== '' && objects[obj].takeoffId !== null) {
+        if (this.annotationObjectInfo.isLinked(objects[obj])) {          
           objects[obj].set({
             selectable: false,
             hasControls: false,
@@ -1695,11 +1696,11 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  enableAllTakeoff() {
+  private enableAllTakeoff() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId !== '' && objects[obj].takeoffId !== null) {
+        if (this.annotationObjectInfo.isLinked(objects[obj])) {
           objects[obj].set({
             locked: false,
           });
@@ -1868,10 +1869,6 @@ export class CanvasManager {
       type: 'notify',
       data: { isExternal, groupId },
     });
-  }
-
-  setUoMList(uomList: any) {
-    ActiveCanvas.uomList = uomList;
   }
 
   calibrateScaleMode(knownLength?: CalibrationKnownLength) {

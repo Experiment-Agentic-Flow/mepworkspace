@@ -170,16 +170,6 @@ export class EstimateLineItemService {
     );
   }
 
-  deleteEstimateLineItem(estimateLineItemId: string) {
-    const formData = new FormData();
-    formData.append('key', estimateLineItemId);
-    const httpOptions = {
-      body: formData,
-    };
-
-    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, httpOptions);
-  }
-
   getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
     if (!requestOptions.authorizationToken)
       throw new Error('Invalid options provided: authorization token was not provided!');
