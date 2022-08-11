@@ -518,6 +518,27 @@ describe('DrawingGridComponent', () => {
       expect(editDrawingScaleSpy).toHaveBeenCalled();
     });
 
+    it('should call the drawing facade on scale change and pass previousValue as null if No scale selected', () => {
+      const scalesService = TestBed.inject(ScalesService) as ScalesService;
+      scalesService.scales$ = of(<Scale[]>[{ id: 'drawing name' }]);
+
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      const component = fixture.componentInstance;
+
+      component.scalesData = <any>[{ id: 'testId' }];
+      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false }];
+      const optionChangeArgs = {
+        name: 'editing',
+        value: [{ data: { id: 'test', scaleId: 'testId1' }, key: 'drawing-id-1' }],
+        previousValue: [{ data: { scaleId: 'testId' } }],
+      };
+
+      const editDrawingScaleSpy = spyOn(drawingsFacade, 'editDrawingScale');
+      component.onOptionChanged(optionChangeArgs);
+
+      expect(editDrawingScaleSpy).toHaveBeenCalled();
+    });
+
     it('should NOT call updateAnnotations on the component', () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;

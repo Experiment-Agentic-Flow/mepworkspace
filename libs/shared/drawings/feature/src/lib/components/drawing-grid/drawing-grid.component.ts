@@ -257,7 +257,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         const previousValue = this.drawings.find((x) => x.id === e.value[0].key).scale as Scale;
         this.drawingsFacade.editDrawingScale(e.value[0].key, selectedScale, previousValue?.id);
         const previousScale = previousValue || selectedScale;
-        if (selectedScale?.scaleType !== ScaleType.NoScale && previousScale.scaleType !== ScaleType.NoScale) {
+        if (selectedScale?.scaleType !== ScaleType.NoScale && previousScale?.scaleType !== ScaleType.NoScale) {
           //note: no-scale can be selected only when there is no annotations exist,
           //in this case no need to make un-necessory call to update
           this.updateAnnotations(selectedScale, previousScale, e.value[0].key);
