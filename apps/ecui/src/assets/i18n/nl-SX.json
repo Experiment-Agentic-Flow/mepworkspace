@@ -216,7 +216,7 @@
   "costTypes": {
     "title": "Kostentypen systeemniveautabel",
     "breadcrumbTitle": "nl - Cost Types",
-    "breadcrumbTableName": "KOSTENTYPENTABEL",
+    "breadcrumbTableName": "nl - Cost Type Table",
     "addButton": "Toevoegen\t",
     "addSuccess": "Kostentype is toegevoegd.",
     "deleteSuccess": "Kostentype is verwijderd.",
@@ -246,7 +246,7 @@
   "units": {
     "title": "Eenheden systeemniveautabel",
     "breadcrumbTitle": "nl - Units",
-    "breadcrumbTableName": "EENHEDENTABEL",
+    "breadcrumbTableName": "nl - Units Table",
     "addButton": "Toevoegen",
     "addSuccess": "Eenheid is toegevoegd",
     "deleteSuccess": "Eenheid is verwijderd",
@@ -323,7 +323,7 @@
   "editFormula": {
     "title": "nl - EDIT SYSTEM FORMULA",
     "breadcrumb": "nl - Formulas Table",
-    "breadcrumbFormula": "nl - FORMULA",
+    "breadcrumbFormula": "nl - Formula",
     "formulaName": "nl - Formula Name",
     "formulaNamePlaceHolder": "nl - Enter a unique formula name",
     "toggleCards": "nl - Toggle Cards:",
