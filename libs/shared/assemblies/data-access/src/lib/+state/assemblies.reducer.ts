@@ -80,14 +80,14 @@ const assembliesReducer = createReducer(
     ...state,
     assemblyItems: [],
   })),
+  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
+    ...state,
+    assemblyItems: [...action.items],
+  })),
   on(AssembliesActions.createAssembly, (state) => ({
     ...state,
     assemblyItems: [],
     selectedAssembly: null
-  })),
-  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
-    ...state,
-    assemblyItems: [...action.items],
   })),
   on(AssembliesActions.deleteFolderSuccess, (state, action) => {
     let deletedFolders = new Array<string>();
@@ -127,7 +127,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
-    
+
   })),
 );
 

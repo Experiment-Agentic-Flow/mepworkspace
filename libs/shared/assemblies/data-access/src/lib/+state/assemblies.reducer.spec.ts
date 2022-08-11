@@ -178,6 +178,13 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem });
   });
 
+  it('selectAssembly - should set selectAssembly', () => {
+    const expectedItem = { id: '1', path: 'path' } as Assembly;
+    const selectAssemblyAction = AssembliesActions.selectAssembly({ assembly: expectedItem });
+
+    const newState = reducer(initialState, selectAssemblyAction);
+    expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem });
+  });
 
   it('createFolderFailure - should  set error', () => {
 
@@ -210,5 +217,31 @@ describe('Assemblies Reducer', () => {
 
     const newState = reducer(initialState, resetErrorAction);
     expect(newState).toEqual({ ...initialState, error: null });
+  });
+
+  it('createAssembly - should  set selectedAssembly null and empty assemblyItems', () => {
+    const createAssemblyAction = AssembliesActions.createAssembly();
+    initialState.selectedAssembly = {
+      id: '1',
+      assemblyDescription: 'name',
+      createdDate: new Date(),
+      createdBy: 'somebody',
+      modifiedDate: new Date(),
+      modifiedBy: 'somebody',
+      path: 'path'
+    };
+    initialState.assemblyItems = [{
+      id: '1',
+      itemDescription: 'name',
+      size: '',
+      base: '',
+      quantity: 4,
+      price: 11,
+      labor: 2,
+      priceLaborUnit: 3
+    }];
+
+    const newState = reducer(initialState, createAssemblyAction);
+    expect(newState).toEqual({ ...initialState, selectedAssembly: null, assemblyItems: [] });
   });
 });
