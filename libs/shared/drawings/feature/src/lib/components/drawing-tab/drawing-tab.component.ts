@@ -95,6 +95,8 @@ export class DrawingTabComponent {
         },
       })
     );
-    window.open(url, '_blank');
+
+    const detachedWindow = window.open(url, '_blank');
+    detachedWindow['stateOptions'] = { isDetached: true, activeDrawingId: drawingId };
   }
 }
