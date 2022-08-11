@@ -105,6 +105,16 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
+  it('should dispatch clearApplicationSettings on TermsActions.acceptedTermsSuccess action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+
+    expect(subject.clearApplicationSettings$).toBeObservable(
+      hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
+    );
+  });
+
   it('should dispatch GetSession on clearApplicationSettings action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -190,7 +200,7 @@ describe('LoginOrchestrationEffects', () => {
       productSku: ''
     }
     actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({license: trimbleLicense}) });
-    
+
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
     );

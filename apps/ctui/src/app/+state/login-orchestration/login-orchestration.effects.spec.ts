@@ -124,6 +124,16 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
+  it('should dispatch clearApplicationSettings on TermsActions.acceptedTermsSuccess action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+
+    expect(subject.clearApplicationSettings$).toBeObservable(
+      hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
+    );
+  });
+
   it('should dispatch GetSession on clearApplicationSettings action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
