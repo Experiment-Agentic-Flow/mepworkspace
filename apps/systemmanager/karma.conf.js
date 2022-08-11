@@ -12,10 +12,10 @@ module.exports = function(config) {
       ...baseConfig.junitReporter,
       outputDir: '../../testreports/systemmanager',
       outputFile: 'systemmanager.xml',
-      
+
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../testreports/systemmanager/coverage'),
       thresholds: {
         emitWarning: false,
@@ -27,6 +27,6 @@ module.exports = function(config) {
         }
       }
     },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose', 'coverage']
   });
 };

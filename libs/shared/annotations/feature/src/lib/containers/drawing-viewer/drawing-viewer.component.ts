@@ -89,7 +89,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.selectedEstimateId = estimateId;
-      this.drawingViewerStore.loadDrawingsForEstimate(estimateId);
     });
 
     this.activatedRoute.queryParams.subscribe((params) => {

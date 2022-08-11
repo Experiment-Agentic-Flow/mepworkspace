@@ -13,8 +13,8 @@ module.exports = function(config) {
       outputDir: join(__dirname, '../../../../testreports/teklamep-shared-user-info'),
       outputFile: 'teklamep-shared-user-info.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/teklamep-shared-user-info/coverage'),
       thresholds: {
         emitWarning: false,

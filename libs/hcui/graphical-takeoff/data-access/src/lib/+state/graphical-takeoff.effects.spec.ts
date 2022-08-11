@@ -13,9 +13,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
-import { AutomaticFittingsSolverService } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('GraphicalTakeoffEffects', () => {
   let actions$: Observable<any>;
@@ -58,7 +56,6 @@ describe('GraphicalTakeoffEffects', () => {
       },
       persistAnnotation(item) {},
       updateAnnotationGroup(annotationGroup: any) {},
-      updateCurrentAnnotationGroup(annotationGroup: any) {},
       isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),
       deleteAnnotationGroupById() {},
@@ -76,7 +73,6 @@ describe('GraphicalTakeoffEffects', () => {
     };
 
     const toolsServiceStub = MockService(ToolsService);
-    const afSolverServiceStub = MockService(AutomaticFittingsSolverService);
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), TranslocoTestingModule],
@@ -90,7 +86,6 @@ describe('GraphicalTakeoffEffects', () => {
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AutomaticFittingsSolverService, useFactory: () => afSolverServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -1222,124 +1217,6 @@ describe('GraphicalTakeoffEffects', () => {
       expect(toolsService.buildHideTakeoffsOnCanvasCommand).toHaveBeenCalledWith(['123']);
       expect(annotationsFacade.setActiveCanvasCommand).toHaveBeenCalled();
     });
-  });
-
-  describe('generateAutomaticFittings$', () => {
-    it('should build a command and add it using the annotations facade', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const currentAnnotation = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
-      annotationsFacade.currentAnnotation$ = of(currentAnnotation);
-
-      const automaticFittings = [<EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90' }];
-      const afSolverService: AutomaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      afSolverService.generateAutomaticFittings = jasmine
-        .createSpy('generateAutomaticFittings')
-        .and.returnValue(of(automaticFittings));
-
-      const estimateLineItem = <EstimateLineItem>{ id: '112' };
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.generateAutomaticFittings({
-          estimateLineItem: estimateLineItem,
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.generateAutomaticFittings$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.generateAutomaticFittingsSuccess({
-            estimateLineItem: estimateLineItem,
-            automaticFittings: automaticFittings,
-          }),
-        })
-      );
-      expect(afSolverService.generateAutomaticFittings).toHaveBeenCalledWith(currentAnnotation, estimateLineItem);
-    });
-
-    it('should show a toast error if AutomaticFittingsSolverService throwError', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-
-      const currentAnnotation = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
-      annotationsFacade.currentAnnotation$ = of(currentAnnotation);
-
-      const errorMessage = { message: 'Server error', status: 500 };
-      const afSolverService: AutomaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      afSolverService.generateAutomaticFittings = jasmine
-        .createSpy('generateAutomaticFittings')
-        .and.returnValue(throwError(errorMessage));
-
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-      spyOn(toastService, 'success');
-
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.insertItem.failedInsert')
-        .and.returnValue('Failed insert takeoff.');
-
-      const estimateLineItem = <EstimateLineItem>{};
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.generateAutomaticFittings({
-          estimateLineItem: estimateLineItem,
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-      expect(effects.generateAutomaticFittings$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.generateAutomaticFittingsFailure({
-            error: errorMessage,
-          }),
-        })
-      );
-
-      expect(toastService.success).not.toHaveBeenCalled();
-      expect(toastService.error).toHaveBeenCalled();
-    });
-  });
-
-  it('should update the current annotation with mapped takeoffId', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    const annotation1 = <Annotation>{ id: '123', type: 'circle' };
-    const annotation2 = <Annotation>{ id: '124', type: 'circle' };
-    const currentAnnotation = <AnnotationGroup>{
-      id: '1',
-      annotations: [annotation1, annotation2],
-    };
-
-    annotationsFacade.currentAnnotation$ = of(currentAnnotation);
-    const updateCurrentAnnotationSpy = spyOn(annotationsFacade, 'updateCurrentAnnotationGroup');
-
-    const automaticFittings = [
-      <EstimateLineItem>{ id: 'afIdentifier1', itemDescription: 'Bend 90', annotationId: '123' },
-      <EstimateLineItem>{ id: 'afIdentifier2', itemDescription: 'Bend 90', annotationId: '124' },
-    ];
-    const afSolverService: AutomaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-    afSolverService.generateAutomaticFittings = jasmine
-      .createSpy('generateAutomaticFittings')
-      .and.returnValue(of(automaticFittings));
-
-    const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-    const estimateLineItem = <EstimateLineItem>{ id: '112' };
-    actions$ = hot('a', {
-      a: GraphicalTakeoffActions.generateAutomaticFittings({
-        estimateLineItem: estimateLineItem,
-      }),
-    });
-
-    expect(effects.generateAutomaticFittings$).toBeObservable(
-      hot('(a)', {
-        a: GraphicalTakeoffActions.generateAutomaticFittingsSuccess({
-          estimateLineItem: estimateLineItem,
-          automaticFittings: automaticFittings,
-        }),
-      })
-    );
-
-    annotation1.takeoffId = automaticFittings[0].id;
-    annotation2.takeoffId = automaticFittings[1].id;
-    expect(updateCurrentAnnotationSpy).toHaveBeenCalledWith(currentAnnotation);
   });
 
   describe('deleteLineItemsByAnnotations$', () => {
