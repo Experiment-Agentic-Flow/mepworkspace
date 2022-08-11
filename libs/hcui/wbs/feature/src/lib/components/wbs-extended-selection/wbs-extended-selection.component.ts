@@ -1,4 +1,3 @@
-import { width1 } from './../../../../../../../teklamep/shared/content-service/src/lib/services/content-service-attributes';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -139,14 +138,13 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     }
     this.openDropDown.next(true);
 
-    this.setMinAndMaxPopupWidth(e);
+    this.setPopupWidth(e);
   }
 
   // set width of wbs dropdown
-  private setMinAndMaxPopupWidth(e: any) {
-    let popup = e.component.content();
-
+  private setPopupWidth(e: any) {
     if (this.isSimpleMode) {
+      let popup = e.component.content();
       const maxWidth = '300px';
       popup.parentNode.style.width = maxWidth;
       popup.style.width = maxWidth;
