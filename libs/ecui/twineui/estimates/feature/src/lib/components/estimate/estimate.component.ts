@@ -32,11 +32,9 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import { GridOptions, GridOptionsPopupComponent, RowHeight } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
-//import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from '@grapecity/wijmo.input';
-import { CellType } from '@grapecity/wijmo.grid';
 import {
   WbsDto,
   WbsTypeClients,
@@ -223,8 +221,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.estimateDataAccess?.isBusyAdding;
   }
   showAddItemScreen: boolean;
-  enable2DTakeOff: boolean;
+  
+  featureEnable2DTakeOff: boolean;
   featureEnableWbsQuantities: boolean = false;
+  
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
 
@@ -571,7 +571,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
           if (flagLoaded && data != undefined) {
             this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates;
-            this.enable2DTakeOff = data.Twine_2DTO;
+            this.featureEnable2DTakeOff = data.Twine_2DTO;
             this.featureEnableWbsQuantities = data.Twine_WBSQuantities;
             this.includeWbsTableInViewManager = false;//this.featureEnableWbsQuantities;
             this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
@@ -747,37 +747,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
-    if (fieldName == FieldPath.nameof<EstimateItem>('formulaId')) {
+    if (fieldName == FieldPath.nameof<EstimateItem>('formulaId') || fieldName == FieldPath.nameof<EstimateItem>('formulaName')) {
       this.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
     } else if (fieldName == FieldPath.nameof<EstimateItem>('takeoffUnit') && this.takeoffCalculatorEstimateItem) {
       if (this.takeoffCalculatorEstimateItem.id === id) {
-        this.takeoffCalculatorState.itemUnitChanged(this.takeoffCalculatorEstimateItem.takeoffUnit);
+        if ( ! this.takeoffCalculatorState.autoFormulaLoaded)
+          this.takeoffCalculatorState.itemUnitChanged(this.takeoffCalculatorEstimateItem.takeoffUnit);
+        else
+          this.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
       }
     }
   }
 
   updateToolbarButtonTooltips(selection: ViewSelection) {
     this.toolbarHelper.updateTooltips(selection, this.clipboard, this.undoRedoStack); //, this.clipboard.entryOnBrowser);
-    // if (this.spreadsheet){
-    //   this.spreadsheet.updateMenuForSelection(selection);//, this.clipboard.entryOnBrowser);
-    // }
   }
-  /*
-  isToolbarButtonDisabled(buttonId: string) {
-    switch (buttonId) {
-      case "delete":
-        return this.isClipboardDeleteDisabled;
-      case "cut":
-        return this.isClipboardCutDisabled;
-      case "copy":
-        return this.isClipboardCopyDisabled;
-      case "paste":
-        return this.isClipboardPasteDisabled;
-      default:
-        return false;
-    }
-  }
-  */
 
   get gridOptionsModalStyle(): { [key: string]: string } {
     let width = 464;
@@ -2657,12 +2641,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateViewRecManager.calculateTotalsPage();
   }
 
-  /*
-  assignTakeoffVariablesList(variableList: Variable[]) {
-    this.takeoffCalculatorVariablesList = [];
-    this.takeoffCalculatorVariablesList = [...variableList];
-  }
-*/
   setupTakeoffCalculatorOnEstmateItem(estimateItem: EstimateItem) {
 
     if (estimateItem && !(estimateItem.isAssemblyHeader || estimateItem.isNormalItem))
@@ -2671,22 +2649,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (estimateItem) {
       this.takeoffCalculatorState.prepareForLoad(estimateItem.description, estimateItem.takeoffUnit);
-      /*
-      this.takeoffCalculatorStatus = TakeoffCalculatorStatus.Loading;
-      this.takeoffCalculatorUnitMismatch = false;
-      this.takeoffCalculatorFormulaNotFound = false;
-      this.takeoffCalculatorErrorMessage = undefined;
-      */
       this.getFormulaFromEstItem(estimateItem).subscribe(
         formula => {
           try {
             if (!formula) {
+              this.takeoffCalculatorState.formulaNotFound = true;
               formula = this.createAutoFormulaFromEstItem(estimateItem);
 
-              if (formula)
-                this.takeoffCalculatorState.autoFormulaLoaded = true;
-              else if (estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember) {
-                this.takeoffCalculatorState.formulaNotFound = true;
+              if (formula) {
+                // anything to do?
+              } else if (estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember) {
                 this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
                 this.takeoffCalculatorState.errorArgs = [];
                 this.takeoffCalculatorState.errorArgs.push(estimateItem.description);
@@ -2694,6 +2666,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             }
 
             if (formula) {
+              this.takeoffCalculatorState.autoFormulaLoaded = formula.formulaMetaData?.isAutoFormula ?? false;
               this.takeoffCalculatorState.formulaLoaded(formula);
               if (formula.variables)
                 this.takeoffCalculatorValues = formula.variables.map(
@@ -3944,7 +3917,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 */
   checkForDeletedMemberItemFormula(formulas: Formula[], values: VariableValue[]) {
-    this.takeoffCalculatorState.formulaNotFound = false;
+    //this.takeoffCalculatorState.formulaNotFound = false;
     this.takeoffCalculatorState.errorArgs = [];
 
     const index = formulas.findIndex((item) => item === undefined);
