@@ -40,6 +40,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
 
   public bsModalRef: BsModalRef;
   public subscriptions: Subscription[] = [];
+  public catalogKeys: string[];
   private expirationTimers: any[] = [];
 
   constructor(public modalService: ModalService,
@@ -124,6 +125,10 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     return monitor === AlertMonitor.AdClick || monitor === AlertMonitor.AdImpressions;
   }
 
+  public isSearchType(monitor: AlertMonitor): boolean {
+    return monitor === AlertMonitor.ItemSearches;
+  }
+
   ngOnInit(): void {
   }
   ngAfterViewInit(): void{
@@ -134,6 +139,10 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     this.subscriptions.forEach(s => s.unsubscribe());
   }
   ngOnChanges(changes: SimpleChanges): void {
+    this.catalogKeys = [];
+    for(let i = 0; i < this.alert.commodities.length; i++) {
+      this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
+    }
     this.expirationTimers.forEach(e => clearInterval(e));
      if(!changes.alert.firstChange){
       this.reportService.resetHtmlElement(this.report.nativeElement);

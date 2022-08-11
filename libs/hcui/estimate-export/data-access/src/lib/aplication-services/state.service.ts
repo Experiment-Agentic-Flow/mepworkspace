@@ -2,7 +2,7 @@ import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
