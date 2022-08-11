@@ -250,66 +250,27 @@ describe('WbsExtendedSelectionComponent', () => {
 
     [
       {
-        _items: [
-          {
-            items: [
-              {
-                nodeName: 'short',
-              },
-              {
-                nodeName: 'ah2',
-              },
-            ],
-          },
-        ],
-        minWidth: undefined,
+        isSimpleMode: false,
+        expectedWidth: undefined,
         width: undefined,
       },
       {
-        _items: [
-          {
-            items: [
-              {
-                nodeName: 'looooooooooooooooooooooooooooooooooooooooooooooooooooooooong name',
-              },
-              {
-                nodeName: 'bh2',
-              },
-            ],
-          },
-        ],
-        minWidth: '110.5ch',
+        isSimpleMode: false,
+        expectedWidth: '100px',
         width: '100px',
       },
       {
-        _items: [
-          {
-            nodeName: 'short1',
-          },
-          {
-            nodeName: 'ch2',
-          },
-        ],
-        minWidth: undefined,
+        isSimpleMode: true,
+        expectedWidth: '300px',
         width: undefined,
       },
       {
-        _items: [
-          {
-            nodeName: 'dh1',
-          },
-          {
-            nodeName: 'loooooooooooooooooooooooooooooooooooooooooooooooooooong name',
-          },
-          {
-            nodeName: 'dh2',
-          },
-        ],
-        minWidth: '102ch',
+        isSimpleMode: true,
+        expectedWidth: '300px',
         width: '100px',
       },
     ].forEach((testCase) => {
-      it('onDropDownBoxOpened() should set min width based on the provided list of items mane', () => {
+      it('onDropDownBoxOpened() should set width based on the provided list of items mane', () => {
         component.dxDropdownBox = <any>{
           instance: {
             close() {},
@@ -318,7 +279,7 @@ describe('WbsExtendedSelectionComponent', () => {
         };
 
         const contentElement = {
-          style: { padding: undefined },
+          style: { padding: undefined, width: testCase.width },
           parentElement: {
             style: { padding: undefined },
           },
@@ -329,19 +290,15 @@ describe('WbsExtendedSelectionComponent', () => {
         const event = {
           component: {
             content: () => contentElement,
-            getDataSource() {
-              return {
-                _items: testCase._items,
-              };
-            },
           },
         };
         spyOn(component.openDropDown, 'next');
+        component.isSimpleMode = testCase.isSimpleMode;
 
         component.onDropDownBoxOpened(event);
 
-        expect(event.component.content().parentNode.style.minWidth).toEqual(testCase.minWidth);
-        expect(event.component.content().parentNode.style.maxWidth).toEqual('500px');
+        expect(event.component.content().parentNode.style.width).toEqual(testCase.expectedWidth);
+        expect(event.component.content().style.width).toEqual(testCase.expectedWidth);
       });
     });
 
