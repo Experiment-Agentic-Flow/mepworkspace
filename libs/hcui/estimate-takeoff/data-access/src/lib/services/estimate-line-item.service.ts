@@ -299,10 +299,10 @@ export class EstimateLineItemService {
     return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`, httpOptions);
   }
 
-  saveTakeoff(estimateLineItem: EstimateLineItem, annotationGroup: AnnotationGroup) {
+  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
     const request = {
       correlationId: Guid.create().toString(),
-      estimateLineItemView: estimateLineItem,
+      estimateLineItemViews: lineItems,
       annotationDomain: annotationGroup,
     };
 
