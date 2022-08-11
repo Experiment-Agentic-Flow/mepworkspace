@@ -74,7 +74,7 @@ export class GraphicalTakeoffEffects {
           }),
           tap(() => {
             if (this.enableDetachedWindow) {
-              this.stateService.notifyDetachedWindows();
+              this.stateService.notifyActiveAnnotationsUpdated();
             }
           }),
           catchError((error) => {
@@ -305,7 +305,7 @@ export class GraphicalTakeoffEffects {
           }),
           tap(() => {
             if (this.enableDetachedWindow) {
-              this.stateService.notifyDetachedWindows();
+              this.stateService.notifyActiveAnnotationsUpdated();
             }
           }),
           catchError((error) => {

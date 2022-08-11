@@ -8,15 +8,20 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CANVAS_CALLBACK_NAME, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  TOOL_CATEGORY,
+} from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { EMPTY, NEVER, of } from 'rxjs';
+import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
+import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingViewCanvasToolbarComponent } from '../../components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
@@ -25,6 +30,9 @@ import { DrawingViewerComponent } from './drawing-viewer.component';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
 
 describe('DrawingViewerComponent', () => {
+  let component: DrawingViewerComponent;
+  let fixture: ComponentFixture<DrawingViewerComponent>;
+
   let annotationSerializer: AnnotationSerializer;
   let annotationsFacade: AnnotationsFacade;
   let stateService: StateService;
@@ -61,6 +69,7 @@ describe('DrawingViewerComponent', () => {
       spyOnAllFunctions(toastService);
 
       multiWindowService = MockService(MultiWindowService);
+      spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
 
       activatedRoute = MockService(ActivatedRoute);
       activatedRoute.queryParams = of({ drawingId: '1234' });
@@ -106,9 +115,8 @@ describe('DrawingViewerComponent', () => {
     })
   );
 
-  let component: DrawingViewerComponent;
-  let fixture: ComponentFixture<DrawingViewerComponent>;
-
+  // the "component" variable should be initialized on each test
+  // it should not have the "component" variable from previous unit test
   beforeEach(() => {
     component = undefined;
     fixture = undefined;
@@ -155,15 +163,42 @@ describe('DrawingViewerComponent', () => {
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
 
-    it('should call loadAnnotationsForDrawing on retrieveNotification ', () => {
-      drawingViewerStore.selectedDrawingId$ = of('drawing1');
-      spyOn(multiWindowService, 'onMessage').and.returnValue(of(<any>{ data: { drawingId: 'drawing1' } }));
+    describe('detached messages', () => {
+      describe('event = "annotationsUpdated"', () => {
+        it('should reload annotations if the message is for current drawing', () => {
+          drawingViewerStore.selectedDrawingId$ = of('drawing1');
+          (multiWindowService.onMessage as jasmine.Spy).and.returnValue(
+            of({ data: { drawingId: 'drawing1' }, event: 'annotationsUpdated' })
+          );
 
-      createComponent();
-      component.startSubscriptions();
-      fixture.detectChanges();
+          createComponent();
 
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
+          (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+          (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
+
+          component.startSubscriptions();
+
+          expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawing1');
+          expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(component.drawingChanged);
+        });
+
+        it('should not reload annotations if the message is not for current drawing', () => {
+          drawingViewerStore.selectedDrawingId$ = of('drawing1');
+          (multiWindowService.onMessage as jasmine.Spy).and.returnValue(
+            of({ data: { drawingId: 'other-drawing-Id' }, event: 'annotationsUpdated' })
+          );
+
+          createComponent();
+
+          (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+          (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
+
+          component.startSubscriptions();
+
+          expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
+          expect(annotationsFacade.toggleCanvasRefresh).not.toHaveBeenCalled();
+        });
+      });
     });
 
     [true, false].forEach((enableDetachedWindowSelect) => {
@@ -393,7 +428,7 @@ describe('DrawingViewerComponent', () => {
     [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
       (callbackName) => {
         it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
-          const event = { name: callbackName, data: { foo: 'bar' } };
+          const event = { name: callbackName, data: { foo: 'bar' } } as CanvasCallback;
 
           createComponent();
           component.onNotifyUser(event);
@@ -409,7 +444,7 @@ describe('DrawingViewerComponent', () => {
     describe('cannotDeleteMultiDrawingLinkCallback', () => {
       it('should show warning toast', () => {
         createComponent();
-        component.onNotifyUser({});
+        component.onNotifyUser({} as CanvasCallback);
         const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
           .args[1] as NotifyHandlerOptions;
         options.cannotDeleteMultiDrawingLinkCallback();
