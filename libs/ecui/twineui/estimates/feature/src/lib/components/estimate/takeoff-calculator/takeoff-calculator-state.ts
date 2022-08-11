@@ -122,18 +122,18 @@ export class TakeoffCalculatorState {
 
     get warningMessage(): string {
         let warningMessage = "";
-        if (this.autoFormulaLoaded) {
+        if (this.autoFormulaLoaded && this.formulaNotFound) {
           const message = this.translation.translate("estimates.estimate.takeoffCalculator.failedToLoadFormulaSoLoadedAuto");
           warningMessage += message.replace("[[0]]", this.itemDescription ?? "");
-        }
+        } else if (this.formulaNotFound) {
+          const message = this.isAssemblyHeader
+            ? this.translation.translate('estimates.estimate.takeoffCalculator.memberItemDeletedOnHeader')
+            : this.translation.translate('estimates.estimate.takeoffCalculator.memberItemDeleted');
 
-        if (this.formulaNotFound) {
-            const message = this.isAssemblyHeader
-              ? this.translation.translate('estimates.estimate.takeoffCalculator.memberItemDeletedOnHeader')
-              : this.translation.translate('estimates.estimate.takeoffCalculator.memberItemDeleted');
-            if (warningMessage)
-                warningMessage += "\r\n";
-                warningMessage += message.replace("[[0]]", this.errorArgs?.join(', ') ?? "");
+          if (warningMessage)
+              warningMessage += "\r\n";
+          
+          warningMessage += message.replace("[[0]]", this.errorArgs?.join(', ') ?? "");
         }
 
         /*this._memberWarningMessages.forEach(mem => {
