@@ -120,17 +120,24 @@ export class TakeoffCalculatorState {
     }
 */
 
+    translate(key: string): string {
+      let value = key;
+      if (this.translation)
+        value = this.translation.translate("takeoffCalculator." + key);
+        
+      return value;
+    }
+
     get warningMessage(): string {
         let warningMessage = "";
         if (this.autoFormulaLoaded && this.formulaNotFound) {
-          const message = this.translation.translate("estimates.estimate.takeoffCalculator.failedToLoadFormulaSoLoadedAuto");
+          const message = this.translate("failedToLoadFormulaSoLoadedAuto");
           warningMessage += message.replace("[[0]]", this.itemDescription ?? "");
         } else if (this.formulaNotFound) {
-          const message = this.isAssemblyHeader
-            ? this.translation.translate('estimates.estimate.takeoffCalculator.memberItemDeletedOnHeader')
-            : this.translation.translate('estimates.estimate.takeoffCalculator.memberItemDeleted');
-
-          if (warningMessage)
+          const key = this.isAssemblyHeader ? "memberItemDeletedOnHeader" : "memberItemDeleted";
+          const message = this.translate(key);
+          
+		  if (warningMessage)
               warningMessage += "\r\n";
           
           warningMessage += message.replace("[[0]]", this.errorArgs?.join(', ') ?? "");
@@ -152,7 +159,7 @@ export class TakeoffCalculatorState {
         let errorMessage = this._primaryErrorMessage ?? "";
 
         if (this.unitMismatch) {
-            const message = this.translation.translate("estimates.estimate.takeoffCalculator.unitsNotConvertible");
+            const message = this.translate("unitsNotConvertible");
             if (errorMessage)
                 errorMessage += "\r\n";
             errorMessage += message.replace("[[0]]", this.result?.unit ?? "").replace("[[1]]", this.itemUnit ?? "");
