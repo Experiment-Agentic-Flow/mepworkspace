@@ -144,13 +144,12 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
   // set width of wbs dropdown
   private setMinAndMaxPopupWidth(e: any) {
-    let popup = e.component.content().parentNode;
-    let isSet = true;
+    let popup = e.component.content();
 
     if (this.isSimpleMode) {
       const maxWidth = '300px';
+      popup.parentNode.style.width = maxWidth;
       popup.style.width = maxWidth;
-      e.component.content().style.width = maxWidth;
     }
   }
 
