@@ -45,7 +45,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private confirmationDialog: ConfirmationDialog,
     private toastService: ToastService,
     private assembliesFacade: AssembliesFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade
   ) {
     this.setToolbarItems();
   }
@@ -66,7 +65,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.clearDataSource();
       }
     });
-    this.mepAuthenticateFacade.userName$.subscribe((userName) => (this.userName = userName));
   }
 
   deleteSelectedAssembly(assemblyToDetele: Assembly) {
@@ -121,7 +119,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       createdDate: new Date(),
       createdBy: JSON.parse(assembly.assemblyDescription)['owner'],
       modifiedDate: JSON.parse(assembly.assemblyDescription)['lastModifiedDate'],
-      modifiedBy: userName,
+      modifiedBy: JSON.parse(assembly.assemblyDescription)['owner'],
       path: assembly.path,
     } as Assembly;
   }
