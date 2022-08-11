@@ -13,8 +13,8 @@ module.exports = function(config) {
       outputDir: '../../../../testreports/hcui-wbs-data-access',
       outputFile: 'hcui-wbs-data-access.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/hcui-wbs-data-access/coverage'),
       thresholds: {
         global: {

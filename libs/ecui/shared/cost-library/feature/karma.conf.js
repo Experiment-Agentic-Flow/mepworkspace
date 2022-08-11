@@ -13,8 +13,8 @@ module.exports = function(config) {
       outputDir: '../../../../../testreports/ecui-shared-cost-library-feature',
       outputFile: 'ecui-shared-cost-library-feature.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/ecui-shared-cost-library-feature/coverage'),
       thresholds: {
         emitWarning: false,
