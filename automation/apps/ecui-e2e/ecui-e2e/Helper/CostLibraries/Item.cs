@@ -6,13 +6,13 @@ using System.Threading.Tasks;
 
 namespace ecui_e2e.Helper.CostLibraries
 {
-  public class Cost
+  public class CostDTO
   {
     public int Productivity { get; set; }
     public int Rate { get; set; }
     public int UnitCost { get; set; }
   }
-  public class ItemRowDataModel
+  public class ItemDTO
   {
     public string Code { get; set; }
     public string Description { get; set; }
@@ -22,7 +22,7 @@ namespace ecui_e2e.Helper.CostLibraries
     public string Memo { get; set; }
     public string Note { get; set; }
     public string TakeoffUnit { get; set; }
-    public Dictionary<string, Cost> Costs { get; set; }
+    public Dictionary<string, CostDTO> Costs { get; set; }
 
   }
 }

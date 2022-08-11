@@ -11,11 +11,12 @@ namespace ecui_e2e.Pages.CostLibraries
     }
 
     private By _byAddCostLibraryButton = By.Id("add-cost-libraryButton");
+    private By _byCostLibraryCardNames = By.Id("cost-library-card-name");
 
     // IReadOnlyCollection<IWebElement>
 
     private IReadOnlyCollection<IWebElement> _costLibraryCards => WebDriver.FindElements(By.Id("cost-library-tile-view-card"));
-    private IReadOnlyCollection<IWebElement> _costLibraryCardNames => WebDriver.FindElements(By.Id("cost-library-card-name"));
+    private IReadOnlyCollection<IWebElement> _costLibraryCardNames => WebDriver.FindElements(_byCostLibraryCardNames);
 
     // IWebElement
     private IWebElement _addCostLibraryButton => WebDriver.FindElement(_byAddCostLibraryButton);
@@ -24,6 +25,9 @@ namespace ecui_e2e.Pages.CostLibraries
 
     public void ClickAddCostLibraryButton() => ActionsHelper.Click(_addCostLibraryButton);
 
+    public List<string> GetListOfCostLibraries() => ActionsHelper.ReturnTexts(_costLibraryCardNames, _byCostLibraryCardNames);
+
+    public void ClickCostLibraryCardByIndex(int index) => ActionsHelper.ClickByIndex(_costLibraryCards, index);
 
   }
 }

@@ -26,6 +26,10 @@ namespace ecui_e2e.Pages.Common
 
     public void WaitForSnackbarToBeInvisible() => ActionsHelper.IsElementInvisible(_bySnackbar);
 
-    public string GetSnackbarText() => ActionsHelper.ReturnText(_snackbarText, _bySnackbarText);
+    public string GetSnackbarText()
+    {
+      WaitForSnackbarToBeVisible();
+      return ActionsHelper.ReturnText(_snackbarText, _bySnackbarText);
+    }
   }
 }
