@@ -128,7 +128,7 @@ describe('AssembliesService', () => {
       assembliesService.deleteAssembly('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
-        'http://customassemblies.service/file/files/delete?fileId=123-tt894-sjjf-3756'
+        'http://customassemblies.service/file/file/delete?fileId=123-tt894-sjjf-3756'
       );
       request.flush('');
 

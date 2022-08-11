@@ -7,21 +7,25 @@ import { EMPTY, of } from 'rxjs';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
+import { Router } from '@angular/router';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
     folders: [],
     assemblyItems: [],
     selectedFolder: undefined,
+    selectedAssembly: undefined,
     error: null,
     saveFolderStatus: null,
   };
-
+  const router: Router = {
+    navigate: () => {},
+  } as any;
   let store: MockStore<AssembliesPartialState>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [AssembliesFacade, provideMockStore({ initialState })],
+      providers: [AssembliesFacade, provideMockStore({ initialState }), { provide: Router, useFactory: () => router }],
     });
 
     store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
@@ -212,8 +216,6 @@ describe('AssembliesFacade', () => {
 
     subject.resetError();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.resetError()
-    );
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.resetError());
   });
 });
