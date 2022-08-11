@@ -13,8 +13,8 @@ module.exports = function(config) {
       outputDir: '../../../../testreports/hcui-closeout-data-access',
       outputFile: 'hcui-closeout-data-access.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/hcui-closeout-data-access/coverage'),
       thresholds: {
         emitWarning: false,
