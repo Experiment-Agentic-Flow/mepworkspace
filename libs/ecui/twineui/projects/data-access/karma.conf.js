@@ -16,7 +16,7 @@ module.exports = function(config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/ecui-projects-data-access/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 97,

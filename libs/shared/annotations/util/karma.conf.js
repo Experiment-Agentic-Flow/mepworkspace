@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-annotations-util/coverage'),
-      thresholds: {
+      check: {
         global: {
           statements: 96,
           branches: 95,
