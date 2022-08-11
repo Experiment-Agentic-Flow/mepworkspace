@@ -352,7 +352,7 @@ Scenario: estimator enters no matching text in filter
 Scenario: estimator uses filter field
 	Given the estimator for <regionIndustry> has logged in
   And the estimator has added several Pinned Views
-  When the estimator estimator the filter field
+  When the estimator uses the filter field
   Then Filter results do not impact the order that view names are shown to the estimator
   And View names in the filtered list can still be selected
 

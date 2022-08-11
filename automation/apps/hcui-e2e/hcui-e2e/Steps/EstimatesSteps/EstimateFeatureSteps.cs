@@ -92,7 +92,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     }
 
     [Given(@"the estimator has created an estimate in a project")]
-    public void TheUserHasCreatedAnEstimateInAProject()
+    public void GivenTheEstimatorHasCreatedAnEstimateInAProject()
     {
       _projectHelper.CreateProject("ProjectTest");
       _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);

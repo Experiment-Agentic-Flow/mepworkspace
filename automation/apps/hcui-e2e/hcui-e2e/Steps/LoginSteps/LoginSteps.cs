@@ -28,13 +28,13 @@ namespace hcui_e2e.Steps.Login
     }
 
     [Given(@"the estimator for (.*) has logged in")]
-    public void GivenIHaveJustLoggedInAsEstimator(string regionIndustry)
+    public void GivenTheEstimatorJustLoggedIn(string regionIndustry)
     {
       _webDriverManager.SwitchWebDriver(regionIndustry);
     }
 
     [Then(@"the estimator is presented with the projects list page")]
-    public void ThenIAmTakenToTheProjectsPage()
+    public void ThenTheEstimatorIsTakenToTheProjectsPage()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
       waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
@@ -64,7 +64,7 @@ namespace hcui_e2e.Steps.Login
     }
 
     [Then(@"the estimator remains on projects list page")]
-    public void ThenIRemainInProjectsPage()
+    public void ThenTheEstimatorRemainsInProjectsPage()
     {
       string URL = _projectHelper.GetUrl();
       URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
