@@ -50,6 +50,10 @@ export class OkCancelButtonsComponent implements OnInit {
    */
   secondaryBoundMethod() {
     this.secondaryMethod.emit();
-    window[this.boundObjectName][this.boundMethodNameSecondaryButton]();
+    if (window[this.boundObjectName] !== undefined) {
+      window[this.boundObjectName][this.boundMethodNameSecondaryButton]();
+    } else {
+      window.parent.postMessage('Close', '*');
+    }
   }
 }
