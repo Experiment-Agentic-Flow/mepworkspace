@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/shared-mep-license-model',
       outputFile: 'shared-mep-license-model.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-mep-license-model/coverage'),
     },
   });

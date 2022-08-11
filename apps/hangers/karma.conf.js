@@ -13,8 +13,8 @@ module.exports = function(config) {
       outputDir: '../../testreports/hangers',
       outputFile: 'hangers.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../testreports/hangers/coverage'),
       thresholds: {
         emitWarning: false,

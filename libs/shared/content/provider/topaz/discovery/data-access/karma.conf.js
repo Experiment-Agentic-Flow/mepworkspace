@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../../../../../../testreports/shared-content-provider-topaz-discovery-data-access',
       outputFile: 'shared-content-provider-topaz-discovery-data-access.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(
         __dirname,
         '../../../../../../../testreports/shared-content-provider-topaz-discovery-data-access/coverage'

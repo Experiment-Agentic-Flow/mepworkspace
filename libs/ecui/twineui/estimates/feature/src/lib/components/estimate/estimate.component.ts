@@ -707,7 +707,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     let entity = row?.dataItem as ViewRec;
     let typeId = "";
 
+    if(!row) {
     this.selectedRowIsQuantifiable = false;
+    }
     if (entity instanceof EstimateItem) {
       let estimateItem = entity;
       typeId = estimateItem.typeId;
@@ -1060,7 +1062,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     ])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([ct, wt, wi, wei, es, ei, et]) => {
-        this.estimateIsLoading = false;
+       // this.estimateIsLoading = false;
         // es is null for deleted one
         this.deleted = (es == undefined);
 
@@ -1068,6 +1070,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           CostType.cleanupCostTypes(ct);
           this.gotEstimateData(ct, wt, wi, wei, es, ei, et);
         }
+        setTimeout(() => {
+          this.estimateIsLoading = false;
+        }, 1000);   
+
       });
   }
 

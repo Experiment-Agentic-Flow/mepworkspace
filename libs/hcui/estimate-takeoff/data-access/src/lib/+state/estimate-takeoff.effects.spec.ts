@@ -31,7 +31,7 @@ describe('EstimateTakeoffEffects', () => {
       createEstimateLineItem() {
         return EMPTY;
       },
-      deleteEstimateLineItem() {
+      deleteEstimateLineItems() {
         return EMPTY;
       },
       updateEstimateItemsOnScaleChange() {
@@ -252,12 +252,12 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
-  describe('deleteEstimateLineItem$', () => {
-    it('should call deleteEstimateLineItem() service method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
+  describe('deleteEstimateLineItems$', () => {
+    it('should call deleteEstimateLineItems() service method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
+      const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItems').and.returnValue(of(true));
 
       actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -266,10 +266,10 @@ describe('EstimateTakeoffEffects', () => {
       effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemSuccess());
-      expect(serviceSpy).toHaveBeenCalledWith('12345');
+      expect(serviceSpy).toHaveBeenCalledWith(['12345'], '12345');
     });
 
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItem()', () => {
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.deleteEstimateLineItems()', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
@@ -277,8 +277,8 @@ describe('EstimateTakeoffEffects', () => {
       const createToastSpy = spyOn(toastServiceStub, 'error');
 
       const errorMessage = { message: 'Server error' };
-      estimateItemService.deleteEstimateLineItem = jasmine
-        .createSpy('deleteEstimateLineItem')
+      estimateItemService.deleteEstimateLineItems = jasmine
+        .createSpy('deleteEstimateLineItems')
         .and.returnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
