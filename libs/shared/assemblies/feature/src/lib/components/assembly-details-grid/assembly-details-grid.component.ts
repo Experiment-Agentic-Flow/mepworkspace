@@ -33,13 +33,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params: ParamMap) => {
-      this.selectedAssemblyId = params.get('assemblyId');
-      if (this.selectedAssemblyId) {
-        this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
-      }
-    });
-
     this.setupGridOptions();
 
     window.onresize = () => {

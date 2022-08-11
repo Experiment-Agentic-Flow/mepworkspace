@@ -2,7 +2,7 @@ import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-f
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { AssembliesComponent, AssemblyBuilderComponent } from '@hcworkspace/shared/assemblies/feature';
+import { AssembliesComponent, AssemblyBuilderComponent, AssemblyItemsResolverService } from '@hcworkspace/shared/assemblies/feature';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
@@ -70,6 +70,7 @@ const routes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
     },
+    resolve: { AssemblyItemsResolverService }
   },
   {
     path: 'customers',
