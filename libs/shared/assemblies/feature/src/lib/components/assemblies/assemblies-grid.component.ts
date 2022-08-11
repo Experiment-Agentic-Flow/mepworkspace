@@ -34,7 +34,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   selectedFolderValue: AssemblyFolder;
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
-  userName: string;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   constructor(
@@ -101,7 +100,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       .pipe(
         takeUntil(this.unsubscribe$),
         map((items) => {
-          const newItems = items.map((assembly) => this.mapAssemblyResponseToAssembly(assembly, this.userName));
+          const newItems = items.map((assembly) => this.mapAssemblyResponseToAssembly(assembly));
           return newItems;
         })
       )
@@ -112,11 +111,11 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       });
   }
 
-  mapAssemblyResponseToAssembly(assembly: any, userName: string): Assembly {
+  mapAssemblyResponseToAssembly(assembly: Assembly): Assembly {
     return {
       id: assembly.id,
       assemblyDescription: JSON.parse(assembly.assemblyDescription)['name'],
-      createdDate: new Date(),
+      createdDate: assembly.createdDate,
       createdBy: JSON.parse(assembly.assemblyDescription)['owner'],
       modifiedDate: JSON.parse(assembly.assemblyDescription)['lastModifiedDate'],
       modifiedBy: JSON.parse(assembly.assemblyDescription)['owner'],
