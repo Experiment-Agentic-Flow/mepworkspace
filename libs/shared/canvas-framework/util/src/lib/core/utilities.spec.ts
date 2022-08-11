@@ -386,6 +386,23 @@ describe('Utilities', () => {
       expect(object.lockScalingY).toBe(true);
       expect(object.hasRotatingPoint).toBe(false);
     });
+
+    [
+      AnnotationsConstants.GROUP_TYPE.arrow,
+      AnnotationsConstants.GROUP_TYPE.calibrationLine,
+    ].forEach((groupType) => {
+      it(`should set behavior for circle if groupType is arrow and calibration line`, () => {
+        const object = { type: 'circle', groupType: groupType, set: jasmine.createSpy('object.set') } as any;
+
+        Utilities.setObjectSelectionBehavior(object);
+
+        expect(object.hasControls).toBe(false);
+        expect(object.lockRotation).toBe(true);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+        expect(object.hasRotatingPoint).toBe(false);
+      });
+    });
   });
 
   describe('resetCursorForActiveMode()', () => {

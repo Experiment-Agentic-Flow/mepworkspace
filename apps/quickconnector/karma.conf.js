@@ -17,8 +17,8 @@ module.exports = function(config) {
       outputDir: '../../testreports/quickconnector',
       outputFile: 'quickconnector.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../testreports/quickconnector/coverage'),
       thresholds: {
         emitWarning: false,
