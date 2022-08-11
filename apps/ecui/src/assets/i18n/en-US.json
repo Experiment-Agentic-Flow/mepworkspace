@@ -218,7 +218,7 @@
   "costTypes": {
     "title": "Cost Types System-Level Table",
     "breadcrumbTitle": "Cost Types",
-    "breadcrumbTableName": "COST TYPE TABLE",
+    "breadcrumbTableName": "Cost Type Table",
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
@@ -248,7 +248,7 @@
   "units": {
     "title": "Units System-Level Table",
     "breadcrumbTitle": "Units",
-    "breadcrumbTableName": "UNITS TABLE",
+    "breadcrumbTableName": "Units Table",
     "addButton": "Add",
     "addSuccess": "Unit successfully added",
     "deleteSuccess": "Unit successfully deleted",
@@ -324,7 +324,7 @@
   "editFormula": {
     "title": "EDIT SYSTEM FORMULA",
     "breadcrumb": "Formulas Table",
-    "breadcrumbFormula": "FORMULA",
+    "breadcrumbFormula": "Formula",
     "formulaName": "Formula Name",
     "formulaNamePlaceHolder": "Enter a unique formula name",
     "toggleCards": "Toggle Cards:",
