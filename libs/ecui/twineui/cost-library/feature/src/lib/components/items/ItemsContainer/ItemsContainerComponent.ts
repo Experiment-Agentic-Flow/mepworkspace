@@ -784,7 +784,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       // 64 = row height
       const total = n * 64;
       if (total < this.contentWrapper.parentElement?.clientHeight) {
-        this.contentWrapper.style.minHeight = total + 200 + 'px'; // 200 = height of CT dropdown
+        this.contentWrapper.style.minHeight = total + 260 + 'px' // 200 = height of CT dropdown
       }
     }
   }
