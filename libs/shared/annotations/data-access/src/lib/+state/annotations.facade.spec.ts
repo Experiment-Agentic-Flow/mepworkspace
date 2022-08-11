@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  ActionType,
   Annotation,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   DescriptionByTakeoffIds,
   MultiPageRunProperties,
   TakeOffIdsByDrawingId,
@@ -221,6 +223,53 @@ describe('AnnotationsFacade', () => {
       subject.mergeSaveAnnotationGroups(expected);
 
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.mergeSaveAnnotationGroups(expected));
+    });
+  });
+
+  describe('saveAnnotationGroupsByAction', () => {
+    it('should dispatch an action to save a split annotation group if action type is split', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroups = [
+        { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: ActionType.split },
+      ] as AnnotationGroupSaveObject[];
+
+      subject.saveAnnotationGroupsByAction(annotationGroups);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.splitSaveAnnotationGroups(annotationGroups));
+    });
+
+    it('should dispatch an action to save a merge annotation group if action type is merge', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroups = [
+        { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: ActionType.merge },
+      ] as AnnotationGroupSaveObject[];
+
+      subject.saveAnnotationGroupsByAction(annotationGroups);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.mergeSaveAnnotationGroups(annotationGroups));
+    });
+
+    [
+      { actionType: ActionType.addPoint },
+      { actionType: ActionType.linkedViewDelete },
+      { actionType: ActionType.linkedViewUpdate },
+    ].forEach((testCase) => {
+      it(`should dispatch an action to save annotation group if action type is ${testCase.actionType}`, () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const subject = TestBed.inject(AnnotationsFacade);
+        const annotationGroups = [
+          { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: testCase.actionType },
+        ] as AnnotationGroupSaveObject[];
+
+        subject.saveAnnotationGroupsByAction(annotationGroups);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroups(annotationGroups));
+      });
     });
   });
 

@@ -14,8 +14,8 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/shared-utilities-routing',
       outputFile: 'shared-utilities-routing.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-utilities-routing/coverage'),
       thresholds: {
         emitWarning: false,

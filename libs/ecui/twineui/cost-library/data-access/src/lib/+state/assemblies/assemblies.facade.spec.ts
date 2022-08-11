@@ -93,8 +93,7 @@ describe('AssembliesFacade', () => {
      * The initially generated facade::loadAll() returns empty array
      */
     // TODO: Fix it when work on loading assemblies stories
-    xit('loadAll() should return empty list with loaded == true', async done => {
-      try {
+    xit('loadAll() should return empty list with loaded == true', async () => {
         let list = await readFirst(facade.allAssemblies$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -108,18 +107,12 @@ describe('AssembliesFacade', () => {
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
     /**
      * Use `loadAssembliesSuccess` to manually update list
      */
-    it('allAssemblies$ should return the loaded list; and loaded flag == true', async done => {
-      try {
+    it('allAssemblies$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.allAssemblies$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -140,31 +133,20 @@ describe('AssembliesFacade', () => {
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('loadAllAssemblies should dispatch appropriate action', async done => {
-      try {
+    it('loadAllAssemblies should dispatch appropriate action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         facade.loadAllAssemblies();
 
         expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblies());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
     /**
      * Use `loadAssembliesByLibraryIdSuccess` to manually update list
      */
-    it('assembliesByLibraryId$ should return the loaded list; and loaded flag == true', async done => {
-      try {
+    it('assembliesByLibraryId$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.assembliesByLibraryId$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -185,56 +167,34 @@ describe('AssembliesFacade', () => {
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('updateAssemblyError$ should return the undefined values', async done => {
-      try {
+    it('updateAssemblyError$ should return the undefined values', async () => {
         let updateAssembly = await readFirst(facade.updateAssemblyError$);
         let deleteAssembly = await readFirst(facade.deleteAssemblyError$);
 
         expect(updateAssembly).toBeUndefined();
         expect(deleteAssembly).toBeUndefined();
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('loadAssembliesByLibraryId should dispatch appropriate action', async done => {
-      try {
+    it('loadAssembliesByLibraryId should dispatch appropriate action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         facade.loadAssembliesByLibraryId('1');
 
         expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssembliesByLibraryId({ payload: '1' }));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('addAssembly should dispatch appropriate action', async done => {
-      try {
+    it('addAssembly should dispatch appropriate action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
         facade.addAssembly(assembly);
 
         expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssembly({ payload: assembly }));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('updateAssembly should dispatch appropriate action', async done => {
-      try {
+    it('updateAssembly should dispatch appropriate action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
@@ -244,102 +204,63 @@ describe('AssembliesFacade', () => {
         expect(mockStore.dispatch).toHaveBeenCalledWith(
           AssembliesActions.updateAssembly({ id: assembly.id, patch: patch })
         );
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('deleteAssembly should dispatch appropriate action', async done => {
-      try {
+    it('deleteAssembly should dispatch appropriate action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         const assembly = createAssembly('3', 'CCC', '12', '1', 'CCS', '', '', '', '', '', '', '', '');
         facade.deleteAssembly(assembly.id);
 
         expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ payload: assembly.id }));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearAssembly should dispatch appropriate action', async done => {
-      try {
+    it('clearAssembly should dispatch appropriate action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         facade.clearAssembly();
 
         expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearAssembly());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearDeletedAssembly should dispatch appropriate action', async done => {
-      try {
+    it('clearDeletedAssembly should dispatch appropriate action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         facade.clearDeletedAssembly();
 
         expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearDeletedAssembly());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearDeletedAssembly should dispatch appropriate action', async done => {
-      try {
+    it('clearDeletedAssembly should dispatch appropriate action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         facade.clearAssemblyError();
 
         expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.clearAssemblyError());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearAssembly should dispatch appropriate action', async done => {
-      try {
+    it('clearAssembly should dispatch appropriate action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         facade.uploadImage(new FormData());
 
         expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.uploadImage({ payload: new FormData() }));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('downloadImage should dispatch appropriate action', async done => {
-      try {
+    it('downloadImage should dispatch appropriate action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         facade.downloadImage('');
 
         expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.downloadImage({ payload: '' }));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('deleteImage should dispatch appropriate action', async done => {
-      try {
+    it('deleteImage should dispatch appropriate action', () => {
         const mockStore = TestBed.inject(Store);
         mockStore.dispatch = jasmine.createSpy('dispatch');
         facade.deleteImage(new FormData());
 
         expect(mockStore.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteImage({ payload: new FormData() }));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
   });
 });
