@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../../../../testreports/shared-platform-mep-authenticate-feature',
       outputFile: 'shared-platform-mep-authenticate-feature.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/shared-platform-mep-authenticate-feature'),
       thresholds: {
         global: {

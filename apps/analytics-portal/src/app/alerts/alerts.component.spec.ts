@@ -73,7 +73,20 @@ describe('AlertsComponent', () => {
     component.ngOnInit();
     tick(10);
     expect(getAlertsSpy).toHaveBeenCalled();
-    expect(setAlertsSpy).toHaveBeenCalledWith([new AlertViewModel()]);
+    expect(setAlertsSpy).toHaveBeenCalledWith([{
+      alertDefinitionId: undefined,
+      trigger: undefined,
+      count: undefined,
+      monitor: undefined,
+      ads: undefined,
+      companies: undefined,
+      commodities: undefined,
+      name: undefined,
+      dataStartDate: undefined,
+      dataEndDate: undefined,
+      notificationEndDate: undefined,
+      isNotifiedByEmail: undefined
+    }]);
   }));
 
   it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {

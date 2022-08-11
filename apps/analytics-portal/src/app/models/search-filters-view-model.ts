@@ -22,5 +22,5 @@ import { CompanyViewModel } from './company-view-model';
 
 export class SearchFiltersViewModel {
   public companies: CompanyViewModel[];
-  public catalog: CatalogViewModel[];
+  public catalogs: CatalogViewModel[];
 }
