@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/shared-legacy-logger',
       outputFile: 'shared-legacy-logger.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-legacy-logger/coverage'),
       thresholds: {
         emitWarning: false,

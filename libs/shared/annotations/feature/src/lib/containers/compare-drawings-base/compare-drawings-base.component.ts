@@ -63,10 +63,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
         returnedMatrix = null;
       }
 
-      // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
-      this.transformationIsOnlyXandY = this.determineIfTransformationIsOnlyTranslations(returnedMatrix);
-
-      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix, this.transformationIsOnlyXandY);
+      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
       this.currentMatrix = returnedMatrix;
 
       if (this.drawingCompareMode === DrawingCompareMode.auto) {
@@ -78,22 +75,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     });
   }
 
-  determineIfTransformationIsOnlyTranslations(matrix: TransformMatrix): boolean {
-    if (!matrix) {
-      return false;
-    }
-    const { a, b, c, d, tx, ty } = matrix;
-
-    return (
-      a.toFixed(1) === "1.0" || "-1.0" && 
-      d.toFixed(1) === "1.0" || "-1.0" && 
-      b.toFixed(1) === "0.0" &&
-      c.toFixed(1) === "0.0" &&
-      Math.abs(tx).toFixed(1) !== "0.0" && 
-      Math.abs(ty).toFixed(1) !== "0.0"
-    );
-  }
-
+ 
   getBaseMatrix(matrix: TransformMatrix): string {
     if(!matrix) {
       return null;

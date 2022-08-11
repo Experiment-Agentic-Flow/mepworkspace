@@ -13,8 +13,8 @@ module.exports = function(config) {
       outputDir: '../../../../../testreports/ecui-projects-data-access',
       outputFile: 'ecui-projects-data-access.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/ecui-projects-data-access/coverage'),
       thresholds: {
         emitWarning: false,

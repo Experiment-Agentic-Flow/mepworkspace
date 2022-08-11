@@ -12,6 +12,7 @@ import { of } from 'rxjs';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
+import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
 
 import {
   TakeoffActionTypes,
@@ -27,7 +28,7 @@ import {
   EstimateLineItemSummaryService,
   SummaryActionTypes,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
@@ -292,6 +293,15 @@ export class OrchestrationEffects {
     )
   );
 
+  clearNodesFromNodeSolver$ = createEffect(()=>
+    this.actions$.pipe(
+      ofType(DrawingsActionTypes.ClearDrawings),
+      map((_) => {
+        return AutomaticFittingsActions.clearNodes();
+      })
+    )
+  );
+
   generateAutoFittingsWithLineItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.generateAutoFittingsWithLineItems),
@@ -299,7 +309,7 @@ export class OrchestrationEffects {
       filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
       map(([action, _]) => {
         const estimateLineItem = action.estimateLineItem;
-        return GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: estimateLineItem });
+        return AutomaticFittingsActions.getConnectorPoints({ estimateLineItem: estimateLineItem });
       })
     )
   );
@@ -319,7 +329,7 @@ export class OrchestrationEffects {
 
   createLineItemsWithAutomaticFittings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.generateAutomaticFittingsSuccess),
+      ofType(AutomaticFittingsActions.generateAutomaticFittingsSuccess),
       withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
       filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
       map(([action, _]) => {
@@ -332,10 +342,10 @@ export class OrchestrationEffects {
   createLineItemsSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createLineItemsSuccess),
-      map((action) => {
+      mergeMap((action) => {
         //get the first item in the list, but all the items should have the wbs populated with the same values
         const estimateLineItem = action.lineItems[0];
-        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem });
+        return [WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }), GraphicalTakeoffActions.saveAnnotations()];
       })
     )
   );
