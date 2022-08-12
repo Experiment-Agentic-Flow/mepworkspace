@@ -13,8 +13,8 @@ module.exports = function(config) {
       outputDir: '../../../../../testreports/shared-platform-terms-of-service-data-access',
       outputFile: 'shared-platform-terms-of-service-data-access.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/shared-platform-terms-of-service-data-access/coverage')
     }
   });
