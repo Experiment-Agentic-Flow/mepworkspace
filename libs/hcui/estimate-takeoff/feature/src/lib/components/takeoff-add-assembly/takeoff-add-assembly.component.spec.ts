@@ -962,7 +962,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onCommitButtonClicked();
 
       expect(saveTakeoffSpy).toHaveBeenCalledTimes(1);
-      expect(saveTakeoffSpy).toHaveBeenCalledWith(estimateLineItem, annotation);
+      expect(saveTakeoffSpy).toHaveBeenCalledWith([estimateLineItem], annotation);
     });
 
     [
