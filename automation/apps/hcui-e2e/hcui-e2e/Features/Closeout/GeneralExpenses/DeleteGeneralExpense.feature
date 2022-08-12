@@ -3,8 +3,8 @@ Feature: DeleteGeneralExpense
 
 @Ignore
 Scenario: Delete existing general expense
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds values for existing general expense
   When the estimator deletes a general expense
@@ -25,8 +25,8 @@ Scenario: Delete existing general expense
 
 @Ignore
 Scenario: Delete newly added general expense
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new general expense
   And the estimator adds values for a new general expense

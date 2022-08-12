@@ -48,10 +48,9 @@ export class AlertsComponent implements OnInit, OnDestroy {
     this.stateService.showModalProgress('Getting Alerts...');
     this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<GetAlertViewModel[]>) => {
       const alerts: AlertViewModel[] = [];
-      const catalogKeys: CommodityViewModel[] = [];
-      console.log(JSON.stringify(response.data));
+      const responseAlerts = response ? response.data : [];
       if(response !== null) {
-        for(let i = 0; i < response.data.length; i++) {
+        for(let i = 0; i < responseAlerts.length; i++) {
           const alert = response.data[i];
           alerts.push({
             alertDefinitionId: alert.alertDefinitionId,

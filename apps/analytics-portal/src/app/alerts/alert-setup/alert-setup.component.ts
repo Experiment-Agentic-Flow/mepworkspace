@@ -158,7 +158,7 @@ export class AlertSetupComponent implements OnInit {
       const monitor = this.alertForm.get('monitorSelection').value;
       if(monitor === 'AdClick' || monitor === 'AdImpressions'){
         this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
-          this.adList = response.data;
+          this.adList = response? response.data : [];
         },
         (err) => this.errorService.navigateToErrorPage());
       }
@@ -166,7 +166,7 @@ export class AlertSetupComponent implements OnInit {
         this.stateService.showModalProgress('Getting Filters...');
         this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
           //this.companySelect = response.data.companies;
-          this.catalogNumberSelect = response.data.catalogs;
+          this.catalogNumberSelect = response? response.data.catalogs : [];
           // Need to sort so that all values of a commodity are loaded into the buffer
           this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
           this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
