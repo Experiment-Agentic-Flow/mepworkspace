@@ -83,6 +83,7 @@ export class IdentityService {
   }
 
   public async initializeUser(res: AuthExchangeResponseModel) {
+    debugger
     // Check if User has set their Data Sharing Preference
     // const userRelationsList = await this.getUserRelationsList();
     // const dataSharingPreference = this.profilesService.accepted(userRelationsList);
@@ -157,7 +158,6 @@ export class IdentityService {
         this.stateService.setHasValidToken(true);
         this.stateService.setAccessToken(res.accessToken);
         this.stateService.setTokenTimeout(moment(res.expires));
-        this.stateService.setIdToken(res.idToken);
 
         if (callback) {
           callback();
@@ -169,6 +169,7 @@ export class IdentityService {
   }
 
   public logout() {
+    debugger
     this.stateService.setIsAuthenticated(false);
     const idTokenHint = this.stateService.idToken ? `id_token_hint=${this.stateService.idToken}&` : null;
     // eslint-disable-next-line max-len
@@ -177,6 +178,7 @@ export class IdentityService {
 
   public licenseCheck(){
     if(this.stateService.currentUser === null || this.stateService.currentUser.customerId === -1) {
+      debugger
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
       this.logout();
     }
