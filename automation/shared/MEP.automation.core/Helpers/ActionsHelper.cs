@@ -124,11 +124,6 @@ namespace MEP.automation.core.Helper
       }
     }
 
-    public void ClickOnMatchingText(IWebElement itemToSelectInRotationOptionDropdown, automation.graphicalTakeoff.Pages.GraphicalTakeoffAutoCountPage.RotationOption rotationOption, List<IWebElement> elementNames)
-    {
-      throw new NotImplementedException();
-    }
-
     public bool IsElementEnabled(IWebElement elementName)
     {
       try
