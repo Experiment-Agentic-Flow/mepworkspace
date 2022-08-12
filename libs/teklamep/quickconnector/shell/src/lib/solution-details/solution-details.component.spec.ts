@@ -25,7 +25,7 @@ describe('SolutionDetailsComponent', () => {
   let component: SolutionDetailsComponent;
   let fixture: ComponentFixture<SolutionDetailsComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach((() => {
     TestBed.configureTestingModule({
       declarations: [SolutionDetailsComponent],
       imports: [
@@ -56,7 +56,7 @@ describe('SolutionDetailsComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  fit('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
