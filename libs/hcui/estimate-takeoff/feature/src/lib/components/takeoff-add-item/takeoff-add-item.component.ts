@@ -30,7 +30,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
-  @Input() showBusy = true;
+  @Input() showBusy$ = new BehaviorSubject(false);
   @Input() showAutomaticFittings = false;
 
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
@@ -147,7 +147,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe)
       )
       .subscribe((lineItem) => {
-        this.showBusy = false;
+        this.showBusy$.next(false);
         this.estimateLineItem = cloneDeep(lineItem);
         this.updateLaborAndPriceModel();
       });
@@ -256,7 +256,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.showBusy = true;
+    this.showBusy$.next(true);
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
 

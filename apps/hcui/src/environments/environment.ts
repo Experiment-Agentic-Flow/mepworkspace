@@ -105,6 +105,14 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/applicationsettings';
     //return "http://localhost:50009/applicationsettings";
   },
+  get assembliesURI() {
+    return 'https://dev-services.trimbleplatform.ninja/assemblyservices';
+    //return "http://localhost:50009/applicationsettings";
+  },
+  get assetsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/asset';
+    //return "http://localhost:19832/asset";
+  },
   get authenticationURI() {
     return 'https://dev-services.trimbleplatform.ninja/authentications/v3';
     //return "http://localhost:5000/authentications";
@@ -245,7 +253,7 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
   },
   get nodesolverURI() {
-    return 'https://dev-nodesolverws.mepdevelopment.com';
+    return 'https://stg-nodesolverws.mepdevelopment.com'; 
   },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';

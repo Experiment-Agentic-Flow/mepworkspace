@@ -78,7 +78,7 @@
     "title-est": "Estimate WBS Table",
     "addButton": "Add Level {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
-    "breadcrumbTitle": "WORK BREAKDOWN STRUCTURES",
+    "breadcrumbTitle": "Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
     "modalPopup": {
       "deleteConfirmationTitle": "Confirm delete of WBS Item",
@@ -217,8 +217,8 @@
   },
   "costTypes": {
     "title": "Cost Types System-Level Table",
-    "breadcrumbTitle": "COST TYPES",
-    "breadcrumbTableName": "COST TYPE TABLE",
+    "breadcrumbTitle": "Cost Types",
+    "breadcrumbTableName": "Cost Type Table",
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
@@ -247,8 +247,8 @@
   },
   "units": {
     "title": "Units System-Level Table",
-    "breadcrumbTitle": "UNITS",
-    "breadcrumbTableName": "UNITS TABLE",
+    "breadcrumbTitle": "Units",
+    "breadcrumbTableName": "Units Table",
     "addButton": "Add",
     "addSuccess": "Unit successfully added",
     "deleteSuccess": "Unit successfully deleted",
@@ -302,8 +302,8 @@
   },
   "formulas": {
     "title": "Formulas System-Level Table",
-    "breadcrumbTitle": "FORMULAS",
-    "breadcrumbTableName": "FORMULAS TABLE",
+    "breadcrumbTitle": "Formulas",
+    "breadcrumbTableName": "Formulas Table",
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
     "deleteSuccess": "Formula successfully deleted",
@@ -323,8 +323,8 @@
   },
   "editFormula": {
     "title": "EDIT SYSTEM FORMULA",
-    "breadcrumb": "FORMULAS TABLE",
-    "breadcrumbFormula": "FORMULA",
+    "breadcrumb": "Formulas Table",
+    "breadcrumbFormula": "Formula",
     "formulaName": "Formula Name",
     "formulaNamePlaceHolder": "Enter a unique formula name",
     "toggleCards": "Toggle Cards:",
@@ -1314,7 +1314,7 @@
       "description": "Description",
       "lastModifiedBy": "Last Modified By",
       "modifiedDate": "Modified Date",
-      "breadcrumbTitle": "PROJECTS",
+      "breadcrumbTitle": "Projects",
       "breadcrumbTableName": "PROJECT INVENTORY",
       "unableToGetProject": "Unable to get project"
     },
