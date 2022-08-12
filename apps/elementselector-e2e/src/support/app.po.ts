@@ -270,4 +270,12 @@ export class AppPage {
   async getError() {
     return await this.waitForLocator('.alert-dismissible.error');
   }
+
+  async getTreeViewLoading() {
+    return await this.waitForLocator('#tree-view-loadingscreen');
+  }
+
+  async getSelectablePropsLoading(index: number) {
+    return await this.waitForLocator('#loadingscreen-selec'+index);
+  }
 }
