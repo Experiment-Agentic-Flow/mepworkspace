@@ -97,7 +97,7 @@ describe('AssembliesService', () => {
       const result = [];
       assembliesService.getAssembliesGridDataSource('folderId').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://asset.service/file/files/folderId');
+      const request = httpTestingController.expectOne('http://asset.service/files/folder/folderId');
       request.flush(assemblies);
 
       expect(request.request.method).toEqual('GET');
@@ -128,7 +128,7 @@ describe('AssembliesService', () => {
       assembliesService.deleteAssembly('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
-        'http://customassemblies.service/file/files/delete?fileId=123-tt894-sjjf-3756'
+        'http://customassemblies.service/files/123-tt894-sjjf-3756'
       );
       request.flush('');
 
