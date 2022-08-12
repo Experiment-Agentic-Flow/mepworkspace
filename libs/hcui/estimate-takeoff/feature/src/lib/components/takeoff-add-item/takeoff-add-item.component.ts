@@ -125,8 +125,9 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
+        //retry the current takeoff in case of an error
         this.showBusy = false;
-        this.estimateTakeoffFacade.initializeStateForSagaTakeoff(); //retry action
+        this.estimateTakeoffFacade.retryStateForSagaTakeoff();
       });
 
     this.estimateTakeoffFacade.selectedLineItem$

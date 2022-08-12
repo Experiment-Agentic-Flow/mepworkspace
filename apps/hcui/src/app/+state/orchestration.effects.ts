@@ -293,7 +293,7 @@ export class OrchestrationEffects {
     )
   );
 
-  clearNodesFromNodeSolver$ = createEffect(()=>
+  clearNodesFromNodeSolver$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsActionTypes.ClearDrawings),
       map((_) => {
@@ -352,7 +352,10 @@ export class OrchestrationEffects {
       mergeMap((action) => {
         //get the first item in the list, but all the items should have the wbs populated with the same values
         const estimateLineItem = action.lineItems[0];
-        return [WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }), GraphicalTakeoffActions.saveAnnotations()];
+        return [
+          WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }),
+          GraphicalTakeoffActions.saveAnnotations(),
+        ];
       })
     )
   );
@@ -467,6 +470,8 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.saveTakeoffBySagaCompleted),
       mergeMap(() => [
+        //when the takeoff by SAGA is completed, state properties should be re-initialized
+        //these properties are used for showing/hiding the slider and the grid during takeoff
         EstimateTakeoffActions.initializeStateForSagaTakeoff(),
         GraphicalTakeoffActions.initializeStateForSagaTakeoff(),
       ])

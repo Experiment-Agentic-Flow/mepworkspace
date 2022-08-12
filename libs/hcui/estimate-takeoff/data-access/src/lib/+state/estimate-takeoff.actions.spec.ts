@@ -170,7 +170,7 @@ describe('EstimateTakeoff Actions', () => {
       EstimateTakeoffActions.saveLineItemsBySagaSuccess({
         lineItems: [<EstimateLineItem>{}],
       }).type
-    ).toBe('[EstimateTakeoff] Save Line Item By Success');
+    ).toBe('[EstimateTakeoff] Save Line Item By Saga Success');
   });
 
   it('should return saveTakeoffBySagaError action', () => {
