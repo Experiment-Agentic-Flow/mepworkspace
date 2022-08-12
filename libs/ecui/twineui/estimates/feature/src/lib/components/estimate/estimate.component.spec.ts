@@ -1,5 +1,5 @@
 // This file was TOO long!!!
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -275,9 +275,9 @@ describe('EstimateComponent', () => {
   it('initialize', () => {
     component.viewInfoLoader.setDefaultViewId('none');
     component.initialize();
-    expect(component.selectedEstimateView).toBe(ViewInfoKeys.Takeoff);
-    expect(component.views.length).toBe(9);
-    expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(9);
+    expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
+    expect(component.views.length).toBe(10);
+    expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(10);
     expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);
     expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);
 
@@ -292,7 +292,7 @@ describe('EstimateComponent', () => {
     expect(component.changeHelper.groups).toBeDefined();
   });
 
-  it('gotEstimate', () => {
+  it('gotEstimate', fakeAsync(() => {
     const ctMat = new CostTypeDto();
     ctMat.name = 'Material';
     ctMat.code = 'Material';
@@ -333,7 +333,7 @@ describe('EstimateComponent', () => {
     const spy5 = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
     component.gotEstimate(estimate.id);
-
+    tick(1000);
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalled();
     expect(spy3).toHaveBeenCalled();
@@ -347,7 +347,7 @@ describe('EstimateComponent', () => {
 
     expect(component.estimate.info).toBeDefined();
     expect(component.estimate.info.projectUnit).toBe('m2');
-  });
+  }));
 
   it('doProcessAddedEstimateItems', () => {
     component.doProcessAddedEstimateItems([]);
@@ -763,7 +763,7 @@ describe('EstimateComponent', () => {
     setupRows(20, component);
     const descColIndex = component.spreadsheet.viewState.columns.findIndex(col => col.fieldName === "description");
 
-    component.viewState.setSelectionToCell
+    component.viewState.setSelectionToCell(0, 0);
     //component.setFocusOnSelectedCell(); //code coverage
     component.findState.findLogic.setValueDirect("item 2"); //should find "Item 2" and "Item 20"
     //const sel = {row: 0, col: 0};

@@ -180,19 +180,19 @@ export class LayersEffects {
       ofType(LayersActions.editLayerNode),
       withLatestFrom(
         this.layersFacade.activeForestId$,
-        this.layersFacade.activeTreeId$,
-        this.layersFacade.selectedLayerId$
+        this.layersFacade.activeTreeId$
       ),
-      switchMap(([action, forestId, treeId, layerId]) => {
+      switchMap(([action, forestId, treeId]) => {
         const nodeToCreate: LayerNode = <LayerNode>{
           forestId: forestId,
           treeId: treeId,
-          id: layerId,
+          id: action.layerId,
           nodeName: action.layerName,
           metadata: <LayerMetadata>{
             styleReferenceId: action.styleId,
           },
         };
+        
         return this.organizerService.editNode(nodeToCreate).pipe(
           map((result) => {
             if (result.response.ok) {

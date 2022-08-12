@@ -92,7 +92,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       unit = result.unit;
     }
 
-    this.quantityResult.setValueDirect(value);
+    if(!isNaN(value)) {
+      this.quantityResult.setValueDirect(value);
+    } else {
+      this.quantityResult.setValueDirect(0);
+    }
+    
     this.formulaUnit = unit;
   }
 
