@@ -40,21 +40,21 @@ namespace hcui_e2e.Features.Estimate
       _waitHelper = new WaitHelper(_webDriverManager);
     }
 
-    [Given(@"The user has created a project")]
+    [Given(@"the estimator has created a project")]
     public void GivenTheUserHasCreatedAProject()
     {
       _projectHelper.CreateProject(ProjectName);
       _projectsPage.ClickProjectsLink();
     }
 
-    [When(@"Estimator click create estimate,enter valid data, select existing project  and click on create button")]
+    [When(@"the estimator click create estimate,enter valid data, select existing project  and click on create button")]
         public void WhenEstimatorClickCreateEstimateEnterValidDataSelectExistingProjectAndClickOnCreateButton()
         {
       _estimateHelper.CreateEstimateFromProjectPageSelectExistingProject(ProjectName, _estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
 
     }
 
-    [When(@"Estimator click create estimate,enter valid data, select existing project  and click on cancel button")]
+    [When(@"the estimator click create estimate,enter valid data, select existing project  and click on cancel button")]
     public void WhenEstimatorClickCreateEstimateEnterValidDataSelectExistingProjectAndClickOnCancelButton()
     {
       _estimateHelper.CancelEstimateFromProjectPageSelectExistingProject(ProjectName, _estimateSetUp.ScenarioRegionIndustry, cancelCreateEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);

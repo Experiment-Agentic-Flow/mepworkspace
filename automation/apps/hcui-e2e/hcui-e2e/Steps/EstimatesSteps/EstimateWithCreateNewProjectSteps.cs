@@ -34,14 +34,14 @@ namespace hcui_e2e.Features.Estimate
       _waitHelper = new WaitHelper(_webDriverManager);
     }
 
-    [When(@"Estimator creates an estimate by selecting a new project")]
+    [When(@"the estimator creates an estimate by selecting a new project")]
     public void WhenEstimatorClickCreateEstimateEnterValidDataSelectProjectAsCreateNewProjectAndClickOnCreateButton()
     {
       _estimateHelper.CreateEstimateFromProjectPageNewProject(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
 
     }
        
-    [When(@"Estimator click create estimate,enter valid data, Select Project as Create New Project  and click on cancel button")]
+    [When(@"the estimator click create estimate,enter valid data, Select Project as Create New Project  and click on cancel button")]
     public void WhenEstimatorClickCreateEstimateEnterValidDataSelectProjectAsCreateNewProjectAndClickOnCancelButton()
     {
       _estimateHelper.CancelEstimateFromProjectPageNewProject(_estimateSetUp.ScenarioRegionIndustry, cancelCreateEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
