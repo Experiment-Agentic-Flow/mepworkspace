@@ -241,14 +241,18 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(customLineItem, wbsNodes);
 
-    if (this.isDevAddTakeoffSagaEnabled && !this.generateAutomaticFittings && this.annotationGroupId != null) {
+    if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
       if (!this.currentAnnotation.user) {
         this.currentAnnotation.user = {
           id: this.userId,
           name: this.userName,
         };
       }
-      this.estimateTakeoffFacade.saveTakeoff(customLineItem, this.currentAnnotation);
+      if (this.generateAutomaticFittings) {
+        this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
+      } else {
+        this.estimateTakeoffFacade.saveTakeoff([customLineItem], this.currentAnnotation);
+      }
     } else {
       this.commitWithDistinctRequests(customLineItem);
     }

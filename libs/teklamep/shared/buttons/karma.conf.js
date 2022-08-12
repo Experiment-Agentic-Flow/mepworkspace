@@ -22,7 +22,7 @@ module.exports = function(config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/teklamep-shared-buttons/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,

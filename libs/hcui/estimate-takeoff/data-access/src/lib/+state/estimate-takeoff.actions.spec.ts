@@ -160,7 +160,7 @@ describe('EstimateTakeoff Actions', () => {
     expect(
       EstimateTakeoffActions.saveTakeoff({
         annotationGroup: {} as any,
-        estimateLineItem: {} as any,
+        lineItems: [{} as any],
       }).type
     ).toBe('[EstimateTakeoff] Save Takeoff');
   });

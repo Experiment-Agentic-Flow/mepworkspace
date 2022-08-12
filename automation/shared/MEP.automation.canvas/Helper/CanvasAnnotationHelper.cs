@@ -32,5 +32,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
        actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xyCoords[0], xyCoords[1]).ClickAndHold()
          .MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xyCoords[2], xyCoords[3]).Release().Perform();
     }
+
+    public void MoveMouseToXYCoordRightClick(int xCoord, int yCoord)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xCoord, yCoord).ContextClick().Perform();
+    }
+
   }
 }
