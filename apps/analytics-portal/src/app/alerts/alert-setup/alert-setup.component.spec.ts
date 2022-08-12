@@ -264,6 +264,9 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should return an array of the correct size from sortCommodities', () => {
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
     component.alertForm.value.catalogNumbers = [
       {
         catalogKey: 'key1',
@@ -286,7 +289,7 @@ describe('AlertSetupComponent', () => {
     const commodities = component.sortCommodities();
     expect(commodities.length).toEqual(2);
   });
-
+  /*
   it('should return an array of the correct size from checkCompanies', () => {
     component.alertForm.value.companies = [
       {
@@ -304,8 +307,11 @@ describe('AlertSetupComponent', () => {
     const companies = component.checkCompanies();
     expect(companies.length).toEqual(2);
   });
-
+  */
   it('should return an empty array from sortCommodities if all catalog numbers are selected', () => {
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
     component.alertForm.value.catalogNumbers = [
       {
         catalogKey: 'key1',
@@ -319,11 +325,11 @@ describe('AlertSetupComponent', () => {
 
     component.catalogNumberSelect = [
       {
-        catalogKey: 'key1',
+        catalogCode: 'key1',
         commodity: 'com1'
       },
       {
-        catalogKey: 'key2',
+        catalogCode: 'key2',
         commodity: 'com2'
       }
     ];
@@ -331,7 +337,7 @@ describe('AlertSetupComponent', () => {
     const commodities = component.sortCommodities();
     expect(commodities.length).toEqual(0);
   });
-
+  /*
   it('should return an empty array from checkCompanies if all companies are selected', () => {
     component.alertForm.value.companies = [
       {
@@ -362,21 +368,22 @@ describe('AlertSetupComponent', () => {
     const companies = component.checkCompanies();
     expect(companies.length).toEqual(0);
   });
+  */
 
   it('should return true from searchCommodities if the search term is in a commodity name', () => {
     const item = {
-      catalogKey: 'abcde',
+      catalogCode: 'abcde',
       commodity: 'efghi'
     };
-    expect(component.searchCommodities('ef', item)).toEqual(true);
+    expect(component.searchFn('ef', item)).toEqual(true);
   });
 
   it('should return true from searchCommodities if the search term is in a catalog key', () => {
     const item = {
-      catalogKey: 'abcde',
+      catalogCode: 'abcde',
       commodity: 'efghi'
     };
-    expect(component.searchCommodities('ab', item)).toEqual(true);
+    expect(component.searchFn('ab', item)).toEqual(true);
   });
 
   it('should return false from disableFilterSelection if companies and commodities are selected', () => {
@@ -425,16 +432,173 @@ describe('AlertSetupComponent', () => {
   it('should fill the catalogNumbers selection after selectAllCatalogs is called', () => {
     component.catalogNumberSelect = [
       {
-        catalogKey: 'key1',
+        catalogCode: 'key1',
         commodity: 'com1'
       },
       {
-        catalogKey: 'key2',
+        catalogCode: 'key2',
         commodity: 'com2'
       }
     ];
     component.selectAllCatalogs();
 
     expect(component.alertForm.value.catalogNumbers.length).toEqual(2);
+  });
+
+  it('should filter catalogNumberBuffer to matching values in searchCommodities', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'abc',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'def',
+        commodity: 'com2'
+      },
+      {
+        catalogCode: 'aef',
+        commodity: 'com2'
+      }
+    ];
+
+    component.searchCommodities({term: 'ef'});
+    expect(component.catalogNumberBuffer.length).toEqual(2);
+  });
+
+  it('should not filter catalogNumberBuffer in searchCommodities when the search term is empty', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'abc',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'def',
+        commodity: 'com2'
+      },
+      {
+        catalogCode: 'aef',
+        commodity: 'com2'
+      }
+    ];
+
+    component.searchCommodities({term: ''});
+    expect(component.catalogNumberBuffer.length).toEqual(3);
+  });
+
+  it('should call loadmore in onScrollToEnd', () => {
+    const spy = spyOn(component, 'loadMore');
+    component.onScrollToEnd();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should not change catalogNumberBuffer in loadMore if a search is in progress', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'abc',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'def',
+        commodity: 'com2'
+      },
+      {
+        catalogCode: 'aef',
+        commodity: null
+      }
+    ];
+
+    component.searchCommodities({term: 'ef'});
+    component.loadMore();
+
+    expect(component.catalogNumberBuffer.length).toEqual(2);
+  });
+
+  it('should add more values to catalogNumberBuffer onScroll if end is nearing fetchMore', () => {
+    for(let i = 0; i < 100; i++){
+      component.catalogNumberSelect = component.catalogNumberSelect.concat([{
+        catalogCode: 'abc' + i.toString,
+        commodity: 'com'
+      }]);
+    }
+    component.buffersize =  10;
+    component.fetchMore = 2;
+    component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
+
+    component.onScroll({end: 9});
+
+    expect(component.catalogNumberBuffer.length).toEqual(20);
+  });
+
+  it('should not add more values to catalogNumberBuffer onScroll if end is not nearing fetchMore', () => {
+    for(let i = 0; i < 100; i++){
+      component.catalogNumberSelect = component.catalogNumberSelect.concat([{
+        catalogCode: 'abc' + i.toString,
+        commodity: 'com'
+      }]);
+    }
+    component.buffersize =  10;
+    component.fetchMore = 2;
+    component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
+
+    component.onScroll({end: 3});
+
+    expect(component.catalogNumberBuffer.length).toEqual(10);
+  });
+
+  it('should add more values to catalogNumberBuffer onScroll if its size is equal to that of catalogNumberSelect', () => {
+    for(let i = 0; i < 100; i++){
+      component.catalogNumberSelect = component.catalogNumberSelect.concat([{
+        catalogCode: 'abc' + i.toString,
+        commodity: 'com'
+      }]);
+    }
+    component.buffersize =  10;
+    component.fetchMore = 2;
+    component.catalogNumberBuffer = component.catalogNumberSelect;
+
+    component.onScroll({end: 99});
+
+    expect(component.catalogNumberBuffer.length).toEqual(100);
+  });
+
+  it('should return Manufacturer from GetRoleName for the manufacturer role', () =>{
+    expect(component.getRoleName(CompanyRole.Manufacturer)).toEqual('Manufacturer');
+  });
+
+  it('should return all from catalogsSelected if all catalogs are selected', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'key1',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'key2',
+        commodity: 'com2'
+      }
+    ];
+    component.selectAllCatalogs();
+    expect(component.catalogsSelected).toEqual('all');
+  });
+
+  it('should return the number of catalogs selected from catalogsSelected if not all catalogs are selected', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'key1',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'key2',
+        commodity: 'com2'
+      }
+    ];
+
+    component.alertForm.value.catalogNumbers = [
+      {
+        catalogCode: 'key1',
+        commodity: 'com1'
+      }
+    ];
+
+    expect(component.catalogsSelected).toEqual(1);
   });
 });

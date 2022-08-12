@@ -543,19 +543,6 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('POST');
   });
 
-  it('should delete the EstimateLineItem', () => {
-    const config = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    subject.deleteEstimateLineItem('123456').subscribe();
-
-    const request = httpTestingController.expectOne('http://estimatelineitem.service/estimatelineitem/records');
-    expect(request.request.method).toEqual('DELETE');
-  });
-
   it('should delete the EstimateLineItems', () => {
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
@@ -1202,38 +1189,22 @@ describe('EstimateLineItemService', () => {
   });
 
   it('should saveTakeoff to save the EstimateLineItem with annotations', () => {
-    const estimateLineItem: EstimateLineItem = {
-      id: null,
-      catalog: Catalog.Luckins,
-      catalogNumber: '12345',
-      discountMultiplier: 1,
-      estimateId: '1',
-      itemId: '1',
-      itemDescription: 'Test description',
-      itemType: 'itemType',
-      labor: 0,
-      laborTotal: 0,
-      manufacturer: 'test manufacturer',
-      material: ' ',
-      netPrice: 0,
-      origin: Origin.Manual,
-      priceTotal: 0,
-      priceLaborUnit: 100,
-      priceLaborUnitDisplayValue: '100',
-      priceQuantity: 1,
-      laborQuantity: 1,
-      sizeString: 'No Size',
-      sizes: [],
-      unitPrice: 123.89,
-      quantity: 0,
-      wbsMetadata: {},
-      isAssembly: false,
-    };
+    const lineItems: EstimateLineItem[] = [
+      <EstimateLineItem>{
+        id: '100',
+        estimateId: '1888',
+      },
+      <EstimateLineItem>{
+        id: '200',
+        estimateId: '1888',
+      },
+    ];
+
     const annotation = {
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       annotations: [],
-    } as AnnotationGroup;
+    } as AnnotationGroup; 
 
     const config = TestBed.inject(EstimateTakeoffConfig);
     config.takeoffOrchestratorURI = 'http://estimatelineitem.service';
@@ -1241,9 +1212,13 @@ describe('EstimateLineItemService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    subject.saveTakeoff(estimateLineItem, annotation).subscribe();
+    subject.saveTakeoff(lineItems, annotation).subscribe();
 
-    const request = httpTestingController.expectOne('http://estimatelineitem.service');
-    expect(request.request.method).toEqual('POST');
+    const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI);
+    expect(requestResult.request.method).toEqual('POST');
+
+    expect(requestResult.request.body.correlationId).toBeDefined();
+    expect(requestResult.request.body.estimateLineItemViews).toEqual(lineItems);
+    expect(requestResult.request.body.annotationDomain).toEqual(annotation);
   });
 });

@@ -787,13 +787,20 @@ describe('GraphicalTakeoffComponent', () => {
       [
         {
           isDevAddTakeoffSagaEnabled: false,
-          isAutoFittingsToggled: true,
+          isAutoFittingsToggled: false,
           selectedLineItem: <EstimateLineItem>{
             measureType: ItemMeasureType.Length,
           },
         },
         {
-          isDevAddTakeoffSagaEnabled: true,
+          isDevAddTakeoffSagaEnabled: false,
+          isAutoFittingsToggled: false,
+          selectedLineItem: <EstimateLineItem>{
+            measureType: ItemMeasureType.Count,
+          },
+        },
+        {
+          isDevAddTakeoffSagaEnabled: false,
           isAutoFittingsToggled: true,
           selectedLineItem: <EstimateLineItem>{
             measureType: ItemMeasureType.Length,
@@ -806,34 +813,18 @@ describe('GraphicalTakeoffComponent', () => {
             measureType: ItemMeasureType.Count,
           },
         },
-      ].forEach((testCase) =>
-        it('should save annotations after add takeoff item is committed and isDevAddTakeoffSagaEnabled is false', () => {
-          const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-          spyOn(graphicalTakeoffFacade, 'saveAnnotations');
-          const stateService = TestBed.inject(StateService);
-          stateService.isDevAddTakeoffSagaEnabled$ = of(testCase.isDevAddTakeoffSagaEnabled);
-          stateService.isAutoFittingsToggled$ = of(testCase.isAutoFittingsToggled);
-          stateService.selectedLineItem$ = of(testCase.selectedLineItem);
-
-          fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          component = fixture.componentInstance;
-          fixture.detectChanges();
-
-          const takeoffBottomPanelComponent = fixture.debugElement
-            .query(By.directive(TakeoffBottomPanelComponent))
-            .injector.get(TakeoffBottomPanelComponent);
-          takeoffBottomPanelComponent.takeoffCommitted.emit();
-
-          expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalled();
-        })
-      );
-
-      [
         {
           isDevAddTakeoffSagaEnabled: true,
           isAutoFittingsToggled: false,
           selectedLineItem: <EstimateLineItem>{
             measureType: ItemMeasureType.Length,
+          },
+        },
+        {
+          isDevAddTakeoffSagaEnabled: true,
+          isAutoFittingsToggled: false,
+          selectedLineItem: <EstimateLineItem>{
+            measureType: ItemMeasureType.Count,
           },
         },
         {
@@ -844,26 +835,48 @@ describe('GraphicalTakeoffComponent', () => {
           },
         },
       ].forEach((testCase) =>
-        it('should NOT call saveAnnotations after add takeoff item is committed', () => {
-          const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-          spyOn(graphicalTakeoffFacade, 'saveAnnotations');
-          const stateService = TestBed.inject(StateService);
+        it('should save annotations after add takeoff item is committed and isDevAddTakeoffSagaEnabled is false', () => {
+        const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+        spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+        const stateService = TestBed.inject(StateService);
           stateService.isDevAddTakeoffSagaEnabled$ = of(testCase.isDevAddTakeoffSagaEnabled);
           stateService.isAutoFittingsToggled$ = of(testCase.isAutoFittingsToggled);
           stateService.selectedLineItem$ = of(testCase.selectedLineItem);
 
-          fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-          component = fixture.componentInstance;
-          fixture.detectChanges();
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-          const takeoffBottomPanelComponent = fixture.debugElement
-            .query(By.directive(TakeoffBottomPanelComponent))
-            .injector.get(TakeoffBottomPanelComponent);
-          takeoffBottomPanelComponent.takeoffCommitted.emit();
+        const takeoffBottomPanelComponent = fixture.debugElement
+          .query(By.directive(TakeoffBottomPanelComponent))
+          .injector.get(TakeoffBottomPanelComponent);
+        takeoffBottomPanelComponent.takeoffCommitted.emit();
 
-          expect(graphicalTakeoffFacade.saveAnnotations).not.toHaveBeenCalled();
+        expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalled();
         })
       );
+
+      it('should NOT call saveAnnotations after add takeoff item is committed', () => {
+        const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+        spyOn(graphicalTakeoffFacade, 'saveAnnotations');
+        const stateService = TestBed.inject(StateService);
+        stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+        stateService.isAutoFittingsToggled$ = of(true);
+        stateService.selectedLineItem$ = of(<EstimateLineItem>{
+          measureType: ItemMeasureType.Length,
+        });
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const takeoffBottomPanelComponent = fixture.debugElement
+          .query(By.directive(TakeoffBottomPanelComponent))
+          .injector.get(TakeoffBottomPanelComponent);
+        takeoffBottomPanelComponent.takeoffCommitted.emit();
+
+        expect(graphicalTakeoffFacade.saveAnnotations).not.toHaveBeenCalled();
+      });
     });
 
     describe('Takeoff AddItem Cancelled', () => {
