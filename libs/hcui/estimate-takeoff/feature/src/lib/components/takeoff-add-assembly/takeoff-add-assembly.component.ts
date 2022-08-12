@@ -266,7 +266,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
             name: this.userName,
           };
         }
-        this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
+        this.estimateTakeoffFacade.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
       } else {
         this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
       }

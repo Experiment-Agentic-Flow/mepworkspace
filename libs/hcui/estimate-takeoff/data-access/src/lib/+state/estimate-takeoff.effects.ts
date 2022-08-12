@@ -249,7 +249,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.saveTakeoff),
       switchMap((action) =>
-        this.estimateItemService.saveTakeoff(action.estimateLineItem, action.annotationGroup)
+        this.estimateItemService.saveTakeoff(action.lineItems, action.annotationGroup)
       )
     ),
     { dispatch: false }

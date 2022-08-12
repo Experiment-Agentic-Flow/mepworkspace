@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-layers-data-access/coverage'),
-      thresholds: {
+      check: {
         global: {
           functions: 95,
           statements: 95,

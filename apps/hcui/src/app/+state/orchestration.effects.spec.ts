@@ -47,7 +47,7 @@ import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/da
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
@@ -62,6 +62,7 @@ describe('Orchestration effects', () => {
 
     const annotationsFacadeStub: AnnotationsFacade = <any>{
       deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {},
+      currentAnnotation$: of()
     };
 
     const estimateTakeoffFacadeStub = <any>{
@@ -89,6 +90,9 @@ describe('Orchestration effects', () => {
         return EMPTY;
       },
       get featureDevAutomaticFittings$() {
+        return EMPTY;
+      },
+      get featureDevAddTakeoffSaga$() {
         return EMPTY;
       },
     };
@@ -930,6 +934,14 @@ describe('Orchestration effects', () => {
     it('should dispatch createLineItems action with the estimate line item and the auto fittings items', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(false));
+
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const currentAnnotationGroup = <AnnotationGroup>{
+        id: '1',
+        annotations: [<Annotation>{ id: '244', type: 'circle' }],
+      };
+      annotationsFacade.currentAnnotation$ = of(currentAnnotationGroup);
 
       const estimateLineItem: EstimateLineItem = <any>{ id: '1234' };
       const automaticFittings: EstimateLineItem[] = [
@@ -948,6 +960,42 @@ describe('Orchestration effects', () => {
       expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
         cold('b', {
           b: EstimateTakeoffActions.createLineItems({ lineItems: [estimateLineItem, ...automaticFittings] }),
+        })
+      );
+    });
+
+    it('should dispatch saveTakeoff action with the automatic fittings lineItems and the annotationGroup', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(true));
+
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const currentAnnotationGroup = <AnnotationGroup>{
+        id: '1',
+        annotations: [<Annotation>{ id: '111', type: 'circle' }],
+      };
+      annotationsFacade.currentAnnotation$ = of(currentAnnotationGroup);
+
+      const estimateLineItem: EstimateLineItem = <any>{ id: '1234' };
+      const automaticFittings: EstimateLineItem[] = [
+        <any>{ itemDescription: 'Bend 1' },
+        <any>{ itemDescription: 'Bend 2' },
+      ];
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
+          estimateLineItem: estimateLineItem,
+          automaticFittings: automaticFittings,
+        }),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
+        cold('b', {
+          b: EstimateTakeoffActions.saveTakeoff({
+            lineItems: [estimateLineItem, ...automaticFittings],
+            annotationGroup: currentAnnotationGroup,
+          }),
         })
       );
     });

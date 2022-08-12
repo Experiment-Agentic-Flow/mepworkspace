@@ -433,21 +433,21 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-  it('updateLineItemQuantities() should dispatch an updateLineItemQuantities() action to update the EstimateLineItem', () => {
+  it('saveTakeoff() should dispatch an saveTakeoff() action with the line items and annotation group', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
-    const estimateItem = { id: '1' } as EstimateLineItem;
+    const lineItems = [{ id: '123' } as EstimateLineItem];
     const annotation = {
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       annotations: [],
     } as AnnotationGroup;
 
-    subject.saveTakeoff(estimateItem, annotation);
+    subject.saveTakeoff(lineItems, annotation);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.saveTakeoff({ estimateLineItem: estimateItem, annotationGroup: annotation })
+      EstimateTakeoffActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotation })
     );
   });
 
