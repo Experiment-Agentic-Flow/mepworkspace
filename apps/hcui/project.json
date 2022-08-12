@@ -105,9 +105,16 @@
             "input": "apps/hcui/src/index/dev/index.dev.html",
             "output": "index.html"
           },
-          "optimization": true,
+          "optimization": {
+            "scripts": true,
+            "styles": {
+              "minify": false,
+              "inlineCritical": false
+            },
+            "fonts": false
+          },
           "outputHashing": "all",
-          "sourceMap": false,
+          "sourceMap": true,
           "namedChunks": false,
           "aot": true,
           "extractLicenses": true,
