@@ -45,7 +45,7 @@ module.exports = () => {
       },
       fixWebpackSourcePaths: true,
       skipFilesWithNoCoverage: true,
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 85,

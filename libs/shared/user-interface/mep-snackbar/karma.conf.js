@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-user-interface-mep-snackbar/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 95,

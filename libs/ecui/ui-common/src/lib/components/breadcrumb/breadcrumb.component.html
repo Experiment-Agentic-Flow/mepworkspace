@@ -5,13 +5,13 @@
         [ngClass]="(items.length > 1 && i === items.length - 1)? 'col' : 'col-auto'"
         [style.font-weight]="(items.length > 1 && i === items.length - 1)? 500 : 300">
         <ng-container *ngIf="i !== items.length - 1; else last">
-          <a id="bcrumb{{i}}" tabindex="0" style="cursor: pointer;" title="{{item.label}}" (click)="navigateTo(item)" click-on-enter-or-space>
-            {{((i==0 && item0TextOverride) ? item0TextOverride : item.label) | uppercase}}
+          <a id="bcrumb{{i}}" tabindex="0" title="{{item.label}}" class="crumb-color" (click)="navigateTo(item)" click-on-enter-or-space>
+            {{((i==0 && item0TextOverride) ? item0TextOverride : item.label) }}
           </a>
         </ng-container>
         <ng-template #last>
           <span id="bcrumb{{i}}" title="{{item.label}}"
-            style="cursor: default;">{{((i==0 && item0TextOverride) ? item0TextOverride : item.label) | uppercase}}</span>
+            style="cursor: default;">{{((i==0 && item0TextOverride) ? item0TextOverride : item.label) }}</span>
         </ng-template>
       </div>
       <div *ngIf="i !== items.length - 1" class="col-auto crumb-title" style="cursor: default;">&nbsp;>&nbsp;</div>
