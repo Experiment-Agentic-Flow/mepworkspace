@@ -36,8 +36,7 @@ export class SolutionDetailsComponent implements OnInit {
     .pipe(select(fromQCState.getSelectedSolution))
     .subscribe((selectedSolution: NodeSolution) => {
       this.selectedSolution = selectedSolution;
-      console.log(selectedSolution);
-      this.setEntity();
+      this.setViewer();
     });
 
     this.instantiateWebGlViewer();
@@ -46,9 +45,7 @@ export class SolutionDetailsComponent implements OnInit {
   /**
    * Sets entity and selects tab
    */
-  private setEntity() {
-    // based on what tab was previously selected, we keep it selected for the new entity
-    
+  private setViewer() {
     if(this.selectedSolution != null){
       this.unloadWebGlViewer();
       if(this.selectedSolution.uniqueArticleData != null){

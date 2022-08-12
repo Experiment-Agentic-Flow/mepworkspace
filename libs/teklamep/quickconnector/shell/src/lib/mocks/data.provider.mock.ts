@@ -37,7 +37,8 @@ export class DataProviderMock {
                   language: 'EN-EN',
                   productSeries: '2M short',
                   normId: 0
-                }
+                },
+                trimbnail: ''
             }];
      }
 
@@ -89,7 +90,8 @@ export class DataProviderMock {
               norm: null,
               normId: 0,
               color: null
-        }
+        },
+        trimbnail: ''
       }
     }
 
