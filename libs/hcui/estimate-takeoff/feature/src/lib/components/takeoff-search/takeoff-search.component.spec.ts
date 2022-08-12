@@ -309,58 +309,7 @@ describe('TakeoffSearchComponent', () => {
         expect(showMepBusyForSelectionEmits[0]).toEqual(true);
       });
 
-      [
-        { providerKey: 'assemblies', source: Catalog.Assemblies },
-        { providerKey: 'building-data', source: Catalog.BuildingData },
-        { providerKey: 'item-library', source: Catalog.ItemLibrary },
-        { providerKey: 'luckins-uk', source: Catalog.Luckins },
-        { providerKey: 'luckins-igh', source: Catalog.LuckinsIGH },
-        { providerKey: 'topaz-electrical-us', source: Catalog.TopazNaElectrical },
-      ].forEach((element) => {
-        it('should call prepareContentForTakeoff with the selected item sourceId and provider key when a search result item is defined, the current provider key is Favorites and the showAddTakeoffPanel is true', () => {
-          const contentProviders: ContentProvider[] = [
-            <any>{ providerKey: 'assemblies' },
-            <any>{ providerKey: 'building-data' },
-            <any>{ providerKey: 'item-library' },
-            <any>{ providerKey: 'luckins-uk' },
-            <any>{ providerKey: 'luckins-igh' },
-            <any>{ providerKey: 'topaz-electrical-us' },
-          ];
-          const stateService: StateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(contentProviders);
-
-          const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);
-          contentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
-
-          const fixture = TestBed.createComponent(TakeoffSearchComponent);
-          const component = fixture.componentInstance;
-          component.showAddTakeoffPanel$.next(true);
-          const selectedItemSubject = new Subject();
-          const addItemSubject = new Subject();
-          const searchOptions = <any>{
-            api: {
-              events: {
-                selectedItem$: selectedItemSubject.asObservable(),
-                searchItemAdded$: addItemSubject.asObservable(),
-              },
-            },
-          };
-          fixture.detectChanges();
-
-          component.onContentSearchReady(searchOptions);
-          const sourceId = '1234';
-
-          selectedItemSubject.next({
-            data: <any>{ id: '1', sourceId: sourceId, source: element.source },
-            providerKey: 'favorites',
-          });
-          fixture.detectChanges();
-
-          expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith(sourceId, element.providerKey);
-        });
-      });
-
-      it('should call prepareContentForTakeoff with the selected item id and provider key when a search result item is defined, the current provider key is not Favorites and the showAddTakeoffPanel is true', () => {
+      it('should call prepareContentForTakeoff with the selected item id and provider key when a search result item is defined and the showAddTakeoffPanel is true', () => {
         const contentProviders: ContentProvider[] = [
           <any>{ providerKey: 'assemblies' },
           <any>{ providerKey: 'building-data' },

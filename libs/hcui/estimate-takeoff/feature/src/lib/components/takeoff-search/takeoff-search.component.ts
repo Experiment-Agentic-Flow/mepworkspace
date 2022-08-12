@@ -1,11 +1,11 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { map, take, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { filter, map, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import {
@@ -38,7 +38,6 @@ export class TakeoffSearchComponent implements OnInit {
   showAddTakeoffPanel$ = new BehaviorSubject(false);
   selectedLineItem$: Observable<EstimateLineItem>;
   showBusy$ = new BehaviorSubject(false);
-  FAVORITES_PROVIDER_KEY = 'favorites';
 
   constructor(
     private stateService: StateService,
@@ -55,28 +54,19 @@ export class TakeoffSearchComponent implements OnInit {
       this.takeoffPanelOpenChange.emit(true);
     });
 
-    options.api.events.selectedItem$
-      .pipe(withLatestFrom(this.stateService.contentProviders$))
-      .subscribe(([selectedItemEvent, contentProviders]) => {
-        if (this.showAddTakeoffPanel$.value) {
-          if (selectedItemEvent.data == null) {
-            this.estimateTakeoffFacade.setSelectedLineItem(null);
-            return;
-          }
-
-          let itemId: string;
-          let itemProviderKey: string;
-          if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
-            itemId = (selectedItemEvent.data as any).sourceId;
-            itemProviderKey = this.getContentProviderKey(selectedItemEvent, contentProviders);
-          } else {
-            itemId = selectedItemEvent.data.id;
-            itemProviderKey = selectedItemEvent.providerKey;
-          }
-
-          this.showBusy$.next(true);
-          this.takeoffContentService.prepareContentForTakeoff(itemId, itemProviderKey);
+    combineLatest([options.api.events.selectedItem$, this.showAddTakeoffPanel$.asObservable()])
+      .pipe(filter(([, showAddTakeoffPanel]) => showAddTakeoffPanel))
+      .subscribe(([selectedItemEvent]) => {
+        if (selectedItemEvent.data == null) {
+          this.estimateTakeoffFacade.setSelectedLineItem(null);
+          return;
         }
+
+        const itemId = selectedItemEvent.data.id;
+        const itemProviderKey = selectedItemEvent.providerKey;
+
+        this.showBusy$.next(true);
+        this.takeoffContentService.prepareContentForTakeoff(itemId, itemProviderKey);
       });
   }
 
@@ -125,27 +115,5 @@ export class TakeoffSearchComponent implements OnInit {
 
   onTakeoffItemCancelled() {
     this.takeoffCancelled.emit();
-  }
-
-  private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
-    switch (addedItem.data.source) {
-      case Catalog.Assemblies:
-        return 'assemblies';
-      case Catalog.BuildingData:
-        return 'building-data';
-      case Catalog.ItemLibrary:
-        return 'item-library';
-      case Catalog.Luckins:
-        return 'luckins-uk';
-      case Catalog.LuckinsIGH:
-        return 'luckins-igh';
-      case Catalog.TopazNaElectrical:
-        return contentProviders.find(
-          (provider) =>
-            provider.providerKey === 'topaz-electrical-us' ||
-            provider.providerKey === 'topaz-electrical-ca' ||
-            provider.providerKey === 'discovery-na-electrical'
-        ).providerKey;
-    }
   }
 }
