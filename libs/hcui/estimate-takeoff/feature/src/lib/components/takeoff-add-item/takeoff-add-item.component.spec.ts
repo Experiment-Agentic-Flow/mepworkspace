@@ -1367,6 +1367,19 @@ describe('TakeoffAddItemComponent', () => {
       const facade = TestBed.inject(EstimateTakeoffFacade);
       facade.generateAutoFittingsWithLineItems = jasmine.createSpy('generateAutoFittingsWithLineItems');
 
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(testCase.isDevAddTakeoffSagaEnabled);
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+        user: {
+          id: '112221',
+          name: 'test user',
+        },
+      } as AnnotationGroup;
+      stateService.currentAnnotation$ = of(annotation);
+
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       const valueSubject = new Subject();
@@ -1412,7 +1425,6 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(component.addTakeoffForm, 'invalid', 'get').and.returnValue(false);
 
       component.annotationGroupId = testCase.annotationGroupId;
-      component.isDevAddTakeoffSagaEnabled = testCase.isDevAddTakeoffSagaEnabled;
       component.generateAutomaticFittings = true;
 
       // Button click
@@ -1558,7 +1570,7 @@ describe('TakeoffAddItemComponent', () => {
       },
     };
 
-    expect(estimateTakeoffFacade.saveTakeoff).toHaveBeenCalledWith(expectedLineItem, expectedAnnotation);
+    expect(estimateTakeoffFacade.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
   });
 
   it('should not set the userId and userName on currentAnnotation if are already set', () => {
@@ -1607,8 +1619,8 @@ describe('TakeoffAddItemComponent', () => {
 
     const expectedLineItem = {
       id: estimateLineItem.id,
-      origin: Origin.Manual,
       annotationGroupId: annotationGroupId,
+      origin: Origin.Manual,
       isAssembly: estimateLineItem.isAssembly,
     } as EstimateLineItem;
 
@@ -1622,10 +1634,10 @@ describe('TakeoffAddItemComponent', () => {
       },
     };
 
-    expect(estimateTakeoffFacade.saveTakeoff).toHaveBeenCalledWith(expectedLineItem, expectedAnnotation);
+    expect(estimateTakeoffFacade.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
   });
 
-  it('should call retryStateForSagaTakeoff when isDevAddTakeoffSagaEnabled is true and an error is thrown for the retry mechanism', () => {
+  it('should call retryStateForSagaTakeoff when isDevAddTakeoffSagaEnabled is true and an error is thrown for the retry flow', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.isLineItemError$ = of(true);
     const retryStateSpy = spyOn(estimateTakeoffFacade, 'retryStateForSagaTakeoff');
@@ -1638,7 +1650,11 @@ describe('TakeoffAddItemComponent', () => {
     component.isOpen = true;
     fixture.detectChanges();
 
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
     expect(retryStateSpy).toHaveBeenCalled();
-    expect(component.showBusy).toEqual(false);
+    expect(sliderPanel.showMepBusy).toEqual(false);
   });
 });

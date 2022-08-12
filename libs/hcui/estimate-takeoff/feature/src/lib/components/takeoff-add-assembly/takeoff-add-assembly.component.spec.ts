@@ -1104,7 +1104,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         },
       };
 
-      expect(saveTakeoffSpy).toHaveBeenCalledWith(expectedLineItem, expectedAnnotation);
+      expect(saveTakeoffSpy).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
     });
 
     it('should not set the userId and userName on currentAnnotation if are already set', () => {
@@ -1169,7 +1169,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         },
       };
 
-      expect(saveTakeoffSpy).toHaveBeenCalledWith(expectedLineItem, expectedAnnotation);
+      expect(saveTakeoffSpy).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
     });
   });
 
