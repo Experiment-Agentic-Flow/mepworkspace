@@ -1,9 +1,9 @@
 Feature: ItemLibrary 
 	Basic CRUD operations on ItemLibrary
 
-Scenario: user creates New Folder
-	Given the user for <regionIndustry> has logged in
-	When the user creates a folder
+Scenario: The estimator creates New Folder
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator creates a folder
 	Then the folder is created
 
 	Examples:
@@ -18,8 +18,8 @@ Scenario: user creates New Folder
 #		| USMech         |
 
 Scenario: Delete Folder
-	Given the user for <regionIndustry> has logged in
-	When the user deletes all folders
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator deletes all folders
 	Then all the folders are deleted
 
 	Examples:
@@ -34,8 +34,8 @@ Scenario: Delete Folder
 #		| USMech         |
 
 Scenario: Edit Folder
-	Given the user for <regionIndustry> has logged in
-	When the user edits a folder
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator edits a folder
 	Then the folder is edited
 
 	Examples:
@@ -49,9 +49,9 @@ Scenario: Edit Folder
 		| USElec         |
 #		| USMech         |
 
-Scenario: user creates New Item List
-	Given the user for <regionIndustry> has logged in
-	When the user creates an item list
+Scenario: The estimator creates New Item List
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator creates an item list
 	Then the item list is created
 
 	Examples:
@@ -66,8 +66,8 @@ Scenario: user creates New Item List
 #		| USMech         |
 
 Scenario: Delete Item List
-	Given the user for <regionIndustry> has logged in
-	When the user deletes all item lists
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator deletes all item lists
 	Then all the item lists are deleted
 
 	Examples:
@@ -82,8 +82,8 @@ Scenario: Delete Item List
 #		| USMech         |
 
 Scenario: Edit Item List
-	Given the user for <regionIndustry> has logged in
-	When the user edits an item list
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator edits an item list
 	Then the item list is edited
 
 	Examples:

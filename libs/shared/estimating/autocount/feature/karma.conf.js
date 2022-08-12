@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/shared-estimating-autocount-feature/coverage'),
-      thresholds: {
+      check: {
         global: {
           statements: 97,
           branches: 97,

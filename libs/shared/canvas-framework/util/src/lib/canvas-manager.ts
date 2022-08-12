@@ -362,7 +362,6 @@ export class CanvasManager {
     this.panZoomEventsHandler.bindPanZoomEvents();
 
     //tools
-    CalibrateScaleTool.bindToolCalibrateScale(this.connection);
     StickyNoteTool.bindToolStickyNote();
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
@@ -392,6 +391,8 @@ export class CanvasManager {
       new CircleTool(this.utilities, this.workspaceUtil),
     ]);
 
+    this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [new CalibrateScaleTool(this.connection)]);
+    
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -1868,10 +1869,6 @@ export class CanvasManager {
       type: 'notify',
       data: { isExternal, groupId },
     });
-  }
-
-  setUoMList(uomList: any) {
-    ActiveCanvas.uomList = uomList;
   }
 
   calibrateScaleMode(knownLength?: CalibrationKnownLength) {

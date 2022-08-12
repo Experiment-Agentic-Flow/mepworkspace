@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/hcui-legacy-luckinsmodule/coverage'),
-      thresholds: {
+      check: {
         global: {
           statements: 90,
           branches: 90,
