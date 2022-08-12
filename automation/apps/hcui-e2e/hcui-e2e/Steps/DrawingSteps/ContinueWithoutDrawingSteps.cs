@@ -23,8 +23,8 @@ namespace hcui_e2e.Steps.ContinueWithoutDrawing
       _projectHelper = projectHelper;
     }
 
-    [When(@"the user selects an option to continue without drawing")]
-    public void WhenTheUserSelectsAnOptionToContinueWithoutDrawing()
+    [When(@"the estimator selects an option to continue without drawing")]
+    public void WhenTheEstimatorSelectsAnOptionToContinueWithoutDrawing()
     {
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
