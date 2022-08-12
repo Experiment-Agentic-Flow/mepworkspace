@@ -62,11 +62,8 @@ export class TakeoffSearchComponent implements OnInit {
           return;
         }
 
-        const itemId = selectedItemEvent.data.id;
-        const itemProviderKey = selectedItemEvent.providerKey;
-
         this.showBusy$.next(true);
-        this.takeoffContentService.prepareContentForTakeoff(itemId, itemProviderKey);
+        this.takeoffContentService.prepareContentForTakeoff(selectedItemEvent.data.id, selectedItemEvent.providerKey);
       });
   }
 
