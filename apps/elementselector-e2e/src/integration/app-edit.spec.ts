@@ -54,6 +54,23 @@ test.describe('Element Selector edit tests', () => {
     })
   );
 
+   test(`Test if loading screen apear for properties and tree view `, async () => {
+     
+      let loadingScreenTreeView= await pageObject.getTreeViewLoading();
+      let isVisibleLoadingTreeView = await loadingScreenTreeView.isVisible();
+
+      let loadingScreenSelectablePropsType= await pageObject.getSelectablePropsLoading(0);
+      let isVisibleLoadingSelectablePropsType = await loadingScreenSelectablePropsType.isVisible();
+
+      let loadingScreenSelectablePropsDiam= await pageObject.getSelectablePropsLoading(1);
+      let isVisibleLoadingSelectablePropsDiam = await loadingScreenSelectablePropsDiam.isVisible();
+
+      expect(isVisibleLoadingTreeView).toEqual(true);
+      expect(isVisibleLoadingSelectablePropsType).toEqual(true);
+      expect(isVisibleLoadingSelectablePropsDiam).toEqual(true);
+      }
+  );
+
   test('Test if selecting another product line resets the properties columns', async () => {
     const secondProductLine = await pageObject.getProductLine(1);
     await secondProductLine.click();
