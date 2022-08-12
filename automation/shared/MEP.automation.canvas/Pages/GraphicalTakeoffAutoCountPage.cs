@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using System;
 using System.Collections.Generic;
 
 namespace MEP.automation.graphicalTakeoff.Pages
@@ -71,6 +72,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
         case RotationOption.CustomRotations:
           rotationOptionText = "Custom Rotations";
           break;
+
+        default:
+          rotationOptionText = "Annotation Type is invalid !!!";
+        break;
       }
 
       ActionsHelper.ClickOnMatchingText(itemToSelectInRotationOptionDropdown, rotationOptionText, elementNames: new List<IWebElement>());

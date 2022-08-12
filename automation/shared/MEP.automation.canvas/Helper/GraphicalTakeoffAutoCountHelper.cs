@@ -1,8 +1,8 @@
 using MEP.automation.core;
 using MEP.automation.graphicalTakeoff.Pages;
 using System;
-using System.ComponentModel;
 using System.Threading;
+using static MEP.automation.graphicalTakeoff.Pages.GraphicalTakeoffAutoCountPage;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -49,14 +49,14 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void DefineAutoCountSearchAreaWithParameters
       (int[] xyCoords, string searchNameAutoCount, int confidenceSliderValue,
-      RotationOption rotationOption, int customRotationEndValue, int customRotationStartValue, int intervalSliderValue)
+      string rotationOptionText, int customRotationEndValue, int customRotationStartValue, int intervalSliderValue)
       {
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
       _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
       _graphicalTakeoffAutoCountPage.SliderConfidencePercent(confidenceSliderValue);
       _graphicalTakeoffAutoCountPage.ClickRotationOptionAutoCountModal();
-      _graphicalTakeoffAutoCountPage.SelectItemFromRotationOptionDropdown(RotationOption rotationOption);
-         if (rotationOptionToSelect == RotationOption.CustomRotations)
+      _graphicalTakeoffAutoCountPage.SelectItemFromRotationOptionDropdown();
+         if (rotationOptionText == "Custom Rotations")
             {
             _graphicalTakeoffAutoCountPage.CustomRotationEndDegreesSlide(customRotationEndValue);
             _graphicalTakeoffAutoCountPage.CustomRotationStartDegreesSlide(customRotationStartValue);
