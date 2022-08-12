@@ -62,10 +62,10 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _drawingsHelper.ClickScaleDropdownSelectScale(1, imperialScales.oneEighthToOne);
+          _drawingsHelper.ClickScaleDropdownSelectScale(0, imperialScales.oneEighthToOne);
           break;
         case "Metric (centimeters, meters)":
-          _drawingsHelper.ClickScaleDropdownSelectScale(1, metricScales.oneTo500);
+          _drawingsHelper.ClickScaleDropdownSelectScale(0, metricScales.oneTo500);
           break;
         default:
           break;
