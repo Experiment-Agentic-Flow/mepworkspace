@@ -900,7 +900,8 @@
     "electrical": "Electrical",
     "regionSelectBoxTitle": "Select Region",
     "regionSelectBoxText": "Choose your country",
-    "industrySelectBoxTitle": "Select Industries",
+    "industrySelectBoxTitle": "Select Industry",
+    "industriesSelectBoxTitle": "Select Industries",
     "industrySelectBoxText": "Choose your industry",
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Company Settings",
@@ -908,7 +909,8 @@
     "validationMessage": "You need to select a region before starting!",
     "cancel": "Cancel",
     "save": "Save",
-    "industryResetSuccessfully": "Selected industries updated successfully",
+    "industryResetSuccessfully": "Industry successfully reset",
+    "industriesResetSuccessfully": "Selected industries updated successfully",
     "industryResetError": "An error occurred, please try again."
   },
   "itemManager": {
