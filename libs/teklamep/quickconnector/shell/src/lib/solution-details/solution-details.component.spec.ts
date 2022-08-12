@@ -56,7 +56,7 @@ describe('SolutionDetailsComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('should create', () => {
+  fit('should create', () => {
     expect(component).toBeTruthy();
   });
 
