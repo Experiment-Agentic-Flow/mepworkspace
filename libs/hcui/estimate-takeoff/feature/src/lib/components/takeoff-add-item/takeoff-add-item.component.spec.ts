@@ -471,8 +471,12 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommit();
+      fixture.detectChanges();
 
-      expect(component.showBusy$.value).toEqual(true);
+      const sliderPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+      expect(sliderPanel.showMepBusy).toBeTruthy();
     });
 
     it('should set showBusy on false when the addTakeoffForm is invalid', () => {
@@ -488,8 +492,13 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(true);
 
       component.onCommit();
+      fixture.detectChanges();
 
-      expect(component.showBusy$.value).toEqual(false);
+      const sliderPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+
+      expect(sliderPanel.showMepBusy).toBeFalsy();
     });
 
     it('should call setWbsPropertiesForLineItem with the selected wbs nodes', () => {
