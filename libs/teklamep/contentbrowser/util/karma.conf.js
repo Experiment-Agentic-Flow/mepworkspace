@@ -25,7 +25,7 @@ module.exports = function (config) {
         },
       },
       dir: join(__dirname, '../../../../testreports/teklamep-contentbrowser-util/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,

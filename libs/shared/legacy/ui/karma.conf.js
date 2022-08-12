@@ -22,7 +22,7 @@ module.exports = function (config) {
         },
       },
       dir: join(__dirname, '../../../../testreports/shared-legacy-ui/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 98,
