@@ -899,6 +899,7 @@
     "regionSelectBoxTitle": "Region auswählen",
     "regionSelectBoxText": "Ihr Land wählen",
     "industrySelectBoxTitle": "Branche wählen",
+    "industriesSelectBoxTitle": "Branchen wählen",
     "industrySelectBoxText": "Ihre Branche wählen",
     "selectBoxTextReadOnly": "Region bereits ausgewählt als ",
     "title": "Unternehmenseinstellungen",
@@ -907,6 +908,7 @@
     "cancel": "Abbrechen",
     "save": "Speichern",
     "industryResetSuccessfully": "Branche erfolgreich zurückgesetzt",
+    "industriesResetSuccessfully": "Ausgewählte Branchen erfolgreich aktualisiert",
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {

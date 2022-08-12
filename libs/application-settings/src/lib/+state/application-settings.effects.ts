@@ -3,10 +3,10 @@ import { ApplicationSettingsFacade } from './application-settings.facade';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError, withLatestFrom, exhaustMap } from 'rxjs/operators';
+import { switchMap, map, catchError, withLatestFrom, exhaustMap, takeUntil } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import {
@@ -30,6 +30,9 @@ import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable()
 export class ApplicationSettingsEffects {
+  unsubscribe = new Subject();
+  improveIndustrySelectionEnabled: boolean;
+
   loadCompanySettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AppSettingsActionTypes.LoadCompanySettings),
@@ -52,13 +55,22 @@ export class ApplicationSettingsEffects {
     )
   );
 
+  improveIndustrySelection$ = this.appSettingsStateService.improveIndustrySelectionEnabled$.pipe(takeUntil(this.unsubscribe))
+  .subscribe(isEnabled => {
+    this.improveIndustrySelectionEnabled = isEnabled;
+  });
+
   saveCompanySettings$ = createEffect(() =>
     this.dataPersistence.fetch(AppSettingsActionTypes.SaveCompanySettings, {
       run: (action: SaveCompanySettings) => {
         return this.companySettingsService.saveCompanySettings(action.payload).pipe(
           map((companySettings: CompanySettings) => {
             if (action.payload.isEditMode) {
-              this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
+              if (this.improveIndustrySelectionEnabled) {
+                this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
+              } else {
+                this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
+              }
             }
             return new CompanySettingsSaved(companySettings);
           })
@@ -152,6 +164,7 @@ export class ApplicationSettingsEffects {
     private logsFacade: LogsFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private appSettingsStateService: AppSettingsStateService
   ) {}
 }
