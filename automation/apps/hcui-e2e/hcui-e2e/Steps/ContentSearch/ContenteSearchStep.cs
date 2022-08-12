@@ -37,8 +37,8 @@ namespace hcui_e2e.Steps.ContentSearch
       _scenarioContext = scenarioContext;
     }
 
-    [When(@"the user searches for content")]
-    public void WhenTheUserSearchesForContent()
+    [When(@"the estimator searches for content")]
+    public void WhenTheEstimatorSearchesForContent()
     {
       var scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       
@@ -65,14 +65,14 @@ namespace hcui_e2e.Steps.ContentSearch
       }
     }
 
-    [When(@"the user searches for assembly content")]
-    public void WhenTheUserSearchesForAssemblyContent()
+    [When(@"the estimator searches for assembly content")]
+    public void WhenTheEstimatorSearchesForAssemblyContent()
     {
       _contentSearchHelper.SearchForContent(naElecAssembliesContent.Source, naElecAssembliesContent.ItemDescription);
     }
 
-    [When(@"the user takes off the content")]
-    public void WhenTheUserTakesOffTheContent()
+    [When(@"the estimator takes off the content")]
+    public void WhenTheEstimatorTakesOffTheContent()
     {
       _contentSearchHelper.TakeoffContent(quantity);
     }
@@ -114,8 +114,8 @@ namespace hcui_e2e.Steps.ContentSearch
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"the user cancels take off")]
-    public void WhenTheUserCancelsTakeOff()
+    [When(@"the estimator cancels take off")]
+    public void WhenTheEstimatorCancelsTakeOff()
     {
       _contentSearchHelper.CancelTakeoffContent(quantity);
     }
