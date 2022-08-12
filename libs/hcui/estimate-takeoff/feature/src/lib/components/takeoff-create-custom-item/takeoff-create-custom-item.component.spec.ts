@@ -1124,27 +1124,29 @@ describe('TakeoffCreateCustomItemComponent', () => {
     commitButton.nativeElement.click(new Event('click'));
 
     expect(facade.saveTakeoff).toHaveBeenCalledTimes(1);
-    expect(facade.saveTakeoff).toHaveBeenCalledWith([
-      jasmine.objectContaining({
-        catalog: Catalog.Custom,
-        sizeString: '1x2x3',
-        sizes: ['1', '2', '3'],
-        catalogNumber: 'catalog',
-        itemDescription: 'description',
-        itemType: 'type',
-        manufacturer: 'manufacturer',
-        material: 'material',
-        measureType: 'length',
-        discountMultiplier: 1,
-        labor: 1,
-        laborTotal: 100,
-        netPrice: 2,
-        priceTotal: 200,
-        unitPrice: 2,
-        quantity: 100,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-      })],
+    expect(facade.saveTakeoff).toHaveBeenCalledWith(
+      [
+        jasmine.objectContaining({
+          catalog: Catalog.Custom,
+          sizeString: '1x2x3',
+          sizes: ['1', '2', '3'],
+          catalogNumber: 'catalog',
+          itemDescription: 'description',
+          itemType: 'type',
+          manufacturer: 'manufacturer',
+          material: 'material',
+          measureType: 'length',
+          discountMultiplier: 1,
+          labor: 1,
+          laborTotal: 100,
+          netPrice: 2,
+          priceTotal: 200,
+          unitPrice: 2,
+          quantity: 100,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
+        }),
+      ],
       annotation
     );
   });
@@ -1317,7 +1319,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     });
   });
 
-  it('should set the userId and userName on currentAnnotation if isDevAddTakeoffSagaEnabled is true, generateAutomaticFittings is false and the current line item has annotations', () => {
+  it('should set the userId and userName on currentAnnotation if isDevAddTakeoffSagaEnabled is true and the current line item has annotations', () => {
     const facade = TestBed.inject(EstimateTakeoffFacade);
     facade.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
@@ -1328,7 +1330,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
     } as AnnotationGroup;
 
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(false));
     stateService.isDevAddTakeoffSagaEnabled$ = of(true);
     stateService.currentAnnotation$ = of(annotation);
     const userId = '112221';
@@ -1421,7 +1422,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
     } as AnnotationGroup;
 
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(false));
     stateService.isDevAddTakeoffSagaEnabled$ = of(true);
     stateService.currentAnnotation$ = of(annotation);
     stateService.userId$ = of('221112');

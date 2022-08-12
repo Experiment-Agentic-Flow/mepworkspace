@@ -460,4 +460,14 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.initializeStateForSagaTakeoff());
   });
+
+  it('retryStateForSagaTakeoff should dispatch an retryStateForSagaTakeoff() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.retryStateForSagaTakeoff();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.retryStateForSagaTakeoff());
+  });
 });

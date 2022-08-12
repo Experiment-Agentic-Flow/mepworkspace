@@ -1490,7 +1490,7 @@ describe('TakeoffAddItemComponent', () => {
     });
   });
 
-  it('should set the userId and userName on currentAnnotation if isDevAddTakeoffSagaEnabled is true, generateAutomaticFittings is false and the current line item has annotations', () => {
+  it('should set the userId and userName on currentAnnotation if isDevAddTakeoffSagaEnabled is true and the current line item has annotations', () => {
     const estimateLineItem = {
       id: null,
       isAssembly: true,
@@ -1506,7 +1506,6 @@ describe('TakeoffAddItemComponent', () => {
     estimateTakeoffFacade.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(false));
     stateService.isDevAddTakeoffSagaEnabled$ = of(true);
     stateService.currentAnnotation$ = of(annotation);
     const userId = '112221';
@@ -1573,7 +1572,6 @@ describe('TakeoffAddItemComponent', () => {
     estimateTakeoffFacade.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(false));
     stateService.isDevAddTakeoffSagaEnabled$ = of(true);
     stateService.currentAnnotation$ = of(annotation);
     stateService.userId$ = of('221112');
@@ -1618,10 +1616,10 @@ describe('TakeoffAddItemComponent', () => {
     expect(estimateTakeoffFacade.saveTakeoff).toHaveBeenCalledWith(expectedLineItem, expectedAnnotation);
   });
 
-  it('should call initializeStateForSagaTakeoff when isDevAddTakeoffSagaEnabled is true and an error is thrown for the retry mechanism', () => {
+  it('should call retryStateForSagaTakeoff when isDevAddTakeoffSagaEnabled is true and an error is thrown for the retry mechanism', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.isLineItemError$ = of(true);
-    const initializeStateSpy = spyOn(estimateTakeoffFacade, 'initializeStateForSagaTakeoff');
+    const retryStateSpy = spyOn(estimateTakeoffFacade, 'retryStateForSagaTakeoff');
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isDevAddTakeoffSagaEnabled$ = of(true);
@@ -1631,7 +1629,7 @@ describe('TakeoffAddItemComponent', () => {
     component.isOpen = true;
     fixture.detectChanges();
 
-    expect(initializeStateSpy).toHaveBeenCalled();
+    expect(retryStateSpy).toHaveBeenCalled();
     expect(component.showBusy).toEqual(false);
   });
 });

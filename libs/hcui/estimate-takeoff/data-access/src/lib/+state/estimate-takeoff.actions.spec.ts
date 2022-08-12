@@ -182,4 +182,10 @@ describe('EstimateTakeoff Actions', () => {
       '[EstimateTakeoff] Initialize State For Saga Takeoff'
     );
   });
+
+  it('should return retryStateForSagaTakeoff action', () => {
+    expect(EstimateTakeoffActions.retryStateForSagaTakeoff().type).toBe(
+      '[EstimateTakeoff] Retry State For Saga Takeoff'
+    );
+  });
 });
