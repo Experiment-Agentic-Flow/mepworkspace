@@ -49,24 +49,31 @@ namespace MEP.automation.core
       {
         bool cicd;
         bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
+        // if cicd variable is true set the chrome options for running inside a docker container
         if (cicd)
         {
           ChromeOptions options = new ChromeOptions();
 
-          options.AddArguments("headless");
-          options.AddArguments("no-sandbox");
-          options.AddArguments("--whitelisted-ips");
-          options.AddArguments("--disable-extensions");
-          options.AddArgument("--disable-gpu");
-          options.AddArgument("--disable-setuid-sandbox");
-          options.AddArgument("--disable-dev-shm-usage");
+          options.AddArguments(
+            "--headless",
+            "--no-sandbox",
+            "--whitelisted-ips",
+            "--disable-extensions",
+            "--disable-infobars",
+            "--disable-dev-shm-usage",
+            "--disable-browser-side-navigation",
+            "--disable-gpu",
+            "--disable-setuid-sandbox",
+            "--ignore-certificate-errors");
           options.BinaryLocation = "/usr/bin/google-chrome";
 
           string driverPath = "/opt/selenium";
           string driverExecutableFileName = "chromedriver";
           ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
 
-          webDriver = new ChromeDriver(service, options, TimeSpan.FromSeconds(30));
+          webDriver = new ChromeDriver(service, options);
+          webDriver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
+
         }
         else
         {

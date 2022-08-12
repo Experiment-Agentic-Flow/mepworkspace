@@ -76,7 +76,9 @@ i {
       height: $wbs-row-height;
       line-height: $wbs-row-height;
       padding: 0;
+      padding-left: 3px;
       font-size: $font-size-14;
+      white-space: nowrap;
     }
   }
 }
