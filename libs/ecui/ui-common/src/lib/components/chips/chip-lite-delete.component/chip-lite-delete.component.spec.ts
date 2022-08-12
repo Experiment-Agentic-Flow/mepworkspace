@@ -41,6 +41,12 @@ describe('ChipLiteDeleteComponent', () => {
     const spy = spyOn(component.delete, 'emit'); 
     component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent,); 
     fixture.detectChanges(); 
-    expect(spy).toHaveBeenCalled(); 
+    expect(spy).toHaveBeenCalled();
+  });
+  it("else part for keyup", () => { 
+    const spy = spyOn(component.delete, 'emit'); 
+    component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent,); 
+    fixture.detectChanges(); 
+    expect(spy).not.toHaveBeenCalled(); 
   });
 });

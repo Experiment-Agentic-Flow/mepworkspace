@@ -235,6 +235,23 @@ export class EstimateViewRecManager implements ViewRecManager {
           }
         }
       }
+    } else if (dataItem instanceof WbsItem) {
+        const wbsItem = dataItem;
+        const isAlternate = wbsItem.estimate.isAlternateWbsTypeOrHierarchy(wbsItem.wbsType);      
+        if (isAlternate) {
+            if (fieldName === FieldPath.nameof<WbsItem>("isAlternateChildrenExclusive") && wbsItem.isLowestLevel)
+                text = "";
+            else if (fieldName === FieldPath.nameof<WbsItem>("isAlternateActive") && ! wbsItem.isLowestLevel)
+                text = "";
+            else if (fieldName === FieldPath.nameof<WbsItem>("isAlternateChildrenExclusive") && (wbsItem.isLowestLevel || wbsItem.isUnassignedWbsItem))
+                text = "";
+            else if (fieldName === FieldPath.nameof<WbsItem>("name") && wbsItem.isUnassignedWbsItem)
+                text = wbsItem.estimate.info.alternateBaseEstimateName;
+        } else {
+            if (fieldName === FieldPath.nameof<WbsItem>("name") && wbsItem.isUnassignedWbsItem) {
+                text = wbsItem.estimate.unassignedWbsItemName;        
+            }
+        }
     }
 
     if (text === undefined) 
@@ -444,13 +461,11 @@ export class EstimateViewRecManager implements ViewRecManager {
         const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues, 2);
         fieldNamesFromChanges.forEach(fieldName => changedFieldNames.push(fieldName));
       } else {
-        // Below two lines: not anymore, we have reconfigured things and recalcOnFieldChange deals with id vs name
-        //If it is a formula name cell, pass formula Id, since Formula Name value is populated based on the Id selected.
-        //fieldName = fieldName === EstimateItem.nameof("formulaName") ? EstimateItem.nameof("formulaId") : fieldName;
+        const oldValue = entity.getFieldValue(fieldName);
+        const oldTotal = entity.total ?? 0;
 
         if (fieldName === EstimateItem.nameof("isActive")) {
             // this is for 
-            const oldValue = entity.getFieldValue(fieldName);
             entity.setFieldValue(fieldName, newValue);
             
             saveChanges = false;
@@ -460,7 +475,6 @@ export class EstimateViewRecManager implements ViewRecManager {
         } else {
             const cict = entity.getCostItemAndTypeFromFieldName(fieldName);
 
-            const oldValue = entity.getFieldValue(fieldName);
             entity.setFieldValue(fieldName, newValue);
 
             trackableChangeUpdate = entity.recalcOnFieldChange(fieldName, oldValue, newValue);
@@ -483,6 +497,11 @@ export class EstimateViewRecManager implements ViewRecManager {
             FieldUtils.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo).forEach((elem) => changedFieldNames.push(elem));
 
             changedFieldNames.push(fieldName);
+
+            const newTotal = entity.total ?? 0;            
+            if (oldTotal != newTotal) {
+              entity.updateWbsItemsOnGrandTotalChanged(newTotal - oldTotal);              
+            }
           }
 
           calculateTotalsPage = this.estimateItemFieldChangesEffectTotalsPage(entity, changedFieldNames);
@@ -505,6 +524,13 @@ export class EstimateViewRecManager implements ViewRecManager {
 
       if (fieldName === TotalsPageItem.nameof("name") || fieldName === TotalsPageItem.nameof("tag"))
         calculateTotalsPage = false;
+    } else if (entity instanceof WbsItem) {
+        const oldValue = entity.getFieldValue(fieldName);
+        entity.setFieldValue(fieldName, newValue);
+        trackableChangeUpdate = new TrackableChangeUpdate(entity.id, entity.typeId, fieldName);
+        trackableChangeUpdate.changeMethod = changeMethod;
+  
+        trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
     }
 
     if (saveChanges) {    

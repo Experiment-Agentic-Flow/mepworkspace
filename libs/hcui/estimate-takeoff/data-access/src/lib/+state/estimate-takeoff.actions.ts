@@ -180,7 +180,7 @@ export const updateAssemblyComponentItem = createAction(
 
 export const saveTakeoff = createAction(
   '[EstimateTakeoff] Save Takeoff',
-  props<{ estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup }>()
+  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
 );
 
 const estimateTakeoffActions = union({

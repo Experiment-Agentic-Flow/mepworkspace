@@ -3,7 +3,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -47,12 +47,16 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.featureDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
-    this.isAssembliesTakeoffEnabled$ =
-    combineLatest([this.licenseFacade.featureCraftTableAssembly$, this.licenseFacade.isNALicenseFlag$, this.estimatesFacade.selectedEstimateIndustry$]).pipe(
+    this.isAssembliesTakeoffEnabled$ = combineLatest([
+      this.licenseFacade.featureCraftTableAssembly$,
+      this.licenseFacade.isNALicenseFlag$,
+      this.estimatesFacade.selectedEstimateIndustry$,
+    ]).pipe(
       takeWhile(() => this.alive),
-      map(([hasCraftTableAssemblyFeature, isNALicense,estimateIndustry]) => {
+      map(([hasCraftTableAssemblyFeature, isNALicense, estimateIndustry]) => {
         return hasCraftTableAssemblyFeature && isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
-      }));
+      })
+    );
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;

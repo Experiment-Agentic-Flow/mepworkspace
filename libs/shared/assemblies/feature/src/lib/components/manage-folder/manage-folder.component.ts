@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -20,6 +20,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
   manageFolderForm: FormGroup;
   isOnSubmit = false;
   parentFolder: AssemblyFolder;
+  invalidFolderName = false;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -27,6 +28,7 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
+
     this.assembliesFacade.selectedFolder$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(folder => this.parentFolder = folder);
@@ -34,6 +36,24 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
     this.manageFolderForm = this.formBuilder.group({
       folderName: ['', [this.whitespaceValidator]],
       addTopLevelFolder: [''],
+    });
+
+    this.assembliesFacade.saveFolderStatus$
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe(status => {
+       if(status == FolderStatusMode.Done){
+        this.closePopUp();
+       }
+
+    });
+
+    this.assembliesFacade.error$
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe(error => {
+       if(error != null){
+        this.invalidFolderName = true;
+       }
+
     });
   }
   public get showWarningForInvalidFolderName() {
@@ -51,7 +71,6 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
       return;
     }
     this.addNewFolder();
-    this.closePopUp();
   }
 
   addNewFolder() {
@@ -72,4 +91,20 @@ export class ManageFolderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
+
+  onPopupHiding(){
+    this.closePopUp();
+     this.assembliesFacade.resetError();
+     this.invalidFolderName = false;
+  }
+
+  onFolderNameKeyPress(){
+    this.onResetError();
+  }
+
+  onResetError(){
+    this.assembliesFacade.resetError();
+    this.invalidFolderName = false;
+  }
+
 }

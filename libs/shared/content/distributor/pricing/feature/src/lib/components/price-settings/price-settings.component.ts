@@ -4,7 +4,7 @@ import { StateService } from '../../application-services/state.service';
 import { Subject } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Router } from '@angular/router';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 

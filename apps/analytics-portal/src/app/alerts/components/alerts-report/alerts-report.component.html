@@ -26,12 +26,26 @@
     <tr>
       <th class="card-subtitle-2">End Notifications<hr></th>
       <th class="card-subtitle-2">Content Date Range<hr></th>
-      <th class="card-subtitle-2">Data Filters<hr></th>
+      <th *ngIf="isAdType(alert.monitor)" class="card-subtitle-2">Data Filters<hr></th>
+      <th *ngIf="isSearchType(alert.monitor)" class="card-subtitle-2">Products in Filter<hr></th>
     </tr>
     <tr>
       <td>{{formatDate(alert.notificationEndDate)}}</td>
       <td>{{formatDate(alert.dataStartDate)}} - {{formatDate(alert.dataEndDate)}}</td>
-      <td>{{dataFilter}}</td>
+      <td *ngIf="isAdType(alert.monitor)">{{dataFilter}}</td>
+      <td *ngIf="isSearchType(alert.monitor) && catalogKeys.length > 0">
+        <div class="btn-group" dropdown>
+          <button id="button-basic" dropdownToggle type="button" class="btn btn-outline-dark dropdown-toggle"
+                  aria-controls="dropdown-basic">
+            Filters Applied <span class="caret"></span>
+          </button>
+          <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu"
+              role="menu" aria-labelledby="button-basic">
+            <li role="menuitem" *ngFor="let key of catalogKeys"><a class="dropdown-item disabled" href="#">{{key}}</a></li>
+          </ul>
+        </div>
+      </td>
+      <td *ngIf="isSearchType(alert.monitor) && catalogKeys.length === 0">All</td>
     </tr>
   </table>
   <p></p>

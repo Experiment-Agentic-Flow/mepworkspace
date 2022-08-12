@@ -122,6 +122,20 @@ describe('DataSharingComponent', () => {
     expect(errorEventSpy).toHaveBeenCalled();
   }))
 
+  it('should close if originalAccepted equals new accepted', fakeAsync(() => {
+    
+    component.originalAccepted = true;
+    component.accepted = true;
+
+    const closeSpy = spyOn(component, 'close');
+
+    tick();
+    component.submitNewUserRelation();
+    tick();
+
+    expect(closeSpy).toHaveBeenCalled();
+  }))
+
   it('should emit an accepted event when the post succeeds with accepted set to true', fakeAsync(() => {
     
     component.dataSharingConfig.acceptedConsentTrn = 'different'
