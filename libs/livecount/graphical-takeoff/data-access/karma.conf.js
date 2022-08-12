@@ -13,10 +13,10 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/livecount-graphical-takeoff-data-access',
       outputFile: 'livecount-graphical-takeoff-data-access.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/livecount-graphical-takeoff-data-access/coverage'),
-      thresholds: {
+      check: {
         global: {
           statements: 80,
           branches: 80,

@@ -13,10 +13,10 @@ module.exports = function (config) {
       outputDir: '../../../../../../testreports/shared-content-distributor-management-feature',
       outputFile: 'shared-content-distributor-management-feature.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../../testreports/shared-content-distributor-management-feature/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         //Lower threshold because of transloco scope loader. 
         //We have separate story to handle as globally.

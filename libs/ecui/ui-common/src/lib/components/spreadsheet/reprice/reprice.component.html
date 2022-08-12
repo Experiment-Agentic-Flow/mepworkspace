@@ -27,7 +27,7 @@
                     [isHierarchyAvailable]="true"
                     (onItem)="estimateCostLibraryChanged($event)"
                     height="37px"
-                    style="width: 176px;"
+                    style="width: 290px;"
                     width="100%"
                     menuWidth="100%"
                     menuHeight="auto"
@@ -40,10 +40,14 @@
                     isCssNoBorder="true"
                     (focusout)="focusout()">
               </bs-combo-box>
-              <primary-button  [id]="'insertColumnAdd'" text="{{tl('selectAllButton')}}" title="{{tl('selectAllButton')}}" style="width: 268px;padding-left: 168px;"
-                [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="onSelectAll()"></primary-button>
-              <primary-button [id]="'insertColumnAdd'" text="{{tl('clearAllButton')}}" title="{{tl('clearAllButton')}}"
-                [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="onClearAll()"></primary-button>
+              <div class="col" style="padding-left: 11px">
+                <primary-button [id]="'selectAll-button'" text="{{tl('selectAllButton')}}" title="{{tl('selectAllButton')}}"
+                  [rightIcon]="false" isButtonMedium="true" width="9.4em" height="2.5em" (onButton)="onSelectAll()"></primary-button>
+              </div>
+              <div class="col">
+                <primary-button [id]="'clearAll-button'" text="{{tl('clearAllButton')}}" title="{{tl('clearAllButton')}}"
+                  [rightIcon]="false" isButtonMedium="true" width="9.4em" height="2.5em" (onButton)="onClearAll()"></primary-button>
+              </div>
         </div>
       </div>
       <div class="row" style="height: calc(100% - 108px);">

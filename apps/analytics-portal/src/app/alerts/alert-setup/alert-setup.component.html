@@ -6,8 +6,6 @@
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)" ngNativeValidate>
             <div class="form-border shadow-sm">
-
-
                 <div class="form-group">
                     <label for="monitorSelection">What do you want to monitor?</label>
                     <div>
@@ -146,21 +144,26 @@
                             </ng-template>
                         </ng-select>
                       </div> -->
-                      <label for="catalog-number"> Commodity(ies) and Catalog Number(s)</label>
+                      <label for="catalog-number"> Product Category(ies) and Catalog Number(s)</label>
                       <div>
                         <ng-select
                             formControlName="catalogNumbers"
-                            [items]="catalogNumberSelect"
+                            [items]="catalogNumberBuffer"
+                            [virtualScroll]="true"
                             [closeOnSelect]="false"
                             [multiple]="true"
-                            bindLabel="catalogKey"
+                            bindLabel="catalogCode"
                             groupBy="commodity"
                             [selectableGroup]="true"
                             [selectableGroupAsModel]="false"
-                            [searchFn]="searchCommodities">
+                            [hideSelected]="!catalogSearching"
+                            (search)="searchCommodities($event)"
+                            [searchFn]="searchFn"
+                            (scroll)="onScroll($event)"
+                            (scrollToEnd)="onScrollToEnd()">
                             <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
                               <div class="ng-value" *ngFor="let item of items | slice:0:10">
-                                  <span class="ng-value-label">{{item.catalogKey}}</span>
+                                  <span class="ng-value-label">{{item.catalogCode}}</span>
                                   <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
                               </div>
                               <div class="ng-value" *ngIf="items.length > 10">
@@ -178,7 +181,7 @@
                             </ng-template>
                             <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogKey}}
+                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogCode}}
                             </ng-template>
                         </ng-select>
                       </div>
@@ -280,7 +283,7 @@
                     </div>
                     <div class="form-group">
                         <label for="trigger-count">What count should trigger a notification?</label>
-                        <div><input class="form-control" id="trigger-count" type="number" placeholder="e.g. 20"
+                        <div><input class="form-control  summary-input" id="trigger-count" type="number" placeholder="e.g. 20"
                                 name="triggerCount" formControlName="triggerCount">
                         </div>
                     </div>
@@ -291,7 +294,7 @@
                     <label for="start-date">What date range should be included in the notification?</label>
                     <input type="text"
                         placeholder="Daterange picker"
-                        class="form-control"
+                        class="form-control  summary-input"
                         id="start-date"
                         name="start"
                         formControlName="start"
@@ -312,25 +315,25 @@
                 <div class="form-group" *ngIf="adSelection">
                     <label for="ads-selection">Number of Ads Selected</label>
                     <div style="display: flex;">
-                        <div><input class="form-control" id="ads-selection" value="{{this.alertForm.value.selectedAds.length}}" [disabled]="true">
+                        <div><input class="form-control summary-input" id="ads-selection" value="{{this.alertForm.value.selectedAds.length}}" [disabled]="true">
                     </div>
                     </div>
                 </div>
                 <div class="form-group" *ngIf="searchSelection">
-                  <label for="companies-selection">Number of Companies Selected</label>
+                  <!-- <label for="companies-selection">Number of Companies Selected</label>
                   <div style="display: flex;">
                       <div><input class="form-control" id="companies-selection" value="{{this.alertForm.value.companies.length}}" [disabled]="true">
                   </div>
-                  </div>
+                  </div> -->
                   <label for="catalog-numbers-selection">Number of Catalog Numbers Selected</label>
                   <div style="display: flex;">
-                      <div><input class="form-control" id="catalog-numbers-selection" value="{{this.alertForm.value.catalogNumbers.length}}" [disabled]="true">
+                      <div><input class="form-control" id="catalog-numbers-selection" value="{{catalogsSelected}}" [disabled]="true">
                   </div>
                   </div>
                 </div>
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
-                    <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
+                    <div><input class="form-control summary-input" id="trigger-name" placeholder="Name" name="alertName"
                             formControlName="alertName">
                     </div>
                 </div>
@@ -339,7 +342,7 @@
                     <input type="text"
                         id="notification-end-date"
                         placeholder="Datepicker"
-                        class="form-control"
+                        class="form-control summary-input"
                         name="notificationEndDate"
                         formControlName="notificationEndDate"
                         bsDatepicker
