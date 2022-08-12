@@ -17,8 +17,8 @@ namespace hcui_e2e.Steps.Projects
       _createProjectsPopUpPage = createProjectPopUpPage;
     }
 
-    [When(@"the user clicks on Create Project button")]
-    public void WhenTheUserClicksOnCreateProjectButton()
+    [When(@"the estimator clicks on Create Project button")]
+    public void WhenTheEstimatorClicksOnCreateProjectButton()
     {
        _projectsPage.ClickCreateProjectButton();
     }

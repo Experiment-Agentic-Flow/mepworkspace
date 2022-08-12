@@ -16,7 +16,7 @@ module.exports = function(config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-canvas-framework-util/coverage'),
-      thresholds: {
+      check: {
         global: {
           statements: 77,
           branches: 72,

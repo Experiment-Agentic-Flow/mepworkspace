@@ -3,8 +3,8 @@ Feature: DeleteMaterial
 
 @Ignore
 Scenario: Ensure the value of sub-total, total and total cost is correct when a priced item is deleted
-	Given the user for <regionIndustry> has logged in 
-	And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in 
+	And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
   And the estimator takeoff searched item
 	And the estimator navigates to closeout final pricing page
