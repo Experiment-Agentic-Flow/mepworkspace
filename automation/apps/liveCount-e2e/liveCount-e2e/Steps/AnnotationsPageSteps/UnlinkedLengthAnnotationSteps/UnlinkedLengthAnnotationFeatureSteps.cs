@@ -18,13 +18,15 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
   [Binding]
   class UnlinkedLengthAnnotationFeatureSteps
   {
-    //Data
+    //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
     CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
     CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
+
+    //Annotation Properties Data
     AnnotationProperties annotationPropertiesImperial = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[2];
     AnnotationProperties annotationPropertiesMetric = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[3];
     AnnotationProperties annotationPropertiesImperial3Segment = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[4];
@@ -39,46 +41,66 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
     AnnotationProperties annotationPropertiesMetricUnlinkedLengthAddToRun1Segment = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[13];
     AnnotationProperties annotationPropertiesImperial1Undo = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[14];
     AnnotationProperties annotationPropertiesMetric1Undo = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[15];
+    AnnotationProperties annotationPropertiesImperialSplitOnUnlinkedPointGroup1 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[16];
+    AnnotationProperties annotationPropertiesMetricSplitOnUnlinkedPointGroup1 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[17];
+    AnnotationProperties annotationPropertiesImperialSplitOnUnlinkedPointGroup2 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[18];
+    AnnotationProperties annotationPropertiesMetricSplitOnUnlinkedPointGroup2 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[19];
+    AnnotationProperties annotationPropertiesImperialSplitOnUnlinkedSegmentGroup1 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[20];
+    AnnotationProperties annotationPropertiesMetricSplitOnUnlinkedSegmentGroup1 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[21];
+    AnnotationProperties annotationPropertiesImperialSplitOnUnlinkedSegmentGroup2 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[22];
+    AnnotationProperties annotationPropertiesMetricSplitOnUnlinkedSegmentGroup2 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[23];
+    AnnotationProperties annotationPropertiesImperialUnlinkedLengthMerge = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[24];
+    AnnotationProperties annotationPropertiesMetricUnlinkedLengthMerge = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[25];
+    AnnotationProperties annotationPropertiesImperialCancelUnlinkedLengthMergeGroup1 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[26];
+    AnnotationProperties annotationPropertiesMetricCancelUnlinkedLengthMergeGroup1 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[27];
+    AnnotationProperties annotationPropertiesImperialCancelUnlinkedLengthMergeGroup2 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[28];
+    AnnotationProperties annotationPropertiesMetricCancelUnlinkedLengthMergeGroup2 = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[29];
 
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-    private WaitHelper _waitHelper;
-    private SettingsStyleHelper _settingsStyleHelper;
-    private HeaderPage _headerPage;
-    private CanvasLayerHelper _canvasLayerHelper;
-    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
+    private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSnackbarPage _canvasSnackbarPage;
+    private CanvasToasterPage _canvasToasterPage;
+    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private HeaderPage _headerPage;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private SettingsStyleHelper _settingsStyleHelper;
+    private WaitHelper _waitHelper;
 
     public UnlinkedLengthAnnotationFeatureSteps
       (
-      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-      WaitHelper waitHelper,
-      SettingsStyleHelper settingsStyleHelper,
-      HeaderPage headerpage,
-      CanvasLayerHelper canvasLayerHelper,
-      CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasAnnotationHelper canvasAnnotationHelper,
-      CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper
+      CanvasContextMenuHelper canvasContextMenuHelper,
+      CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper,
+      CanvasLayerHelper canvasLayerHelper,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      CanvasSnackbarPage canvasSnackbarPage,
+      CanvasToasterPage canvasToasterPage,
+      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      HeaderPage headerpage,
+      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      SettingsStyleHelper settingsStyleHelper,
+      WaitHelper waitHelper
       )
 
      {
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _waitHelper = waitHelper;
-      _settingsStyleHelper = settingsStyleHelper;
-      _headerPage = headerpage;
-      _canvasLayerHelper = canvasLayerHelper;
-      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasKeyboardShortcutsHelper = canvasKeyboardShortcutsHelper;
+      _canvasLayerHelper = canvasLayerHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSnackbarPage = canvasSnackbarPage;
+      _canvasToasterPage = canvasToasterPage;
+      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _headerPage = headerpage;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _settingsStyleHelper = settingsStyleHelper;
+      _waitHelper = waitHelper;
     }
 
     [When(@"the estimator draws one segment unlinked length annotation on default layer with default style")]
@@ -516,6 +538,331 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
+    [Then(@"the estimator splits the run on interior point")]
+    public void ThenTheEstimatorSplitsTheRunOnInteriorPoint()
+    {
+      int[] xyCoords = {
+        xy200CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
+    }
 
+    [Then(@"the estimator validates the first unlinked length created by split on interior point via Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheFirstUnlinkedLengthCreatedBySplitOnInteriorPointViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup1.style);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup1.layer);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup1.annotationType);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup1.linkedState);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup1.userName);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup1.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup1.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup1.totalSegments);
+          break;
+
+        case "Metric (centimeters, meters)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup1.style);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup1.layer);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup1.annotationType);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup1.linkedState);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup1.userName);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup1.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup1.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup1.totalSegments);
+          break;
+
+        default:
+          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+    [Then(@"the estimator validates the second unlinked length created by split on interior point via Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheSecondUnlinkedLengthCreatedBySplitOnInteriorPointViaAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      int[] xyCoords = {
+        xy250CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup2.style);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup2.layer);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup2.annotationType);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup2.linkedState);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup2.userName);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup2.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup2.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedPointGroup2.totalSegments);
+          break;
+
+        case "Metric (centimeters, meters)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup2.style);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup2.layer);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup2.annotationType);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup2.linkedState);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup2.userName);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup2.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup2.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedPointGroup2.totalSegments);
+          break;
+
+        default:
+          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+    [Then(@"the estimator splits the run on segment")]
+    public void ThenTheEstimatorSplitsTheRunOnSegment()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
+    }
+
+    [Then(@"the estimator validates the first unlinked length created by split on segment via the Annotation Properties Side Panel (.*)")]
+    public void ThenTheEstimatorValidatesTheFirstUnlinkedLengthCreatedBySplitOnSegmentViaTheAnnotationPropertiesSidePanel(string unitOfMeasure)
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup1.style);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup1.layer);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup1.annotationType);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup1.linkedState);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup1.userName);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup1.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup1.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup1.totalSegments);
+          break;
+
+        case "Metric (centimeters, meters)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup1.style);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup1.layer);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup1.annotationType);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup1.linkedState);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup1.userName);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup1.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup1.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup1.totalSegments);
+          break;
+
+        default:
+          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+    [Then(@"the estimator validates the second unlinked length created by split on segment via the Annotation Properties Side Panel (.*)")]
+    public void ThenTheEstimatorValidatesTheSecondUnlinkedLengthCreatedBySplitOnSegmentViaTheAnnotationPropertiesSidePanel(string unitOfMeasure)
+    {
+      int[] xyCoords = {
+        xy250CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup2.style);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup2.layer);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup2.annotationType);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup2.linkedState);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup2.userName);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup2.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup2.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesImperialSplitOnUnlinkedSegmentGroup2.totalSegments);
+          break;
+
+        case "Metric (centimeters, meters)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup2.style);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup2.layer);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup2.annotationType);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup2.linkedState);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup2.userName);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup2.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup2.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesMetricSplitOnUnlinkedSegmentGroup2.totalSegments);
+          break;
+
+        default:
+          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+    [When(@"the estimator draws two separate unlinked length runs on default layer with default style")]
+    public void WhenTheEstimatorDrawsTwoSeparateUnlinkedLengthRunsOnDefaultLayerWithDefaultStyle()
+    {
+      int[] xyCoords = {
+        //start xy
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy
+        xy150CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord
+      };
+      int[] xyCoords2 = {
+        //start xy
+        xy200CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy
+        xy300CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord
+      };
+
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords2);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [Then(@"the estimator merges the two separate unlinked length annotation groups")]
+    public void ThenTheEstimatorMergesTheTwoSeparateUnlinkedLengthAnnotationGroups()
+    {
+      int[] xyCoords = {
+        xy300CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    [Then(@"the estimator validates the merged unlinked length Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheMergedUnlinkedLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(annotationPropertiesImperialUnlinkedLengthMerge.style);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(annotationPropertiesImperialUnlinkedLengthMerge.layer);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotationPropertiesImperialUnlinkedLengthMerge.annotationType);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesImperialUnlinkedLengthMerge.linkedState);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(annotationPropertiesImperialUnlinkedLengthMerge.userName);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesImperialUnlinkedLengthMerge.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesImperialUnlinkedLengthMerge.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesImperialUnlinkedLengthMerge.totalSegments);
+          break;
+
+        case "Metric (centimeters, meters)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(annotationPropertiesMetricUnlinkedLengthMerge.style);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(annotationPropertiesMetricUnlinkedLengthMerge.layer);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(annotationPropertiesMetricUnlinkedLengthMerge.annotationType);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesMetricUnlinkedLengthMerge.linkedState);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(annotationPropertiesMetricUnlinkedLengthMerge.userName);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesMetricUnlinkedLengthMerge.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesMetricUnlinkedLengthMerge.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesMetricUnlinkedLengthMerge.totalSegments);
+          break;
+
+        default:
+          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+    [Then(@"the estimator launches then cancels annotation merge")]
+    public void ThenTheEstimatorLaunchesThenCancelsAnnotationMerge()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _canvasSnackbarPage.ClickSnackbarCancelButton();
+    }
+
+    [Then(@"the estimator validates the first unlinked length via the Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheFirstUnlinkedLengthViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+    int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesImperialCancelUnlinkedLengthMergeGroup1.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesImperialCancelUnlinkedLengthMergeGroup1.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesImperialCancelUnlinkedLengthMergeGroup1.totalSegments);
+          break;
+
+        case "Metric (centimeters, meters)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesMetricCancelUnlinkedLengthMergeGroup1.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesMetricCancelUnlinkedLengthMergeGroup1.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesMetricCancelUnlinkedLengthMergeGroup1.totalSegments);
+          break;
+
+        default:
+          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+
+    [Then(@"the estimator validates the second unlinked length via the Annotation Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheSecondUnlinkedLengthViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    {
+      int[] xyCoords = {
+        xy250CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
+      switch (unitOfMeasure)
+      {
+        case "Imperial (feet, inches)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesImperialCancelUnlinkedLengthMergeGroup2.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesImperialCancelUnlinkedLengthMergeGroup2.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesImperialCancelUnlinkedLengthMergeGroup2.totalSegments);
+          break;
+
+        case "Metric (centimeters, meters)":
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(annotationPropertiesMetricCancelUnlinkedLengthMergeGroup2.totalLength);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(annotationPropertiesMetricCancelUnlinkedLengthMergeGroup2.totalCount);
+          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(annotationPropertiesMetricCancelUnlinkedLengthMergeGroup2.totalSegments);
+          break;
+
+        default:
+          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          break;
+      }
+    }
+    [Then(@"the estimator merges the length annotation into itself")]
+    public void ThenTheEstimatorMergesTheLengthAnnotationIntoItself()
+    {
+      int[] xyCoords = {
+        xy200CanvasCoordinates.xCoord,
+        xy200CanvasCoordinates.yCoord,
+      };
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    [Then(@"the estimator validates the toaster message")]
+    public void ThenTheEstimatorValidatesTheToasterMessage()
+    {
+      _canvasToasterPage.ReturnTextToasterMessageBox().ShouldBe("add json to imports , its already created");
+    }
   }
 }
