@@ -18,6 +18,9 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
   [Binding]
   class UnlinkedLengthAnnotationFeatureSteps
   {
+    // Toaster Message Text
+    CanvasToasterMessages invalidMergeOnSameAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[0];
+
     //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
@@ -848,6 +851,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break;
       }
     }
+
     [Then(@"the estimator merges the length annotation into itself")]
     public void ThenTheEstimatorMergesTheLengthAnnotationIntoItself()
     {
@@ -862,7 +866,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
     [Then(@"the estimator validates the toaster message")]
     public void ThenTheEstimatorValidatesTheToasterMessage()
     {
-      _canvasToasterPage.ReturnTextToasterMessageBox().ShouldBe("add json to imports , its already created");
+      _canvasToasterPage.ReturnTextToasterMessageBox().ShouldBe(invalidMergeOnSameAnnotation.toasterMessage);
     }
   }
 }

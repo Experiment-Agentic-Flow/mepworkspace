@@ -156,7 +156,7 @@ Scenario: Move placed unlinked length annotation with custom style and custom la
     | LcSelenium     | Metric (centimeters, meters) | end      |
 
 @ignore @unlinkedLengthAddersModeContextMenu
-Scenario: Draw length annotation with adder vertical length
+Scenario: Draw unlinked length annotation with adder vertical length
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -210,7 +210,7 @@ Scenario: Update vertical adder length value for placed unlinked length annotati
     | LcSelenium     | Metric (centimeters, meters) | 50.55      |
 
  @ignore @unlinkedLengthDisconnected
-Scenario: Draw disconnected length annotation 
+Scenario: Draw disconnected unlinked length annotation 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -225,7 +225,7 @@ Scenario: Draw disconnected length annotation
     | LcSelenium     | Metric (centimeters, meters) |  
 
 @ignore @uncountPoints
-Scenario: Draw length annotation with uncounted points
+Scenario: Draw unlinked length annotation with uncounted points
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -240,7 +240,7 @@ Scenario: Draw length annotation with uncounted points
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @uncountPoints
-Scenario: Uncount points in placed length run by annotation properties
+Scenario: Uncount points in placed unlinked length run by annotation properties
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -254,7 +254,7 @@ Scenario: Uncount points in placed length run by annotation properties
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @uncountPoints
-Scenario: Uncount points in placed length run by shortcut key
+Scenario: Uncount points in placed unlinked length run by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -269,7 +269,7 @@ Scenario: Uncount points in placed length run by shortcut key
 
 
 @ignore @recountPoints
-Scenario: Re-count uncounted points in placed length run by annotation properties
+Scenario: Re-count uncounted points in placed unlinked length run by annotation properties
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -284,7 +284,7 @@ Scenario: Re-count uncounted points in placed length run by annotation propertie
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @recountPoints
-Scenario: Re-count uncounted points in placed length run by shortcut key
+Scenario: Re-count uncounted points in placed unlinked length run by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -300,7 +300,7 @@ Scenario: Re-count uncounted points in placed length run by shortcut key
 
 
 @ignore @uncountSegments
-Scenario: Uncount segments in placed length run by annotation properties
+Scenario: Uncount segments in placed unlinked length run by annotation properties
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -315,7 +315,7 @@ Scenario: Uncount segments in placed length run by annotation properties
 
 
 @ignore @uncountSegments
-Scenario: Uncount segments in placed length run by shortcut key
+Scenario: Uncount segments in placed unlinked length run by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -329,7 +329,7 @@ Scenario: Uncount segments in placed length run by shortcut key
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @RecountSegments
-Scenario: Re-count uncounted segments in placed length run by shortcut key
+Scenario: Re-count uncounted segments in placed unlinked length run by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -344,7 +344,7 @@ Scenario: Re-count uncounted segments in placed length run by shortcut key
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @RecountSegments
-Scenario: Re-count uncounted segments in placed length run by annotation properties
+Scenario: Re-count uncounted segments in placed unlinked length run by annotation properties
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -389,7 +389,7 @@ Scenario: Draw length annotation by Add to Run using shortcut key
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @addToRun
-Scenario: Cancel Add to Run length draw by undo
+Scenario: Cancel Add to Run unlinked length draw by undo
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -405,7 +405,7 @@ Scenario: Cancel Add to Run length draw by undo
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @addToRun
-Scenario: Cancel Add to Run length draw by annotation toolbar
+Scenario: Cancel Add to Run unlinked length draw by annotation toolbar
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -421,7 +421,7 @@ Scenario: Cancel Add to Run length draw by annotation toolbar
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @addToRun
-Scenario: Cancel Add to Run length draw by drawing change
+Scenario: Cancel Add to Run unlinked length draw by drawing change
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -437,7 +437,7 @@ Scenario: Cancel Add to Run length draw by drawing change
     | LcSelenium     | Metric (centimeters, meters) |
 
 @insertPoint
-Scenario: Insert points to an existing length run
+Scenario: Insert points to an existing unlinked length run
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -497,7 +497,7 @@ Scenario: Cancel the split an existing linked length run
     | LcSelenium     | Metric (centimeters, meters) |
 
 @mergeLength 
-Scenario: Merge placed length annotations
+Scenario: Merge placed unlinked length annotations
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -511,7 +511,7 @@ Scenario: Merge placed length annotations
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @mergeLength @invalidMerge
-Scenario: Merge placed length annotation to unlinked manual counted point
+Scenario: Merge placed unlinked length annotation to unlinked manual counted point
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -526,7 +526,7 @@ Scenario: Merge placed length annotation to unlinked manual counted point
     | LcSelenium     | Metric (centimeters, meters) |
 
 @mergeLength @invalidMerge
-Scenario: Merge placed length annotation into itself
+Scenario: Merge placed unlinked length annotation into itself
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -583,7 +583,7 @@ Scenario: Copy paste unlinked length annotation on different drawing with scale
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @deletePoint
-Scenario: Delete points in length run by context menu
+Scenario: Delete points in unlinked length run by context menu
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -597,7 +597,7 @@ Scenario: Delete points in length run by context menu
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore @deletePoint
-Scenario: Delete points in length run by shortcut key
+Scenario: Delete points in unlinked length run by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -612,7 +612,7 @@ Scenario: Delete points in length run by shortcut key
 
 
 @ignore @deleteAnnotationGroup
-Scenario: Delete length annotation group
+Scenario: Delete unlinked length annotation group
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
