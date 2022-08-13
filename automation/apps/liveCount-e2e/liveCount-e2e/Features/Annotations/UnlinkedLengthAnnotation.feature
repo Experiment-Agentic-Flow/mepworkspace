@@ -451,28 +451,30 @@ Scenario: Insert points to an existing length run
     | LcSelenium     | Metric (centimeters, meters) |
 
 
-@ignore @splitLength
+@splitLength
 Scenario: Split an existing unlinked length run on point
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style  
   Then the estimator splits the run on interior point
-  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  And the estimator validates the first unlinked length created by split on interior point via Annotation Properties Side Panel for <unitOfMeasure>
+  And the estimator validates the second unlinked length created by split on interior point via Annotation Properties Side Panel for <unitOfMeasure> 
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @splitLength
+@splitLength
 Scenario: Split an existing unlinked length run on segment
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style  
   Then the estimator splits the run on segment
-  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  And the estimator validates the first unlinked length created by split on segment via the Annotation Properties Side Panel <unitOfMeasure>
+  And the estimator validates the second unlinked length created by split on segment via the Annotation Properties Side Panel <unitOfMeasure>  
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -494,15 +496,14 @@ Scenario: Cancel the split an existing linked length run
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @mergeLength 
+@mergeLength 
 Scenario: Merge placed length annotations
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws three segment unlinked length annotation on default layer with default style 
-  When the estimator draws one segment unlinked length annotation on default layer with default style
-  Then the estimator merges the two separate annotation groups
-  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  When the estimator draws two separate unlinked length runs on default layer with default style 
+  Then the estimator merges the two separate unlinked length annotation groups
+  And the estimator validates the merged unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -524,7 +525,7 @@ Scenario: Merge placed length annotation to unlinked manual counted point
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @mergeLength @invalidMerge
+@mergeLength @invalidMerge
 Scenario: Merge placed length annotation into itself
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
@@ -532,6 +533,21 @@ Scenario: Merge placed length annotation into itself
   When the estimator draws one segment unlinked length annotation on default layer with default style
   Then the estimator merges the length annotation into itself
   And the estimator validates the toaster message
+ 
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+@mergeLength @cancelMerge
+Scenario: Cancel Unlinked lenth run merge
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws two separate unlinked length runs on default layer with default style 
+  Then the estimator launches then cancels annotation merge
+  And the estimator validates the first unlinked length via the Annotation Properties Side Panel for <unitOfMeasure>  
+  And the estimator validates the second unlinked length via the Annotation Properties Side Panel for <unitOfMeasure>  
  
       Examples: 
     | regionIndustry | unitOfMeasure                | 
