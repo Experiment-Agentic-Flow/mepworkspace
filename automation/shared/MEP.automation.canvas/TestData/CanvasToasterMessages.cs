@@ -1,6 +1,6 @@
 namespace MEP.automation.graphicalTakeoff.TestData
 {
-  class CanvasToasterMessages
+  public class CanvasToasterMessages
   {
     public string toasterMessage { get; set; }
   }
