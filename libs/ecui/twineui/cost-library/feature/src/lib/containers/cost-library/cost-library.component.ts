@@ -16,8 +16,11 @@ import {
   CostLibraryAssemblyService,
   Item as ItemVM,
   Cost as CostVM,
+  Item,
+  Cost,
+  CostCategory,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostType, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
   Wbs as WbsVM,
@@ -27,7 +30,8 @@ import {
   WbsTypeDto,
   WbsTypeClients,
   WbsDto,
-  WbsHierarchy
+  WbsHierarchy,
+  WbsType
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
@@ -38,7 +42,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { DisplayCategory, FieldInfo, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 //import { FormulaService } from 'libs/formulas/src/lib/services/formula.service';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 //import * as fc from '../../../../../../../ui-common/src/lib/components/filters/filter-conditions/filter-conditions';
@@ -71,6 +75,8 @@ import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UserAppSettingsCostLibraryItemsOrAssemblies, UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { EstimateFieldsLoader } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateFieldsLoader";
+import { EstimateFieldInfoTemplates } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateFieldInfoTemplates";
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -308,7 +314,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           const systemWbses = wbsitems.map((wbsDto) => WbsVM.fromDto(wbsDto, systemWbsTypes));
           WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
           const costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
-          CostType.cleanupCostTypes(costTypes);
+          CostTypeVM.cleanupCostTypes(costTypes);
           const uom = units; //units.uom;
           const libraryItems = library.items.filter((item) => !item.isDeleted);
           library.items = libraryItems;
@@ -322,9 +328,100 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           }
           this._chipWbsHierarchies = undefined;
           this.busy = false;
+
+          const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, systemWbsTypes);          
+
+          fieldInfos.forEach((fi, index) => {
+              console.log("fientry " + index + ": " + fi.fieldDisplayName + ", " + fi.fieldName);
+          });
+
+
+          const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
+          const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(fieldInfos, costTypes, systemWbsTypes, wbsLabel);
+
+          costItemDisplayCategories.forEach((dc, index) => {
+            dc.members.forEach(mem => {
+              console.log("entry " + index + ": " + dc.categoryName + ", " + mem[dc.memberNameProperty], ", " + mem[dc.memberKeyProperty]);
+            });
+          });
+      
         }
       );
   }
+
+  public categorizeEstimateItemFieldsForCostLibraryImport(
+    fields: FieldInfo[],
+    costTypes: CostTypeVM[],
+    wbsTypes: WbsType[],
+    wbsCategoryLabel: string
+): DisplayCategory[] {
+    const displayCategories: DisplayCategory[] = [];
+    let category: DisplayCategory;
+    let match: string;
+    let members: FieldInfo[];
+
+    members = fields.filter(f => (Item.importableFieldNames.indexOf(f.fieldName) >= 0));
+
+    members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
+    
+    members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+    // no category name will result in a flat list with no header
+        
+    category = new DisplayCategory("", "", members);         
+
+    displayCategories.push(category);
+
+    // all the system levelwbs
+
+    const wbsItemFieldName = FieldPath.nameof<Item>("wbsItemsByCode");
+
+    members = [];
+    wbsTypes.forEach(wt => {
+      match = FieldPath.makeObjectPath(wbsItemFieldName, wt.code);
+      const wbsMember = fields.firstOrDefault((f) => f.fieldName === match);
+      if (wbsMember && wt.wbsHierarchy && wt.wbsHierarchy.wbsTypes.last() == wt){
+        members.push(wbsMember);
+      }
+    });
+
+    members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+
+    category = new DisplayCategory(wbsCategoryLabel, "ticons ticons-wbs_type", members);
+    displayCategories.push(category);
+
+    // the cost type fields, one secion per type
+    const costItemFieldName = FieldPath.nameof<Item>("costItemsByCode");
+
+    costTypes.forEach(ct => {
+        let updatableFieldNames;
+        if (ct.costCategory === CostCategory.Material) {
+            updatableFieldNames = Cost.importableFieldNamesForMaterial;
+        } else {
+            updatableFieldNames = Cost.importableFieldNames;
+        }
+
+        members = [];
+        updatableFieldNames.forEach(fn => {
+          match = FieldPath.makeObjectPath(costItemFieldName, ct.code, fn);
+          const matchField = fields.firstOrDefault(fi => fi.fieldName === match);
+          if (matchField)
+            members.push(matchField);
+        });
+        
+        members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+
+        category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
+
+        displayCategories.push(category);
+    });
+
+    displayCategories.forEach(dc => {
+        dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
+        dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
+    });
+
+    return displayCategories;
+  }   
 
   ngOnDestroy() {
     if (this.sub) {
