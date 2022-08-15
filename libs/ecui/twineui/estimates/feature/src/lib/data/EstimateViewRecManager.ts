@@ -165,6 +165,8 @@ export class EstimateViewRecManager implements ViewRecManager {
               text = this.translation.translate("productivityUnit.quantityOverTime");
           }
         }
+      } else if (EstimateItem.isWbsMappableFieldName(fieldName)) {
+        // let this pass unmolested
       } else if (dataType === DataType.Boolean) {
         text = "";
       } else if (dataType === DataType.String) {
@@ -435,8 +437,37 @@ export class EstimateViewRecManager implements ViewRecManager {
     let calculateTotalsPage = true;
     let saveChanges = true;
     
-    if (entity instanceof EstimateItem) {
+    if (entity instanceof EstimateItemGroupRow) {
+      const quantityField = fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted");
+      const unitField = fieldName === EstimateItem.nameof("takeoffUnit"); 
+      if (quantityField || unitField) {
+        if (entity.groupType === ViewRecGroupType.GrandTotal) {
+          // for now the grandtotal row is a readonly wijmo footer row
+        } else if (entity.groupType === ViewRecGroupType.HeadTotal || entity.groupType === ViewRecGroupType.TailTotal) {
+          const wbsItem = entity.getSortWbsItem();  
+          if (wbsItem) {
+            if (quantityField) {
+              fieldName = WbsItem.nameof("quantity");
+            } else if (unitField) {
+              fieldName = WbsItem.nameof("unit");
+            }
+
+            const oldValue = wbsItem.getFieldValue(fieldName);
+            saveChanges = oldValue != newValue;
+            if (saveChanges)  {         
+              wbsItem.setFieldValue(fieldName, newValue);
+              entity = wbsItem;
+              trackableChangeUpdate = new TrackableChangeUpdate(entity.id, entity.typeId, fieldName);
+              trackableChangeUpdate.changeMethod = changeMethod;
+        
+              trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
+            }
+          }
+        }
+      }      
+    } else if (entity instanceof EstimateItem) {
       const changedFieldNames: string[] = [];
+      
       if (EstimateItem.isWbsItemFieldName(fieldName)) {
         const item = entity as EstimateItem;
         const wbsItem = newValue as WbsItem;
