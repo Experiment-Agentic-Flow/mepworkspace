@@ -8,7 +8,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
-import { EMPTY, Observable, of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { OrdersComponent } from './orders.component';
 import {
   defaultCustomButtonToolbarItem,
