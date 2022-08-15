@@ -207,6 +207,7 @@ describe('OrdersEffects', () => {
         status: OrderStatusEnum.Draft,
         contactEmails: [],
         internalNotes: 'test',
+        bomOrderLines: [],
       };
       spyOn(orderService, 'saveOrder').withArgs(orderToSave).and.returnValue(of(true));
       const effects = TestBed.inject(OrdersEffects);
@@ -230,7 +231,7 @@ describe('OrdersEffects', () => {
         totalOrderCost: 0,
         totalOrderQuantity: 0,
       };
-      actions$.next(OrdersActions.saveOrder({ order: order }));
+      actions$.next(OrdersActions.saveOrder({ order: order, bomOrderLines: [] }));
 
       expect(emits[0]).toEqual(OrdersActions.saveOrderSuccess({ id: '1' }));
     });
@@ -245,6 +246,7 @@ describe('OrdersEffects', () => {
         status: OrderStatusEnum.Draft,
         contactEmails: [],
         internalNotes: 'test',
+        bomOrderLines: [],
       };
       spyOn(orderService, 'saveOrder').withArgs(orderToSave).and.returnValue(of(false));
       const effects = TestBed.inject(OrdersEffects);
@@ -268,7 +270,7 @@ describe('OrdersEffects', () => {
         totalOrderCost: 0,
         totalOrderQuantity: 0,
       };
-      actions$.next(OrdersActions.saveOrder({ order: order }));
+      actions$.next(OrdersActions.saveOrder({ order: order, bomOrderLines: [] }));
 
       expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
     });
@@ -283,6 +285,7 @@ describe('OrdersEffects', () => {
         status: OrderStatusEnum.Draft,
         contactEmails: [],
         internalNotes: 'test',
+        bomOrderLines: [],
       };
       spyOn(orderService, 'saveOrder').withArgs(orderToSave).and.returnValue(throwError('error'));
 
@@ -307,7 +310,7 @@ describe('OrdersEffects', () => {
         totalOrderCost: 0,
         totalOrderQuantity: 0,
       };
-      actions$.next(OrdersActions.saveOrder({ order: order }));
+      actions$.next(OrdersActions.saveOrder({ order: order, bomOrderLines: [] }));
 
       expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
     });

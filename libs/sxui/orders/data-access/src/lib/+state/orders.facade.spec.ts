@@ -225,9 +225,9 @@ describe('OrdersFacade', () => {
 
       const subject = TestBed.inject(OrdersFacade);
       const order = { id: '1' } as OrderViewModel;
-      subject.saveOrder(order);
+      subject.saveOrder(order, []);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.saveOrder({ order: order }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.saveOrder({ order: order, bomOrderLines: [] }));
     });
   });
 
