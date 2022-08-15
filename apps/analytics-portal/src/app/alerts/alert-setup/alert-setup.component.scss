@@ -20,6 +20,11 @@
     max-width: 20px;
 }
 
+.divider{
+  margin-top: 1rem;
+  margin-bottom: 32px;
+}
+
 .form-wrapper-1{
   width: 373px;
 }
@@ -31,6 +36,10 @@ input[type='checkbox']{
 
 .ad-image {
   max-width: 100%;
+}
+
+input[type=radio]{
+  margin-right: 10px;
 }
 
 .ad-container{
