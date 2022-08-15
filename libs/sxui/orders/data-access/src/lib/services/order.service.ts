@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Observable, of } from 'rxjs';
+
 import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel, SaveOrderRequest } from '@hcworkspace/sxui/orders/model';
-import { Observable } from 'rxjs';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
 @Injectable({

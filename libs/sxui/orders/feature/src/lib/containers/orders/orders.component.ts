@@ -247,7 +247,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         text: this.translocoService.translateObject('orders.save'),
         disableItem$: this.saveOrderButtonStatus$.pipe(map((status) => status.isDisabled)),
         itemClicked: () => {
-          this.saveOrder(this.order);
+          this.saveOrder();
         },
       },
       {
@@ -332,15 +332,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  private saveOrder(selectedOrder: OrderViewModel) {
-    if (!this.areExistingOrderLinesValid && this.order.status !== OrderStatusEnum.Draft) {
-      this.showZeroQuantityItemsErrorDialog();
-      return;
-    }
-
-    this.isBusy = true;
-    this.ordersFacade.saveOrder(selectedOrder);
-
+  private saveOrder() {
     this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.hasUnsavedChanges = false;
@@ -351,6 +343,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
+    });
+
+    this.ordersFacade.orderLines$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((orderLines) => {
+      if (!this.areExistingOrderLinesValid && this.order.status !== OrderStatusEnum.Draft) {
+        this.showZeroQuantityItemsErrorDialog();
+        return;
+      }
+
+      this.isBusy = true;
+      this.ordersFacade.saveOrder(this.order, cloneDeep(orderLines));
     });
   }
 

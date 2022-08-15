@@ -88,6 +88,7 @@ export class OrdersEffects {
           status: action.order.status,
           contactEmails: action.order.contactEmails,
           internalNotes: action.order.internalNotes,
+          bomOrderLines: action.bomOrderLines,
         };
         return this.orderService.saveOrder(orderToSave).pipe(
           map((isSaved) => {

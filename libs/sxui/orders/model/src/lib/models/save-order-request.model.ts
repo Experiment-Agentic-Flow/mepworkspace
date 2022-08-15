@@ -1,4 +1,5 @@
 import { OrderStatusEnum } from './order-status-enum';
+import { OrderLineViewModel } from './order-line-view-model';
 
 export interface SaveOrderRequest {
   id: string;
@@ -8,4 +9,5 @@ export interface SaveOrderRequest {
   status: OrderStatusEnum;
   contactEmails: string[];
   internalNotes: string;
+  bomOrderLines: OrderLineViewModel[];
 }
