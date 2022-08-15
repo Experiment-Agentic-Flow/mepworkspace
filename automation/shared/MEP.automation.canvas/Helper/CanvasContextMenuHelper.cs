@@ -28,8 +28,14 @@ namespace MEP.automation.graphicalTakeoff.Helper
         case "addToRun":
          _canvasContextMenuPage.ClickAddToRunContext();
           break;
+        case "copy":
+          _canvasContextMenuPage.ClickCopyContext();
+          break;
         case "merge":
           _canvasContextMenuPage.ClickMergeContext();
+          break;
+        case "paste":
+          _canvasContextMenuPage.ClickPasteContext();
           break;
         case "split":
           _canvasContextMenuPage.ClickSplitContext();

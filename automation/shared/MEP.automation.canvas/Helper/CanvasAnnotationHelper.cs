@@ -26,6 +26,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
       actions.Perform();
     }
 
+    public void MoveMouseToXYCoordsDoubleLeftClick(int xCoord, int yCoord)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.MoveToElement(_graphicalTakeoffAnnotationPage.annotationCanvas, xCoord, yCoord).DoubleClick().Perform();
+    }
+
     public void ClickAndDragMouseFromOneLocationToAnother(int[] xyCoords)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
