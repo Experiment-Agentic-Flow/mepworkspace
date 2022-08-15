@@ -34,8 +34,6 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     [Then(@"the folder is created")]
     public void ThenTheFolderIsCreated()
     {
-      //putting something just below to troubleshoot
-      _itemLibraryPage.ClickAddNewButton();
       _itemLibraryPage.FolderDisplayedValue().ShouldBe(_itemLibrary.FolderName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();

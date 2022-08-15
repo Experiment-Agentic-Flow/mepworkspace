@@ -36,7 +36,7 @@ namespace hcui_e2e.Helper.ItemLibrary
       _itemLibraryPage.ClickAddNewFolder();
       _itemLibraryPage.EnterFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
-      Thread.Sleep(Times.ONE_HUNDRED_MS);             //HON-16960
+      _itemLibraryPage.WaitForAddFolderButtonToBeInvisibile();
     }
 
     public void CreateItemList(string itemListName)
@@ -51,7 +51,7 @@ namespace hcui_e2e.Helper.ItemLibrary
       _itemLibraryPage.ClickAddNewItemList();
       _itemLibraryPage.EnterItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
-      Thread.Sleep(Times.ONE_HUNDRED_MS);                           //HON-16960
+      _itemLibraryPage.WaitForAddItemListButtonToBeInvisibile();
     }
 
     public void DeleteAllFolders()
@@ -68,9 +68,10 @@ namespace hcui_e2e.Helper.ItemLibrary
       {
         _itemLibraryPage.ClickFirstFolderName();
         _itemLibraryPage.ClickDeleteButton();
-        Thread.Sleep(2000);                         //HON-16960
+        _itemLibraryPage.YesDeleteButtonIsClickable();
+        _itemLibraryPage.WaitForDeleteButtonToBeInvisible();
         _itemLibraryPage.ClickYesDeleteButton();
-        Thread.Sleep(Times.ONE_SECOND);             //HON-16960
+        _itemLibraryPage.WaitForYesDeleteButtonToBeInvisible();
       }
     }
 
@@ -83,15 +84,18 @@ namespace hcui_e2e.Helper.ItemLibrary
       _waitHelper.WaitUntilUrlContains("mycontent", Times.MINUTE);
       _itemLibraryPage.WaitForSpinnerIconToBeInvisible();
       _itemLibraryPage.ClickAddNewButton();
+      
       var count = _itemLibraryPage.CountOfAllItemListsDisplayed();
       for (int i = 0; i < count; i++)
       {
         _itemLibraryPage.ClickFirstItemListName();
         _itemLibraryPage.ClickDeleteButton();
-        Thread.Sleep(2000);                               //HON-16960
+        _itemLibraryPage.YesDeleteButtonIsClickable();
+        _itemLibraryPage.WaitForDeleteButtonToBeInvisible();
         _itemLibraryPage.ClickYesDeleteButton();
-        Thread.Sleep(Times.ONE_SECOND);                   //HON-16960
+        _itemLibraryPage.WaitForYesDeleteButtonToBeInvisible();
       }
+      
     }
 
     public void EditFolder(string folderName)
