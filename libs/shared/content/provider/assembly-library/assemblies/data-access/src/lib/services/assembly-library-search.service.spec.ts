@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { of } from 'rxjs';
@@ -24,48 +24,66 @@ describe('AssemblyLibrarySearchService', () => {
   });
 
   describe('getAssembliesByKeywordSearch', () => {
-    it('should return mock data', () => {
-    
-      const subject = TestBed.inject(AssemblyLibrarySearchService);
+    it('should make a request to the API endpoint with the correct paramaters and convert the results to a search response', () => {
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assetServiceURI = 'https://asset.com/assembly';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const searchString = "test string";
+      const size = 50;
+      const from = 100;
+      const results = [];
+      
+      const serverResponse = <any>{
+        files: [
+          {
+            id: "1234",
+            assemblyDescription: "assembly 1",
+            assetType: "struct",
+            path: "root/folder1"
+          },
+          {
+            id: "5678",
+            assemblyDescription: "assembly 2",
+            assetType: "wire",
+            path: "root/folder3"
+          },
+        ],
+        count: "53"        
+      };
 
-      const emits = <any>[];
-      subject.getAssembliesByKeywordSearch(0, 0, "").subscribe((searchResults) => emits.push(searchResults));
-     
-      expect(emits[0]).toEqual({
-        pageNumber: 1,
-        pageSize: 4,
-        sort: [],
-        itemCount: 4,
-        totalPages: 1,
-        totalItems: 4,
-        items: [
-          {
-            assemblyId: "01020002-0200-0500-0001-000404070602",        
-            name: "3\" EMT Strut Clamp to Strut on Concrete",
-            assemblyType: "Single Supports & Drop Hangers",
-            components: []
-          },
-          {
-            assemblyId: "01020002-0200-0500-0001-000404070607",
-            name: "1\" RMC Strut Clamp to Strut on Concrete",
-            assemblyType: "Single Supports & Drop Hangers",       
-            components: []
-          },
-          {
-            assemblyId:"01020002-0200-0500-0001-000404070604",
-            name: "4\" EMT Strut Clamp to Strut on Concrete",
-            assemblyType: "Single Supports & Drop Hangers",
-            components: []
-          },
-          {
-            assemblyId: "01020002-0200-0500-0001-000404070507",
-            name: "1\" EMT Strut Clamp to Strut on Concrete",
-            assemblyType: "Single Supports & Drop Hangers",
-            components: []
-          }
-        ]
-      });
+      const expectedResult = <any>{
+        totalItems: '53',
+        items: [{
+          assemblyId: "1234",
+          name: "assembly 1",
+          assemblyType: "struct",
+          path: "root/folder1",
+          components:[]
+        },
+        {
+          assemblyId: "5678",
+          name:  "assembly 2",
+          assemblyType: "wire",
+          path: "root/folder3",
+          components:[]
+        }]
+      }
+
+
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getAssembliesByKeywordSearch(size,from,searchString).subscribe((result) => results.push(result));
+
+      const expectedUrl = `${config.assetServiceURI}/file/search?searchString=${searchString}&size=${size}&from=${from}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(serverResponse);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(expectedResult);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
     });
+    
   });
 
   describe('getAssemblyDetails', () => {
