@@ -339,12 +339,26 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
           const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(fieldInfos, costTypes, systemWbsTypes, wbsLabel);
 
+
           costItemDisplayCategories.forEach((dc, index) => {
             dc.members.forEach(mem => {
               console.log("entry " + index + ": " + dc.categoryName + ", " + mem[dc.memberNameProperty], ", " + mem[dc.memberKeyProperty]);
             });
           });
-      
+          
+          // build a list in the order the DisplayCats are, but just a fieldInfos
+          let orderedFieldInfos: FieldInfo[] = [];
+          costItemDisplayCategories.forEach((dc, index) => {
+            dc.members.forEach(mem => {
+              let match = fieldInfos.firstOrDefault(fi => fi.fieldName == mem[dc.memberKeyProperty]);
+              if (match)
+                orderedFieldInfos.push(match);
+            });
+          });
+
+          console.log("----------orderedFieldInfos----------");
+          orderedFieldInfos.forEach(fi => console.log(fi.fieldDisplayName + ", " + fi.fieldName));
+
         }
       );
   }
@@ -377,7 +391,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     members = [];
     wbsTypes.forEach(wt => {
-      match = FieldPath.makeObjectPath(wbsItemFieldName, wt.code);
+      match = FieldPath.makeObjectPath(wbsItemFieldName, wt.code, FieldPath.nameof<WbsType>("code"));
       const wbsMember = fields.firstOrDefault((f) => f.fieldName === match);
       if (wbsMember && wt.wbsHierarchy && wt.wbsHierarchy.wbsTypes.last() == wt){
         members.push(wbsMember);
@@ -393,19 +407,20 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     const costItemFieldName = FieldPath.nameof<Item>("costItemsByCode");
 
     costTypes.forEach(ct => {
-        let updatableFieldNames;
+        let importableFieldNames: string[];
         if (ct.costCategory === CostCategory.Material) {
-            updatableFieldNames = Cost.importableFieldNamesForMaterial;
+          importableFieldNames = Cost.importableFieldNamesForMaterial;
         } else {
-            updatableFieldNames = Cost.importableFieldNames;
+          importableFieldNames = Cost.importableFieldNames;
         }
 
         members = [];
-        updatableFieldNames.forEach(fn => {
+        importableFieldNames.forEach(fn => {
           match = FieldPath.makeObjectPath(costItemFieldName, ct.code, fn);
           const matchField = fields.firstOrDefault(fi => fi.fieldName === match);
-          if (matchField)
-            members.push(matchField);
+          if (matchField) {
+              members.push(matchField);
+          }
         });
         
         members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
