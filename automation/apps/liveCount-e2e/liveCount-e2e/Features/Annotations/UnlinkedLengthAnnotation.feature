@@ -156,7 +156,7 @@ Scenario: Move placed unlinked length annotation with custom style and custom la
     | LcSelenium     | Metric (centimeters, meters) | end      |
 
 @ignore @unlinkedLengthAddersModeContextMenu
-Scenario: Draw unlinked length annotation with adder vertical length
+Scenario: Draw unlinked length annotation with adder vertical length by context menu
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -175,7 +175,7 @@ Scenario: Draw unlinked length annotation with adder vertical length
     | LcSelenium     | Metric (centimeters, meters) | 33.33      |
 
 @ignore @unlinkedLengthAddersModeShortcutKey
-Scenario: Draw unlinked length annotation with adder vertical length
+Scenario: Draw unlinked length annotation with adder vertical length by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
@@ -554,14 +554,14 @@ Scenario: Cancel Unlinked lenth run merge
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @copyPaste
+@copyPaste
 Scenario: Copy paste unlinked length annotation on same drawing 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style 
-  And the estimator copy and pastes the annotation on the same drawing
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  And the estimator copy and pastes the annotation on the same drawing by context menu
+  Then the estimator validates the unlinked three segment length Annotation Properties Side Panel for <unitOfMeasure> 
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -574,7 +574,7 @@ Scenario: Copy paste unlinked length annotation on different drawing with scale
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style 
-  And the estimator copy and pastes the annotation on a different drawing
+  And the estimator copy and pastes the annotation on a different drawing by shortcut key
   Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
 
       Examples: 
