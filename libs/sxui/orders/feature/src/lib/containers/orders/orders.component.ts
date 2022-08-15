@@ -33,7 +33,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
-  hasUnsavedChanges = false;
+  hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   saveOrderButtonStatus$: Observable<any>;
   sendOrderButtonStatus$: Observable<any>;
   isEmailToSupplierCheckValid$ = new BehaviorSubject<boolean>(false);
@@ -76,15 +76,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       .subscribe((order) => {
         this.order = cloneDeep(order);
         this.isBusy = false;
-        this.hasUnsavedChanges = false;
+        this.hasUnsavedChanges$.next(false);
       });
 
     this.saveOrderButtonStatus$ = combineLatest([
+      this.hasUnsavedChanges$,
       this.areRequiredOrderDetailsValid$,
       this.isUserModifiedOrderLineQuantityValid$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([areRequiredOrderDetailsValid, isExistingOrderLinesWithZeroQty]) =>
+      map(([_, areRequiredOrderDetailsValid, isExistingOrderLinesWithZeroQty]) =>
         this.calculateSaveOrderButtonStatus(areRequiredOrderDetailsValid, isExistingOrderLinesWithZeroQty)
       )
     );
@@ -123,7 +124,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderDetailsChanged(order: OrderViewModel) {
     this.order = order;
-    this.hasUnsavedChanges = true;
+    this.hasUnsavedChanges$.next(true);
   }
 
   onOrderStatusChanged(newStatus: OrderStatusEnum) {
@@ -131,11 +132,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onOrderLineChanged() {
-    this.hasUnsavedChanges = true;
+    this.hasUnsavedChanges$.next(true);
   }
 
   onOrderLineDeleted() {
-    this.hasUnsavedChanges = true;
+    this.hasUnsavedChanges$.next(true);
   }
 
   onOrderSelected(orderId: string) {
@@ -143,7 +144,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       .pipe(take(1))
       .subscribe((canDeactivate) => {
         if (canDeactivate) {
-          this.hasUnsavedChanges = false;
+          this.hasUnsavedChanges$.next(false);
           this.ordersFacade.orderSelected(orderId);
         }
       });
@@ -163,7 +164,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   calculateSaveOrderButtonStatus(areRequiredOrderDetailsValid: boolean, isExistingOrderLinesWithZeroQty: boolean) {
     this.areExistingOrderLinesValid = isExistingOrderLinesWithZeroQty;
-    return { isDisabled: !areRequiredOrderDetailsValid || !this.hasUnsavedChanges };
+    return { isDisabled: !areRequiredOrderDetailsValid || !this.hasUnsavedChanges$.getValue() };
   }
 
   calculateSendOrderButtonStatus(
@@ -192,7 +193,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   canDeactivate() {
-    if (this.hasUnsavedChanges) {
+    if (this.hasUnsavedChanges$.getValue()) {
       const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
       const dialogRef = this.confirmationDialog.customOkConfirmation(
         translationKey + 'title',
@@ -335,7 +336,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private saveOrder() {
     this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.hasUnsavedChanges = false;
+      this.hasUnsavedChanges$.next(false);
       this.areRequiredOrderDetailsValid$.next(true); // Disable Save button
       this.toastService.success(this.translocoService.translateObject('orders.saveOrderSuccess'));
     });
