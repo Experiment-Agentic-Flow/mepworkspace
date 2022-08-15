@@ -3218,15 +3218,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.adderOrElevationValue).toEqual(22);
     });
 
-    it('should call closeFilterAndViewsPanel', () => {
-      const selectedDrawing = {};
-
-      spyOn(component, 'closeFilterAndViewsPanel');
-      component.onSelectedDrawingChanged(selectedDrawing);
-
-      expect(component.closeFilterAndViewsPanel).toHaveBeenCalled();
-    });
-
     it('should call cancel run command, cancel split and cancel merge', () => {
       const selectedDrawing = {};
 
@@ -3345,6 +3336,48 @@ describe('DrawingsCanvasBaseComponent', () => {
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'drawing-name' } as Drawing);
 
         expect(component.adderOrElevationValue).toEqual(null);
+      });
+
+      it('should call closeFilterAndViewsPanel for physical drawings if filter and views panel is open', () => {
+        spyOn(component, 'closeFilterAndViewsPanel');
+        const activeDrawingState = new ReplaySubject<Drawing>(1);
+        stateService.selectedDrawing$ = activeDrawingState.asObservable();
+        component.isFilterAndViewsPanelOpen = true;
+
+        component.ngOnInit();
+        fixture.detectChanges();
+    
+        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: false, name: 'physical-drawing' } as Drawing);
+    
+        expect(component.closeFilterAndViewsPanel).toHaveBeenCalled();
+      });
+
+      it('should not call closeFilterAndViewsPanel for digital drawings', () => {
+        spyOn(component, 'closeFilterAndViewsPanel');
+        const activeDrawingState = new ReplaySubject<Drawing>(1);
+        stateService.selectedDrawing$ = activeDrawingState.asObservable();
+        component.isFilterAndViewsPanelOpen = true;
+
+        component.ngOnInit();
+        fixture.detectChanges();
+    
+        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'digital-drawing' } as Drawing);
+    
+        expect(component.closeFilterAndViewsPanel).not.toHaveBeenCalled();
+      });
+
+      it('should not call closeFilterAndViewsPanel when filter and views panel is closed', () => {
+        spyOn(component, 'closeFilterAndViewsPanel');
+        const activeDrawingState = new ReplaySubject<Drawing>(1);
+        stateService.selectedDrawing$ = activeDrawingState.asObservable();
+        component.isFilterAndViewsPanelOpen = false;
+
+        component.ngOnInit();
+        fixture.detectChanges();
+    
+        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: false, name: 'physical-drawing' } as Drawing);
+    
+        expect(component.closeFilterAndViewsPanel).not.toHaveBeenCalled();
       });
     });
 

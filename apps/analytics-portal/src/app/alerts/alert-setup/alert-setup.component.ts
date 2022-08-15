@@ -38,6 +38,10 @@ export class AlertSetupComponent implements OnInit {
   maxDate = new Date();
   public companySelect: CompanyViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
+  public catalogNumberBuffer: CatalogViewModel[] = [];
+  public buffersize = 500;
+  public fetchMore = 50;
+  public catalogSearching = false;
   public allCatalogsSelected = false;
   public allCompaniesSelected = false;
 
@@ -69,6 +73,15 @@ export class AlertSetupComponent implements OnInit {
     }
   }
 
+  public get catalogsSelected() {
+    if(this.alertForm.value.catalogNumbers.length === this.catalogNumberSelect.length){
+      return 'all';
+    }
+    else{
+      return this.alertForm.value.catalogNumbers.length;
+    }
+  }
+
 
   ngOnInit(): void {
     this.alertForm = new FormGroup({
@@ -88,7 +101,6 @@ export class AlertSetupComponent implements OnInit {
         new Date(this.alert.notificationEndDate) : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
          [Validators.required, this.dateValidator(1)]),
     });
-
 
     this.userEmail = this.stateService.currentUser.email;
 
@@ -119,7 +131,7 @@ export class AlertSetupComponent implements OnInit {
     this.alert.commodities.forEach((x) => {
       x.catalogKeys.forEach((y) => {
         selectedCatalogs.push({
-          catalogKey: y,
+          catalogCode: y,
           commodity: x.name
         });
       });
@@ -146,14 +158,28 @@ export class AlertSetupComponent implements OnInit {
       const monitor = this.alertForm.get('monitorSelection').value;
       if(monitor === 'AdClick' || monitor === 'AdImpressions'){
         this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
-          this.adList = response.data;
-        });
+          this.adList = response? response.data : [];
+        },
+        (err) => this.errorService.navigateToErrorPage());
       }
       else if(monitor === 'ItemSearches'){
-        //this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {});
-        this.filtersService.getSearch().subscribe((response: SearchFiltersViewModel) => {
-          this.companySelect = response.companies;
-          this.catalogNumberSelect = response.catalog;
+        this.stateService.showModalProgress('Getting Filters...');
+        this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
+          //this.companySelect = response.data.companies;
+          this.catalogNumberSelect = response? response.data.catalogs : [];
+          // Need to sort so that all values of a commodity are loaded into the buffer
+          this.catalogNumberSelect.forEach((a) => {
+            if(!a.commodity){
+              a.commodity = 'No Commodity';
+            }
+          });
+          this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
+          this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
+          this.stateService.hideModalProgress();
+        },
+        (err) => {
+          this.stateService.hideModalProgress();
+          this.errorService.navigateToErrorPage();
         });
       }
     };
@@ -248,8 +274,8 @@ export class AlertSetupComponent implements OnInit {
       trigger: +AlertTrigger[this.alertForm.value.triggerSelection],
       count: this.alertForm.value.triggerCount,
       monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
-      ads: this.alertForm.value.selectedAds.length === 0 ? null : this.alertForm.value.selectedAds,
-      companies: [],
+      ads: this.adSelection ? this.alertForm.value.selectedAds : null,
+      companies: this.checkCompanies(),
       commodities: this.sortCommodities(),
       dataEndDate: this.convertToUtc(this.alertForm.value.start[1]),
       dataStartDate: this.convertToUtc(this.alertForm.value.start[0]),
@@ -286,39 +312,66 @@ export class AlertSetupComponent implements OnInit {
     }
   }
 
-  checkForm(){
-    console.log(this.alertForm);
-    this.sortCommodities();
+  searchCommodities(term) {
+    let searchTerm: string = term.term;
+    // To return to the buffered scroll
+    if(searchTerm === ''){
+      this.catalogSearching = false;
+      this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
+      return;
+    }
+    this.catalogSearching = true;
+    // Filter catalog numbers and show ALL matches
+    searchTerm = searchTerm.toLowerCase();
+    const filteredArray = this.catalogNumberSelect.filter(
+      (it) => {
+        const commodity = it.commodity ? it.commodity : '';
+        return commodity.toLowerCase().indexOf(searchTerm) > -1
+      || it.catalogCode.toLowerCase().indexOf(searchTerm) > -1;
+    }
+    );
+    this.catalogNumberBuffer = filteredArray;
   }
 
-  searchCommodities(term: string, item: any){
+  searchFn(term: string, item: CatalogViewModel){
+    // This only applies to the filtered array but is needed for ng-select
     term = term.toLowerCase();
-    return item.commodity.toLowerCase().indexOf(term) > -1
-    || item.catalogKey.toLowerCase().indexOf(term) > -1;
+    const commodity = item.commodity ? item.commodity : '';
+    return commodity.toLowerCase().indexOf(term) > -1
+    || item.catalogCode.toLowerCase().indexOf(term) > -1;
   }
 
   checkCompanies() {
-    if(this.alertForm.value.companies.length === 0){
+    // Convert all selected to empty array
+    if(!this.searchSelection){
       return null;
     }
-    if(this.alertForm.value.companies.length === this.companySelect.length){
+    else{
       return [];
     }
-    return this.alertForm.value.companies;
+   // else if(this.alertForm.value.companies.length === this.companySelect.length){
+     // return [];
+   // }
+   // return this.alertForm.value.companies;
   }
 
   sortCommodities() {
-    if(this.alertForm.value.catalogNumbers.length === 0){
+    if(!this.searchSelection){
       return null;
     }
+    // All selected to empty array
     const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
     if(selectedCatalogs.length === this.catalogNumberSelect.length){
       return [];
     }
-    selectedCatalogs.sort((a, b) => a.commodity < b.commodity ? -1 : 1);
+    // Catalog numbers into lists under commodity names
+    selectedCatalogs.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
     const selectedCommodities: CommodityViewModel[] = [];
     let current: CommodityViewModel = null;
     selectedCatalogs.forEach((a) => {
+      if(a.commodity === 'No Commodity'){
+        a.commodity = null;
+      }
       if(current === null || current.name !== a.commodity){
         if(current !== null) {
           selectedCommodities.push(current);
@@ -328,10 +381,9 @@ export class AlertSetupComponent implements OnInit {
           catalogKeys: []
         };
       }
-      current.catalogKeys.push(a.catalogKey);
+      current.catalogKeys.push(a.catalogCode);
     });
     selectedCommodities.push(current);
-    console.log(selectedCommodities);
     return selectedCommodities;
   }
 
@@ -345,5 +397,27 @@ export class AlertSetupComponent implements OnInit {
     this.alertForm.patchValue({
       companies: this.companySelect
     });
+  }
+
+  onScrollToEnd(){
+    this.loadMore();
+  }
+
+  onScroll({ end }) {
+    if(this.catalogNumberSelect.length <= this.catalogNumberBuffer.length){
+      return;
+    }
+    if(end + this.fetchMore >= this.catalogNumberBuffer.length) {
+      this.loadMore();
+    }
+  }
+
+  loadMore(){
+    if(this.catalogSearching) {
+      return;
+    }
+    const len = this.catalogNumberBuffer.length;
+    const more = this.catalogNumberSelect.slice(len, this.buffersize + len);
+    this.catalogNumberBuffer = this.catalogNumberBuffer.concat(more);
   }
 }

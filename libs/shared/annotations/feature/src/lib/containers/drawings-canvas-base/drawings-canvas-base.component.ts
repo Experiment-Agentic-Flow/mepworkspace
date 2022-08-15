@@ -408,6 +408,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.adderOrElevationValue = null;
         }
 
+        if (this.isFilterAndViewsPanelOpen && !this.activeDrawing.isDigitalDrawing) {
+          this.closeFilterAndViewsPanel();
+        }
+
         this.canvasDrawingChanged.emit({
           drawingId: drawing.id,
           isScaleSet: this.isScaleSet,
@@ -729,7 +733,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.setDefaultAddersValue();
     }
 
-    this.closeFilterAndViewsPanel();
     this.cancelMerge();
     this.cancelSplit();
   };
