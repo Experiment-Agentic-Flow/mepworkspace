@@ -11,7 +11,7 @@
                   <div>
                     <label for="monitorSelection">What do you want to monitor?</label>
                     <div>
-                        <input id="ad-impressions-count" type="radio" value="AdImpressions" name="monitorSelection"
+                        <input id="ad-impressions-count" type="radio"  value="AdImpressions" name="monitorSelection"
                             formControlName="monitorSelection">
                         <label for="ad-impressions-count" class="radio-label">Ad Impression Count</label>
                     </div>
@@ -220,7 +220,7 @@
                         name="notificationEndDate"
                         formControlName="notificationEndDate"
                         bsDatepicker
-                        [bsConfig]="{ isAnimated: true, adaptivePosition: true }"
+                        [bsConfig]="{ isAnimated: true, adaptivePosition: true, containerClass: 'theme-dark-blue' }"
                         [bsValue]="this.minDate"
                         [minDate]="this.minDate">
                 </div>
@@ -305,7 +305,7 @@
                         name="start"
                         formControlName="start"
                         bsDaterangepicker
-                        [bsConfig]="{ adaptivePosition: true }" >
+                        [bsConfig]="{ adaptivePosition: true, containerClass: 'theme-dark-blue' }" >
                 </div>
 
                 <div class="form-group">
@@ -353,7 +353,7 @@
                         formControlName="notificationEndDate"
                         bsDatepicker
                         [disabled] = "true"
-                        [bsConfig]="{ isAnimated: true, adaptivePosition: true }"
+                        [bsConfig]="{ isAnimated: true, adaptivePosition: true, containerClass: 'theme-dark-blue' }"
                         [bsValue]="this.minDate"
                         [minDate]="this.minDate">
                </div>
