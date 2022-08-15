@@ -17,10 +17,10 @@ module.exports = function(config) {
       outputDir: join(__dirname, '../../../../testreports/teklamep-quickconnector-shell'),
       outputFile: 'teklamep-quickconnector-shell.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/teklamep-quickconnector-shell/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 99,
