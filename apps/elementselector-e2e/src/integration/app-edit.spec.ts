@@ -55,21 +55,19 @@ test.describe('Element Selector edit tests', () => {
   );
 
    test(`Test if loading screen apear for properties and tree view `, async () => {
-     
-      let loadingScreenTreeView= await pageObject.getTreeViewLoading();
-      let isVisibleLoadingTreeView = await loadingScreenTreeView.isVisible();
+    const loadingScreenTreeView = await pageObject.getProductLinesLoadingScreen();
+    const isVisibleLoadingTreeView = await loadingScreenTreeView.isVisible();
 
-      let loadingScreenSelectablePropsType= await pageObject.getSelectablePropsLoading(0);
-      let isVisibleLoadingSelectablePropsType = await loadingScreenSelectablePropsType.isVisible();
+    const loadingScreenSelectablePropsType = await pageObject.getSelectablePropsLoadingScreen(0);
+    const isVisibleLoadingSelectablePropsType = await loadingScreenSelectablePropsType.isVisible();
 
-      let loadingScreenSelectablePropsDiam= await pageObject.getSelectablePropsLoading(1);
-      let isVisibleLoadingSelectablePropsDiam = await loadingScreenSelectablePropsDiam.isVisible();
+    const loadingScreenSelectablePropsDiam = await pageObject.getSelectablePropsLoadingScreen(1);
+    const isVisibleLoadingSelectablePropsDiam = await loadingScreenSelectablePropsDiam.isVisible();
 
-      expect(isVisibleLoadingTreeView).toEqual(true);
-      expect(isVisibleLoadingSelectablePropsType).toEqual(true);
-      expect(isVisibleLoadingSelectablePropsDiam).toEqual(true);
-      }
-  );
+     expect(isVisibleLoadingTreeView).toEqual(true);
+     expect(isVisibleLoadingSelectablePropsType).toEqual(true);
+     expect(isVisibleLoadingSelectablePropsDiam).toEqual(true);
+   });
 
   test('Test if selecting another product line resets the properties columns', async () => {
     const secondProductLine = await pageObject.getProductLine(1);

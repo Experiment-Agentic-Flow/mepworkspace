@@ -29,7 +29,7 @@ export class AppPage {
     productType?: string,
     trimbleId?: string,
     editMode?: string,
-    batchChangeProperties?: any,
+    batchChangeProperties?: any
   ) {
     let url = page ? config.use.baseURL + page : config.use.baseURL;
     url += '?';
@@ -231,6 +231,14 @@ export class AppPage {
     return (await this.getEnabledPropertiesListElements(index)).first();
   }
 
+  async getProductLinesLoadingScreen() {
+    return await this.waitForLocator('#tree-view-loadingscreen');
+  }
+
+  async getSelectablePropsLoadingScreen(index: number) {
+    return await this.waitForLocator('#loadingscreen-selectableProps' + index);
+  }
+
   async selectFirstPropertyOfColumn(index: number) {
     const firstProperty = await this.getFirstEnabledPropertyOfColumn(index);
     await firstProperty.click();
@@ -269,13 +277,5 @@ export class AppPage {
 
   async getError() {
     return await this.waitForLocator('.alert-dismissible.error');
-  }
-
-  async getTreeViewLoading() {
-    return await this.waitForLocator('#tree-view-loadingscreen');
-  }
-
-  async getSelectablePropsLoading(index: number) {
-    return await this.waitForLocator('#loadingscreen-selec'+index);
   }
 }
