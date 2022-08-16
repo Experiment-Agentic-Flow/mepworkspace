@@ -10,6 +10,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from './takeoff-add-item-event-args.model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import cloneDeep from 'lodash/cloneDeep';
@@ -37,7 +38,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() quantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
-  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCommitted = new EventEmitter<TakeoffCommittedEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
 
   estimateLineItem: EstimateLineItem;
@@ -61,6 +62,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
   userName: string;
+  shouldSaveAnnotation: boolean = false;
 
   get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity');
@@ -284,7 +286,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.commitWithDistinctRequests();
     }
 
-    this.takeoffCommitted.emit();
+    this.takeoffCommitted.emit({ shouldSaveAnnotation: this.shouldSaveAnnotation });
     this.isFormSubmitted = false;
   }
 
@@ -292,6 +294,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
     } else {
+      this.shouldSaveAnnotation = true;
       this.estimateTakeoffFacade.createLineItem(this.estimateLineItem);
     }
   }

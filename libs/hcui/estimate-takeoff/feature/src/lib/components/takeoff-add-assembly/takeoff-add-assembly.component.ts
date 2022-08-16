@@ -10,6 +10,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
@@ -37,7 +38,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
-  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCommitted = new EventEmitter<TakeoffCommittedEventArgs>();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() takeoffQuantitiesCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
 
@@ -64,6 +65,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
   userName: string;
+  shouldSaveAnnotation: boolean = false;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -268,10 +270,11 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         }
         this.estimateTakeoffFacade.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
       } else {
+        this.shouldSaveAnnotation = true;
         this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
       }
 
-      this.takeoffCommitted.emit();
+      this.takeoffCommitted.emit({ shouldSaveAnnotation: this.shouldSaveAnnotation });
       this.startAssemblyCommitSuccessStream();
       this.startAssemblyCommitFailureStream();
     } catch (error) {
