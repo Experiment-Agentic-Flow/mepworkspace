@@ -103,8 +103,6 @@ export class AssemblyLibrarySearchService {
   }
 
   getAssembly(assemblyId): Observable<any>{
-
     return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/assembly/${assemblyId}`);
-       
   }
 }
