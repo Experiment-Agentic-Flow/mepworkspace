@@ -278,16 +278,24 @@ describe('AlertSetupComponent', () => {
       },
       {
         catalogKey: 'key3',
-        commodity: 'com1'
+        commodity: 'No Commodity'
       },
       {
         catalogKey: 'key4',
+        commodity: 'com1'
+      },
+      {
+        catalogKey: 'key5',
         commodity: 'com2'
+      },
+      {
+        catalogKey: 'key6',
+        commodity: 'No Commodity'
       },
     ];
 
     const commodities = component.sortCommodities();
-    expect(commodities.length).toEqual(2);
+    expect(commodities.length).toEqual(3);
   });
   /*
   it('should return an array of the correct size from checkCompanies', () => {
@@ -503,7 +511,7 @@ describe('AlertSetupComponent', () => {
       },
       {
         catalogCode: 'aef',
-        commodity: 'com2'
+        commodity: null
       }
     ];
 
@@ -559,5 +567,46 @@ describe('AlertSetupComponent', () => {
     component.onScroll({end: 99});
 
     expect(component.catalogNumberBuffer.length).toEqual(100);
+  });
+
+  it('should return Manufacturer from GetRoleName for the manufacturer role', () =>{
+    expect(component.getRoleName(CompanyRole.Manufacturer)).toEqual('Manufacturer');
+  });
+
+  it('should return all from catalogsSelected if all catalogs are selected', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'key1',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'key2',
+        commodity: 'com2'
+      }
+    ];
+    component.selectAllCatalogs();
+    expect(component.catalogsSelected).toEqual('all');
+  });
+
+  it('should return the number of catalogs selected from catalogsSelected if not all catalogs are selected', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'key1',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'key2',
+        commodity: 'com2'
+      }
+    ];
+
+    component.alertForm.value.catalogNumbers = [
+      {
+        catalogCode: 'key1',
+        commodity: 'com1'
+      }
+    ];
+
+    expect(component.catalogsSelected).toEqual(1);
   });
 });

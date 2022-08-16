@@ -16,7 +16,7 @@ module.exports = function(config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/teklamep-elementselector-util/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 95,

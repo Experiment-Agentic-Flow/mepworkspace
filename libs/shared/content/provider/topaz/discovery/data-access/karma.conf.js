@@ -19,7 +19,7 @@ module.exports = function (config) {
         __dirname,
         '../../../../../../../testreports/shared-content-provider-topaz-discovery-data-access/coverage'
       ),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,
