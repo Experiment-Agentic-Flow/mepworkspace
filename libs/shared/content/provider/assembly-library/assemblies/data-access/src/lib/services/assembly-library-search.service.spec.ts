@@ -3,8 +3,8 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { of } from 'rxjs';
-import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { MockService } from 'ng-mocks';
+import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
@@ -13,7 +13,7 @@ describe('AssemblyLibrarySearchService', () => {
       providers: [
         AssemblyLibrarySearchService, 
         { provide: AssemblyLibraryDataAccessConfig, useValue: {} },
-        { provide: TopazSearchService, useFactory: () => MockService(TopazSearchService) },
+        { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
       ],
     });
   });
@@ -87,117 +87,114 @@ describe('AssemblyLibrarySearchService', () => {
   });
 
   describe('getAssemblyDetails', () => {
-    it(`should call getAssembly and return an assembly, then use the list of components to call the topaz service to get the comonent details 
+    it(`should call getAssembly and return an assembly, then use the list of components to call the topaz service to get the component details 
      and map this to the expected output  `, () => {
-      const searchService = TestBed.inject(TopazSearchService);
-      spyOn(searchService, "getMulitpleItemsDetails").and.returnValue(of(
+      const searchService = TestBed.inject(DiscoverySearchService);
+      spyOn(searchService, "getMultipleItemsDetails").and.returnValue(of(
         [
           {
-            componentId: "comp1",
-            componentName: "3/4\"",
-            catalogNumber: "SCH16B",
-            productName: "1-Piece Strut Clamp - Zinc Plated",
-            productLine: "Zinc Plated Steel Strut Clamps",
-            productClass: "Clamps",
-            productType: "1-Piece Strut Clamp",
-            manufacturerName: "ERICO",
-            description: "1-Piece Strut Clamp - Zinc Plated",
-            material: "Steel",
-            measureType: "Count",
-            componentGroup: "Hangers",
-            accubid: {
-                description: "1-Piece Strut Clamp - Zinc Plated",
-                attributes: "3/4\"",
-                uom: "C",
-                uomQuantity: 100,
-                accubidLabor: "5.1000",
-                accubidAdd25Percent: "6.375000",
-                accubidAdd50Percent: "7.65000"
-            },
-            traser: {
-                column3Price: "172.6200",
-                listPrice: "172.6200",
-                currency: "USD",
-                priceEffectiveDate: "2019-12-04T00:00:00Z",
-                priceStatus: "",
-                uom: "C",
-                uomQuantity: 100,
-                packageType: "BX",
-                packageUom: "EA",
-                packageQuantity: "100.0000"
-            }
+              id: "comp1",
+              fittingEntryID: "503a3d7a-ca50-4218-b2fb-6962ff7154ec",
+              manufacturerName: "ERICO",
+              longDescription: "1-Piece Strut Clamp - Zinc Plated",
+              size: "3/4\"",
+              itemType: "Clamps",
+              product: "1-Piece Strut Clamp - Zinc Plated",
+              measureType: "Count",
+              productLine: "Zinc Plated Steel Strut Clamps",
+              materialName: "Steel",
+              usCatalogueNumber: "SCH16B",
+              canCatalogueNumber: "SCH16B",
+              trimbleLabor: 5.1000,
+              laborUnit: "C",
+              laborQuantity: 100,
+              usPrice: 172.6200,
+              canPrice: 172.6200,
+              netPrice: 172.6200,
+              pricePerUnit: "C",
+              priceQuantity: 100,
+              currency: "USD",
+              fittingIDNumber: "",
+              productLineId: "",
+              base64Image: "",
+              textMatchScore: 0,
+              componentGroup: "Hangers",
+              subProductName: "",
+              manufacturerId: "",
+              fittingUnitsName: "",
+              installType: "",
+              unitPrice: 0,
+              productType: "Clamps"
           },
           {
-              componentId: "comp2",
-              componentName: "1-5/8\" D",
-              catalogNumber: "B24-120-GLV",
-              productName: "1-5/8\" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10' Lengths",
-              productLine: "Pre-Galvanized Steel Strut & Fittings",
-              productClass: "Metal Framing Channel",
-              productType: "Solid Channel",
+              id: "comp2",
+              fittingEntryID: "c562041d-7894-4996-bba7-8d31b3f23459",
               manufacturerName: "B-Line",
-              description: "1-5/8\" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10' Lengths",
-              material: "Steel",
-              measureType: "Count",
+              longDescription: "1-5/8\" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10' Lengths",
+              size: "1-5/8\" D",
+              itemType: "Metal Framing Channel",
+              product: "1-5/8\" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10' Lengths",
+              measureType: "Length",
+              productLine: "Pre-Galvanized Steel Strut & Fittings",
+              materialName: "Steel",
+              usCatalogueNumber: "B24-120-GLV",
+              canCatalogueNumber: "B24-120-GLV",
+              trimbleLabor: 10.0000,
+              laborUnit: "C",
+              laborQuantity: 100,
+              usPrice: 488.0000,
+              canPrice: 488.0000,
+              netPrice: 488.0000,
+              pricePerUnit: "C",
+              priceQuantity: 100,
+              currency: "USD",
+              fittingIDNumber: "",
+              productLineId: "",
+              base64Image: "",
+              textMatchScore: 0,
               componentGroup: "Hardware",
-              accubid: {
-                  description: "1-5/8\" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10' Lengths",
-                  attributes: "1-5/8\" D",
-                  uom: "C",
-                  uomQuantity: 100,
-                  accubidLabor: "10.0000",
-                  accubidAdd25Percent: "12.500000",
-                  accubidAdd50Percent: "15.00000"
-              },
-              traser: {
-                  column3Price: "488.0000",
-                  listPrice: "488.0000",
-                  currency: "USD",
-                  priceEffectiveDate: "2020-10-19T00:00:00Z",
-                  priceStatus: "",
-                  uom: "C",
-                  uomQuantity: 100,
-                  packageType: "PK",
-                  packageUom: "EA",
-                  packageQuantity: "500.0000"
-              }
+              subProductName: "",
+              manufacturerId: "",
+              fittingUnitsName: "",
+              installType: "",
+              unitPrice: 0,
+              productType: "Solid Channel"
           },
           {
-              componentId: "comp3",
-              componentName: "3/8-16 x 2-1/4\"",
-              catalogNumber: "7410SD1",
-              productName: "Stud (Wedge) Anchor - Plated Steel",
-              productLine: "Plated Steel Anchors",
-              productClass: "Anchors",
-              productType: "Wedge Anchor",
+              id: "comp3",
+              fittingEntryID: "ec3b6a65-903c-4461-9c46-a9989d802429",
               manufacturerName: "Powers Fasteners",
-              description: "Stud (Wedge) Anchor - Plated Steel",
-              material: "Steel",
+              longDescription: "Stud (Wedge) Anchor - Plated Steel",
+              size: "3/8-16 x 2-1/4\"",
+              itemType: "Anchors",
+              product: "Stud (Wedge) Anchor - Plated Steel",
               measureType: "Count",
+              productLine: "Plated Steel Anchors",
+              materialName: "Steel",
+              usCatalogueNumber: "7410SD1",
+              canCatalogueNumber: "7410SD1",
+              trimbleLabor: 12.0000,
+              laborUnit: "C",
+              laborQuantity: 100,
+              usPrice: 53.5754,
+              canPrice: 53.5754,
+              netPrice: 53.5754,
+              pricePerUnit: "C",
+              priceQuantity: 100,
+              currency: "USD",
+              fittingIDNumber: "",
+              productLineId: "",
+              base64Image: "",
+              textMatchScore: 0,
               componentGroup: "Hardware",
-              accubid: {
-                  description: "Stud (Wedge) Anchor - Plated Steel",
-                  attributes: "3/8-16 x 2-1/4\"",
-                  uom: "C",
-                  uomQuantity: 100,
-                  accubidLabor: "12.0000",
-                  accubidAdd25Percent: "15.000000",
-                  accubidAdd50Percent: "18.00000"
-              },
-              traser: {
-                  column3Price: "53.5754",
-                  listPrice: "53.5754",
-                  currency: "USD",
-                  priceEffectiveDate: "2020-08-01T00:00:00Z",
-                  priceStatus: "",
-                  uom: "C",
-                  uomQuantity: 100,
-                  packageType: "PK",
-                  packageUom: "EA",
-                  packageQuantity: "50.0000"
-              }
+              subProductName: "",
+              manufacturerId: "",
+              fittingUnitsName: "",
+              installType: "",
+              unitPrice: 0,
+              productType: "Wedge Anchor"
           }
-        ]
+      ]
       ));
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       spyOn(subject, "getAssembly").and.returnValue(of({
@@ -240,7 +237,7 @@ describe('AssemblyLibrarySearchService', () => {
               productName: "1-Piece Strut Clamp - Zinc Plated",
               componentGroup: "Hangers",
               productClass: "Clamps",
-              productType: "1-Piece Strut Clamp",
+              productType: "Clamps",
               productLine: "Zinc Plated Steel Strut Clamps",
               material: "Steel",
               manufacturerName: "ERICO",             
@@ -261,7 +258,7 @@ describe('AssemblyLibrarySearchService', () => {
             {
               componentId: "comp2",
               componentName: "1-5/8\" D",
-              calculationType: "Count",
+              calculationType: "Length",
               quantity: 2,
               frequency: 1,
               catalogNumber: "B24-120-GLV",
@@ -326,99 +323,43 @@ describe('AssemblyLibrarySearchService', () => {
       expect(() => subject.mapItemDetailsToAssemblyComponent(null,null)).toThrowError();
     });
 
-    it('should not set the pricing and labor if not provided in the item details information', () => {
+    it('should map netPrice, pricePerUnit, currency, and priceQuantity to the pricing field', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-
-      const result = subject.mapItemDetailsToAssemblyComponent({componentId: "test1"}, []);
       
-      expect(result).toEqual(<any>{
-        componentId: "test1",
-        componentName: undefined,
-        calculationType: undefined,
-        quantity: undefined,
-        frequency: undefined,
-        catalogNumber: undefined,
-        productName: undefined,
-        componentGroup: undefined,
-        productClass: undefined,
-        productType: undefined,
-        productLine: undefined,
-        material: undefined,
-        manufacturerName: undefined
+      const result = subject.mapItemDetailsToAssemblyComponent(
+        <any>{
+          id: "test1",
+          netPrice: 123,
+          pricePerUnit: "456",
+          priceQuantity: 789,
+          currency: "USD"
+        }, []);
+      
+      expect(result.pricing).toEqual(<any>{
+        provider: "traser",
+        list: 123,
+        uom: '456',
+        uomQuantity: 789,
+        currency: "USD"
       });
     });
 
-    it('should not set the uom value for pricing if the uom value is null', () => {
+    it('should map netPrice, pricePerUnit, and priceQuantity to the pricing field', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-
-      const result = subject.mapItemDetailsToAssemblyComponent({
-        componentId: "test1",
-        traser: {
-          uom: null,
-          listPrice: "125.3",
-          currency: "USD",         
-          uomQuantity: "100",
-        },
-        accubid: {
-          uom: "  test  ",
-          uomQuantity: "123.2",
-          accubidLabor: "555"
-        }
-      }, []);
       
-      expect(result).toEqual(<any>{
-        componentId: "test1",
-        componentName: undefined,
-        calculationType: undefined,
-        quantity: undefined,
-        frequency: undefined,
-        catalogNumber: undefined,
-        productName: undefined,
-        componentGroup: undefined,
-        productClass: undefined,
-        productType: undefined,
-        productLine: undefined,
-        material: undefined,
-        manufacturerName: undefined,
-        pricing: { provider: 'traser', list: 125.3, currency: "USD", uom: undefined, uomQuantity: 100 },
-        labor: { provider: 'accubid', value: 555, uom: "test", uomQuantity: 123.2 },
-      });
-    });
-
-    it('should not set the uom value for labor if the uom value is null', () => {
-      const subject = TestBed.inject(AssemblyLibrarySearchService);
-
-      const result = subject.mapItemDetailsToAssemblyComponent({
-        componentId: "test1",
-        traser: {
-          uom: "   500   ",
-          listPrice: "125.3",
-          currency: "USD",         
-          uomQuantity: "100",
-        },
-        accubid: {
-          uom: null,
-          uomQuantity: "123.2",
-          accubidLabor: "555"
-        }
-      }, []);
+      const result = subject.mapItemDetailsToAssemblyComponent(
+        <any>{
+          id: "test1",
+          trimbleLabor: 123,
+          laborUnit: "456",
+          laborQuantity: 789
+        }, []);
       
-      expect(result).toEqual(<any>{
-        componentId: "test1",
-        componentName: undefined,
-        calculationType: undefined,
-        quantity: undefined,
-        frequency: undefined,
-        catalogNumber: undefined,
-        productName: undefined,
-        componentGroup: undefined,
-        productClass: undefined,
-        productType: undefined,
-        productLine: undefined,
-        material: undefined,
-        manufacturerName: undefined,
-        pricing: { provider: 'traser', list: 125.3, currency: "USD", uom: "500", uomQuantity: 100 },
-        labor: { provider: 'accubid', value: 555, uom: undefined , uomQuantity: 123.2 },
+      expect(result.labor).toEqual(<any>{
+        provider: "accubid",
+        value: 123,
+        uom: "456",
+        uomQuantity: 789
       });
     });
   });
