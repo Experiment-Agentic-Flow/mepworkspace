@@ -68,19 +68,19 @@ export class AssembliesEffects {
             const assemblyItems: AssemblyItem[] = [];
 
             // eslint-disable-next-line @typescript-eslint/prefer-for-of
-            for (let i = 0; i < items.length; i++) {
-              const assemblyItem: AssemblyItem = {
-                id: items[i].id,
-                itemDescription: items[i].metadata.get('itemDescription'),
-                size: items[i].metadata.get('size').toString(),
-                base: items[i].metadata.get('base'),
-                quantity: Number(items[i].metadata.get('quantity')),
-                price: Number(items[i].metadata.get('price')),
-                labor: Number(items[i].metadata.get('labor')),
-                priceLaborUnit: Number(items[i].metadata.get('priceLaborUnit')),
-              };
-              assemblyItems.push(assemblyItem);
-            }
+            // for (let i = 0; i < items.length; i++) {
+            //   const assemblyItem: AssemblyItem = {
+            //     id: items[i].id,
+            //     itemDescription: items[i].metadata.get('itemDescription'),
+            //     size: items[i].metadata.get('size').toString(),
+            //     base: items[i].metadata.get('base'),
+            //     quantity: Number(items[i].metadata.get('quantity')),
+            //     price: Number(items[i].metadata.get('price')),
+            //     labor: Number(items[i].metadata.get('labor')),
+            //     priceLaborUnit: Number(items[i].metadata.get('priceLaborUnit')),
+            //   };
+            //   assemblyItems.push(assemblyItem);
+            // }
             return AssembliesActions.loadAssemblyItemsSuccess({ items: assemblyItems });
           }),
           catchError((error) => {
