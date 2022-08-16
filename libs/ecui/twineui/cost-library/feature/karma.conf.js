@@ -13,14 +13,14 @@ module.exports = function(config) {
       outputDir: '../../../../../testreports/ecui-cost-library-feature',
       outputFile: 'ecui-cost-library-feature.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/ecui-cost-library-feature/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 94,
-          branches: 85,
+          branches: 84,
           functions: 94,
           lines: 95
         }

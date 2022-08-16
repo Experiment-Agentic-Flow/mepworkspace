@@ -1,11 +1,10 @@
-
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
-import { EstimatesFacade } from "@hcworkspace/shared/estimates/data-access";
-import { StateService } from '@hcworkspace/hcui/content-providers/feature'
-import { Estimate } from "@hcworkspace/shared/estimates/model";
-import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { StateService } from '@hcworkspace/hcui/content-providers/feature';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 @Injectable({ providedIn: 'root' })
 export class ContentProvidersStateService extends StateService {
@@ -14,7 +13,7 @@ export class ContentProvidersStateService extends StateService {
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   isLicenseLoaded$: Observable<boolean>;
-  featureFlagData$: Observable<FeatureToggleData>
+  featureFlagData$: Observable<FeatureToggleData>;
   isFlagsLoaded$: Observable<boolean>;
   isSplitPriceLaborEnabled$: Observable<boolean>;
 
@@ -27,6 +26,6 @@ export class ContentProvidersStateService extends StateService {
     this.isLicenseLoaded$ = licenseFacade.loaded$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.isFlagsLoaded$ = licenseFacade.flagsLoaded$;
-    this.isSplitPriceLaborEnabled$ = licenseFacade.featureDevPriceLabourUnit$
+    this.isSplitPriceLaborEnabled$ = licenseFacade.featureDevPriceLabourUnit$;
   }
 }
