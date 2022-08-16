@@ -54,7 +54,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     });
     this.assembliesFacade.selectedAssembly$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((assembly) => (this.assemblyName = assembly.assemblyDescription));
+      .subscribe((assembly) => (this.assemblyName = assembly?.assemblyDescription));
     if (this.assemblyItems.length !== 0 && this.assemblyName) {
       this.isAssemblyValid = true;
     }
