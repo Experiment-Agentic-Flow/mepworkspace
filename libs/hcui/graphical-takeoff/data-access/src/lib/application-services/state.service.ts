@@ -5,5 +5,5 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract userName$: Observable<string>;
   abstract enableDetachedWindows$ : Observable<boolean>;
-  abstract notifyDetachedWindows();
+  abstract notifyActiveAnnotationsUpdated();
 }
