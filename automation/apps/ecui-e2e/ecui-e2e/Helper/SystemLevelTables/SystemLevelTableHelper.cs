@@ -11,14 +11,14 @@ namespace ecui_e2e.Helper.SystemLevelTables
   public class SystemLevelTableHelper
   {
     private SystemLevelTablesMenuPage _systemLevelTablesMenuPage;
-    private CostTypeTablePage _costTypeTableMenuPage;
+    private CostTypeTablePage _costTypeTablePage;
     private SpinnerContainerPage _spinnerContainerPage;
 
-    public SystemLevelTableHelper(SystemLevelTablesMenuPage systemLevelTablesMenuPage, SpinnerContainerPage spinnerContainerPage, CostTypeTablePage costTypeTableMenuPage)
+    public SystemLevelTableHelper(SystemLevelTablesMenuPage systemLevelTablesMenuPage, SpinnerContainerPage spinnerContainerPage, CostTypeTablePage costTypeTablePage)
     {
       _systemLevelTablesMenuPage = systemLevelTablesMenuPage;
       _spinnerContainerPage = spinnerContainerPage;
-      _costTypeTableMenuPage = costTypeTableMenuPage;
+      _costTypeTablePage = costTypeTablePage;
     }
 
   }
