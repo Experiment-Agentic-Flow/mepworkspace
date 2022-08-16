@@ -5,6 +5,7 @@ import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data
 import { SearchResponse, LengthCountAssemblyDetail, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 import { take, concatMap, map, switchMap } from 'rxjs/operators';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
 @Injectable({
   providedIn: 'root',
 })
@@ -16,45 +17,32 @@ export class AssemblyLibrarySearchService {
   ) {}
 
   getAssembliesByKeywordSearch(
-    pageNumber: number,
-    pageSize: number,
-    searchWord: string
-  ): Observable<SearchResponse<LengthCountAssemblyDetail>> {
+    resultSetsize: number,
+    startFrom: number,
+    searchString: string
+  ): Observable<AssemblyLibrarySearchResponse> {
 
-    return of({
-      pageNumber: 1,
-      pageSize: 4,
-      sort: [],
-      itemCount: 4,
-      totalPages: 1,
-      totalItems: 4,
-      items: [
-        {
-          assemblyId: "01020002-0200-0500-0001-000404070602",        
-          name: "3\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        },
-        {
-          assemblyId: "01020002-0200-0500-0001-000404070607",
-          name: "1\" RMC Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        },
-        {
-          assemblyId:"01020002-0200-0500-0001-000404070604",
-          name: "4\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        },
-        {
-          assemblyId: "01020002-0200-0500-0001-000404070507",
-          name: "1\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        }
-      ]
-    });
+    return this.httpClient.get<any>(`${this.config.assetServiceURI}/file/search?searchString=${searchString}&size=${resultSetsize}&from=${startFrom}`).pipe(
+      map((response) => {
+      const searchResponse: AssemblyLibrarySearchResponse = {
+        totalItems: response.count,
+        items: response.files.map(fileItem => this.mapFileToAssembly(fileItem))
+      }
+
+      return searchResponse;
+    }))
+  }
+
+  private mapFileToAssembly(file): LengthCountAssemblyDetail{
+    let mappedData = <LengthCountAssemblyDetail>{};
+  
+    mappedData.assemblyId = file.id;
+    mappedData.name = file.assemblyDescription;
+    mappedData.assemblyType = file.assetType;
+    mappedData.path = file.path;
+    mappedData.components = [];
+
+    return mappedData;
   }
 
   getAssemblyDetails(assemblyId): Observable<any> {

@@ -32,7 +32,8 @@ namespace MEP.automation.drawingUpload.Pages
     private By _bySetScaleButtonDisabled = By.CssSelector("[class=\"ticons-scale btn-disabled\"]");
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file]");
     private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
-    
+    private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
+
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> AssignedDrawingScale => WebDriver.FindElements(_byAssignedDrawingScale);
     private IReadOnlyCollection<IWebElement> DrawingName => WebDriver.FindElements(_byDrawingName);
@@ -46,6 +47,7 @@ namespace MEP.automation.drawingUpload.Pages
     private IWebElement SetMultipleDrawingScaleButton => WebDriver.FindElement(_bySetMultipleDrawingScaleButton);
     private IWebElement SetScaleButtonDisabled => WebDriver.FindElement(_bySetScaleButtonDisabled);
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
+    private IWebElement NonActivatedScalesComboBox => WebDriver.FindElement(_byNonActivatedScalesComboBox);
 
     //IList<IWebElement> elements
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
@@ -75,6 +77,7 @@ namespace MEP.automation.drawingUpload.Pages
     public void ClickFlyoutScale(string drawingScale) => ActionsHelper.ClickSpecificRecord(ScalesFlyout, drawingScale);
     public string ReturnTextAssignedDrawingScale(int index) => AssignedDrawingScale.ElementAt(index).Text;
     public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled);
+    public void ClickNonActivatedScalesComboBox() => ActionsHelper.Click(NonActivatedScalesComboBox);
   }
 }
 

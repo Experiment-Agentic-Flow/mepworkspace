@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { LaborUnits, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { DRAFT } from '@hcworkspace/shared/estimates/model';
+import { DRAFT } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';

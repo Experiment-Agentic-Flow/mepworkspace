@@ -13,10 +13,10 @@ module.exports = function(config) {
       outputDir: '../../../../testreports/shared-mep-license-feature',
       outputFile: 'shared-mep-license-feature.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-mep-license-feature/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,
