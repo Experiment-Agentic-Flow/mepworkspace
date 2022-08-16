@@ -32,7 +32,7 @@
   "add": "Add",
   "addButton": "Add",
   "subtractButton": "Subtract",
-  "takeOff": "2D Takeoff",
+  "takeoff2DButton": "2D Takeoff",
   "search": "Search",
   "searchButton": "Search",
   "apply": "APPLY",
@@ -78,7 +78,7 @@
     "title-est": "Estimate WBS Table",
     "addButton": "Add Level {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
-    "breadcrumbTitle": "WORK BREAKDOWN STRUCTURES",
+    "breadcrumbTitle": "Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
     "modalPopup": {
       "deleteConfirmationTitle": "Confirm delete of WBS Item",
@@ -217,8 +217,8 @@
   },
   "costTypes": {
     "title": "Cost Types System-Level Table",
-    "breadcrumbTitle": "COST TYPES",
-    "breadcrumbTableName": "COST TYPE TABLE",
+    "breadcrumbTitle": "Cost Types",
+    "breadcrumbTableName": "Cost Type Table",
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
@@ -247,13 +247,13 @@
   },
   "units": {
     "title": "Units System-Level Table",
-    "breadcrumbTitle": "UNITS",
-    "breadcrumbTableName": "UNITS TABLE",
+    "breadcrumbTitle": "Units",
+    "breadcrumbTableName": "Units Table",
     "addButton": "Add",
     "addSuccess": "Unit successfully added",
     "deleteSuccess": "Unit successfully deleted",
     "codePlaceHolder": "Enter a unit code",
-    "aliasesPlaceHolder": "Separate multiple alias codes with commas (Optional)",
+    "aliasesPlaceHolder": "Separate multiple alias codes with commas",
     "namePlaceHolder": "Optional",
     "unitsTableHeader": {
       "code": "Code",
@@ -302,8 +302,8 @@
   },
   "formulas": {
     "title": "Formulas System-Level Table",
-    "breadcrumbTitle": "FORMULAS",
-    "breadcrumbTableName": "FORMULAS TABLE",
+    "breadcrumbTitle": "Formulas",
+    "breadcrumbTableName": "Formulas Table",
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
     "deleteSuccess": "Formula successfully deleted",
@@ -323,8 +323,8 @@
   },
   "editFormula": {
     "title": "EDIT SYSTEM FORMULA",
-    "breadcrumb": "FORMULAS TABLE",
-    "breadcrumbFormula": "FORMULA",
+    "breadcrumb": "Formulas Table",
+    "breadcrumbFormula": "Formula",
     "formulaName": "Formula Name",
     "formulaNamePlaceHolder": "Enter a unique formula name",
     "toggleCards": "Toggle Cards:",
@@ -635,7 +635,7 @@
     "cancelButton": "Cancel",
     "filterByConditions": "Filter by Conditions"
   },
-  "filter": {
+  "filterCriteria": {
     "FCT_None": "None",
     "FCT_Empty": "Is empty",
     "FCT_NotEmpty": "Is not empty",
@@ -733,22 +733,53 @@
     "referencedItemDeactivated": "Referenced item deactivated",
     "unknown": "Unknown"
   },
-
-  "estimates": {
-    "estimate": {
       "takeoffCalculator": {
         "calculating": "Calculating...",
         "loading": "Loading...",
+    "definitionErrorLabel": "Error",
+    "warningMessageLabel": "Warning",
         "unitsNotConvertible": "The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
         "memberUnitsNotConvertible": "For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
-        "failedToLoadFormulaSoLoadedAuto": "Failed to find the formula for the selected item '[[0]].  An auto-formula was loaded instead.",
-        "formulaNotFound": "Failed to find the formula for the selected item '[[0]]'.",
+        "failedToLoadFormulaSoLoadedAuto": "Failed to find the formula assigned to the selected item '[[0]].  An auto-formula was loaded instead.",
+        "formulaNotFound": "Failed to find the formula assigned to the selected item '[[0]]'.",
         "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "Quantity Result",
         "okButton": "Ok",
         "2DTakeoff": "2D Takeoff"
       },
+  "insertColumns": {
+    "title": "Select Fields to Insert",
+    "repriceEstimateItemTitle": "Update Estimate Item Fields",
+    "repriceCostLibraryItemTitle": "Update Cost Library Item Fields",
+    "searchTextPlaceholder": "Search or explore available fields",
+    "applyButton": "Apply",
+    "selectAllButton": "Select All",
+    "clearAllButton": "Clear All"
+  },
+  "groupSort": {
+    "manageGroup": "Manage Group/Sort",
+    "addGroupSort": "Add Group/Sort",
+    "noSortApplied": "No Sort/Group Applied",
+    "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
+    "placeholderToSelectWbs": "Select a field to sort on",
+    "groupBy": "Group By",
+    "ascendingIcon": "Ascending",
+    "descendingIcon": "Descending",
+    "chipPanelTitle": "Grouping and Sorting:"
+  },
+  "filters": {
+    "chipPanelTitle": "Filters:"
+  },
+  "filter": {
+    "addFilter": "Add Filter",
+    "placeholderToSelectWbs": "Select a field to filter",
+    "and": "AND",
+    "or": "OR"
+  },
+
+  "estimates": {
+    "estimate": {
       "addEstimateItem": {
         "addItemToEstimate": "Add to Estimate",
         "takeoffItems": "Takeoff Items ({{count}})",
@@ -851,29 +882,6 @@
         "useThisFeatureTo": "Use this feature to filter what estimate items this Markup is applied to",
         "filterBy": "Filter by"
       },
-      "insertColumns": {
-        "title": "Select Fields to Insert",
-        "repriceEstimateItemTitle": "Update Estimate Item Fields",
-        "repriceCostLibraryItemTitle": "Update Cost Library Item Fields",
-        "searchTextPlaceholder": "Search or explore available fields",
-        "applyButton": "Apply",
-        "selectAllButton": "Select All",
-        "clearAllButton": "Clear All"
-      },
-      "groupSort": {
-        "manageGroup": "Manage Group/Sort",
-        "addGroupSort": "Add Group/Sort",
-        "noSortApplied": "No Sort/Group Applied",
-        "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
-        "placeholderToSelectWbs": "Select a field to sort on",
-        "groupBy": "Group By",
-        "ascendingIcon": "Ascending",
-        "descendingIcon": "Descending",
-        "chipPanelTitle": "Grouping and Sorting:"
-      },
-      "filters": {
-        "chipPanelTitle": "Filters:"
-      },
       "estimateWbs": {
         "createPanelTitle": "Define Work Breakdown Structure Hierarchy"
       },
@@ -912,9 +920,7 @@
         },
         "takeoffCalculator": {
           "itemCaption": "Takeoff Calculator",
-          "panelTitle": "Takeoff Calculator",
-          "definitionErrorLabel": "Error",
-          "warningMessageLabel": "Warning"
+          "panelTitle": "Takeoff Calculator"
         },
         "changeHistory": {
           "itemCaption": "Change History",
@@ -924,12 +930,6 @@
           "itemCaption": "Alternate",
           "panelTitle": "Alternates"
         }
-      },
-      "filter": {
-        "addFilter": "Add Filter",
-        "placeholderToSelectWbs": "Select a field to filter",
-        "and": "AND",
-        "or": "OR"
       },
       "deletedEstimate": {
         "title": "Estimate Not Found",
@@ -1314,13 +1314,13 @@
       "description": "Description",
       "lastModifiedBy": "Last Modified By",
       "modifiedDate": "Modified Date",
-      "breadcrumbTitle": "PROJECTS",
+      "breadcrumbTitle": "Projects",
       "breadcrumbTableName": "PROJECT INVENTORY",
       "unableToGetProject": "Unable to get project"
     },
     "searchPerson": {
       "label": "Search for Members",
-      "placeholder": "Invite users to this project by entering their email (Optional)",
+      "placeholder": "Invite users to this project by entering their email",
       "inviteBy": "Invite {{value}} by email",
       "inviteUsing": "Invite using a valid email address"
     },

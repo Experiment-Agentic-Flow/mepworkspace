@@ -3,8 +3,8 @@ Feature: DeleteRentalEquipment
 
 @Ignore
 Scenario: Delete existing rental equipment
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds values for existing rental equipment
   When the estimator deletes a rental equipment
@@ -25,8 +25,8 @@ Scenario: Delete existing rental equipment
 
 @Ignore
 Scenario: Delete newly added rental equipment
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new rental equipment
   And the estimator adds values for a new rental equipment

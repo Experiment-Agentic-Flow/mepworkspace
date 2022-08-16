@@ -36,8 +36,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectsPage = projectsPage;
     }
 
-    [When(@"the user clicks on Create Project button and enters Project Name and clicks on Create button")]
-    public void WhenTheUserClicksOnCreateProjectButtonAndEntersProjectNameAndClicksOnCreateButton()
+    [When(@"the estimator clicks on Create Project button and enters Project Name and clicks on Create button")]
+    public void WhenTheEstimatorClicksOnCreateProjectButtonAndEntersProjectNameAndClicksOnCreateButton()
     {
       _projectHelper.CreateProject(CreateProjectName);
     }
@@ -51,8 +51,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"the user clicks on Create Project button and enters Project Name and clicks on Cancel button")]
-    public void WhenTheUserClicksOnCreateProjectButtonAndEntersProjectNameAndClicksOnCancelButton()
+    [When(@"the estimator clicks on Create Project button and enters Project Name and clicks on Cancel button")]
+    public void WhenTheEstimatorClicksOnCreateProjectButtonAndEntersProjectNameAndClicksOnCancelButton()
     {
       _projectHelper.CancelCreateProject(CancelCreateProjectName);
     }
@@ -64,8 +64,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
       Assert.True(value);
     }
 
-    [When(@"Estimator double click on the project in the grid")]
-    public void WhenEstimatorDoubleClickOnTheProjectInTheGrid()
+    [When(@"the estimator double click on the project in the grid")]
+    public void WhenTheEstimatorDoubleClickOnTheProjectInTheGrid()
     {
       _projectHelper.CreateProject(OpenProjectName);
       _projectsPage.ClickProjectsLink();
@@ -81,8 +81,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"Estimator click on the project and click on edit icon and update data in the fields and click on save button")]
-    public void WhenEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnSaveButton()
+    [When(@"the estimator click on the project and click on edit icon and update data in the fields and click on save button")]
+    public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnSaveButton()
     {
       _projectHelper.CreateProject(EditProjectName1);
       _projectsPage.ClickProjectsLink();
@@ -97,8 +97,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"Estimator click on the project and click on edit icon and update data in the fields and click on cancel button")]
-    public void WhenEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnCancelButton()
+    [When(@"the estimator click on the project and click on edit icon and update data in the fields and click on cancel button")]
+    public void WhenTheEstimatorClickOnTheProjectAndClickOnEditIconAndUpdateDataInTheFieldsAndClickOnCancelButton()
     {
       _projectHelper.CreateProject(CancelEditProjectName1);
       _projectsPage.ClickProjectsLink();
@@ -113,8 +113,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"Estimator click on the project and click on delete icon and click Yes,Delete button in the prompt")]
-    public void WhenEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickYesDeleteButtonInThePrompt()
+    [When(@"the estimator click on the project and click on delete icon and click Yes,Delete button in the prompt")]
+    public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickYesDeleteButtonInThePrompt()
     {
       _projectHelper.CreateProject(DeleteProjectName);
       _projectsPage.ClickProjectsLink();
@@ -129,8 +129,8 @@ namespace hcui_e2e.Steps.ProjectsSteps
       NoOfProjectsAfterDeletion.ShouldBe(NoOfProjectsBeforeDeletion-1);
     }
 
-    [When(@"mator click on the project and click on delete icon and click Cancel button in the prompt")]
-    public void WhenMatorClickOnTheProjectAndClickOnDeleteIconAndClickCancelButtonInThePrompt()
+    [When(@"the estimator click on the project and click on delete icon and click Cancel button in the prompt")]
+    public void WhenTheEstimatorClickOnTheProjectAndClickOnDeleteIconAndClickCancelButtonInThePrompt()
     {
       _projectHelper.CreateProject(CancelDeleteProjectName);
       _projectsPage.ClickProjectsLink();
