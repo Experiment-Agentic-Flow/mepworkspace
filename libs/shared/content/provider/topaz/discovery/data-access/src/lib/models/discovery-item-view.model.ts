@@ -17,6 +17,7 @@ export interface DiscoveryItemViewModel {
   productLine: string;
   productLineId: string;
   product: string;
+  productType: string;
   base64Image: string;
   textMatchScore: number;
   componentGroup: string;
@@ -29,4 +30,5 @@ export interface DiscoveryItemViewModel {
   unitPrice: number;
   priceQuantity: number;
   laborQuantity: number;
+  currency: string;
 }

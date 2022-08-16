@@ -29,17 +29,17 @@ describe('DiscoverySearchService', () => {
         {
           provider: 'traser',
           version: '',
-          data: <any>{ column3Price: 11.11, uom: 'C', uomQuantity: 100 },
-          files: undefined,
+          data: <any>{ column3Price: 11.11, uom: 'C', uomQuantity: 100, currency: 'USD' },
+          files: undefined
         },
       ],
       product: {
         productId: 'abc123',
         name: 'classy hammer',
         description: 'hammer time',
-        line: '',
+        line: 'hammer line',
         class: 'classy hammer',
-        type: '',
+        type: 'hammer type',
         manufacturerName: 'MC Hammer',
         parentManufacturer: '',
         material: '',
@@ -71,6 +71,11 @@ describe('DiscoverySearchService', () => {
       pricePerUnit: '100',
       laborQuantity: 100,
       priceQuantity: 100,
+      productLine: 'hammer line',
+      productType: 'hammer type',
+      materialName: 'spam spam bacon eggs',
+      componentGroup: 'spam spam sausage eggs spam bacon and spam',
+      currency: 'USD'
     };
 
     TestBed.configureTestingModule({
@@ -402,6 +407,36 @@ describe('DiscoverySearchService', () => {
     });
   });
 
+  describe('getMultipleItemsDetails()', () => {
+    it('should send a POST request to the component endpoint and return a list of mapped topaz view models', () => {
+      const config = TestBed.inject(DiscoveryDataAccessConfig);
+      config.topazDiscoveryURI = 'https://topazdomain/consumer/v3';
+      const subject = TestBed.inject(DiscoverySearchService);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const itemIds = ['abc', '123'];
+      let expectedMappedItems = null;
+      const mapSpy = spyOn<any>(subject, 'mapTopazResponseToViewModel').and.callThrough();
+      const mockTopazItemResponse2 = mockTopazItemResponse;
+      mockTopazItemResponse2.componentId = 'foo2';
+      const mappedTopazViewModel2 = mappedTopazViewModel;
+      mappedTopazViewModel2.id = 'foo2';
+      mappedTopazViewModel2.fittingEntryID = 'foo2';
+      const itemResponseArray = [mockTopazItemResponse, mockTopazItemResponse2];
+      const mappedTopazViewModelArray = [mappedTopazViewModel, mappedTopazViewModel2];
+
+      subject.getMultipleItemsDetails(itemIds).subscribe((items) => (expectedMappedItems = items));
+      const expectedURL = `${config.topazDiscoveryURI}/Components`;
+      const testRequest = httpTestingController.expectOne(expectedURL);
+      testRequest.flush({ items: itemResponseArray });
+
+      expect(expectedMappedItems).toEqual(mappedTopazViewModelArray); 
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(expectedURL);
+      expect(testRequest.request.body).toEqual({ ComponentIds: itemIds });
+      expect(mapSpy).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe('mapTopazToSearchResultViewModel()', () => {
     it('should return an empty object if the response item is null', () => {
       const subject = TestBed.inject(DiscoverySearchService);
@@ -484,6 +519,18 @@ describe('DiscoverySearchService', () => {
         mockTopazItemResponse.contributors[0].data = { accubidLabor: 1.11, uom: 'M', uomQuantity: 1000 } as any;
         const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
         expect(result.laborQuantity).toEqual(1000);
+      });
+
+      it('should map "product.line" to "productLine"', () => {
+        const subject = TestBed.inject(DiscoverySearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        expect(result.productLine).toEqual("hammer line");
+      });
+
+      it('should map "attributes.material" to "materialName"', () => {
+        const subject = TestBed.inject(DiscoverySearchService);
+        const result = subject.mapTopazResponseToViewModel(mockTopazItemResponse);
+        expect(result.materialName).toEqual("spam spam bacon eggs");
       });
     });
 

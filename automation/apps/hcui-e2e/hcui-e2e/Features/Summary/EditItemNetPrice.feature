@@ -7,12 +7,12 @@ Scenario: Edit net price - custom item
 	And the estimator has selected to continue without drawing
 	And the estimator creates and commits custom items with following data:
 		| itemDescription | catalogueNumber | itemIs      | quantity | sizeOne | sizeTwo | sizeThree | itemType  | manufacturer  | price | priceLaborUnit | labor |
-		| CustomItem1     | Cat123          | LengthBased | 3.33     | 1       | 2       | 3         | Cable     | Manufacturer1 | 9.99  | 10             | 2.250 |
-    | CustomItem2     | Cat456          | CountBased  | 100      | 1/4     | 2/3     |           | Connector | Manufacturer2 | 4.44  | 20             | 9.999 |
+		| CustomItem1     | Cat123          | LengthBased | 3.33     | 1       | 2       | 3         | Cable     | Manufacturer1 | 9.99  | 1             | 2.250 |
+    | CustomItem2     | Cat456          | CountBased  | 100      | 1/4     | 2/3     |           | Connector | Manufacturer2 | 4.44  | 1             | 9.999 |
   And the estimator navigates to Summary
 	When the estimator changes net price for the item 
-	Then the discount multiplier for the item is correct
-	And the total price for the item is correct
+	Then the discount multiplier for the custom item is correct
+	And the total price for the custom item is correct
 
 	Examples:
 		| regionIndustry |
