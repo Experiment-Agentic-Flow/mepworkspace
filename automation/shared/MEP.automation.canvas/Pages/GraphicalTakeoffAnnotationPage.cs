@@ -17,11 +17,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _annotationCanvas = By.ClassName("upper-canvas");
     private By _rectangleAnnotationButton = By.Id("canvasToolRectangle");
     private By _lengthAnnotationButton = By.Id("canvasToolLength");
+    private By _byVerticalLengthTextField = By.Id("adderElevationInput");
 
     // IWebElement elements
     public IWebElement annotationCanvas => WebDriver.FindElement(_annotationCanvas);
     private IWebElement rectangleAnnotationButton => WebDriver.FindElement(_rectangleAnnotationButton);
     private IWebElement lengthAnnotationButton => WebDriver.FindElement(_lengthAnnotationButton);
+    private IWebElement VerticalLengthTextField => WebDriver.FindElement(_byVerticalLengthTextField);
 
     // Methods
     public void ClickAnnotationIconDrawToolbar(string annotationType)
@@ -41,5 +43,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
         break;
       }
     }
+      public void SendKeysVerticalLengthTextField(string verticalLengthValue) => ActionsHelper.SendKeys(VerticalLengthTextField, verticalLengthValue);
+
   }
 }

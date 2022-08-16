@@ -26,5 +26,11 @@ namespace MEP.automation.graphicalTakeoff.Helper
       actions.KeyDown(Keys.Escape).KeyUp(Keys.Escape).Perform();
     }
 
+    public void ToggleVerticalTakeoffShortcut()
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.KeyDown(Keys.Space).Perform();
+    }
+
   }
 }

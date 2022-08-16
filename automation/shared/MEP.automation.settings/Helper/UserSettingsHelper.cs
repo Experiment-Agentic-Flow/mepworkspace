@@ -1,0 +1,35 @@
+using MEP.automation.core;
+using MEP.automation.settings.Pages;
+
+namespace MEP.automation.settings.Helper
+{
+  public class UserSettingsHelper
+  {
+    private WebDriverManager _webDriverManager;
+    private UserSettingsPage _userSettingsPage;
+
+    public UserSettingsHelper(WebDriverManager webDriverManager)
+    {
+      _webDriverManager = webDriverManager;
+      _userSettingsPage = new UserSettingsPage(webDriverManager);
+    }
+
+    public void UserSettingsSelectVerticalLength(string verticalLengthType)
+    {
+      _userSettingsPage.ClickUserSettingsTab();
+
+        switch (verticalLengthType)
+        {
+          case "adders":
+          _userSettingsPage.ClickAddersRadioButton();
+            break;
+          case "elevation":
+          _userSettingsPage.ClickElevationRadioButton();
+            break;
+          default:
+            break;
+        }
+    }
+
+  }
+}
