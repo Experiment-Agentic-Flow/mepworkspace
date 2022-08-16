@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FieldInfo, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ListManagerComponent } from 'libs/ecui/ui-common/src/lib/components/list-manager/list-manager.component';
 //import { ListManagerComponent } from '@hcworkspace/ecui/ui-common';
 
@@ -12,6 +12,7 @@ export class CostLibraryImportOptions {
   columnHeadings: string[] = [];
   mappedFields: string[] = [];
   availableFields: string[] = [];
+  availableFieldInfos: FieldInfo[];
   file: any; //the file object from the file input element
 }
 
@@ -25,7 +26,7 @@ export class CostLibraryImportOptions {
   ]
 })
 export class CostLibraryImportPopupComponent implements OnInit, OnDestroy {
-  private _costLibraryImportOptions: CostLibraryImportOptions;
+  private _costLibraryImportOptions: CostLibraryImportOptions = new CostLibraryImportOptions();
   @Input() 
   set costLibraryImportOptions(options: CostLibraryImportOptions) {
     this._costLibraryImportOptions = CostLibraryImportPopupComponent.deepCopy(options);
@@ -55,7 +56,7 @@ export class CostLibraryImportPopupComponent implements OnInit, OnDestroy {
     this.okText = this.translation.translate("ok");
     this.cancelText = this.translation.translate("cancel");
     //this.titleText = this.translation.translate("importOptions.importCostLibrary");
-    //this.hasColumnHeadingsText = this.translation.translate("importOptions.myFileHasColumnHeadings");
+    //this.hasColumnHeadingsText = this.translation.translate("importOptions.myDataHasColumnHeaders");
   }
 
   languageChanged() {
