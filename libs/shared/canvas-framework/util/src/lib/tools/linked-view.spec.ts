@@ -9,7 +9,7 @@ import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -42,7 +42,7 @@ describe('LinkedViewTool', () => {
     ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.linkedView;
     ActiveTool.tool.paused = false;
-    spyOn(CallbackHandler, 'invoke');
+    spyOn(CallbackInvoker, 'invoke');
     spyOn(Utilities,"resetActiveTool").and.returnValue();
   });
 
@@ -136,7 +136,7 @@ describe('LinkedViewTool', () => {
       expect(ObjectUtils.generateGuid).toHaveBeenCalled();
       expect((ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.argsFor(0)).toEqual([event.e]);
       expect(ActiveCanvas.backgroundCanvas.getCanvasPanZoom).toHaveBeenCalled();
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
         name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
         type: 'notify',
         data: {
@@ -197,6 +197,3 @@ describe('LinkedViewTool', () => {
   });
 
 });
-
-
-

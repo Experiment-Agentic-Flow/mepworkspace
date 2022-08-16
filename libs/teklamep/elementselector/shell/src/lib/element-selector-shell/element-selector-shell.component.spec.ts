@@ -35,17 +35,14 @@ import {
   SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
 import * as actions from '../+state/elementselector-shell.actions';
-import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { HttpErrorResponse } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
-import { emptyString } from '@hcworkspace/teklamep/elementselector/util';
 import { By } from '@angular/platform-browser';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
-import { BehaviorSubject } from 'rxjs';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { BehaviorSubject } from 'rxjs';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
@@ -55,7 +52,6 @@ describe('ElementSelectorShellComponent', () => {
     filters: FiltersState;
     editComponent: EditComponentState;
     selectedItem: SelectedItemState;
-    userInfo: fromSharedState.UserInfoState;
   }>;
 
   let component: ElementSelectorShellComponent;
@@ -161,16 +157,6 @@ describe('ElementSelectorShellComponent', () => {
       properties: [],
       trimbleId: 'test_trimbleId',
     },
-    userInfo: {
-      user: {
-        country: emptyString,
-        email: emptyString,
-        firstName: emptyString,
-        id: emptyString,
-        lastName: emptyString,
-        signUpDate: 0,
-      },
-    },
   };
 
   beforeEach(() => {
@@ -228,7 +214,6 @@ describe('ElementSelectorShellComponent', () => {
         filters: FiltersState;
         editComponent: EditComponentState;
         selectedItem: SelectedItemState;
-        userInfo: fromSharedState.UserInfoState;
       }>
     >(Store) as MockStore<{
       Error: ErrorState;
@@ -237,7 +222,6 @@ describe('ElementSelectorShellComponent', () => {
       filters: FiltersState;
       editComponent: EditComponentState;
       selectedItem: SelectedItemState;
-      userInfo: fromSharedState.UserInfoState;
     }>;
     fixture = TestBed.createComponent(ElementSelectorShellComponent);
     component = fixture.componentInstance;
@@ -308,6 +292,7 @@ describe('ElementSelectorShellComponent', () => {
     spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(() => {});
     spyOn(component as any, 'initialize').and.callFake(() => {});
     spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
+    spyOn(component as any, 'setupDataSharing').and.callFake(() => {});
     spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
     component.boundObjectName = 'bndObjName';
     window[component.boundObjectName] = {
@@ -326,6 +311,7 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).initialize).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
+    expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
   });
 
   using
@@ -600,73 +586,15 @@ describe('ElementSelectorShellComponent', () => {
     );
   });
 
-  it('SetupGainsight', () => {
-    const testUserDetials: UserDetails = {
-      localization: 'en',
-      email: 'test@mock.com',
-      firstName: 'mockFirstName',
-      id: 'mockId',
-      lastName: 'mockLastName',
-    };
-    spyOn((component as any).identifyService, 'setupAptrinsic');
-
-    store.setState({
-      ...mockedState,
-      userInfo: { ...mockedState.userInfo, user: testUserDetials },
-    });
-    spyOn((component as any).userInfoStore, 'dispatch');
-
-    (component as any).setupGainsight();
-
-    expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
-      testUserDetials,
-      IdentifyService.defaultESAccount,
-      'gainsightTestKey'
-    );
-    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
-  });
-
-  using
-    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0], [undefined, 0, 0])
-    .it('setupDataSharing', (consentValue, showModalCalls, gainsightCalls) => {
-      spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
-
-      spyOn((component as any).dataSharingService, 'showModal');
-
-      var spy = spyOn(component as any, 'setupGainsight');
-
-      (component as any).setupDataSharing();
-
-      expect(spy).toHaveBeenCalledTimes(gainsightCalls);
-      expect((component as any).dataSharingService.showModal).toHaveBeenCalledTimes(showModalCalls);
-    });
-
-  using.cases([true, 1], [false, 0]).it('setupDataSharing consent subscribe', (consentValue, gainsightCalls) => {
-    spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue('false');
-    (component as any).dataSharingService.consent = new BehaviorSubject(consentValue);
-
-    var setupSpy = spyOn(component as any, 'setupGainsight');
-    spyOn((component as any).aptrinsicService, 'shouldTrackData');
+  it('setupDataSharing', () => {
+    let emittedConsent = undefined;
+    (component as any).gainsightHelper.consent = new BehaviorSubject(true);
+    (component as any).gainsightHelper.consent.subscribe((consent: any) => (emittedConsent = consent));
+    const spy = spyOn((component as any).gainsightHelper, 'setupDataSharing');
 
     (component as any).setupDataSharing();
 
-    expect(setupSpy).toHaveBeenCalledTimes(gainsightCalls);
-    expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
-  });
-
-  it('setupDataSharing consent call bound object method', () => {
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setDataSharingConsent(param: string) {
-        return param;
-      },
-    };
-    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-    component.consent = false;
-    (component as any).dataSharingService.consent = new BehaviorSubject(false);
-
-    (component as any).setupDataSharing();
-
-    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalled();
+    expect(emittedConsent).toBeTruthy();
   });
 });

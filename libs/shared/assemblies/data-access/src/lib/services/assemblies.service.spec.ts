@@ -1,6 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Assembly, AssemblyFolderResponse, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolderResponse } from '@hcworkspace/shared/assemblies/model';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from './assemblies.service';
 
@@ -72,7 +72,7 @@ describe('AssembliesService', () => {
       const result = [];
       assembliesService.getFoldersByParentId('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://asset.service/folder/folders/123-tt894-sjjf-3756');
+      const request = httpTestingController.expectOne('http://asset.service/folders/123-tt894-sjjf-3756');
       request.flush(assembliesFolders);
 
       expect(request.request.method).toEqual('GET');
@@ -148,7 +148,7 @@ describe('AssembliesService', () => {
 
       assembliesService.addNewFolder('new', '123').subscribe();
 
-      const request = httpTestingController.expectOne('http://asset.service/folder/folders/create');
+      const request = httpTestingController.expectOne('http://asset.service/folders');
 
       expect(request.request.method).toEqual('POST');
     });
@@ -164,7 +164,7 @@ describe('AssembliesService', () => {
       const result = [];
       assembliesService.addNewFolder('new', '123').subscribe((res) => result.push(res));;
 
-      const request = httpTestingController.expectOne('http://asset.service/folder/folders/create');
+      const request = httpTestingController.expectOne('http://asset.service/folders');
       request.flush(resultFolder);
 
       expect(request.request.method).toEqual('POST');
@@ -187,7 +187,7 @@ describe('AssembliesService', () => {
       assembliesService.deleteAssembliesFolder('123-tt894-sjjf-3756').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
-        'http://customassemblies.service/folder/folders/delete?folderId=123-tt894-sjjf-3756'
+        'http://customassemblies.service/folders?folderId=123-tt894-sjjf-3756'
       );
       request.flush('');
 

@@ -1,0 +1,137 @@
+import { Injectable } from '@angular/core';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { catchError, switchMap, withLatestFrom, map } from 'rxjs/operators';
+import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
+import * as AutomaticFittingsActions from './automatic-fittings.actions';
+import cloneDeep from 'lodash/cloneDeep';
+import { TranslocoService } from '@ngneat/transloco';
+import { Observable, of, zip } from 'rxjs';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { NodeSolverService } from '../services/nodesolver.service';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { AutomaticFittingsFacade } from './automatic-fittings.facade';
+
+@Injectable()
+export class AutomaticFittingsEffects {
+  getConnectorPoints$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.getConnectorPoints),
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      map(([action, currentAnnotation]) => {
+        const connectorPoints = this.automaticFittingsSolverService.getConnectorPoints(currentAnnotation);
+        return AutomaticFittingsActions.getAnnotationDetails({
+          connectorPoints: connectorPoints,
+          estimateLineItem: action.estimateLineItem,
+        });
+      })
+    )
+  );
+
+  getAnnotationDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.getAnnotationDetails),
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      map(([action, currentAnnotation]) => {
+        let annotationDetails: any;
+        let annotationDetailsList: any[] = [];
+
+        action.connectorPoints.forEach((connectorPoint) => {
+          annotationDetails = this.automaticFittingsSolverService.getAnnotationDetails(
+            connectorPoint,
+            currentAnnotation
+          );
+          annotationDetailsList.push(annotationDetails);
+        });
+
+        return AutomaticFittingsActions.getNodeSolverSolution({
+          annotationDetails: annotationDetailsList,
+          estimateLineItem: action.estimateLineItem,
+        });
+      })
+    )
+  );
+
+  getNodeSolverSolution$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.getNodeSolverSolution),
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      switchMap(([action, currentAnnotation]) => {
+        let nodeResponse: Observable<any>[] = [];
+
+        action.annotationDetails.forEach((detail) => {
+          const response = this.nodeSolverService.getSolution(detail.jsonNode).pipe(
+            map((response) => {
+              return { ...response, connectorId: detail.connectorId, bendAngle: detail.bendAngle };
+            })
+          );
+          nodeResponse.push(response);
+        });
+
+        return zip(...nodeResponse).pipe(
+          map((nsResults) => {
+            const lineItemsBends: EstimateLineItem[] = [];
+
+            this.automaticFittingsFacade.setNodeSolverResults(nsResults);
+
+            nsResults.forEach((nodeResult) => {
+              const angle = this.automaticFittingsSolverService.getAngleFromNodeSolverResult(nodeResult);
+              const lineItemBendSolution = this.automaticFittingsSolverService.getLineItemBendSolution(
+                angle ?? nodeResult.bendAngle,
+                currentAnnotation.id,
+                nodeResult.connectorId,
+                action.estimateLineItem
+              );
+
+              lineItemsBends.push(lineItemBendSolution);
+            });
+
+            return AutomaticFittingsActions.generateAutomaticFittings({
+              estimateLineItem: action.estimateLineItem,
+              automaticFittings: lineItemsBends,
+            });
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            return of(AutomaticFittingsActions.generateAutomaticFittingsFailure({ error: error }));
+          })
+        );
+      })
+    )
+  );
+
+  updateAnnotationGroupAndCreateFittings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutomaticFittingsActions.generateAutomaticFittings),
+      withLatestFrom(this.annotationsFacade.currentAnnotation$),
+      map(([action, currentAnnotation]) => {
+        const currentAnnotationCopy: AnnotationGroup = cloneDeep(currentAnnotation);
+        action.automaticFittings.forEach((eli) => {
+          const annotationToBeMapped = currentAnnotationCopy.annotations.find(
+            (annotation) => annotation.id === eli.annotationId
+          );
+          if (annotationToBeMapped) {
+            annotationToBeMapped.takeoffId = eli.id;
+          }
+        });
+
+        this.annotationsFacade.updateCurrentAnnotationGroup(currentAnnotationCopy);
+        return AutomaticFittingsActions.generateAutomaticFittingsSuccess({
+          estimateLineItem: action.estimateLineItem,
+          automaticFittings: action.automaticFittings,
+        });
+      })
+    )
+  );
+
+  constructor(
+    private readonly actions$: Actions,
+    private annotationsFacade: AnnotationsFacade,
+    private automaticFittingsFacade: AutomaticFittingsFacade,
+    private automaticFittingsSolverService: AutomaticFittingsSolverService,
+    private nodeSolverService: NodeSolverService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
+  ) {}
+}
