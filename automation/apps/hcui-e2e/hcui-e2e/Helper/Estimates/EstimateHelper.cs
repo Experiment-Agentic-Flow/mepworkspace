@@ -191,7 +191,7 @@ namespace MEP.automation.estimate.Helper.Estimates
       _estimatePopUpPage.ClickCancelButton();
     }
 
-    public void CreateEstimateFromProjectPageSelectExistingProject(string ProjectName, string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
+    public void CreateEstimateFromProjectPageSelectExistingProject(string projectName, string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
     {
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
 
@@ -215,11 +215,11 @@ namespace MEP.automation.estimate.Helper.Estimates
         _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
       }
 
-      _estimatePopUpPage.SelectProject(ProjectName);
+      _estimatePopUpPage.SelectProject(projectName);
       _estimatePopUpPage.ClickCreateButton();
     }
 
-    public void CancelEstimateFromProjectPageSelectExistingProject(string ProjectName, string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
+    public void CancelEstimateFromProjectPageSelectExistingProject(string projectName, string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
     {
       
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
@@ -244,7 +244,7 @@ namespace MEP.automation.estimate.Helper.Estimates
         _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
       }
 
-      _estimatePopUpPage.SelectProject(ProjectName);
+      _estimatePopUpPage.SelectProject(projectName);
 
       _estimatePopUpPage.ClickCancelButton();
     }

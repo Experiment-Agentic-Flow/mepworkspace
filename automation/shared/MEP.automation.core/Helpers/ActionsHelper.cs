@@ -206,8 +206,21 @@ namespace MEP.automation.core.Helper
         return false;
       }
     }
+    public void ClickOnMatchingText(IWebElement elementName, string matchingText, IReadOnlyCollection<IWebElement> elementNames)
+    {
+      _waitHelper.WaitUntilElementToBeClickable(elementName);
 
-    public void Click(IList<IWebElement> projectsOptions, string projectname, double mINUTE)
+      elementNames.First(x => x.Text == matchingText).Click();
+    }
+
+    public void MoveToElementAtOffsetClick(IWebElement elementName, By locator, int x, int y, double maxWaitMs = Times.MINUTE)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      actions.MoveToElement(elementName, x, y).Click().Build().Perform();
+    }
+      public void Click(IList<IWebElement> projectsOptions, string projectname, double mINUTE)
     {
       throw new NotImplementedException();
     }
