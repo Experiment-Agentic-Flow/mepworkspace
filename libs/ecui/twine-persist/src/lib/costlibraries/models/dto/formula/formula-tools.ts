@@ -310,7 +310,7 @@ export class FormulaTools {
         formula.variables.push(formulaVariable);
         formula.formulaMetaData = new FormulaMetaData();
         formula.formulaMetaData.variablesUsed = [formulaVariable.name];
-
+        formula.formulaMetaData.isAutoFormula = true;
         return formula;
     }
 

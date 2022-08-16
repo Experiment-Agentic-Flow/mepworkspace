@@ -22,7 +22,7 @@ export class AssemblyLibrarySearchService {
     searchString: string
   ): Observable<AssemblyLibrarySearchResponse> {
 
-    return this.httpClient.get<any>(`${this.config.assetServiceURI}/file/files/search?searchString=${searchString}&size=${resultSetsize}&from=${startFrom}`).pipe(
+    return this.httpClient.get<any>(`${this.config.assetServiceURI}/file/search?searchString=${searchString}&size=${resultSetsize}&from=${startFrom}`).pipe(
       map((response) => {
       const searchResponse: AssemblyLibrarySearchResponse = {
         totalItems: response.count,

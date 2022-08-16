@@ -3,8 +3,8 @@ Feature: AddItemsWithWBS
 
 @Ignore
 Scenario: Create an item with WBS
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   When the estimator creates and commits a custom item with WBS
 		| itemDescription | catalogueNumber | itemIs      | quantity | WBS     | sizeOne | sizeTwo | sizeThree | itemType | manufacturer  | price | priceLaborUnit | labor |
@@ -25,8 +25,8 @@ Scenario: Create an item with WBS
 
 @Ignore
 Scenario: WBS values are retained in the slider across different takeoff
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   When the estimator creates and commits a custom item with WBS
 		| itemDescription | catalogueNumber | itemIs      | quantity | WBS     | sizeOne | sizeTwo | sizeThree | itemType | manufacturer  | price | priceLaborUnit | labor |
@@ -46,14 +46,14 @@ Scenario: WBS values are retained in the slider across different takeoff
 
 @Ignore
 Scenario: WBS values are not retained in the slider when coming back to estimates
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   When the estimator creates and commits a custom item with WBS
 		| itemDescription | catalogueNumber | itemIs      | quantity | WBS     | sizeOne | sizeTwo | sizeThree | itemType | manufacturer  | price | priceLaborUnit | labor |
 		| CustomItem1     | Cat123          | LengthBased | 3.33     | Floor1  | 1       | 2       | 3         | Cable    | Manufacturer1 | 9.99  | 10             | 2.250 |
 		| CustomItem2     | Cat456          | CountBased  | 100      | Floor2 | 1/4     | 2/3     |           | Connector | Manufacturer2 | 4.44  | 20             | 9.999 |
-  And the user clicks on estimates link and open the estimate again
+  And the estimator clicks on estimates link and open the estimate again
   Then WBS values are not retained in the sliders
     Examples:
 		| regionIndustry |
