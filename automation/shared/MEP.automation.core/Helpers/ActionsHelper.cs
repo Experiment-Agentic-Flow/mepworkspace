@@ -1,11 +1,6 @@
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
-<<<<<<< HEAD
-using SpecFlow.Internal.Json;
-=======
->>>>>>> develop
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;

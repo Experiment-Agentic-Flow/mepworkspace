@@ -1,9 +1,6 @@
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData;
-using MEP.automation.core.Helper;
-using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -15,43 +12,44 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
   public class PrimaryAutoCountFeatureSteps
   {
     //Data
-    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[0];
-    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[1];
-    CanvasDrawings canvasDrawings = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
+    CanvasCoordinates xy325CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[7];
+    CanvasCoordinates xy290CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[6];
+    CanvasCoordinates xy360CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[9];
+    CanvasCoordinates xy350CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[8];
 
 
-    private DrawingsHelper _drawingsHelper;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-    private WaitHelper _waitHelper;
+    private GraphicalTakeoffAutoCountHelper _graphicalTakeoffAutoCountHelper;
+
 
     public PrimaryAutoCountFeatureSteps
       (
-      DrawingsHelper drawingsHelper,
-      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-      CanvasAnnotationHelper canvasAnnotationHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-      WaitHelper waitHelper
+
+      GraphicalTakeoffAutoCountHelper graphicalTakeoffAutoCountHelper
+
       )
     {
-      _drawingsHelper = drawingsHelper;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _canvasAnnotationHelper = canvasAnnotationHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _waitHelper = waitHelper;
+
+      _graphicalTakeoffAutoCountHelper = graphicalTakeoffAutoCountHelper;
+
     }
 
     [When(@"the estimator creates a new Primary AutoCount search with default layer and style")]
     public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerAndStyle()
     {
-      ScenarioContext.Current.Pending();
+      int[] xyCoords = {
+        //start xy
+        xy325CanvasCoordinates.xCoord,
+        xy290CanvasCoordinates.yCoord,
+        //end xy
+        xy360CanvasCoordinates.xCoord,
+        xy350CanvasCoordinates.yCoord
+      };
+
+      string primarySearchName = "A1 90 Rotation 90%";
+
+      _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters ("AutoCount", "newPrimarySearch",
+                                       xyCoords, primarySearchName, 293, RotationOption.OriginalRotation,
+                                       0, 0, 0 );
     }
 
     [When(@"the estimator draws search result")]

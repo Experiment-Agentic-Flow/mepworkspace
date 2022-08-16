@@ -2,11 +2,17 @@ using MEP.automation.core;
 using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
-using System;
 using System.Collections.Generic;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
+  public enum RotationOption
+  {
+    OriginalRotation,
+    NinetyDegrees,
+    CustomRotations
+  }
+
   public class GraphicalTakeoffAutoCountPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
@@ -43,13 +49,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement autoCountSidePanelPrimarySearchName => WebDriver.FindElements(_autoCountSidePanelPrimarySearchName)[1];
     private IWebElement autoCountSidePanelPrimarySearchCount => WebDriver.FindElements(_autoCountSidePanelPrimarySearchCount)[1];
 
-    public enum RotationOption
-    {
-      OriginalRotation,
-      NinetyDegrees,
-      CustomRotations
-    }
-
     // Methods
     public void ClickNewSearchAutoCountButton() => ActionsHelper.Click(newSearchAutoCountButton);
     public void ClickRepeatSearchSidePanelButton() => ActionsHelper.Click(repeatSearchAutoCountButton);
@@ -74,17 +73,15 @@ namespace MEP.automation.graphicalTakeoff.Pages
           break;
 
         default:
-          rotationOptionText = "Annotation Type is invalid !!!";
-        break;
+          rotationOptionText = "Original Rotation";
+          break;
       }
 
       ActionsHelper.ClickOnMatchingText(itemToSelectInRotationOptionDropdown, rotationOptionText, elementNames: new List<IWebElement>());
     }
-
     public void ClickCreateSearchButtonModalAutoCount() => ActionsHelper.Click(createSearchButtonModalAutoCount);
     public string ReturnTextAutoCountSearchName() => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchName, _autoCountSidePanelPrimarySearchName);
     public string ReturTextnAutoCountSearchCount() => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchCount, _autoCountSidePanelPrimarySearchCount);
-
     public void SliderConfidencePercent(int confidenceSliderValue)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
