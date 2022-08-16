@@ -162,7 +162,7 @@ Scenario: Draw unlinked length annotation with adder vertical length by context 
   #And the estimator sets vertical mode to adders
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style with <adderValue> by context menu
-  # Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  Then the estimator validates the unlinked length with adders via Annotation Properties Side Panel for <unitOfMeasure>  
 
         Examples: 
     | regionIndustry | unitOfMeasure                | adderValue |
@@ -177,15 +177,11 @@ Scenario: Draw unlinked length annotation with adder vertical length by shortcut
   When the estimator draws three segment unlinked length annotation on default layer with default style
   And the estimator activates adders mode by shortcut key when in run 
   And the estimator applies <adderValue>
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>
 
         Examples: 
     | regionIndustry | unitOfMeasure                | adderValue |
-    | LcSelenium     | Imperial (feet, inches)      | 0.5        |
     | LcSelenium     | Imperial (feet, inches)      | 10.5       |
-    | LcSelenium     | Imperial (feet, inches)      | 50.55      |
-    | LcSelenium     | Metric (centimeters, meters) | 5          |
-    | LcSelenium     | Metric (centimeters, meters) | 50.55      |
     | LcSelenium     | Metric (centimeters, meters) | 33.33      |
 
 @ignore @updateVerticalAdderUnlinkedLength
