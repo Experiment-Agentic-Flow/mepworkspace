@@ -345,14 +345,20 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this._chipWbsHierarchies = undefined;
           this.busy = false;
 
-          const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, systemWbsTypes);          
+          const wbsTypesForImport: WbsTypeVM[] = [];
+          systemWbsTypes.forEach(syswt => {
+            if (this.library.wbsTypes.firstOrDefault(lwt => lwt.wbsHierarchyId == syswt.wbsHierarchyId))
+            wbsTypesForImport.push(syswt);
+          });
+
+          const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypesForImport);          
 
           // fieldInfos.forEach((fi, index) => {
           //     console.log("fientry " + index + ": " + fi.fieldDisplayName + ", " + fi.fieldName);
           // });
 
           const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
-          const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(fieldInfos, costTypes, systemWbsTypes, wbsLabel);
+          const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(fieldInfos, costTypes, wbsTypesForImport, wbsLabel);
 
           // costItemDisplayCategories.forEach((dc, index) => {
           //   dc.members.forEach(mem => {
@@ -399,12 +405,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           // });
 
           //wbs fields
-          var libWbsTypes = this.library.wbsTypes;
-          const hierTypes = libWbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! libWbsTypes.firstOrDefault(wtp => wtp.parentId === wt.id));
-          hierTypes.forEach(wt => {
-            af.push(wt.name + " " + this.translation.translate("fieldDisplayNames.wbsItem.code"));
-            af.push(wt.name + " " + this.translation.translate("fieldDisplayNames.wbsItem.name"));
-          });
+          // var libWbsTypes = this.library.wbsTypes;
+          // const hierTypes = libWbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! libWbsTypes.firstOrDefault(wtp => wtp.parentId === wt.id));
+          // hierTypes.forEach(wt => {
+          //   af.push(wt.name + " " + this.translation.translate("fieldDisplayNames.wbsItem.code"));
+          //   af.push(wt.name + " " + this.translation.translate("fieldDisplayNames.wbsItem.name"));
+          // });
         }
       );
   }
@@ -431,25 +437,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     displayCategories.push(category);
 
-    // all the system levelwbs
-
-    const wbsItemFieldName = FieldPath.nameof<Item>("wbsItemsByCode");
-
-    members = [];
-    wbsTypes.forEach(wt => {
-      match = FieldPath.makeObjectPath(wbsItemFieldName, wt.code, FieldPath.nameof<WbsType>("code"));
-      const wbsMember = fields.firstOrDefault((f) => f.fieldName === match);
-      if (wbsMember && wt.wbsHierarchy && wt.wbsHierarchy.wbsTypes.last() == wt){
-        members.push(wbsMember);
-      }
-    });
-
-    members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
-
-    category = new DisplayCategory(wbsCategoryLabel, "ticons ticons-wbs_type", members);
-    displayCategories.push(category);
-
-    // the cost type fields, one secion per type
+    // the costType fields after the item fields, one section per type
     const costItemFieldName = FieldPath.nameof<Item>("costItemsByCode");
 
     costTypes.forEach(ct => {
@@ -475,6 +463,29 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
         displayCategories.push(category);
     });
+
+    // the wbsType fields (code and name only) after the costType fields
+    const wbsItemFieldName = FieldPath.nameof<Item>("wbsItemsByCode");
+
+    // just lowest wbsTypes (e.g. BNi Minor Section)
+    wbsTypes = wbsTypes.filter(wt => (wt.wbsHierarchy && wt.wbsHierarchy.wbsTypes.last() == wt));
+
+    members = [];
+    fields.forEach(fieldInfo => {
+      wbsTypes.forEach(wt => {
+        const codeField = FieldPath.makeObjectPath(wbsItemFieldName, wt.code, FieldPath.nameof<WbsType>("code"));
+        const nameField = FieldPath.makeObjectPath(wbsItemFieldName, wt.code, FieldPath.nameof<WbsType>("name"));
+        if (fieldInfo.fieldName === codeField || fieldInfo.fieldName === nameField) {
+          members.push(fieldInfo);
+        }
+      });
+    });
+
+    members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+
+    category = new DisplayCategory(wbsCategoryLabel, "ticons ticons-wbs_type", members);
+    displayCategories.push(category);
+
 
     displayCategories.forEach(dc => {
         dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
