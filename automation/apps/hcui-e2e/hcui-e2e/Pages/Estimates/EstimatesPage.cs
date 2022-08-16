@@ -80,6 +80,7 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickEstimatesLink()
     {
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("#menuEstimates > div > span.menu-text"), Times.MINUTE);
       NavigationHelper.ClickOnNavigationLink(_estimatesMenu);
       WaitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
     }

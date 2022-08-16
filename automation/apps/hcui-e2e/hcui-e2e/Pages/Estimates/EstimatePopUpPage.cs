@@ -13,7 +13,7 @@ namespace hcui_e2e.Pages
     public Dictionary<string, string> ContentLanguage { get; set; }
     public Dictionary<string, string> LaborUnits { get; set; }
     public Dictionary<string, string> MeasurementUnits { get; set; }
-        public Dictionary<string, string> _projectsOptions { get; set; }
+    public Dictionary<string, string> ProjectsOptions { get; set; }
   }
 
   public class EstimatePopUpPage : BasePageModel

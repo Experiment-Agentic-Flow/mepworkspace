@@ -26,7 +26,7 @@ namespace hcui_e2e.Features.Estimate
     public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string cancelCreateEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    public string ProjectName = "ProjectName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    public string projectName = "ProjectName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
     public EstimateSelectingAnExistingProjectSteps(ProjectHelper projectHelper, ProjectsPage projectsPage,  EstimatesPage estimatesPage, EstimateHelper estimateHelper,
       WebDriverManager webDriverManager, ScenarioContext scenarioContext)
@@ -43,21 +43,21 @@ namespace hcui_e2e.Features.Estimate
     [Given(@"the estimator has created a project")]
     public void GivenTheUserHasCreatedAProject()
     {
-      _projectHelper.CreateProject(ProjectName);
+      _projectHelper.CreateProject(projectName);
       _projectsPage.ClickProjectsLink();
     }
 
     [When(@"the estimator click create estimate,enter valid data, select existing project  and click on create button")]
         public void WhenEstimatorClickCreateEstimateEnterValidDataSelectExistingProjectAndClickOnCreateButton()
         {
-      _estimateHelper.CreateEstimateFromProjectPageSelectExistingProject(ProjectName, _estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+      _estimateHelper.CreateEstimateFromProjectPageSelectExistingProject(projectName, _estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
 
     }
 
     [When(@"the estimator click create estimate,enter valid data, select existing project  and click on cancel button")]
     public void WhenEstimatorClickCreateEstimateEnterValidDataSelectExistingProjectAndClickOnCancelButton()
     {
-      _estimateHelper.CancelEstimateFromProjectPageSelectExistingProject(ProjectName, _estimateSetUp.ScenarioRegionIndustry, cancelCreateEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
+      _estimateHelper.CancelEstimateFromProjectPageSelectExistingProject(projectName, _estimateSetUp.ScenarioRegionIndustry, cancelCreateEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
     }
 
     [Then(@"Estimate is not created and remains in Projects page")]
