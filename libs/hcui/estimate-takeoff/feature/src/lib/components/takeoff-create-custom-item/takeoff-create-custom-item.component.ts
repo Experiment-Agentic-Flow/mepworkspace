@@ -31,6 +31,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 @Component({
@@ -48,7 +49,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   @Output() descriptionChanged = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() isOpenChange = new EventEmitter<boolean>();
-  @Output() takeoffCommitSuccess = new EventEmitter();
+  @Output() takeoffCommitSuccess = new EventEmitter<TakeoffCommittedEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
 
   @Input() alwaysShowClearButtonOnQuantity = false;
@@ -97,6 +98,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   currentAnnotation: AnnotationGroup;
   userId: string;
   userName: string;
+  shouldSaveAnnotation: boolean = false;
 
   //For graphical takeoff need to create id for annotation mapping
   private estimateLineItemId = Guid.create().toString();
@@ -265,6 +267,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
     } else {
+      this.shouldSaveAnnotation = true;
       this.estimateTakeoffFacade.createLineItem(customLineItem);
     }
   }
@@ -402,7 +405,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
-        this.takeoffCommitSuccess.emit();
+        this.takeoffCommitSuccess.emit({ shouldSaveAnnotation: this.shouldSaveAnnotation });
         this.resetPanel();
         this.closePanel();
       });

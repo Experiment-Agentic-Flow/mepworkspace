@@ -14,6 +14,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
@@ -330,11 +331,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isTakeoffPanelOpen$.next(isOpen);
   }
 
-  onTakeoffCommitted() {
-    if (
-      !this.isDevAddTakeoffSagaEnabled ||
-      !(this.isAutoFittingsToggled && this.estimateLineItem.measureType === ItemMeasureType.Length) // saveAnnotaion needs to be called for count items and for length item only if automatic fittings toggle is false
-    ) {
+  onTakeoffCommitted(eventArgs: TakeoffCommittedEventArgs) {
+    if (eventArgs.shouldSaveAnnotation) {
       this.graphicalTakeoffFacade.saveAnnotations();
     }
     this.setQuantityFieldAsReadOnly(false);

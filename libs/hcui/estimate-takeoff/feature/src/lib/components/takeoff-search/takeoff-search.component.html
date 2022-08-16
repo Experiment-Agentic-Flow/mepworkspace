@@ -21,7 +21,7 @@
     (isOpenChange)="onTakeoffItemOpenChange($event)"
     (measureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
     (quantityCleared)="onTakeoffItemQuantityCleared($event)"
-    (takeoffCommitted)="onTakeoffItemCommitted()"
+    (takeoffCommitted)="onTakeoffItemCommitted($event)"
     (takeoffCancelled)="onTakeoffItemCancelled()"
   ></mep-takeoff-item>
 
@@ -37,7 +37,7 @@
     (componentReady)="onTakeoffItemComponentReady($event)"
     (isOpenChange)="onTakeoffItemOpenChange($event)"
     (measureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
-    (takeoffCommitted)="onTakeoffItemCommitted()"
+    (takeoffCommitted)="onTakeoffItemCommitted($event)"
     (takeoffCancelled)="onTakeoffItemCancelled()"
     (takeoffQuantitiesCleared)="onTakeoffItemQuantityCleared($event)"
   ></mep-takeoff-add-assembly>
