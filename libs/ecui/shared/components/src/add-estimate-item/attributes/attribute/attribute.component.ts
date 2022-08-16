@@ -181,7 +181,7 @@ export class AttributeComponent implements OnInit {
       if (this.attribute.expanded) {
         window.setTimeout(() => {
           const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
-          if (filterTextInput) 
+          if (filterTextInput && filterTextInput.focus) 
             filterTextInput.focus();
         }, 5);
       }
@@ -357,7 +357,8 @@ export class AttributeComponent implements OnInit {
 
   clickWbs(index: number) {
     const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
-    if (filterTextInput) filterTextInput.focus();
+    if (filterTextInput && filterTextInput.focus) 
+      filterTextInput.focus();
 
     if (index === 0) {
       //unassign this attribute from the selected Takeoff item

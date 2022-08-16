@@ -3,7 +3,7 @@ import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -70,8 +70,8 @@ describe('DimensionLineTool', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
-    CallbackHandler.invoke = () => {};
-    spyOnAllFunctions(CallbackHandler);
+    CallbackInvoker.invoke = () => {};
+    spyOnAllFunctions(CallbackInvoker);
 
     spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => spyResults.PolarUtils.getPointerOrPolarCoords);
 

@@ -17,10 +17,10 @@ module.exports = function(config) {
       outputDir: '../../testreports/elementselector',
       outputFile: 'elementselector.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../testreports/elementselector/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,

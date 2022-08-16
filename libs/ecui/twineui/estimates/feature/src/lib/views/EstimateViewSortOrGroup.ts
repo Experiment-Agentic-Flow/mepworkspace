@@ -20,17 +20,16 @@ export class EstimateViewSortOrGroup {
             if (EstimateItem.isWbsItemFieldName(selectedField.fieldName)) {
                 const fieldNameWbsItem = selectedField.fieldName.split(".", 2).join(".");
                 sort = new ViewSortInfo(typeId, selectedField.fieldName, selectedField.fieldDisplayName, selectedField.dataType, isGrouping ? GroupMode.HeadTotals : GroupMode.None);
-                sort.groupHeadDescripOrName = new GroupOverrideDescripOrName(descriptionOrNameField, DataType.String, "{{" + fieldNameWbsItem + "." + WbsItem.nameof("code") + "}} - {{" + fieldNameWbsItem + "." + WbsItem.nameof("name") + "}}", unassignedText, fieldNameWbsItem);
+                sort.groupHeadDescripOrName = new GroupOverrideDescripOrName(descriptionOrNameField, DataType.String, "{{" + fieldNameWbsItem + "." + WbsItem.nameof("code") + "}} - {{" + fieldNameWbsItem + "." + WbsItem.nameof("name") + "}}", unassignedText, fieldNameWbsItem, true);
                 sort.groupHeadDescripOrName.fieldNameTestUnassigned = fieldNameWbsItem + "." + WbsItem.nameof("isUnassignedWbsItem");
-            }
-            else {
+            } else {
               // not sure if this is incomplete!
                 const fieldNameTestUnassigned = selectedField.dataType === DataType.Number ? undefined : selectedField.fieldName;
                 const dataTypeMap = {};
                 dataTypeMap[selectedField.fieldName] = selectedField.dataType;
-                const groupHeadDescripOrName = new GroupOverrideDescripOrName(descriptionOrNameField, DataType.String, "{{" + selectedField.fieldName + "}}", unassignedText, fieldNameTestUnassigned, dataTypeMap);
+                const groupHeadDescripOrName = new GroupOverrideDescripOrName(descriptionOrNameField, DataType.String, "{{" + selectedField.fieldName + "}}", unassignedText, fieldNameTestUnassigned, false, dataTypeMap);
                 if (selectedField.dataType === DataType.Boolean) {
-                  groupHeadDescripOrName.fieldNameTestUnassigned = selectedField.fieldName;
+                    groupHeadDescripOrName.fieldNameTestUnassigned = selectedField.fieldName;
                 }
                 sort = new ViewSortInfo(typeId, selectedField.fieldName, selectedField.fieldDisplayName, selectedField.dataType, isGrouping ? GroupMode.HeadTotals : GroupMode.None, groupHeadDescripOrName, null, null, null);
             }

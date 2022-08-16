@@ -1,4 +1,4 @@
-<div class="row h-100" (click)="spreadsheet?.hideContextMenu();" (keyup)="spreadsheet?.hideContextMenu();" [style.backgroundColor]="'white'" *transloco="let tl; read: 'estimates.estimate'">
+<div class="row h-100" (click)="spreadsheet?.hideContextMenu();" (keyup)="spreadsheet?.hideContextMenu();" [style.backgroundColor]="'white'" *transloco="let tl;">
   <div *ngIf="displayingManageTotalsPagePanel">
     <twineworkspace-manage-totalspageitem
       #manageTotalsPageItem
@@ -28,7 +28,7 @@
             <view-manager
             [id]="'allDetailsViewCombobox'"
             [itemsSource]="views"
-            [selectedValue]="selectedEstimateView"
+            [selectedValue]="selectedEstimateViewId"
             keyPath="id"
             textPath="name"
             height="48px"
@@ -37,6 +37,7 @@
             menuHeight="410px"
             icon="arrow_drop_down"
             [includeWbsTable]="includeWbsTableInViewManager"
+            [includeTotalsByWbsSection]="includeTotalsByWbsInViewManager"
             [edited]="viewHasBeenEdited"
             [viewManaged]="viewMenuResult"
             [defaultViewId]="viewInfoLoader.getDefaultViewId()"
@@ -48,8 +49,8 @@
         </div>
         <div *ngIf="viewTypeIsEstimateItem" id="estimate-add-item-button" class="col-auto pl-3 pr-4">
             <primary-button
-            text="+ {{ tl('addItemsButton') }}"
-            title="{{ tl('addItemsButton') }}"
+            text="+ {{ tl('estimates.estimate.addItemsButton') }}"
+            title="{{ tl('estimates.estimate.addItemsButton') }}"
             [rightIcon]="false"
             isButtonMedium="true"
             height="2.5em"
@@ -59,8 +60,8 @@
         </div>
         <div *ngIf="viewTypeIsTotalsPageItem" id="totalspage-manage-button" class="col-auto pl-3 pr-4">
             <primary-button
-            text="{{ tl('manageTotalsPage.manageButton')}}"
-            title="{{ tl('manageTotalsPage.manageButton')}}"
+            text="{{ tl('estimates.estimate.manageTotalsPage.manageButton')}}"
+            title="{{ tl('estimates.estimate.manageTotalsPage.manageButton')}}"
             [rightIcon]="false"
             isButtonMedium="true"
             height="2.5em"
@@ -255,7 +256,7 @@
 
                   <twineworkspace-group-sort-panel
                       *ngSwitchCase="'groupSort'"
-                      [selectedView]="selectedEstimateView"
+                      [selectedViewId]="selectedEstimateViewId"
                       [allViewSortInfo]="chipHelper.allViewSortInfo"
                       [recTypeId]="estimateItemRecTypeId"
                       [descriptionOrNameField]="descriptionOrNameField"
@@ -263,7 +264,7 @@
                       (onEditingViewSortInfo)="chipHelper.displayViewSortInfoChip($event)"
                       [deleteSortedChip]="chipHelper.deleteSortedChip"
                       [isActive]="activeSidePanelIsGroupSort"
-                      showTrashIcon="true"
+                      [showTrashIcon]="true"
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [createGroupOrSortHeadingTotals]="createGroupOrSortHeadingTotals"
                       (sortRemoved)="chipHelper.onRemoveChip($event)"
@@ -279,7 +280,7 @@
                       [isActive]="activeSidePanelIsFilter"
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [isCssNoBorder]="false"
-                      showTrashIcon="true"
+                      [showTrashIcon]="true"
                       (conditionsUpdated)="chipHelper.updateViewConditionInfo($event)"
                       (editingInfoAdded)="chipHelper.displayViewConditionInfoChip($event)"
                       (editingInfoUpdated)="viewState.conditionUpdated()"
@@ -409,12 +410,12 @@
       style="width: 360px; height: 170px; margin: 200px auto auto auto; padding: 24px;"
       id="deleted-modal"
     >
-      <div class="modal-title flex-column">{{ tl('deletedEstimate.title') }}</div>
-      <div class="modal-line flex-column" style="padding: 15px 0 0 0">{{ tl('deletedEstimate.para') }}</div>
+      <div class="modal-title flex-column">{{ tl('estimates.estimate.deletedEstimate.title') }}</div>
+      <div class="modal-line flex-column" style="padding: 15px 0 0 0">{{ tl('estimates.estimate.deletedEstimate.para') }}</div>
       <div class="modal-footer flex-row d-flex align-self-end" style="padding-top: 15px">
         <primary-button
-          text="{{tl('okButton')}}"
-          title="{{tl('okButton')}}"
+          text="{{tl('ok')}}"
+          title="{{tl('ok')}}"
           (onButton)="router.navigate([estimatesUrl])"
           isButtonMedium="true"
           width="112px"

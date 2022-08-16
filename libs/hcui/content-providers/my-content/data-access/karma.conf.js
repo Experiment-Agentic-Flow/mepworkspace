@@ -13,8 +13,8 @@ module.exports = function(config) {
       outputDir: '../../../../../testreports/hcui-content-providers-my-content-data-access',
       outputFile: 'hcui-content-providers-my-content-data-access.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/hcui-content-providers-my-content-data-access/coverage')
     }
   });
