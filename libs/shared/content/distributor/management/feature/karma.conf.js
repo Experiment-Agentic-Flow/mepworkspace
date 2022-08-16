@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../../testreports/shared-content-distributor-management-feature/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         //Lower threshold because of transloco scope loader. 
         //We have separate story to handle as globally.

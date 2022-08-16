@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/livecount-jobs-data-access/coverage'),
-      thresholds: {
+      check: {
         global: {
           statements: 90,
           branches: 90,

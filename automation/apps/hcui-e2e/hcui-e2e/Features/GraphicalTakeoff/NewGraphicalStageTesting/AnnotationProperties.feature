@@ -7,7 +7,7 @@ Scenario: Annotation Properties - Rectangular Workspace
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator adds a rectangular workspace to the canvas
 	And selects the annotation
-  Then in the Properties panel the header, user, name, and scale display
+  Then in the Properties panel the estimator, header, name, and scale display
 	And the name can be changed
   And the name can't be blank
   And the scale can be changed
@@ -28,7 +28,7 @@ Scenario: Annotation Properties - Polygon Workspace
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator adds a polygon workspace to the canvas
 	And selects the annotation
-  Then in the Properties panel the header, user, name, and scale display
+  Then in the Properties panel the estimator, header, name, and scale display
 	And the name can be changed
   And the name can't be blank
   And the scale can be changed
@@ -49,7 +49,7 @@ Scenario: Annotation Properties - Polygon
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator adds a polygon to the canvas
 	And selects the annotation
-  Then in the Properties panel the header, user, area, and perimeter display
+  Then in the Properties panel the estimator, header, area, and perimeter display
 
    Examples:
 		| regionIndustry |
@@ -67,7 +67,7 @@ Scenario: Annotation Properties - Circle
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator adds a circle to the canvas
 	And selects the annotation
-  Then in the Properties panel the header, user, area, and perimeter display
+  Then in the Properties panel the estimator, header, area, and perimeter display
 
    Examples:
 		| regionIndustry |
@@ -85,7 +85,7 @@ Scenario: Annotation Properties - Note
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator adds a note to the canvas
 	And selects the annotation
-  Then in the Properties panel the header, user, and note text display
+  Then in the Properties panel the estimator, header, and note text display
   And the note text can be changed
 
    Examples:
@@ -104,7 +104,7 @@ Scenario: Annotation Properties - Line Highlighter
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator adds a line highlighter to the canvas
 	And selects the annotation
-  Then in the Properties panel the header and user display
+  Then in the Properties panel the estimator and header display
 
    Examples:
 		| regionIndustry |
@@ -122,7 +122,7 @@ Scenario: Annotation Properties - Freehand Highlighter
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator adds a freehand highlighter to the canvas
 	And selects the annotation
-  Then in the Properties panel the header and user display
+  Then in the Properties panel the estimator and header display
 
    Examples:
 		| regionIndustry |
@@ -141,7 +141,7 @@ Scenario: Annotation Properties - Count annotation - Properties
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator adds a Count annotation with multiple points
 	And clicks on one of the points
-  Then in the Properties panel the header, include in count, user, and total counts display
+  Then in the Properties panel the estimator, header, include in count, and total counts display
 
    Examples:
 		| regionIndustry |
@@ -198,7 +198,7 @@ Scenario: Annotation Properties - Length annotation - Properties
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator adds a Length annotation with multiple segments
 	And clicks on one of the segments
-  Then in the Properties panel the header, include in count, user, total length, total count, and total segments display
+  Then in the Properties panel the estimator, header, include in count, total length, total count, and total segments display
 
    Examples:
 		| regionIndustry |
@@ -288,11 +288,11 @@ Scenario: Annotation Properties - Length annotation - include segment in count
 		| USMech         |
 
 @ignore
-Scenario: Annotation Properties - Login as a different user
+Scenario: Annotation Properties - Login as a different estimator
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator has added any annotation
-	When a different user logs in and selects that annotation
-  Then the user property shows the correct user that created the annotation
+	When a different estimator logs in and selects that annotation
+  Then the estimator property shows the correct estimator that created the annotation
 
    Examples:
 		| regionIndustry |

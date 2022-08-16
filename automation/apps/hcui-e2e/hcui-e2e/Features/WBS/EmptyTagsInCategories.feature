@@ -3,10 +3,10 @@ Feature: EmptyTagsInCategories
 
 @Ignore
 Scenario: 'Add Tag' option in WBS selector combo field
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
-  When the user navigates to custom items and clicks on 'Create Item' button
+  When the estimator navigates to custom items and clicks on 'Create Item' button
   Then 'Add Tag' option should be displayed in Work Breakdown section
 
   Examples:
@@ -22,11 +22,11 @@ Scenario: 'Add Tag' option in WBS selector combo field
 
 @Ignore
 Scenario: Click on 'Add Tag' option
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
-	When the user navigates to custom items and clicks on 'Create Item' button
-  And the user clicks on Add Tag option
+	When the estimator navigates to custom items and clicks on 'Create Item' button
+  And the estimator clicks on Add Tag option
   Then Manage WBS slider should be displayed
 
   Examples:
@@ -42,11 +42,11 @@ Scenario: Click on 'Add Tag' option
 
 @Ignore
 Scenario: Category names in manage WBS slider
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
-	When the user navigates to custom items and clicks on 'Create Item' button
-  And the user clicks on Add Tag option
+	When the estimator navigates to custom items and clicks on 'Create Item' button
+  And the estimator clicks on Add Tag option
   Then Should display all category names configured for the estimate
 
   Examples:
@@ -62,11 +62,11 @@ Scenario: Category names in manage WBS slider
 
 @Ignore
 Scenario: Non editable rows for categories
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
-	When the user navigates to custom items and clicks on 'Create Item' button
-  And the user clicks on Add Tag option
+	When the estimator navigates to custom items and clicks on 'Create Item' button
+  And the estimator clicks on Add Tag option
   Then Should display non editable row under each category name in the slider
 
   Examples:

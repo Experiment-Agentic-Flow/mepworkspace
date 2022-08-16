@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/hcui-legacy-content-data/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           branches: 83,

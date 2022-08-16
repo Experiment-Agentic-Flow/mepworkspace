@@ -17,7 +17,7 @@ module.exports = function(config) {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/teklamep-shared-warning-message-box/coverage')
     },
-    thresholds: {
+    check: {
       emitWarning: false,
       global: {
         statements: 100,

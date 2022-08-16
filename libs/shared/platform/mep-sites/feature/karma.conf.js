@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/shared-platform-mep-sites-feature/coverage'),
-      thresholds: {
+      check: {
         global: {
           functions: 99,
           statements: 99,
