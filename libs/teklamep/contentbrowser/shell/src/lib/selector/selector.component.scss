@@ -73,3 +73,7 @@
     background-color: $col_gray_1;
   }
 }
+
+:host ::ng-deep #categoryFilters {
+  scrollbar-width: thin;
+  }
