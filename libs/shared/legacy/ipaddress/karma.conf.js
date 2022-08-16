@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-legacy-ipaddress/coverage'),
-      thresholds: {
+      check: {
         global: {
           branches: 100,
           functions: 93,

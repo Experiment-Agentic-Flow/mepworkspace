@@ -17,7 +17,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-assemblies-model/coverage'),
-      thresholds: {
+      check: {
         global: {
           statements: 100,
           branches: 100,
