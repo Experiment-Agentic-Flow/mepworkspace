@@ -49,32 +49,32 @@ namespace hcui_e2e.Steps.SummarySteps
       }
     }
 
-    [Given(@"the user navigates to Summary")]
-    public void GivenTheUserNavigatesToSummary()
+    [Given(@"the estimator navigates to Summary")]
+    public void GivenTheEstimatorNavigatesToSummary()
     {
       _navigationMenuPage.ClickSummaryLink();
     }
 
-    [Given(@"the user searches for content")]
-    public void GivenTheUserSearchesForContent()
+    [Given(@"the estimator searches for content")]
+    public void GivenTheEstimatorSearchesForContent()
     {
        _contentSearchHelper.SearchContent(_scenarioRegionIndustry, contentSearchData);
     }
 
-    [Given(@"the user takes off the content")]
-    public void GivenTheUserTakesOffTheContent()
+    [Given(@"the estimator takes off the content")]
+    public void GivenTheEstimatorTakesOffTheContent()
     {
       _contentSearchHelper.TakeoffContent("10");
     }
 
-    [Given(@"the user searches for assembly")]
-    public void GivenTheUserSearchesForAssembly()
+    [Given(@"the estimator searches for assembly")]
+    public void GivenTheEstimatorSearchesForAssembly()
     {
       _contentSearchHelper.SearchContent(_scenarioRegionIndustry, contentSearchData, true);
     }
 
-    [When(@"the user changes net price for the item")]
-    public void WhenTheUserChangesNetPriceForTheItem()
+    [When(@"the estimator changes net price for the item")]
+    public void WhenTheEstimatorChangesNetPriceForTheItem()
     {
       _summaryPage.EnterNewValueInGridCell(_scenarioRegionIndustry, summaryData, 0, SummaryGridColumns.netPrice);
     }
@@ -90,6 +90,19 @@ namespace hcui_e2e.Steps.SummarySteps
     public void ThenTheTotalPriceForTheItemIsCorrect()
     {
       Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPrice), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
+    }
+
+    [Then(@"the discount multiplier for the custom item is correct")]
+    public void ThenTheDiscountMultiplierForTheCustomItemIsCorrect()
+    {
+
+      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedDMCI), _summaryPage.GetGridCellValue(0, SummaryGridColumns.discountMultiplier));
+    }
+
+    [Then(@"the total price for the custom item is correct")]
+    public void ThenTheTotalPriceForTheCustomItemIsCorrect()
+    {
+      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceCI), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
     }
   }
 }

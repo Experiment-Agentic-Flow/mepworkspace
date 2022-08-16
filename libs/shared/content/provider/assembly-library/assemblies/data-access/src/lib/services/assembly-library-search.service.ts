@@ -5,6 +5,8 @@ import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data
 import { SearchResponse, LengthCountAssemblyDetail, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
 import { take, concatMap, map, switchMap } from 'rxjs/operators';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
+import { DiscoveryItemViewModel, DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 @Injectable({
   providedIn: 'root',
 })
@@ -12,58 +14,45 @@ export class AssemblyLibrarySearchService {
   constructor(
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
-    private topazSearchService: TopazSearchService
+    private discoverySearchService: DiscoverySearchService
   ) {}
 
   getAssembliesByKeywordSearch(
-    pageNumber: number,
-    pageSize: number,
-    searchWord: string
-  ): Observable<SearchResponse<LengthCountAssemblyDetail>> {
+    resultSetsize: number,
+    startFrom: number,
+    searchString: string
+  ): Observable<AssemblyLibrarySearchResponse> {
 
-    return of({
-      pageNumber: 1,
-      pageSize: 4,
-      sort: [],
-      itemCount: 4,
-      totalPages: 1,
-      totalItems: 4,
-      items: [
-        {
-          assemblyId: "01020002-0200-0500-0001-000404070602",        
-          name: "3\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        },
-        {
-          assemblyId: "01020002-0200-0500-0001-000404070607",
-          name: "1\" RMC Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        },
-        {
-          assemblyId:"01020002-0200-0500-0001-000404070604",
-          name: "4\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        },
-        {
-          assemblyId: "01020002-0200-0500-0001-000404070507",
-          name: "1\" EMT Strut Clamp to Strut on Concrete",
-          assemblyType: "Single Supports & Drop Hangers",
-          components: []
-        }
-      ]
-    });
+    return this.httpClient.get<any>(`${this.config.assetServiceURI}/file/search?searchString=${searchString}&size=${resultSetsize}&from=${startFrom}`).pipe(
+      map((response) => {
+      const searchResponse: AssemblyLibrarySearchResponse = {
+        totalItems: response.count,
+        items: response.files.map(fileItem => this.mapFileToAssembly(fileItem))
+      }
+
+      return searchResponse;
+    }))
+  }
+
+  private mapFileToAssembly(file): LengthCountAssemblyDetail{
+    let mappedData = <LengthCountAssemblyDetail>{};
+  
+    mappedData.assemblyId = file.id;
+    mappedData.name = file.assemblyDescription;
+    mappedData.assemblyType = file.assetType;
+    mappedData.path = file.path;
+    mappedData.components = [];
+
+    return mappedData;
   }
 
   getAssemblyDetails(assemblyId): Observable<any> {
    return this.getAssembly(assemblyId).pipe(
     switchMap((assembly) => {
       const componentList = assembly.components.map(component => component.componentId)
-      return this.topazSearchService.getMulitpleItemsDetails(componentList).pipe(
+      return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
       map(items => {
-        const assemblyComponents =  assembly.components.map(component => this.mapItemDetailsToAssemblyComponent(items.find(x => x.componentId === component.componentId), component));
+        const assemblyComponents =  assembly.components.map(component => this.mapItemDetailsToAssemblyComponent(items.find(x => x.id === component.componentId), component));
 
         assembly.components = assemblyComponents;
         return assembly;
@@ -72,45 +61,44 @@ export class AssemblyLibrarySearchService {
     }));
   }
 
-  mapItemDetailsToAssemblyComponent(itemDetails, assemblyComponentSummary){
+  mapItemDetailsToAssemblyComponent(itemDetails: DiscoveryItemViewModel, assemblyComponentSummary){
     if (!itemDetails){
       throw new Error("item details not found"); 
     }
   
     let mappedData = <LengthCountAssemblyComponent>{};
   
-    mappedData.componentId = itemDetails.componentId;
-    mappedData.componentName = itemDetails.componentName;
-    mappedData.calculationType = itemDetails.measureType;
+    mappedData.componentId = itemDetails.id;
+    mappedData.componentName = itemDetails.size;
+    //As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
+    //This is to stop being unable to commit takeoff
+    mappedData.calculationType = "Count";
     mappedData.quantity = assemblyComponentSummary.quantity;
     mappedData.frequency = assemblyComponentSummary.frequency;
-    mappedData.catalogNumber = itemDetails.catalogNumber;
-    mappedData.productName = itemDetails.productName;
+    mappedData.catalogNumber = itemDetails.usCatalogueNumber;
+    mappedData.productName = itemDetails.longDescription;
     mappedData.componentGroup = itemDetails.componentGroup;
-    mappedData.productClass = itemDetails.productClass;
+    mappedData.productClass = itemDetails.itemType;
     mappedData.productType = itemDetails.productType;
     mappedData.productLine = itemDetails.productLine;
-    mappedData.material = itemDetails.material;
+    mappedData.material = itemDetails.materialName;
     mappedData.manufacturerName = itemDetails.manufacturerName;
 
-    if ('traser' in itemDetails) {
-      mappedData.pricing = <any>{
-        provider: "traser",
-        list: Number(itemDetails.traser.listPrice),
-        currency: itemDetails.traser.currency,
-        uom: itemDetails.traser.uom?.trim(),
-        uomQuantity: Number(itemDetails.traser.uomQuantity),
-      }
+    mappedData.pricing = <any>{
+      provider: "traser",
+      list: Number(itemDetails.netPrice),
+      uom: itemDetails.pricePerUnit,
+      uomQuantity: Number(itemDetails.priceQuantity),
+      currency: itemDetails.currency
     }
     
-    if ('accubid' in itemDetails) {
-      mappedData.labor = <any>{
-        provider: "accubid",
-        value: Number(itemDetails.accubid.accubidLabor),
-        uom: itemDetails.accubid.uom?.trim(),
-        uomQuantity: Number(itemDetails.accubid.uomQuantity)
-      }
+    mappedData.labor = <any>{
+      provider: "accubid",
+      value: Number(itemDetails.trimbleLabor),
+      uom: itemDetails.laborUnit,
+      uomQuantity: Number(itemDetails.laborQuantity)
     }
+
     return mappedData;
   }
 

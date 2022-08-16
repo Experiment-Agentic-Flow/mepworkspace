@@ -168,6 +168,11 @@ export class AlertSetupComponent implements OnInit {
           //this.companySelect = response.data.companies;
           this.catalogNumberSelect = response? response.data.catalogs : [];
           // Need to sort so that all values of a commodity are loaded into the buffer
+          this.catalogNumberSelect.forEach((a) => {
+            if(!a.commodity){
+              a.commodity = 'No Commodity';
+            }
+          });
           this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
           this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
           this.stateService.hideModalProgress();
@@ -364,6 +369,9 @@ export class AlertSetupComponent implements OnInit {
     const selectedCommodities: CommodityViewModel[] = [];
     let current: CommodityViewModel = null;
     selectedCatalogs.forEach((a) => {
+      if(a.commodity === 'No Commodity'){
+        a.commodity = null;
+      }
       if(current === null || current.name !== a.commodity){
         if(current !== null) {
           selectedCommodities.push(current);
