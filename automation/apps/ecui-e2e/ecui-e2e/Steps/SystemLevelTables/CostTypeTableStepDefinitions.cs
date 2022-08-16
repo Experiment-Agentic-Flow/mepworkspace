@@ -1,39 +1,38 @@
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
 using TechTalk.SpecFlow;
-using ecui_e2e.Pages.NavigationMenu;
 using ecui_e2e.Pages.SystemLevelTables;
-using Newtonsoft.Json;
-using ecui_e2e.Helper.SystemLevelTables;
 using ecui_e2e.Pages.Common;
 using Xunit;
 using MEP.automation.core;
 using OpenQA.Selenium;
+using ecui_e2e.Helper.Common;
+using ecui_e2e.Helper.SystemLevelTables;
 
 namespace ecui_e2e.Steps.SystemLevelTables
 {
   [Binding]
-  public sealed class CostTypeTablePageSteps
+  public class CostTypeTableStepDefinitions
   {
-    private readonly ActionsHelper _actionsHelper;
-    private readonly ScenarioContext _scenarioContext;
-    private readonly NavigationMenuPage _navigationMenuPage;
-    private SystemLevelTableHelper _systemLevelTableHelper;
+    private ActionsHelper _actionsHelper;
+    private ScenarioContext _scenarioContext;
     private WebDriverManager _webDriverManager;
     private CostTypeTablePage _costTypeTablePage;
     private SpinnerContainerPage _spinnerContainerPage;
+    private SnackbarPage _snackbarPage;
+    private RandomGeneratorHelper _randomGeneratorHelper;
+    private CostTypeTableHelper _costTypeTableHelper;
 
-    private CostTypeTableHelper _costTypeTableData = JsonConvert.DeserializeObject<CostTypeTableHelper>(File.ReadAllText(@"TestData/SystemLevelTables/CostTypeTablePage/CostTypeTablePage.json"));
-
-    public CostTypeTablePageSteps(NavigationMenuPage navigationMenuPage, SystemLevelTableHelper systemLevelTableHelper, CostTypeTablePage costTypeTablePage, ActionsHelper actionsHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, SpinnerContainerPage spinnerContainerPage)
+    public CostTypeTableStepDefinitions(CostTypeTablePage costTypeTablePage, ActionsHelper actionsHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, SpinnerContainerPage spinnerContainerPage, SnackbarPage snackbarPage, RandomGeneratorHelper randomGeneratorHelper, CostTypeTableHelper costTypeTableHelper)
     {
-      _navigationMenuPage = navigationMenuPage;
-      _systemLevelTableHelper = systemLevelTableHelper;
       _costTypeTablePage = costTypeTablePage;
       _actionsHelper = actionsHelper;
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
       _spinnerContainerPage = spinnerContainerPage;
+      _snackbarPage = snackbarPage;
+      _randomGeneratorHelper = randomGeneratorHelper;
+      _costTypeTableHelper = costTypeTableHelper;
     }
 
     [Given(@"the user has navigated to the cost type table page")]
@@ -43,27 +42,20 @@ namespace ecui_e2e.Steps.SystemLevelTables
       if (currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries/cost/costtypetable")
       {
         _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries/cost/costtypetable");
+        _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       }
-
     }
 
-    [When(@"the user clicks the \+Add button")]
+    [When(@"the user clicks the \+Add button in cost type table")]
     public void WhenTheUserClicksTheAddButton()
     {
-      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _costTypeTablePage.ClickAddButton();
     }
 
     [When(@"types in the cost type name")]
     public void WhenTypesInTheCostTypeName()
     {
-      _costTypeTablePage.EnterCostTypeName(_costTypeTablePage.GenerateString());
-    }
-
-    [When(@"hits the tab key")]
-    public void WhenHitsTheTabKey()
-    {
-      _costTypeTablePage.PressTabKeyFromCostType();
+      _costTypeTablePage.EnterCostTypeName(_randomGeneratorHelper.RandomString(4));
     }
 
     [When(@"selects a cost category")]
@@ -72,38 +64,36 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _costTypeTablePage.SelectCostCategory();
     }
 
-    [Then(@"the snackbar should appear with a success message on it")]
-    public void ThenTheSnackbarShouldAppearWithASuccessMessageOnIt()
+    [Then(@"the snackbar should appear with a ""([^""]*)"" message on it")]
+    public void ThenTheSnackbarShouldAppearWithASuccessMessageOnIt(string success)
     {
-      _costTypeTablePage.IsSnackbarDisplayed();
-      Assert.Equal(_costTypeTableData.SnackBarText["costTypeSuccessfullyAdded"], _costTypeTablePage.GetSnackBarText());
-      _costTypeTablePage.WaitUntilSnackBarButtonIsInvisible();
+      Assert.Equal(success, _snackbarPage.GetSnackbarText());
+      _snackbarPage.WaitForSnackbarToBeInvisible();
     }
 
-    [When(@"the user clicks the more button")]
-    public void WhenTheUserClicksTheMoreButton()
+    [When(@"the user clicks the cost type more button")]
+    public void WhenTheUserClicksTheCostTypeMoreButton()
     {
       _costTypeTablePage.ClickMoreButtonForLastCostType();
-      _scenarioContext["costTypeName"] = _costTypeTablePage.GetLastCostTypeText();
     }
 
     [When(@"selects Duplicate option from the more menu")]
     public void WhenSelectsDuplicateOptionFromTheMoreMenu()
     {
+      _scenarioContext["costTypeName"] = _costTypeTablePage.GetLastCostTypeText();
       _costTypeTablePage.ClickDuplicateOptionForLastCostType();
     }
 
     [Then(@"the cost type should be duplicated")]
     public void ThenTheCostTypeShouldBeDuplicated()
     {
-      Assert.Equal(_costTypeTableData.CopyOf["copyOf"] + _scenarioContext["costTypeName"], _costTypeTablePage.GetLastCostTypeText());
+      Assert.Equal("Copy of " + _scenarioContext["costTypeName"], _costTypeTablePage.GetLastCostTypeText());
     }
 
     [Given(@"there is at least two cost types")]
     public void GivenThereIsAtLeastTwoCostTypes()
     {
-      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-      _costTypeTablePage.AtleastTwoCostTypeRows();
+      _costTypeTableHelper.CreateAnotherCostTypeIfThereIsOnlyOne();
     }
 
     [When(@"selects Delete option from the more menu")]
@@ -111,20 +101,13 @@ namespace ecui_e2e.Steps.SystemLevelTables
     {
       _scenarioContext["costTypeName"] = _costTypeTablePage.GetLastCostTypeText();
       _costTypeTablePage.ClickDeleteOptionForLastCostType();
+      _snackbarPage.WaitForSnackbarToBeVisible();
     }
 
     [Then(@"the cost type should be deleted")]
     public void ThenTheCostTypeShouldBeDeleted()
     {
       Assert.DoesNotContain(_scenarioContext["costTypeName"], _costTypeTablePage.GetCostTypeList());
-    }
-
-    [Then(@"the snackbar should appear with a delete message on it")]
-    public void ThenTheSnackbarShouldAppearWithADeleteMessageOnIt()
-    {
-      _costTypeTablePage.IsSnackbarDisplayed();
-      Assert.Equal(_costTypeTableData.SnackBarText["costTypeSuccessfullyDeleted"], _costTypeTablePage.GetSnackBarText());
-      _costTypeTablePage.WaitUntilSnackBarButtonIsInvisible();
     }
   }
 }
