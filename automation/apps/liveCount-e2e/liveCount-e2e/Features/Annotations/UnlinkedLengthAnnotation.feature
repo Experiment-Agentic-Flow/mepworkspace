@@ -155,23 +155,18 @@ Scenario: Move placed unlinked length annotation with custom style and custom la
     | LcSelenium     | Metric (centimeters, meters) | interior |
     | LcSelenium     | Metric (centimeters, meters) | end      |
 
-@ignore @unlinkedLengthAddersModeContextMenu
+@unlinkedLengthAddersModeContextMenu
 Scenario: Draw unlinked length annotation with adder vertical length by context menu
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
+  #And the estimator sets vertical mode to adders
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws three segment unlinked length annotation on default layer with default style
-  And the estimator activates adders mode by context menu when in run 
-  And the estimator applies <adderValue>
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  When the estimator draws three segment unlinked length annotation on default layer with default style with <adderValue> by context menu
+  # Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
 
         Examples: 
     | regionIndustry | unitOfMeasure                | adderValue |
-    | LcSelenium     | Imperial (feet, inches)      | 0.5        |
     | LcSelenium     | Imperial (feet, inches)      | 10.5       |
-    | LcSelenium     | Imperial (feet, inches)      | 50.55      |
-    | LcSelenium     | Metric (centimeters, meters) | 5          |
-    | LcSelenium     | Metric (centimeters, meters) | 50.55      |
     | LcSelenium     | Metric (centimeters, meters) | 33.33      |
 
 @ignore @unlinkedLengthAddersModeShortcutKey

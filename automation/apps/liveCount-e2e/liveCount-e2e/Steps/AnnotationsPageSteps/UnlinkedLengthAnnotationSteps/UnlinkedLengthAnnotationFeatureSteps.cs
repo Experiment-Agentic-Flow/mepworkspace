@@ -71,6 +71,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
     private HeaderPage _headerPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private SettingsStyleHelper _settingsStyleHelper;
+    private UserSettingsHelper _userSettingsHelper;
     private WaitHelper _waitHelper;
 
     public UnlinkedLengthAnnotationFeatureSteps
@@ -87,6 +88,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       HeaderPage headerpage,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       SettingsStyleHelper settingsStyleHelper,
+      UserSettingsHelper userSettingsHelper,
       WaitHelper waitHelper
       )
 
@@ -876,6 +878,41 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
     }
+
+    [When(@"the estimator draws three segment unlinked length annotation on default layer with default style with (.*) by context menu")]
+    public void WhenTheEstimatorDrawsThreeSegmentUnlinkedLengthAnnotationOnDefaultLayerWithDefaultStyleWithByContextMenu(string adderValue)
+    {
+      int[] xyCoords = {
+        //start xy
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //interior point 1 xy
+        xy100CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+      int[] xyCoords1 = {
+        //interior point 2 xy with Adder
+        xy200CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy with Adder
+        xy250CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+      };
+
+
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
+      _userSettingsHelper.UserSettingsSelectVerticalLength("adders");
+      _headerPage.ClickGoBackLink();
+      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawUnlinked3SegmentLengthWithAdders(adderValue, xyCoords, xyCoords1);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+
 
 
   }
