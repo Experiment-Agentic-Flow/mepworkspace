@@ -4,6 +4,7 @@ using MEP.automation.graphicalTakeoff.Helper;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System;
+using System.Threading;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -54,9 +55,11 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _canvasKeyboardShortcutsHelper.ToggleVerticalTakeoffShortcut();
+      _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
       _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
+      _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
-
     }
+
   }
 }
