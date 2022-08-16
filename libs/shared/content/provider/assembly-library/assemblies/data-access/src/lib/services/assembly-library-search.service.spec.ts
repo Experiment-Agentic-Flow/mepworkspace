@@ -425,13 +425,13 @@ describe('AssemblyLibrarySearchService', () => {
 
 
   describe('getAssembly', () => {
-    it('should return a mock of an assembly and component outlines', () => {
-      const subject = TestBed.inject(AssemblyLibrarySearchService);
-      const emits = [];
+    it('should return an assembly with component outlines', () => {
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assemblyServiceURI = 'https://assembly.com';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);     
+      const results = [];
 
-      subject.getAssembly("test").subscribe(result => emits.push(result));
-
-      expect(emits[0]).toEqual({
+      const serverResponse = <any>{
         assemblyId: "01020002-0200-0500-0001-000404070507",
         assemblyType: "C",
         group: "Single Supports & Drop Hangers",
@@ -461,7 +461,20 @@ describe('AssemblyLibrarySearchService', () => {
             frequency: 1,
           }
         ]
-      });
+      }
+
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getAssembly("Test_id").subscribe((result) => results.push(result));
+
+      const expectedUrl = `${config.assemblyServiceURI}/assembly/Test_id`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(serverResponse);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(serverResponse);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
     });
   });
 });
