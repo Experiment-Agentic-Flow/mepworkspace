@@ -106,7 +106,7 @@
             "output": "index.html"
           },
           "optimization": {
-            "scripts": true,
+            "scripts": false,
             "styles": {
               "minify": false,
               "inlineCritical": false
