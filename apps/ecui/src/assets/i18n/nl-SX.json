@@ -251,7 +251,7 @@
     "addSuccess": "Eenheid is toegevoegd",
     "deleteSuccess": "Eenheid is verwijderd",
     "codePlaceHolder": "nl - Enter a unit code",
-    "aliasesPlaceHolder": "nl - Separate multiple alias codes with commas (Optional)",
+    "aliasesPlaceHolder": "nl - Separate multiple alias codes with commas",
     "namePlaceHolder": "nl - Optional",
     "unitsTableHeader": {
       "code": "nl - Code",
@@ -1303,7 +1303,7 @@
     },
     "searchPerson": {
       "label": "nl - Search for Members",
-      "placeholder": "nl - Invite users to this project by entering their email (Optional)",
+      "placeholder": "nl - Invite users to this project by entering their email",
       "inviteBy": "nl - Invite {{value}} by email",
       "inviteUsing": "nl - Invite using a valid email address"
     },
