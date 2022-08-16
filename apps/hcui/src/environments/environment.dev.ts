@@ -92,6 +92,8 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  assembliesURI: 'https://dev-services.trimbleplatform.ninja/assemblyservices',
+  assetsURI: 'https://dev-services.trimbleplatform.ninja/asset',
   azureSignalRConnectionInfoURI: 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection',
   closeoutURI: 'https://dev-services.trimbleplatform.ninja/closeouts',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',

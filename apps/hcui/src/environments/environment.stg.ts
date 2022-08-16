@@ -90,6 +90,8 @@ export const environment: IEnvironment = {
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
+  assembliesURI: 'https://stg-services.trimbleplatform.ninja/assemblyservices',
+  assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   azureSignalRConnectionInfoURI: '',

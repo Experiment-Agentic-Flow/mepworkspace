@@ -32,7 +32,7 @@
   "add": "nl - ADD",
   "addButton": "nl - Add",
   "subtractButton": "nl - Subtract",
-  "takeOff": "nl - 2D Takeoff",
+  "takeoff2DButton": "nl - 2D Takeoff",
   "search": "nl -Search",
   "searchButton": "nl - Search",
   "apply": "nl - APPLY",
@@ -634,7 +634,7 @@
     "cancelButton": "Annuleren",
     "filterByConditions": "Filter op voorwaarden"
   },
-  "filter": {
+  "filterCriteria": {
     "FCT_None": "Geen",
     "FCT_Empty": "Is leeg",
     "FCT_NotEmpty": "Is niet leeg",
@@ -732,21 +732,53 @@
     "referencedItemDeactivated": "nl - Referenced item deactivated",
     "unknown": "nl - Unknown"
   },
-  "estimates": {
-    "estimate": {
       "takeoffCalculator": {
         "calculating": "nl - Calculating...",
         "loading": "nl - Loading...",
+    "definitionErrorLabel": "nl - Error",
+    "warningMessageLabel": "nl - Warning",
         "unitsNotConvertible": "nl - The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
         "memberUnitsNotConvertible": "nl - For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
-        "failedToLoadFormulaSoLoadedAuto": "nl - Failed to find the formula for the selected item.  An auto-formula was loaded instead.",
-        "formulaNotFound": "nl - Failed to find the formula for the selected item '[[0]]'.",
+        "failedToLoadFormulaSoLoadedAuto": "nl - Failed to find the formula assigned to the selected item.  An auto-formula was loaded instead.",
+        "formulaNotFound": "nl - Failed to find the formula assigned to the selected item '[[0]]'.",
         "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "nl - Quantity Result",
         "okButton": "nl - Ok",
         "2DTakeoff": "nl - 2D Takeoff"
       },
+  "insertColumns": {
+    "title": "nl - Select Fields to Insert",
+    "repriceEstimateItemTitle": "nl - Update Estimate Item Fields",
+    "repriceCostLibraryItemTitle": "nl - Update Cost Library Item Fields",
+    "searchTextPlaceholder": "nl - Search or explore available fields",
+    "applyButton": "nl - Apply",
+    "selectAllButton": "nl - Select All",
+    "clearAllButton": "nl - Clear All"
+  },
+  "groupSort": {
+    "manageGroup": "nl - Manage Group/Sort",
+    "addGroupSort": "nl - Add Group/Sort",
+    "noSortApplied": "nl - No Sort/Group Applied",
+    "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
+    "placeholderToSelectWbs": "nl - Select a field to sort on",
+    "groupBy": "nl - Group By",
+    "ascendingIcon": "nl - Ascending",
+    "descendingIcon": "nl - Descending",
+    "chipPanelTitle": "nl - Grouping and Sorting:"
+  },
+  "filters": {
+    "chipPanelTitle": "nl - Filters:"
+  },
+  "filter": {
+    "addFilter": "nl - Add Filter",
+    "placeholderToSelectWbs": "nl - Select a field to filter",
+    "and": "nl - AND",
+    "or": "nl - OR"
+  },
+
+  "estimates": {
+    "estimate": {
       "addEstimateItem": {
         "addItemToEstimate": "nl - Add to Estimate",
         "takeoffItems": "nl - Takeoff Items ({{count}})",
@@ -849,29 +881,6 @@
         "useThisFeatureTo": "nl - Use this feature to filter what estimate items this Markup is applied to",
         "filterBy": "nl - Filter by"
       },
-      "insertColumns": {
-        "title": "nl - Select Fields to Insert",
-        "repriceEstimateItemTitle": "nl - Update Estimate Item Fields",
-        "repriceCostLibraryItemTitle": "nl - Update Cost Library Item Fields",
-        "searchTextPlaceholder": "nl - Search or explore available fields",
-        "applyButton": "nl - Apply",
-        "selectAllButton": "nl - Select All",
-        "clearAllButton": "nl - Clear All"
-      },
-      "groupSort": {
-        "manageGroup": "nl - Manage Group/Sort",
-        "addGroupSort": "nl - Add Group/Sort",
-        "noSortApplied": "nl - No Sort/Group Applied",
-        "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
-        "placeholderToSelectWbs": "nl - Select a field to sort on",
-        "groupBy": "nl - Group By",
-        "ascendingIcon": "nl - Ascending",
-        "descendingIcon": "nl - Descending",
-        "chipPanelTitle": "nl - Grouping and Sorting:"
-      },
-      "filters": {
-        "chipPanelTitle": "nl - Filters:"
-      },
       "estimateWbs": {
         "createPanelTitle": "nl - Define Work Breakdown Structure Hierarchy"
       },
@@ -911,8 +920,6 @@
         "takeoffCalculator": {
           "itemCaption": "nl - Takeoff Calculator",
           "panelTitle": "nl - Takeoff Calculator",
-          "definitionErrorLabel": "nl - Error",
-          "warningMessageLabel": "nl - Warning"
         },
         "changeHistory": {
           "itemCaption": "nl - Change History",
@@ -922,12 +929,6 @@
           "itemCaption": "nl - Alternate",
           "panelTitle": "nl - Alternates"
         }
-      },
-      "filter": {
-        "addFilter": "nl - Add Filter",
-        "placeholderToSelectWbs": "nl - Select a field to filter",
-        "and": "nl - AND",
-        "or": "nl - OR"
       },
       "deletedEstimate": {
         "title": "nl - Estimate Not Found",
