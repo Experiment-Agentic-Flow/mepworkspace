@@ -258,7 +258,7 @@ describe('AssemblyLibrarySearchService', () => {
             {
               componentId: "comp2",
               componentName: "1-5/8\" D",
-              calculationType: "Length",
+              calculationType: "Count",
               quantity: 2,
               frequency: 1,
               catalogNumber: "B24-120-GLV",
@@ -362,9 +362,23 @@ describe('AssemblyLibrarySearchService', () => {
         uomQuantity: 789
       });
     });
+
+    it('should always return calculation type count regardless of if the components measure type was length', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      
+      const result = subject.mapItemDetailsToAssemblyComponent(
+        <any>{
+          id: "test1",
+          trimbleLabor: 123,
+          laborUnit: "456",
+          laborQuantity: 789,
+          measureType: "Length"
+        }, []);
+      
+      expect(result.calculationType).toEqual("Count")
+    });
   });
-
-
+  
   describe('getAssembly', () => {
     it('should return a mock of an assembly and component outlines', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);

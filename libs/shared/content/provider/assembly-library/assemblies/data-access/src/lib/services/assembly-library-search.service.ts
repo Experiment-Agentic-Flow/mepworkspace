@@ -70,7 +70,9 @@ export class AssemblyLibrarySearchService {
   
     mappedData.componentId = itemDetails.id;
     mappedData.componentName = itemDetails.size;
-    mappedData.calculationType = itemDetails.measureType;
+    //As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
+    //This is to stop being unable to commit takeoff
+    mappedData.calculationType = "Count";
     mappedData.quantity = assemblyComponentSummary.quantity;
     mappedData.frequency = assemblyComponentSummary.frequency;
     mappedData.catalogNumber = itemDetails.usCatalogueNumber;
