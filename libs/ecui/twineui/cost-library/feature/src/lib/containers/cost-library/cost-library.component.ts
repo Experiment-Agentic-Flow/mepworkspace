@@ -43,7 +43,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { DisplayCategory, FieldInfo, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { DataType, DisplayCategory, FieldInfo, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 //import { FormulaService } from 'libs/formulas/src/lib/services/formula.service';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 //import * as fc from '../../../../../../../ui-common/src/lib/components/filters/filter-conditions/filter-conditions';
@@ -81,6 +81,7 @@ import { EstimateFieldsLoader } from "libs/ecui/twineui/estimates/feature/src/li
 import { EstimateFieldInfoTemplates } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateFieldInfoTemplates";
 import { CostLibraryImportOptions, CostLibraryImportPopupComponent } from '../../components/cost-library-import-popup/cost-library-import-popup.component';
 import { Key } from 'ts-key-enum';
+import { CostLibrary } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -380,9 +381,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           // orderedFieldInfos.forEach(fi => console.log(fi.fieldDisplayName + ", " + fi.fieldName));
 
           const af = this.costLibraryImportOptions.availableFields = [];
+          const afi = this.costLibraryImportOptions.availableFieldInfos = [];
 
           orderedFieldInfos.forEach(ofi => {
             af.push(ofi.fieldDisplayName);
+            afi.push(ofi);
           });
           
           //item fields
@@ -408,8 +411,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           // var libWbsTypes = this.library.wbsTypes;
           // const hierTypes = libWbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! libWbsTypes.firstOrDefault(wtp => wtp.parentId === wt.id));
           // hierTypes.forEach(wt => {
+          //   let fi: FieldInfo = new FieldInfo("", "", DataType.String);
           //   af.push(wt.name + " " + this.translation.translate("fieldDisplayNames.wbsItem.code"));
+          //   fi.fieldName = "wbses." + wt.code + ".code";
+          //   afi.push()
+
           //   af.push(wt.name + " " + this.translation.translate("fieldDisplayNames.wbsItem.name"));
+          //   fi.fieldName = "wbses." + wt.code + ".name";
+          //   afi.push()
           // });
         }
       );
