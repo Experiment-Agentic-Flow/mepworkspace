@@ -52,6 +52,8 @@ describe('AlertsReportComponent', () => {
       count: 10,
       monitor: AlertMonitor.AdClick,
       ads: ['anad'],
+      companies: [],
+      commodities: [],
       notificationEndDate: '2025/05/17',
       dataStartDate: '2020/2/03',
       dataEndDate: '2022/04/15',

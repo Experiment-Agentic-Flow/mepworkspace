@@ -96,6 +96,7 @@ namespace MEP.automation.drawingUpload.Helper
 
     public void ClickScaleDropdownSelectScale(int index, string drawingScale)
     {
+      _drawingsPage.ClickNonActivatedScalesComboBox();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }

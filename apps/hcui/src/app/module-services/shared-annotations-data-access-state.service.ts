@@ -5,11 +5,12 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { StateService } from '@hcworkspace/shared/annotations/data-access';
 
 @Injectable({
   providedIn: 'root',
 })
-export class SharedAnnotationsDataAccessStateService {
+export class SharedAnnotationsDataAccessStateService extends StateService {
   userId$: Observable<string>;
   userName$: Observable<string>;
   enableDetachedWindows$: Observable<boolean>;
@@ -19,6 +20,8 @@ export class SharedAnnotationsDataAccessStateService {
     private licenseFacade: LicenseFacade,
     private notifyDetachedWindowService: NotifyDetachedWindowService
   ) {
+    super();
+    
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
@@ -27,7 +30,7 @@ export class SharedAnnotationsDataAccessStateService {
     );
   }
 
-  notifyDetachedWindows() {
-    this.notifyDetachedWindowService.notifyDetachedWindows();
+  notifyActiveAnnotationsUpdated() {
+    this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
   }
 }
