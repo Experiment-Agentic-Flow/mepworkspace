@@ -32,11 +32,9 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import { GridOptions, GridOptionsPopupComponent, RowHeight } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
-//import { EstimateItemsExecuter } from './services/EstimateItemsCommandExecuter';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from '@grapecity/wijmo.input';
-import { CellType } from '@grapecity/wijmo.grid';
 import {
   WbsDto,
   WbsTypeClients,
@@ -223,8 +221,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.estimateDataAccess?.isBusyAdding;
   }
   showAddItemScreen: boolean;
-  enable2DTakeOff: boolean;
+  
+  featureEnable2DTakeOff: boolean;
   featureEnableWbsQuantities: boolean = false;
+  
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
 
@@ -571,7 +571,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
           if (flagLoaded && data != undefined) {
             this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates;
-            this.enable2DTakeOff = data.Twine_2DTO;
+            this.featureEnable2DTakeOff = data.Twine_2DTO;
             this.featureEnableWbsQuantities = data.Twine_WBSQuantities;
             this.includeWbsTableInViewManager = false;//this.featureEnableWbsQuantities;
             this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
@@ -747,37 +747,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
-    if (fieldName == FieldPath.nameof<EstimateItem>('formulaId')) {
+    if (fieldName == FieldPath.nameof<EstimateItem>('formulaId') || fieldName == FieldPath.nameof<EstimateItem>('formulaName')) {
       this.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
     } else if (fieldName == FieldPath.nameof<EstimateItem>('takeoffUnit') && this.takeoffCalculatorEstimateItem) {
       if (this.takeoffCalculatorEstimateItem.id === id) {
-        this.takeoffCalculatorState.itemUnitChanged(this.takeoffCalculatorEstimateItem.takeoffUnit);
+        if ( ! this.takeoffCalculatorState.autoFormulaLoaded)
+          this.takeoffCalculatorState.itemUnitChanged(this.takeoffCalculatorEstimateItem.takeoffUnit);
+        else
+          this.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
       }
     }
   }
 
   updateToolbarButtonTooltips(selection: ViewSelection) {
     this.toolbarHelper.updateTooltips(selection, this.clipboard, this.undoRedoStack); //, this.clipboard.entryOnBrowser);
-    // if (this.spreadsheet){
-    //   this.spreadsheet.updateMenuForSelection(selection);//, this.clipboard.entryOnBrowser);
-    // }
   }
-  /*
-  isToolbarButtonDisabled(buttonId: string) {
-    switch (buttonId) {
-      case "delete":
-        return this.isClipboardDeleteDisabled;
-      case "cut":
-        return this.isClipboardCutDisabled;
-      case "copy":
-        return this.isClipboardCopyDisabled;
-      case "paste":
-        return this.isClipboardPasteDisabled;
-      default:
-        return false;
-    }
-  }
-  */
 
   get gridOptionsModalStyle(): { [key: string]: string } {
     let width = 464;
@@ -1164,6 +1148,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       // this.estimateItemsLoaded(takeoffServiceResults.auditList); /*** Construct Estimate Item Service***/
       this.estimateItemsLoaded(takeoffServiceResults); /*** Construct Estimate Item Service***/
     }
+
     this.repriceItemDisplayCategories = this.transition.getRepriceFieldDisplayCategories(this.estimate.costTypes.getAll(), this.estimate.wbsTypes.getAll());
     // At this time, TWINE views can be created properly since cost types are loaded
     this.initialize();
@@ -1756,76 +1741,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.confirmModal.init(data);
     this.confirmModal.show();
   }
-  /*
-  showTotalsPageConfirmationModal() {
-    if (this.totalsPageConfirmModal) {
-      const data = new ConfirmModalData();
-      data.width = '500px';
 
-      if(this.commandName === commandNames.Delete) {
-        data.title = this.translation.translate('estimates.estimate.manageTotalsPage.modalPopup.deleteConfirmationTitle');
-        data.paragraphs = [this.translation.translate('estimates.estimate.manageTotalsPage.modalPopup.deleteConfirmationDescriptionInUseMultiple')];
-        data.confirmText = '';
-        data.cancelText = this.translation.translate('cancel');
-        data.okText = this.translation.translate('delete');
-      } else if(this.commandName === commandNames.Cut) {
-        data.title = this.translation.translate('estimates.estimate.manageTotalsPage.modalPopup.cutConfirmationTitle');
-        data.paragraphs = [this.translation.translate('estimates.estimate.manageTotalsPage.modalPopup.cutConfirmationDescriptionInUseMultiple')];
-        data.confirmText = '';
-        data.cancelText = this.translation.translate('cancel');
-        data.okText = this.translation.translate('cut');
-      }
-
-      this.totalsPageConfirmModal.init(data);
-      this.totalsPageConfirmModal.show();
-    }
-  }
-*/
   totalsPageConfirmOk() {
     const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "totalsPage");
     if (modalAdapter)
       modalAdapter.confirmClicked();
   }
-  /*
-    if(this.commandName === commandNames.Delete) {
-      this.clipboardDelete();
-    } else if (this.commandName === commandNames.Cut) {
-      this.executeClipboardCut();
-    }
-    this.removeApplyToMark();
-  }
-
-  removeApplyToMark() {
-    if(this.commandName === commandNames.Delete) {
-      if(this.applyToMarkupReferencedItems) {
-        this.applyToMarkupReferencedItems.forEach(apply => {
-          apply.applyToMarkupsAndTotals = [];
-          const fieldChangeEvent = { id: apply.id, fieldName: FieldPath.nameof<TotalsPageItem>("applyToMarkupsAndTotals"),  oldValue: '', newValue: apply.applyToMarkupsAndTotals };
-          this.totalsPageItemFieldChanged(fieldChangeEvent);
-        });
-      }
-    } else if((this.commandName === commandNames.Cut) && this.referredItemsForCut.size > 0 ) {
-      for( const [key,value] of this.referredItemsForCut) {
-        value.forEach(tpItem => {
-          tpItem.applyToMarkupsAndTotals = [];
-          const fieldChangeEvent = { id: tpItem.id, fieldName: FieldPath.nameof<TotalsPageItem>("applyToMarkupsAndTotals"),  oldValue: '', newValue: tpItem.applyToMarkupsAndTotals };
-          this.totalsPageItemFieldChanged(fieldChangeEvent);
-        });
-      }
-    }
-  }
-*/
-  // revertApplyToMark() {
-  //   if(this.referredItemsForCut.size > 0) {
-  //     for( const [key,value] of this.referredItemsForCut) {
-  //       value.forEach(tpItem => {
-  //         tpItem.applyToMarkupsAndTotals[0] = key;
-  //         const fieldChangeEvent = { id: tpItem.id, fieldName: FieldPath.nameof<TotalsPageItem>("applyToMarkupsAndTotals"),  oldValue: '', newValue: tpItem.applyToMarkupsAndTotals };
-  //         this.totalsPageItemFieldChanged(fieldChangeEvent);
-  //       });
-  //     }
-  //   }
-  // }
 
   totalsPageConfirmCancel() {
     const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "totalsPage");
@@ -2657,12 +2578,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateViewRecManager.calculateTotalsPage();
   }
 
-  /*
-  assignTakeoffVariablesList(variableList: Variable[]) {
-    this.takeoffCalculatorVariablesList = [];
-    this.takeoffCalculatorVariablesList = [...variableList];
-  }
-*/
   setupTakeoffCalculatorOnEstmateItem(estimateItem: EstimateItem) {
 
     if (estimateItem && !(estimateItem.isAssemblyHeader || estimateItem.isNormalItem))
@@ -2671,22 +2586,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (estimateItem) {
       this.takeoffCalculatorState.prepareForLoad(estimateItem.description, estimateItem.takeoffUnit);
-      /*
-      this.takeoffCalculatorStatus = TakeoffCalculatorStatus.Loading;
-      this.takeoffCalculatorUnitMismatch = false;
-      this.takeoffCalculatorFormulaNotFound = false;
-      this.takeoffCalculatorErrorMessage = undefined;
-      */
       this.getFormulaFromEstItem(estimateItem).subscribe(
         formula => {
           try {
             if (!formula) {
+              this.takeoffCalculatorState.formulaNotFound = true;
               formula = this.createAutoFormulaFromEstItem(estimateItem);
 
-              if (formula)
-                this.takeoffCalculatorState.autoFormulaLoaded = true;
-              else if (estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember) {
-                this.takeoffCalculatorState.formulaNotFound = true;
+              if (formula) {
+                // anything to do?
+              } else if (estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember) {
                 this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
                 this.takeoffCalculatorState.errorArgs = [];
                 this.takeoffCalculatorState.errorArgs.push(estimateItem.description);
@@ -2694,6 +2603,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             }
 
             if (formula) {
+              this.takeoffCalculatorState.autoFormulaLoaded = formula.formulaMetaData?.isAutoFormula ?? false;
               this.takeoffCalculatorState.formulaLoaded(formula);
               if (formula.variables)
                 this.takeoffCalculatorValues = formula.variables.map(
@@ -3104,38 +3014,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     }
   }
-  /*
-    openItemExplorerOld(rowIndex: number) {
-      if (this.itemExplorerDialog) {
-        this.itemExplorerDialog.show();
-      }
-      const row = this.viewState.getRowAtIndex(rowIndex);
-
-      if (ViewRow.isDataItemRow(row)) {
-        this.estimateItemBeingEdited = row.dataItem as EstimateItem;
-        if (this.estimateItemBeingEdited && this.estimateItemBeingEdited.estimate) {
-          const estimateItem = this.estimateItemBeingEdited.clone(undefined, true);
-
-          // the item is competely ready, now assign it to the input
-          this.estimateItemForItemExplorer = estimateItem;
-        }
-      }
-    }
-
-    hideItemExplorerOld(estimateItem: EstimateItem) {
-      if (this.itemExplorerDialog) {
-        if (estimateItem) {
-          this.processEstimateItem(estimateItem, false);
-        }
-        this.itemExplorerDialog.hide();
-      }
-    }
-  */
-  /* Uncomment when ready to work
-  estimateItemChangesEffectTotalsPage(oldItem: EstimateItem, newItem: EstimateItem): boolean {
-      // TODO !!!
-      return true;
-  }*/
 
   hideItemExplorer(estimateItem: EstimateItem) {
     const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "estimateItemExplorer");
@@ -3167,90 +3045,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       modalAdapter.cancelClicked();
     }
   }
-  /*
-    repricedItemDetails(updatedItemInfo: { noOfItemsRepriced: number, noOfItemsSelected: number }) {
-      if (this.snackbarService) {
-        const message = this.translation.translate<string>('estimates.snackbar.estimateItemsUpdated', {
-          changedCount: updatedItemInfo.noOfItemsRepriced,
-          selectedCount: updatedItemInfo.noOfItemsSelected,
-        });
-        this.snackbarService.show(
-          'twineworkspace-estimates',
-          SnackbarEntryMessageType.Success,
-          message,
-          SnackbarEntryActionType.None
-        );
-      }
-    }
 
-    hideRepriceDialog(event: { estimateItems: EstimateItem[]; repricedItemIds: string[]; selectedItemIds: string[]; toShowSnackBar:boolean; selectedFields: string[] }) {
-      if(this.repriceDialog){
-        event.repricedItemIds.forEach(repricedItemId => {
-          let estimateItem = event.estimateItems.firstOrDefault((x) => x.id === repricedItemId);
-          if (estimateItem) {
-            this.estimateItemBeingEdited = this.estimateItemBeingRepriced.firstOrDefault((x) => x.id === estimateItem.id);
-            this.processEstimateItem(estimateItem, true);
-          }
-        });
-        this.estimateItemsForRepricing = [];
-        this.repriceDialog.hide();
-        if(event.toShowSnackBar){
-          this.repricedItemDetails({
-            noOfItemsRepriced: event.repricedItemIds.length,
-            noOfItemsSelected: event.selectedItemIds.length,
-          });
-
-          if (!this.userAppData.value)
-            this.userAppData.value = {
-              addItemsToEstimateBrowser: undefined,
-              settings: {},
-              repriceEstimateItemsSelections: [],
-            };
-          if(!this.userAppData.value.repriceEstimateItemsSelections) {
-            this.userAppData.value.repriceEstimateItemsSelections = [];
-          }
-          this.userAppData.value.repriceEstimateItemsSelections[this.estimate.id] = event.selectedFields;
-          this.selectedFields = event.selectedFields;
-          this.applicationSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
-        }
-      }
-      if(this.selectedFields) {
-        this.selectedFields = [...this.selectedFields];
-        this.repriceItemDisplayCategories = [...this.repriceItemDisplayCategories];
-      }
-    }
-
-    private processEstimateItem(estimateItem: EstimateItem, isRepricing: boolean) {
-      estimateItem.ensureUnassignedWbsItems();
-      this.estimateItemBeingEdited.ensureUnassignedWbsItems();
-
-      // Commented w/ estimateItemChangesEffectTotalsPage
-      //const calculateTotalsPage = this.estimateItemChangesEffectTotalsPage(this.estimateItemBeingEdited, estimateItem);
-      // Assemble an UndoableChanges object for this editing session
-      const changeMethod = isRepricing ? ChangeMethod.Reprice : ChangeMethod.Edit;
-      const tcu = this.estimateItemBeingEdited.getTrackableChangeUpdate(estimateItem, changeMethod);
-      if (Object.keys(tcu.fromValues).length == 0) {
-        // Nothing changed, bail out
-        return;
-      }
-      this.undoRedoStack.addChange(tcu, this.uiContext);
-      const tcuToChangeHappened = cloneDeep(tcu);
-      this.trackableChangeHappened(tcuToChangeHappened);
-
-      estimateItem.clone(this.estimateItemBeingEdited, true);
-      // Commented out to avoid race condition, will pass tcu to updateItem near the end
-      //this.estimateDataAccess.trackableChangeUpdate = tcu;
-      // Check WBS changes
-      // const key = Object.keys(tcu.fromValues).firstOrDefault(k => k.startsWith(EstimateItem.nameof("wbsItemsByCode")));
-      // if (key) {
-      //   this.estimateDataAccess.wbsChangeCodeName = key;
-      // }
-      this.estimateDataAccess.updateItem(estimateItem.typeId, estimateItem, '', tcu, changeMethod);
-
-      //if (calculateTotalsPage)
-      this.estimateViewRecManager.calculateTotalsPage();
-    }
-  */
   get editEstimateDialogStyle(): { [key: string]: string } {
     return { width: '1277px', left: 'calc(50% - 649px)', height: '760px', top: 'calc(50% - 380px)' }; //576
   }
@@ -3280,12 +3075,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.queryClipboardCopy(true);
       this.queryClipboardPaste(true);
       this.queryReprice(true)
-      //this.spreadsheet.updateMenuForSelection();
-      // this.isClipboardDeleteDisabled = !this.queryDelete();
-      // this.isClipboardCutDisabled = !this.queryClipboardCut();
-      // this.isClipboardCopyDisabled = !this.queryClipboardCopy();
-      // this.isClipboardPasteDisabled = !this.queryClipboardPaste();
-      // this.updateToolbarButtonTooltips(this.viewState.getSelection());
     }, 1);
   }
 
@@ -3326,82 +3115,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //   this.isClipboardDeleteDisabled = true;
     // }
   }
-  /*
-  checkForDelete() {
-    this.totalsPageItemList = [];
-    this.applyToMarkupReferencedItems = [];
-    let canDelete = true;
-    const selection = this.viewState.getSelection();
-    if (selection.isRowSelection) {
-        const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
-        if (rows.length > 0) {
-            const row = rows[0];
-            if (row.dataItem instanceof TotalsPageRowItem) {
-              this.totalsPageItemList = this.estimate.totalsPageItems.getAll();
-                rows.forEach(row => {
-                    const tpRowItem = row.dataItem as TotalsPageRowItem;
-                    const isUsed = this.checkForInuse(tpRowItem.totalsPageItem);
-                    if (isUsed) {
-                      canDelete = false;
-                      this.applyToMarkupReferencedItems.push(isUsed);
-                    }
-                });
-            }
-        }
-    }
-    if (canDelete) {
-      this.clipboardDelete();
-    } else {
-      this.commandName = commandNames.Delete;
-      this.showTotalsPageConfirmationModal();
-    }
-  }
 
-  checkForCut() {
-    this.referredItemsForCut.clear();
-    this.totalsPageItemList = [];
-    this.applyToMarkupReferencedItems = [];
-    let canCut = true;
-    const selection = this.viewState.getSelection();
-    if (selection.isRowSelection) {
-        const rows = this.viewState.getSelectedRows().filter(row => ! ViewRow.isDummyRow(row));
-        if (rows.length > 0) {
-            const row = rows[0];
-            if (row.dataItem instanceof TotalsPageRowItem) {
-              this.totalsPageItemList = this.estimate.totalsPageItems.getAll();
-                rows.forEach(row => {
-                    const tpRowItem = row.dataItem as TotalsPageRowItem;
-                    this.totalsPageItemList.forEach(tp => {
-                     if((tpRowItem.totalsPageItem.id === tp.applyToMarkupsAndTotals[0]) && (tp.active)) {
-                      canCut = false;
-                        if(this.referredItemsForCut.has(tpRowItem.totalsPageItem.id)) {
-                          const obj = this.referredItemsForCut.get(tpRowItem.totalsPageItem.id);
-                          this.referredItemsForCut.set(tpRowItem.totalsPageItem.id, [...obj,  tp]);
-                        } else {
-                          this.referredItemsForCut.set(tpRowItem.totalsPageItem.id, [tp]);
-                        }
-                    }
-                  });
-                });
-            }
-        }
-    }
-    if (canCut) {
-      this.executeClipboardCut();
-    } else {
-      this.commandName = commandNames.Cut;
-      this.showTotalsPageConfirmationModal();
-    }
-  }
-
-  checkForInuse(totalsPageItem: TotalsPageItem) {
-    const isUsed = totalsPageItem && this.totalsPageItemList.firstOrDefault(tp => tp.active && (tp.applyToMarkupsAndTotals[0] === totalsPageItem.id));
-      if (isUsed) {
-        return isUsed;
-      }
-  }
-
-*/
   gridClipboardChanged() {
     this.spreadSheetClipboardChanged();
   }
@@ -3665,286 +3379,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.setFocusOnItem();
   }
 
-  /*
-  toggleFind() {
-    this.toolbarHelper.findIsExpanded = !this.toolbarHelper.findIsExpanded;
-    if (this.toolbarHelper.findIsExpanded) {
-      this.openFind();
-    }
-  }
-
-  openFind() {
-    this.toolbarHelper.findIsExpanded = true;
-    if (this.toolbarHelper.findIsExpanded) {
-      setTimeout(() => {
-        const input = this.findTextInput?.input?.nativeElement;
-        if (input)
-          input.focus();
-      }, 1);
-    }
-  }
-
-  closeFind() {
-    this.toolbarHelper.findIsExpanded = false;
-    this.setFocusOnCell(0, 0);
-  }
-
-  getSpreadSelection(sel: { row: number, col: number }): boolean {
-    const range = this.spreadsheet?.flexGrid?.selection;
-
-    if (range) {
-      sel.row = range.row;
-      sel.col = range.col;
-      return true;
-    }
-
-    return false;
-  }
-
-  selectCell(row: number, col: number) {
-    const range = new CellRange(row, col);
-    const cell = this.spreadsheet?.flexGrid?.select(range, true);
-  }
-
-  setFocusOnCell(row: number, col: number) {
-    const cell = this.spreadsheet?.flexGrid?.cells?.getCellElement(row, col);
-    if (cell) {
-      cell.focus();
-    }
-  }
-
-  setFocusOnSelectedCell() {
-    const sel = { row: 0, col: 0 };
-    this.getSpreadSelection(sel);
-    this.setFocusOnCell(sel.row, sel.col);
-  }
-
-  findTextIn(findIn: string, textToFind: string): boolean {
-    if (!this.toolbarHelper.findMatchCase) {
-      findIn = findIn.toLowerCase();
-    }
-
-    // for case-insensitive, textToFind must already have been converted to lower case when passed in (for efficiency)
-    const ix = findIn.indexOf(textToFind);
-
-    if (!this.toolbarHelper.findMatchWholeWord)
-      return ix >= 0;
-
-    if (ix < 0)
-      return false;
-
-    //whole word
-    const lengthOfFind = textToFind.length;
-    const lengthOfFindIn = findIn.length;
-    const before = ix === 0 || !findIn[ix - 1].isAlphaNumeric();
-    const after = ix + lengthOfFind === lengthOfFindIn || !findIn[ix + lengthOfFind].isAlphaNumeric();
-    return before && after;
-  }
-
-  isRowVisible(row: number): boolean {
-    return this.spreadsheet.flexGrid.rows[row].isVisible;
-  }
-
-  getCellText(row: number, col: number): string {
-    let text = "";
-    const flex = this.spreadsheet.flexGrid;
-    const panel = flex.cells;
-    const column = panel.columns[col];
-    if (column.renderSize <= 0 || panel.cellType !== CellType.Cell)
-      return text;
-
-    const gridrow = panel.rows[row];
-    const ci = this.spreadsheet.gridColumns[col];
-
-    text = this.spreadsheet.viewState.getFormattedGridText(gridrow, ci);
-
-    return text;
-  }
-
-  findPrevious() {
-    this.toolbarHelper.findIsExpanded = true;
-
-    let textToFind = this.toolbarHelper.findLogic.value;
-    if (!textToFind)
-      return;
-
-    if (!this.toolbarHelper.findMatchCase)
-      textToFind = textToFind.toLowerCase();
-
-    const sel = { row: 0, col: 0 };
-    this.getSpreadSelection(sel);
-    const nRows = this.spreadsheet.flexGrid.rows.length;
-    const nCols = this.spreadsheet.flexGrid.columns.length;
-    let r = sel.row;
-    let c = sel.col - 1;
-    let found = false;
-
-    // search from selection to top left cell
-    while (r >= 0) {
-      if (!this.isRowVisible(r)) {
-        --r;
-        c = nCols - 1;
-        continue;
-      }
-
-      while (c >= 0) {
-        //let value = this.spreadsheet?.flexGrid?.getCellData(r, c, true);  //this doesn't work at all
-        //const cell = this.spreadsheet?.flexGrid?.cells?.getCellElement(r, c);  //this doesn't work for cells that are scrolled off the screen
-        // if (cell) {
-        //   const value = cell.innerText;
-        const text = this.getCellText(r, c);
-        if (text) {
-          if (this.findTextIn(text, textToFind)) {
-            found = true;
-            break;
-          }
-        }
-        --c;
-      }
-
-      if (found) {
-        break;
-      }
-
-      --r;
-      c = nCols - 1;
-    }
-
-    if (!found) {
-      //search from bottom up to selection
-      r = nRows - 1;
-      c = nCols - 1;
-      let done = false;
-
-      while (r >= sel.row) {
-        if (!this.isRowVisible(r)) {
-          --r;
-          c = nCols - 1;
-          continue;
-        }
-
-        while (c >= 0) {
-          const text = this.getCellText(r, c);
-          if (text) {
-            if (this.findTextIn(text, textToFind)) {
-              found = true;
-              break;
-            }
-          }
-
-          if (r == sel.row && c == sel.col) {
-            done = true;
-            break;
-          }
-          --c;
-        }
-
-        if (found || done) {
-          break;
-        }
-
-        --r;
-        c = nCols - 1;
-      }
-    }
-
-    if (found) {
-      this.selectCell(r, c);
-      //this.setFocusOnCell(r, c);
-    }
-  }
-
-  findNext() {
-    this.toolbarHelper.findIsExpanded = true;
-
-    let textToFind = this.toolbarHelper.findLogic.value;
-    if (!textToFind)
-      return;
-
-    if (!this.toolbarHelper.findMatchCase)
-      textToFind = textToFind.toLowerCase();
-
-    const sel = { row: 0, col: 0 };
-    this.getSpreadSelection(sel);
-    const nRows = this.spreadsheet.flexGrid.rows.length;
-    const nCols = this.spreadsheet.flexGrid.columns.length;
-    let r = sel.row;
-    let c = sel.col + 1;
-    let found = false;
-
-    // search from selection to bottom right cell
-    while (r < nRows) {
-      if (!this.isRowVisible(r)) {
-        ++r;
-        c = 0;
-        continue;
-      }
-
-      while (c < nCols) {
-        const text = this.getCellText(r, c);
-        if (text) {
-          if (this.findTextIn(text, textToFind)) {
-            found = true;
-            break;
-          }
-        }
-        ++c;
-      }
-
-      if (found) {
-        break;
-      }
-
-      ++r;
-      c = 0;
-    }
-
-    if (!found) {
-      //search from top down to selection
-      r = 0;
-      c = 0;
-      let done = false;
-
-      while (r <= sel.row) {
-        if (!this.isRowVisible(r)) {
-          ++r;
-          c = 0;
-          continue;
-        }
-
-        while (c < nCols) {
-          const text = this.getCellText(r, c);
-          if (text) {
-            if (this.findTextIn(text, textToFind)) {
-              found = true;
-              break;
-            }
-          }
-
-          if (r == sel.row && c == sel.col) {
-            done = true;
-            break;
-          }
-          ++c;
-        }
-
-        if (found || done) {
-          break;
-        }
-
-        ++r;
-        c = 0;
-      }
-    }
-
-    if (found) {
-      this.selectCell(r, c);
-      //this.setFocusOnCell(r, c);
-    }
-  }
-*/
   checkForDeletedMemberItemFormula(formulas: Formula[], values: VariableValue[]) {
-    this.takeoffCalculatorState.formulaNotFound = false;
+    //this.takeoffCalculatorState.formulaNotFound = false;
     this.takeoffCalculatorState.errorArgs = [];
 
     const index = formulas.findIndex((item) => item === undefined);
@@ -4012,9 +3448,3 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private changeSubject: Subscription;
   //private changeTimerId: number = 0;
 }
-/*
-export enum commandNames {
-  Cut = 'Cut',
-  Delete = 'Delete',
-}
-*/

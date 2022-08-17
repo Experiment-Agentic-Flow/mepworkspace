@@ -9,6 +9,7 @@
       <text-input [id]="'estimate-name'" [textInput]="name" [includeMagicLabel]="true"
         label="{{tl('estimates.createEstimate.estimateName')}}"
         placeHolder=""
+        [asterisk]="true"
         [maxLength]="consts.name.maxLength+1" [title]="toolTipEstimateName" [isBubbleErrorToolTip]="true">
       </text-input>
       <div style="margin-top: 2em" class="centerVertical">
@@ -17,7 +18,7 @@
           <text-input [id]="'project-size'" [textInput]="sizeLogic" [includeMagicLabel]="true"
             [title]="toolTipProjectSize"
             label="{{tl('estimates.createEstimate.projectSize')}}"
-            placeHolder="{{tl('estimates.createEstimate.projectSizePlaceholder')}}"
+            placeHolder=""
             [isBubbleErrorToolTip]="true" [alwaysShowLabel]="true">
           </text-input>
         </div>

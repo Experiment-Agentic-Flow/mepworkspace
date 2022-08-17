@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCallback, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { DeletePreventedCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
 import { CanvasCallbackHandler, DataHandlerOptions } from './canvas-callback.handler';
@@ -16,7 +16,6 @@ import {
 } from '@hcworkspace/shared/annotations/model';
 import { Subject } from 'rxjs';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-
 
 describe('CanvasCallbackHandler', () => {
   let canvasCallbackHandler: CanvasCallbackHandler;
@@ -63,7 +62,7 @@ describe('CanvasCallbackHandler', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
           data: { takeoffId: null, groupId: 'test-groupId' },
-        };
+        } as CanvasCallback;
 
         canvasCallbackHandler.handleNotifyCallback(event, {});
 
@@ -74,7 +73,7 @@ describe('CanvasCallbackHandler', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
           data: { takeoffId: 'test-takeoffId', groupId: 'test-groupId' },
-        };
+        } as CanvasCallback;
 
         const deleteLinkedAnnotationGroupCallback = jasmine.createSpy('deleteLinkedAnnotationGroupCallback');
         canvasCallbackHandler.handleNotifyCallback(event, {
@@ -103,7 +102,7 @@ describe('CanvasCallbackHandler', () => {
             };
 
             canvasCallbackHandler.handleNotifyCallback(
-              { name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data },
+              { name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data } as CanvasCallback,
               {}
             );
 
@@ -119,7 +118,7 @@ describe('CanvasCallbackHandler', () => {
 
           const cannotDeleteMultiDrawingLinkCallback = jasmine.createSpy('cannotDeleteMultiDrawingLinkCallback');
           canvasCallbackHandler.handleNotifyCallback(
-            { name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data },
+            { name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data } as CanvasCallback,
             {
               cannotDeleteMultiDrawingLinkCallback,
             }
@@ -145,7 +144,7 @@ describe('CanvasCallbackHandler', () => {
 
             const deleteLinkedAnnotationGroupCallback = jasmine.createSpy('deleteLinkedAnnotationGroupCallback');
             canvasCallbackHandler.handleNotifyCallback(
-              { name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data },
+              { name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data } as CanvasCallback,
               { deleteLinkedAnnotationGroupCallback }
             );
 
@@ -165,7 +164,7 @@ describe('CanvasCallbackHandler', () => {
 
           const cannotDeleteMultiDrawingLinkCallback = jasmine.createSpy('cannotDeleteMultiDrawingLinkCallback');
           canvasCallbackHandler.handleNotifyCallback(
-            { name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data },
+            { name: CANVAS_CALLBACK_NAME.deletePreventedCallBack, data } as CanvasCallback,
             {
               cannotDeleteMultiDrawingLinkCallback,
             }
@@ -312,7 +311,7 @@ describe('CanvasCallbackHandler', () => {
           { annotationGroup: { id: '456' }, crudOperation: 'delete' },
         ] as AnnotationGroupSaveObject[]);
       });
-      
+
       it(`should emit CANVAS_CALLBACK_NAME.saveAnnotationGroupsCallBack passing an array containing a new unlinked annotation group and an
           updated linked annotation group when splitting linked annotations`, () => {
         const mockObject = { groupType: 'pointGroup', groupId: 'a1', id: 'test1' } as Annotation;
@@ -694,8 +693,6 @@ describe('CanvasCallbackHandler', () => {
           totalIsoLength: null,
         });
       });
-
-      
     });
 
     describe('if annotations are linked', () => {
@@ -809,7 +806,7 @@ describe('CanvasCallbackHandler', () => {
           dataHandlerOptions,
           'c3'
         );
-      
+
         expect(endRunCallBack).toHaveBeenCalledWith(annotationGroup);
       });
 

@@ -2,12 +2,11 @@ import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import {
-  ActionType,
   Annotation,
   AnnotationGroup,
-  AnnotationGroupSaveObject,
   AnnotationUser,
   defaultKnownLength,
+  DetachedMessage,
   DrawingCompareConfig,
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
@@ -35,7 +34,6 @@ import {
 import {
   ActiveCanvasService,
   CanvasManager,
-  DeletePreventedCallbackData,
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
@@ -49,7 +47,6 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -58,11 +55,11 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationFiltersService } from '../../services/annotation-filters.service';
 import { LinkedViewService } from '../../services/linked-view.service';
-import { NotifyDetachedWindowService } from '../../services/notify-detached-window.service';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
+import { MultiWindowService } from 'ngx-multi-window';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -87,8 +84,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
-  notityDetachedWindow: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  notityDetachedWindow$ = this.notityDetachedWindow.asObservable();
   drawingChanged = false;
   isActiveTakeoff: boolean;
   drawingAndScale$: Observable<Drawing>;
@@ -237,7 +232,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private stylesFacade: StylesFacade,
     private linkedViewService: LinkedViewService,
-    private notifyDetachedWindowService: NotifyDetachedWindowService,
+    private multiWindowService: MultiWindowService,
     public snackbarService: DrawingCanvasSnackbarService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
@@ -273,11 +268,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.startSubscriptions();
     this.defineObservables();
 
-    combineLatest([this.notityDetachedWindow$, this.stateService.enableDetachedWindows$])
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([notifywindow, enableDetachedwindow]) => {
-        if (notifywindow && enableDetachedwindow) {
-          this.notifyDetachedWindowService.notifyDetachedWindows();
+    (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
+      .pipe(distinctUntilChanged())
+      .subscribe((detachedMessage) => {
+        switch (detachedMessage.event) {
+          case 'annotationsUpdated': {
+            const activeDrawingId = this.activeDrawing?.id;
+            if (detachedMessage.data.drawingId === activeDrawingId) {
+              this.resetAnnotations(activeDrawingId, false);
+            }
+            break;
+          }
         }
       });
 
@@ -309,6 +310,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
   }
+
   defineObservables() {
     // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([
@@ -406,6 +408,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         if (this.adderElevationMode === 'Elevation') {
           this.adderOrElevationValue = null;
+        }
+
+        if (this.isFilterAndViewsPanelOpen && !this.activeDrawing.isDigitalDrawing) {
+          this.closeFilterAndViewsPanel();
         }
 
         this.canvasDrawingChanged.emit({
@@ -729,7 +735,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.setDefaultAddersValue();
     }
 
-    this.closeFilterAndViewsPanel();
     this.cancelMerge();
     this.cancelSplit();
   };
@@ -980,7 +985,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.processCommand(command);
   }
 
-  onNotifyUser(event: any) {
+  onNotifyUser(event: CanvasCallback) {
     switch (event?.name) {
       case CANVAS_CALLBACK_NAME.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
@@ -1160,7 +1165,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onDataChanged(event: any) {
     this.canvasCallbackHandler.handleDataCallback(event, this.dataHandlerOptions, this.activeDrawing.id);
-    this.notityDetachedWindow.next(true);
   }
 
   private dataHandlerOptions: DataHandlerOptions = {
