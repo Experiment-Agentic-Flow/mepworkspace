@@ -1,0 +1,66 @@
+.list-manager {
+  background-color: #EEEEEE;
+  border-radius: 3px;
+  margin-top: 16px;
+}
+
+.list-box {
+  background-color: white;
+  height: 200px;
+  overflow: auto;
+  border:thin solid #DDDDDD;
+  border-radius: 3px;
+}
+
+.list-label {
+  margin: 8px;
+  margin-left: 16px;
+  font-size: 12pt;
+}
+
+.left-list {
+  margin-left: 16px;
+  margin-right: 8px;
+}
+
+.right-list {
+  margin-left: 8px;
+  margin-right: 16px;
+}
+
+.list-row {
+  padding-left: 8px;
+  padding-right: 8px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  user-select: none;
+  outline: none;
+  border: 1px solid white;
+}
+.list-row:focus {
+  background-color:#EEEEEE;
+  border: 1px solid #BBBBBB;
+}
+.list-row:hover {
+  background-color:#EEEEEE;
+}
+.list-row:active {
+  background-color:#DDDDDD;
+}
+.list-row-selected {
+  padding-left: 8px;
+  padding-right: 8px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  background-color:#DDDDDD;
+  user-select: none;
+  outline: none;
+  border: 1px solid #DDDDDD;
+}
+.list-row-selected:focus {
+  border: 1px solid #BBBBBB;
+}
+
+.button-container {
+  padding: 16px;
+}
