@@ -3427,6 +3427,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
     if (modalAdapter) {
       modalAdapter.confirmClicked(event);
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      const opened = window.open(url, '_blank');
+
+      if (opened) {
+        modalAdapter.hide();
+      }
     }
   }
 
