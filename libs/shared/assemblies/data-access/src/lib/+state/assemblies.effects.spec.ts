@@ -16,9 +16,10 @@ import { AssetManagerService } from '../services/assetmanager.service';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesService } from '../services/assemblies.service';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AssembliesFacade } from './assemblies.facade';
 
 describe('AssembliesEffects', () => {
   let effects: AssembliesEffects;
@@ -29,7 +30,7 @@ describe('AssembliesEffects', () => {
   };
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
     sessionToken$: of({}),
-    
+
   };
 
   beforeEach(() => {
@@ -447,4 +448,22 @@ describe('AssembliesEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
   });
+
+  describe('createAssembly$', () => {
+    it('should call createAssembly in assetManagerService and redirect to assembly-builder', () => {
+      const subject = TestBed.inject(AssembliesEffects);
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const serviceStub = TestBed.inject(AssetManagerService);
+      const serviceSpy = spyOn(serviceStub, 'createAssembly');
+
+      actions$ = hot('a', { a: AssembliesActions.createAssembly() });
+
+      subject.createAssembly$.subscribe(() => {
+        expect(serviceSpy).toHaveBeenCalled();
+        expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
+      });
+    });
+  });
+
 });
