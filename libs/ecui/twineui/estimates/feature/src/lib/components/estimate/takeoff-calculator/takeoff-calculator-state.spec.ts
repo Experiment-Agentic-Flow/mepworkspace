@@ -88,6 +88,7 @@ describe('TakeoffCalculatorState coverage', () => {
         expect(state.errorMessage).toBe('');
 
         state.prepareForLoad('desc', 'm');
+        state.formulaNotFound = true;
         state.autoFormulaLoaded = true;
         expect(state.warningMessage.length).toBeGreaterThan(0);
 

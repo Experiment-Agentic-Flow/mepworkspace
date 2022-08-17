@@ -4,7 +4,6 @@ import { CommonModule } from '@angular/common';
 import { DxListModule, DxSelectBoxModule, DxPopupModule, DxSwitchModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
-import { NavigationBreadcrumbsComponent } from './components/navigation/breadcrumbs/navigation-breadcrumbs.component';
 import { SpinnerDirective } from './components/notifications/spinner.directive';
 import { CountrySelectComponent } from './components/country-select/country-select.component';
 import { AddressComponent } from './components/inputs/address/address.component';
@@ -32,7 +31,6 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     DxSwitchModule,
   ],
   exports: [
-    NavigationBreadcrumbsComponent,
     SpinnerDirective,
     CountrySelectComponent,
     ClearButtonDirective,
@@ -44,7 +42,6 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     ToggleButtonComponent,
   ],
   declarations: [
-    NavigationBreadcrumbsComponent,
     SpinnerDirective,
     CountrySelectComponent,
     ClearButtonDirective,
@@ -55,6 +52,5 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     ChipComponent,
     ToggleButtonComponent,
   ],
-  entryComponents: [NavigationBreadcrumbsComponent],
 })
 export class SharedLegacyUiModule {}

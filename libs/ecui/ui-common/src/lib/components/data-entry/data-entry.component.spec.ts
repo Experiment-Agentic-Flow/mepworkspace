@@ -23,6 +23,8 @@ import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/component
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TextInputRules, TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { Formula } from 'libs/ecui/twine-persist/src/lib/costlibraries/models/dto/formula/formula';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(DataEntryComponent.name, () => {
   let component: DataEntryComponent;
@@ -50,7 +52,16 @@ describe(DataEntryComponent.name, () => {
         ErrorMessagesComponent
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -68,6 +79,22 @@ describe(DataEntryComponent.name, () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+  it('dataentry logic', () => {
+    const formula = new Formula();
+    formula.id = '1';
+    formula.name = 'test',
+    formula.unit = 'acre'
+
+    const formulas: Formula[] = [];
+    formulas.push(formula);
+    component.logic.setUpFormulas(formulas)
+    component.logic.fieldLostFocus = ()=>true;
+    component.logic.onFocusOut('a')
+    component.logic.fieldLostFocus = undefined;
+    component.logic.onFocusOut('a')
+    component.logic.setUpFormulas(undefined)
+    expect(component.logic.autoCompleteProvider).toBeTruthy();
   });
 
   it('shoudl be textInput', () => {
@@ -226,6 +253,11 @@ describe(DataEntryComponent.name, () => {
     comboBox.textInputLogic = new TextInputLogic(TextInputLogicMode.Text, '',null, textInput.validateTextInputOnBlur);
 
     comboBox.autoCompleteProvider = new SearchProvider();
+    comboBox.dataEntryInfo.dataType = 3
+    comboBox.onComboChanged({id:'true', name:'name'});
+    comboBox.onComboChanged({id:'1', name:'name'});
+
+    comboBox.dataEntryInfo.dataType = 6
     comboBox.onComboChanged({id:'1', name:'name'});
 
     comboBox.dataEntryInfo.fieldName = undefined;
@@ -248,6 +280,7 @@ describe(DataEntryComponent.name, () => {
 
     comboBox.setUpBooleanFieldComboBox([{id: true.toString(), name:"Yes"}, {id: false.toString(), name:"No"}]);
     expect(comboBox.comboBoxSource.length).toBe(2);
+    comboBox.setUpBooleanFieldComboBox([]);
 
     comboBox.update(undefined);
     comboBox.update('1');

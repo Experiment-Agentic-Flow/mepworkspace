@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ElementRef } from '@angular/core';
 import { CosttypesFacade } from '@hcworkspace/ecui/cost-types/data-access';
 import { CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { Subject, Subscription } from 'rxjs';
@@ -16,11 +16,12 @@ import {
   BreadcrumbItem
 } from '@hcworkspace/ecui/ui-common';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
   order: number;
-  constructor(row, order) {
+  constructor(row: EditingCostTypeRow, order: number) {
     this.row = row;
     this.order = order;
   }
@@ -47,6 +48,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
   duplicatedCostTypeId: string;
   loadDataOnlyForTheFirstTime: Subscription;
+  isLeftMenuExpand = false;
 
   @ViewChild('costTypeSettingsPanel') costTypeSettingsPanel: SidePanelComponent;
   @ViewChild('costTypeCantDeleteModal') costTypeCantDeleteModal: BsSimpleModalComponent;
@@ -59,6 +61,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     public costTypeService: CosttypeService,
     public costtypefacade: CosttypesFacade,
     private readonly _snackbarService: SnackbarService,
+    private navigationFacade: NavigationFacade,
     private translation: TranslocoService
   ) {
     this.dateModified = new Date();
@@ -173,6 +176,10 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       if (loaded) {
         this.costTypesLoaded = true;
       }
+    });
+
+    this.navigationFacade.isSidebarExpanded$.subscribe(isMenuExpand => {
+      this.isLeftMenuExpand = isMenuExpand;
     });
 
     this.costtypefacade.loadAllCostTypes();
@@ -338,11 +345,11 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
         if (costTypes.length > 0) {
           costTypes.forEach((u) => {
             const costType = this.allCostTypes.find(
-              (ec) => ec.name === u.name && ec.isNewCostType && ec.costType.isDeleted !== true
+              (ec) => ec.name === u.name && ec.isNewCostType && ec.costType?.isDeleted !== true
             );
             if (costType) {
               costType.isCreateSave = false;
-              costType.costType.loadFromDto(u);
+              costType.costType?.loadFromDto(u);
               if (!costType.costTypeHasError) {
                 costType.applyVMChanges();
               }
@@ -416,6 +423,16 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
           divCostTypeRow.scrollIntoView();
         }
       });
+    }
+  }
+
+  cdkDragStarted(event: any) {
+    const preview = new ElementRef<HTMLElement>(document.querySelector(".cdk-drag.cdk-drag-preview"));
+    if (this.isLeftMenuExpand) { 
+      preview?.nativeElement?.classList?.add("side-panel-open"); 
+    }
+    else {
+      preview?.nativeElement?.classList?.add("side-panel-collapse"); 
     }
   }
 
