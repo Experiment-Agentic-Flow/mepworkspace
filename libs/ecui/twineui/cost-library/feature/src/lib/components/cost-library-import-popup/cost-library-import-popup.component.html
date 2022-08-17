@@ -4,9 +4,9 @@
   </div>
 
   <div class="row p-2 align-items-center">
-    <label class="col-auto pl-3 pr-3 options browse-button" for="filename" style="padding-top: 5px;">{{filenameText}}</label>
-    <input class="col-auto options" style="opacity: 0; width: 0px;" type="file" size="1" id="importFilename" name="filename" accept="text/*" (change)="onChangeFilename($event)">
-    <input class="col-auto pl-2 pr-2 ml-3 options" type="text" readonly size="56" id="filenameDisplay" [(value)]="costLibraryImportOptions.filename">
+    <label class="col-auto pl-3 pr-3 options browse-button" for="importFilename" style="padding-top: 5px;">{{chooseFileText}}</label>
+    <input class="col-auto options" style="opacity: 0; width: 0px;" type="file" size="1" id="importFilename" name="importFilename" accept="text/*" (change)="onChangeFilename($event)">
+    <input class="col-auto pl-2 pr-2 ml-3 flex-fill options" type="text" readonly size="56" id="filenameDisplay" [value]="costLibraryImportOptions.filename">
   </div>
 
   <div class="row p-2 align-items-center options">
@@ -17,6 +17,7 @@
   <list-manager
     #listmanager
     id="cost-library-import-list-manager"
+    [listHeight]="'430px'"
     [hintItems]="costLibraryImportOptions.columnHeadings"
     [mappedItems]="costLibraryImportOptions.mappedFields"
     [availableItems]="costLibraryImportOptions.availableFieldDisplayNames"
