@@ -3,6 +3,7 @@ export * from './lib/components/cost-libraries/createcostlibrary/createcostlibra
 export * from './lib/components/cost-libraries/libraries/costlibraries.component';
 export * from './lib/components/cost-libraries/viewcostlibraries/viewcostlibraries.component';
 export * from './lib/components/cost-libraries/cost-library-settings/cost-library-settings.component'
+export * from './lib/components/cost-library-import-popup/cost-library-import-popup.component'
 export * from './lib/components/items/ItemRowContainer/ItemRowContainerComponent'
 export * from './lib/components/items/ItemsContainer/ItemsContainerComponent'
 export * from './lib/components/assemblies/edit-assemblies-container/edit-assemblies-container.component'
