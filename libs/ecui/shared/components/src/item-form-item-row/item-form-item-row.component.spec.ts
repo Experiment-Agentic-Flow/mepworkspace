@@ -661,6 +661,7 @@ describe(ItemFormItemRowComponent.name, () => {
     })
     component.costItemAdd(costType);
     component.initFromInputs();
+    expect(component.dataEntryLogics[1].showPlaceHolders).toBe(false);
 
     component.itemRow.item = new Item();
     component.itemRow.item.code = '101';
