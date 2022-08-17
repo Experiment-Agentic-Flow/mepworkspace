@@ -117,13 +117,6 @@ describe('EstimatesFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(new LoadEstimates());
 
   });
-
-  it('createEstimate should dispatch appropriate action', async () => {
-      const estimate = new CreateMEPEstimateDto('user', 'test');
-      facade.createEstimate(estimate);
-      expect(dispatchSpy).toHaveBeenCalledWith(new CreateEstimate(estimate));
-  });
-
   describe('selectedEstimateId$', () => {
     it('should provide the selected estimate id from state', () => {
       spyOn(store, 'select').and.callFake((selector) => {
@@ -142,6 +135,12 @@ describe('EstimatesFacade', () => {
 
       expect(emits[0]).toBe('selected-id');
     });
+  });
+
+  it('createEstimate should dispatch appropriate action', () => {
+      const estimate = new CreateMEPEstimateDto('user', 'test');
+      facade.createEstimate(estimate);
+      expect(dispatchSpy).toHaveBeenCalledWith(new CreateEstimate(estimate));
   });
 
   // FIX this:
