@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AssembliesFacade, AssembliesService, AssetManagerConfig } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -12,7 +12,9 @@ import { AssemblyBuilderComponent } from './assembly-builder.component';
 describe('AssemblyBuilderComponent', () => {
   beforeEach(() => {
     const assembliesFacadeStub = {
-      selectedFolder$: of({ id: "", path: "" } as AssemblyFolder)
+      selectedFolder$: of({ id: "", path: "" } as AssemblyFolder),
+      selectedAssembly$: of({ id: "", path: "" } as Assembly),
+      assemblyItems$: of([])
     } as AssembliesFacade;
 
     const stateServiceStub = {
