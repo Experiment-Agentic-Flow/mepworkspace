@@ -53,7 +53,9 @@ describe('AssembliesGridComponent', () => {
 
     const assembliesFacadeStub = {
       selectedFolder$: of({ id: 'testFolder', path: '' } as AssemblyFolder,),
-      folders$: of([])
+      folders$: of([]),
+      selectAssembly: (selectedAssembly: Assembly) => {},
+      createAssembly: {}
     } as AssembliesFacade;
 
     TestBed.configureTestingModule({
@@ -615,16 +617,16 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('createAssembly', () => {
-    it('should navigate to assembly builder page on createAssembly', () => {
+    it('should call createAssembly in assembliesFacade', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const spy= spyOn(assembliesFacade, 'createAssembly');
       const fixture = TestBed.createComponent(AssembliesGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const routerStub = TestBed.inject(Router);
-      const routeSpy = spyOn(routerStub, 'navigate');
-
       component.createAssembly();
-      expect(routeSpy).toHaveBeenCalledWith(['/assembly-builder']);
+
+      expect(spy).toHaveBeenCalled();
     });
   });
 

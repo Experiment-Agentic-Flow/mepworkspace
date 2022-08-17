@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -217,5 +217,45 @@ describe('AssembliesFacade', () => {
     subject.resetError();
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.resetError());
+  });
+
+  it('createAssembly should dispatch a createAssembly action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+
+    subject.createAssembly();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.createAssembly());
+  });
+
+  it('saveAssembly should dispatch saveAssembly action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const folderName = 'name';
+
+    subject.saveAssembly(folderName);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.saveAssembly({ folderName: folderName }));
+  });
+
+  it('saveAssembly should dispatch saveAssembly action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const selectedAssembly :Assembly = {
+      assemblyDescription: 'descr',
+      createdBy: 'smb',
+      createdDate: new Date(),
+      id: '1',
+      modifiedBy: 'smb',
+      modifiedDate: new Date(),
+      path: 'path'
+    };
+
+    subject.selectAssembly(selectedAssembly);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
   });
 });

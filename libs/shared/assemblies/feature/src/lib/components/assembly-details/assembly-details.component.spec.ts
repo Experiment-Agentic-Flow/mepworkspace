@@ -1,6 +1,7 @@
 /* tslint:disable:no-unused-variable */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormBuilder } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import { AssemblyDetailsComponent } from './assembly-details.component';
@@ -9,13 +10,17 @@ describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;
   let fixture: ComponentFixture<AssemblyDetailsComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [AssemblyDetailsComponent],
-      imports: [TranslocoTestingModule],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      const formBuilder: FormBuilder = new FormBuilder();
+      TestBed.configureTestingModule({
+        declarations: [AssemblyDetailsComponent],
+        providers: [{ provide: FormBuilder, useFactory: () => formBuilder }],
+        imports: [TranslocoTestingModule],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AssemblyDetailsComponent);

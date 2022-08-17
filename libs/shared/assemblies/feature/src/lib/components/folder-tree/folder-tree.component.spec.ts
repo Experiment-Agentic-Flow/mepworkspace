@@ -618,6 +618,9 @@ describe('FolderTreeComponent', () => {
     });
 
     it('should call deleteSelectedFolder when item clicked', () => {
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
       const spyAssembliDelete = spyOn(component, 'deleteSelectedFolder');
 
       component.setToolbarItems();
