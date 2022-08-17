@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/shared-estimating-estimates-data-access/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 98,

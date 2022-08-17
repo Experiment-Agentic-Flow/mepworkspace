@@ -16,7 +16,7 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../coverage/libs/hcui/projects/data-access'),
-      thresholds: {
+      check: {
         global: {
           statements: 100,
           branches: 100,

@@ -20,13 +20,13 @@ module.exports = function(config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/teklamep-shared-utils-helpers/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 98,
-          branches: 97,
+          branches: 96,
           functions: 100,
-          lines: 98
+          lines: 97
         }
       }
     }
