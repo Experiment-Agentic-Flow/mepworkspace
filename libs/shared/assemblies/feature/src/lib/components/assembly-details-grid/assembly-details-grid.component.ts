@@ -35,6 +35,15 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupGridOptions();
 
+    this.assembliesFacade.assemblyItems$
+    .pipe(
+      filter((assemblyItems) => assemblyItems.length !== 0),
+      takeUntil(this.unsubscribe$)
+    )
+    .subscribe((assemblyItems) => {
+      this.gridOptions.dataSource = assemblyItems;
+    });
+    
     window.onresize = () => {
       this.addNoDataText({
         component: this.mepGrid.dxGrid.instance,
@@ -59,15 +68,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
-
-    this.assembliesFacade.assemblyItems$
-      .pipe(
-        filter((assemblyItems) => assemblyItems.length !== 0),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((assemblyItems) => {
-        this.gridOptions.dataSource = assemblyItems;
-      });
   }
 
   private addNoDataText(event: any) {
