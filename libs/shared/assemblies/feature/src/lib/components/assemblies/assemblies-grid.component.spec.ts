@@ -668,4 +668,17 @@ describe('AssembliesGridComponent', () => {
       expect(spyCreateAssembly).toHaveBeenCalled();
     });
   });
+
+  describe('clearDataSource', () => {
+    it('should not clear dataSource if no gridOptions', () => {
+      const fixture = TestBed.createComponent(AssembliesGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.gridOptions = null;
+
+      component.clearDataSource();
+
+      expect(component.gridOptions).toBeNull();
+    });
+  });
 });
