@@ -288,8 +288,9 @@
                       (filterRemoved)="chipHelper.onRemoveChipFilter($event)"
                   ></twineworkspace-filter-panel>
 
-                  <twineworkspace-takeoff-calculator
-                      *ngSwitchCase="'takeoffCalculator'"
+                  <div *ngSwitchCase="'takeoffCalculator'">
+                    <twineworkspace-takeoff-calculator
+                      *ngIf="takeoffCalculatorState.variablesList?.length; else noCalculator"
                       [variablesList]= "takeoffCalculatorState.variablesList"
                       [errorMessage]= "takeoffCalculatorState.errorMessage"
                       [warningMessage]= "takeoffCalculatorState.warningMessage"
@@ -304,8 +305,22 @@
                       (onValueChanged)="onTakeoffCalculatorValueChange($event)"
                       [enable2DTakeOff]="featureEnable2DTakeOff"
                       (twoDTakeoffButtonClicked)="show2DTakeoffPopup($event)"
-                  ></twineworkspace-takeoff-calculator>
-
+                    ></twineworkspace-takeoff-calculator>
+                    <ng-template #noCalculator>
+                      <div class="mt-5">
+                        <twineworkspace-empty-state 
+                          [id]="'no-calculator'"
+                          [icon]="'calculator-empty-state.svg'"
+                          [iconWidth]="'154px'"
+                          [isHorizontal]="false"
+                          maxTextWidth="320px"
+                          [title]="'No Estimate Item Selected'"
+                          [innerText]="'The selected row can\'t have a formula'">
+                        </twineworkspace-empty-state>
+                      </div>
+                    </ng-template>
+                  </div>
+        
                   <twineworkspace-change-history 
                       *ngSwitchCase="'changeHistory'"
                       [changeHelper]="changeHelper"
