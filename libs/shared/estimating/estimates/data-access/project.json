@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/estimating/estimates/data-access",
+  "sourceRoot": "libs/shared/estimating/estimates/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/estimates/data-access/**/*.ts",
+          "libs/shared/estimating/estimates/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/estimates/data-access/src/test.ts",
+        "tsConfig": "libs/shared/estimating/estimates/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/estimates/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-estimates-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:data-access"]
+}

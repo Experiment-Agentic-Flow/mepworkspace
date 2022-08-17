@@ -14,7 +14,7 @@ import {
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateSuccess,
 } from '@hcworkspace/shared/drawings/data-access';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import {
   LicenseActions,

@@ -88,7 +88,7 @@ describe(EstimateTotalsService.name, () => {
     const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');
     service.createEstimateTotals(est).subscribe(result => {
       results.push(result);
-    });  
+    });
 
     expect(results).toBeDefined();
    });
@@ -116,7 +116,7 @@ describe(EstimateTotalsService.name, () => {
     const est = estimateTotals('1', 'code', 'ABC', undefined, undefined, 1, 1, '1');
     service.updateEstimateTotalsById(est).subscribe(result => {
       results.push(result);
-    });  
+    });
 
     expect(results).toBeDefined();
    });

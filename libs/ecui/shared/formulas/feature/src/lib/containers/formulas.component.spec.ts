@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormulasComponent } from './formulas.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -13,6 +13,7 @@ import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access
 import { formulaRepositoryStub } from '../components/formula-row/formula-row.component.spec';
 import { FormulaRowComponent } from '../components/formula-row/formula-row.component';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { MockMatIconComponent } from '../components/edit-formula/edit-formula.component.spec';
 
 describe('FormulasComponent', () => {
   let component: FormulasComponent;
@@ -38,7 +39,16 @@ describe('FormulasComponent', () => {
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
         //{ provide: FormulaService, useFactory: () => formulaServiceStub }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {

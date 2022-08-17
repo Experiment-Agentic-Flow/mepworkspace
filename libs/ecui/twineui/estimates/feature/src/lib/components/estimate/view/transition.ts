@@ -710,10 +710,10 @@ export class Transition {
 
     public getRepriceFieldDisplayCategories(costTypes: CostType[], wbsTypes: WbsType[]): DisplayCategory[] {
       let cats = [];
-      const wbsLabel = this.wbsDisplayCategoryLabel ?? "Work Breakdown Structures";
+      const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");      
       const fieldInfos = this.allEstimateItemFields;
       
-      wbsTypes = wbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! wbsTypes.firstOrDefault(wtp => wtp.parentWbsTypeId === wt.id));
+      wbsTypes = wbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! wbsTypes.firstOrDefault(wtp => wtp.parentWbsTypeId === wt.id) && wt.isOnline);
 
       cats = EstimateItem.categorizeEstimateItemFieldsForReprice(fieldInfos, costTypes, wbsTypes, wbsLabel);
 

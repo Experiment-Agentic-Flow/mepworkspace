@@ -10,6 +10,7 @@ import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 export class Item {
   static readonly KeyCostCenterId = 'costs.costCenterId';
   static readonly updateableFieldNames = ["code", "description", "takeoffUnit", "partNumber", "priceCode", "note", "memo", "imageName", "formulaName", "isTaxable"];
+  static readonly importableFieldNames = ["code", "description", "takeoffUnit", "partNumber", "priceCode", "note", "memo", "imageName", "formulaName", "isTaxable"];
 
   id: string;
   libraryId: string;

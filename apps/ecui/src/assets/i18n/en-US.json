@@ -32,7 +32,7 @@
   "add": "Add",
   "addButton": "Add",
   "subtractButton": "Subtract",
-  "takeOff": "2D Takeoff",
+  "takeoff2DButton": "2D Takeoff",
   "search": "Search",
   "searchButton": "Search",
   "apply": "APPLY",
@@ -42,7 +42,7 @@
   "previousButton": "Previous",
   "true": "True",
   "false": "False",
-  "emptyArray": "(None)", 
+  "emptyArray": "(None)",
   "loadingProgressText": "Loading...",
   "app": {
     "signOutButton": "Sign Out",
@@ -78,7 +78,7 @@
     "title-est": "Estimate WBS Table",
     "addButton": "Add Level {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in Hierarchy",
-    "breadcrumbTitle": "WORK BREAKDOWN STRUCTURES",
+    "breadcrumbTitle": "Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
     "modalPopup": {
       "deleteConfirmationTitle": "Confirm delete of WBS Item",
@@ -130,7 +130,7 @@
     "escText": "Esc",
     "createButton": "Create",
     "clLabel": "Cost Library Name",
-    "clPlaceholder": "Cost Library Name",
+    "clPlaceholder": "Cost library name",
     "clChipWbs": "Choose Work Breakdown Structures (WBS)",
     "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
@@ -217,13 +217,13 @@
   },
   "costTypes": {
     "title": "Cost Types System-Level Table",
-    "breadcrumbTitle": "COST TYPES",
-    "breadcrumbTableName": "COST TYPE TABLE",
+    "breadcrumbTitle": "Cost Types",
+    "breadcrumbTableName": "Cost Type Table",
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
     "reorderError": "An error occured while changing the order of cost types.",
-    "costTypeNamePlaceHolder": "Enter a Cost Type name",
+    "costTypeNamePlaceHolder": "Enter a cost type name",
     "costCategoryPlaceHolder": "Choose",
     "costTypesHeader": {
       "costCategory": "Cost Category",
@@ -247,13 +247,13 @@
   },
   "units": {
     "title": "Units System-Level Table",
-    "breadcrumbTitle": "UNITS",
-    "breadcrumbTableName": "UNITS TABLE",
+    "breadcrumbTitle": "Units",
+    "breadcrumbTableName": "Units Table",
     "addButton": "Add",
     "addSuccess": "Unit successfully added",
     "deleteSuccess": "Unit successfully deleted",
     "codePlaceHolder": "Enter a unit code",
-    "aliasesPlaceHolder": "Separate multiple alias codes with commas (Optional)",
+    "aliasesPlaceHolder": "Separate multiple alias codes with commas",
     "namePlaceHolder": "Optional",
     "unitsTableHeader": {
       "code": "Code",
@@ -302,8 +302,8 @@
   },
   "formulas": {
     "title": "Formulas System-Level Table",
-    "breadcrumbTitle": "FORMULAS",
-    "breadcrumbTableName": "FORMULAS TABLE",
+    "breadcrumbTitle": "Formulas",
+    "breadcrumbTableName": "Formulas Table",
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
     "deleteSuccess": "Formula successfully deleted",
@@ -323,10 +323,10 @@
   },
   "editFormula": {
     "title": "EDIT SYSTEM FORMULA",
-    "breadcrumb": "FORMULAS TABLE",
-    "breadcrumbFormula": "FORMULA",
+    "breadcrumb": "Formulas Table",
+    "breadcrumbFormula": "Formula",
     "formulaName": "Formula Name",
-    "formulaNamePlaceHolder": "Enter a unique Formula Name",
+    "formulaNamePlaceHolder": "Enter a unique formula name",
     "toggleCards": "Toggle Cards:",
     "variables": "Variables",
     "addVariable": "Add Variable",
@@ -450,7 +450,7 @@
       "maximumColumnLabel": "Max",
       "addMemberButtonText": "Add Member",
       "addVariableButtonText": "Add Variable",
-      "assemblyNamePlaceholder": "Name Your Assembly",
+      "assemblyNamePlaceholder": "Name your assembly",
       "assemblyNameLabel": "Assembly Name",
       "assemblyCodePlaceholder": "Optional",
       "assemblyCodeLabel": "Code",
@@ -635,7 +635,7 @@
     "cancelButton": "Cancel",
     "filterByConditions": "Filter by Conditions"
   },
-  "filter": {
+  "filterCriteria": {
     "FCT_None": "None",
     "FCT_Empty": "Is empty",
     "FCT_NotEmpty": "Is not empty",
@@ -687,7 +687,7 @@
   "changeHistory": {
     "estimate": "Estimate",
     "item": "Item",
-    "filterByField": "Filter by Field",
+    "filterByField": "Filter by field",
     "recalculatedChanges": "Recalculated Changes",
     "changes": "Changes",
     "initialValues": "Initial Values",
@@ -695,7 +695,7 @@
     "resultingChanges": "Resulting Changes",
     "variableValues": "Takeoff Calculator Variable Values",
     "deletedItem": "Deleted item",
-    "rowNumberPrefix": "Row [[value]] - ",    
+    "rowNumberPrefix": "Row [[value]] - ",
     "to": "to",
     "missingWBS": "Missing WBS"
   },
@@ -733,22 +733,53 @@
     "referencedItemDeactivated": "Referenced item deactivated",
     "unknown": "Unknown"
   },
-
-  "estimates": {
-    "estimate": {
       "takeoffCalculator": {
         "calculating": "Calculating...",
         "loading": "Loading...",
+    "definitionErrorLabel": "Error",
+    "warningMessageLabel": "Warning",
         "unitsNotConvertible": "The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
         "memberUnitsNotConvertible": "For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
-        "failedToLoadFormulaSoLoadedAuto": "Failed to find the formula for the selected item '[[0]].  An auto-formula was loaded instead.",
-        "formulaNotFound": "Failed to find the formula for the selected item '[[0]]'.",
+        "failedToLoadFormulaSoLoadedAuto": "Failed to find the formula assigned to the selected item '[[0]].  An auto-formula was loaded instead.",
+        "formulaNotFound": "Failed to find the formula assigned to the selected item '[[0]]'.",
         "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "Quantity Result",
         "okButton": "Ok",
         "2DTakeoff": "2D Takeoff"
       },
+  "insertColumns": {
+    "title": "Select Fields to Insert",
+    "repriceEstimateItemTitle": "Update Estimate Item Fields",
+    "repriceCostLibraryItemTitle": "Update Cost Library Item Fields",
+    "searchTextPlaceholder": "Search or explore available fields",
+    "applyButton": "Apply",
+    "selectAllButton": "Select All",
+    "clearAllButton": "Clear All"
+  },
+  "groupSort": {
+    "manageGroup": "Manage Group/Sort",
+    "addGroupSort": "Add Group/Sort",
+    "noSortApplied": "No Sort/Group Applied",
+    "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
+    "placeholderToSelectWbs": "Select a field to sort on",
+    "groupBy": "Group By",
+    "ascendingIcon": "Ascending",
+    "descendingIcon": "Descending",
+    "chipPanelTitle": "Grouping and Sorting:"
+  },
+  "filters": {
+    "chipPanelTitle": "Filters:"
+  },
+  "filter": {
+    "addFilter": "Add Filter",
+    "placeholderToSelectWbs": "Select a field to filter",
+    "and": "AND",
+    "or": "OR"
+  },
+
+  "estimates": {
+    "estimate": {
       "addEstimateItem": {
         "addItemToEstimate": "Add to Estimate",
         "takeoffItems": "Takeoff Items ({{count}})",
@@ -797,7 +828,7 @@
           "value": "Value",
           "tag": "Tag",
           "restrictTo": "Restrict to Cost Types"
-        }, 
+        },
         "typeLabels": {
           "percent": "Percent",
           "perHour": "Per Hour",
@@ -815,7 +846,7 @@
         },
         "modalPopup": {
           "deleteConfirmationTitle": "Confirm Delete",
-          "deleteConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), deleting this item will remove references to it and that may affect totals page calculations.",          
+          "deleteConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), deleting this item will remove references to it and that may affect totals page calculations.",
           "deleteConfirmationDescriptionInUseMultiple": "One or more of the items to delete are being used to calculate other items (Markups or Subtotals), deleting these items will remove references to them and that may affect totals page calculations.",
           "cutConfirmationTitle": "Confirm Cut",
           "cutConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), cutting this item will remove references to it and that may affect totals page calculations.",
@@ -850,29 +881,6 @@
         "estimateItemFilter": "Estimate Item Filters",
         "useThisFeatureTo": "Use this feature to filter what estimate items this Markup is applied to",
         "filterBy": "Filter by"
-      },
-      "insertColumns": {
-        "title": "Select Fields to Insert",
-        "repriceEstimateItemTitle": "Update Estimate Item Fields",
-        "repriceCostLibraryItemTitle": "Update Cost Library Item Fields",
-        "searchTextPlaceholder": "Search or explore available fields",
-        "applyButton": "Apply",
-        "selectAllButton": "Select All",
-        "clearAllButton": "Clear All"
-      },
-      "groupSort": {
-        "manageGroup": "Manage Group/Sort",
-        "addGroupSort": "Add Group/Sort",
-        "noSortApplied": "No Sort/Group Applied",
-        "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
-        "placeholderToSelectWbs": "Select a field to sort on",
-        "groupBy": "Group By",
-        "ascendingIcon": "Ascending",
-        "descendingIcon": "Descending",
-        "chipPanelTitle": "Grouping and Sorting:"
-      },
-      "filters": {
-        "chipPanelTitle": "Filters:"
       },
       "estimateWbs": {
         "createPanelTitle": "Define Work Breakdown Structure Hierarchy"
@@ -912,9 +920,7 @@
         },
         "takeoffCalculator": {
           "itemCaption": "Takeoff Calculator",
-          "panelTitle": "Takeoff Calculator",
-          "definitionErrorLabel": "Error",
-          "warningMessageLabel": "Warning"
+          "panelTitle": "Takeoff Calculator"
         },
         "changeHistory": {
           "itemCaption": "Change History",
@@ -924,12 +930,6 @@
           "itemCaption": "Alternate",
           "panelTitle": "Alternates"
         }
-      },
-      "filter": {
-        "addFilter": "Add Filter",
-        "placeholderToSelectWbs": "Select a field to filter",
-        "and": "AND",
-        "or": "OR"
       },
       "deletedEstimate": {
         "title": "Estimate Not Found",
@@ -944,7 +944,7 @@
       },
       "alternate": {
         "chooseWbs": "Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
-        "baseEstimate": "Base Estimate", 
+        "baseEstimate": "Base Estimate",
         "wbsAlternate": "WBS Alternates",
         "selectWbs": "Select WBS Hierarchy",
         "noAlternate": "No WBS Hierarchy Chosen As Alternate",
@@ -1024,7 +1024,7 @@
     },
     "createEstimate": {
       "title": "Create New Estimate",
-      "estimateName": "Estimate Name",
+      "estimateName": "Estimate name",
       "projectSize": "Project Size",
       "projectSizePlaceholder": "Optional",
       "untitled": "Estimate"
@@ -1065,7 +1065,7 @@
     "viewManager": {
       "twineViews": "Default Views",
       "userDefinedViews": "User-Defined Views",
-      "itemTotalsByWbs": "Items Totals By WBS",
+      "itemTotalsByWbs": "Item Totals By WBS",
       "manageCurrentView": "Manage Current View",
       "numberOfEstimates": "# of estimates in project:",
       "returnToEstimate": "Return To Project Estimates Page",
@@ -1076,8 +1076,8 @@
     "snackbar": {
       "estimateItemDeletedSuccess": "{{value}} Item(s) successfully deleted",
       "estimateItemAddedSuccess": "{{value}} Item(s) successfully added",
-      "estimateItemsUpdated": "{{changedCount}} of {{selectedCount}} items have been updated",    
-      "costLibraryItemsUpdated": "{{changedCount}} of {{selectedCount}} costlibrary items have been updated"    
+      "estimateItemsUpdated": "{{changedCount}} of {{selectedCount}} items have been updated",
+      "costLibraryItemsUpdated": "{{changedCount}} of {{selectedCount}} costlibrary items have been updated"
     }
   },
 
@@ -1171,7 +1171,7 @@
       "costItem_material_conversionAdjusted": "[[costTypeName]] [[displayNameConversionAdjusted]]",
       "costItem_conversionAdjusted": "[[costTypeName]] [[displayNameConversionAdjusted]] (Time/Qty)",
       "costItem_conversionAdjustedInverted": "[[costTypeName]] [[displayNameConversionAdjusted]] (Qty/Time)",
-      "costItem_conversionAdjustedByUnit": "[[costTypeName]] [[displayNameConversionAdjusted]]",      
+      "costItem_conversionAdjustedByUnit": "[[costTypeName]] [[displayNameConversionAdjusted]]",
       "costItem_quantityAdjusted": "[[costTypeName]] [[displayNameQuantityAdjusted]]",
       "costItem_rateAdjusted": "[[costTypeName]] [[displayNameRateAdjusted]]",
       "costItem_unitCostAdjusted": "[[costTypeName]] [[displayNameUnitCostAdjusted]]",
@@ -1314,13 +1314,13 @@
       "description": "Description",
       "lastModifiedBy": "Last Modified By",
       "modifiedDate": "Modified Date",
-      "breadcrumbTitle": "PROJECTS",
+      "breadcrumbTitle": "Projects",
       "breadcrumbTableName": "PROJECT INVENTORY",
       "unableToGetProject": "Unable to get project"
     },
     "searchPerson": {
       "label": "Search for Members",
-      "placeholder": "Invite users to this project by entering their email (Optional)",
+      "placeholder": "Invite users to this project by entering their email",
       "inviteBy": "Invite {{value}} by email",
       "inviteUsing": "Invite using a valid email address"
     },
@@ -1359,6 +1359,12 @@
       "softDeletedProjects": "Recently Deleted Projects",
       "hardDelete": "Hard Delete"
     }
+  },
+  "drawings": {
+    "title": "Drawings"
+  },
+  "takeoff": {
+    "title": "Takeoff"
   },
   "error": {
     "errorPageTitle": "Oops! Something went wrong.",
@@ -1462,7 +1468,7 @@
       "boolean1And0": "\"1\" and \"0\"",
       "alignLeft": "Left",
       "alignCenter": "Center",
-      "alignRight": "Right"      
+      "alignRight": "Right"
     },
 
     "footerText": {
