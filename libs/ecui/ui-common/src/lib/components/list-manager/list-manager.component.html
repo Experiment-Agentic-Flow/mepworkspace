@@ -1,0 +1,53 @@
+<div class="w-100 list-manager" style="padding: 0px" id="grid-options" (keydown)="onKeyDown($event)">
+  <div class="row">
+    <div class="col left-list">
+      <div class="list-label">{{"1. " + hintListLabel}}</div>
+      <div class="list-box">
+        <ng-container *ngFor="let hintItem of hintItems; let i = index">
+          <div [id]="'listmgr_list1_item' + i" 
+               [class]="['flex-row', 'd-flex', 'justify-content-between', i == selectedItemList1 ? 'list-row-selected' : 'list-row']" 
+               tabindex="0" 
+               (keydown)="onKeyDownRowList1($event, i)" 
+               (keyup)="onKeyUpRowList1($event, i)" 
+               (click)="clickList1(i)"
+               (dblclick)="doubleClickList1(i)">
+            <div class="col-auto">
+              {{(i + 1) + " " + hintItem}}
+            </div>
+            <div class="col-auto">
+              {{mappedItems[i]}}
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+    <div class="col right-list">
+      <div class="list-label">{{"2. " + availableListLabel}}</div>
+      <div class="list-box">
+        <ng-container *ngFor="let availableItem of availableItems; let i = index">
+          <div [id]="'listmgr_list2_item' + i" 
+               [class]="['row', i == selectedItemList2 ? 'list-row-selected' : 'list-row']" 
+               tabindex="0"
+               (keydown)="onKeyDownRowList2($event, i)"
+               (keyup)="onKeyUpRowList2($event, i)"
+               (click)="clickList2(i)" 
+               (dblclick)="doubleClickList2(i)">{{availableItem}}</div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <div id="{{id}}-buttons" class="flex-row d-flex justify-content-between button-container">
+    <primary-button [text]="moveUpText" (onButton)="onMoveUp()" isButtonMedium="true" isColorChanged="true"
+      width="112px" height="32px" borderRadius="2px" [id]="id + '-move-up'"></primary-button>
+
+    <primary-button [text]="moveDownText" (onButton)="onMoveDown()" isButtonMedium="true" isColorChanged="true"
+      width="112px" height="32px" borderRadius="2px" [id]="id + '-move-down'"></primary-button>
+
+    <primary-button [text]="removeText" (onButton)="onRemove()" isButtonMedium="true" isColorChanged="true"
+      width="112px" height="32px" borderRadius="2px" [id]="id + '-remove'"></primary-button>
+
+    <primary-button [text]="assignText" (onButton)="onAssign()" isButtonMedium="true" isColorChanged="true"
+      width="112px" height="32px" borderRadius="2px" [id]="id + '-assign'"></primary-button>
+  </div>
+</div>
