@@ -13,7 +13,6 @@ import { StateService } from '../../application-services/state.service';
 import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
 
-
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
   let fixture: ComponentFixture<AssemblyContentSearchComponent>;
@@ -23,7 +22,7 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   const assembliesFacadeStub = {
-    addAssemblyItem(){}
+    addAssemblyItem() { }
   }
 
   beforeEach(async(() => {
@@ -50,13 +49,11 @@ describe('AssemblyContentSearchComponent', () => {
       .compileComponents();
   }));
 
-  beforeEach(() => {
+  it('should create', () => {
     fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
@@ -80,12 +77,11 @@ describe('AssemblyContentSearchComponent', () => {
     ]);
   });
 
-
   it('should call AssembliesFacade.addAssemblyItem  when an assembly search result is added', () => {
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
+    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => { });
     const addItemSubject = new Subject();
     const searchOptions = <any>{
       api: {
@@ -98,22 +94,23 @@ describe('AssemblyContentSearchComponent', () => {
     fixture.componentInstance.onContentSearchReady(searchOptions);
 
     // Act
-    addItemSubject.next({ data: {
-      longDescription:'desc',
-      size:'1/2',
-      measureType:'CNT',
-      pricePerUnit:1000
-    } });
+    addItemSubject.next({
+      data: {
+        longDescription: 'desc',
+        size: '1/2',
+        measureType: 'CNT',
+        pricePerUnit: 1000
+      }
+    });
     fixture.detectChanges();
     expect(addAssemblyItemSpy).toHaveBeenCalled();
   });
 
-
-  it('should call AssembliesFacade.addAssemblyItem  with default value when an assembly search result is added and the value are undefined', () => {
+  it('should call AssembliesFacade.addAssemblyItem  with default values when an assembly search result is added and the values are undefined', () => {
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
+    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => { });
     const addItemSubject = new Subject();
     const searchOptions = <any>{
       api: {
@@ -125,16 +122,28 @@ describe('AssemblyContentSearchComponent', () => {
     fixture.detectChanges();
     fixture.componentInstance.onContentSearchReady(searchOptions);
 
-    // Act
-    addItemSubject.next({ data: {
-      longDescription:'desc',
-      size:'1/2',
-      measureType:'CNT',
-      trimbleLabor :null,
-      usPrice:null
-    } });
-    fixture.detectChanges();
-    expect(addAssemblyItemSpy).toHaveBeenCalled();
-  });
+    const assemblyItem = {
+      longDescription: 'desc',
+      size: '1/2',
+      measureType: 'CNT',
+      trimbleLabor: undefined,
+      usPrice: undefined,
+      pricePerUnit: 0,
+      id: 'assembly ID'
+    };
+    addItemSubject.next({ data: assemblyItem });
 
+    fixture.detectChanges();
+
+    expect(addAssemblyItemSpy).toHaveBeenCalledWith({
+      itemDescription: 'desc',
+      size: '1/2',
+      base: 'CNT',
+      labor: 0,
+      price: 0,
+      quantity: 1,
+      priceLaborUnit: 1,
+      id: 'assembly ID'
+    });
+  });
 });
