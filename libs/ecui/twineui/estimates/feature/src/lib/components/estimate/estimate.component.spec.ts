@@ -545,9 +545,9 @@ describe('EstimateComponent', () => {
     wbsType.wbsHierarchyId = wbsHierarchy.id;
     wbsHierarchy.wbsTypes = [wbsType];
     estimate.wbsTypes.add(wbsType);
-        
-    const stub = TestBed.inject(SystemwbsesFacade); 
-    component.estimate = estimate;    
+
+    const stub = TestBed.inject(SystemwbsesFacade);
+    component.estimate = estimate;
     const spy = spyOnProperty(stub, 'deletedWbsType$', 'get').and.returnValue(of('1') as any);
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -1175,7 +1175,7 @@ describe('EstimateComponent', () => {
     perimeter.formulaDefinition = "2 * (Length + Width)";
 
     component.doCalculateQuantityResult([formula, perimeter], [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]);
-    
+
     spyOn(component.formulaEngineManager, 'evaluateFormula').and.returnValue(throwError('error') as any);
     component.doCalculateQuantityResult([formula], [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]);
     spyOn(component.formulaEngineManager, 'evaluateFormulas').and.returnValue(throwError('error') as any);

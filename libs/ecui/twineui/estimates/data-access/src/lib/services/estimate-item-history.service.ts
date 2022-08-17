@@ -12,7 +12,7 @@ export class EstimateItemHistoryService extends CrudService {
     }
 
     // Assumption: The new EstimateItem service will create a change history when doing a CRUD for the EI
-    
+
     // Gets estimate items histories (not the estimate's)
     getForEstimate(estimateId: string): Observable<TrackableChangeDto[]> {
         return this.getRequest<TrackableChangeDto[]>('estimate/' + estimateId);

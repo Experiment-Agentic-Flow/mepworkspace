@@ -42,7 +42,7 @@
   "previousButton": "Previous",
   "true": "True",
   "false": "False",
-  "emptyArray": "(None)", 
+  "emptyArray": "(None)",
   "loadingProgressText": "Loading...",
   "app": {
     "signOutButton": "Sign Out",
@@ -695,7 +695,7 @@
     "resultingChanges": "Resulting Changes",
     "variableValues": "Takeoff Calculator Variable Values",
     "deletedItem": "Deleted item",
-    "rowNumberPrefix": "Row [[value]] - ",    
+    "rowNumberPrefix": "Row [[value]] - ",
     "to": "to",
     "missingWBS": "Missing WBS"
   },
@@ -828,7 +828,7 @@
           "value": "Value",
           "tag": "Tag",
           "restrictTo": "Restrict to Cost Types"
-        }, 
+        },
         "typeLabels": {
           "percent": "Percent",
           "perHour": "Per Hour",
@@ -846,7 +846,7 @@
         },
         "modalPopup": {
           "deleteConfirmationTitle": "Confirm Delete",
-          "deleteConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), deleting this item will remove references to it and that may affect totals page calculations.",          
+          "deleteConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), deleting this item will remove references to it and that may affect totals page calculations.",
           "deleteConfirmationDescriptionInUseMultiple": "One or more of the items to delete are being used to calculate other items (Markups or Subtotals), deleting these items will remove references to them and that may affect totals page calculations.",
           "cutConfirmationTitle": "Confirm Cut",
           "cutConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), cutting this item will remove references to it and that may affect totals page calculations.",
@@ -944,7 +944,7 @@
       },
       "alternate": {
         "chooseWbs": "Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
-        "baseEstimate": "Base Estimate", 
+        "baseEstimate": "Base Estimate",
         "wbsAlternate": "WBS Alternates",
         "selectWbs": "Select WBS Hierarchy",
         "noAlternate": "No WBS Hierarchy Chosen As Alternate",
@@ -1076,8 +1076,8 @@
     "snackbar": {
       "estimateItemDeletedSuccess": "{{value}} Item(s) successfully deleted",
       "estimateItemAddedSuccess": "{{value}} Item(s) successfully added",
-      "estimateItemsUpdated": "{{changedCount}} of {{selectedCount}} items have been updated",    
-      "costLibraryItemsUpdated": "{{changedCount}} of {{selectedCount}} costlibrary items have been updated"    
+      "estimateItemsUpdated": "{{changedCount}} of {{selectedCount}} items have been updated",
+      "costLibraryItemsUpdated": "{{changedCount}} of {{selectedCount}} costlibrary items have been updated"
     }
   },
 
@@ -1171,7 +1171,7 @@
       "costItem_material_conversionAdjusted": "[[costTypeName]] [[displayNameConversionAdjusted]]",
       "costItem_conversionAdjusted": "[[costTypeName]] [[displayNameConversionAdjusted]] (Time/Qty)",
       "costItem_conversionAdjustedInverted": "[[costTypeName]] [[displayNameConversionAdjusted]] (Qty/Time)",
-      "costItem_conversionAdjustedByUnit": "[[costTypeName]] [[displayNameConversionAdjusted]]",      
+      "costItem_conversionAdjustedByUnit": "[[costTypeName]] [[displayNameConversionAdjusted]]",
       "costItem_quantityAdjusted": "[[costTypeName]] [[displayNameQuantityAdjusted]]",
       "costItem_rateAdjusted": "[[costTypeName]] [[displayNameRateAdjusted]]",
       "costItem_unitCostAdjusted": "[[costTypeName]] [[displayNameUnitCostAdjusted]]",
@@ -1360,6 +1360,12 @@
       "hardDelete": "Hard Delete"
     }
   },
+  "drawings": {
+    "title": "Drawings"
+  },
+  "takeoff": {
+    "title": "Takeoff"
+  },
   "error": {
     "errorPageTitle": "Oops! Something went wrong.",
     "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!"
@@ -1462,7 +1468,7 @@
       "boolean1And0": "\"1\" and \"0\"",
       "alignLeft": "Left",
       "alignCenter": "Center",
-      "alignRight": "Right"      
+      "alignRight": "Right"
     },
 
     "footerText": {
