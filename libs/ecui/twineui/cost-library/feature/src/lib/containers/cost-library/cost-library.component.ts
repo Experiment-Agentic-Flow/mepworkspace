@@ -380,12 +380,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           // console.log("----------orderedFieldInfos----------");
           // orderedFieldInfos.forEach(fi => console.log(fi.fieldDisplayName + ", " + fi.fieldName));
 
-          const af = this.costLibraryImportOptions.availableFields = [];
-          const afi = this.costLibraryImportOptions.availableFieldInfos = [];
+          const af = this.costLibraryImportOptions.availableFieldDisplayNames = [];
+          const afi = this.costLibraryImportOptions.availableFieldnames = [];
 
           orderedFieldInfos.forEach(ofi => {
             af.push(ofi.fieldDisplayName);
-            afi.push(ofi);
+            afi.push(ofi.fieldName);
           });
           
           //item fields

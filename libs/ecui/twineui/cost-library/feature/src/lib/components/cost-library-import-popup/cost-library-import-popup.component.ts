@@ -6,13 +6,13 @@ import { ListManagerComponent } from 'libs/ecui/ui-common/src/lib/components/lis
 //import { ListManagerComponent } from '@hcworkspace/ecui/ui-common';
 
 export class CostLibraryImportOptions {
-  filename: string;
+  filename: string = "";
   textData: string; //the contents of the selected text data file
   hasColumnHeadings: boolean = false;
   columnHeadings: string[] = [];
   mappedFields: string[] = [];
-  availableFields: string[] = [];
-  availableFieldInfos: FieldInfo[];
+  availableFieldDisplayNames: string[] = [];
+  availableFieldnames: string[];
   file: any; //the file object from the file input element
 }
 
@@ -39,6 +39,7 @@ export class CostLibraryImportPopupComponent implements OnInit, OnDestroy {
 
   @ViewChild('listmanager') listManager: ListManagerComponent;
 
+  id = "cost-library-import-popup";
   private translationLanguageChanged: TranslationLanguageChanged;
 
   okText = "OK";
