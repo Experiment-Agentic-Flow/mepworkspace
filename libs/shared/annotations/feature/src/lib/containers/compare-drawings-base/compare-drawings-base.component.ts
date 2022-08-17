@@ -9,7 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, skip, take, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../..';
+import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 
 @Component({
@@ -75,7 +75,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     });
   }
 
- 
+
   getBaseMatrix(matrix: TransformMatrix): string {
     if(!matrix) {
       return null;

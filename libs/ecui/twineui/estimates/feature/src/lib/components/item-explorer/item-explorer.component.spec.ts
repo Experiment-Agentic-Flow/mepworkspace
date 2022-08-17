@@ -9,7 +9,7 @@ import { Formula, TwinePersistConfigService, JsonPatch } from '@hcworkspace/ecui
 import { /*SystemwbsesFacade, */CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
 import { UnitsFacade, UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
@@ -32,6 +32,7 @@ import { CostType, WbsHierarchy } from '@hcworkspace/ecui/estimates/feature';
 import { CostType as MockCostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostItem } from '../../data/CostItem'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe('ItemExplorerComponent', () => {
   let estimate: Estimate;
@@ -132,7 +133,16 @@ describe('ItemExplorerComponent', () => {
         },
         { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {

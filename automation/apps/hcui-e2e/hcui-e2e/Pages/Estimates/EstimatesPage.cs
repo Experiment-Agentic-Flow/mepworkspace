@@ -19,10 +19,13 @@ namespace hcui_e2e.Pages.Estimates
     {
       _webDriverManager = webDriverManager;
     }
-    string estimateName;
+
+    public string estimateName;
 
     //Elements
     private IWebElement _createEstimateButton => WebDriver.FindElement(By.Id("createEstimate"));
+
+    private IWebElement _createEstimateButtonFromProjectPage => WebDriver.FindElement(By.Id("createEstimateFromProjectsPage"));
     private IWebElement _editEstimateButton => WebDriver.FindElement(By.Id("editButton"));
     private IWebElement _deleteEstimateButton => WebDriver.FindElement(By.Id("deleteButton"));
     private IWebElement _yesDeleteButton => WebDriver.FindElement(By.Id("modalSubmit"));
@@ -42,6 +45,12 @@ namespace hcui_e2e.Pages.Estimates
     {
       ActionsHelper.IsElementVisible(By.Id("createEstimate"), Times.MINUTE);
       ActionsHelper.Click(_createEstimateButton);
+    }
+
+    public void ClickCreateEstimateButtonFromProjectPage()
+    {
+      ActionsHelper.IsElementVisible(By.Id("createEstimateFromProjectsPage"), Times.MINUTE);
+      ActionsHelper.Click(_createEstimateButtonFromProjectPage);
     }
 
     public void ClickEditEstimateButton()
@@ -71,6 +80,7 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickEstimatesLink()
     {
+      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("#menuEstimates > div > span.menu-text"), Times.MINUTE);
       NavigationHelper.ClickOnNavigationLink(_estimatesMenu);
       WaitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
     }
