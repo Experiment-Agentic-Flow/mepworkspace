@@ -1,8 +1,8 @@
 // This file was TOO long!!!
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
@@ -52,7 +52,7 @@ import {
   WbsTypeClients,
   WbsDto,
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
@@ -193,7 +193,16 @@ export function estCompBeforeEachAsync() {
       WbsTypeServiceStub.provide(),
       WbsServiceStub.provide()
     ]
-  }).compileComponents();
+  }).overrideModule(MatIconModule, {
+    remove: {
+       declarations: [MatIcon],
+       exports: [MatIcon]
+    },
+    add: {
+        declarations: [MockMatIconComponent],
+        exports: [MockMatIconComponent]
+   }
+   }).compileComponents();
 }
 
 export function setupGrid(component: EstimateComponent) {
@@ -275,7 +284,7 @@ describe('EstimateComponent', () => {
   it('initialize', () => {
     component.viewInfoLoader.setDefaultViewId('none');
     component.initialize();
-    expect(component.selectedEstimateView).toBe(ViewInfoKeys.Takeoff);
+    expect(component.selectedEstimateViewId).toBe(ViewInfoKeys.Takeoff);
     expect(component.views.length).toBe(10);
     expect(component.views.filter(v => v.type === ViewInfoType.TrimbleSupplied).length).toBe(10);
     expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);
@@ -292,7 +301,7 @@ describe('EstimateComponent', () => {
     expect(component.changeHelper.groups).toBeDefined();
   });
 
-  it('gotEstimate', () => {
+  it('gotEstimate', fakeAsync(() => {
     const ctMat = new CostTypeDto();
     ctMat.name = 'Material';
     ctMat.code = 'Material';
@@ -333,7 +342,7 @@ describe('EstimateComponent', () => {
     const spy5 = spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
     component.gotEstimate(estimate.id);
-
+    tick(1000);
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalled();
     expect(spy3).toHaveBeenCalled();
@@ -347,7 +356,7 @@ describe('EstimateComponent', () => {
 
     expect(component.estimate.info).toBeDefined();
     expect(component.estimate.info.projectUnit).toBe('m2');
-  });
+  }));
 
   it('doProcessAddedEstimateItems', () => {
     component.doProcessAddedEstimateItems([]);

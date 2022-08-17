@@ -1,4 +1,3 @@
-import cloneDeep from 'lodash/cloneDeep';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
@@ -14,8 +13,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../application-services/state.service';
-import { AutomaticFittingsSolverService } from '@hcworkspace/hcui/automatic-fittings/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
@@ -30,7 +27,6 @@ export class GraphicalTakeoffEffects {
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService,
-    private automaticFittingsSolverService: AutomaticFittingsSolverService,
   ) {  
     this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe(enableDetachedWindow => {
       this.enableDetachedWindow = enableDetachedWindow;
@@ -74,7 +70,7 @@ export class GraphicalTakeoffEffects {
           }),
           tap(() => {
             if (this.enableDetachedWindow) {
-              this.stateService.notifyDetachedWindows();
+              this.stateService.notifyActiveAnnotationsUpdated();
             }
           }),
           catchError((error) => {
@@ -305,7 +301,7 @@ export class GraphicalTakeoffEffects {
           }),
           tap(() => {
             if (this.enableDetachedWindow) {
-              this.stateService.notifyDetachedWindows();
+              this.stateService.notifyActiveAnnotationsUpdated();
             }
           }),
           catchError((error) => {
@@ -347,38 +343,6 @@ export class GraphicalTakeoffEffects {
         // this.takeoffFacade.addCanvasCommand(command);
         return of(GraphicalTakeoffActions.deleteTakeoffCommandSent());
       })
-    )
-  );
-
-  generateAutomaticFittings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.generateAutomaticFittings),
-      withLatestFrom(this.annotationsFacade.currentAnnotation$),
-      switchMap(([action, currentAnnotation]) =>
-        this.automaticFittingsSolverService.generateAutomaticFittings(currentAnnotation, action.estimateLineItem).pipe(
-          map((automaticFittings) => {
-
-            const currentAnnotationCopy: AnnotationGroup = cloneDeep(currentAnnotation);
-            automaticFittings.forEach(eli => {
-              const annotationToBeMapped = currentAnnotationCopy.annotations.find(annotation => annotation.id === eli.annotationId);
-              if(annotationToBeMapped) {
-                annotationToBeMapped.takeoffId = eli.id;
-              }
-            });
-
-            this.annotationsFacade.updateCurrentAnnotationGroup(currentAnnotationCopy);
-
-            return GraphicalTakeoffActions.generateAutomaticFittingsSuccess({
-              estimateLineItem: action.estimateLineItem,
-              automaticFittings: automaticFittings,
-            });
-          }),
-          catchError((error) => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-            return of(GraphicalTakeoffActions.generateAutomaticFittingsFailure({ error: error }));
-          })
-        )
-      )
     )
   );
 }

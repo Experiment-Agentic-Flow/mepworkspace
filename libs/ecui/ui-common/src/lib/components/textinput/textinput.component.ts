@@ -46,6 +46,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Input() escapeKeyReverts = false;
   @Input() restoreFocusOnError = false;
   @Input() simulateNextInputControlOnEnter = true;
+  @Input() asterisk = false;
 
   // Icons
   @Input() icon: string;

@@ -1,0 +1,8 @@
+[
+  {
+    // Merge Annotation into itself - Failure Message
+    "toasterMessage": "Annotation cannot be merged with itself. Please select a different annotation to complete the merge."
+  }
+]
+
+
