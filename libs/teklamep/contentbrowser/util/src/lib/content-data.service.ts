@@ -490,7 +490,7 @@ export class ContentDataService {
     return (
       result &&
       filterProperties.componentGroup === productProperties.componentGroup &&
-      filterProperties.productType === productProperties.type
+      filterProperties.productType.toLowerCase() === productProperties.type.toLowerCase()
     );
   }
 

@@ -7,7 +7,7 @@ import { EstimateItemHistoryService } from './estimate-item-history.service';
 import { TrackableChangeDto } from '../models/dto/trackable-change-dto';
 
 describe(EstimateItemHistoryService.name, () => {
-    const config: EstimatesConfig = <any>{ 
+    const config: EstimatesConfig = <any>{
         estimateItemURI: 'https://dev-eihTest'
     };
 

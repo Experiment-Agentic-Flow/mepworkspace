@@ -273,12 +273,14 @@ describe('EstimatesComponent', () => {
   it('should navigate correctly with navToCreate & navigateToEstimate', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    const selectEstimateSpy = spyOn(facadeStub, 'selectEstimate');
     component.navToCreate();
     expect(routerSpy).toHaveBeenCalled();
 
     component.navigateToEstimate('123');
     expect(routerSpy).toHaveBeenCalled();
-
+    expect(selectEstimateSpy).toHaveBeenCalled();
     spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213' as any);
     component.navigateToEstimate('123');
   });
