@@ -6,6 +6,7 @@
       (drawingSearchChanged)="onDrawingSearchChanged($event)"
       (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
       [selectedDrawing]="activeDrawing"
+      [detachedMode] = "true"
     >
     </mep-drawing-tab>
     
@@ -33,7 +34,7 @@
           [detachedMode] = "true"
           (viewsSelected)="onViewsSelected($event)"
         ></mep-drawing-view-toolbar>
-      
+
         <mep-canvas       
           id="canvas"
           [activeDrawing]="activeDrawing"
@@ -43,6 +44,8 @@
           [activeAnnotations]="activeAnnotations"
           [rotationChange]="currentRotation"
           [isCanvasRefreshEnabled]="canvasRefreshEnabled"
+          (dataChangedEvent)="onDataChanged($event)"
+          (notificationEvent)="onNotifyUser($event)"
         >
         </mep-canvas>
       </div>

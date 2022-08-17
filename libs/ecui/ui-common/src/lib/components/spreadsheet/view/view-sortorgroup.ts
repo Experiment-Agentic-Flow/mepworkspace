@@ -16,7 +16,7 @@ export class ViewSortOrGroup {
           const fieldNameTestUnassigned = selectedField.dataType === DataType.Number ? undefined : selectedField.fieldName;
           const dataTypeMap = {};
           dataTypeMap[selectedField.fieldName] = selectedField.dataType;
-          const groupHeadDescripOrName = new GroupOverrideDescripOrName(descriptionOrNameField, DataType.String, "{{" + selectedField.fieldName + "}}", unassignedText, fieldNameTestUnassigned, dataTypeMap);
+          const groupHeadDescripOrName = new GroupOverrideDescripOrName(descriptionOrNameField, DataType.String, "{{" + selectedField.fieldName + "}}", unassignedText, fieldNameTestUnassigned, false, dataTypeMap);
           sort = new ViewSortInfo(typeId, selectedField.fieldName, selectedField.fieldDisplayName, selectedField.dataType, isGrouping ? GroupMode.HeadTotals : GroupMode.None, groupHeadDescripOrName, null, null, null);
 
           if (selectedField instanceof ViewSortInfo) {

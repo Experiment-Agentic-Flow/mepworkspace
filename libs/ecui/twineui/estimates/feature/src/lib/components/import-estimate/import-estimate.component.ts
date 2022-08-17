@@ -76,7 +76,7 @@ export class ImportEstimateComponent {
     if (temp.length > MEPEstimateDto.constraints.name.maxLength) {
       const index = temp.indexOf('_');
       const output = temp.substring(index + 1);
-      
+
       const str =  temp.replace(/[^a-zA-Z]+/g, '');
       const newValue = str.substring(0, str.length-2);
       const name = newValue.concat("_" + output);
@@ -91,8 +91,8 @@ export class ImportEstimateComponent {
           }
         }
         return replace;
-      } 
-      else 
+      }
+      else
         return name;
     }
     else

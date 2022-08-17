@@ -10,7 +10,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../..';
+import { StateService } from '../../application-services/state.service';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
@@ -110,9 +110,9 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
-        spyOn(component, "determineIfTransformationIsOnlyTranslations").and.returnValue(true);
+
         component.drawingCompareMode = DrawingCompareMode.manual;
-  
+
         const returnedMatrix = {
           a: 5.456,
           b: -0.09864,
@@ -121,18 +121,18 @@ describe('CompareDrawingsBaseComponent', () => {
           tx: 78.123456,
           ty: 52.789123
         };
-  
+
         const drawingCompareConfig = <any>{
           originalDrawing: {id: "123456"},
           revisedDrawing: {id: "5779877"}
         }
-  
+
         annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
         component.drawingCompareConfig = drawingCompareConfig;
-  
+
         component.ngOnInit();
-  
-        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix, true);
+
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
         expect(component.currentMatrix).toEqual(returnedMatrix);
       });
 
@@ -140,7 +140,6 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
-        spyOn(component, "determineIfTransformationIsOnlyTranslations").and.returnValue(true);
         component.drawingCompareMode = DrawingCompareMode.manual;
 
         const returnedMatrix = {};
@@ -155,7 +154,7 @@ describe('CompareDrawingsBaseComponent', () => {
 
         component.ngOnInit();
 
-        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, null, true);
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, null);
         expect(component.currentMatrix).toBeNull();
       });
 
@@ -163,20 +162,20 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
-  
+
         const returnedMatrix = {};
-  
+
         const drawingCompareConfig = <any>{
           originalDrawing: {id: "123456"},
           revisedDrawing: {id: "5779877"}
         }
-  
+
         annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
         component.drawingCompareConfig = drawingCompareConfig;
         component.drawingCompareMode = DrawingCompareMode.auto;
-  
+
         component.ngOnInit();
-  
+
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).toHaveBeenCalledWith(true);
       });
 
@@ -184,9 +183,9 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
-  
+
         const returnedMatrix = {};
-  
+
         const drawingCompareConfig = <any>{
           originalDrawing: {id: "123456"},
           revisedDrawing: {id: "5779877"}
@@ -195,9 +194,9 @@ describe('CompareDrawingsBaseComponent', () => {
         annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
         component.drawingCompareConfig = drawingCompareConfig;
         component.drawingCompareMode = DrawingCompareMode.manual;
-  
+
         component.ngOnInit();
-  
+
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).toHaveBeenCalledWith(true);
       });
 
@@ -205,9 +204,9 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
-  
+
         const returnedMatrix = {};
-  
+
         const drawingCompareConfig = <any>{
           originalDrawing: {id: "123456"},
           revisedDrawing: {id: "5779877"}
@@ -216,7 +215,7 @@ describe('CompareDrawingsBaseComponent', () => {
         annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
         component.drawingCompareConfig = drawingCompareConfig;
         component.drawingCompareMode = null;
-  
+
         component.ngOnInit();
 
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
@@ -282,75 +281,16 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
-  describe('determineIfTransformationIsOnlyTranslations()', () => {
-    it('should return false if the matrix is null', () => {
-      const result = component.determineIfTransformationIsOnlyTranslations(null);
 
-      expect(result).toBe(false);
-    });
-
-    [
-      {
-        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
-        result: true, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
-      },
-      {
-        matrix: {a: -1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
-        result: true, aParameter: "-1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
-      },
-      {
-        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87,},
-        result: true, aParameter: "1.0", bParameter: "0.0",cParameter: "-1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
-      },
-      {
-        matrix: {a: 15.1 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87},
-        result: false, aParameter: "not equal to 1.0 or -1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "0.0", tyParameter: "0.0"
-      },
-      {
-        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -15.000009, tx: 45.12, ty: 37.87,},
-        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "not equal to 1.0 or -1.0", txParameter: "not 0.0", tyParameter: "not 0.0"
-      },
-      {
-        matrix: {a: 1.0005 , b: 1.00009, c: 0.00008 ,d: 1.0, tx: 45.12, ty: 37.87,},
-        result: false, aParameter: "1.0", bParameter: "not equal to 0.0",cParameter: "1.0", dParameter: "1.0", txParameter: "not 0.0", tyParameter: "not 0.0"
-      },
-      {
-        matrix: {a: 1.0005 , b: 0.00009, c: 1.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
-        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "not equal to 0.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
-      },
-      {
-        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 0.000012, ty: 37.87,},
-        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "0.0", tyParameter: "not 0.0"
-      },
-      {
-        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 0.000008,},
-        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "0.0"
-      },
-    ].forEach(value => {
-      it(`should return ${value.result} if matrix property a to one decimal place is ${value.aParameter} and
-          property b to one decimal place is ${value.bParameter} and
-          property c to one decimal place is ${value.cParameter} and
-          property d to one decimal place is ${value.dParameter} and
-          tx to one decimal place is ${value.txParameter} and
-          tx to one decimal place is ${value.tyParameter}`, () => {
-
-          const result = component.determineIfTransformationIsOnlyTranslations({a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87,});
-
-          expect(result).toBe(true);
-      });
-    });
-
-   
-  });
 
   describe('onActivateManualAlignMode()', () => {
     it('should reset manual alignment values', () => {
       component.onActivateManualAlignMode();
 
       expect(component.isInManualAlignMode).toBe(true);
-      expect(component.isNextBtnDisabled).toBe(true);      
+      expect(component.isNextBtnDisabled).toBe(true);
       expect(component.manualAlignStep1Annotations).toEqual([]);
-      expect(component.manualAlignStep2Annotations).toEqual([]);    
+      expect(component.manualAlignStep2Annotations).toEqual([]);
       expect(component.snackbarService.hideAllSnackbars).toHaveBeenCalled();
       expect(component.snackbarService.toggleManualAlignStepOne).toHaveBeenCalledWith(true);
       expect(component.manualAlignStep).toEqual(ManualAlignStep.step1);
@@ -579,7 +519,7 @@ describe('CompareDrawingsBaseComponent', () => {
         expect(component.onCancelDrawingCompareMode).toHaveBeenCalled();
       });
     });
-    
+
   });
 
   describe('onManualAlignmentComplete()', () => {

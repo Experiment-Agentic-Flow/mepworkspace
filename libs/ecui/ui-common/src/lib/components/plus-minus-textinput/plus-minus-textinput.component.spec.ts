@@ -45,6 +45,12 @@ describe(PlusMinusTextInputComponent.name, () => {
     expect(component.minusButtonDisabled).toBeTruthy();
 
     component.minusButtonDisabled = false;
+    component.incrementBy = 1;
+    component.onKeyUpMinus({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    expect(component.minusButtonDisabled).toBeFalsy();
+
+    component.minusButtonDisabled = false;
+    component.incrementBy = undefined;
     component.onKeyUpMinus({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(component.minusButtonDisabled).toBeFalsy();
 
@@ -53,6 +59,16 @@ describe(PlusMinusTextInputComponent.name, () => {
     expect(component.plusButtonDisabled).toBeTruthy();
 
     component.plusButtonDisabled = false;
+    component.incrementBy = 1;
+    component.incrementalMaxValue = 10;
+    component.increment = 8;
+    component.textInput.numberMaximumValue = 50;
+    component.textInput.numberMinimumValue = 0;
+    component.onKeyUpPlus({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    expect(component.plusButtonDisabled).toBeFalsy();
+
+    component.plusButtonDisabled = false;
+    component.incrementBy = undefined;
     component.onKeyUpPlus({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(component.plusButtonDisabled).toBeFalsy();
 
@@ -63,6 +79,11 @@ describe(PlusMinusTextInputComponent.name, () => {
     component.textInput.value = "1";
     component.index = new EventEmitter();
     const spy = spyOn(component.index, 'emit')
+    component.textInput.validatorBlur = () => true;
+    component.onKeyUp(({ key: KeyboardEventKey.Space } || { key: KeyboardEventKey.Enter }) as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
+
+    component.textInput.validatorBlur = () => false;
     component.onKeyUp(({ key: KeyboardEventKey.Space } || { key: KeyboardEventKey.Enter }) as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
   });

@@ -48,3 +48,10 @@ export class TradeServiceData {
   packageQuantity?: string;
   uomQuantity?: number;
 }
+
+export class TopazMultipleItemResponse {
+  requestCount: number;
+  missingCount: number;
+  itemCount: number;
+  items: TopazItemResponse[];
+}

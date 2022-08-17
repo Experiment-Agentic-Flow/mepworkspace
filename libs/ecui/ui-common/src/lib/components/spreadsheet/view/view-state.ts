@@ -236,16 +236,25 @@ export class ViewState {//extends SpreadsheetViewState {
       this.selectedItemChangedSubject.next();
     }
 
+    public setRowHeight(rowHeight: number) {
+      const rows = this?._grid?.grid?.rows;
+      if (rows) {
+        rows.forEach(row => {
+          row.height = rowHeight;
+        });
+      }
+    }
+
     public getSelectedRows(): ViewRow[] {
-        return this._grid? this._grid.getSelectedRows() : [];
+        return this._grid ? this._grid.getSelectedRows() : [];
     }
 
     public getSelectedCellRows(): ViewRow[] {
-      return this._grid? this._grid.getSelectedCellRows() : [];
+      return this._grid ? this._grid.getSelectedCellRows() : [];
   }
 
     public getSelectedCellIndexes(): { rowIndex: number, colIndex: number }[] {
-        return this._grid? this._grid.getSelectedCells() : [];
+        return this._grid ? this._grid.getSelectedCells() : [];
     }
 
     // ================================================

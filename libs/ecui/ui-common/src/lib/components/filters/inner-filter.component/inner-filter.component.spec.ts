@@ -1,9 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from "@angular/material/icon";
+import { MatIcon, MatIconModule } from "@angular/material/icon";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper, createKeyboardEvent } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { TestHelper, createKeyboardEvent, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
 
 import { InnerFilterComponent } from "./inner-filter.component"
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -30,7 +30,16 @@ describe(InnerFilterComponent.name, () => {
               CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
               InnerFilterComponent, FilterConditionComponent
             ]
-        })
+        }).overrideModule(MatIconModule, {
+          remove: {
+             declarations: [MatIcon],
+             exports: [MatIcon]
+          },
+          add: {
+              declarations: [MockMatIconComponent],
+              exports: [MockMatIconComponent]
+         }
+         })
         .compileComponents();
       }));
 

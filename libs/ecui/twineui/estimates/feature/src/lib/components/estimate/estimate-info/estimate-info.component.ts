@@ -121,7 +121,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
             case "name"://FieldPath.nameof<EstInfo>("name"):
                 elementId = "estimate-name";
                 break;
-            
+
             case FieldPath.nameof<EstInfo>("projectSize"):
                 elementId = "project-size";
                 break;
@@ -178,7 +178,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
         if (this.estimate?.info) {
             data.oldValue = this.estimate.info.projectUnit;
             this.estimate.info.projectUnit = this.unitLogic.value = value;
-        } 
+        }
         this.updated.emit(data);
       }
     }

@@ -32,7 +32,7 @@
   "add": "nl - ADD",
   "addButton": "nl - Add",
   "subtractButton": "nl - Subtract",
-  "takeOff": "nl - 2D Takeoff",
+  "takeoff2DButton": "nl - 2D Takeoff",
   "search": "nl -Search",
   "searchButton": "nl - Search",
   "apply": "nl - APPLY",
@@ -42,7 +42,7 @@
   "previousButton": "nl - Previous",
   "true": "nl - True",
   "false": "nl - False",
-  "emptyArray": "nl - (None)", 
+  "emptyArray": "nl - (None)",
   "loadingProgressText": "nl - Loading...",
   "app": {
     "signOutButton": "Afmelden",
@@ -78,7 +78,7 @@
     "title-est": "nl - Estimate Wbs Table",
     "addButton": "Niveau Toevogen {{value}}",
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
-    "breadcrumbTitle": "WERKVERDELINGSSTRUCTUREN (WBS)",
+    "breadcrumbTitle": "nl - Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
     "modalPopup": {
       "deleteConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
@@ -215,8 +215,8 @@
   },
   "costTypes": {
     "title": "Kostentypen systeemniveautabel",
-    "breadcrumbTitle": "KOSTENTYPEN",
-    "breadcrumbTableName": "KOSTENTYPENTABEL",
+    "breadcrumbTitle": "nl - Cost Types",
+    "breadcrumbTableName": "nl - Cost Type Table",
     "addButton": "Toevoegen\t",
     "addSuccess": "Kostentype is toegevoegd.",
     "deleteSuccess": "Kostentype is verwijderd.",
@@ -245,13 +245,13 @@
   },
   "units": {
     "title": "Eenheden systeemniveautabel",
-    "breadcrumbTitle": "EENHEDEN",
-    "breadcrumbTableName": "EENHEDENTABEL",
+    "breadcrumbTitle": "nl - Units",
+    "breadcrumbTableName": "nl - Units Table",
     "addButton": "Toevoegen",
     "addSuccess": "Eenheid is toegevoegd",
     "deleteSuccess": "Eenheid is verwijderd",
     "codePlaceHolder": "nl - Enter a unit code",
-    "aliasesPlaceHolder": "nl - Separate multiple alias codes with commas (Optional)",
+    "aliasesPlaceHolder": "nl - Separate multiple alias codes with commas",
     "namePlaceHolder": "nl - Optional",
     "unitsTableHeader": {
       "code": "nl - Code",
@@ -301,13 +301,13 @@
 
   "formulas": {
     "title": "nl - Formulas System-Level Table",
-    "breadcrumbTitle": "nl - FORMULAS",
-    "breadcrumbTableName": "nl - FORMULAS TABLE",
+    "breadcrumbTitle": "nl - Formulas",
+    "breadcrumbTableName": "nl - Formulas Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
     "deleteSuccess": "nl - Formula successfully deleted",
     "formulaPlaceHolder": "nl - Enter an expression or procedure",
-    "namePlaceHolder": "nl - Enter a Formula Name",
+    "namePlaceHolder": "nl - Enter a formula name",
     "defaultNameFormat": "nl - Formula [[index]]",
     "formulasTableHeader": {
       "code": "nl - Code",
@@ -322,10 +322,10 @@
   },
   "editFormula": {
     "title": "nl - EDIT SYSTEM FORMULA",
-    "breadcrumb": "nl - FORMULAS TABLE",
-    "breadcrumbFormula": "nl - FORMULA",
+    "breadcrumb": "nl - Formulas Table",
+    "breadcrumbFormula": "nl - Formula",
     "formulaName": "nl - Formula Name",
-    "formulaNamePlaceHolder": "nl - Enter Formula Name",
+    "formulaNamePlaceHolder": "nl - Enter a unique formula name",
     "toggleCards": "nl - Toggle Cards:",
     "variables": "nl - Variables",
     "addVariable": "nl - Add Variable",
@@ -449,7 +449,7 @@
       "maximumColumnLabel": "nl - Max",
       "addMemberButtonText": "nl - Add Member",
       "addVariableButtonText": "nl - Add Variable",
-      "assemblyNamePlaceholder": "nl - Name Your Assembly",
+      "assemblyNamePlaceholder": "nl - Name your assembly",
       "assemblyNameLabel": "nl - Assembly Name",
       "assemblyCodePlaceholder": "nl - Optional",
       "assemblyCodeLabel": "nl - Code",
@@ -634,7 +634,7 @@
     "cancelButton": "Annuleren",
     "filterByConditions": "Filter op voorwaarden"
   },
-  "filter": {
+  "filterCriteria": {
     "FCT_None": "Geen",
     "FCT_Empty": "Is leeg",
     "FCT_NotEmpty": "Is niet leeg",
@@ -660,7 +660,7 @@
   "filterToText": {
     "FTT_AND": "nl - AND",
     "FTT_OR": "nl - OR",
-    "FTT_None": "nl - [[fieldName]] has values of [[value]]",    
+    "FTT_None": "nl - [[fieldName]] has values of [[value]]",
     "FTT_Empty": "nl - [[fieldName]] is empty",
     "FTT_NotEmpty": "nl - [[fieldName]] is not empty",
     "FTT_Contain": "nl - [[fieldName]] contains [[value]]",
@@ -686,9 +686,9 @@
   "changeHistory": {
     "estimate": "nl - Estimate",
     "item": "nl - Item",
-    "filterByField": "nl - Filter by Field",
+    "filterByField": "nl - Filter by field",
     "recalculatedChanges": "nl - Recalculated Changes",
-    "changes": "nl - Changes",    
+    "changes": "nl - Changes",
     "initialValues": "nl - Initial Values",
     "existingValues": "nl - Existing Values",
     "resultingChanges": "nl - Resulting Changes",
@@ -732,21 +732,53 @@
     "referencedItemDeactivated": "nl - Referenced item deactivated",
     "unknown": "nl - Unknown"
   },
-  "estimates": {
-    "estimate": {
       "takeoffCalculator": {
         "calculating": "nl - Calculating...",
         "loading": "nl - Loading...",
+    "definitionErrorLabel": "nl - Error",
+    "warningMessageLabel": "nl - Warning",
         "unitsNotConvertible": "nl - The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
         "memberUnitsNotConvertible": "nl - For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
-        "failedToLoadFormulaSoLoadedAuto": "nl - Failed to find the formula for the selected item.  An auto-formula was loaded instead.",
-        "formulaNotFound": "nl - Failed to find the formula for the selected item '[[0]]'.",
+        "failedToLoadFormulaSoLoadedAuto": "nl - Failed to find the formula assigned to the selected item.  An auto-formula was loaded instead.",
+        "formulaNotFound": "nl - Failed to find the formula assigned to the selected item '[[0]]'.",
         "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "nl - Quantity Result",
         "okButton": "nl - Ok",
         "2DTakeoff": "nl - 2D Takeoff"
       },
+  "insertColumns": {
+    "title": "nl - Select Fields to Insert",
+    "repriceEstimateItemTitle": "nl - Update Estimate Item Fields",
+    "repriceCostLibraryItemTitle": "nl - Update Cost Library Item Fields",
+    "searchTextPlaceholder": "nl - Search or explore available fields",
+    "applyButton": "nl - Apply",
+    "selectAllButton": "nl - Select All",
+    "clearAllButton": "nl - Clear All"
+  },
+  "groupSort": {
+    "manageGroup": "nl - Manage Group/Sort",
+    "addGroupSort": "nl - Add Group/Sort",
+    "noSortApplied": "nl - No Sort/Group Applied",
+    "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
+    "placeholderToSelectWbs": "nl - Select a field to sort on",
+    "groupBy": "nl - Group By",
+    "ascendingIcon": "nl - Ascending",
+    "descendingIcon": "nl - Descending",
+    "chipPanelTitle": "nl - Grouping and Sorting:"
+  },
+  "filters": {
+    "chipPanelTitle": "nl - Filters:"
+  },
+  "filter": {
+    "addFilter": "nl - Add Filter",
+    "placeholderToSelectWbs": "nl - Select a field to filter",
+    "and": "nl - AND",
+    "or": "nl - OR"
+  },
+
+  "estimates": {
+    "estimate": {
       "addEstimateItem": {
         "addItemToEstimate": "nl - Add to Estimate",
         "takeoffItems": "nl - Takeoff Items ({{count}})",
@@ -849,29 +881,6 @@
         "useThisFeatureTo": "nl - Use this feature to filter what estimate items this Markup is applied to",
         "filterBy": "nl - Filter by"
       },
-      "insertColumns": {
-        "title": "nl - Select Fields to Insert",
-        "repriceEstimateItemTitle": "nl - Update Estimate Item Fields",
-        "repriceCostLibraryItemTitle": "nl - Update Cost Library Item Fields",
-        "searchTextPlaceholder": "nl - Search or explore available fields",
-        "applyButton": "nl - Apply",
-        "selectAllButton": "nl - Select All",
-        "clearAllButton": "nl - Clear All"
-      },
-      "groupSort": {
-        "manageGroup": "nl - Manage Group/Sort",
-        "addGroupSort": "nl - Add Group/Sort",
-        "noSortApplied": "nl - No Sort/Group Applied",
-        "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
-        "placeholderToSelectWbs": "nl - Select a field to sort on",
-        "groupBy": "nl - Group By",
-        "ascendingIcon": "nl - Ascending",
-        "descendingIcon": "nl - Descending",
-        "chipPanelTitle": "nl - Grouping and Sorting:"
-      },
-      "filters": {
-        "chipPanelTitle": "nl - Filters:"
-      },
       "estimateWbs": {
         "createPanelTitle": "nl - Define Work Breakdown Structure Hierarchy"
       },
@@ -911,8 +920,6 @@
         "takeoffCalculator": {
           "itemCaption": "nl - Takeoff Calculator",
           "panelTitle": "nl - Takeoff Calculator",
-          "definitionErrorLabel": "nl - Error",
-          "warningMessageLabel": "nl - Warning"
         },
         "changeHistory": {
           "itemCaption": "nl - Change History",
@@ -922,12 +929,6 @@
           "itemCaption": "nl - Alternate",
           "panelTitle": "nl - Alternates"
         }
-      },
-      "filter": {
-        "addFilter": "nl - Add Filter",
-        "placeholderToSelectWbs": "nl - Select a field to filter",
-        "and": "nl - AND",
-        "or": "nl - OR"
       },
       "deletedEstimate": {
         "title": "nl - Estimate Not Found",
@@ -942,7 +943,7 @@
       },
       "alternate": {
         "chooseWbs": "nl - Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
-        "baseEstimate": "nl - Base Estimate", 
+        "baseEstimate": "nl - Base Estimate",
         "wbsAlternate": "nl - WBS Alternate",
         "selectWbs": "nl - Select WBS Hierarchy",
         "noAlternate": "nl - No WBS Hierarchy Chosen As Alternate",
@@ -1022,7 +1023,7 @@
     },
     "createEstimate": {
       "title": "nl - Create New Estimate",
-      "estimateName": "nl - Estimate Name",
+      "estimateName": "nl - Estimate name",
       "projectSize": "nl - Project Size",
       "projectSizePlaceholder": "nl - Optional",
       "untitled": "nl - Estimate"
@@ -1053,7 +1054,7 @@
     "viewManager": {
       "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
-      "itemTotalsByWbs": "nl - Items Totals By WBS",
+      "itemTotalsByWbs": "nl - Item Totals By WBS",
       "numberOfEstimates": "nl - # of estimates in project:",
       "returnToEstimate": "nl - Return To Project Estimates Page",
       "changeEstimate": "nl - Change Estimate",
@@ -1064,7 +1065,7 @@
       "estimateItemDeletedSuccess": "nl - {{value}} Item(s) successfully deleted",
       "estimateItemAddedSuccess": "nl - {{value}} Item(s) successfully added",
       "estimateItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} items have been updated",
-      "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated"     
+      "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated"
 
     }
   },
@@ -1072,7 +1073,7 @@
   "fieldDisplayNames": {
     "displayCategory": {
       "wbsHeader": "nl - Work Breakdown Structures"
-    },    
+    },
     "wbsItem": {
       "wbsType.name": "nl - Level Name",
       "id": "nl  - Id",
@@ -1084,7 +1085,7 @@
       "unitCost": "nl  - Unit Cost",
       "total": "nl  - Total",
       "isAlternateActive": "nl  - TODO: Is Alternate Active"
-    },    
+    },
     "totalsPageRowItem": {
       "id": "nl - Id",
       "value": "nl - Value",
@@ -1297,13 +1298,13 @@
       "description": "nl - Description",
       "lastModifiedBy": "nl - Last Modified By",
       "modifiedDate": "nl - Modified Date",
-      "breadcrumbTitle": "nl - PROJECTS",
+      "breadcrumbTitle": "nl - Projects",
       "breadcrumbTableName": "nl - PROJECT INVENTORY",
       "unableToGetProject": "nl - Unable to get project"
     },
     "searchPerson": {
       "label": "nl - Search for Members",
-      "placeholder": "nl - Invite users to this project by entering their email (Optional)",
+      "placeholder": "nl - Invite users to this project by entering their email",
       "inviteBy": "nl - Invite {{value}} by email",
       "inviteUsing": "nl - Invite using a valid email address"
     },
@@ -1343,7 +1344,12 @@
       "hardDelete": "nl - Hard Delete"
     }
   },
-
+  "drawings": {
+    "title": "nl - Drawings"
+  },
+  "takeoff": {
+    "title": "nl - Takeoff"
+  },
   "error": {
     "errorPageTitle": "nl - Oops! Something went wrong.",
     "errorPageCardMessage": "nl - There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!"
@@ -1383,7 +1389,7 @@
       "spreadsheetRowCell.PrintView": "nl - Print View",
       "spreadsheetRowCell.Undo": "nl - Undo",
       "spreadsheetRowCell.Redo": "nl - Redo" ,
-      "estimateItem.EstimateItemExplorer": "nl - Estimate Item Explorer",      
+      "estimateItem.EstimateItemExplorer": "nl - Estimate Item Explorer",
       "estimateItem.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library",
       "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
       "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
@@ -1402,7 +1408,7 @@
     },
     "placeholders": {
       "spreadsheetFind.FindTextInput": "nl - Find"
-    }    
+    }
   },
   "spreadsheet": {
     "columnPopup": {
@@ -1413,7 +1419,7 @@
       "formatLongDate": "nl - Long Date",
       "formatFulllDate": "nl - Full Date",
       "formatISODate": "nl - ISO 8601 Date",
- 
+
       "formatShortTime": "nl - Short Time",
       "formatMediumTime": "nl - Medium Time",
       "formatLongTime": "nl - Long Time",
@@ -1438,7 +1444,7 @@
       "boolean1And0": "nl - \"1\" and \"0\"",
       "alignLeft": "nl - Left",
       "alignCenter": "nl - Center",
-      "alignRight": "nl - Right"      
+      "alignRight": "nl - Right"
     },
 
     "footerText": {
