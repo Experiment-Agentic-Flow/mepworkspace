@@ -22,13 +22,14 @@ namespace ecui_e2e.Hooks
     public enum UserAccount
     {
       ECQAPoovin,
-      ECQAVenkat
+      ECQAVenkat,
+      ECQABharath
     }
 
     [BeforeFeature]
     public static void BeforeFeatureRun(WebDriverManager webDriverManager)
     {
-      _testUserAccount = UserAccount.ECQAVenkat.ToString();
+      _testUserAccount = UserAccount.ECQABharath.ToString();
 
       // To Do - Modify the below condition to verify the enum value against the json file
 
