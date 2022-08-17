@@ -9,7 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, skip, take, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../..';
+import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 
 @Component({
@@ -27,12 +27,12 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   manualAlignStep1Annotations: Annotation[] = [];
   manualAlignStep2Annotations: Annotation[] = [];
   isInManualAlignMode = false;
-  isManualAlignModeInitialized = false;
   manualAlignStep: ManualAlignStep = null;
   drawingCompareMode: DrawingCompareMode = null;
+
   currentMatrix: TransformMatrix = null;
   unsubscribe = new Subject();
-
+  transformationIsOnlyXandY = false;
   isNextBtnDisabled = true;
 
   constructor(
@@ -51,14 +51,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.snackbarService.hideAllSnackbars();
 
-    this.annotationsFacade.automaticallyAlignDrawings(
-      this.drawingCompareConfig.originalDrawing.pngPath,
-      this.drawingCompareConfig.revisedDrawing.pngPath,
-      this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
-      this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
-      this.getBaseMatrix(this.drawingCompareConfig.originalDrawing.transformMatrix),
-      -this.drawingCompareConfig.originalDrawing.rotation
-    );
+    this.automaticallyAlignDrawings();
 
     this.annotationsFacade.drawingCompareMatrix$.pipe(
       takeUntil(this.unsubscribe),
@@ -69,6 +62,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       if (matrix && Object.keys(matrix).length === 0){
         returnedMatrix = null;
       }
+
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
       this.currentMatrix = returnedMatrix;
 
@@ -80,6 +74,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       }
     });
   }
+
 
   getBaseMatrix(matrix: TransformMatrix): string {
     if(!matrix) {
@@ -99,12 +94,24 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     ].join(',');
   }
 
+  automaticallyAlignDrawings() {
+    this.annotationsFacade.automaticallyAlignDrawings(
+      this.drawingCompareConfig.originalDrawing.pngPath,
+      this.drawingCompareConfig.revisedDrawing.pngPath,
+      this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
+      this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
+      this.getBaseMatrix(this.drawingCompareConfig.originalDrawing.transformMatrix),
+      -this.drawingCompareConfig.originalDrawing.rotation
+    );
+  }
+
   onCancelDrawingCompareMode() {
     this.deactivateDrawingCompareMode(false);
   }
 
   deactivateDrawingCompareMode(isComplete: boolean): void {
     const successMessage = isComplete ? this.translocoService.translate('sharedAnnotations.drawingCompare.completeMsg') : null;
+
     this.deactivateDrawingCompare.emit(successMessage);
     this.snackbarService.hideAllSnackbars();
   }
@@ -112,6 +119,12 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   onActivateManualAlignMode() {
     this.resetManualAlignValues();
     this.isInManualAlignMode = true;
+    this.snackbarService.hideAllSnackbars();
+    this.snackbarService.toggleManualAlignStepOne(true);
+    this.drawingCompareMode = DrawingCompareMode.manual;
+    this.manualAlignStep = ManualAlignStep.step1;
+    this.canvasManager.activateManualAlignmentMode();
+    this.onToolSelected(this.toolsProvider.manualDrawingAlign);
   }
 
   onCopyAllAnnotations() {
@@ -139,7 +152,6 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.snackbarService.hideAllSnackbars();
     this.toggleSpinner.emit(true);
     this.isInManualAlignMode = false;
-    this.isManualAlignModeInitialized = false;
     this.canvasManager.endRun(false);
 
     const points = [];
@@ -161,19 +173,6 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.manuallyAlignDrawings(points);
   }
 
-  onCanvasResized() {
-    // Runs after we start manual alignment from onActivateManualAlignMode()
-    if (this.isInManualAlignMode && !this.isManualAlignModeInitialized) {
-      this.snackbarService.hideAllSnackbars();
-      this.snackbarService.toggleManualAlignStepOne(true);
-      this.drawingCompareMode = DrawingCompareMode.manual;
-      this.manualAlignStep = ManualAlignStep.step1;
-      this.canvasManager.activateManualAlignmentMode();
-      this.onToolSelected(this.toolsProvider.manualDrawingAlign);
-      this.isManualAlignModeInitialized = true;
-    }
-  }
-
   onActivateStep2ManualAlignMode() {
     this.manualAlignStep = ManualAlignStep.step2;
     this.snackbarService.toggleManualAlignStepOne(false);
@@ -183,8 +182,12 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
   }
 
   onDeactivateManualAlignMode() {
+    this.toggleSpinner.emit(true);
+    this.snackbarService.hideAllSnackbars();
+    this.canvasManager.resetDrawingCompare();
     this.resetManualAlignValues();
-    this.onCancelDrawingCompareMode();
+    this.drawingCompareMode = DrawingCompareMode.auto;
+    this.automaticallyAlignDrawings();
   }
 
   onToolSelected(command: CanvasCommand): void {
@@ -219,7 +222,6 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
   private resetManualAlignValues() {
     this.isInManualAlignMode = false;
-    this.isManualAlignModeInitialized = false;
     this.manualAlignStep1Annotations = [];
     this.manualAlignStep2Annotations = [];
     this.isNextBtnDisabled = true;

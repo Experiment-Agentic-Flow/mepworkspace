@@ -15,6 +15,9 @@ export default class PanZoomEventsHandler {
       canvas.on('mouse:down:before', function (fEvent) {
         processor.onMouseDownBefore(fEvent.e as MouseEvent);
       });
+      canvas.on('mouse:down', function (fEvent) {
+        processor.onMouseDown(fEvent.e as MouseEvent);
+      });
       canvas.on('mouse:move', function (fEvent) {
         processor.onMouseMove(fEvent.e as MouseEvent);
       });
@@ -23,6 +26,9 @@ export default class PanZoomEventsHandler {
       });
       canvas.on('mouse:up', function (fEvent) {
         processor.onMouseUp(fEvent.e as MouseEvent);
+        setTimeout(() => {
+          processor.onMouseUpAfter();
+        });
       });
       canvas.on('mouse:wheel', function (fEvent) {
         processor.onMouseWheel(fEvent.e as WheelEvent);

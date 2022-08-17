@@ -16,6 +16,10 @@
   overflow-y: hidden;
 }
 
+.dynamic-height{
+  height: calc(100vh - 105px) !important;
+}
+
 .action-bar {
   position: absolute;
   width: inherit;

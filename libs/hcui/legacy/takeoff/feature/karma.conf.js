@@ -13,10 +13,10 @@ module.exports = function (config) {
       outputDir: '../../../../../testreports/hcui-legacy-takeoff-feature',
       outputFile: 'hcui-legacy-takeoff-feature.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/hcui-legacy-takeoff-feature/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 86,

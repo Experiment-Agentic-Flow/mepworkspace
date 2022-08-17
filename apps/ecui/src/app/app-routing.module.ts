@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { RedirectGuard } from './services/redirect.guard';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { librariesRoutes } from '@hcworkspace/ecui/cost-library/feature';
 import { estimatingRoutes } from '@hcworkspace/ecui/estimates/feature';
 import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
@@ -12,10 +12,14 @@ import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature'
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature';
-import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  MepAuthenticateGuard,
+  MepLoginAuthenticateGuard,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
+import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 
 const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
 
@@ -49,6 +53,19 @@ const appRoutes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
     },
+  },
+  {
+    path: 'drawings',
+    children: [...drawingRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    resolve: [DrawingsResolver]
+  },
+  { path: "takeoff", redirectTo: "graphical-takeoff", pathMatch: 'full' },
+  {
+    path: "graphical-takeoff",
+    loadChildren: () =>
+      import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
+    canActivate: [MepAuthenticateGuard, AccessGuard]
   },
   {
     path: 'customers',

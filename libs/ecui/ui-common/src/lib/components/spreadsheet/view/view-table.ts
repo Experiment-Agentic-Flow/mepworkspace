@@ -577,12 +577,10 @@ export class ViewTable {
                             if (groupDescripOrName.displayUnassigned && groupDescripOrName.fieldNameTestUnassigned) {
                                 let isUnassigned = false;
                                 const valueTest = this.getFieldValue(copyFrom, groupDescripOrName.fieldNameTestUnassigned);
-                                if (groupDescripOrName.testUnassigned) {
-                                    isUnassigned = groupDescripOrName.testUnassigned(valueTest);
-                                } else {
-                                    isUnassigned = !valueTest;
-                                }
-
+                                isUnassigned = !!valueTest;  // a falsy value is typically "unassigned" 
+                                if (groupDescripOrName.truthyValueMeansUnassigned)
+                                  isUnassigned = ! isUnassigned; // however, user of the grid might have a case where a truthy value is "unassigned"
+                                  
                                 if (isUnassigned)
                                     value = FieldUtils.resolveFieldNameCurlyKeys(copyFrom, {getFieldValue: this.getFieldValue}, groupDescripOrName.displayUnassigned, groupDescripOrName.dataType, groupDescripOrName.dataTypeMap);
                             }

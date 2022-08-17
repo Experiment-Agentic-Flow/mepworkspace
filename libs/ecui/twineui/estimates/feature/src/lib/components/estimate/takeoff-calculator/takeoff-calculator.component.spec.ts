@@ -6,6 +6,8 @@ import { TakeoffVariable } from './takeoffVariable';
 import { FormulaResult, Variable } from '@hcworkspace/ecui/twine-persist';
 import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { ElementRef, SimpleChange } from '@angular/core';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
@@ -14,11 +16,20 @@ describe('TakeoffCalculatorComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ TakeoffCalculatorComponent ],
-      imports: [RouterTestingModule, TranslocoTestingModule, UiCommonModule],
+      imports: [RouterTestingModule, MatIconModule, TranslocoTestingModule, UiCommonModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
-    })
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     })
     .compileComponents();
   }));
 
@@ -54,6 +65,8 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should emit value on changed quantity result', () => {
+    component.setResultValue = new FormulaResult("", "", NaN, "ft");
+
     component.setResultValue = new FormulaResult("", "", 2, "ft");
     component.setvariablesList = undefined;
     expect(component.setvariablesList).toBeUndefined();

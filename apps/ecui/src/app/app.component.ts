@@ -16,7 +16,7 @@ import { ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 import { BnNgIdleService } from 'bn-ng-idle';
 import { UtilityService } from './services/Utility.Service';
-import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
@@ -31,6 +31,7 @@ export class AppComponent implements OnInit {
   menuData = null;
   menuItems: any[] = null;
   featureMenuItems: any[] = [];
+  graphicalTakeoffMenuItems: any[] = [];
   // TODO: Uncomment if used
   //showBusy$: Observable<boolean>;
   featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -42,6 +43,7 @@ export class AppComponent implements OnInit {
 
   estimateURL: string;
   projectURL: string;
+  drawingsURL: string;
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -73,7 +75,7 @@ export class AppComponent implements OnInit {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private readonly store: Store<AppState>,
-   private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
     private applicationSettingsFacade: ApplicationSettingsFacade,
@@ -85,10 +87,10 @@ export class AppComponent implements OnInit {
     private utilityService: UtilityService,
     private logRocketService: LogRocketService,
     private navigationFacade: NavigationFacade
-
   ) {
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
+    this.drawingsURL = '/drawings';
 
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
@@ -100,9 +102,9 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     if (this.idleTimeout > 0) {
-     // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
+      // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
       //  if (isTimedOut) this.signOut();
-     // });
+      // });
     }
     this.removeApstrinic();
     this.mepAuthenticateFacade.sessionToken$
@@ -142,7 +144,7 @@ export class AppComponent implements OnInit {
           this.applicationSettingsFacade.loadUserAppSettings();
         }
       });
-      this.logRocketService.initLogRocket();
+    this.logRocketService.initLogRocket();
 
     //this.showBusy$ = this.store.select(state => state.isBusy);
 
@@ -166,11 +168,11 @@ export class AppComponent implements OnInit {
       });
 
     //TODO: Fix it once feature flag ready
-     this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
+    this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
       this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagsLoaded) => {
         this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
           if (/*valid &&*/ flagsLoaded && data != null) {
-           localStorage.setItem('allowedFeatures',JSON.stringify({data}));
+            localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
             if (data['Twine_Estimate'] && data['Twine_CostLib']) {
               if (this.location.path().match(this.estimateURL) && !this.location.path().match(this.projectURL)) {
                 this.featureMenuItems.find((data) => {
@@ -214,31 +216,31 @@ export class AppComponent implements OnInit {
             );
         });
       });
-     });
+    });
 
-    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
+    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe)).subscribe((isMenuExpand) => {
       this.isMenuExpanded = isMenuExpand;
       this.navMenuWidth();
     });
 
-    this.sharedEstimateService.sharedEstimate$.subscribe(estimate => {
+    this.sharedEstimateService.sharedEstimate$.subscribe((estimate) => {
       this.showEstimateHeader(estimate);
     });
 
-    this.sharedEstimateService.mepEstimates$.subscribe(dtos => {
+    this.sharedEstimateService.mepEstimates$.subscribe((dtos) => {
       this.estimateDtos = dtos;
     });
 
-    this.sharedEstimateService.mepEstimateName$.subscribe(data => {
+    this.sharedEstimateService.mepEstimateName$.subscribe((data) => {
       if (this.estimateDtos) {
-        const me = this.estimateDtos.firstOrDefault(dto => dto.id === data.id);
+        const me = this.estimateDtos.firstOrDefault((dto) => dto.id === data.id);
         if (me) {
           me.name = data.name;
         }
       }
     });
 
-    this.utilityService.signOut$.subscribe(data => {
+    this.utilityService.signOut$.subscribe((data) => {
       if (data) {
         this.signOut();
       }
@@ -268,7 +270,6 @@ export class AppComponent implements OnInit {
   private removeApstrinic() {
     // if (!this.env.showAptrinsic) {
     //   let element = document.getElementById('apt-widget');
-
     //   if (element) {
     //     element.remove();
     //   }
@@ -310,6 +311,25 @@ export class AppComponent implements OnInit {
         id: 'left-nav-menu-item-project',
       },
     ];
+
+    this.graphicalTakeoffMenuItems = [
+      {
+        text: this.translation.translate('drawings.title'),
+        link: '/drawings',
+        icon: 'assignment',
+        selected: true,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-drawings',
+      },
+      {
+        text: this.translation.translate('takeoff.title'),
+        link: '/drawings',
+        icon: 'launch_new',
+        selected: false,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-takeoff',
+      },
+    ]
   }
 
   // private addEstimateToFeatureMenu() {
@@ -345,7 +365,7 @@ export class AppComponent implements OnInit {
 
   onKeyExpandCollapse(event: KeyboardEvent) {
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
-     this.clickMenuExpandCollapse();
+      this.clickMenuExpandCollapse();
     }
   }
 

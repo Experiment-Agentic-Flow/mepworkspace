@@ -54,6 +54,7 @@ export * from './lib/components/group-sort/group-sort-panel/group-sort-panel.com
 export * from './lib/components/header/header.component';
 export * from './lib/components/header/header-menu.service';
 export * from './lib/components/input-label/input-label.component';
+export * from './lib/components/list-manager/list-manager.component';
 export * from './lib/components/modals/bs-base-modal';
 export * from './lib/components/modals/bs-component-modal.component/bs-component-modal.component';
 export * from './lib/components/modals/bs-confirm-modal.component/bs-confirm-modal.component';
@@ -108,8 +109,11 @@ export * from './lib/components/wbs-row/wbs-row';
 
 export * from './lib/components/spreadsheet/twine-spreadsheet.module';
 export * from './lib/components/spreadsheet/column-popup.component';
+export * from './lib/components/spreadsheet/grid-options-popup.component';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-command-executer';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-commandnames';
+export * from './lib/components/spreadsheet/spreadsheet-command/find-command-executer';
+export * from './lib/components/spreadsheet/spreadsheet-command/find-commandnames';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetcolumn-commandexecuter';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetcolumn-commandnames';
 

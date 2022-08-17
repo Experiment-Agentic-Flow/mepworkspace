@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { COMPOSITION_BUFFER_MODE } from '@angular/forms';
 import { } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingCompareMode, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
@@ -9,7 +10,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import Calculate from 'libs/shared/canvas-framework/util/src/lib/core/calculate';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../..';
+import { StateService } from '../../application-services/state.service';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
@@ -109,7 +110,9 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
-  
+
+        component.drawingCompareMode = DrawingCompareMode.manual;
+
         const returnedMatrix = {
           a: 5.456,
           b: -0.09864,
@@ -118,17 +121,17 @@ describe('CompareDrawingsBaseComponent', () => {
           tx: 78.123456,
           ty: 52.789123
         };
-  
+
         const drawingCompareConfig = <any>{
           originalDrawing: {id: "123456"},
           revisedDrawing: {id: "5779877"}
         }
-  
+
         annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
         component.drawingCompareConfig = drawingCompareConfig;
-  
+
         component.ngOnInit();
-  
+
         expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
         expect(component.currentMatrix).toEqual(returnedMatrix);
       });
@@ -137,6 +140,7 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
+        component.drawingCompareMode = DrawingCompareMode.manual;
 
         const returnedMatrix = {};
 
@@ -158,20 +162,20 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
-  
+
         const returnedMatrix = {};
-  
+
         const drawingCompareConfig = <any>{
           originalDrawing: {id: "123456"},
           revisedDrawing: {id: "5779877"}
         }
-  
+
         annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
         component.drawingCompareConfig = drawingCompareConfig;
         component.drawingCompareMode = DrawingCompareMode.auto;
-  
+
         component.ngOnInit();
-  
+
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).toHaveBeenCalledWith(true);
       });
 
@@ -179,9 +183,9 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
-  
+
         const returnedMatrix = {};
-  
+
         const drawingCompareConfig = <any>{
           originalDrawing: {id: "123456"},
           revisedDrawing: {id: "5779877"}
@@ -190,9 +194,9 @@ describe('CompareDrawingsBaseComponent', () => {
         annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
         component.drawingCompareConfig = drawingCompareConfig;
         component.drawingCompareMode = DrawingCompareMode.manual;
-  
+
         component.ngOnInit();
-  
+
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).toHaveBeenCalledWith(true);
       });
 
@@ -200,9 +204,9 @@ describe('CompareDrawingsBaseComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, "loadDrawingsForCompare");
-  
+
         const returnedMatrix = {};
-  
+
         const drawingCompareConfig = <any>{
           originalDrawing: {id: "123456"},
           revisedDrawing: {id: "5779877"}
@@ -211,7 +215,7 @@ describe('CompareDrawingsBaseComponent', () => {
         annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
         component.drawingCompareConfig = drawingCompareConfig;
         component.drawingCompareMode = null;
-  
+
         component.ngOnInit();
 
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
@@ -277,52 +281,7 @@ describe('CompareDrawingsBaseComponent', () => {
     });
   });
 
-  describe('onCanvasResized()', () => {
-    describe('after setting isInManualAlignMode to true', () => {
-      it(`should set manual align mode to initialized and call activateManualAlignmentMode(), and call onToolSelected() with manual alignment pointgroup tool`, () => {
-        component.isInManualAlignMode = true;
-        component.isManualAlignModeInitialized = false;
-        component.drawingCompareMode = null;
-        spyOn(canvasManager, 'activateManualAlignmentMode');
-        spyOn(component, 'onToolSelected');
-  
-        component.onCanvasResized();
-  
-        expect(canvasManager.activateManualAlignmentMode).toHaveBeenCalled();
-        expect(component.onToolSelected).toHaveBeenCalledWith(toolsProvider.manualDrawingAlign);
-        expect(component.manualAlignStep).toBe(ManualAlignStep.step1);
-        expect(component.isManualAlignModeInitialized).toBe(true);
-        expect(component.drawingCompareMode).toBe(DrawingCompareMode.manual);
-        expect(drawingCompareSnackbarService.toggleManualAlignStepOne).toHaveBeenCalledWith(true);
-        expect(drawingCompareSnackbarService.hideAllSnackbars).toHaveBeenCalled();
-      });
-    });
 
-    describe('when there are no valid values', () => {
-      [
-        { isInMode: true, isModeInitialized: true },
-        { isInMode: false, isModeInitialized: false }
-      ]
-      .forEach(({isInMode, isModeInitialized}) => {
-        it(`should do nothing when isInManualAlignMode is ${isInMode} and isManualAlignModeInitialized is ${isModeInitialized}`, () => {
-          component.isInManualAlignMode = isInMode;
-          component.isManualAlignModeInitialized = isModeInitialized;
-          component.manualAlignStep = null;
-          component.drawingCompareMode = DrawingCompareMode.auto;
-          spyOn(canvasManager, 'activateManualAlignmentMode');
-          spyOn(component, 'onToolSelected');
-  
-          component.onCanvasResized();
-  
-          expect(component.manualAlignStep).toBe(null);
-          expect(component.drawingCompareMode).toBe(DrawingCompareMode.auto);
-          expect(canvasManager.activateManualAlignmentMode).not.toHaveBeenCalled();
-          expect(component.onToolSelected).not.toHaveBeenCalled();
-          expect(drawingCompareSnackbarService.toggleManualAlignStepOne).not.toHaveBeenCalled();
-        });
-      });
-    });
-  });
 
   describe('onActivateManualAlignMode()', () => {
     it('should reset manual alignment values', () => {
@@ -330,10 +289,12 @@ describe('CompareDrawingsBaseComponent', () => {
 
       expect(component.isInManualAlignMode).toBe(true);
       expect(component.isNextBtnDisabled).toBe(true);
-      expect(component.isManualAlignModeInitialized).toBe(false);
-      expect(component.manualAlignStep).toBe(null);
       expect(component.manualAlignStep1Annotations).toEqual([]);
       expect(component.manualAlignStep2Annotations).toEqual([]);
+      expect(component.snackbarService.hideAllSnackbars).toHaveBeenCalled();
+      expect(component.snackbarService.toggleManualAlignStepOne).toHaveBeenCalledWith(true);
+      expect(component.manualAlignStep).toEqual(ManualAlignStep.step1);
+      expect(component.drawingCompareMode).toEqual(DrawingCompareMode.manual);
     });
 
     it('should set isInManualAlignMode to true', () => {
@@ -370,19 +331,30 @@ describe('CompareDrawingsBaseComponent', () => {
   });
 
   describe('onDeactivateManualAlignMode()', () => {
-    it('should reset manual alignment values and cancel drawing compare mode', () => {
-      const cancelSpy = spyOn(component, 'onCancelDrawingCompareMode');
+    it('should reset manual alignment values', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      spyOn(component.toggleSpinner, "emit");
+      spyOn(canvasManager, "resetDrawingCompare");
+      spyOn(component, "automaticallyAlignDrawings");
+      component.drawingCompareMode = DrawingCompareMode.manual;
+      component.isInManualAlignMode = true;
+      component.manualAlignStep1Annotations = <any>[{id: "1234"}];
+      component.manualAlignStep2Annotations = <any>[{id: "15678"}];
+      component.isNextBtnDisabled = false;
+      component.manualAlignStep = ManualAlignStep.step2
 
       component.onDeactivateManualAlignMode();
 
-      expect(cancelSpy).toHaveBeenCalled();
-
-      expect(component.isInManualAlignMode).toBe(false);
-      expect(component.isManualAlignModeInitialized).toBe(false);
-      expect(component.isNextBtnDisabled).toBe(true);
-      expect(component.manualAlignStep).toBe(null);
+      expect(component.automaticallyAlignDrawings).toHaveBeenCalled();
+      expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
+      expect(component.snackbarService.hideAllSnackbars).toHaveBeenCalled();
+      expect(canvasManager.resetDrawingCompare).toHaveBeenCalled();
       expect(component.manualAlignStep1Annotations).toEqual([]);
       expect(component.manualAlignStep2Annotations).toEqual([]);
+      expect(component.isInManualAlignMode).toBe(false);
+      expect(component.isNextBtnDisabled).toBe(true);
+      expect(component.manualAlignStep).toBeNull();
+      expect(component.drawingCompareMode).toEqual(DrawingCompareMode.auto);
     });
   });
 
@@ -547,7 +519,7 @@ describe('CompareDrawingsBaseComponent', () => {
         expect(component.onCancelDrawingCompareMode).toHaveBeenCalled();
       });
     });
-    
+
   });
 
   describe('onManualAlignmentComplete()', () => {
@@ -560,13 +532,11 @@ describe('CompareDrawingsBaseComponent', () => {
       spyOn(component.toggleSpinner, 'emit');
       spyOn(canvasManager, 'endRun');
       component.isInManualAlignMode = true;
-      component.isManualAlignModeInitialized = true;
 
       component.onManualAlignmentComplete();
 
       expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
       expect(component.isInManualAlignMode).toBe(false);
-      expect(component.isManualAlignModeInitialized).toBe(false);
       expect(canvasManager.endRun).toHaveBeenCalledWith(false);
     });
 

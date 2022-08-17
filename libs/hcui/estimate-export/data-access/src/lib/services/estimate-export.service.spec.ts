@@ -12,7 +12,7 @@ import {
   RentalEquipmentPricingModel,
   SubContractorsPricingModel,
 } from '@hcworkspace/hcui/closeout/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { using } from 'jasmine-test-cases';
 import { Worksheet, Workbook } from 'exceljs';
@@ -21,8 +21,8 @@ import { of } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { BomSheetTemplate, DrawingsSheetTemplate } from '../models/estimate-export-sheet.model';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Bom } from '../models/bom.model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateExportService', () => {
   let estimateExportService: EstimateExportService;

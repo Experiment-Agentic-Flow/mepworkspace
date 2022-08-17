@@ -40,7 +40,7 @@
       <div class="col-1"></div>
     </div>
     <div class="contanier" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;" *ngIf="costTypesLoaded" cdkDropList (cdkDropListDropped)="dropRow($event)">
-      <div #divCostTypeRow class="row align-items-center w-100 cost-type-rows m-0"
+      <div #divCostTypeRow class="row align-items-center w-100 cost-type-rows m-0" (cdkDragStarted)="cdkDragStarted($event)"
         *ngFor="let costType of allCostTypes | nonDeleted:'costType.isDeleted'" cdkDrag cdkDragBoundary=".contanier" cdkDragLockAxis="y">
         <twineworkspace-cost-type-row class="w-100" id="costcategory" [costType]="costType" [allCostTypes]="allCostTypes"
           [divCostTypeRow]="divCostTypeRow" (newRowDelete)="onNewRowDelete($event)" (hasError)="showSpaceOnNewRowError($event)">

@@ -5,9 +5,13 @@ import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
 
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { GetSession, MepAuthenticateFacade, SessionAcquired } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  GetSession,
+  MepAuthenticateFacade,
+  SessionAcquired,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -21,7 +25,7 @@ describe('LoginOrchestrationEffects', () => {
 
   beforeEach(() => {
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
     const customerFacadeStub = {
@@ -31,7 +35,7 @@ describe('LoginOrchestrationEffects', () => {
     } as any;
 
     const authenticateFacadeStub = {
-      logout: () => { },
+      logout: () => {},
     } as any;
 
     TestBed.configureTestingModule({
@@ -63,14 +67,14 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
+  it('should dispatch CheckoutLicense on CustomerActions.CustomerSelected action', () => {
     const customer = { accountId: '1234' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+    actions$ = hot('a', { a: CustomerActions.CustomerSelected(customer) });
 
     expect(subject.loadLicense$).toBeObservable(
       hot('a', { a: LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }) })
@@ -88,15 +92,23 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
 
-    expect(subject.customerSelection$).toBeObservable(
-      hot('a', { a: CustomerActions.CustomerSelected({ customer }) })
+    expect(subject.customerSelection$).toBeObservable(hot('a', { a: CustomerActions.CustomerSelected({ customer }) }));
+  });
+
+  it('should dispatch clearApplicationSettings on TermsActions.userHasAcceptedTerms action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+
+    expect(subject.clearApplicationSettings$).toBeObservable(
+      hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
     );
   });
 
-  it('should dispatch clearApplicationSettings on loadLicenseSuccess action', () => {
+  it('should dispatch clearApplicationSettings on TermsActions.acceptedTermsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({} as any) });
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
 
     expect(subject.clearApplicationSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
@@ -172,14 +184,22 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
+  it('should dispatch TermsActions.getAcceptanceTermsStatus on LicenseActions.loadLicenseSuccess action with getByTag payload set to true', () => {
     const customer = { id: '1234', sku: 'sku22' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: CustomerActions.CustomerSelected(customer) });
+    const trimbleLicense: TrimbleLicense = {
+      id: 'id-license',
+      accountName: 'account-name',
+      features: [],
+      accountId: 'account-id',
+      uuid: 'uuid',
+      expires: new Date(),
+      productSku: ''
+    }
+    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({license: trimbleLicense}) });
 
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
@@ -202,6 +222,5 @@ describe('LoginOrchestrationEffects', () => {
         a: LoginOrchestrationActions.sendGainsightInfo(),
       })
     );
-
   });
 });

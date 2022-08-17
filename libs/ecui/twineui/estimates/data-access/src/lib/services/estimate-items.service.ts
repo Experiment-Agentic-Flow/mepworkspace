@@ -18,8 +18,8 @@ export class EstimateItemService {
     // estimateURL may be https://dev-services.trimbleplatform.ninja/estimates/estimate
     this.apiUri = env.takeoffURI;
       // MEP folks request that this be a separte controller, so instead of "takeoff", it is "batchtakeoff"
-    this.apiUriBatch = env.batchTakeoffURI;      
-    this.apiUriItem = env.estimateItemURI; 
+    this.apiUriBatch = env.batchTakeoffURI;
+    this.apiUriItem = env.estimateItemURI;
   }
 
   getById(id: string): Observable<any> {

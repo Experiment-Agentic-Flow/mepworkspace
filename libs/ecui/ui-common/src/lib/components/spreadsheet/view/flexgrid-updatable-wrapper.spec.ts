@@ -77,6 +77,6 @@ describe('FlexGridUpdatableWrapper', () => {
         flexGridUpdatableWrapper.autoSizeColumnHeaders()
         expect(flexGridUpdatableWrapper.getSelectedRowIndexes()).toEqual([]);
         expect(flexGridUpdatableWrapper.getSelectedColumns()).toEqual([]);
-        expect(flexGridUpdatableWrapper.getSelectedColumnsIndexes()).toEqual([]);
+        expect(flexGridUpdatableWrapper.getSelectedColumnIndexes()).toEqual([]);
     })
 });

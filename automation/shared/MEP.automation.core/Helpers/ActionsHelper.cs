@@ -1,6 +1,7 @@
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -16,12 +17,12 @@ namespace MEP.automation.core.Helper
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
     }
-
     public IWebElement GetElement(By locator)
     {
       _waitHelper.WaitUntilElementIsVisible(locator);
       return _webDriverManager.WebDriver.FindElement(locator);
     }
+
     public string GetUrl()
     {
       Thread.Sleep(2000);
@@ -40,17 +41,27 @@ namespace MEP.automation.core.Helper
         return false;
       }
     }
-  
     public void Click(IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
       elementName.Click();
     }
 
+    public void ClickByIndex(IReadOnlyCollection<IWebElement> elementNames, int index, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementToBeClickable(elementNames.ElementAt(index), maxWaitMs);
+      elementNames.ElementAt(index).Click();
+    }
+
     public void Click(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisibleAndClickable(locator);
       elementName.Click();
+    }
+    public void Click(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisibleAndClickable(locator);
+      _webDriverManager.WebDriver.FindElement(locator).Click();
     }
     public void Clear(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
@@ -83,6 +94,11 @@ namespace MEP.automation.core.Helper
       elementName.SendKeys(Text);
     }
 
+    public void HitTabKey()
+    {
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+    }
+
     public void MoveToElement(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
@@ -101,6 +117,32 @@ namespace MEP.automation.core.Helper
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.Text;
+    }
+
+    public List<string> ReturnTexts(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
+    {
+      List<string> result = new List<string>();
+      foreach (IWebElement element in elementNames)
+      {
+        result.Add(element.Text);
+      }
+      return result;
+    }
+
+    public List<string> ReturnAttributeValues(IReadOnlyCollection<IWebElement> elementNames, By locator, string attributeName, double maxWaitMs = Times.MINUTE)
+    {
+      List<string> result = new List<string>();
+      foreach (IWebElement element in elementNames)
+      {
+        result.Add(element.GetAttribute(attributeName));
+      }
+      return result;
+    }
+
+    public string ReturnAttributeValue(IWebElement elementName, By locator, string attributeName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.GetAttribute(attributeName);
     }
 
     public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
@@ -201,5 +243,12 @@ namespace MEP.automation.core.Helper
       elementNames.First(x => x.Text == matchingText).Click();
     }
 
+    public void MoveToElementAtOffsetClick(IWebElement elementName, By locator, int x, int y, double maxWaitMs = Times.MINUTE)
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      actions.MoveToElement(elementName, x, y).Click().Build().Perform();
+    }
   }
 }

@@ -7,7 +7,7 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import { CancelRunCallBackData } from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
@@ -26,7 +26,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
+    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.polygonWorkspace;
   }
 
   onMouseUp(event) {

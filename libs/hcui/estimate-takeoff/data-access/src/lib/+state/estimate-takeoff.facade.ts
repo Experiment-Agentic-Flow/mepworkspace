@@ -1,10 +1,11 @@
-import { AssemblyType, ContentItemSize, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -82,7 +83,9 @@ export class EstimateTakeoffFacade {
   }
 
   updateSelectedAssemblyQuantities(length: number, count: number) {
-    this.store.dispatch(EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: length, assemblyCount: count }));
+    this.store.dispatch(
+      EstimateTakeoffActions.updateSelectedAssemblyQuantities({ assemblyLength: length, assemblyCount: count })
+    );
   }
 
   setAvailableLineItemSizes(sizes: ContentItemSize[]) {
@@ -109,21 +112,21 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setIsAutoFittingsToggled({ isAutoFittingsToggled }));
   }
 
-  addAssemblyComponentItem(updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType}){
+  addAssemblyComponentItem(updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
     this.store.dispatch(EstimateTakeoffActions.addAssemblyComponentItem({ updates }));
   }
 
-  deleteAssemblyComponentItem(updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType}){
+  deleteAssemblyComponentItem(updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
     this.store.dispatch(EstimateTakeoffActions.deleteAssemblyComponentItem({ updates }));
   }
 
-  updateAssemblyComponentItem(updates: {assemblyItem: EstimateLineItem, assemblyType: AssemblyType}){
+  updateAssemblyComponentItem(updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
     this.store.dispatch(EstimateTakeoffActions.updateAssemblyComponentItem({ updates }));
   }
 
-  saveTakeoff(estimateLineItem: EstimateLineItem, annotationGroup: AnnotationGroup) {
+  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
     this.store.dispatch(
-      EstimateTakeoffActions.saveTakeoff({ estimateLineItem: estimateLineItem, annotationGroup: annotationGroup })
+      EstimateTakeoffActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotationGroup })
     );
   }
 }

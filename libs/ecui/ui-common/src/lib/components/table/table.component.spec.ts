@@ -7,13 +7,15 @@ import { SectionHeaderComponent } from '../section-header/section-header.compone
 import { AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TotalsPageEditItem } from '@hcworkspace/ecui/estimates/feature';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ColumnInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
+import { Component, Input } from '@angular/core';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe('TableComponent', () => {
   let component: TableComponent;
@@ -33,7 +35,16 @@ describe('TableComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Event, useFactory: () => eventStub }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -141,13 +152,11 @@ describe('TableComponent', () => {
     component.onMoreMenu(MoreKeys.Delete, undefined);
     expect(spy).toHaveBeenCalled();
   });
+
   //TODO: commented below test to prevent randon failing
-  xit('click duplicate more menu item', () => {
+  it('click duplicate more menu item', () => {
     component.onMoreMenu('Undefined', undefined);
-    const eve = TestBed.inject(Event);
     const spy = spyOn(component.onMoreMenuItem, 'emit');
-    spyOn(eve, 'stopPropagation').and.callThrough();
-    spyOn(eve, 'stopImmediatePropagation').and.callFake( ()=> {return});
     component.onMoreMenu(MoreKeys.Duplicate, undefined);
     expect(spy).toHaveBeenCalled();
   });
@@ -260,6 +269,18 @@ describe('TableComponent', () => {
     const info: { isRowToDrag: boolean } = { isRowToDrag: false };
     component.getRowDragDropInfo = () => info;
     expect(component.getCursor(1)).toBeFalsy();
+  });
+
+  it('get row display info', () => {
+    expect(component.bkgdColor(1)).toBe('');
+
+    const data: { bkgdColor: string } = { bkgdColor: '#000000' };
+    component.getRowDisplayInfo = () => data;
+    expect(component.bkgdColor(1)).toBe('#000000');
+
+    const info: { bkgdColor: string } = undefined;
+    component.getRowDisplayInfo = () => info;
+    expect(component.bkgdColor(1)).toBe('');
   });
 
   it('get Toggle State, Toggle Disabled and Toggle Visible', () => {

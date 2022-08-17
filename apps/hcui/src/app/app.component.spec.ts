@@ -23,15 +23,15 @@ import {
   LogRocketService,
   MepAuthenticateFacade,
   SessionToken,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 import { AppComponent } from './app.component';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { menuType } from './menu/menu-type';
 
 @Component({ selector: 'mep-layout', template: '' })

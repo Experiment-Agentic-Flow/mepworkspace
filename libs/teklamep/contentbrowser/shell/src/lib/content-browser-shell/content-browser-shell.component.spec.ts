@@ -7,8 +7,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
-import { ErrorState, UserInfoState } from '@hcworkspace/teklamep/shared/state';
-import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
+import { ErrorState } from '@hcworkspace/teklamep/shared/state';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -25,7 +24,6 @@ describe('ContentBrowserShellComponent', () => {
   let store: MockStore<{
     TreeView: TreeViewState;
     Error: ErrorState;
-    userInfo: UserInfoState;
     Entity: EntityState;
   }>;
   let contentBrowserFacade: ContentBrowserFacade;
@@ -124,9 +122,6 @@ describe('ContentBrowserShellComponent', () => {
       filterCategories: filtersMock,
       selectedFilterKeys: [],
     },
-    userInfo: {
-      user: undefined,
-    },
     Entity: {
       editEntity: undefined,
       selectedEntity: undefined,
@@ -156,14 +151,14 @@ describe('ContentBrowserShellComponent', () => {
         IdentifyService,
       ],
     }).compileComponents();
-    store = TestBed.inject<
-      Store<{ TreeView: TreeViewState; Error: ErrorState; userInfo: UserInfoState; Entity: EntityState }>
-    >(Store) as MockStore<{
+    store = TestBed.inject<Store<{ TreeView: TreeViewState; Error: ErrorState; Entity: EntityState }>>(
+      Store
+    ) as MockStore<{
       TreeView: TreeViewState;
       Error: ErrorState;
-      userInfo: UserInfoState;
       Entity: EntityState;
     }>;
+    window['newrelic'] = { noticeError: () => {} };
     errorService = TestBed.inject(ErrorHandlerService);
     contentBrowserFacade = TestBed.inject(ContentBrowserFacade) as ContentBrowserFacade;
     fixture = TestBed.createComponent(ContentBrowserShellComponent);
@@ -224,7 +219,7 @@ describe('ContentBrowserShellComponent', () => {
     expect(component.primaryButtonTextName).toEqual('place');
     spyOn(component as any, 'setError');
     spyOn(component as any, 'setSelectedItem');
-    //spyOn(component as any, 'setupDataSharing');
+    spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
     spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(false);
     spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(false);
@@ -239,79 +234,21 @@ describe('ContentBrowserShellComponent', () => {
 
     expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
-    //expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
+    expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
     expect(component.primaryButtonTextName).toEqual('place');
     expect(component.navbarDisabled).toEqual(true);
   });
 
-  it('SetupGainsight', () => {
-    const testUserDetials: UserDetails = {
-      localization: 'en',
-      email: 'test@mock.com',
-      firstName: 'mockFirstName',
-      id: 'mockId',
-      lastName: 'mockLastName',
-    };
-    spyOn((component as any).userInfoStore, 'dispatch');
-    spyOn((component as any).identifyService, 'setupAptrinsic');
-
-    store.setState({
-      ...mockedState,
-      userInfo: { ...mockedState.userInfo, user: testUserDetials },
-    });
-
-    (component as any).setupGainsight();
-
-    expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
-      testUserDetials,
-      IdentifyService.defaultCBAccount,
-      'gainsightTestKey'
-    );
-    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
-  });
-
-  using
-    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0], [undefined, 0, 0])
-    .it('setupDataSharing', (consentValue, showModalCalls, gainsightCalls) => {
-      spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
-
-      spyOn((component as any).dataSharingService, 'showModal');
-
-      var spy = spyOn(component as any, 'setupGainsight');
-
-      (component as any).setupDataSharing();
-
-      expect(spy).toHaveBeenCalledTimes(gainsightCalls);
-      expect((component as any).dataSharingService.showModal).toHaveBeenCalledTimes(showModalCalls);
-    });
-
-  using.cases([true, 1], [false, 0]).it('setupDataSharing consent subscribe', (consentValue, gainsightCalls) => {
-    spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue('false');
-    (component as any).dataSharingService.consent = new BehaviorSubject(consentValue);
-
-    var setupSpy = spyOn(component as any, 'setupGainsight');
-    spyOn((component as any).aptrinsicService, 'shouldTrackData');
+  it('setupDataSharing', () => {
+    let emittedConsent = undefined;
+    (component as any).gainsightHelper.consent = new BehaviorSubject(true);
+    (component as any).gainsightHelper.consent.subscribe((consent: any) => (emittedConsent = consent));
+    const spy = spyOn((component as any).gainsightHelper, 'setupDataSharing');
 
     (component as any).setupDataSharing();
 
-    expect(setupSpy).toHaveBeenCalledTimes(gainsightCalls);
-    expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
-  });
-
-  it('setupDataSharing consent call bound object method', () => {
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setDataSharingConsent(param: string) {
-        return param;
-      },
-    };
-    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-    component.consent = false;
-    (component as any).dataSharingService.consent = new BehaviorSubject(false);
-
-    (component as any).setupDataSharing();
-
-    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalled();
+    expect(emittedConsent).toBeTruthy();
   });
 
   using
@@ -328,7 +265,6 @@ describe('ContentBrowserShellComponent', () => {
       'set error',
       (mockedError, mockedWarning, setErrorCodeCalledTimes, handleErrorCallTimes, toggleWarningCallTimes) => {
         component.boundObjectName = 'bndObjName';
-        window['newrelic'] = { noticeError: () => {} };
         window[component.boundObjectName] = {
           setErrorCode(param: string) {
             return param;

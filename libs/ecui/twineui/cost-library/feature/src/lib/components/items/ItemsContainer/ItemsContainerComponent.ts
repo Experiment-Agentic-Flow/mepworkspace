@@ -118,12 +118,12 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   public expanded: Expanded = new Expanded();
   itemsLoaded = false;
   imageLoaded: boolean;
+  isLoading = true;
 
   // Remember clone item to show snackbar after clicking Duplicate menu
   public cloneItem: CLItem;
 
   private contentWrapper: HTMLDivElement;
-  public isLoading = true;
 
   constructor(
     private rowHelper: RowHelper,
@@ -783,8 +783,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
       const n = this.library?.items?.length > 0 ? this.library?.items?.length : 1;
       // 64 = row height
       const total = n * 64;
-      if (total < this.contentWrapper.parentElement.clientHeight) {
-        this.contentWrapper.style.minHeight = total + 200 + 'px'; // 200 = height of CT dropdown
+      if (total < this.contentWrapper.parentElement?.clientHeight) {
+        this.contentWrapper.style.minHeight = total + 260 + 'px' // 200 = height of CT dropdown
       }
     }
   }

@@ -1,10 +1,11 @@
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
-import Constants from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import Constants, { MODES } from '../config/constants';
+import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -30,13 +31,15 @@ export default class PaintBrushTool {
     return;
 
     function onMouseUp() {
-      if (ActiveCanvas.canvas.isDrawingMode === true) {
+      if (ActiveCanvas.canvas.isDrawingMode === true && !ActiveMode.isPanning &&
+        ActiveMode.mode.name !== MODES.pan) {
         ActiveCanvas.canvas.isDrawingMode = false;
       }
     }
 
     function onMouseMove() {
-      if (ActiveCanvas.canvas.isDrawingMode === false) {
+      if (ActiveCanvas.canvas.isDrawingMode === false && !ActiveMode.isPanning &&
+        ActiveMode.mode.name !== MODES.pan) {
         ActiveCanvas.canvas.isDrawingMode = true;
 
         ActiveCanvas.canvas.freeDrawingBrush.color = ActiveTool.properties.stroke;
@@ -52,7 +55,7 @@ export default class PaintBrushTool {
       const path = ObjectFactory.buildPath(event.path, options);
       objectsToSave.push(path);
       ActiveRun.run = objectsToSave;
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: ActiveRun.run },
@@ -84,7 +87,7 @@ export default class PaintBrushTool {
 
       resetToolState();
 
-      CallbackHandler.invokeCancelRunCallback({
+      CallbackInvoker.invokeCancelRunCallback({
         isExternal: args.isExternal,
       });
     }

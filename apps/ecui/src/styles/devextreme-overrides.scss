@@ -1,0 +1,247 @@
+/* DEV EXTREME OVERRIDES*/
+
+@import '../../../../trimbleStyles/devextreme-overrides/dxi-form-overrides.scss';
+@import '../../../../trimbleStyles/devextreme-overrides/dxi-button-overrides.scss';
+@import '../../../../trimbleStyles/devextreme-overrides/dxi-popup-overrides.scss';
+@import '../../../../trimbleStyles/devextreme-overrides/dx-dialog-overrides.scss';
+@import '../styles/devextreme-styles/dx-list-overrides.scss';
+@import '../styles/devextreme-styles/dx-dialog-overrides.scss';
+@import '../styles/devextreme-styles/dx-select-box-overrides.scss';
+
+.dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
+  border-radius: 0;
+
+  .dx-texteditor-container {
+    border-radius: 0;
+
+    > .dx-texteditor-input {
+      border-radius: 0;
+    }
+  }
+}
+
+.dx-datagrid-header-panel .dx-toolbar {
+  margin-bottom: 16px;
+}
+
+.dx-overlay-wrapper {
+  color: $trimble_gray;
+  font-size: $font-size-xsmall;
+}
+
+.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
+
+.dx-list-item,
+.dx-list .dx-empty-message {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
+
+.dx-widget input,
+.dx-widget textarea {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $gray_6;
+}
+
+.dx-widget input::placeholder {
+  /* Chrome, Firefox, Opera, Safari 10.1+ */
+  color: $gray_3;
+  opacity: 1; /* Firefox */
+}
+
+.dx-widget {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
+
+.dx-placeholder {
+  //wjhy have one placeholder css when you can have 2 placeholder css
+  color: $gray_3;
+  font-style: $font-style-italic;
+}
+
+.dx-invalid.dx-texteditor {
+  border-width: 1px 1px 2px 1px;
+  border-top-color: #ddd;
+  border-right-color: #ddd;
+  border-left-color: #ddd;
+  border-bottom-color: $red_dark;
+}
+
+.dx-datagrid {
+  color: $trimble_gray;
+}
+
+.dx-texteditor.dx-state-focused {
+  border-width: 1px 1px 2px 1px;
+  border-top-color: #ddd;
+  border-right-color: #ddd;
+  border-left-color: #ddd;
+  border-bottom-color: $blue_light;
+}
+
+.dx-popup-title {
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+.dx-datagrid-headers .dx-header-row {
+  background-color: $gray_half;
+}
+
+.dx-fileuploader-files-container {
+  .dx-progressbar-animating-container {
+    background-color: $gray_1;
+    border-color: $gray_1;
+    background-image: linear-gradient(-90deg, transparent 5%, $orange_dark, transparent 95%);
+  }
+}
+
+.dx-progressbar-range-container {
+  .dx-progressbar-range {
+    background-color: $orange_dark;
+    border-color: $orange_dark;
+  }
+}
+
+.dx-fileuploader-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  border: 1px dashed $gray_6;
+  border-radius: 3px;
+  border-color: $gray_2;
+  padding: 20px;
+  background-color: $gray_half;
+  margin: 1px;
+
+  .dx-fileuploader-button {
+    order: 1;
+    background-color: $blue_light;
+    color: $white;
+    border-radius: 2px;
+    max-width: 200px;
+    min-width: 150px;
+    width: auto;
+    margin: auto;
+
+    &:hover {
+      background-color: $blue;
+    }
+
+    &:active {
+      background-color: $blue;
+      color: $white;
+    }
+
+    &.dx-state-focused {
+      background-color: $blue;
+    }
+  }
+}
+
+.dx-fileuploader-input-container {
+  order: 0;
+  text-align: center;
+  height: 200px;
+  background-color: $gray_half;
+  background-image: url('/assets/images/pdf-icon.svg');
+  background-repeat: no-repeat;
+  background-position: 50% 10%;
+  background-size: auto 75%;
+  margin-bottom: 5px;
+
+  .dx-fileuploader-input-label {
+    height: initial;
+    top: auto;
+    bottom: 0;
+    font-weight: bold;
+  }
+}
+
+.dx-fileuploader-dragover {
+  .dx-fileuploader-input-wrapper {
+    border: 2px solid $orange_dark;
+    border-radius: 3px;
+    margin: 0px;
+    padding: 20px;
+
+    .dx-fileuploader-button {
+      display: initial;
+    }
+  }
+
+  .dx-fileuploader-input-container {
+    border: none;
+  }
+
+  .dx-fileuploader-input-label {
+    padding: 8px 9px;
+  }
+}
+
+.dx-overlay-content.dx-toast-content.dx-resizable {
+  min-height: 2.5rem;
+  width: auto !important;
+  padding: 0.5rem 1rem;
+  margin: 1.5rem;
+  .dx-toast-message {
+    padding-left: 0.5rem !important;
+  }
+  .dx-toast-icon {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+}
+
+.dx-fileuploader-input-container div.dx-fileuploader-input-label {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+dx-button.dx-button-default.t-button {
+  font-size: 14px;
+  font-weight: 600;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+
+  background-color: $col_blue;
+  color: $col_white;
+
+  &.secondary-color {
+    background-color: $col_gray_1;
+    color: $col_trimble_gray;
+    &:hover {
+      background-color: $col_gray_2;
+    }
+
+    &:focus {
+      background-color: $col_gray_2;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &.--small {
+    font-size: 12px;
+    height: 32px;
+  }
+
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+
+  &:focus {
+    background-color: $col_blue_dark;
+  }
+}
