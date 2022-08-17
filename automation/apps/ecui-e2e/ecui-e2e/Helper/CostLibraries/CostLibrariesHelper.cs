@@ -15,18 +15,12 @@ namespace ecui_e2e.Helper.CostLibraries
     private CostLibrariesPage _costLibrariesPage;
     private CostLibraryCreationWizardPage _costLibraryCreationWizardPage;
     private SpinnerContainerPage _spinnerContainerPage;
-    private CostTypeTablePage _costTypeTablePage;
-    private SnackbarPage _snackbarPage;
-    private RandomGeneratorHelper _randomGeneratorHelper;
 
-    public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage, CostLibrariesPage costLibrariesPage, CostTypeTablePage costTypeTablePage, SnackbarPage snackbarPage, RandomGeneratorHelper randomGeneratorHelper)
+    public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage, CostLibrariesPage costLibrariesPage)
     {
       _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
       _spinnerContainerPage = spinnerContainerPage;
       _costLibrariesPage = costLibrariesPage;
-      _costTypeTablePage = costTypeTablePage;
-      _snackbarPage = snackbarPage;
-      _randomGeneratorHelper = randomGeneratorHelper;
     }
 
     public void ClickCreateButtonInTheCLCreationWizard()
@@ -62,15 +56,6 @@ namespace ecui_e2e.Helper.CostLibraries
       {
         this.CreateNewCostLibrary();
       }
-    }
-
-    public void CreateNewCostType()
-    {
-      _costTypeTablePage.ClickAddButton();
-      _costTypeTablePage.EnterCostTypeName(_randomGeneratorHelper.RandomString(4));
-      _costTypeTablePage.SelectCostCategory();
-      _snackbarPage.WaitForSnackbarToBeVisible();
-      _snackbarPage.WaitForSnackbarToBeInvisible();
     }
   }
 }

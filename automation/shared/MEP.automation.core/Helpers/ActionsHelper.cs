@@ -129,10 +129,20 @@ namespace MEP.automation.core.Helper
       return result;
     }
 
-    public string ReturnAttributeValue(IWebElement elementName, By locator, string AttributeName, double maxWaitMs = Times.MINUTE)
+    public List<string> ReturnAttributeValues(IReadOnlyCollection<IWebElement> elementNames, By locator, string attributeName, double maxWaitMs = Times.MINUTE)
+    {
+      List<string> result = new List<string>();
+      foreach (IWebElement element in elementNames)
+      {
+        result.Add(element.GetAttribute(attributeName));
+      }
+      return result;
+    }
+
+    public string ReturnAttributeValue(IWebElement elementName, By locator, string attributeName, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      return elementName.GetAttribute(AttributeName);
+      return elementName.GetAttribute(attributeName);
     }
 
     public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)

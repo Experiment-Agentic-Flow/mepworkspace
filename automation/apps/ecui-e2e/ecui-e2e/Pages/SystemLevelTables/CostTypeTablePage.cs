@@ -20,60 +20,57 @@ namespace ecui_e2e.Pages.SystemLevelTables
     }
 
     private By _byAddButton = By.Id("Button");
-    private By _byExistingCostTypeInputField = By.CssSelector("input[id*='costcategory-name']");
+    private By _byCostTypeNameInputFields = By.CssSelector("input[id*='costcategory-name']");
+    private By _byCostTypeRows = By.CssSelector("twineworkspace-cost-type-row[id='costcategory']");
+
+    private IReadOnlyCollection<IWebElement> _costTypeNameInputFields => WebDriver.FindElements(_byCostTypeNameInputFields);
+    private IReadOnlyCollection<IWebElement> _costTypeRows => WebDriver.FindElements(_byCostTypeRows);
+    private IReadOnlyCollection<IWebElement> _undefinedRowCostCategoriesListItems => WebDriver.FindElements(By.CssSelector("ul[id='costtype-undefinedList'] a[class='dropdown-item useEllipses centerVertical']"));
+
 
     private IWebElement _addButton => WebDriver.FindElement(_byAddButton);
     private IWebElement _undefinedRowCostTypeName => WebDriver.FindElement(By.Id("costcategory-name-undefined"));
-    private IReadOnlyCollection<IWebElement> _existingCostTypeInputField => WebDriver.FindElements(_byExistingCostTypeInputField);
     private IWebElement _undefinedRowCostCategory => WebDriver.FindElement(By.Id("costtype-undefinedSel"));
-    private IReadOnlyCollection<IWebElement> _undefinedRowCostCategoriesListItems => WebDriver.FindElements(By.CssSelector("ul[id='costtype-undefinedList'] a[class='dropdown-item useEllipses centerVertical']"));
     private IWebElement _undefinedCostCategoriesListItems => _undefinedRowCostCategoriesListItems.ElementAt(0);
     private IWebElement _moreButton => WebDriver.FindElements(By.CssSelector("button[id*='cost-type-more-menu']")).Last();
     private IWebElement _moreDelete => WebDriver.FindElements(By.Id("bsdropdown-noroute-item-Delete")).Last();
     private IWebElement _moreDuplicate => WebDriver.FindElements(By.Id("bsdropdown-noroute-item-Duplicate")).Last();
 
     public void ClickAddButton() => ActionsHelper.Click(_addButton);
-    public void EnterCostTypeName(string name) => ActionsHelper.SendKeys(_undefinedRowCostTypeName, name);
-    public void ClickCostCategory()
+    public void EnterCostTypeNameForTheUndefinedRow(string name) => ActionsHelper.SendKeys(_undefinedRowCostTypeName, name);
+    public void ClickCostCategoryDropDown()
     {
       _undefinedRowCostCategory.Click();
     }
-    public void SelectCostCategory()
+    public void SelectACostCategory()
     {
-      this.ClickCostCategory();
+      this.ClickCostCategoryDropDown();
       _undefinedCostCategoriesListItems.Click();
     }
-    public string GetLastCostTypeText()
+    public string GetCostTypeNameFromTheLastCostTypeRow()
     {
-      return ActionsHelper.ReturnAttributeValue(_existingCostTypeInputField.Last(), _byExistingCostTypeInputField, "title");
+      return ActionsHelper.ReturnAttributeValue(_costTypeNameInputFields.Last(), _byCostTypeNameInputFields, "title");
     }
-    public void ClickMoreButtonForLastCostType()
+    public void ClickMoreButtonOnTheLastCostTypeRow()
     {
       _moreButton.Click();
     }
-    public void ClickDuplicateOptionForLastCostType()
+    public void SelectDuplicateOptionFromTheMoreMenuOnTheLastCostTypeRow()
     {
+      int count = GetCostTypeRowsCount();
       _moreDuplicate.Click();
-      Thread.Sleep(2000);
+      WaitHelper.WaitUntilCountChanges(_byCostTypeRows, count);
     }
-    public void ClickDeleteOptionForLastCostType()
+    public void SelectDeleteOptionFromTheMoreMenuOnTheLastCostTypeRow()
     {
       _moreDelete.Click();
     }
-    public int GetCostTypeRowCount()
+    public int GetCostTypeRowsCount()
     {
-      return _existingCostTypeInputField.Count();
+      return _costTypeRows.Count();
     }
-    public string[] GetCostTypeList()
-    {
-      IList<IWebElement> costTypeList = (IList<IWebElement>)_existingCostTypeInputField;
-      List<string> CTName = new List<string>();
-      foreach (IWebElement costType in costTypeList)
-      {
-        CTName.Add(costType.GetAttribute("title"));
-      }
-      return CTName.ToArray();
-    }
+
+    public List<string> GetListOfCostTypes() => ActionsHelper.ReturnAttributeValues(_costTypeNameInputFields, _byCostTypeNameInputFields, "title");
 
   }
 }
