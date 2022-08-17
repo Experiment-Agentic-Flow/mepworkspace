@@ -503,4 +503,21 @@ describe('AssembliesEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
   });
+
+  describe('createAssembly$', () => {
+    it('should call createAssembly in assetManagerService and redirect to assembly-builder', () => {
+      const subject = TestBed.inject(AssembliesEffects);
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const serviceStub = TestBed.inject(AssetManagerService);
+      const serviceSpy = spyOn(serviceStub, 'createAssembly');
+
+      actions$ = hot('a', { a: AssembliesActions.createAssembly() });
+
+      subject.createAssembly$.subscribe(() => {
+        expect(serviceSpy).toHaveBeenCalled();
+        expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
+      });
+    });
+  });
 });
