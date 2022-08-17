@@ -61,6 +61,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.authExchangeResponseModel = response;
           this.statusMessage = 'Acquiring User Information...';
           this.stateService.setAccessToken(response.accessToken);
+          this.stateService.setIdToken(response.idToken);
           await this.identityService.setUser(response);
         },
         // Auth code exchange failed

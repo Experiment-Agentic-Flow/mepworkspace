@@ -112,7 +112,7 @@ namespace hcui_e2e.Pages.Summary
           break;
         case "USElec":
         case "CAElec":
-          if (column == SummaryGridColumns.UpdatedDM)
+          if (column == SummaryGridColumns.UpdatedDM )
           {
             expectedColumnValue = naElecSummaryColumns.UpdatedDM;
           }
@@ -124,6 +124,19 @@ namespace hcui_e2e.Pages.Summary
           {
             expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceOnFooter;
           }
+          else if (column == SummaryGridColumns.UpdatedDMCI)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedDMCI;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceCI)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceCI;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooterCI)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceOnFooterCI;
+          }
+
           break;
         case "UKMech":
         case "UKElec":
