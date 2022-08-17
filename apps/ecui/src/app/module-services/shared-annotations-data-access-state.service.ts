@@ -27,7 +27,7 @@ export class SharedAnnotationsDataAccessStateService {
     );
   }
 
-  notifyDetachedWindows() {
-    this.notifyDetachedWindowService.notifyDetachedWindows();
+  notifyActiveAnnotationsUpdated() {
+    this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
   }
 }
