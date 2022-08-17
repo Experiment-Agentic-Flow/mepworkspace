@@ -6,7 +6,7 @@
   "assemblyLibrary": {
     "providerName": "Bibliothèque des assemblages",
     "assemblyDescription": "Nom de l'assemblage",
-    "folderPath": "hemin d'accès d'un dossier"
+    "folderPath": "Chemin d'accès d'un dossier"
   },
   "buildingData": {
     "catalogNumber": "Référence catalogue",
