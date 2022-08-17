@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -25,14 +25,11 @@ import {
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
-import { UserSettingsService } from '../services/user-settings.service';
 import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable()
-export class ApplicationSettingsEffects {
-  unsubscribe = new Subject();
-  improveIndustrySelectionEnabled: boolean;
-
+export class ApplicationSettingsEffects{
+ 
   loadCompanySettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AppSettingsActionTypes.LoadCompanySettings),
@@ -55,34 +52,32 @@ export class ApplicationSettingsEffects {
     )
   );
 
-  improveIndustrySelection$ = this.appSettingsStateService.improveIndustrySelectionEnabled$.pipe(takeUntil(this.unsubscribe))
-  .subscribe(isEnabled => {
-    this.improveIndustrySelectionEnabled = isEnabled;
-  });
-
   saveCompanySettings$ = createEffect(() =>
-    this.dataPersistence.fetch(AppSettingsActionTypes.SaveCompanySettings, {
-      run: (action: SaveCompanySettings) => {
-        return this.companySettingsService.saveCompanySettings(action.payload).pipe(
-          map((companySettings: CompanySettings) => {
-            if (action.payload.isEditMode) {
-              if (this.improveIndustrySelectionEnabled) {
+    this.actions$.pipe(
+      ofType(AppSettingsActionTypes.SaveCompanySettings),
+      withLatestFrom(this.appSettingsStateService.improveIndustrySelectionEnabled$),
+      switchMap(([action, improveIndustrySelectionEnabled]) => {
+        const a: SaveCompanySettings = <SaveCompanySettings>action;
+        return this.companySettingsService.saveCompanySettings(a.payload).pipe(
+          map((companySettings) => {
+            if (a.payload.isEditMode) {
+              if (improveIndustrySelectionEnabled) {
                 this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
               } else {
                 this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
               }
             }
             return new CompanySettingsSaved(companySettings);
+          }),
+          catchError((error) => {
+            if (a.payload.isEditMode) {
+              this.toastService.error(this.translocoService.translate('region.industryResetError'));
+            }
+            return of(new ApplicationSettingsError(error));
           })
         );
-      },
-      onError: (action: SaveCompanySettings, error) => {
-        if (action.payload.isEditMode) {
-          this.toastService.error(this.translocoService.translate('region.industryResetError'));
-        }
-        return new ApplicationSettingsError(error);
-      },
-    })
+      })
+    )
   );
 
   buildCompanySettings$ = createEffect(() =>
@@ -158,7 +153,6 @@ export class ApplicationSettingsEffects {
 
   constructor(
     private actions$: Actions,
-    private dataPersistence: DataPersistence<ApplicationSettingsState>,
     private companySettingsService: CompanySettingsService,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
