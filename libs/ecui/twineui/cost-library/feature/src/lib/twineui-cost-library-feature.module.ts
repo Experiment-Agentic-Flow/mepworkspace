@@ -31,6 +31,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { CostLibraryImportPopupComponent } from './components/cost-library-import-popup/cost-library-import-popup.component';
 //import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
 
 //const authGuards: any[] = [MepAuthGuard, LicenseGuard, CustomerGuard, TwineFeatureGuard];
@@ -64,6 +65,7 @@ export const librariesRoutes: Route[] = [
     SharedNavigationFeatureModule,
   ],
   declarations: [
+    CostLibraryImportPopupComponent,
     CreateCostlibraryComponent,
     LibrariesComponent,
     CostLibrariesComponent,
