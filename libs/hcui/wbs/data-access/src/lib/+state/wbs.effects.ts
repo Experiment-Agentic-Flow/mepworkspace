@@ -430,7 +430,7 @@ export class WbsEffects {
         const defaultNodesToDelete: WbsNode[] = [];
         return this.organizerService.bulkUpdateNodes(action.nodes, action.forestId, action.treeId).pipe(
           map((result) => {
-            if (result.response.ok === false) {
+            if (result.response.ok) {
               const resultNodes: WbsNode[] = result.data.nodes.map((node) => {
                 const nodeResult = <WbsNode>{
                   id: node.id,
