@@ -220,14 +220,5 @@ namespace MEP.automation.core.Helper
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       actions.MoveToElement(elementName, x, y).Click().Build().Perform();
     }
-    public void Click(IList<IWebElement> projectsOptions, string projectname, double mINUTE)
-    {
-      throw new NotImplementedException();
-    }
-
-    public void Click(IReadOnlyCollection<IWebElement> _projectsOptions, string projectname, double mINUTE)
-    {
-      throw new NotImplementedException();
-    }
   }
 }
