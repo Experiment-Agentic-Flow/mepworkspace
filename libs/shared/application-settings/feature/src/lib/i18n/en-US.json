@@ -8,7 +8,6 @@
   "regionSelectBoxTitle": "Select Region",
   "regionSelectBoxText": "Choose your country",
   "industrySelectBoxTitle": "Select Industry",
-  "industriesSelectBoxTitle": "Select Industries",
   "industrySelectBoxText": "Choose your industry",
   "selectBoxTextReadOnly": "Region already selected as ",
   "title": "Company Settings",
@@ -17,6 +16,5 @@
   "cancel": "Cancel",
   "save": "Save",
   "industryResetSuccessfully": "Industry successfully reset",
-  "industriesResetSuccessfully": "Selected industries updated successfully",
   "industryResetError": "An error occurred, please try again."
 }
