@@ -253,7 +253,7 @@
     "addSuccess": "Unit successfully added",
     "deleteSuccess": "Unit successfully deleted",
     "codePlaceHolder": "Enter a unit code",
-    "aliasesPlaceHolder": "Separate multiple alias codes with commas (Optional)",
+    "aliasesPlaceHolder": "Separate multiple alias codes with commas",
     "namePlaceHolder": "Optional",
     "unitsTableHeader": {
       "code": "Code",
@@ -1320,7 +1320,7 @@
     },
     "searchPerson": {
       "label": "Search for Members",
-      "placeholder": "Invite users to this project by entering their email (Optional)",
+      "placeholder": "Invite users to this project by entering their email",
       "inviteBy": "Invite {{value}} by email",
       "inviteUsing": "Invite using a valid email address"
     },
