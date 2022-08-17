@@ -37,6 +37,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       this.contentSearchOptions.providers = contentProviders.map((p) => p.contentSearchConfig);
     });
   }
+  
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$.subscribe((item: any) => {
       const assemblyItem: AssemblyItem = {
