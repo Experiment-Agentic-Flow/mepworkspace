@@ -17,10 +17,10 @@ module.exports = function (config) {
       outputDir: join(__dirname, '../../../../testreports/teklamep-shared-data-sharing'),
       outputFile: 'teklamep-shared-data-sharing.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/teklamep-shared-data-sharing/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,

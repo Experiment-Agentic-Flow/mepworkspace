@@ -250,6 +250,5 @@ namespace MEP.automation.core.Helper
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       actions.MoveToElement(elementName, x, y).Click().Build().Perform();
     }
-
   }
 }

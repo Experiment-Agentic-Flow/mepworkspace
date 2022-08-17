@@ -530,10 +530,14 @@ export class FormulaEngineManager {
             }
         });
 
-        // we did the following: 1) removed comments, 2) transformed strings and
-        // transformed variable refs 4) transformed any remaining letters (which might be accented!) to [a-zA-Z].
-        // So if we find any letters or _ now, then we have an expression we cannot evaluate
         definition = definition.removeDiacritics();
+
+        // we did the following: 1) removed comments, 2) transformed strings to [[n]] and
+        // transformed variable refs to [(@)] 3) transformed any remaining letters (which might be accented!) to [a-zA-Z].
+        // So if we find any letters or _ now, then we have an expression we cannot evaluate because it might contains
+        // 'if' logic or 'while' or 'for' or other keywords or function calls etc. 
+        // Our "local" evaluation only works on simple expressions.  In theory we could handle "if" logic since C# if statements
+        // are javacript 'if' statements are largely compatible.    
 
         let match = definition.match(/[_a-zA-Z]+/);
         if (match)
