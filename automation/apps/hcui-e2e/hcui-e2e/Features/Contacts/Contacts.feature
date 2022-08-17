@@ -3,8 +3,8 @@ Feature: Contacts
 
 @contacts
 Scenario: Create Contact
-	Given the user for <regionIndustry> has logged in
-	When the user creates a contact
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator creates a contact
 	Then the contact is created
 
   Examples:
@@ -20,8 +20,8 @@ Scenario: Create Contact
 
 @contacts
 Scenario: Delete Contact
-	Given the user for <regionIndustry> has logged in
-	When the user deletes all contacts
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator deletes all contacts
 	Then all the contacts are deleted
 
   Examples:
@@ -38,8 +38,8 @@ Scenario: Delete Contact
 
 @contacts
 Scenario: Edit Contact
-	Given the user for <regionIndustry> has logged in
-	When the user edits a contact
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator edits a contact
 	Then the contact is edited
 
   Examples:
@@ -55,8 +55,8 @@ Scenario: Edit Contact
 
 @contacts
 Scenario: Cancel Create Contact
-	Given the user for <regionIndustry> has logged in
-	When the user cancels creates contact
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator cancels creates contact
 	Then the create contact is cancelled
 
 	Examples:
@@ -72,8 +72,8 @@ Scenario: Cancel Create Contact
 
 @contacts
 Scenario: Cancel Edit Contact
-	Given the user for <regionIndustry> has logged in
-	When the user cancels edit contact
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator cancels edit contact
 	Then the edit contact is cancelled
 
   Examples:
@@ -89,8 +89,8 @@ Scenario: Cancel Edit Contact
 
 @contacts
 Scenario: Cancel Delete Contact
-	Given the user for <regionIndustry> has logged in
-	When the user cancels deletes contact
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator cancels deletes contact
 	Then the delete contact is cancelled
 
   Examples:

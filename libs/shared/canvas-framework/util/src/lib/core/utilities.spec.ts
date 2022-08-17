@@ -12,7 +12,7 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
 import Calculate from './calculate';
-import CallbackHandler from './callback-handler';
+import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import Decoration from './decoration';
 import { ObjectFactory } from './object-factory';
@@ -45,7 +45,7 @@ describe('Utilities', () => {
     spyOn(ActiveCanvas.polygonAreaText, 'set');
     spyOn(ActiveCanvas.polygonLengthText, 'set');
 
-    spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
+    spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
 
     (decoration.attach as jasmine.Spy).and.callFake((obj, decoration) => {
       obj.decorations = [decoration];
@@ -312,7 +312,7 @@ describe('Utilities', () => {
     it('should disable foreground canvas when tool is reset', () => {
       Utilities.resetActiveTool();
 
-      expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
+      expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
 
     it('should remove rectangle  from canvas for secondary search area match', () => {
@@ -385,6 +385,23 @@ describe('Utilities', () => {
       expect(object.lockScalingX).toBe(true);
       expect(object.lockScalingY).toBe(true);
       expect(object.hasRotatingPoint).toBe(false);
+    });
+
+    [
+      AnnotationsConstants.GROUP_TYPE.arrow,
+      AnnotationsConstants.GROUP_TYPE.calibrationLine,
+    ].forEach((groupType) => {
+      it(`should set behavior for circle if groupType is arrow and calibration line`, () => {
+        const object = { type: 'circle', groupType: groupType, set: jasmine.createSpy('object.set') } as any;
+
+        Utilities.setObjectSelectionBehavior(object);
+
+        expect(object.hasControls).toBe(false);
+        expect(object.lockRotation).toBe(true);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+        expect(object.hasRotatingPoint).toBe(false);
+      });
     });
   });
 

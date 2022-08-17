@@ -473,4 +473,6 @@ describe('DrawingCompareProcessor', () => {
       expect(transformSpy).not.toHaveBeenCalled();
     });
   });
+
+  
 });

@@ -3,13 +3,13 @@ import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import { ActiveCanvasService } from './active.canvas.service';
 
 describe('ActiveCanvasService', () => {
   let activeCanvasService: ActiveCanvasService;
   beforeEach(() => {
-    spyOn(CallbackHandler, 'invokeDeleteAnnotationCallBack');
+    spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
 
     activeCanvasService = TestBed.inject(ActiveCanvasService);
   });
@@ -198,7 +198,7 @@ describe('ActiveCanvasService', () => {
 
       activeCanvasService.cancelRun(false);
 
-      expect(CallbackHandler.invokeDeleteAnnotationCallBack).toHaveBeenCalledWith({ groupId: 'multi-page-group-id' });
+      expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalledWith({ groupId: 'multi-page-group-id' });
     });
 
     it('should NOT invoke delete annotation callback if a multi-page run in progress is NOT new', () => {
@@ -209,7 +209,7 @@ describe('ActiveCanvasService', () => {
 
       activeCanvasService.cancelRun(false);
 
-      expect(CallbackHandler.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
     });
 
     it('should NOT invoke delete annotation callback if a multi-page run is NOT in progress', () => {
@@ -217,7 +217,7 @@ describe('ActiveCanvasService', () => {
 
       activeCanvasService.cancelRun(false);
 
-      expect(CallbackHandler.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
     });
   });
 

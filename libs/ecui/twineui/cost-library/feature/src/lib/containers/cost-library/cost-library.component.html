@@ -1,4 +1,4 @@
-<div class="row h-100" *transloco="let tl">
+<div class="row h-100" *transloco="let tl" (keyup)="onCostLibraryKeyUp($event)">
   <div class="col d-flex flex-column">
     <!-- Due to MEPTW-3566 removing CL header -->
     <!-- <div id="library-title" class="row">
@@ -123,12 +123,12 @@
                   [disabled]="!library"
                   borderRadius="2px"
                   isColorChanged="true"
-                  (onButton)="fileBrowse()"
+                  (onButton)="showCostLibraryImportModal()"
                   [disabled]="!itemSelected"
                 >
                 </primary-button>
               </div>
-              <input type="file" id="fileImport" [accept]="accept" hidden="hidden" (change)="setFile($event)" (click)="$event.target.value=null" *ngIf="itemSelected"/>
+              <!--<input type="file" id="fileImport" [accept]="accept" hidden="hidden" (change)="setFile($event)" (click)="$event.target.value=null" *ngIf="itemSelected"/>-->
             </div>
             <div #chipPanelRow class="row chip-panels" style="margin-top: 20px">
               <div class="col-6 pr-3">
@@ -299,3 +299,10 @@
   (okClicked)="itemsImportOk()"
 >
 </bs-simple-modal>
+<twineworkspace-bs-component-modal [id]="'cost-library-import-modal'" #costLibraryImportModal [style]="costLibraryImportModalStyle" (onKeyUp)="onKeyUpCostLibraryImport($event)">
+  <cost-library-import-popup
+    #costLibraryImportPopup
+    [costLibraryImportOptions]="costLibraryImportOptions"
+    (close)="closeCostLibraryImportModal($event)"
+  ></cost-library-import-popup>
+</twineworkspace-bs-component-modal>

@@ -6,6 +6,12 @@
   font-weight: 600;
   line-height: 20px;
 }
+.input-required-asterisk:after { 
+  color: #d00;
+  content: "*";
+  margin-left: 2px;
+  top:7px;
+}
 
 .box-system {
   border-radius: 2px;

@@ -3,16 +3,16 @@ import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 // import { NgModule } from "@angular/core"
 // import { DomSanitizer } from "@angular/platform-browser"
-import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
+import { MatIcon, MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { ChipComponent, FilterChipConfig, chipColors, InputChipConfig, InputChipItem, CostCenterErrorCodes, ActionChipConfig, ChipItem, BaseChipConfig, ChipTypes } from './chip.component';
 
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 // import { WizardSvgIconCollection } from "app/images/WizardSvgIconCollection"
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 // import { LocalizationManager } from "common/localization/LocalizationManager"
 // import { ChipComponent, ChipItem, Type1ChipItem, ChipTypes, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig } from "./ChipComponent"
-import { EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input } from '@angular/core';
 import { UiCommonModule } from '../../ui-common.module';
 import { KeyboardEventKey } from '../common/keyboard';
 
@@ -31,7 +31,16 @@ describe(`Filter ${ChipComponent.name}`, () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.init()
       ]
-    });
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -118,7 +127,7 @@ describe(`Input ${ChipComponent.name}`, () => {
 
     const t1 = comp.item as InputChipItem;
     t1.itemExists = () => false;
-
+    t1.chipItemError = {code:'costCenterAlreadyExists'}
     t1.textInput.value = 'change';
     comp.applyChanges();
 
@@ -147,7 +156,14 @@ describe(`Input ${ChipComponent.name}`, () => {
   });
 
   // TODO: Include these 2 when needed
-  xit('can edit', () => {
+  it('can edit', () => {
+    comp.onAllowEditingWhileAdding = undefined;
+    comp.edit();
+    const item = comp.item as InputChipItem;
+    item.itemExists = () => true;
+    item.textInput.value = 'change';
+    item.chipItemError = {code:'k'}
+    comp.items = [item];
     comp.onAllowEditingWhileAdding = undefined;
     comp.edit();
   });
@@ -296,6 +312,12 @@ describe(`Input ${ChipComponent.name}`, () => {
   it('should do afterviewchecked', () => {
     comp.isEditing = true;
     comp.ngAfterViewChecked();
+    const t1 = comp.item as InputChipItem;
+    t1.itemExists = () => true;
+    t1.chipItemError = {code:'k'}
+    t1.textInput.value = 'change';
+    comp.ngAfterViewChecked();
+
   });
 
   it('ActionChipConfig creation',()=>{

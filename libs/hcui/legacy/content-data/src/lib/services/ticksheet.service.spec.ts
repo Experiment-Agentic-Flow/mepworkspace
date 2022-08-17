@@ -7,7 +7,7 @@ import { StoreModule } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { take } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ContentDataConfig } from '../config/content-data.config';
 
 describe('TicksheetService', () => {

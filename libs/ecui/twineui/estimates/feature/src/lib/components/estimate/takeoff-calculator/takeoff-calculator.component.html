@@ -1,7 +1,7 @@
 <div *transloco="let tl" style="padding-left: 8px; height: 100%">
   <div *ngIf="variablesList">
     <div #variableField id="variableField" class="row" style="overflow: auto; height: auto; min-height: 137px">
-      <div *ngFor="let item of variablesList; let i = index" class="col-12" style="padding-top: 25px; height: auto">
+      <div *ngFor="let item of variablesList; let ix = index" class="col-12" style="padding-top: 25px; height: auto">
         <text-input
           [id]="item.id"
           [textInput]="item.textInputLogic"
@@ -13,7 +13,7 @@
           [title]="item.toolTip"
           [isBubbleErrorToolTip]="true"
           [rightLabel]="true"
-          [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : Unit"
+          [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : missingUnitPlaceholderText"
           [isRightLabelReadOnly]="true"
           [rightTextTitle]="item.variable.unit"
           rightTextSize="12px"
@@ -27,13 +27,13 @@
         <div
           *ngIf="
             variablesList.length < 5 &&
-            variablesList.length - 1 == i &&
+            variablesList.length - 1 == ix &&
             ((item.textInputLogic.hasError && item.textInputLogic.focused) || item.textInputLogic.hoverErrorIcon)
           "
           style="height: 80px"
         ></div>
         <div
-          *ngIf="variablesList.length >= 5 && variablesList.length - 1 == i && item.textInputLogic.hasError"
+          *ngIf="variablesList.length >= 5 && variablesList.length - 1 == ix && item.textInputLogic.hasError"
           style="height: 80px"
         ></div>
       </div>
@@ -55,13 +55,12 @@
               [id]="'quantityResult'"
               [textInput]="quantityResult"
               [includeMagicLabel]="true"
-              [label]="tl('estimates.estimate.takeoffCalculator.quantityResult')"
+              [label]="tl('takeoffCalculator.quantityResult')"
               [alwaysShowLabel]="true"
               [placeHolder]="resultPlaceholder"
               [maxLength]=""
-              [isBubbleErrorToolTip]="true"
               [rightLabel]="true"
-              [rightPlaceholder]="formulaUnit ? formulaUnit : Unit"
+              [rightPlaceholder]="formulaUnit ? formulaUnit : missingUnitPlaceholderText"
               [rightTextTitle]="formulaUnit"
               [isRightLabelReadOnly]="true"
               rightTextSize="12px"
@@ -77,7 +76,7 @@
           <div class="col">
             <div class="form-group mb-0">
               <label class="text-area-label" style="padding-bottom: 18px" for="errorFieldControlTextarea">{{
-                tl('estimates.estimate.panelToolbar.takeoffCalculator.definitionErrorLabel')
+                tl('takeoffCalculator.definitionErrorLabel')
               }}</label>
               <textarea
                 class="form-control text-area-error"
@@ -93,7 +92,7 @@
           <div class="col">
             <div class="form-group mb-0">
               <label class="text-area-label" style="padding-bottom: 18px" for="warningMessageTextarea">{{
-                tl('estimates.estimate.panelToolbar.takeoffCalculator.warningMessageLabel')
+                tl('takeoffCalculator.warningMessageLabel')
               }}</label>
               <textarea
                 class="form-control text-area-warning"
@@ -145,8 +144,8 @@
           <div *ngIf="enable2DTakeOff" class="col-auto">
             <primary-button
               id="takeoff-calculator-2DTakeOff-button"
-              text="{{tl('takeOff')}}"
-              title="{{tl('takeOff')}}"              
+              text="{{tl('takeoff2DButton')}}"
+              title="{{tl('takeoff2DButton')}}"              
               [rightIcon]="false"
               height="2.5em"
               isButtonMedium="true"

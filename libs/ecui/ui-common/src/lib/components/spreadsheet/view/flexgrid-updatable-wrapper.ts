@@ -86,18 +86,24 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
             });
 
             _flexGrid.hostElement.addEventListener("contextmenu", (e) => {
-              const hitMeta = _flexGrid.hitTest(e);
-              if (hitMeta.cellType == CellType.RowHeader) {
-                if ( ! this.getSelectedRowIndexes().includes(hitMeta.row))
-                  this.setSelectionToRow(hitMeta.row);
-              } else if (hitMeta.cellType == CellType.ColumnHeader) {
-                if ( ! this.getSelectedColumnIndexes().includes(hitMeta.col))
-                  this.setSelectionToColumn(hitMeta.col);
-              } else if (hitMeta.cellType == CellType.Cell) {
-                  const cells = this.getSelectedCells();
-                  if ( ! cells.any(cell => (cell.rowIndex === hitMeta.row && cell.colIndex === hitMeta.col)))                  
-                    this.setSelectionToCell(hitMeta.row,hitMeta.col);
-              }
+                const hitMeta = _flexGrid.hitTest(e);
+                if (hitMeta.cellType == CellType.RowHeader) {
+                    if ( ! this.getSelectedRowIndexes().includes(hitMeta.row))
+                        this.setSelectionToRow(hitMeta.row);
+                } else if (hitMeta.cellType == CellType.ColumnHeader) {
+                    if (this.grid.selectedRanges.length) {
+                        const rowIndex = this.grid.selectedRanges[0].row;
+                        //const columnIndex = this.grid.selectedRanges[0].col;
+                        const columnIndex = hitMeta.col;
+                        this.setSelectionToCell(rowIndex, columnIndex);
+                    }  
+                  // if ( ! this.getSelectedColumnIndexes().includes(hitMeta.col))
+                  //   this.setSelectionToColumn(hitMeta.col);
+                } else if (hitMeta.cellType == CellType.Cell) {
+                    const cells = this.getSelectedCells();
+                    if ( ! cells.any(cell => (cell.rowIndex === hitMeta.row && cell.colIndex === hitMeta.col)))                  
+                        this.setSelectionToCell(hitMeta.row,hitMeta.col);
+                }
             });
           
             _flexGrid.hostElement.addEventListener('mouseout', (e) => {
@@ -625,8 +631,16 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         return cells;
     }
     
+    public selectionChanging(range: CellRange) {
+      const newSelection = new ViewSelection();
+      newSelection.fromWijmoCellRanges(this._flexGrid, [range]);
+      this.currentSelection = newSelection;
+      this._viewState.gridSelectionChangedHandler(this.currentSelection);
+    }
+
     public setSelectionToCell(rowIndex: number, colIndex: number, scrollIntoView = true) {
       const range = new CellRange(rowIndex, colIndex, rowIndex, colIndex);
+      this.selectionChanging(range);
       this._flexGrid.selectedRanges = [range];
       if (scrollIntoView)
         this._flexGrid.scrollIntoView(rowIndex, colIndex);
@@ -635,7 +649,9 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     public setSelectionToRow(rowIndex: number, scrollIntoView = true): void {
         const  columnCount = this._flexGrid.columns.length;
         // this is the best we can do from the perspective of wijmo
-        const range = new CellRange(rowIndex, 0, rowIndex, columnCount - 1)
+        const range = new CellRange(rowIndex, 0, rowIndex, columnCount - 1);
+        this.selectionChanging(range);
+
         this._flexGrid.selectedRanges = [range];
         //this._flexGrid.selection = range;
         if (scrollIntoView)
@@ -647,6 +663,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     public setSelectionToRows(rowIndex: number, rowIndex2: number, scrollIntoView = true): void {
         const  columnCount = this._flexGrid.columns.length;
         const range = new CellRange(rowIndex, 0, rowIndex2, columnCount - 1);
+        this.selectionChanging(range);
+
         this._flexGrid.selectedRanges = [range];
         if (scrollIntoView)
           this._flexGrid.scrollIntoView(rowIndex, 0);
@@ -658,6 +676,8 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         const  rowCount = this._flexGrid.rows.length;
         // this is the best we can do from the perspective of wijmo
         const range = new CellRange(0, colIndex, rowCount-1, colIndex);
+        this.selectionChanging(range);
+
         this._flexGrid.selectedRanges = [range];
         if (scrollIntoView)
           this._flexGrid.scrollIntoView(0, colIndex);
