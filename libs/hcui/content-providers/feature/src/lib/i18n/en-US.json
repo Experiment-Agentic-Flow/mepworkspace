@@ -5,7 +5,8 @@
   },
   "assemblyLibrary": {
     "providerName": "Assembly Library",
-    "assemblyDescription": "Assembly Description"
+    "assemblyDescription": "Assembly Description",
+    "folderPath": "Folder Path"
   },
   "buildingData": {
     "catalogNumber": "Catalog Number",

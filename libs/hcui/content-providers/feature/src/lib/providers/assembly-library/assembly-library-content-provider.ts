@@ -233,6 +233,10 @@ export class AssemblyLibraryContentProvider implements ContentProvider {
         dataField: 'name',
         caption: this.translocoService.translate(`${scopeName}.assemblyLibrary.assemblyDescription`),
       },
+      {
+        dataField: 'path',
+        caption: this.translocoService.translate(`${scopeName}.assemblyLibrary.folderPath`),
+      },
     ];
   }
 
