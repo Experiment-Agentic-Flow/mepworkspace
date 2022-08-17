@@ -5,14 +5,14 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { linePatternMap, LinePatternType, Scale, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
@@ -169,7 +169,7 @@ describe('SharedAnnotationStateService', () => {
 
       subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
 
-      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }  as Scale, 'activeDrawScaleId');
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' } as Scale, 'activeDrawScaleId');
     });
 
     it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
@@ -354,6 +354,17 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableDetachedWindowSelect$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindowSelect: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableDetachedWindowSelect$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -672,7 +683,10 @@ describe('SharedAnnotationStateService', () => {
       const subject = TestBed.inject(SharedAnnotationStateService);
       subject.createLinkedView(<any>{ id: 'opening_link' }, <any>{ id: 'closing_link' });
 
-      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith({id:"opening_link"}  as View, {id:"closing_link"}  as View);
+      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith(
+        { id: 'opening_link' } as View,
+        { id: 'closing_link' } as View
+      );
     });
   });
 

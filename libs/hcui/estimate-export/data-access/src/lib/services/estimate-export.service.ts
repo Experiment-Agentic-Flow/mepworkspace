@@ -1,5 +1,5 @@
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Workbook, Worksheet, Row } from 'exceljs';
@@ -19,7 +19,7 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 import { PricedItemViewModel } from '@hcworkspace/hcui/summary/feature';
 import { SummaryCalculationsService } from '@hcworkspace/shared/legacy/utils-common';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 type fileSaverType = { saveAs: Function };
 

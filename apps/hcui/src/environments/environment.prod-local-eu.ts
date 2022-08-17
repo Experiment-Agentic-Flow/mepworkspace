@@ -63,6 +63,7 @@ export const environment: IEnvironment = {
     pinnedViews: false,
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -71,6 +72,8 @@ export const environment: IEnvironment = {
   annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://euservices.trimbleplatform.com/annotationsstyles',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
+  assembliesURI: 'https://euservices.trimbleplatform.com/assemblyservices',
+  assetsURI: 'https://stg-services.trimbleplatform.ninja/asset',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   azureSignalRConnectionInfoURI: '', // no prod-eu url yet

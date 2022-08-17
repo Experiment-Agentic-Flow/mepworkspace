@@ -1,11 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import {
-  AssemblyType,
-  EstimateLineItem,
-  ItemMeasureType,
-  Origin,
-  WbsNodeExtended,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
 import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
@@ -17,12 +11,13 @@ import {
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -183,9 +178,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
     });
     this.stateService.currentAnnotation$
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
-}
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+  }
 
   ngAfterViewInit() {
     this.formReady$.next(true);
@@ -262,10 +257,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
       if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
-        this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
+        this.estimateTakeoffFacade.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
       } else {
         this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
-      }
+      }      
 
       this.takeoffCommitted.emit();
       this.startAssemblyCommitSuccessStream();

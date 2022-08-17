@@ -9,6 +9,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
@@ -40,6 +41,7 @@ import { QuantityCellTemplateComponent } from './components/assembly-details-gri
     TranslocoLocaleModule.init(),
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiCommonModule,
     SharedLegacyUiModule,
     SharedAssembliesModelModule,

@@ -4,7 +4,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import { CancelRunCallBackData } from '../core/callback-handler';
+import { CancelRunCallBackData } from '../core/callback-invoker';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
@@ -22,7 +22,7 @@ export default class ArrowLineTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return AnnotationsConstants.GROUP_TYPE.arrow === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
+    return super.isActive() && AnnotationsConstants.GROUP_TYPE.arrow === ActiveTool.tool.name;
   }
 
   protected getDefaultOptions() {

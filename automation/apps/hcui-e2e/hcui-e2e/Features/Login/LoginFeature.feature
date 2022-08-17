@@ -2,34 +2,34 @@
 Feature: Login
 
 Scenario: Login to application
-	Given the user for <regionIndustry> has logged in
-	Then the user is presented with the projects list page
+	Given the estimator for <regionIndustry> has logged in
+	Then the estimator is presented with the projects list page
 
 	Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Signout and cancel
-  Given the user for <regionIndustry> has logged in
+  Given the estimator for <regionIndustry> has logged in
   And the projects list page has loaded
-	When the user for <regionIndustry> selects to signout
+	When the estimator for <regionIndustry> selects to signout
 	And then cancels the signout process
-	Then the user remains on projects list page
+	Then the estimator remains on projects list page
 
 	Examples:
 		| regionIndustry |
-		| CAElec         |
-	  | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |

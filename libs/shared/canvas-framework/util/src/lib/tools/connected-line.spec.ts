@@ -12,7 +12,7 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -126,6 +126,7 @@ describe('ConnectedLineTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
+    ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.connectedLine;
     ActiveTool.properties.elevation = 0;
 
@@ -136,9 +137,9 @@ describe('ConnectedLineTool', () => {
     spyOn(Calculate, 'calculatePolarAngle').and.returnValue({ x2: 0, y2: 0 });
     spyOn(Calculate, 'getScaledLineLengths').and.returnValue({ length: 1, rawLength: 1 });
 
-    CallbackHandler.invoke = () => {};
-    spyOn(CallbackHandler, 'invoke');
-    spyOn(CallbackHandler, 'invokeCancelRunCallback');
+    CallbackInvoker.invoke = () => {};
+    spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (connection.connect as jasmine.Spy).and.callFake((obj, connections) => {
       obj.connections = [...connections];
@@ -499,7 +500,7 @@ describe('ConnectedLineTool', () => {
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
         expect(canvas.add).toHaveBeenCalled();
         expect(workspaceUtil.getDetailScale).toHaveBeenCalled();
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
           data: { currentRun: [{ id: 'serialized_object_Id' }] },
@@ -588,12 +589,53 @@ describe('ConnectedLineTool', () => {
             elevation: 0,
             isIsometric: false,
           },
-          10,
-          20
+          100,
+          200
         );
 
         expect(PolarUtils.isPolarActive).toHaveBeenCalled();
         expect(PolarUtils.getPolarCoords).toHaveBeenCalled();
+      });
+
+      it('should build polar circles and line when polar mode is active and isDisconnectActive is true', () => {
+        spyResults.PolarUtils.isPolarActive = true;
+        spyResults.DisconnectUtils.isDisconnectActive = true;
+
+        connectedLineTool.onMouseUp({ e: event });
+        connectedLineTool.onMouseMove({ e: event });
+        connectedLineTool.onMouseUp({ e: event });
+
+        expect(ObjectFactory.buildLine).toHaveBeenCalledWith(
+          {
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            ordinal: 4,
+            counted: true,
+            detailScaleMultiplier: undefined,
+            workspaceId: '',
+            elevation: 0,
+            isIsometric: false,
+          },
+          [2, 3, 2, 3]
+        );
+        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(
+          {
+            groupId: 'newTestGuid',
+            groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            ordinal: 4,
+            counted: true,
+            detailScaleMultiplier: undefined,
+            workspaceId: '',
+            elevation: 0,
+            isIsometric: false,
+          },
+          100,
+          200
+        );
+
+        expect(PolarUtils.isPolarActive).toHaveBeenCalled();
+        expect(DisconnectUtils.isDisconnectActive).toHaveBeenCalled();
+        expect(PolarUtils.getPolarCoords).not.toHaveBeenCalled();
       });
 
       it('should build circles and lines with adder value', () => {
@@ -830,7 +872,7 @@ describe('ConnectedLineTool', () => {
         expect(addedAnnotations[5].elevation).toEqual(85);
 
         expect(canvas.requestRenderAll).toHaveBeenCalled();
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
           data: { currentRun: [{ id: 'serialized_object_Id' }] },
@@ -1010,7 +1052,7 @@ describe('ConnectedLineTool', () => {
 
         connectedLineTool.endRun({ continueRun: true });
 
-        const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+        const callbackHandlerInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
           .all()
           .map((call) => call.args[0]);
 
@@ -1146,7 +1188,7 @@ describe('ConnectedLineTool', () => {
 
         connectedLineTool.endRun({ continueRun: true });
 
-        const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+        const callbackHandlerInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
           .all()
           .map((call) => call.args[0]);
 
@@ -1211,7 +1253,7 @@ describe('ConnectedLineTool', () => {
         connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
         connectedLineTool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+        const continueRunInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
           .all()
           .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
         expect(continueRunInvokeArgs).toBeDefined();
@@ -1227,7 +1269,7 @@ describe('ConnectedLineTool', () => {
         connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
         connectedLineTool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+        const continueRunInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
           .all()
           .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
         expect(continueRunInvokeArgs).toBeDefined();
@@ -1243,7 +1285,7 @@ describe('ConnectedLineTool', () => {
         connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
         connectedLineTool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+        const continueRunInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
           .all()
           .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
         expect(continueRunInvokeArgs).toBeDefined();
@@ -1259,7 +1301,7 @@ describe('ConnectedLineTool', () => {
         connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
         connectedLineTool.endRun({ continueRun: true });
 
-        const continueRunInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls
+        const continueRunInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls
           .all()
           .find((call) => call.args[0].name === CANVAS_CALLBACK_NAME.continueRunCallBack)?.args[0];
         expect(continueRunInvokeArgs).toBeDefined();
@@ -1281,7 +1323,7 @@ describe('ConnectedLineTool', () => {
 
       connectedLineTool.endRun({ continueRun: false });
 
-      const callbackHandlerInvokeArgs = (CallbackHandler.invoke as jasmine.Spy).calls.all().map((call) => call.args[0]);
+      const callbackHandlerInvokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.all().map((call) => call.args[0]);
 
       expect(callbackHandlerInvokeArgs[2]).toEqual({
         name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
@@ -1319,7 +1361,7 @@ describe('ConnectedLineTool', () => {
         connectedLineTool.onMouseUp({ e: event });
 
         (canvas.requestRenderAll as jasmine.Spy).calls.reset();
-        (CallbackHandler.invoke as jasmine.Spy).calls.reset();
+        (CallbackInvoker.invoke as jasmine.Spy).calls.reset();
 
         const result = connectedLineTool.cancelRun({ isExternal });
 
@@ -1380,7 +1422,7 @@ describe('ConnectedLineTool', () => {
 
       expect(canvas.requestRenderAll).toHaveBeenCalled();
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
         name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: [{ id: 'serialized_object_Id' }] },

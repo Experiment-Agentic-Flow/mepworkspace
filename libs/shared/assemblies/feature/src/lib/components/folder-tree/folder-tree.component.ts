@@ -1,12 +1,13 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import {
   createToolbarItem,
   defaultAddToolbarItem,
+  defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
@@ -24,6 +25,7 @@ export const ROOT_FOLDER = 'root';
 export class FolderTreeComponent implements OnInit, OnDestroy {
   @ViewChild(DxTreeListComponent) treeList: DxTreeListComponent;
   @ViewChild(DxPopupComponent, { static: true }) manageFolderPopUp: DxPopupComponent;
+  @ViewChild('searchPanel', { static: true }) searchPanel: TemplateRef<any>;
 
   unsubscribe$ = new Subject();
   assembliesFoldersDataSource: DataSource;
@@ -31,17 +33,17 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   isCreateFolderPopUpVisible: boolean;
   selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
   isSpinnerVisible = false;
+  noDataText = '';
 
   constructor(
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private confirmationDialog: ConfirmationDialog
-  ) {
-    this.setToolbarItems();
-  }
+  ) {}
 
   ngOnInit() {
     this.isSpinnerVisible = true;
+    this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
     this.assembliesFacade.loadFolders('');
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
       this.assembliesFoldersDataSource = new DataSource({
@@ -51,6 +53,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
         }),
       });
     });
+    this.setToolbarItems();
   }
 
   onContentReady() {
@@ -62,9 +65,11 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(e) {
-    const item = e.selectedRowsData || [];
-    this.selectedFolder.next(item[0]);
-    this.assembliesFacade.selectedFolderChanged(this.selectedFolder.value);
+    const selectedRowData: any[] = e.selectedRowsData;
+    if (selectedRowData.length === 1) {
+      this.selectedFolder.next(selectedRowData[0]);
+      this.assembliesFacade.selectedFolderChanged(this.selectedFolder.value);
+    }
   }
 
   onRowCollapsed(e) {
@@ -127,6 +132,12 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
           this.isCreateFolderPopUpVisible = true;
         },
       }),
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'searchPanel-toolbar-item',
+        location: 'before',
+        htmlTemplateRef: this.searchPanel,
+      },
     ] as MEPToolbarItem[];
   }
 

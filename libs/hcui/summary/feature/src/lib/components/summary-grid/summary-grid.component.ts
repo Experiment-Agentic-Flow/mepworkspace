@@ -25,7 +25,6 @@ import {
 import {
   EstimateLineItemSummaryService,
   MantaEmailRequestModel,
-  PriceOrigin,
   ProcurementService,
   QuoteCreateRequestModel,
   SummaryFacade,
@@ -38,12 +37,7 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import * as $ from 'jquery';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
-import {
-  Catalog,
-  EstimateLineItem,
-  PhysicalDrawing,
-  WorkBreakdownTree,
-} from '@hcworkspace/data-models/estimate-models';
+import { Catalog, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { formatDate } from '@angular/common';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
@@ -64,7 +58,8 @@ import { NotificationService } from '../../services/notification.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateLineItem, PriceOrigin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-summary-grid',

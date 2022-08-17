@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { EstimateDataService } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -11,7 +11,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { StateService } from '@hcworkspace/shared/estimates/data-access';
+import { StateService } from '@hcworkspace/shared/estimating/estimates/data-access';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -33,9 +33,9 @@ describe('HcuiEstimatesEffects', () => {
       langChanges$: of(),
     };
 
-    const stateServiceStub: StateService = <any> {
-      featureBetaTesting$: of(false)
-    }
+    const stateServiceStub: StateService = <any>{
+      featureBetaTesting$: of(false),
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, TranslocoTestingModule],

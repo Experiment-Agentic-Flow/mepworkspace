@@ -1,11 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import {
-  EstimateLineItem,
-  ItemMeasureType,
-  Origin,
-  WbsNodeExtended,
-} from '@hcworkspace/data-models/estimate-models';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -19,6 +14,7 @@ import {
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import cloneDeep from 'lodash/cloneDeep';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-item',
@@ -34,7 +30,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
-  @Input() showBusy = true;
+  @Input() showBusy$ = new BehaviorSubject(false);
   @Input() showAutomaticFittings = false;
 
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
@@ -138,7 +134,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe)
       )
       .subscribe((lineItem) => {
-        this.showBusy = false;
+        this.showBusy$.next(false);
         this.estimateLineItem = cloneDeep(lineItem);
         this.updateLaborAndPriceModel();
       });
@@ -244,7 +240,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.showBusy = true;
+    this.showBusy$.next(true);
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
 
@@ -256,8 +252,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
-    if (this.isDevAddTakeoffSagaEnabled && !this.generateAutomaticFittings && this.annotationGroupId != null) {
-      this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
+    if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+      if (this.generateAutomaticFittings) {
+        this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
+      } else {
+        this.estimateTakeoffFacade.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
+      }
     } else {
       this.commitWithDistinctRequests();
     }
@@ -329,7 +329,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   private updateLaborAndPriceModel() {
-
     this.priceLaborQuantity = {
       price: {
         price: this.estimateLineItem.unitPrice,

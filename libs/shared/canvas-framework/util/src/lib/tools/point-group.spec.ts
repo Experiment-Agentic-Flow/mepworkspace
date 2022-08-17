@@ -9,7 +9,7 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -44,7 +44,8 @@ describe('PointGroupTool', () => {
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
-
+    ActiveMode.isPanning = false;
+    
     spyResults = {
       Selector: {
         getObjectGroup: [AnnotationsHelper.generateAnnotationObjects_circles(1)[0]],
@@ -53,9 +54,9 @@ describe('PointGroupTool', () => {
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
 
-    CallbackHandler.invoke = () => {};
-    spyOn(CallbackHandler, 'invoke');
-    spyOn(CallbackHandler, 'invokeCancelRunCallback');
+    CallbackInvoker.invoke = () => {};
+    spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
 
@@ -238,7 +239,7 @@ describe('PointGroupTool', () => {
         expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, 2, 3);
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedPoint);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+        expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
           data: { currentRun: [{ id: 'serialized_object_Id' }] },
@@ -569,7 +570,7 @@ describe('PointGroupTool', () => {
         pointGroupTool.onMouseUp({ e: event });
 
         (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-        (CallbackHandler.invoke as jasmine.Spy).calls.reset();
+        (CallbackInvoker.invoke as jasmine.Spy).calls.reset();
 
         const result = pointGroupTool.cancelRun({ isExternal: external });
 
@@ -614,7 +615,7 @@ describe('PointGroupTool', () => {
       const addedObjects = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       expect(ActiveRun.run).toEqual([addedObjects[0]]);
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
         name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: [{ id: 'serialized_object_Id' }] },

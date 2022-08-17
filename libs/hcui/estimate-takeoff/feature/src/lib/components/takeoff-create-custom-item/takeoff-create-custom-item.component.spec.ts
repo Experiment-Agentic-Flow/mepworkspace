@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import {
@@ -55,7 +55,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         get isAutoFittingsToggled$() {
           return of(false);
         },
-        saveTakeoff() {}
+        saveTakeoff() {},
       });
       const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
         setWbsPropertiesForLineItem: () => {},
@@ -1073,7 +1073,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     expect(component.currentAnnotation).toEqual(annotation);
   });
 
-  it('should call saveTakeoff if isDevAddTakeoffSagaEnabled is true, generateAutomaticFittings is false and the current line item has annotations', () => {
+  it('should call saveTakeoff if isDevAddTakeoffSagaEnabled is true, the current line item has annotations and generateAutomaticFittings is false', () => {
     const facade = TestBed.inject(EstimateTakeoffFacade);
     facade.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
@@ -1123,7 +1123,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     commitButton.nativeElement.click(new Event('click'));
 
     expect(facade.saveTakeoff).toHaveBeenCalledTimes(1);
-    expect(facade.saveTakeoff).toHaveBeenCalledWith(
+    expect(facade.saveTakeoff).toHaveBeenCalledWith([
       jasmine.objectContaining({
         catalog: Catalog.Custom,
         sizeString: '1x2x3',
@@ -1143,7 +1143,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         quantity: 100,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: '1',
-      }),
+      })],
       annotation
     );
   });
@@ -1166,7 +1166,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       annotationGroupId: 'id',
     },
   ].forEach((testCase) => {
-    it(`should call generateAutoFittingsWithLineItems if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled}, generateAutomaticFittings is true and annotationGroupId is ${testCase.annotationGroupId}`, () => {
+    it(`should call generateAutoFittingsWithLineItems if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled}, annotationGroupId is ${testCase.annotationGroupId} and generateAutomaticFittings is true`, () => {
       const facade = TestBed.inject(EstimateTakeoffFacade);
       facade.generateAutoFittingsWithLineItems = jasmine.createSpy('generateAutoFittingsWithLineItems');
 
@@ -1248,7 +1248,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       annotationGroupId: null,
     },
   ].forEach((testCase) => {
-    it(`should call createLineItem if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled}, generateAutomaticFittings is false and annotationGroupId is ${testCase.annotationGroupId}`, () => {
+    it(`should call createLineItem if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled}, annotationGroupId is ${testCase.annotationGroupId} and generateAutomaticFittings is false`, () => {
       const facade = TestBed.inject(EstimateTakeoffFacade);
       facade.createLineItem = jasmine.createSpy('createLineItem');
 

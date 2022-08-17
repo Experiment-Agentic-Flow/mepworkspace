@@ -24,6 +24,8 @@ export interface IEnvironment {
   readonly annotationsURI: string;
   readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
+  readonly assembliesURI: string;
+  readonly assetsURI: string;
   readonly authenticationURI: string;
   readonly authorizationURI: string;
   readonly azureSignalRConnectionInfoURI: string;
@@ -128,6 +130,7 @@ interface IEnvironmentFeatures {
   pinnedViews: boolean;
   linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
+  detachedWindowSelect: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -154,6 +157,8 @@ export class IEnvironmentTest implements IEnvironment {
   annotationsURI = null;
   annotationsStylesURI = null;
   applicationSettingsURI = null;
+  assembliesURI = null;
+  assetsURI = null;
   authenticationURI = null;
   authorizationURI = null;
   azureSignalRConnectionInfoURI = null;

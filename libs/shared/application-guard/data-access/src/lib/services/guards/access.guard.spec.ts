@@ -4,7 +4,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { Router, UrlTree } from '@angular/router';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 
 describe('AccessGuard', () => {
@@ -33,7 +33,7 @@ describe('AccessGuard', () => {
       },
     };
     const mepAuthenticationFacade = {
-      logout: () => { },
+      logout: () => {},
       get sessionAcquired$() {
         return EMPTY;
       },

@@ -53,26 +53,26 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _waitHelper = waitHelper;
     }
 
-    [Given(@"I upload the drawing and set (.*) scale")]
+    [Given(@"the estimator uploads the drawing and set (.*) scale")]
     public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
     {
       _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.singlePageDrawing);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded(1);
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded("SinglePage");
 
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _drawingsHelper.ClickScaleDropdownSelectScale(1, imperialScales.oneEighthToOne);
+          _drawingsHelper.ClickScaleDropdownSelectScale(0, imperialScales.oneEighthToOne);
           break;
         case "Metric (centimeters, meters)":
-          _drawingsHelper.ClickScaleDropdownSelectScale(1, metricScales.oneTo500);
+          _drawingsHelper.ClickScaleDropdownSelectScale(0, metricScales.oneTo500);
           break;
         default:
           break;
       }
     }
 
-  [When(@"I draw a rectangle annotation on default layer with default style")]
+  [When(@"the estimator draws a rectangle annotation on default layer with default style")]
     public void WhenIDrawARectangleAnnotationOnDefaultLayerWithDefaultStyle()
     {
       int[] xyCoords = {
@@ -90,14 +90,14 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     }
 
 
-    [When(@"I select the annotation")]
+    [When(@"the estimator selects the annotation")]
     public void WhenISelectTheAnnotation()
     {
       int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
-    [Then(@"I validate the rectangle Annotation Properties Side Panel for (.*)")]
+    [Then(@"the estimator validates the rectangle Annotation Properties Side Panel for (.*)")]
     public void ThenIValidateTheRectangleAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)

@@ -5,6 +5,7 @@ import {
   CalibrationKnownLength,
   CrudOperation,
   DrawingCompareConfig,
+  DrawingCompareMode,
   ImageName,
   ManualAlignStep,
   SCALE_TO_BE_CALIBRATED_ID,
@@ -47,7 +48,7 @@ import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
-import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
+import CallbackInvoker, { SaveWorkspaceCallbackData } from './core/callback-invoker';
 import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
@@ -57,6 +58,7 @@ import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import { DisconnectUtils } from './core/utilities.disconnect';
+import { PatternUtils } from './core/utilities.pattern';
 import { PolarUtils } from './core/utilities.polar';
 import { UncountUtils } from './core/utilities.uncount';
 import WorkspaceUtil from './core/utilities.workspace';
@@ -121,7 +123,8 @@ export class CanvasManager {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private patternUtils: PatternUtils
   ) {
     fabricExtensionsService.initialize();
 
@@ -340,14 +343,15 @@ export class CanvasManager {
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
 
     //callbacks
-    CallbackHandler.deleteRemoteAnnotationById = options.deleteAnnotationById;
-    CallbackHandler.invoke = options.callback;
+    CallbackInvoker.deleteRemoteAnnotationById = options.deleteAnnotationById;
+    CallbackInvoker.invoke = options.callback;
 
     Config.loadScreen = options.loadScreen;
     Config.completeLoad = options.completeLoad;
 
     ActiveCanvas.canvasLock = options.canvasLock;
     ActiveCanvas.detached = options.detached;
+    ActiveCanvas.detachedWindowSelect = options.detachedWindowSelect;
     ActiveCanvas.canvas.stateful = false;
     ActiveRun.valid = options.runValid;
 
@@ -358,9 +362,7 @@ export class CanvasManager {
     this.panZoomEventsHandler.bindPanZoomEvents();
 
     //tools
-    CalibrateScaleTool.bindToolCalibrateScale(this.connection);
     StickyNoteTool.bindToolStickyNote();
-    SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
     this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
@@ -385,9 +387,12 @@ export class CanvasManager {
       new PatternSearchTool(this.toastService, this.translocoService, this.utilities, this.workspaceUtil),
       new ArrowLineTool(this.connection, this.dataSerializer),
       new RectangleTool(this.utilities, this.workspaceUtil),
+      new SearchResultsTool(this.dataSerializer, this.utilities, this.decoration),
       new CircleTool(this.utilities, this.workspaceUtil),
     ]);
 
+    this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [new CalibrateScaleTool(this.connection)]);
+    
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -467,7 +472,7 @@ export class CanvasManager {
   }
 
   toggleAddersAndElevationsMode() {
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback,
       type: 'notify',
     });
@@ -475,7 +480,7 @@ export class CanvasManager {
 
   activateMergeMode(contextInfo) {
     // Show the merge toast message, etc
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.activateMergeModeCallback,
       type: 'notify',
     });
@@ -501,7 +506,7 @@ export class CanvasManager {
       },
     });
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.annotationsExtracted,
       type: 'notify',
       data: { canvasData: canvasData },
@@ -515,7 +520,7 @@ export class CanvasManager {
       this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
         this.setView(viewport);
       });
-      CallbackHandler.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
+      CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
     } else {
       this.setView(viewport);
     }
@@ -639,12 +644,15 @@ export class CanvasManager {
     this.setManualAlignStep(null);
   }
 
-  async loadDrawingsForCompare(drawings: DrawingCompareConfig, transformMatrix: TransformMatrix) {
+  async loadDrawingsForCompare(
+    drawingCompareConfig: DrawingCompareConfig, 
+    transformMatrix: TransformMatrix
+    ) {
     //Remove any existing images or annotations before loading the drawing compare images
     this.resetDrawingCompare();
 
     const [originalImageConfig, revisedImageConfig] = this.drawingCompareProcessor.configureImages(
-      drawings,
+      drawingCompareConfig,
       transformMatrix
     );
 
@@ -662,12 +670,27 @@ export class CanvasManager {
       );
       confirmDialog.afterClosed$.subscribe((confirmed) => {
         if (confirmed) {
-          CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
+          CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
         }
       });
     } else {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
+      
+      // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
+      if (this.isTransformationOnlyTranslations(revisedImageConfig.transformMatrix)) {
+        if (originalImageConfig.transformMatrix){
+          originalImageConfig.image.left = this.getLeftOffsetFromOrigin(originalImageConfig.image.left,originalImageConfig.transformMatrix.tx);
+          originalImageConfig.image.top = this.getTopOffsetFromOrigin(originalImageConfig.image.top,originalImageConfig.transformMatrix.ty);
+        }
+        
+        revisedImageConfig.image.left = this.getLeftOffsetFromOrigin(revisedImageConfig.image.left,revisedImageConfig.transformMatrix.tx);
+        revisedImageConfig.image.top = this.getTopOffsetFromOrigin(revisedImageConfig.image.top,revisedImageConfig.transformMatrix.ty);
+        
+      }
+      
+      
+
       this.fitImageToViewport(originalImageConfig.image);
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
@@ -684,9 +707,26 @@ export class CanvasManager {
         this.drawingCompareProcessor.addImageToCanvas(config.image);
       });
 
-      CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
+      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }
   }
+
+  isTransformationOnlyTranslations(matrix: TransformMatrix): boolean {
+    if (!matrix) {
+      return false;
+    }
+    const { a, b, c, d, tx, ty } = matrix;
+
+    return (
+      a.toFixed(1) === "1.0" || "-1.0" && 
+      d.toFixed(1) === "1.0" || "-1.0" && 
+      b.toFixed(1) === "0.0" &&
+      c.toFixed(1) === "0.0" &&
+      Math.abs(tx).toFixed(1) !== "0.0" && 
+      Math.abs(ty).toFixed(1) !== "0.0"
+    );
+  }
+
 
   setTextureSize(size: number) {
     fabric.textureSize = size;
@@ -709,13 +749,15 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
-        this.disableAll();
-        //lock all takeoff if user is running in detached mode (no signaLR)
-        this.disableAllTakeoff(false);
-        this.disableByGroupType('linkedView', false);
+        if (ActiveCanvas.detachedWindowSelect) {
+          this.disableAllTakeoff(false);
+          this.disableByGroupType('linkedView', false);
+        } else {
+          this.disableAll();
+        }
       }
     }
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.annotationsLoadedCallback);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.annotationsLoadedCallback);
   }
 
   //Returns an annotation Id if a merge has just taken place
@@ -814,7 +856,7 @@ export class CanvasManager {
     });
     this.resetZoom();
     ActiveCanvas.processEvent.select = true;
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.unloadAnnotationsCallback);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.unloadAnnotationsCallback);
   }
 
   cancelLinkToEstimatingStep() {
@@ -889,7 +931,7 @@ export class CanvasManager {
 
       const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
 
-      CallbackHandler.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
+      CallbackInvoker.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
     }
 
     if (ActiveTool.tool.name !== '') {
@@ -927,34 +969,7 @@ export class CanvasManager {
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
-    const options = {
-      groupId: secondarySearchArea.searchId,
-      groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
-      stroke: '#ffa500',
-      vertexStroke: '#ffa500',
-    };
-
-    const coords = Calculate.getCanvasCoordsFromPatternCoords(secondarySearchArea.centerX, secondarySearchArea.centerY);
-
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
-    const width = is90DegreesRotation ? secondarySearchArea.height : secondarySearchArea.width;
-    const height = is90DegreesRotation ? secondarySearchArea.width : secondarySearchArea.height;
-
-    const rectangle = ObjectFactory.buildRectangle(
-      options,
-      coords.y,
-      coords.x,
-      width / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI),
-      height / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI)
-    );
-    rectangle.strokeWidth = 2;
-    rectangle.width += rectangle.strokeWidth;
-    rectangle.height += rectangle.strokeWidth;
-
-    this.utilities.setObjectSpecialStyle(rectangle);
-    rectangle.setCoords();
-
+    const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({ ...secondarySearchArea });
     ActiveCanvas.canvas.add(rectangle);
     ActiveCanvas.canvas.requestRenderAll();
 
@@ -976,8 +991,6 @@ export class CanvasManager {
   }
 
   changeMode(mode: CanvasMode) {
-    ActiveCanvas.canvas.fire('pan:cancelled');
-
     if (ActiveMode.mode.name === mode.name) {
       ActiveMode.mode.name = MODES.select;
     } else {
@@ -994,7 +1007,7 @@ export class CanvasManager {
       Utilities.enableAll();
     }
 
-    if (ActiveCanvas.detached) {
+    if (ActiveCanvas.detached && !ActiveCanvas.detachedWindowSelect) {
       ActiveMode.mode.name = MODES.pan;
     }
 
@@ -1482,7 +1495,7 @@ export class CanvasManager {
             },
             cancelCallback: () => {},
           };
-          CallbackHandler.invokeCalibrateWorkspaceCallback(workspace);
+          CallbackInvoker.invokeCalibrateWorkspaceCallback(workspace);
         } else {
           canSave = true;
           objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
@@ -1666,11 +1679,11 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  disableAllTakeoff(renderCanvas: any) {
+  private disableAllTakeoff(renderCanvas: any) {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId !== '' && objects[obj].takeoffId !== null) {
+        if (this.annotationObjectInfo.isLinked(objects[obj])) {          
           objects[obj].set({
             selectable: false,
             hasControls: false,
@@ -1683,11 +1696,11 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  enableAllTakeoff() {
+  private enableAllTakeoff() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId !== '' && objects[obj].takeoffId !== null) {
+        if (this.annotationObjectInfo.isLinked(objects[obj])) {
           objects[obj].set({
             locked: false,
           });
@@ -1844,22 +1857,18 @@ export class CanvasManager {
   }
 
   cancelRun(isExternal: boolean) {
-    CallbackHandler.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
+    CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
     ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
   cancelGroup(groupId: string, isExternal: boolean) {
     this.removeAnnotationGroupById(groupId);
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
       type: 'notify',
       data: { isExternal, groupId },
     });
-  }
-
-  setUoMList(uomList: any) {
-    ActiveCanvas.uomList = uomList;
   }
 
   calibrateScaleMode(knownLength?: CalibrationKnownLength) {
@@ -1956,9 +1965,17 @@ export class CanvasManager {
   setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
     const center = ActiveCanvas.backgroundCanvas.getCenter();
 
+    let adjustedTop = center.top
+    let adjustedLeft = center.left
+
+    if (transformMatrix && this.isTransformationOnlyTranslations(transformMatrix)){
+      adjustedTop = this.getTopOffsetFromOrigin(adjustedTop,transformMatrix.ty);
+      adjustedLeft = this.getLeftOffsetFromOrigin(adjustedLeft,transformMatrix.tx);
+    }
+
     const imageOptions = {
-      top: center.top,
-      left: center.left,
+      top: adjustedTop,
+      left: adjustedLeft,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
@@ -1975,12 +1992,48 @@ export class CanvasManager {
           delete imageOptions.angle;
         }
         image.setOptions(imageOptions);
-        CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
         this.fitToViewport();
         this.loadedDrawingUrl.next(imageUrl);
       },
       { crossOrigin: 'anonymous' }
     );
+  }
+
+   /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
+   getLeftOffsetFromOrigin(currentLeft, tx) {
+      
+    // move image right from the origin
+    if (tx < 0){
+     return currentLeft + Math.abs(tx);
+    }
+    // move image left from the origin
+    else if (tx > 0){
+      return currentLeft - Math.abs(tx);
+    }
+    //No move from origin
+    else{
+      return currentLeft;
+    }
+  
+  }
+
+   /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
+   getTopOffsetFromOrigin(currentTop, ty) {
+      
+    // move image up from the origin
+    if (ty < 0){
+     return currentTop - Math.abs(ty);
+    }
+    // move image down from the origin
+    else if (ty > 0){
+      return currentTop + Math.abs(ty);
+    }
+    //No move from origin
+    else{
+      return currentTop;
+    }
+  
   }
 
   drawPaths(paths: any) {
@@ -2148,7 +2201,7 @@ export class CanvasManager {
       const group = new fabric.Group(clones);
       const svg = group.toSVG();
 
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.svgExportedCallback,
         type: 'notify',
         data: { svg },
@@ -2181,11 +2234,11 @@ export class CanvasManager {
   }
 
   toggleAutoCountResults() {
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
   }
 
   toggleDebugTools() {
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
   }
 
   copy() {
@@ -2195,7 +2248,7 @@ export class CanvasManager {
 
     this.copyInProgress = true;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
       type: 'keyboard',
       data: {},
@@ -2213,7 +2266,7 @@ export class CanvasManager {
 
     this.pasteInProgress = true;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
       type: 'keyboard',
       data: {},
@@ -2245,7 +2298,7 @@ export class CanvasManager {
   }
 
   filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
       type: 'notify',
       data: { filterTakeoffIds },

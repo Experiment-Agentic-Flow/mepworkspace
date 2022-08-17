@@ -195,7 +195,8 @@ describe('EditVariableComponent', () => {
     component.variableToEdit.name = "name";
     fixture.detectChanges();
     component.variableNameLogic = new TextInputLogic();
-    expect(component.validateVariableNameBlur()).toBeFalsy();
+    expect(component.variableNameLogic.validatorBlur).toBeFalsy();
+    component.validateVariableNameBlur();
     expect(component.variableNameLogic.errorCode).toBe('fieldIsRequired');
 
     component.variableNameLogic.value = 'name';

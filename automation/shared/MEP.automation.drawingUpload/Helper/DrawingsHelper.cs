@@ -24,12 +24,24 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.UploadPdfDrawing(drawing);
     }
 
-    public void WaitForAllDrawingsToBeUploaded(int pages)
+    public void WaitForAllDrawingsToBeUploaded(string drawing)
     {
       DateTime date = DateTime.Now;
       string uploadedDate = date.ToString("MM/dd/yyyy");
-      _drawingsPage.WaitForAllDrawingToBeVisible(pages - 1);
-      _drawingsPage.WaitForUploadedDateTextToBePresent(uploadedDate, pages - 1);
+      switch (drawing)
+      {
+        case "SinglePage":
+          _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
+          break;
+
+        case "4Page":
+          _drawingsPage.WaitForUploadedDateTextToBePresent(3, uploadedDate);
+          break;
+
+        default:
+          Console.WriteLine("Drawing Name is invalid !!!" + drawing);
+          break;
+      }
     }
 
     public string[] ReturnTextActualDrawingNames()
@@ -84,6 +96,7 @@ namespace MEP.automation.drawingUpload.Helper
 
     public void ClickScaleDropdownSelectScale(int index, string drawingScale)
     {
+      _drawingsPage.ClickNonActivatedScalesComboBox();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }

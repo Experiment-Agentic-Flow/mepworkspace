@@ -5,8 +5,8 @@ import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
-import { MOUSE_EVENT_BUTTONS, REVIEW_COLOR } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
+import CallbackInvoker from '../core/callback-invoker';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { ContextProcessor } from './context.processor';
 
@@ -26,10 +26,6 @@ export class CursorEventsProcessor {
 
     if (contextInfo) {
       contextInfo.canvasClickPoint = ActiveCanvas.canvas.getPointer(e);
-      setTimeout(() => {
-        // launching context menu via right click, so cancel pan toggle that may be also be initiated via right click
-        ActiveCanvas.canvas.fire('pan:cancelled');
-      });
     }
 
     return contextInfo;
@@ -38,7 +34,7 @@ export class CursorEventsProcessor {
   onMouseDown(e: MouseEvent, target) {
     this.registerMostRecentMouseEvent(e);
 
-    if (this.activeCanvasService.isReviewOnDrawingInProgress && e.button === MOUSE_EVENT_BUTTONS.left) {
+    if (this.activeCanvasService.isReviewOnDrawingInProgress && e.button === MOUSE_EVENT_BUTTON.left) {
       //TODO: create annotation-review.processor
       if (!target || target.counted) {
         return;
@@ -49,7 +45,7 @@ export class CursorEventsProcessor {
       });
       target.selected = !target.selected;
 
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback,
         type: 'notify',
         data: { target },
@@ -77,7 +73,7 @@ export class CursorEventsProcessor {
         };
       }
 
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.displayTooltipCallBack,
         type: 'notify',
         data: { tooltipInfo },
