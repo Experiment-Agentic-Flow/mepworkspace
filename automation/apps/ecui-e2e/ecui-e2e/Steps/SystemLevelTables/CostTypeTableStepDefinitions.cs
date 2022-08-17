@@ -35,7 +35,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _costTypeTableHelper = costTypeTableHelper;
     }
 
-    [Given(@"the user has navigated to the cost type table page")]
+    [Given(@"the cost library admin has navigated to the cost type table page")]
     public void GivenTheUserHasNavigatedToTheCostTypeTablePage()
     {
       string currentUrl = _actionsHelper.GetUrl();
@@ -46,48 +46,57 @@ namespace ecui_e2e.Steps.SystemLevelTables
       }
     }
 
-    [When(@"the user clicks the \+Add button in cost type table")]
-    public void WhenTheUserClicksTheAddButton()
+    [Given(@"the cost library admin clicked the \+Add button on the cost type table")]
+    public void GivenTheCostLibraryAdminClickedTheAddButtonOnTheCostTypeTable()
     {
       _costTypeTablePage.ClickAddButton();
     }
 
-    [When(@"types in the cost type name")]
-    public void WhenTypesInTheCostTypeName()
+    [When(@"the admin gives the cost type a ""([^""]*)"" name")]
+    public void WhenTheAdminGivesTheCostTypeAName(string expression)
     {
-      _costTypeTablePage.EnterCostTypeName(_randomGeneratorHelper.RandomString(4));
+      if (expression == "unique")
+      {
+        _costTypeTablePage.EnterCostTypeNameForTheUndefinedRow(_randomGeneratorHelper.RandomString(4));
+      }
+    }
+
+    [When(@"the admin enters the name of the cost type")]
+    public void WhenTheAdminEntersTheNameOfTheCostType()
+    {
+      
     }
 
     [When(@"selects a cost category")]
     public void WhenSelectsACostCategory()
     {
-      _costTypeTablePage.SelectCostCategory();
+      _costTypeTablePage.SelectACostCategory();
     }
 
-    [Then(@"the snackbar should appear with a ""([^""]*)"" message on it")]
-    public void ThenTheSnackbarShouldAppearWithASuccessMessageOnIt(string success)
+    [Then(@"""([^""]*)"" notification should appear on the snackbar")]
+    public void ThenNotificationShouldAppearOnTheSnackbar(string notification)
     {
-      Assert.Equal(success, _snackbarPage.GetSnackbarText());
+      Assert.Equal(notification, _snackbarPage.GetSnackbarText());
       _snackbarPage.WaitForSnackbarToBeInvisible();
     }
 
-    [When(@"the user clicks the cost type more button")]
-    public void WhenTheUserClicksTheCostTypeMoreButton()
+    [Given(@"the cost library admin clicked the cost type more button")]
+    public void GivenTheCostLibraryAdminClickedTheCostTypeMoreButton()
     {
-      _costTypeTablePage.ClickMoreButtonForLastCostType();
+      _costTypeTablePage.ClickMoreButtonOnTheLastCostTypeRow();
     }
 
-    [When(@"selects Duplicate option from the more menu")]
-    public void WhenSelectsDuplicateOptionFromTheMoreMenu()
+    [When(@"the admin selects Duplicate option from the more menu")]
+    public void WhenTheAdminSelectsDuplicateOptionFromTheMoreMenu()
     {
-      _scenarioContext["costTypeName"] = _costTypeTablePage.GetLastCostTypeText();
-      _costTypeTablePage.ClickDuplicateOptionForLastCostType();
+      _scenarioContext["existingCostTypeName"] = _costTypeTablePage.GetCostTypeNameFromTheLastCostTypeRow();
+      _costTypeTablePage.SelectDuplicateOptionFromTheMoreMenuOnTheLastCostTypeRow();
     }
 
     [Then(@"the cost type should be duplicated")]
     public void ThenTheCostTypeShouldBeDuplicated()
     {
-      Assert.Equal("Copy of " + _scenarioContext["costTypeName"], _costTypeTablePage.GetLastCostTypeText());
+      Assert.Equal("Copy of " + _scenarioContext["existingCostTypeName"], _costTypeTablePage.GetCostTypeNameFromTheLastCostTypeRow());
     }
 
     [Given(@"there is at least two cost types")]
@@ -96,18 +105,18 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _costTypeTableHelper.CreateAnotherCostTypeIfThereIsOnlyOne();
     }
 
-    [When(@"selects Delete option from the more menu")]
-    public void WhenSelectsDeleteOptionFromTheMoreMenu()
+    [When(@"the admin selects Delete option from the more menu")]
+    public void WhenTheAdminSelectsDeleteOptionFromTheMoreMenu()
     {
-      _scenarioContext["costTypeName"] = _costTypeTablePage.GetLastCostTypeText();
-      _costTypeTablePage.ClickDeleteOptionForLastCostType();
+      _scenarioContext["deletedCostTypeName"] = _costTypeTablePage.GetCostTypeNameFromTheLastCostTypeRow();
+      _costTypeTablePage.SelectDeleteOptionFromTheMoreMenuOnTheLastCostTypeRow();
       _snackbarPage.WaitForSnackbarToBeVisible();
     }
 
     [Then(@"the cost type should be deleted")]
     public void ThenTheCostTypeShouldBeDeleted()
     {
-      Assert.DoesNotContain(_scenarioContext["costTypeName"], _costTypeTablePage.GetCostTypeList());
+      Assert.DoesNotContain(_scenarioContext["deletedCostTypeName"], _costTypeTablePage.GetListOfCostTypes());
     }
   }
 }

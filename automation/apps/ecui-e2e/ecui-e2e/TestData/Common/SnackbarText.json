@@ -1,9 +1,0 @@
-{
-  "costLibraryItems": {
-    "add": "Item successfully added"
-  },
-  "costTypeTable": {
-    "add": "Cost Type successfully added.",
-    "delete": "Cost Type successfully deleted"
-  }
-}
