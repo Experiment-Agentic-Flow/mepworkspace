@@ -1,6 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
@@ -43,7 +42,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
     private toastService: ToastService,
-    private assembliesFacade: AssembliesFacade,
+    private assembliesFacade: AssembliesFacade
   ) {
     this.setToolbarItems();
   }
@@ -97,30 +96,12 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   setupDataSource(folderId) {
     this.assembliesService
       .getAssembliesGridDataSource(folderId)
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        map((items) => {
-          const newItems = items.map((assembly) => this.mapAssemblyResponseToAssembly(assembly));
-          return newItems;
-        })
-      )
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
         this.isSpinnerVisible = false;
       });
-  }
-
-  mapAssemblyResponseToAssembly(assembly: Assembly): Assembly {
-    return {
-      id: assembly.id,
-      assemblyDescription: JSON.parse(assembly.assemblyDescription)['name'],
-      createdDate: JSON.parse(assembly.assemblyDescription)['lastModifiedDate'],
-      createdBy: JSON.parse(assembly.assemblyDescription)['owner'],
-      modifiedDate: JSON.parse(assembly.assemblyDescription)['lastModifiedDate'],
-      modifiedBy: JSON.parse(assembly.assemblyDescription)['owner'],
-      path: assembly.path,
-    } as Assembly;
   }
 
   clearDataSource() {
