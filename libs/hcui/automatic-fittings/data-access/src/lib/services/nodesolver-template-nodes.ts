@@ -24,7 +24,10 @@ export const jsonNode90 = {
                   "innerDiameter": 9999,
                   "shape": "Round",
                   "connectionType":13,
-                  "systemType":""
+                  "systemType":"",
+                  "tradeDisciplines":"Piping",
+                  "width": 9999,
+                  "height": 9999
                }
             }
          ],
@@ -32,7 +35,6 @@ export const jsonNode90 = {
          "PropertySet":{
             "category":"Pipe",
             "trimbleId":"",
-            "pipeLength":10,
             "isInputElement":true
          }
       },
@@ -59,7 +61,10 @@ export const jsonNode90 = {
                   "innerDiameter": 9999,
                   "shape": "Round",
                   "connectionType":13,
-                  "systemType":""
+                  "systemType":"",
+                  "tradeDisciplines":"Piping",
+                  "width": 9999,
+                  "height": 9999
                }
             }
          ],
@@ -67,14 +72,13 @@ export const jsonNode90 = {
          "PropertySet":{
             "category":"Pipe",
             "trimbleId":"",
-            "pipeLength":210,
             "isInputElement":true
          }
       }
    ],
    "Id":"993920f4-ab47-43f9-955c-526307702ff0",
    "PropertySet":{
-      "productLines":"UNKNOWN",
+      "productLines":["UNKNOWN"],
       "intersectionPoint":{
          "X":-27.999999999999932,
          "Y":2.4169116296516188e-13,
@@ -109,7 +113,10 @@ export const jsonNode45 = {
                   "innerDiameter": 9999,
                   "shape": "Round",
                   "connectionType":13,
-                  "systemType":""
+                  "systemType":"",
+                  "tradeDisciplines":"Piping",
+                  "width": 9999,
+                  "height": 9999
                }
             }
          ],
@@ -117,7 +124,6 @@ export const jsonNode45 = {
          "PropertySet":{
             "category":"Pipe",
             "trimbleId":"",
-            "pipeLength":10,
             "isInputElement":true
          }
       },
@@ -144,7 +150,10 @@ export const jsonNode45 = {
                   "innerDiameter": 9999,
                   "shape": "Round",
                   "connectionType":13,
-                  "systemType":""
+                  "systemType":"",
+                  "tradeDisciplines":"Piping",
+                  "width": 9999,
+                  "height": 9999
                }
             }
          ],
@@ -152,14 +161,13 @@ export const jsonNode45 = {
          "PropertySet":{
             "category":"Pipe",
             "trimbleId":"",
-            "pipeLength":500,
             "isInputElement":true
          }
       }
    ],
    "Id":"993920f4-ab47-43f9-955c-526307702ff0",
    "PropertySet":{
-      "productLines":"UNKNOWN",
+      "productLines":["UNKNOWN"],
       "intersectionPoint":{
          "X":500.0,
          "Y":0.0,
