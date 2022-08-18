@@ -31,10 +31,14 @@
   table{
     border: 1px solid #cbcdd6;
     min-width: 100%;
+    margin-bottom: 40px;
     // top right/left bottom
     th {
       padding: 20px 30px 2px;
       line-height: 1.5;
+      hr {
+        margin: 4px 0;
+      }
     }
     td {
       padding: 2px 30px 30px;

@@ -95,7 +95,6 @@ export class IdentityService {
     // }
     this.stateService.setIsAuthenticated(true);
     this.stateService.setHasValidToken(true);
-    this.stateService.setIdToken(res.idToken);
     this.stateService.refreshNotifications();
     this.stateService.setTokenTimeout(moment(res.expires));
   }

@@ -7,13 +7,15 @@ import { SectionHeaderComponent } from '../section-header/section-header.compone
 import { AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TotalsPageEditItem } from '@hcworkspace/ecui/estimates/feature';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ColumnInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
+import { Component, Input } from '@angular/core';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe('TableComponent', () => {
   let component: TableComponent;
@@ -33,7 +35,16 @@ describe('TableComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Event, useFactory: () => eventStub }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {

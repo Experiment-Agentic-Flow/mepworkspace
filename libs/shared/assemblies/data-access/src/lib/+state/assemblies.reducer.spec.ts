@@ -15,7 +15,7 @@ describe('Assemblies Reducer', () => {
     };
   });
 
-  it('loadFoldersSuccess - should set folders received from action and set selectedFolder to null', () => {
+  it('loadFoldersSuccess - should set folders received from action', () => {
     const expectedFolders = [
       { id: '123', path: 'Folder1' },
       { id: '1234', path: 'Folder2' },
@@ -25,7 +25,7 @@ describe('Assemblies Reducer', () => {
     });
 
     const newState = reducer(initialState, loadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders, selectedFolder: null });
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders});
   });
 
   it('loadFoldersSuccess - should remove duplicate folders', () => {
@@ -40,7 +40,7 @@ describe('Assemblies Reducer', () => {
     });
 
     const newState = reducer(initialState, loadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders, selectedFolder: null });
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders});
   });
 
   it('createFolderSuccess - should add folder when addToState is true', () => {

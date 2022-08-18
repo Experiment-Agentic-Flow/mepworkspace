@@ -278,16 +278,24 @@ describe('AlertSetupComponent', () => {
       },
       {
         catalogKey: 'key3',
-        commodity: 'com1'
+        commodity: 'No Commodity'
       },
       {
         catalogKey: 'key4',
+        commodity: 'com1'
+      },
+      {
+        catalogKey: 'key5',
         commodity: 'com2'
+      },
+      {
+        catalogKey: 'key6',
+        commodity: 'No Commodity'
       },
     ];
 
     const commodities = component.sortCommodities();
-    expect(commodities.length).toEqual(2);
+    expect(commodities.length).toEqual(3);
   });
   /*
   it('should return an array of the correct size from checkCompanies', () => {

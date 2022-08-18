@@ -7,7 +7,7 @@ import {
   AnnotationGroupSaveObject,
 } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCallback, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { DeletePreventedCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { takeUntil } from 'rxjs/operators';
 import { AnnotationFiltersService } from './annotation-filters.service';
@@ -64,7 +64,7 @@ export class CanvasCallbackHandler {
       });
   }
 
-  handleNotifyCallback(event, notifyHandlerOptions: NotifyHandlerOptions) {
+  handleNotifyCallback(event: CanvasCallback, notifyHandlerOptions: NotifyHandlerOptions) {
     switch (event?.name) {
       case CANVAS_CALLBACK_NAME.deleteAnnotationCallBack: {
         this.deleteAnnotationGroup(event.data, notifyHandlerOptions);

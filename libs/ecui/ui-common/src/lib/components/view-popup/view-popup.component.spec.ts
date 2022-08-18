@@ -10,7 +10,8 @@ import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-setting
 import { HttpClientModule } from '@angular/common/http';
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { UiCommonModule, MoreKeys, KeyboardEventKey, ViewSettingsDto, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 describe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
@@ -25,13 +26,22 @@ describe(ViewPopupComponent.name, () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
+      imports: [FormsModule, RouterTestingModule, MatIconModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
       declarations:[ViewPopupComponent],
       providers: [
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: TwinePersistConfigService, useValue: {} }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {

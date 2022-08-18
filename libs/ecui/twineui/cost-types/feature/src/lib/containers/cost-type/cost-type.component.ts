@@ -21,7 +21,7 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
   order: number;
-  constructor(row, order) {
+  constructor(row: EditingCostTypeRow, order: number) {
     this.row = row;
     this.order = order;
   }
