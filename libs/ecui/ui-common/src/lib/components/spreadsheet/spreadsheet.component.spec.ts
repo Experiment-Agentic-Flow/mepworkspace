@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { StoreModule, Store } from '@ngrx/store';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common';
@@ -47,7 +47,7 @@ import {
 import { WbsRowComponent } from '../wbs-row/wbs-row';
 import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { createKeyboardEvent } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { createKeyboardEvent, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 import { ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
@@ -139,7 +139,16 @@ describe(SpreadsheetComponent.name, () => {
         { provide: FormulaService, useFactory: () => formulaServiceStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -83,7 +83,7 @@ export class GridOptionsPopupComponent implements OnDestroy {
     this.close.emit(undefined);
   }
 
-  onKeyUp(event: KeyboardEvent) {
+  onKeyDown(event: KeyboardEvent) {
     switch (event.key) {
       case KeyboardEventKey.Enter:
         this.onOk();
