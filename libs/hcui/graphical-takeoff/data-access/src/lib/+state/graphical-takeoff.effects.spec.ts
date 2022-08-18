@@ -496,7 +496,6 @@ describe('GraphicalTakeoffEffects', () => {
   describe('updateScaleSuccess$', () => {
     it('should update annotations and audit trail', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateScaleSuccess({ drawingId: 'drawing-id' }),
@@ -510,7 +509,6 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
   });
   //end describe updateScaleSuccess$
