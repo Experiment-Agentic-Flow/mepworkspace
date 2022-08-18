@@ -1104,6 +1104,23 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
+  describe('retryStateForSagaTakeoff', () => {
+    it('should set the isEstimateItemCreated and isEstimateItemError on false when retryStateForSagaTakeoff()', () => {
+      const action = EstimateTakeoffActions.retryStateForSagaTakeoff();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemCreated: true,
+        isEstimateItemError: true,
+      };
+
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
+
   describe('saveTakeoffBySagaError', () => {
     it('should set the isEstimateItemCreated on false and isEstimateItemError on true when saveTakeoffBySagaError()', () => {
       const action = EstimateTakeoffActions.saveTakeoffBySagaError();
@@ -1113,7 +1130,7 @@ describe('EstimateTakeoff Reducer', () => {
         isEstimateItemError: false,
       };
 
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(result).toBeDefined();
       expect(result.isEstimateItemCreated).toBe(false);

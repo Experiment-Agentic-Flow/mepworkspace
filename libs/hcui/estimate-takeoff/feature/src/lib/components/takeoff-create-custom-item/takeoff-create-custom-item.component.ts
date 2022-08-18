@@ -24,7 +24,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import {
@@ -414,13 +414,18 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   private startTakeoffCommitFailureStream() {
     this.estimateTakeoffFacade.isLineItemError$
       .pipe(
-        filter((failed) => failed),
-        take(1),
+        withLatestFrom(this.stateService.isDevAddTakeoffSagaEnabled$),
+        filter(([error, _]) => this.isOpen && !!error),
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
         this.showBusy = false;
         this.isSubmitted = false;
+
+        if (this.isDevAddTakeoffSagaEnabled) {
+          //retry the current takeoff in case of an error
+          this.estimateTakeoffFacade.retryStateForSagaTakeoff();
+        }
       });
   }
 }
