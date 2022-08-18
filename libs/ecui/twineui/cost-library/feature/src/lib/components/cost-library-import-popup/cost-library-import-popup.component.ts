@@ -29,7 +29,8 @@ export class CostLibraryImportPopupComponent implements OnInit, OnDestroy {
   private _costLibraryImportOptions: CostLibraryImportOptions = new CostLibraryImportOptions();
   @Input() 
   set costLibraryImportOptions(options: CostLibraryImportOptions) {
-    this._costLibraryImportOptions = CostLibraryImportPopupComponent.deepCopy(options);
+    //this._costLibraryImportOptions = CostLibraryImportPopupComponent.deepCopy(options);
+    this._costLibraryImportOptions = options;
   }
   get costLibraryImportOptions() {
     return this._costLibraryImportOptions;
@@ -44,8 +45,8 @@ export class CostLibraryImportPopupComponent implements OnInit, OnDestroy {
 
   okText = "OK";
   cancelText = "Cancel";
-  titleText = "Import Cost Library";
-  filenameText = "Choose File";
+  titleText = "Import Cost Library Items";
+  chooseFileText = "Choose File";
   hasColumnHeadingsText = "My data has column headers";
 
   constructor(public translation: TranslocoService) {
@@ -56,7 +57,8 @@ export class CostLibraryImportPopupComponent implements OnInit, OnDestroy {
   loadTranslations() {
     this.okText = this.translation.translate("ok");
     this.cancelText = this.translation.translate("cancel");
-    //this.titleText = this.translation.translate("importOptions.importCostLibrary");
+    //this.titleText = this.translation.translate("importOptions.importCostLibraryItems");
+    //this.chooseFileText = this.translation.translate("importOptions.chooseFile");
     //this.hasColumnHeadingsText = this.translation.translate("importOptions.myDataHasColumnHeaders");
   }
 
@@ -159,6 +161,13 @@ export class CostLibraryImportPopupComponent implements OnInit, OnDestroy {
         var text = fr.result as string;
         this.costLibraryImportOptions.textData = text;
         this.setImportColumns(text);
+
+        // Blank out the filename so we will get a change event if the user reselects the same file.
+        // Then it will load the file fresh again in case the user made changes to the file.
+        const fileInput = document.getElementById("importFilename") as HTMLInputElement;
+        if (fileInput) {
+          fileInput.value = "";
+        }
       }
       fr.readAsText(file);
     }

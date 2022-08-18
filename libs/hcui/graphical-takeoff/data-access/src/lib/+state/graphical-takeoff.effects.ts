@@ -135,7 +135,6 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateScaleSuccess),
       switchMap((action) => {
-        this.annotationsFacade.loadAnnotationsForDrawing(action.drawingId);
         return of(GraphicalTakeoffActions.auditTrailRefreshed());
       })
     )
