@@ -44,6 +44,8 @@
   "false": "nl - False",
   "emptyArray": "nl - (None)",
   "loadingProgressText": "nl - Loading...",
+  "permanentlyDeleteItem": "nl - Permanently Delete Item?",
+  "yesDelete": "nl - Yes, Delete",
   "app": {
     "signOutButton": "Afmelden",
     "help": "nl - Help",
@@ -919,7 +921,7 @@
         },
         "takeoffCalculator": {
           "itemCaption": "nl - Takeoff Calculator",
-          "panelTitle": "nl - Takeoff Calculator",
+          "panelTitle": "nl - Takeoff Calculator"
         },
         "changeHistory": {
           "itemCaption": "nl - Change History",
@@ -1345,10 +1347,63 @@
     }
   },
   "drawings": {
-    "title": "nl - Drawings"
+    "title": "nl - Drawings",
+    "convertDrawing": "nl - Failed to process drawing",
+    "editDrawingName": "nl - Failed to update the drawing name to ",
+    "physicalDrawing": "nl - Physical Drawing",
+    "physicalDrawingPlaceholder": "nl- You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
+    "drawingExportError": "nl - The drawing could not be downloaded. Please try again."
   },
   "takeoff": {
-    "title": "nl - Takeoff"
+    "title": "nl - Takeoff",
+    "footer": {
+      "rectangle": "nl - Rectangle",
+      "circle": "nl - Circle",
+      "note": "nl - Note",
+      "pan": "nl - Pan",
+      "select": "nl - Select",
+      "zoomIn": "nl - Zoom In",
+      "zoomOut": "nl - Zoom Out",
+      "actualSize": "nl - Actual Size",
+      "fitToWindow": "nl - Fit to Window",
+      "polygon": "nl - Polygon",
+      "area": "nl - Area",
+      "dimension": "nl - Dimension",
+      "arrow": "nl - Arrow",
+      "rectangleWorkspace": "nl - Rectangular Workspace",
+      "polygonWorkspace": "nl - Polygon Workspace",
+      "highlighter": "nl - Highlighter",
+      "freeHandHighlighter": "nl - Freehand Highlighter",
+      "linkedView": "nl - Linked View",
+      "count": "nl - Count",
+      "length": "nl - Length",
+      "autoCount":"nl - Auto Count",
+      "activatePolarMode": "nl - Activate Polar Mode",
+      "deactivatePolarMode": "nl - Deactivate Polar Mode",
+      "searchResults": "nl - Search Results",
+      "activateCrosshair": "nl - Show Crosshairs",
+      "deactivateCrosshair": "nl - Hide Crosshairs",
+      "keyboardShortcuts": "nl - Keyboard Shortcuts:",
+      "showOrHideHelpMenu": "nl - Show / hide this help menu",
+      "autoCountSearch": "nl - New Auto Count Search",
+      "disconnect": "nl - Disconnected Length Measurement",
+      "uncount": "nl - Uncounted Points",
+      "undo": "nl - Undo",
+      "copy": "nl - Copy",
+      "paste": "nl - Paste",
+      "addToRun": "nl - Add to Run",
+      "previousDrawing": "nl - Previous Drawing",
+      "nextDrawing": "nl - Next Drawing",
+      "previouslySelectedDrawing": "nl - Previously Viewed Drawing",
+      "nextSelectedDrawing": "nl - Subsequently Viewed Drawing",
+      "setActiveStyle": "nl - Set Active Style",
+      "setActiveLayer": "nl - Set Active Layer"
+    },
+    "drawingScale": {
+      "noScale": "nl - No Scale",
+      "noScaleSet": "nl - No Scale Set",
+      "calibrateDrawing": "nl - Calibrate Drawing"
+    }
   },
   "error": {
     "errorPageTitle": "nl - Oops! Something went wrong.",
@@ -1542,5 +1597,123 @@
     "chooseYourCompany": "nl - Choose Your Company",
     "company": "nl - Company",
     "continue": "nl - Continue"
+  },
+  "menu": {
+    "takeoff": "nl - Takeoff"
+  },
+  "ticksheet": {
+    "noDrawing": "nl - No drawing"
+  },
+  "status": {
+    "draft": "nl - Draft",
+    "lost": "nl - Lost",
+    "pending": "nl - Pending",
+    "won": "nl - Won"
+  },
+  "graphicalTakeoff": {
+    "drawingScale": {
+      "noScaleSet": "nl - No Scale Set",
+      "isometricScaleName": "nl - Not To Scale",
+      "meters": "nl - Meter",
+      "feet": "nl - Feet"
+    },
+    "annotationMergeToast": {
+      "toastContent": "nl - Select annotation to merge",
+      "cancelButton": "nl - Cancel"
+    },
+    "annotationSplitToast": {
+      "toastContent": "nl - Select section to keep linked to estimating",
+      "cancelButton": "nl - Cancel"
+    },
+    "split": {
+      "success": "nl - Annotation was successfully split",
+      "failure": "nl - Annotation was not successfully split"
+    }
+  },
+  "estimateTakeoff": {
+    "deleteItem": {
+      "successDeleteGeneric": "nl - Successfully deleted",
+      "failureDelete": "nl - Failed to delete from Estimate"
+    }
+  },
+  "canvas": {
+    "endRun": "nl - End Run",
+    "cancelRun": "nl - Cancel Run",
+    "perimeter": "nl - Perimeter",
+    "area": "nl - Area",
+    "rectangleWorkspaceLabel": "nl - Workspace",
+    "polygonWorkspaceLabel": "nl - Polygon Workspace",
+    "calibratedScaleName": "nl - Calibrated",
+    "stickyNoteText": "nl - Enter your note",
+    "drawingCompare": "Drawing Compare",
+    "selection": {
+      "onlyPoints": "nl - Only points can be selected",
+      "onlyPointsFromSameGroup": "nl - Only points from the same run or group can be selected"
+    },
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "nl - You should select minimum 2 points.",
+        "notSelectMultiPagePoints": "nl - You should not include in selection the multi-page run points.",
+        "copyNotSupportedForSelectedAnnotations": "nl - Copy is not supported for the selected annotation(s).",
+        "cannotPasteOnDrawingWithInvalidScale": "nl - Cannot paste on a drawing with an invalid scale.",
+        "cannotPasteOnDrawingWithIsometricScale": "nl - Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "nl - Cannot paste this annotation on a scaled drawing."
+      }
+    },
+    "legend": {
+      "show": "nl - Activate Drawing Legend",
+      "hide": "nl - Deactivate Drawing Legend",  
+      "header": {
+        "style": "nl - Style",
+        "quantity":"nl - Quantity",
+        "description":"nl - Description",
+        "type":"nl - Type",
+        "estimator":"nl - Estimator"
+      },
+      "itemCount" :"nl - Count",  
+      "itemLength":"nl - Length" 
+    }    
+  },
+  "leftNavigation": {
+    "drawings": "nl - Drawings",
+    "takeoff": "nl - Takeoff",
+    "settings": "nl - Settings"
+  },
+  "settingsMenu": {
+    "termsOfService": "nl - Terms of Service",
+    "signOut": "nl - Sign Out",
+    "signOutConfirm": "nl - Are you sure you want to sign out?",
+    "signOutCancel": "nl - Cancel",
+    "manageMyTrimbleAccount": "nl - Manage MyTrimble Account",
+    "tooltip": {
+      "mainMenu": "nl - Main menu",
+      "home": "nl - Home",
+      "help": "nl - Help",
+      "profile": "nl - Profile",
+      "mcaaTokenExpired": "nl - MCAA token expired"
+    },
+    "companySettings": "nl - Company Settings"
+  },
+  "sharedAnnotationsDataAccess":{
+    "split": {
+      "success": "nl - Annotation was successfully split",
+      "failure": "nl - Annotation was not successfully split"
+    },
+    "merge": {
+      "success": "nl - Annotations were successfully merged",
+      "failure": "nl - Annotations were not successfully merged"
+    },
+    "failedSoftDeleteAnnotations": "nl - Failed to delete the annotation(s)",
+    "drawingCompare": {
+      "drawingCompareFailed": "nl - The drawing compare process was not successful. Please try again."
+    }
+  },
+  "cannotDeleteTakeoffToast": "nl - Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
+  "linkedView": {
+    "nextStepToast": {
+      "content": "nl - Press Next button when ready to place second node and then place second node",
+      "nextButton": "nl - Next",
+      "cancelButton": "nl - Cancel"
+    }
   }
 }

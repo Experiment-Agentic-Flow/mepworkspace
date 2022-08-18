@@ -44,6 +44,8 @@
   "false": "False",
   "emptyArray": "(None)",
   "loadingProgressText": "Loading...",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "yesDelete": "Yes, Delete",
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
