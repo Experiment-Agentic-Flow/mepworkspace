@@ -36,13 +36,17 @@ describe('AssembliesEffects', () => {
     selectedFolder$: of({}),
   };
   const assetManagerServiceStub = {
-    createAssembly: () => { return of(undefined) },
-    saveAssembly: () => { return of(undefined) },
-  }
+    createAssembly: () => {
+      return of(undefined);
+    },
+    saveAssembly: () => {
+      return of(undefined);
+    },
+  };
 
   beforeEach(fakeAsync(() => {
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
     TestBed.configureTestingModule({
@@ -472,7 +476,7 @@ describe('AssembliesEffects', () => {
       const resultData = [];
       effect.saveAssembly$.subscribe((result) => {
         resultData.push(result);
-      })
+      });
 
       expect(resultData[0]).toEqual(AssembliesActions.saveAssemblySuccess());
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -493,7 +497,7 @@ describe('AssembliesEffects', () => {
       const resultData = [];
       effect.saveAssembly$.subscribe((result) => {
         resultData.push(result);
-      })
+      });
 
       expect(resultData[0]).toEqual(AssembliesActions.saveAssemblyFailure({ error }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -513,7 +517,7 @@ describe('AssembliesEffects', () => {
       const effect = TestBed.inject(AssembliesEffects);
       effect.createAssembly$.subscribe(() => {
         done();
-      })
+      });
 
       expect(serviceSpy).toHaveBeenCalled();
       expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);

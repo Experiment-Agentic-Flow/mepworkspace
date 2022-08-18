@@ -1,4 +1,3 @@
-
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AssembliesState, ASSEMBLIES_FEATURE_KEY } from './assemblies.reducer';
 
@@ -17,5 +16,5 @@ export const assembliesQuery = {
   getSelectedFolder,
   getSelectedAssembly,
   getError,
-  getSaveFolderStatus
+  getSaveFolderStatus,
 };

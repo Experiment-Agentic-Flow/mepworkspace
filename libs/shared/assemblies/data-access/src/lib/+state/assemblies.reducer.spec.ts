@@ -12,7 +12,7 @@ describe('Assemblies Reducer', () => {
       selectedFolder: {} as AssemblyFolder,
       selectedAssembly: {} as Assembly,
       error: {},
-      saveFolderStatus: FolderStatusMode.None
+      saveFolderStatus: FolderStatusMode.None,
     };
   });
 
@@ -57,7 +57,12 @@ describe('Assemblies Reducer', () => {
     initialState.folders = initialFolders;
 
     const newState = reducer(initialState, createFolderAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders, error: null, saveFolderStatus: FolderStatusMode.Done });
+    expect(newState).toEqual({
+      ...initialState,
+      folders: expectedFolders,
+      error: null,
+      saveFolderStatus: FolderStatusMode.Done,
+    });
   });
 
   it('createFolderSuccess - should not add folder when addToState is false', () => {
@@ -70,7 +75,12 @@ describe('Assemblies Reducer', () => {
     initialState.folders = initialFolders;
 
     const newState = reducer(initialState, createFolderAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders, error: null, saveFolderStatus: FolderStatusMode.Done });
+    expect(newState).toEqual({
+      ...initialState,
+      folders: expectedFolders,
+      error: null,
+      saveFolderStatus: FolderStatusMode.Done,
+    });
   });
 
   it('unloadFolders - should unload folders from state', () => {
@@ -187,12 +197,9 @@ describe('Assemblies Reducer', () => {
   });
 
   it('createFolderFailure - should  set error', () => {
-
-    const createFolderFailureAction = AssembliesActions.createFolderFailure(
-      {
-        error: { error: 'eror' },
-      }
-    );
+    const createFolderFailureAction = AssembliesActions.createFolderFailure({
+      error: { error: 'eror' },
+    });
     initialState.error = null;
 
     const newState = reducer(initialState, createFolderFailureAction);
@@ -200,20 +207,20 @@ describe('Assemblies Reducer', () => {
   });
 
   it('createFolder - should  set error null and saveFolderStatus : FolderStatusMode.None', () => {
-
     const createFolderAction = AssembliesActions.createFolder({
-      newFolderName : '', parentFolderId : '', addToState : false
+      newFolderName: '',
+      parentFolderId: '',
+      addToState: false,
     });
     initialState.error = null;
 
     const newState = reducer(initialState, createFolderAction);
-    expect(newState).toEqual({ ...initialState, error : null, saveFolderStatus: FolderStatusMode.None });
+    expect(newState).toEqual({ ...initialState, error: null, saveFolderStatus: FolderStatusMode.None });
   });
 
   it('resetError - should  set error on null', () => {
-
     const resetErrorAction = AssembliesActions.resetError();
-    initialState.error =  { error: 'eror' };
+    initialState.error = { error: 'eror' };
 
     const newState = reducer(initialState, resetErrorAction);
     expect(newState).toEqual({ ...initialState, error: null });
@@ -228,18 +235,20 @@ describe('Assemblies Reducer', () => {
       createdBy: 'somebody',
       modifiedDate: new Date(),
       modifiedBy: 'somebody',
-      path: 'path'
+      path: 'path',
     };
-    initialState.assemblyItems = [{
-      id: '1',
-      itemDescription: 'name',
-      size: '',
-      base: '',
-      quantity: 4,
-      price: 11,
-      labor: 2,
-      priceLaborUnit: 3
-    }];
+    initialState.assemblyItems = [
+      {
+        id: '1',
+        itemDescription: 'name',
+        size: '',
+        base: '',
+        quantity: 4,
+        price: 11,
+        labor: 2,
+        priceLaborUnit: 3,
+      },
+    ];
 
     const newState = reducer(initialState, createAssemblyAction);
     expect(newState).toEqual({ ...initialState, selectedAssembly: null, assemblyItems: [] });

@@ -8,9 +8,9 @@ describe('Assemblies Selectors', () => {
     storeState = {
       assemblies: {
         isAssetManagerLoaded: false,
-        folders: []
-      }
-    }
+        folders: [],
+      },
+    };
   });
 
   describe('Get All Folders', () => {
@@ -25,7 +25,7 @@ describe('Assemblies Selectors', () => {
     it("getAllFolders() should return the 'folders' array", () => {
       const expectedFolders = [
         { id: '123', path: 'Folder1' },
-        { id: '1234', path: 'Folder2' }
+        { id: '1234', path: 'Folder2' },
       ] as AssemblyFolder[];
       storeState.assemblies.folders = expectedFolders;
       const result = assembliesQuery.getAllFolders(storeState);
@@ -44,7 +44,7 @@ describe('Assemblies Selectors', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
-        id: '11'
+        id: '11',
       },
       {
         itemDescription: 'Item description 2',
@@ -54,8 +54,9 @@ describe('Assemblies Selectors', () => {
         price: 1500,
         labor: 225,
         priceLaborUnit: 100,
-        id: '12'
-      }]
+        id: '12',
+      },
+    ];
     storeState.assemblies.assemblyItems = items;
     const result = assembliesQuery.getAssemblyItems(storeState);
 
@@ -90,8 +91,8 @@ describe('Assemblies Selectors', () => {
   });
 
   it("getSaveFolderStatus should return the 'error'", () => {
-    const expectedItem =  FolderStatusMode.Pending;
-    storeState.assemblies.saveFolderStatus = FolderStatusMode.Pending
+    const expectedItem = FolderStatusMode.Pending;
+    storeState.assemblies.saveFolderStatus = FolderStatusMode.Pending;
 
     const result = assembliesQuery.getSaveFolderStatus(storeState);
 

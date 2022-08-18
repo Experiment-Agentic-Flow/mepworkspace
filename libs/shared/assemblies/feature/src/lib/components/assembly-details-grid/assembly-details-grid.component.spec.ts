@@ -1,4 +1,3 @@
-
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -25,18 +24,22 @@ describe('AssemblyDetailsGridComponent', () => {
   });
   const activatedRouteMock = {
     paramMap: of({
-      get: () => { },
+      get: () => {},
     }),
   } as any;
 
   const assembliesFacadeStub = {
-    selectedFolder$: of({ id: "", path: "" } as AssemblyFolder),
+    selectedFolder$: of({ id: '', path: '' } as AssemblyFolder),
     assemblyItems$: of([]),
 
-    loadAssemblyItems() { return of([]); },
-    getAssembly() { return of(); },
-    folders$: of([])
-  }
+    loadAssemblyItems() {
+      return of([]);
+    },
+    getAssembly() {
+      return of();
+    },
+    folders$: of([]),
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -213,7 +216,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
   it('should set dataSource when assemblyItems$ has items', () => {
     const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
-    const expectedAssemblies = [{ "id": "12345677" } as AssemblyItem];
+    const expectedAssemblies = [{ id: '12345677' } as AssemblyItem];
     assembliesFacadeStub.assemblyItems$ = of(expectedAssemblies);
 
     const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
