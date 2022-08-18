@@ -44,107 +44,102 @@ namespace analyticsPortal_e2e.Helper
     public void StartByClickingSigninButton() => _publicHomePage.ClickSigninButton();
     public void StartByClickingLearnAboutMFGlink() => _publicHomePage.ClickLearnAboutManufacturersLink();
 
-    public bool VerifyCorrectPage(string pageToVerify)
-    {
-      return false;
-    }
-
     public void page_load_complete()
     {
       _webDriverWait.Until(d => ((IJavaScriptExecutor)d).ExecuteScript("return document.readyState").Equals("complete"));
-      //IJavaScriptExecutor js = (IJavaScriptExecutor)_webDriverManager.WebDriver;
-      //WebDriverWait wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
-      //wait.Until(wd => js.ExecuteScript("return document.readyState").ToString() == "complete");
+      IJavaScriptExecutor js = (IJavaScriptExecutor)_webDriverManager.WebDriver;
+      WebDriverWait wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
+      wait.Until(wd => js.ExecuteScript("return document.readyState").ToString() == "complete");
     }
 
     public void NavigateToPage(string nextPage)
     {
-      //_output.WriteLine(" ~~~~~~~~~~~~~ navigating to nextPage= " + nextPage);
-      //Thread.Sleep(2000);
+
       switch (nextPage)
       {
-        case "Home":
+        case "HomeMFG":
           _uiCommonPage.clickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
+          _homePage.WaitForPowerBILoadingImageToClose();    
           break;
-        case "Reports":
+        case "HomeINT":                                    
+        case "HomeCTR":                                     
+          _uiCommonPage.clickHomeButton();
+          _waitHelper.WaitUntilUrlContains("home");
+          _homePage.WaitForMyProfileCardToDisplay();
+          break;
+        case "ReportsMFG":
+        case "ReportsCTR":
+        case "ReportsINT":
           _uiCommonPage.clickReportsButton();
           _waitHelper.WaitUntilUrlContains("reports");
-          //Thread.Sleep(7000);
+          _reportsPage.WaitForLoadingDataModalToClose();
+          _reportsPage.WaitForReportsPageTitleToDisplay();
           break;
         case "Contacts":
           _uiCommonPage.clickContactsButton();
           _waitHelper.WaitUntilUrlContains("contacts");
+          _contactsPage.WaitForGettingContactsModalToClose();
           break;
         case "Alerts":
           _uiCommonPage.clickAlertsButton();
           _waitHelper.WaitUntilUrlContains("alerts");
+          _alertsPage.WaitForGettingAlertsModalToClose();
           break;
-        case "Help":
+        case "HelpMFG":
+        case "HelpCTR":
+        case "HelpINT":
           _uiCommonPage.clickHelpButton();
           _waitHelper.WaitUntilUrlContains("help");
+          _helpPage.WaitForContactInformationCardToDisplay();
           break;
         default:
           _output.WriteLine("Invalid page");
           break;
       }
+      Thread.Sleep(1000);
     }
 
-    public bool VerifyPageLoaded(string userRole, string targetPage)
+    public bool VerifyPageLoaded(string targetPage)
     {
       bool result = false;
-      switch (userRole)
+
+      switch (targetPage)
       {
-        case "Internal":
+        case "HomeMFG":
+          result = _homePage.IsAnalyticsScoreReportsDisplayed();
+          break;
+        case "HomeCTR":
+          result = _homePage.IsGoToReportsButtonDisplayed();
+          break;
+        case "HomeINT":
+          result = _homePage.IsAnalyticsScoreReportsDisplayed();          
+          break;
+        case "ReportsMFG":
+          result = _reportsPage.IsAdsTabDisplayed();
+          break;
+        case "ReportsCTR":
+          result = _reportsPage.IsSysQueTabDisplayed();
+          break;
+        case "ReportsINT":
           result = _reportsPage.IsTrimbleComponentsReportsTabDisplayed();
           break;
-        case "Manufacturer":
-          switch (targetPage)
-          {
-            case "Home":
-              result = _homePage.IsAnalyticsScoreReportsDisplayed();
-              //Thread.Sleep(5000);
-              break;
-            case "Reports":
-              result = _reportsPage.IsAdsTabDisplayed();
-              break;
-            case "Contacts":
-              result = _contactsPage.IsContactsPageDisplayed();
-              break;
-            case "Alerts":
-              result = _alertsPage.IsAlertsPageDisplayed();
-              break;
-            case "Help":
-              result = _helpPage.IsHelpPageDisplayed();
-              break;
-            default:
-              _output.WriteLine("~~~~ Invalid case");
-              break;
-          };
+        case "Contacts":
+          result = _contactsPage.IsContactsPageDisplayed();
           break;
-        ////SetPageToValidateForUser(userRole, targetPage); 
-        case "Contractor":
-          switch (targetPage)
-          {
-            case "Home":
-              result = _homePage.IsGoToReportsButtonDisplayed();
-              break;
-            case "Reports":
-              result = _reportsPage.IsSysQueTabDisplayed();
-              break;
-            case "Contacts":
-              result = _contactsPage.IsContactsPageDisplayed();
-              break;
-            case "Help":
-              result = _helpPage.IsHelpPageDisplayed();
-              break;
-            default:
-              _output.WriteLine("~~~~ Invalid page");
-              break;
-          }
+        case "Alerts":
+          result = _alertsPage.IsAlertsPageDisplayed();
+          break;
+        case "HelpMFG":
+        case "HelpCTR":
+        case "HelpINT":
+          result = _helpPage.IsHelpPageDisplayed();
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid case");
           break;
       }
-      //_output.WriteLine("~~~~ VerifyUserOnTargetPage(), targetPage= " + targetPage + ", result= " + result);
+
       return result;
     }
 

@@ -22,39 +22,25 @@ namespace analyticsPortal_e2e.Pages
     private By _byContactsPageDefaultText = By.CssSelector("div.lead-text > span");
     private By _byAlertsPageTitleText = By.CssSelector("div > h4");
 
-    private IWebElement ContactsPageDefaultText => WebDriver.FindElement(_byContactsPageDefaultText);
     private IWebElement AlertsPageTitleText => WebDriver.FindElement(_byAlertsPageTitleText);
-    //private IWebElement ReportsTabName => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip='Click to go to ']'" + tabNae + "']"));
 
 
     // Methods to access Elements
+    public bool WaitForGettingAlertsModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingAlertsModal, 5000);
+
     public bool IsAlertsPageDisplayed()
     {
       bool isDisplayed;
-      bool isLoadingAlertsModalClosed;
-      bool combinedResult;
+
       try
       {
-        //isDisplayed = ActionsHelper.IsElementDisplayed(ContactsPageDefaultText, Times.MINUTE);
         isDisplayed = ActionsHelper.IsElementTextPresent(AlertsPageTitleText, "Alerts");
-        //var textDisplayed = ActionsHelper.ReturnText(analytcisScoreTitleCSS, ContactsPageTitleText);
       }
       catch
       {
         isDisplayed = false;
       }
-
-      try
-      {
-        isLoadingAlertsModalClosed = ActionsHelper.IsElementInvisible(_byLoadingAlertsModal);
-      }
-      catch
-      {
-        isLoadingAlertsModalClosed = false;
-      }
-
-      combinedResult = (isDisplayed && isLoadingAlertsModalClosed);
-      return combinedResult;
+      return isDisplayed;
     }
 
   }

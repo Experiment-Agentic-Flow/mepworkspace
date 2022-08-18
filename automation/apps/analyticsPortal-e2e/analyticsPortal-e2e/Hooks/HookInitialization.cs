@@ -13,7 +13,6 @@ using Xunit.Abstractions;
 using OpenQA.Selenium.Support.UI;
 using System;
 
-//[assembly: CollectionBehavior(MaxParallelThreads = 8)]
 namespace analyticsPortal_e2e.Hooks
 {
   [ExcludeFromCodeCoverage]
@@ -37,6 +36,7 @@ namespace analyticsPortal_e2e.Hooks
       var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       output.WriteLine("Starting webdriver for Construction Analytics");
       webDriverManager.StartWebDriver(scenarioRegionIndustry);
+      webDriverManager.WebDriver.Manage().Window.Size = new System.Drawing.Size(1280, 800);
 
       if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
       {
@@ -47,17 +47,15 @@ namespace analyticsPortal_e2e.Hooks
             login.UserName,
             login.Password
             );
-        // put in wait call here, to allow time for page to finish loading after login
-        new Helper.NavigationHelper(webDriverManager, output).page_load_complete();                             //  WaitForPageToLoad()
-        //webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry); 
+
+        new Helper.NavigationHelper(webDriverManager, output).page_load_complete();     //wait call, to allow time for page to finish loading after login  
+        webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry); 
       }
-      else    // if User already logged in, this re-uses the browser window
+      else                                                                            // if User already logged in, this re-uses the browser window
       {
         WaitHelper waitHelper = new WaitHelper(webDriverManager);
-        //Thread.Sleep(10000);
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/home");
-        waitHelper.WaitUntilUrlContains("home", Times.MINUTE);
-        // put in wait call here, to allow time for page to finish loading
+        waitHelper.WaitUntilUrlContains("home", Times.MINUTE);                         // wait call, to allow time for page to finish loading
       }
       output.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }

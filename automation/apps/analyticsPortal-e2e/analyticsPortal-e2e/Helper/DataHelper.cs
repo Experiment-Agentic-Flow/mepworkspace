@@ -8,12 +8,10 @@ namespace analyticsPortal_e2e.Helper
 {
   class DataHelper
   {
-    //private readonly ScenarioContext _scenarioContext;
     private readonly ITestOutputHelper _output;
 
     public DataHelper(ITestOutputHelper output)
     {
-      //_scenarioContext = scenarioContext;
       _output = output;
     }
 
@@ -26,7 +24,6 @@ namespace analyticsPortal_e2e.Helper
     public string GetDataSetting(string role, string settingRequested)
     {
       RoleDataRoot roledata = ReadRoleData();
-      //_output.WriteLine("  -GetSetting()--- GET value @ roledata.Roles[ 'testRole'].SecondPage = " + roledata.Roles[role].SecondPage);
       string result = "";
 
       switch (settingRequested)
@@ -50,7 +47,6 @@ namespace analyticsPortal_e2e.Helper
           _output.WriteLine("~~~~ Invalid page");
           break;
       }
-      //_output.WriteLine("\n  >>>>  result= " + result);
       return result;
     }
 

@@ -4,7 +4,6 @@ using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
-using analyticsPortal_e2e.Helper;
 
 namespace analyticsPortal_e2e.Pages
 {
@@ -12,18 +11,15 @@ namespace analyticsPortal_e2e.Pages
   {
     private WebDriverManager _webDriverManager;
     private WebDriverWait _webDriverWait;
-    //private LogonHelper _logonHelper;
-    //private string homepageUrlDEV = "https://dev-analyticsportal.mepdevelopment.net/?automation=true";
-    //private string homepageUrlLocalHost = "http://localhost:4200/?automation=true";
 
     public PublicHomePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
-      //_logonHelper = new LogonHelper(_webDriverManager);
     }
 
     // Elements
+    private By _byAcquiringSignInSpinner = By.CssSelector("app-login > div > p.card-caption");
     private By _bySigninLoadingAnimationLogo = By.CssSelector("divloader > img[alt='Loading Animation']");
     private By _bySigninLink = By.CssSelector(".trimble-logo + a");
     private By _byTopBannerPageTitle = By.CssSelector("a[title='Home']");
@@ -57,12 +53,34 @@ namespace analyticsPortal_e2e.Pages
     public void ClickLearnAboutManufacturersLink() => learnAboutManufacturersLink.Click();
     public string getPageTitle => WebDriver.Title;
 
+    public bool WaitForAuthenticatedLoginToFinish()      
+    {
+      bool isDisplayed;
+      bool isLoadingDataModalClosed;
+      bool combinedResult;
+      try
+      {
+        isDisplayed = ActionsHelper.IsElementInvisible(_byAcquiringSignInSpinner);
+      }
+      catch
+      {
+        isDisplayed = false;
+      }
 
-    //public void GoTo()
-    //{
-    //  WebDriver.Navigate().GoToUrl(homepageUrlDEV);
-    //  _logonHelper.page_load_complete();                             //  WaitForPageToLoad()
-    //}
+      try
+      {
+        isLoadingDataModalClosed = ActionsHelper.IsElementInvisible(_bySigninLoadingAnimationLogo);
+      }
+      catch
+      {
+        isLoadingDataModalClosed = false;
+      }
+
+      combinedResult = (isDisplayed && isLoadingDataModalClosed);
+      return combinedResult;
+    }
+
+
 
     public string GetUrl()
     {
@@ -79,11 +97,6 @@ namespace analyticsPortal_e2e.Pages
     {
       return _webDriverWait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementExists(locator));
     }
-
-    //public void page_load_complete()
-    //{
-    //  _webDriverWait.Until(d => ((IJavaScriptExecutor)d).ExecuteScript("return document.readyState").Equals("complete"));
-    //}
 
   }
 }

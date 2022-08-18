@@ -1,22 +1,22 @@
 {
   "Roles": {
     "Contractor": {
-      "DefaultPage": "Reports",
-      "SecondPage": "Home",
+      "DefaultPage": "ReportsCTR",
+      "SecondPage": "HomeCTR",
       "ThirdPage": "Contacts",
-      "HelpPage": "Help"
+      "HelpPage": "HelpCTR"
     },
     "Internal": {
-      "DefaultPage": "Reports",
-      "SecondPage": "Home",
-      "HelpPage": "Help"
+      "DefaultPage": "ReportsINT",
+      "SecondPage": "HomeINT",
+      "HelpPage": "HelpINT"
     },
     "Manufacturer": {
-      "DefaultPage": "Home",
-      "SecondPage": "Reports",
+      "DefaultPage": "HomeMFG",
+      "SecondPage": "ReportsMFG",
       "ThirdPage": "Contacts",
       "FourthPage": "Alerts",
-      "HelpPage": "Help"
+      "HelpPage": "HelpMFG"
     }
   }
 }
