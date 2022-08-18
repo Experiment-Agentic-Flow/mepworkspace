@@ -6,10 +6,14 @@
 
 .list-box {
   background-color: white;
-  height: 200px;
   overflow: auto;
   border:thin solid #DDDDDD;
   border-radius: 3px;
+  outline: none;
+}
+.list-box:focus {
+  border:thin solid #AAAAAA;
+  outline: none;
 }
 
 .list-label {
@@ -37,10 +41,12 @@
   outline: none;
   border: 1px solid white;
 }
+/*
 .list-row:focus {
   background-color:#EEEEEE;
   border: 1px solid #BBBBBB;
 }
+*/
 .list-row:hover {
   background-color:#EEEEEE;
 }
@@ -55,12 +61,13 @@
   background-color:#DDDDDD;
   user-select: none;
   outline: none;
-  border: 1px solid #DDDDDD;
+  border: 1px solid #BBBBBB;
 }
+/*
 .list-row-selected:focus {
   border: 1px solid #BBBBBB;
 }
-
+*/
 .button-container {
   padding: 16px;
 }

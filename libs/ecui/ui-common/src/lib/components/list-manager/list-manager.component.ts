@@ -14,6 +14,7 @@ import { Key } from 'ts-key-enum';
 })
 export class ListManagerComponent implements OnDestroy {
   @Input() id: string;
+  @Input() listHeight: string;
   @Input() hintItems: string[]; //e.g. the file's column headings
   @Input() mappedItems: string[]; //the selected items in the order of hintItems
   @Input() availableItems: string[]; //the items the user can choose from to populate the mappedItems
@@ -30,8 +31,8 @@ export class ListManagerComponent implements OnDestroy {
   moveUpText = "Move Up";
   moveDownText = "Move Down";
 
-  selectedItemList1: number;
-  selectedItemList2: number;
+  selectedItemList1: number = 0;
+  selectedItemList2: number = 0;
 
   constructor(public translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -64,36 +65,26 @@ export class ListManagerComponent implements OnDestroy {
   onKeyDown(event: KeyboardEvent) {
     switch (event.key) {
       case '1': //set focus to list 1
-        if (this.hintItems && this.hintItems.length) {
-          if (this.selectedItemList1 == undefined)
-            this.selectedItemList1 = 0;
-          var element = document.getElementById("listmgr_list1_item" + this.selectedItemList1);
-          if (element)
-            element.focus();
-        }
+        var element = document.getElementById("list-manager-list1");
+        if (element)
+          element.focus();
         break;
 
       case '2': //set focus to list 2
-        if (this.hintItems && this.hintItems.length) {
-          if (this.selectedItemList2 == undefined)
-            this.selectedItemList2 = 0;
-          var element = document.getElementById("listmgr_list2_item" + this.selectedItemList2);
-          if (element)
-            element.focus();
-        }
+        var element = document.getElementById("list-manager-list2");
+        if (element)
+          element.focus();
         break;
     }
   }
 
-  onKeyDownRowList1(event: KeyboardEvent, index: number) {
+  onKeyDownList1(event: KeyboardEvent) {
     let processed = true;
     let select: number;
 
     switch (event.key) {
       case '2': //set focus to list 2
-        if (this.selectedItemList2 == undefined)
-          this.selectedItemList2 = 0;
-        const element = document.getElementById("listmgr_list2_item" + this.selectedItemList2);
+        const element = document.getElementById("list-manager-list2");
         if (element)
           element.focus();
         break;
@@ -102,11 +93,6 @@ export class ListManagerComponent implements OnDestroy {
       case 'a':
         if (this.selectedItemList1 >= 0 && this.selectedItemList2 >= 0)
           this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
-        break;
-
-      case KeyboardEventKey.Space:
-        this.selectedItemList1 = index;
-        select = index;
         break;
 
       case KeyboardEventKey.ArrowDown:
@@ -139,9 +125,14 @@ export class ListManagerComponent implements OnDestroy {
     }
 
     if (select !== undefined) {
-      const element = document.getElementById("listmgr_list1_item" + select);
+      const element = document.getElementById("listmgr-list1-item" + select);
       if (element)
-        element.focus();
+      {
+        element.scrollIntoView({block: "nearest", inline: "nearest"});
+        // element.tabIndex = 0; //for automatic scrolling into view
+        // element.focus();
+        // element.tabIndex = -1;
+      }
     }
 
     if (processed) {
@@ -150,7 +141,7 @@ export class ListManagerComponent implements OnDestroy {
     }
   }
 
-  onKeyUpRowList1(event: KeyboardEvent, index: number) {
+  onKeyUpList1(event: KeyboardEvent) {
     let processed = true;
     let select: number;
 
@@ -159,7 +150,7 @@ export class ListManagerComponent implements OnDestroy {
         break;
 
       default:
-        processed = false
+        processed = false;
         break;
     }
 
@@ -169,15 +160,13 @@ export class ListManagerComponent implements OnDestroy {
     }
   }
 
-  onKeyDownRowList2(event: KeyboardEvent, index: number) {
+  onKeyDownList2(event: KeyboardEvent) {
     let processed = true;
     let select: number;
 
     switch (event.key) {
       case '1': //set focus to list 1
-        if (this.selectedItemList1 == undefined)
-          this.selectedItemList1 = 0;
-        const element = document.getElementById("listmgr_list1_item" + this.selectedItemList1);
+        const element = document.getElementById("list-manager-list1");
         if (element)
           element.focus();
         break;
@@ -186,11 +175,6 @@ export class ListManagerComponent implements OnDestroy {
       case 'a':
         if (this.selectedItemList1 >= 0 && this.selectedItemList2 >= 0)
           this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
-        break;
-
-      case KeyboardEventKey.Space:
-        this.selectedItemList2 = index;
-        select = index;
         break;
 
       case KeyboardEventKey.ArrowDown:
@@ -213,9 +197,13 @@ export class ListManagerComponent implements OnDestroy {
     }
 
     if (select !== undefined) {
-      const element = document.getElementById("listmgr_list2_item" + select);
-      if (element)
-        element.focus();
+      const element = document.getElementById("listmgr-list2-item" + select);
+      if (element) {
+        element.scrollIntoView({block: "nearest", inline: "nearest"});
+        // element.tabIndex = 0; //for automatic scrolling into view
+        // element.focus();
+        // element.tabIndex = -1;
+      }
     }
 
     if (processed) {
@@ -224,7 +212,7 @@ export class ListManagerComponent implements OnDestroy {
     }
   }
 
-  onKeyUpRowList2(event: KeyboardEvent, index: number) {
+  onKeyUpList2(event: KeyboardEvent, index: number) {
     let processed = true;
     let select: number;
 
@@ -233,7 +221,7 @@ export class ListManagerComponent implements OnDestroy {
         break;
 
       default:
-        processed = false
+        processed = false;
         break;
     }
 
@@ -265,35 +253,45 @@ export class ListManagerComponent implements OnDestroy {
 
   onMoveUp() {
     if (this.selectedItemList1 - 1 >= 0) {
-      //save the mapped value
-      const mapped = this.mappedItems[this.selectedItemList1];
-      //delete the value
-      this.mappedItems[this.selectedItemList1] = undefined;
+      //get the mapped value that we are moving
+      const mappedFrom = this.mappedItems[this.selectedItemList1];
+      //get the value of the slot we are moving to
+      const mappedTo = this.mappedItems[this.selectedItemList1 - 1];
+      //swap the values
+      this.mappedItems[this.selectedItemList1 - 1] = mappedFrom;
+      this.mappedItems[this.selectedItemList1] = mappedTo;
       //move the selection up one
       this.selectedItemList1 = this.selectedItemList1 - 1;
-      //assign the mapped value
-      this.mappedItems[this.selectedItemList1] = mapped;
       //set focus
-      const element = document.getElementById("listmgr_list1_item" + this.selectedItemList1);
-      if (element)
-        element.focus();
+      const element = document.getElementById("listmgr-list1-item" + this.selectedItemList1);
+      if (element) {
+        element.scrollIntoView({block: "nearest", inline: "nearest"});
+        // element.tabIndex = 0; //for automatic scrolling into view
+        // element.focus();
+        // element.tabIndex = -1;
+      }
     }
   }
 
   onMoveDown() {
     if (this.selectedItemList1 + 1 < this.hintItems.length) {
-      //save the mapped value
-      const mapped = this.mappedItems[this.selectedItemList1];
-      //delete the value
-      this.mappedItems[this.selectedItemList1] = undefined;
+      //get the mapped value that we are moving
+      const mappedFrom = this.mappedItems[this.selectedItemList1];
+      //get the value of the slot we are moving to
+      const mappedTo = this.mappedItems[this.selectedItemList1 + 1];
+      //swap the values
+      this.mappedItems[this.selectedItemList1 + 1] = mappedFrom;
+      this.mappedItems[this.selectedItemList1] = mappedTo;
       //move the selection down one
       this.selectedItemList1 = this.selectedItemList1 + 1;
-      //assign the mapped value
-      this.mappedItems[this.selectedItemList1] = mapped;
       //set focus
-      const element = document.getElementById("listmgr_list1_item" + this.selectedItemList1);
-      if (element)
-        element.focus();
+      const element = document.getElementById("listmgr-list1-item" + this.selectedItemList1);
+      if (element) {
+        element.scrollIntoView({block: "nearest", inline: "nearest"});
+        // element.tabIndex = 0; //for automatic scrolling into view
+        // element.focus();
+        // element.tabIndex = -1;
+      }
     }
   }
 
