@@ -20,8 +20,6 @@ describe('TakeoffOrchestrator Reducer', () => {
   it('should set takeoffErrorInformation when takeoffError()', () => {
     const takeoffErrorInformation = {
       descriptionNotUniqueError: false,
-      isAssembly: false,
-      isAutomaticFitting: true,
     };
     const action = TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: takeoffErrorInformation });
 
