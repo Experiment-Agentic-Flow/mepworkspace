@@ -36,7 +36,7 @@ export class TakeoffOrchestratorEffects {
       ngrxSignalr.mergeMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
           .on<{ estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup }>(
-            'CreateLineItemAnnotationCompleted'
+            'CreateLineItemsAnnotationCompleted'
           )
           .pipe(
             map((takeoffResultInformation) => {
@@ -61,7 +61,7 @@ export class TakeoffOrchestratorEffects {
           );
         const onTakeoffError$ = hub
           .on<{ descriptionNotUniqueError?: boolean; isAssembly: boolean; isAutomaticFitting: boolean }>(
-            'CreateLineItemAnnotationError'
+            'CreateLineItemsAnnotationError'
           )
           .pipe(
             map((takeoffErrorInformation) => {

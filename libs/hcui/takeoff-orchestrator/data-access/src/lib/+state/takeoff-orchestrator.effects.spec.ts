@@ -9,7 +9,7 @@ import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ISignalRHub, SIGNALR_DISCONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr-core';
 import { createAction } from '@ngrx/store';
-import { hot, cold } from 'jasmine-marbles';
+import { hot } from 'jasmine-marbles';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { provideMockStore } from '@ngrx/store/testing';
 
@@ -30,7 +30,7 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('hubUnstarted$', () => {
-    it('should start hub, handle "CreateLineItemAnnotationCompleted" event and show a success toast message for line items', () => {
+    it('should start hub, handle "CreateLineItemsAnnotationCompleted" event and show a success toast message for line items', () => {
       const toastService: ToastService = TestBed.inject(ToastService);
       toastService.success = jasmine.createSpy('success');
 
@@ -41,10 +41,10 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'CreateLineItemAnnotationCompleted') {
+          if (eventName === 'CreateLineItemsAnnotationCompleted') {
             return of(takeoffInformation);
           }
-          if (eventName === 'CreateLineItemAnnotationError') {
+          if (eventName === 'CreateLineItemsAnnotationError') {
             return EMPTY;
           }
         }),
@@ -78,7 +78,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.success).toHaveBeenCalledWith('en.estimateTakeoff.insertItem.successInsert');
     });
 
-    it('should start hub, handle "CreateLineItemAnnotationCompleted" event and show a success toast message for automatic fittings', () => {
+    it('should start hub, handle "CreateLineItemsAnnotationCompleted" event and show a success toast message for automatic fittings', () => {
       const toastService: ToastService = TestBed.inject(ToastService);
       toastService.success = jasmine.createSpy('success');
 
@@ -89,10 +89,10 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'CreateLineItemAnnotationCompleted') {
+          if (eventName === 'CreateLineItemsAnnotationCompleted') {
             return of(takeoffInformation);
           }
-          if (eventName === 'CreateLineItemAnnotationError') {
+          if (eventName === 'CreateLineItemsAnnotationError') {
             return EMPTY;
           }
         }),
@@ -126,25 +126,22 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.success).toHaveBeenCalledWith('en.estimateTakeoff.insertItem.automaticFittingsSuccess');
     });
 
-    it('should start hub and handle "CreateLineItemAnnotationError" event', () => {
+    it('should start hub and handle "CreateLineItemsAnnotationError" event', () => {
       const toastService: ToastService = TestBed.inject(ToastService);
       toastService.error = jasmine.createSpy('error');
 
       const takeoffErrorInformation: {
         descriptionNotUniqueError?: boolean;
-        isAssembly: boolean;
-        isAutomaticFitting: boolean;
       } = {
-        isAssembly: false,
-        isAutomaticFitting: false,
+        descriptionNotUniqueError: false,
       };
 
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'CreateLineItemAnnotationCompleted') {
+          if (eventName === 'CreateLineItemsAnnotationCompleted') {
             return EMPTY;
           }
-          if (eventName === 'CreateLineItemAnnotationError') {
+          if (eventName === 'CreateLineItemsAnnotationError') {
             return of(takeoffErrorInformation);
           }
         }),
