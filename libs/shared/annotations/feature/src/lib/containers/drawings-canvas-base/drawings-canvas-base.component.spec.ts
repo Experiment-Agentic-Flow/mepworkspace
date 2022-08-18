@@ -430,34 +430,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
     });
 
-    it('should reset annotations if drawing scale changed', () => {
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>({
-        id: 'drawingId-1',
-        scale: { id: 'scale-1' },
-      } as Drawing);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
-
-      component.ngOnInit();
-      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
-
-      selectedDrawingSubject.next({ id: 'drawingId-1', scale: { id: 'scale-2' } } as Drawing);
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-1');
-      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(false);
-    });
-
-    it('should reset annotations if drawing scaleId changed', () => {
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1', scaleId: 'scale-1' } as Drawing);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
-
-      component.ngOnInit();
-      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
-
-      selectedDrawingSubject.next({ id: 'drawingId-1', scaleId: 'scale-2' } as Drawing);
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-1');
-      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(false);
-    });
 
     it('should not reset annotations if legend changed but drawing id or scale did not change', () => {
       const scale = { id: 'scale-1' };

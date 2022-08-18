@@ -398,7 +398,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           if (!this.activeCanvasService.isMultiPageRunInprogress) {
             this.cancelRun();
           }
-          this.resetAnnotations(drawing.id, this.drawingChanged);
+          if (this.drawingChanged) {
+            this.resetAnnotations(drawing.id, this.drawingChanged);
+          }
         }
 
         this.isScaleSet = !!drawing.scaleId && drawing.scaleId !== 'Not Set';
