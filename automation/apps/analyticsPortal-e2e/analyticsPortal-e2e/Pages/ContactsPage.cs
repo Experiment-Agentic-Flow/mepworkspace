@@ -24,18 +24,15 @@ namespace analyticsPortal_e2e.Pages
 
     private IWebElement ContactsPageDefaultText => WebDriver.FindElement(_byContactsPageDefaultText);
     private IWebElement ContactsPageTitleText => WebDriver.FindElement(_byContactsPageTitleText);
-    //private IWebElement ReportsTabName => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip='Click to go to ']'" + tabNae + "']"));
 
 
     // Methods to access Elements
+    public bool WaitForGettingContactsModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingContactsModal, 5000);
     public bool IsContactsPageDisplayed()
     {
       bool isDisplayed;
-      bool isLoadingContactsModalClosed;
-      bool combinedResult;
       try
       {
-        //isDisplayed = ActionsHelper.IsElementDisplayed(ContactsPageDefaultText, Times.MINUTE);
         isDisplayed = ActionsHelper.IsElementTextPresent(ContactsPageTitleText, "Contacts");
         //var textDisplayed = ActionsHelper.ReturnText(analytcisScoreTitleCSS, ContactsPageTitleText);
       }
@@ -44,17 +41,7 @@ namespace analyticsPortal_e2e.Pages
         isDisplayed = false;
       }
 
-      try
-      {
-        isLoadingContactsModalClosed = ActionsHelper.IsElementInvisible(_byLoadingContactsModal);
-      }
-      catch
-      {
-        isLoadingContactsModalClosed = false;
-      }
-
-      combinedResult = (isDisplayed && isLoadingContactsModalClosed);
-      return combinedResult;
+      return isDisplayed;
     }
 
   }

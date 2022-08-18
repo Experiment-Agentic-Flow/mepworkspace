@@ -17,11 +17,12 @@ namespace analyticsPortal_e2e.Pages
       _webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
     }
 
-    //  Elements
+    //  REPORTS page elements
     private By _byDefaultTitlePBI = By.CssSelector("h2#defaultTitle");
     private By _byTrimbleReportPBI = By.CssSelector("explore-canvas div.displayArea");
     private By _byLoadingDataModal = By.CssSelector("div.modal-progress");
 
+    private IWebElement reportsPageTitle => WebDriver.FindElement(By.XPath("//h4[text()='Reports']"));     // div#content-wrapper > div > h4
     private IWebElement trimbleLoadingDataModal => WebDriver.FindElement(By.CssSelector("div.modal-progress"));
     private IWebElement trimbleReportPBI => WebDriver.FindElement(By.CssSelector("explore-canvas div.displayArea"));
     private string defaultTitlePBI => WebDriver.FindElement(By.CssSelector("h2#defaultTitle")).Text;
@@ -33,19 +34,17 @@ namespace analyticsPortal_e2e.Pages
     private IWebElement contractorSysQueReport => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to SysQue Data']"));  // Contractor user
     private IWebElement contractorSysQueReport2 => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip$= 'SysQue Data']"));
     private IWebElement contractorMepContentReport => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to MEPcontent Data']"));  // Contractor user
-
-    //private IWebElement ReportsTabName => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip='Click to go to ']'" + tabNae + "']"));
+    private IWebElement ReportsTabName => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip='Click to go to ']'"));
 
 
     // Methods to access Elements
-
-    public void WaitForLoadingDataModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingDataModal);
+    public bool WaitForReportsPageTitleToDisplay() => ActionsHelper.IsElementDisplayed(reportsPageTitle, 5000);
+    public bool WaitForLoadingDataModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingDataModal, 50000);
 
     public bool IsTrimbleComponentsReportsTabDisplayed()        // Internal user
     {
       bool isDisplayed;
-      bool isLoadingDataModalClosed;
-      bool combinedResult;
+
       try
       {
         isDisplayed = ActionsHelper.IsElementDisplayed(internalComponentsReport, Times.MINUTE);
@@ -54,19 +53,7 @@ namespace analyticsPortal_e2e.Pages
       {
         isDisplayed = false;
       }
-
-      try
-      {
-        //isPBIDisplayed = ActionsHelper.IsElementDisplayed(trimbleReportPBI, Times.MINUTE);    // this always returns False
-        isLoadingDataModalClosed = ActionsHelper.IsElementInvisible(_byLoadingDataModal, Times.MINUTE);
-      }
-      catch
-      {
-        isLoadingDataModalClosed = false;
-      }
-
-      combinedResult = (isDisplayed && isLoadingDataModalClosed);
-      return combinedResult;
+      return isDisplayed;
     }
 
     public bool IsSysQueTabDisplayed()      // Contractor user
@@ -121,11 +108,6 @@ namespace analyticsPortal_e2e.Pages
 
       combinedResult = (isDisplayed && isLoadingDataModalClosed);
       return combinedResult;
-    }
-
-    public void page_load_complete()
-    {
-      _webDriverWait.Until(d => ((IJavaScriptExecutor)d).ExecuteScript("return document.readyState").Equals("complete"));
     }
 
   }

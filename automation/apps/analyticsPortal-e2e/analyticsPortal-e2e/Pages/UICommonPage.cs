@@ -1,25 +1,21 @@
 using MEP.automation.core;
+using MEP.automation.core.Helper;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
-using MEP.automation.core.Helper;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
-using System;
 using System.Threading;
 
 namespace analyticsPortal_e2e.Pages
 {
   public class UICommonPage : BasePageModel
   {
-
     private WebDriverManager _webDriverManager;
-    //private WebDriverWait _webDriverWait;
     private WaitHelper _waitHelper;
+
     public UICommonPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      //_webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
-
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     private By _byCATopHeader = By.Id("ca-header");
@@ -34,7 +30,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byAlertsButton = By.CssSelector("li > a[href = '/alerts'] > span");
     private By _byAlertsButtonText = By.CssSelector("li > a[href = '/alerts'] > span > em");
     private By _byHelpButton = By.CssSelector("li > a[href = '/help'] > span");
-    //private By _byHelpButtonText = By.CssSelector("li > a[href = '/help'] > span > em");
+    private By _byHelpButtonText = By.CssSelector("li > a[href = '/help'] > span > em");
     private By _byProfileButton = By.CssSelector("#profileButton > a");
     private By _byLogoutButton = By.CssSelector("#logoutButton > a");
 
@@ -49,7 +45,6 @@ namespace analyticsPortal_e2e.Pages
 
 
     // Methods to access elements
-
 
     public void clickHomeButton() => homeButton.Click();
     public void clickReportsButton() => reportsButton.Click();
@@ -105,7 +100,6 @@ namespace analyticsPortal_e2e.Pages
     public void clickTileMyProfile() => profileButton.Click();
     private void pressEscapeKeyShowMyProfile() => profileButton.SendKeys(Keys.Escape);
     //public void EnterUserName(string usrName) => userNameTextbox.SendKeys(usrName);
-
 
   }
 }
