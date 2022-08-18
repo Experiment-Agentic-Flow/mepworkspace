@@ -57,6 +57,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
           return of(false);
         },
         saveTakeoff() {},
+        retryStateForSagaTakeoff() {},
       });
       const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
         setWbsPropertiesForLineItem: () => {},
@@ -1400,26 +1401,28 @@ describe('TakeoffCreateCustomItemComponent', () => {
     };
 
     expect(facade.saveTakeoff).toHaveBeenCalledWith(
-      [jasmine.objectContaining({
-        catalog: Catalog.Custom,
-        sizeString: '1x2x3',
-        sizes: ['1', '2', '3'],
-        catalogNumber: 'catalog',
-        itemDescription: 'description',
-        itemType: 'type',
-        manufacturer: 'manufacturer',
-        material: 'material',
-        measureType: 'length',
-        discountMultiplier: 1,
-        labor: 1,
-        laborTotal: 100,
-        netPrice: 2,
-        priceTotal: 200,
-        unitPrice: 2,
-        quantity: 100,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-      })],
+      [
+        jasmine.objectContaining({
+          catalog: Catalog.Custom,
+          sizeString: '1x2x3',
+          sizes: ['1', '2', '3'],
+          catalogNumber: 'catalog',
+          itemDescription: 'description',
+          itemType: 'type',
+          manufacturer: 'manufacturer',
+          material: 'material',
+          measureType: 'length',
+          discountMultiplier: 1,
+          labor: 1,
+          laborTotal: 100,
+          netPrice: 2,
+          priceTotal: 200,
+          unitPrice: 2,
+          quantity: 100,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
+        }),
+      ],
       expectedAnnotation
     );
   });
@@ -1490,27 +1493,73 @@ describe('TakeoffCreateCustomItemComponent', () => {
     };
 
     expect(facade.saveTakeoff).toHaveBeenCalledWith(
-      [jasmine.objectContaining({
-        catalog: Catalog.Custom,
-        sizeString: '1x2x3',
-        sizes: ['1', '2', '3'],
-        catalogNumber: 'catalog',
-        itemDescription: 'description',
-        itemType: 'type',
-        manufacturer: 'manufacturer',
-        material: 'material',
-        measureType: 'length',
-        discountMultiplier: 1,
-        labor: 1,
-        laborTotal: 100,
-        netPrice: 2,
-        priceTotal: 200,
-        unitPrice: 2,
-        quantity: 100,
-        priceLaborUnit: 1,
-        priceLaborUnitDisplayValue: '1',
-      })],
+      [
+        jasmine.objectContaining({
+          catalog: Catalog.Custom,
+          sizeString: '1x2x3',
+          sizes: ['1', '2', '3'],
+          catalogNumber: 'catalog',
+          itemDescription: 'description',
+          itemType: 'type',
+          manufacturer: 'manufacturer',
+          material: 'material',
+          measureType: 'length',
+          discountMultiplier: 1,
+          labor: 1,
+          laborTotal: 100,
+          netPrice: 2,
+          priceTotal: 200,
+          unitPrice: 2,
+          quantity: 100,
+          priceLaborUnit: 1,
+          priceLaborUnitDisplayValue: '1',
+        }),
+      ],
       expectedAnnotation
     );
+  });
+
+  describe('retryStateForSagaTakeoff', () => {
+    it('should retryStateForSagaTakeoff when isDevAddTakeoffSagaEnabled$ is true', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      const retryStateForSagaTakeoffSpy = spyOn(estimateTakeoffFacade, 'retryStateForSagaTakeoff');
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as boolean);
+      fixture.detectChanges();
+      spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
+      component.isOpen = true;
+
+      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+      commitButton.nativeElement.click(new Event('click'));
+
+      expect(retryStateForSagaTakeoffSpy).toHaveBeenCalled();
+    });
+
+    it('should not retryStateForSagaTakeoff when isDevAddTakeoffSagaEnabled$ is false', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      const retryStateForSagaTakeoffSpy = spyOn(estimateTakeoffFacade, 'retryStateForSagaTakeoff');
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false as boolean);
+      fixture.detectChanges();
+      spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
+      component.isOpen = true;
+
+      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+      commitButton.nativeElement.click(new Event('click'));
+
+      expect(retryStateForSagaTakeoffSpy).not.toHaveBeenCalled();
+    });
   });
 });
