@@ -29,7 +29,7 @@ export class GraphicalTakeoffDataAccessStateService {
     );
   }
 
-  notifyDetachedWindows() {
-    this.notifyDetachedWindowService.notifyDetachedWindows();
+  notifyActiveAnnotationsUpdated() {
+    this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
   }
 }

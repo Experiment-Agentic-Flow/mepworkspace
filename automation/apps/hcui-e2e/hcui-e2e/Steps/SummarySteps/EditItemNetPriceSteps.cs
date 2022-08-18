@@ -91,6 +91,19 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPrice), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
     }
+
+    [Then(@"the discount multiplier for the custom item is correct")]
+    public void ThenTheDiscountMultiplierForTheCustomItemIsCorrect()
+    {
+
+      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedDMCI), _summaryPage.GetGridCellValue(0, SummaryGridColumns.discountMultiplier));
+    }
+
+    [Then(@"the total price for the custom item is correct")]
+    public void ThenTheTotalPriceForTheCustomItemIsCorrect()
+    {
+      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceCI), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
+    }
   }
 }
 

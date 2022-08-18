@@ -73,7 +73,7 @@ export class EstimateChangeHelper extends ChangeHelper {
 
       this.noneText = this.translation.translate("emptyArray");
       this.defaultText = this.translation.translate("default");
-      this.resultText = this.translation.translate("estimates.estimate.takeoffCalculator.quantityResult");
+      this.resultText = this.translation.translate("takeoffCalculator.quantityResult");
       this.unassignedWbsText = this.translation.translate("wbsRow.Unassigned_Wbs");
       this.toText = this.translation.translate("changeHistory.to");
       this.deletedItemText = this.translation.translate("changeHistory.deletedItem");

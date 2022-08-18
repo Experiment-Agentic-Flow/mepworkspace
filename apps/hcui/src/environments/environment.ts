@@ -107,7 +107,7 @@ export const environment: IEnvironment = {
   },
   get assembliesURI() {
     return 'https://dev-services.trimbleplatform.ninja/assemblyservices';
-    //return "http://localhost:50009/applicationsettings";
+    //return "https://localhost:55272/assemblyservices";
   },
   get assetsURI() {
     return 'https://dev-services.trimbleplatform.ninja/asset';
@@ -253,7 +253,7 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
   },
   get nodesolverURI() {
-    return 'https://stg-nodesolverws.mepdevelopment.com'; 
+    return 'https://stg-nodesolverws.mepdevelopment.com';
   },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
