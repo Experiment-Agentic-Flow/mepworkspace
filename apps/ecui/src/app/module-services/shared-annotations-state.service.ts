@@ -19,7 +19,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -159,7 +159,7 @@ export class SharedAnnotationStateService extends StateService {
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
     this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
-    // this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.isMetric$ = of(false);
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
     );
