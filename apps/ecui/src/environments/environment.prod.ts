@@ -2,6 +2,7 @@ import { LicenseType } from "../../../../libs/shared/mep-license-v3/model/src";
 
 export const environment = {
   env: 'prod',
+  applicationId: 'EstimationConstruct',
   isUnitTestEnvironment: false,
   production: true,
   showToasts: false,
@@ -29,7 +30,48 @@ export const environment = {
   estimateTotalsURI: 'https://services.trimbleplatform.com/estimatetotals',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   estimateItemURI: 'https://services.trimbleplatform.com/constructestimateitem',
-
+  get drawingsURI() {
+    return 'https://services.trimbleplatform.com/drawings';
+  },
+  get drawingConvertServerlessURI() {
+    return '';
+  },
+  get drawingConvertURI() {
+    return 'https://services.trimbleplatform.com/conversions';
+  },
+  get drawingScalesURI() {
+    return 'https://services.trimbleplatform.com/canvasutilities';
+  },
+  get azureSignalRConnectionInfoURI() {
+    return '';
+  },
+  get annotationsURI() {
+    return 'https://services.trimbleplatform.com/annotations';
+  },
+  get trimbleConversionURI() {
+    return 'https://services.trimbleplatform.com/conversion';
+  },
+  get trimbleNotificationsURI() {
+    return 'https://services.trimbleplatform.com/signalr';
+  },
+  get drawingCompareSettings() {
+    return {
+      drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',
+      drawingCompareManualURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-manual/v1.0',
+      drawingCompareFeatureCount: 5000,
+      drawingCompareFeaturePercent: 40,
+    };
+  },
+  get estimateDataURI() {
+    return 'https://services.trimbleplatform.com/estimatedata/estimate';
+  },
+  annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
+  organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
+  connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
+  scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
+  viewsURI: 'https://services.trimbleplatform.com/drawings/view',
+  symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
+  systemURI: 'https://services.trimbleplatform.com/estimates/system',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2',
   logRocketProjectId: 'nrtgow/estimationconstructprod',
   coreFeature: 'FEA-SUB-EST-GC-BASE',
@@ -45,7 +87,43 @@ export const environment = {
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' },
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
-  termsCommonTag: 'MEP-COMMON'
+  termsCommonTag: 'MEP-COMMON',
+  features: {
+    copyPasteAnnotations: false,
+    addersElevation: false,
+    settings: true,
+    dimensionTool: false,
+    arrowTool: false,
+    highlighterTool: false,
+    rectangularWorkspaceTool: false,
+    showOnDrawing: false,
+    drawingLegend: false,
+    polarModeSettings: false,
+    symbolPoints: false,
+    polygonWorkspaceTool: false,
+    manualCountTool: false,
+    lengthTool: false,
+    styles: false,
+    annotationProperties: false,
+    drawingExport: false,
+    layers: false,
+    autoCountTool: false,
+    createJobs: false,
+    areaTool: false,
+    filters: false,
+    mergeSplit: false,
+    canvasRendering: false,
+    insertPoint: false,
+    drawingCompare: false,
+    keyboardShortcuts: false,
+    multiPageRuns: false,
+    detachedWindows: false,
+    debugTools: false,
+    selectionOutline: false,
+    pinnedViews: false,
+    linkedViews: false,
+    craftTableAssemblyTakeoff: false,
+  },
 };
 
 ///log rocket account: twine@raj.mxdev.pro
