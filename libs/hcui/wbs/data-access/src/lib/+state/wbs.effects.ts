@@ -460,35 +460,13 @@ export class WbsEffects {
                 treeId: action.treeId,
               });
             } else {
-              let nodes = action.nodes.filter((node) => node.deleted === true);
-              if (nodes.length != 0) {
-                const errorMessage = this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.deleteTagFail'
-                );
-                this.toastService.error(errorMessage);
-              } else {
-                const errorMessage = this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.addTagFail'
-                );
-                this.toastService.error(errorMessage);
-              }
+              this.showToasterMessage(action.nodes);
               console.error(result);
               return WbsActions.wbsError();
             }
           }),
           catchError((error) => {
-            let nodes = action.nodes.filter((node) => node.deleted === true);
-            if (nodes.length != 0) {
-              const errorMessage = this.translocoService.translate(
-                'workBreakdownStructure.workBreakdownData.deleteTagFail'
-              );
-              this.toastService.error(errorMessage);
-            } else {
-              const errorMessage = this.translocoService.translate(
-                'workBreakdownStructure.workBreakdownData.addTagFail'
-              );
-              this.toastService.error(errorMessage);
-            }
+            this.showToasterMessage(action.nodes);
             console.error(error.message);
             return of(WbsActions.wbsError());
           })
@@ -594,4 +572,15 @@ export class WbsEffects {
       })
     )
   );
+
+  private showToasterMessage(actionNodes) {
+    let nodes = actionNodes.filter((node) => node.deleted === true);
+    if (nodes.length != 0) {
+      const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.deleteTagFail');
+      this.toastService.error(errorMessage);
+    } else {
+      const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.addTagFail');
+      this.toastService.error(errorMessage);
+    }
+  }
 }
