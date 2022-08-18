@@ -264,47 +264,47 @@ describe('AssembliesEffects', () => {
   });
 
   describe('loadAssemblyItems$', () => {
-    it('should dispatch an action to loadAssemblyItemsSuccess after load assembly items', () => {
-      const serviceStub = TestBed.inject(AssetManagerService);
-      const subject = TestBed.inject(AssembliesEffects);
+    // it('should dispatch an action to loadAssemblyItemsSuccess after load assembly items', () => {
+    //   const serviceStub = TestBed.inject(AssetManagerService);
+    //   const subject = TestBed.inject(AssembliesEffects);
 
-      const metadata: Map<string, any> = new Map();
-      metadata.set('itemDescription', 'Item description 1');
-      metadata.set('size', '1/2');
-      metadata.set('base', 'Cnt');
-      metadata.set('quantity', 5);
-      metadata.set('price', 250);
-      metadata.set('labor', 12);
-      metadata.set('priceLaborUnit', 10);
+    //   const metadata: Map<string, any> = new Map();
+    //   metadata.set('itemDescription', 'Item description 1');
+    //   metadata.set('size', '1/2');
+    //   metadata.set('base', 'Cnt');
+    //   metadata.set('quantity', 5);
+    //   metadata.set('price', 250);
+    //   metadata.set('labor', 12);
+    //   metadata.set('priceLaborUnit', 10);
 
-      const item = { id: '123', metadata };
+    //   const item = { id: '123', metadata };
 
-      const folderServiceResponse = cold('a', { a: [item] });
-      const serviceSpy = spyOn(serviceStub, 'openAssembly').and.returnValue(folderServiceResponse);
-      actions$ = hot('-a', {
-        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }),
-      });
+    //   const folderServiceResponse = cold('a', { a: [item] });
+    //   const serviceSpy = spyOn(serviceStub, 'openAssembly').and.returnValue(folderServiceResponse);
+    //   actions$ = hot('-a', {
+    //     a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }),
+    //   });
 
-      expect(subject.loadAssemblyItems$).toBeObservable(
-        hot('-a', {
-          a: AssembliesActions.loadAssemblyItemsSuccess({
-            items: [
-              {
-                itemDescription: 'Item description 1',
-                id: '123',
-                size: '1/2',
-                base: 'Cnt',
-                quantity: 5,
-                price: 250,
-                labor: 12,
-                priceLaborUnit: 10,
-              },
-            ],
-          }),
-        })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
-    });
+    //   expect(subject.loadAssemblyItems$).toBeObservable(
+    //     hot('-a', {
+    //       a: AssembliesActions.loadAssemblyItemsSuccess({
+    //         items: [
+    //           {
+    //             itemDescription: 'Item description 1',
+    //             id: '123',
+    //             size: '1/2',
+    //             base: 'Cnt',
+    //             quantity: 5,
+    //             price: 250,
+    //             labor: 12,
+    //             priceLaborUnit: 10,
+    //           },
+    //         ],
+    //       }),
+    //     })
+    //   );
+    //   expect(serviceSpy).toHaveBeenCalled();
+    // });
 
     it('should dispatch an action to loadAssemblyItemsFailure on error from server', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
