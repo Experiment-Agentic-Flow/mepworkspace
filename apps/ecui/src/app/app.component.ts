@@ -317,16 +317,16 @@ export class AppComponent implements OnInit {
     this.graphicalTakeoffMenuItems = [
       {
         text: this.translation.translate('drawings.title'),
-        link: '/drawings',
-        icon: 'assignment',
-        selected: true,
+        link: this.drawingsURL,
+        icon: 'drawings',
+        selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-drawings',
       },
       {
         text: this.translation.translate('takeoff.title'),
-        link: '/takeoff',
-        icon: 'launch_new',
+        link: this.graphicalTakeoffURL,
+        icon: 'takeoff',
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-takeoff',

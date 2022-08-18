@@ -114,8 +114,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     );
 
     combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$])
-      .pipe(takeWhile(() => this.alive),
-      tap(([drawings, drawingScales, scales]) => console.log('drawings', drawings, ' drawingScales', drawingScales, ' scales', scales)))
+      .pipe(takeWhile(() => this.alive))
       .subscribe(([allDrawings, oldScales, allScales]) => {
         this.drawings = allDrawings.map((drawing) => {
           const oldScale = oldScales.find((x) => x.id === drawing?.scaleId);

@@ -101,7 +101,7 @@
       <div
         id="menu"
         class="col-auto disableSelection"
-        *ngIf="!isModal && (featureFlagLoaded$ | async) && !location.path().match(this.drawingsURL || this.graphicalTakeoffURL)"
+        *ngIf="!isModal && (featureFlagLoaded$ | async) && !(this.location.path().indexOf(this.drawingsURL) > -1 || this.location.path().indexOf(this.graphicalTakeoffURL) > -1)"
         style="background-color: #0E416C"
         [style.width]="menuWidth"
       >
@@ -143,7 +143,7 @@
       <div
       id="menu"
       class="col-auto disableSelection"
-      *ngIf="!isModal && location.path().match(this.drawingsURL || this.graphicalTakeoffURL)"
+      *ngIf="!isModal && (this.location.path().indexOf(this.drawingsURL) > -1 || this.location.path().indexOf(this.graphicalTakeoffURL) > -1)"
       style="background-color: #0E416C"
       [style.width]="menuWidth"
     >
@@ -159,7 +159,9 @@
             (keyup)="onKeyMenu($event, item.text, item.link)"
             [title]="isMenuExpanded ? '' : item.text"
           >
-            <div style="display:inline-block;"><i [ngClass]="'menu-icon ticons ticons-' + item.icon"></i></div>
+            <div style="display:inline-block;">
+              <mat-icon [svgIcon]="'common:' + item.icon" class="menu-icon" style="display: grid;"></mat-icon>
+            </div>
             <div class="menu-link">{{ item.text }}</div>
           </div>
         </div>
