@@ -35,15 +35,22 @@ export class TakeoffOrchestratorEffects {
       ofType(SIGNALR_HUB_UNSTARTED),
       ngrxSignalr.mergeMapHubToAction(({ hub }) => {
         const onTakeoffCreated$ = hub
-          .on<{ estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup }>(
+          .on<{ estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>(
             'CreateLineItemsAnnotationCompleted'
           )
           .pipe(
             map((takeoffResultInformation) => {
-              const lineItems = [takeoffResultInformation.estimateLineItem];
-              const isAutomaticFitting = lineItems[0].isAutomaticFitting;
+              const lineItems = takeoffResultInformation.estimateLineItems;
+              //check if the takeoff had AF
+              const mainLineItem = lineItems[0];
+              const hasAutomaticFittings =
+                lineItems.length > 1 &&
+                mainLineItem.annotationGroupId != null &&
+                mainLineItem.annotationId == null &&
+                mainLineItem.isAutomaticFitting != true;
+
               const itemDescription = lineItems[0].itemDescription;
-              if (isAutomaticFitting) {
+              if (hasAutomaticFittings) {
                 const numberOfFittings = lineItems.length - 1;
                 this.toastService.success(
                   this.translocoService.translate('estimateTakeoff.insertItem.automaticFittingsSuccess', {

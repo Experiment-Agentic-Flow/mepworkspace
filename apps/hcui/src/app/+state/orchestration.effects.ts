@@ -447,7 +447,7 @@ export class OrchestrationEffects {
       mergeMap((action) => {
         return [
           EstimateTakeoffActions.saveLineItemsBySagaSuccess({
-            lineItems: [action.takeoffInformation.estimateLineItem],
+            lineItems: action.takeoffInformation.estimateLineItems,
           }),
           AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup),
         ];
