@@ -36,14 +36,14 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.setupGridOptions();
 
     this.assembliesFacade.assemblyItems$
-    .pipe(
-      filter((assemblyItems) => assemblyItems.length !== 0),
-      takeUntil(this.unsubscribe$)
-    )
-    .subscribe((assemblyItems) => {
-      this.gridOptions.dataSource = assemblyItems;
-    });
-    
+      .pipe(
+        filter((assemblyItems) => assemblyItems.length !== 0),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((assemblyItems) => {
+        this.gridOptions.dataSource = assemblyItems;
+      });
+
     window.onresize = () => {
       this.addNoDataText({
         component: this.mepGrid.dxGrid.instance,

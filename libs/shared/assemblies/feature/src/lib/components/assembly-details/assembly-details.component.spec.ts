@@ -49,13 +49,13 @@ describe('AssemblyDetailsComponent', () => {
   });
 
   describe('onAddAssemblyName', () => {
-    it('should emit a addAssemblyName but shouldn\'t emit validateAssembly when assembly name is not empty', () => {
+    it("should emit a addAssemblyName but shouldn't emit validateAssembly when assembly name is not empty", () => {
       spyOn(component.addAssemblyName, 'emit');
       spyOn(component.validateAssembly, 'emit');
 
-      component.onAddAssemblyName("test assembly name");
+      component.onAddAssemblyName('test assembly name');
 
-      expect(component.addAssemblyName.emit).toHaveBeenCalledWith("test assembly name");
+      expect(component.addAssemblyName.emit).toHaveBeenCalledWith('test assembly name');
       expect(component.validateAssembly.emit).not.toHaveBeenCalled();
     });
 
@@ -63,9 +63,9 @@ describe('AssemblyDetailsComponent', () => {
       spyOn(component.addAssemblyName, 'emit');
       spyOn(component.validateAssembly, 'emit');
 
-      component.onAddAssemblyName("");
+      component.onAddAssemblyName('');
 
-      expect(component.addAssemblyName.emit).toHaveBeenCalledWith("");
+      expect(component.addAssemblyName.emit).toHaveBeenCalledWith('');
       expect(component.validateAssembly.emit).toHaveBeenCalledWith(false);
     });
   });

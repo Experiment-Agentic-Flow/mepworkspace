@@ -113,14 +113,14 @@ export class AssembliesEffects {
     )
   );
 
-  createAssembly$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssembliesActions.createAssembly),
-      switchMap(() => {
-        return this.assetManagerService.createAssembly().pipe(
-          tap(() => this.router.navigate(['assembly-builder'])))
-      })
-    ),
+  createAssembly$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.createAssembly),
+        switchMap(() => {
+          return this.assetManagerService.createAssembly().pipe(tap(() => this.router.navigate(['assembly-builder'])));
+        })
+      ),
     { dispatch: false }
   );
 
@@ -139,9 +139,7 @@ export class AssembliesEffects {
               return AssembliesActions.saveAssemblySuccess();
             }),
             catchError((error) => {
-              this.toastService.error(
-                this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
-              );
+              this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
               return of(AssembliesActions.saveAssemblyFailure({ error }));
             })
           )
