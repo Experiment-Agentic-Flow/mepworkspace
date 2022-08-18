@@ -675,17 +675,32 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   //   elem.click();
   // }
 
-  importItems(file: any, columns: string, hasHeaders: boolean) {
+  importItems(options: CostLibraryImportOptions) {
     const isItemsImport = true;
 
-    if (! file) {
+    if (! options.file)
       return;
-    }
+
+    const mappedFieldnames = [];
+    for (let ix = 0; ix < options.mappedFields.length; ix++) {
+      const mf = options.mappedFields[ix];
+      let ixdisplay = -1;
+      if (mf) {
+        ixdisplay = options.availableFieldDisplayNames.findIndex(fdn => fdn === mf);
+      }
+
+      if (ixdisplay >= 0) {
+        mappedFieldnames.push(options.availableFieldnames[ixdisplay]);
+      }
+      else {
+        mappedFieldnames.push(""); // to maintain column order - this means don't import this column
+      }
+    };
 
     const formData: FormData = new FormData();
-    formData.append('file', file, file.name);
-    formData.append('columns', columns); //comma separated list of field names. An empty column means don't import that column.
-    formData.append('hasHeaders', hasHeaders.toString());
+    formData.append('file', options.file, options.file.name);
+    formData.append('columns', mappedFieldnames.join('\t')); //tab separated list of field names. An empty column means don't import that column.
+    formData.append('hasHeaders', options.hasColumnHeadings.toString());
 
     this.busy = true;
     this.costLibraryService.importItems(this.library.id, formData).subscribe(
@@ -1494,8 +1509,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   onKeyUpCostLibraryImport(event: KeyboardEvent) {
     switch (event.key) {
       case Key.Enter:
-        this.costLibraryImportOptions = this.costLibraryImportPopup.costLibraryImportOptions;
-        //TODO: import into this cost library
+        const ops = this.costLibraryImportOptions = this.costLibraryImportPopup.costLibraryImportOptions;
+        this.importItems(ops);
         this.costLibraryImportModal.hide();
         break;
       case Key.Escape:
@@ -1505,16 +1520,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   showCostLibraryImportModal() {
-    this.costLibraryImportPopup.costLibraryImportOptions = CostLibraryImportPopupComponent.deepCopy(this.costLibraryImportOptions);
+    //this.costLibraryImportPopup.costLibraryImportOptions = CostLibraryImportPopupComponent.deepCopy(this.costLibraryImportOptions);
+    this.costLibraryImportPopup.costLibraryImportOptions = this.costLibraryImportOptions;
     this.costLibraryImportModal.show();
   }
 
   closeCostLibraryImportModal(options: CostLibraryImportOptions) {
     if (options) {
       this.costLibraryImportOptions = options;
-      let columns = options.mappedFields.join(',');
-      let hasHeaders = options.hasColumnHeadings;
-      this.importItems(options.file, columns, hasHeaders);
+      this.importItems(options);
     }
     this.costLibraryImportModal.hide();
   }
@@ -1530,8 +1544,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   get costLibraryImportModalStyle(): { [key: string]: string } {
-    let width = 640;
-    let height = 555;
+    let width = 1024;
+    let height = 786;
     return {
       width: width + 'px',
       left: 'calc(50% - ' + width / 2 + 'px)',
