@@ -6,7 +6,7 @@ import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 describe('TakeoffOrchestrator Reducer', () => {
   it('should set takeoffResultInformation when takeoffCreated()', () => {
     const takeoffInformation = {
-      estimateLineItem: { id: '1' } as EstimateLineItem,
+      estimateLineItems: [{ id: '1' } as EstimateLineItem],
       annotationGroup: { id: '3' } as AnnotationGroup,
     };
     const action = TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffInformation });

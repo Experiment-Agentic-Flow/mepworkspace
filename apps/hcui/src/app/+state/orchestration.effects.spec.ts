@@ -62,7 +62,7 @@ describe('Orchestration effects', () => {
 
     const annotationsFacadeStub: AnnotationsFacade = <any>{
       deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {},
-      currentAnnotation$: of()
+      currentAnnotation$: of(),
     };
 
     const estimateTakeoffFacadeStub = <any>{
@@ -1087,7 +1087,7 @@ describe('Orchestration effects', () => {
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.takeoffCreated({
-          takeoffInformation: { estimateLineItem: estimateLineItem, annotationGroup: annotationGroup },
+          takeoffInformation: { estimateLineItems: [estimateLineItem], annotationGroup: annotationGroup },
         }),
       });
 
@@ -1143,7 +1143,7 @@ describe('Orchestration effects', () => {
     it('should return setIsLineItemDescriptionUniqueError and saveAnnotationsFailure on takeoffError when descriptionNotUniqueError is true', () => {
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.takeoffError({
-          takeoffErrorInformation: { descriptionNotUniqueError: true, isAssembly: false, isAutomaticFitting: false },
+          takeoffErrorInformation: { descriptionNotUniqueError: true },
         }),
       });
 
@@ -1158,10 +1158,11 @@ describe('Orchestration effects', () => {
     });
 
     [
-      { descriptionNotUniqueError: false, isAssembly: false, isAutomaticFitting: false },
-      { descriptionNotUniqueError: null, isAssembly: false, isAutomaticFitting: false },
-      { descriptionNotUniqueError: undefined, isAssembly: false, isAutomaticFitting: false },
-      { isAssembly: false, isAutomaticFitting: false },
+      { descriptionNotUniqueError: false },
+      { descriptionNotUniqueError: null },
+      { descriptionNotUniqueError: undefined },
+      null,
+      undefined,
     ].forEach((takeoffErrorInformation) => {
       it('should return saveTakeoffBySagaError and saveAnnotationsFailure on takeoffError when descriptionNotUniqueError is false/undefined', () => {
         actions$ = hot('a', {

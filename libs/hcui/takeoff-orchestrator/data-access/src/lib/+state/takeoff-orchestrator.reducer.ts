@@ -6,7 +6,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 export const TAKEOFFORCHESTRATOR_KEY = 'takeoffOrchestrator';
 
 export interface TakeoffOrchestratorState {
-  takeoffResultInformation: { estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup };
+  takeoffResultInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup };
   takeoffErrorInformation: { descriptionNotUniqueError?: boolean };
 }
 
