@@ -26,23 +26,23 @@ test.describe('Element Selector basic tests', () => {
   });
 
   test('Test should check if the page is running', async ({ page }) => {
-  expect(page.url()).toContain(localhost);
+    expect(page.url()).toContain(localhost);
   });
 
   test('Test if the number of filters is different for flowpath open mode', async ({ page }) => {
-  const computedUrl = pageObject.computeUrl(accessToken);
-  await page.goto(computedUrl);
+    const computedUrl = pageObject.computeUrl(accessToken);
+    await page.goto(computedUrl);
 
-  const filters = await pageObject.getFilters();
-  expect(await filters.count()).toBe(2);
+    const filters = await pageObject.getFilters();
+    expect(await filters.count()).toBe(2);
   });
 
   test('Test if a correct discipline and a correct shape is preselected', async ({ page }) => {
-    const selectedDiscipline= "Sheet Metal";
-    const selectedShape= "Rectangular" ;
-    const discipline  = await pageObject.getFilter(pageObject.disciplineId);
+    const selectedDiscipline = 'Sheet Metal';
+    const selectedShape = 'Rectangular';
+    const discipline = await pageObject.getFilter(pageObject.disciplineId);
     const shape = await pageObject.getFilter(pageObject.shapeId);
-    const computedUrl = pageObject.computeUrl(accessToken,null,null, null, null,selectedDiscipline,selectedShape );
+    const computedUrl = pageObject.computeUrl(accessToken, null, null, null, null, selectedDiscipline, selectedShape);
     await page.goto(computedUrl);
 
     await expect(shape).toHaveClass(ClassNames.disabledClass);
@@ -52,58 +52,58 @@ test.describe('Element Selector basic tests', () => {
   });
 
   test('Test should check if the filters are correctly displayed', async () => {
-  const discipline = await pageObject.getFilterInput(pageObject.disciplineId);
-  const shape = await pageObject.getFilter(pageObject.shapeId);
-  const fittings = await pageObject.getFilterInput(pageObject.fittingId);
+    const discipline = await pageObject.getFilterInput(pageObject.disciplineId);
+    const shape = await pageObject.getFilter(pageObject.shapeId);
+    const fittings = await pageObject.getFilterInput(pageObject.fittingId);
 
-  expect(await discipline.inputValue()).toBe('Piping');
-  expect(await fittings.inputValue()).toBe('Bend');
-  await expect(shape).toHaveClass(ClassNames.disabledClass);
+    expect(await discipline.inputValue()).toBe('Piping');
+    expect(await fittings.inputValue()).toBe('Bend');
+    await expect(shape).toHaveClass(ClassNames.disabledClass);
   });
 
   test('Test should check if the buttons are correctly displayed', async () => {
-  const placeButton = await pageObject.getPlaceButton();
-  const cancelButton = await pageObject.getCloseButton();
-  const noOfProperties = await pageObject.getNoOfProperties();
+    const placeButton = await pageObject.getPlaceButton();
+    const cancelButton = await pageObject.getCloseButton();
+    const noOfProperties = await pageObject.getNoOfProperties();
 
-  await expect(cancelButton).not.toHaveClass(ClassNames.disabledClass);
-  await expect(placeButton).toHaveClass(ClassNames.disabledClass);
+    await expect(cancelButton).not.toHaveClass(ClassNames.disabledClass);
+    await expect(placeButton).toHaveClass(ClassNames.disabledClass);
 
-  await pageObject.selectProperties(noOfProperties);
+    await pageObject.selectProperties(noOfProperties);
 
-  await expect(placeButton).not.toHaveClass(ClassNames.disabledClass);
+    await expect(placeButton).not.toHaveClass(ClassNames.disabledClass);
   });
 
   test('Test if the TAB elements order is correct', async () => {
-  const producLineSearchBox = await pageObject.getSearchBox(0);
-  const fittingFilter = await pageObject.getFilter(pageObject.fittingId);
-  const noOfProperties = await pageObject.getNoOfProperties();
+    const producLineSearchBox = await pageObject.getSearchBox(0);
+    const fittingFilter = await pageObject.getFilter(pageObject.fittingId);
+    const noOfProperties = await pageObject.getNoOfProperties();
 
-  await pageObject.selectProperties(noOfProperties);
+    await pageObject.selectProperties(noOfProperties);
 
-  await pageObject.clickAway();
-  await pageObject.pressKey('Tab');
+    await pageObject.clickAway();
+    await pageObject.pressKey('Tab');
 
-  await expect(fittingFilter).toHaveClass(ClassNames.focusedClass);
+    await expect(fittingFilter).toHaveClass(ClassNames.focusedClass);
 
-  await pageObject.pressKey('Tab');
+    await pageObject.pressKey('Tab');
 
-  await expect(producLineSearchBox).toHaveClass(ClassNames.focusedClass);
+    await expect(producLineSearchBox).toHaveClass(ClassNames.focusedClass);
   });
 
   test('Test if the tooltip is visible', async () => {
-  const symbol = await pageObject.getDiameterSign();
+    const symbol = await pageObject.getDiameterSign();
 
-  await symbol.hover();
+    await symbol.hover();
 
-  const tooltip = await pageObject.getTooltip();
+    const tooltip = await pageObject.getTooltip();
 
-  await expect(tooltip).not.toHaveClass(ClassNames.invisibleClass);
+    await expect(tooltip).not.toHaveClass(ClassNames.invisibleClass);
   });
 
   test('Test if the properties text box is disabled before selecting a product line', async () => {
-  const propertyTextbox = await pageObject.getPropertyTextbox(0);
+    const propertyTextbox = await pageObject.getPropertyTextbox(0);
 
-  await expect(propertyTextbox).toHaveClass(ClassNames.disabledClass);
+    await expect(propertyTextbox).toHaveClass(ClassNames.disabledClass);
   });
 });
