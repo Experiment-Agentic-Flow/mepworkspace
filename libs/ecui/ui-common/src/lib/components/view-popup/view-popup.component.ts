@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { HashMap, TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { ViewInfo, ViewInfoType, ViewOperationData, ViewInfoOperations, ViewColumnInfo } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info";
+import { ViewInfo, ViewInfoType, ViewOperationData, ViewInfoOperations, ViewColumnInfo, ViewInfoKeys } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info";
 import { TextInputLogic, TextInputValidator } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { DropdownItem } from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
@@ -237,6 +237,10 @@ export class ViewPopupComponent {
         if (!this.yesReplace) {
           // Clone and add
           vpd.clone = this.cloneViewAndCopyValues(this.view, {name: this.name.value, type: this.selectedViewType});
+          // if moved from the special home into user, ItemTotalsByWbs views lose their status
+          if (vpd.clone.key == ViewInfoKeys.ItemTotalsByWbs)
+            vpd.clone.key = "";
+
           this.views.push(vpd.clone);
         } else {
           // Find and copy
