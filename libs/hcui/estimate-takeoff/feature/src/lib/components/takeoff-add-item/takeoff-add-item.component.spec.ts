@@ -406,6 +406,49 @@ describe('TakeoffAddItemComponent', () => {
       expect(spyOnCreateLineItem).toHaveBeenCalledWith(component.estimateLineItem);
     });
 
+    [
+      {
+        shouldSaveAnnotation: true,
+        annotationGroupId: 'annotationGroupId',
+      },
+      {
+        shouldSaveAnnotation: false,
+        annotationGroupId: null,
+      },
+    ].forEach((testCase) => {
+      it(`should set shouldSaveAnnotation based on the existence of an annotation`, () => {
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        const spyOnCreateLineItem = spyOn(estimateTakeoffFacade, 'createLineItem');
+        spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(false));
+
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.estimateLineItem = <EstimateLineItem>{
+          estimateId: '992923',
+        };
+        component.annotationGroupId = testCase.annotationGroupId;
+        component.itemQuantity = <any>{ quantityForm: { valid: true } };
+        component.isDevAddTakeoffSagaEnabled = false;
+        component.addTakeoffForm = new FormBuilder().group({
+          ...component.estimateLineItem,
+        });
+        spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+        spyOn(component.takeoffCommitted, 'emit');
+
+        component.onCommit();
+
+        expect(component.isFormSubmitted).toBe(false);
+        expect(component.estimateLineItem.annotationGroupId).toEqual(component.annotationGroupId);
+
+        expect(spyOnCreateLineItem).toHaveBeenCalledTimes(1);
+        expect(spyOnCreateLineItem).toHaveBeenCalledWith(component.estimateLineItem);
+        expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: testCase.shouldSaveAnnotation });
+      });
+    })
+
     it('should call generateAutoFittingsWithLineItems when generateAutomaticFittings is true', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const spyOngenerateAutoFittings = spyOn(estimateTakeoffFacade, 'generateAutoFittingsWithLineItems');

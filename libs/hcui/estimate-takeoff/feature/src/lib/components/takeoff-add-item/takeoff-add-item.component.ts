@@ -294,7 +294,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
     } else {
-      this.shouldSaveAnnotation = true;
+      this.shouldSaveAnnotation = this.annotationGroupId != null ? true : false;
       this.estimateTakeoffFacade.createLineItem(this.estimateLineItem);
     }
   }

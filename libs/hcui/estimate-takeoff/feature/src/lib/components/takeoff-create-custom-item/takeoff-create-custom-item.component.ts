@@ -227,6 +227,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   }
 
   onSubmit() {
+    debugger
     this.isSubmitted = true;
 
     if (this.isSubmitDisabled || this.itemForm.invalid) return;
@@ -267,7 +268,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
     } else {
-      this.shouldSaveAnnotation = true;
+      this.shouldSaveAnnotation = this.annotationGroupId != null ? true : false;
       this.estimateTakeoffFacade.createLineItem(customLineItem);
     }
   }

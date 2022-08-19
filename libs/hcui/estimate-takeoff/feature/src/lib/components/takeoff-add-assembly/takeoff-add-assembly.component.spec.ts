@@ -623,7 +623,7 @@ describe('TakeoffAddAssemblyComponent', () => {
   describe('onCommitButtonClicked', () => {
     it('should not set the assembly properties and execute the calls if form is null', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -633,12 +633,12 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onCommitButtonClicked();
 
       expect(component.isFormSubmitted).toBe(true);
-      expect(ceateAssemblySpy).not.toHaveBeenCalled();
+      expect(createAssemblySpy).not.toHaveBeenCalled();
     });
 
     it('should not set the assembly properties and execute the calls if form is invalid', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -648,14 +648,14 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onCommitButtonClicked();
 
       expect(component.isFormSubmitted).toBe(true);
-      expect(ceateAssemblySpy).not.toHaveBeenCalled();
+      expect(createAssemblySpy).not.toHaveBeenCalled();
     });
 
     it('should not submit form if line item have errors', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(false);
       estimateTakeoffFacade.isLineItemError$ = of(true);
-      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -684,12 +684,12 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onCommitButtonClicked();
 
       expect(component.isFormSubmitted).toBe(false);
-      expect(ceateAssemblySpy).toHaveBeenCalledTimes(1);
+      expect(createAssemblySpy).toHaveBeenCalledTimes(1);
     });
 
     it('should not set the assembly properties and execute the calls if count control is not valid', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -701,12 +701,12 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onCommitButtonClicked();
 
       expect(component.isFormSubmitted).toBe(true);
-      expect(ceateAssemblySpy).not.toHaveBeenCalled();
+      expect(createAssemblySpy).not.toHaveBeenCalled();
     });
 
     it('should not set the assembly properties and execute the calls if length control is not valid', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -718,13 +718,13 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.onCommitButtonClicked();
 
       expect(component.isFormSubmitted).toBe(true);
-      expect(ceateAssemblySpy).not.toHaveBeenCalled();
+      expect(createAssemblySpy).not.toHaveBeenCalled();
     });
 
     it('should set the assembly properties and execute the service calls when success', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(true);
-      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -762,15 +762,72 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
       expect(component.estimateLineItem.annotationGroupId).toEqual(component.annotationGroupId);
 
-      expect(ceateAssemblySpy).toHaveBeenCalledTimes(1);
-      expect(ceateAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
-      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
+      expect(createAssemblySpy).toHaveBeenCalledTimes(1);
+      expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
+      expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: true });
+    });
+
+    [
+      {
+        shouldSaveAnnotation: true,
+        annotationGroupId: 'annotationGroupId',
+      },
+      {
+        shouldSaveAnnotation: false,
+        annotationGroupId: null,
+      },
+    ].forEach((testCase) => {
+      it(`should set shouldSaveAnnotation based on the existence of an annotation`, () => {
+        const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        estimateTakeoffFacade.isLineItemCreated$ = of(true);
+        const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+
+        const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.estimateLineItem = <EstimateLineItem>{
+          isAssembly: true,
+          estimateId: '992923',
+        };
+        component.annotationGroupId = testCase.annotationGroupId;
+        component.isDevAddTakeoffSagaEnabled = false;
+
+        const valueSubject = new Subject();
+        const countControl = {
+          value: 2,
+          invalid: false,
+          valueChanges: valueSubject,
+        };
+        const lengthControl = {
+          value: 15,
+          invalid: false,
+          valueChanges: valueSubject,
+        };
+
+        spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+        spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
+        spyOn(component.takeoffCommitted, 'emit');
+        component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
+        countControl.valueChanges.next(2);
+        lengthControl.valueChanges.next(7);
+
+        component.onCommitButtonClicked();
+
+        expect(component.isFormSubmitted).toBe(false);
+        expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
+        expect(component.estimateLineItem.annotationGroupId).toEqual(component.annotationGroupId);
+
+        expect(createAssemblySpy).toHaveBeenCalledTimes(1);
+        expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
+        expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: testCase.shouldSaveAnnotation });
+      });
     });
 
     it('should display toast error and stop spinner when an error happens during commit', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(false);
-      const ceateAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
       const toastService = TestBed.inject(ToastService);
 
       spyOn(toastService, 'error');
@@ -802,7 +859,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(component.isFormSubmitted).toBe(true);
       expect(component.showBusy).toBe(false);
 
-      expect(ceateAssemblySpy).not.toHaveBeenCalled();
+      expect(createAssemblySpy).not.toHaveBeenCalled();
       expect(toastService.error).toHaveBeenCalledWith('en.estimateTakeoff.insertItem.failedInsert');
     });
 
