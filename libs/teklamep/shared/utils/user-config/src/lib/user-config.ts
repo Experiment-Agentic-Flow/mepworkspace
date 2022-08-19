@@ -293,7 +293,7 @@ export class UserConfig {
       !!window[this.inputObjectName][this.wpfShapeUrlParam].toString();
 
     this.shape = this.isShapeGiven
-      ? window[this.InputObjectName][this.wpfShapeUrlParam]
+      ? window[this.InputObjectName][this.wpfShapeUrlParam].toString().toLowerCase()
       : undefined;
 
     this.accessToken = window[this.inputObjectName][wpfAccessToken]
