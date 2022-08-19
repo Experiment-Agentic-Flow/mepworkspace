@@ -29,7 +29,7 @@
         <text-input [id]="'name'" #nameEditor [textInput]="name" [includeMagicLabel]="true" label="{{tl('clLabel')}}"
           placeHolder="" [maxLength]="consts.maxLengths.costLibraryName + 1" [title]="name.value"
           [isCssTextInput]="true" (initialized)="nameEditor.autoFocus(false)" [restoreFocusOnError]="false"
-          [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
+          [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true" [asterisk]="true">
         </text-input>
       </div>
 

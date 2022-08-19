@@ -132,7 +132,7 @@ export class AssembliesEffects {
         this.assetManagerService
           .saveAssembly(action.folderName, selectedFolder.path, sessionToken.name, sessionToken.accessToken)
           .pipe(
-            map((item) => {
+            map(() => {
               this.toastService.success(
                 this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
               );

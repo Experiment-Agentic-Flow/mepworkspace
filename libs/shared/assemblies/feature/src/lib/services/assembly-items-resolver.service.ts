@@ -5,12 +5,11 @@ import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import { mapTo, take } from 'rxjs/operators';
 
-
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyItemsResolverService implements Resolve<boolean> {
-  constructor(private actions$: Actions, private assembliesFacade: AssembliesFacade) { }
+  constructor(private actions$: Actions, private assembliesFacade: AssembliesFacade) {}
 
   resolve() {
     this.assembliesFacade.selectedAssembly$.pipe(take(1)).subscribe((selectedAssembly) => {

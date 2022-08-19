@@ -14,6 +14,7 @@ export class EstimatesFacade {
   allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
   error$ = this.store.pipe(select(estimatesQuery.getError));
   seletedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
+  selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
   deletedEstimate$ = this.store.pipe(select(estimatesQuery.getDeletedEstimateId));
   createdEstimate$ = this.store.pipe(select(estimatesQuery.getCreatedEstimateId));
   getUpdated$ = this.store.pipe(select(estimatesQuery.getUpdated));

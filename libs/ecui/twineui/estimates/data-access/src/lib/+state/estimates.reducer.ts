@@ -22,6 +22,7 @@ export interface EstimatesState {
   deletedEstimateId?: string;
   createdEstimateId?: string;
   updated?: MEPEstimateDto;
+  selectedId?: string;
 }
 
 export interface EstimatesPartialState {
@@ -30,7 +31,8 @@ export interface EstimatesPartialState {
 
 export const initialEstimatesState: EstimatesState = {
   list: [],
-  loaded: false
+  loaded: false,
+  selectedId: null,
 };
 
 export function estimatesReducer(state: EstimatesState = initialEstimatesState, action: EstimatesAction): EstimatesState {
@@ -58,13 +60,15 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
         state = {
           ...state,
           createdEstimateId: action.payload.id,
-          list: [...state.list, action.payload]
+          list: [...state.list, action.payload],
+          selectedId: action.payload.id,
         }
       }
       else {
         state = {
           ...state,
           createdEstimateId: undefined,
+          selectedId: null,
           error: new EstimateError("create", "estimateAlreadyExists")
         }
       }
@@ -136,6 +140,7 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
+        selectedId: action.payload.id,
         selectedEstimate: action.payload
       };
       break;

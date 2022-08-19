@@ -4,6 +4,9 @@ import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localsto
 import { AppAction, AppActionTypes } from './app.actions';
 import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/ecui/estimates/data-access';
+import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
+import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
 // a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
@@ -47,7 +50,15 @@ export class ClearToken implements Action {
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const keys = [MEP_AUTHENTICATE_FEATURE_KEY, 'libraries', CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY];
+    const keys = [
+      MEP_AUTHENTICATE_FEATURE_KEY,
+      'libraries',
+      CUSTOMER_FEATURE_KEY,
+      LICENSE_FEATURE_KEY,
+      ESTIMATES_FEATURE_KEY,
+      DRAWINGS_FEATURE_KEY,
+      SCALES_FEATURE_KEY,
+    ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
       const rehydratedState = rehydrateApplicationState([action.payload], localStorage, (k) => k, true);
