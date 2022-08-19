@@ -849,7 +849,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
           const commitButton = fixture.debugElement.query(By.css('#submitButton'));
           commitButton.nativeElement.click(new Event('click'));
-          debugger
+
           expect(component.isSubmitted).toBeFalsy();
         });
 
