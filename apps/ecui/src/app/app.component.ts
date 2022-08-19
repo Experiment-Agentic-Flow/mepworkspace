@@ -31,6 +31,7 @@ export class AppComponent implements OnInit {
   menuData = null;
   menuItems: any[] = null;
   featureMenuItems: any[] = [];
+  graphicalTakeoffMenuItems: any[] = [];
   // TODO: Uncomment if used
   //showBusy$: Observable<boolean>;
   featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -42,6 +43,7 @@ export class AppComponent implements OnInit {
 
   estimateURL: string;
   projectURL: string;
+  drawingsURL: string;
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -88,6 +90,7 @@ export class AppComponent implements OnInit {
   ) {
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
+    this.drawingsURL = '/drawings';
 
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
@@ -308,6 +311,25 @@ export class AppComponent implements OnInit {
         id: 'left-nav-menu-item-project',
       },
     ];
+
+    this.graphicalTakeoffMenuItems = [
+      {
+        text: this.translation.translate('drawings.title'),
+        link: '/drawings',
+        icon: 'assignment',
+        selected: true,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-drawings',
+      },
+      {
+        text: this.translation.translate('takeoff.title'),
+        link: '/drawings',
+        icon: 'launch_new',
+        selected: false,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-takeoff',
+      },
+    ]
   }
 
   // private addEstimateToFeatureMenu() {

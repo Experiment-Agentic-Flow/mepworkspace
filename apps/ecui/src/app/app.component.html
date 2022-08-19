@@ -101,7 +101,7 @@
       <div
         id="menu"
         class="col-auto disableSelection"
-        *ngIf="!isModal && (featureFlagLoaded$ | async)"
+        *ngIf="!isModal && (featureFlagLoaded$ | async) && !location.path().match(this.drawingsURL)"
         style="background-color: #0E416C"
         [style.width]="menuWidth"
       >
@@ -139,6 +139,32 @@
           </div>
         </div>
       </div>
+
+      <div
+      id="menu"
+      class="col-auto disableSelection"
+      *ngIf="!isModal && location.path().match(this.drawingsURL)"
+      style="background-color: #0E416C"
+      [style.width]="menuWidth"
+    >
+      <feature-toggle-provider [features]="featureFlagData$ | async">
+        <div *ngFor="let item of graphicalTakeoffMenuItems">
+          <div
+            *featureToggle="item.featureName"
+            id="{{ item.id }}"
+            [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
+            routerLink="{{ item.link }}"
+            (click)="clickMenu(item.text)"
+            tabindex="0"
+            (keyup)="onKeyMenu($event, item.text, item.link)"
+            [title]="isMenuExpanded ? '' : item.text"
+          >
+            <div style="display:inline-block;"><i [ngClass]="'menu-icon ticons ticons-' + item.icon"></i></div>
+            <div class="menu-link">{{ item.text }}</div>
+          </div>
+        </div>
+      </feature-toggle-provider>
+    </div>
       <!-- general.css controls overflow -->
       <!-- Snackbar requires relative position -->
       <div *ngIf="!isSignOut" id="content" class="col overflow-hidden">

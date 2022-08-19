@@ -21,7 +21,7 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 class CostTypeQueueElement {
   row: EditingCostTypeRow;
   order: number;
-  constructor(row, order) {
+  constructor(row: EditingCostTypeRow, order: number) {
     this.row = row;
     this.order = order;
   }
@@ -71,7 +71,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.loadDataOnlyForTheFirstTime = this.costtypefacade.allCosttypes$.subscribe((allCostTypes) => {
       this.setUpCostTypes([...allCostTypes]);
-      this.allCostTypes.sort((a, b) => {return a.costType.order - b.costType.order;});
+      this.allCostTypes.sort((a, b) => {return a.costType?.order - b.costType?.order;});
       this.allCostTypes = [...this.allCostTypes];
       if (allCostTypes && allCostTypes.length > 0) {
         this.loadDataOnlyForTheFirstTime.unsubscribe();

@@ -23,11 +23,11 @@ describe('FolderTreeComponent', () => {
       get folders$() {
         return of();
       },
-      loadFolders() { },
-      createFolder() { },
-      unloadFolders() { },
-      deleteFolder() { },
-      selectedFolderChanged() { }
+      loadFolders() {},
+      createFolder() {},
+      unloadFolders() {},
+      deleteFolder() {},
+      selectedFolderChanged() {},
     };
 
     TestBed.configureTestingModule({
@@ -40,24 +40,38 @@ describe('FolderTreeComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
         },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() { } }) },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
   });
 
   describe('onSelectionChanged', () => {
-    it('should emit the row selection event when call onSelectionChanged', () => {
+    it('should call assembliesFacade selectedFolderChanged if is only one row selected', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
-      const spyOnselectedFolderChanged = spyOn(assembliesFacade, 'selectedFolderChanged');
+      const spyOnSelectedFolderChanged = spyOn(assembliesFacade, 'selectedFolderChanged');
 
       const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
-      component.onSelectionChanged(<any>{ selectedRowKeys: [assembliesFolders] });
+      component.onSelectionChanged(<any>{ selectedRowsData: [assembliesFolders] });
       fixture.detectChanges();
 
-      expect(spyOnselectedFolderChanged).toHaveBeenCalledTimes(1);
+      expect(spyOnSelectedFolderChanged).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call assembliesFacade selectedFolderChanged if is more than one row selected', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+      const spyOnSelectedFolderChanged = spyOn(assembliesFacade, 'selectedFolderChanged');
+
+      const assembliesFolders: AssemblyFolder[] = [<any>{ folderName: 'Folder 1' }, <any>{ folderName: 'Folder 2' }];
+
+      component.onSelectionChanged(<any>{ selectedRowsData: assembliesFolders });
+      fixture.detectChanges();
+
+      expect(spyOnSelectedFolderChanged).toHaveBeenCalledTimes(0);
     });
   });
 
