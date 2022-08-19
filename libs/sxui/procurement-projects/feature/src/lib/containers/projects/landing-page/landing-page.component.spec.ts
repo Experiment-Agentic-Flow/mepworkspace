@@ -143,8 +143,8 @@ describe('LandingPageComponent', () => {
 
         fixture.detectChanges();
 
-        expect(component.cardModel).not.toBeNull();
-        expect(component.cardModel.totalsText).toEqual(`${test.count} BOMS`);
+        expect(component.bomsCardModel).not.toBeNull();
+        expect(component.bomsCardModel.totalsText).toEqual(`${test.count} BOMS`);
       });
     });
 
@@ -162,8 +162,8 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.cardModel).not.toBeNull();
-      expect(component.cardModel.totalsText).toEqual('1 BOM');
+      expect(component.bomsCardModel).not.toBeNull();
+      expect(component.bomsCardModel.totalsText).toEqual('1 BOM');
     });
   });
 
