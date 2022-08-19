@@ -125,12 +125,13 @@ describe('AssetManagerService', () => {
   //   expect(deleteItemSpy).toHaveBeenCalled();
   // });
 
-  it('should save assembly when saveAssembly is called', fakeAsync(function(){
+  it('should save assembly when saveAssembly is called', fakeAsync(function () {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-    const saveAssemblySpy = spyOn(assetManagerConfig, 'saveAssembly');
 
-    assembliesService.saveAssembly("name", "folderPath", "username", "accessToken");
+    const saveAssemblySpy = spyOn(assetManagerConfig, 'saveAssembly').and.returnValue(Promise.resolve(true));
+
+    assembliesService.saveAssembly('name', 'folderPath', 'username', 'accessToken');
     expect(saveAssemblySpy).toHaveBeenCalled();
   }));
 

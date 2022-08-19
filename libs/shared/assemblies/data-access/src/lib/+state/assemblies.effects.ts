@@ -4,10 +4,13 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, exhaustMap, map, switchMap } from 'rxjs/operators';
+import { catchError, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
 import * as AssembliesActions from './assemblies.actions';
+import { Router } from '@angular/router';
+import { AssembliesFacade } from './assemblies.facade';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Injectable()
 export class AssembliesEffects {
@@ -62,8 +65,9 @@ export class AssembliesEffects {
   loadAssemblyItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.loadAssemblyItems),
-      switchMap((action) =>
-        this.assetManagerService.openAssembly(action.selectedAssemblyId, 'accessToken').pipe(
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+      switchMap(([action, sessionToken]) =>
+        this.assetManagerService.openAssembly(action.selectedAssemblyId, sessionToken.accessToken).pipe(
           map((items) => {
             const assemblyItems: AssemblyItem[] = [];
 
@@ -105,6 +109,40 @@ export class AssembliesEffects {
             return of(AssembliesActions.getAssemblyFailure({ error }));
           })
         )
+      )
+    )
+  );
+
+  createAssembly$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.createAssembly),
+        switchMap(() => {
+          return this.assetManagerService.createAssembly().pipe(tap(() => this.router.navigate(['assembly-builder'])));
+        })
+      ),
+    { dispatch: false }
+  );
+
+  saveAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.saveAssembly),
+      withLatestFrom(this.assembliesFacade.selectedFolder$, this.mepAuthenticateFacade.sessionToken$),
+      switchMap(([action, selectedFolder, sessionToken]) =>
+        this.assetManagerService
+          .saveAssembly(action.folderName, selectedFolder.path, sessionToken.name, sessionToken.accessToken)
+          .pipe(
+            map(() => {
+              this.toastService.success(
+                this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
+              );
+              return AssembliesActions.saveAssemblySuccess();
+            }),
+            catchError((error) => {
+              this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
+              return of(AssembliesActions.saveAssemblyFailure({ error }));
+            })
+          )
       )
     )
   );
@@ -170,6 +208,9 @@ export class AssembliesEffects {
     private assetManagerService: AssetManagerService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private assembliesService: AssembliesService
+    private assembliesService: AssembliesService,
+    private assembliesFacade: AssembliesFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private router: Router
   ) {}
 }

@@ -143,8 +143,8 @@ describe('LandingPageComponent', () => {
 
         fixture.detectChanges();
 
-        expect(component.cardModel).not.toBeNull();
-        expect(component.cardModel.totalsText).toEqual(`${test.count} BOMS`);
+        expect(component.bomsCardModel).not.toBeNull();
+        expect(component.bomsCardModel.totalsText).toEqual(`${test.count} BOMS`);
       });
     });
 
@@ -162,8 +162,18 @@ describe('LandingPageComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.cardModel).not.toBeNull();
-      expect(component.cardModel.totalsText).toEqual('1 BOM');
+      expect(component.bomsCardModel).not.toBeNull();
+      expect(component.bomsCardModel.totalsText).toEqual('1 BOM');
+    });
+
+    it('should create bomsCard component', () => {
+      expect(component.bomsCardModel).toBeTruthy();
+      expect(component.bomsCardModel).toEqual({ title: "procurementProjects.boms", image: "bom", totalsText: "" })
+    });
+
+    it('should create ordersCard component', () => {
+      expect(component.ordersCardModel).toBeTruthy();
+      expect(component.ordersCardModel).toEqual({ title: "procurementProjects.orders", image: "orders", totalsText: "" })
     });
   });
 

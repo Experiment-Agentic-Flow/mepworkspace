@@ -1,4 +1,4 @@
-import { AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -6,11 +6,12 @@ import * as AssembliesActions from './assemblies.actions';
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
-  folders: AssemblyFolder[],
-  assemblyItems: AssemblyItem[],
-  selectedFolder: AssemblyFolder,
-  error: any,
-  saveFolderStatus: string
+  folders: AssemblyFolder[];
+  assemblyItems: AssemblyItem[];
+  selectedFolder: AssemblyFolder;
+  selectedAssembly: Assembly;
+  error: any;
+  saveFolderStatus: string;
 }
 
 export interface AssembliesPartialState {
@@ -21,8 +22,9 @@ export const initialState: AssembliesState = {
   folders: [],
   assemblyItems: [],
   selectedFolder: null,
+  selectedAssembly: null,
   error: null,
-  saveFolderStatus: null
+  saveFolderStatus: null,
 };
 
 const assembliesReducer = createReducer(
@@ -33,7 +35,7 @@ const assembliesReducer = createReducer(
     //Map based on id to exclude duplicate folders
     //Set unique folders into state
     const allFolders = action.folders.concat(state.folders);
-    const uniqueFolders = [...new Map(allFolders.map(folder => [folder.id, folder])).values()];
+    const uniqueFolders = [...new Map(allFolders.map((folder) => [folder.id, folder])).values()];
     return {
       ...state,
       folders: [...uniqueFolders],
@@ -48,13 +50,13 @@ const assembliesReducer = createReducer(
     ...state,
     folders: action.addToState ? [action.newFolder, ...state.folders] : [...state.folders],
     error: null,
-    saveFolderStatus: FolderStatusMode.Done
+    saveFolderStatus: FolderStatusMode.Done,
   })),
 
   on(AssembliesActions.createFolderFailure, (state, action) => ({
     ...state,
     error: action.error,
-    saveFolderStatus: FolderStatusMode.Pending
+    saveFolderStatus: FolderStatusMode.Pending,
   })),
 
   on(AssembliesActions.resetError, (state) => ({
@@ -64,9 +66,9 @@ const assembliesReducer = createReducer(
 
   on(AssembliesActions.unloadFolders, (state, action) => ({
     ...state,
-    folders: (state.folders.filter((obj) => {
-      return obj.parentId !== action.parentFolderId
-    }))
+    folders: state.folders.filter((obj) => {
+      return obj.parentId !== action.parentFolderId;
+    }),
   })),
 
   on(AssembliesActions.addAssemblyItemSuccess, (state, action) => ({
@@ -77,10 +79,14 @@ const assembliesReducer = createReducer(
     ...state,
     assemblyItems: [],
   })),
-
   on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
     ...state,
     assemblyItems: [...action.items],
+  })),
+  on(AssembliesActions.createAssembly, (state) => ({
+    ...state,
+    assemblyItems: [],
+    selectedAssembly: null,
   })),
   on(AssembliesActions.deleteFolderSuccess, (state, action) => {
     let deletedFolders = new Array<string>();
@@ -95,11 +101,10 @@ const assembliesReducer = createReducer(
       for (let i = 0; i < stateFolders.length; i++) {
         const item = stateFolders[i];
 
-        if (deletedFolders.find(folderId => folderId === item.id)) {
+        if (deletedFolders.find((folderId) => folderId === item.id)) {
           stateFolders.splice(i, 1);
           i--;
-        }
-        else if (deletedFolders.find(folderId => folderId === item.parentId)) {
+        } else if (deletedFolders.find((folderId) => folderId === item.parentId)) {
           toBeDeleted.push(item.id);
           stateFolders.splice(i, 1);
           i--;
@@ -110,13 +115,17 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       folders: [...stateFolders],
-      selectedFolder: null
-    }
+      selectedFolder: null,
+    };
   }),
   on(AssembliesActions.selectFolder, (state, action) => ({
     ...state,
-    selectedFolder: action.folder
+    selectedFolder: action.folder,
   })),
+  on(AssembliesActions.selectAssembly, (state, action) => ({
+    ...state,
+    selectedAssembly: action.assembly,
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
