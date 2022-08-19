@@ -34,6 +34,7 @@ describe('UserConfig', () => {
           preselectedComponentGroup: 'testPreselectedComponentGroup',
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
+          shape: 'testShape',
           isEditMode: true,
           featureFlags: '{"test":true}',
           commonProperties: '{"productLine":"SANHA Therm"}',
@@ -48,9 +49,11 @@ describe('UserConfig', () => {
         'testPreselectedComponentGroup',
         'testPreselectedProductType',
         'testdiscipline',
+        'testshape',
         { test: true },
         { productLine: 'SANHA Therm' },
         'inputObject',
+        true,
         true,
         true,
         'true',
@@ -66,9 +69,11 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         undefined,
+        undefined,
         {},
         {},
         'inputObject',
+        false,
         false,
         false,
         'false',
@@ -84,9 +89,11 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         undefined,
+        undefined,
         {},
         {},
         'inputObject',
+        false,
         false,
         false,
         '',
@@ -102,9 +109,11 @@ describe('UserConfig', () => {
         undefined,
         undefined,
         undefined,
+        undefined,
         {},
         {},
         'wrongInputObjectName',
+        false,
         false,
         false,
         '',
@@ -123,10 +132,12 @@ describe('UserConfig', () => {
         preselectedComponentGroup,
         preselectedProductType,
         discipline,
+        shape,
         featureFlags,
         commonProperties,
         inputObjectName,
-        isDisciplineGiven,
+        isDisciplineGiven, 
+        isShapeGiven,
         isEditMode,
         consent,
         content,
@@ -147,8 +158,10 @@ describe('UserConfig', () => {
         expect(UserConfig.PreselectedComponentGroup).toBe(preselectedComponentGroup);
         expect(UserConfig.PreselectedProductType).toBe(preselectedProductType);
         expect(UserConfig.Discipline).toBe(discipline);
+        expect(UserConfig.Shape).toBe(shape);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
+        expect(UserConfig.IsShapeGiven).toBe(isShapeGiven);
         expect(UserConfig.FeatureFlags).toEqual(featureFlags);
         expect(UserConfig.CommonProperties).toEqual(commonProperties);
         expect(resultObjectName).toBe(resultObject);
