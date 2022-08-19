@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { AssembliesService } from '../services/assemblies.service';
 import { AssetManagerService } from '../services/assetmanager.service';
 import * as AssembliesActions from './assemblies.actions';
@@ -113,14 +113,14 @@ export class AssembliesEffects {
     )
   );
 
-  createAssembly$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssembliesActions.createAssembly),
-      switchMap(() => {
-        return this.assetManagerService.createAssembly().pipe(
-          tap(() => this.router.navigate(['assembly-builder'])))
-      })
-    ),
+  createAssembly$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(AssembliesActions.createAssembly),
+        switchMap(() => {
+          return this.assetManagerService.createAssembly().pipe(tap(() => this.router.navigate(['assembly-builder'])));
+        })
+      ),
     { dispatch: false }
   );
 
@@ -139,16 +139,13 @@ export class AssembliesEffects {
               return AssembliesActions.saveAssemblySuccess();
             }),
             catchError((error) => {
-              this.toastService.error(
-                this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly')
-              );
+              this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
               return of(AssembliesActions.saveAssemblyFailure({ error }));
             })
           )
       )
     )
   );
-  
 
   addAssemblyItem$ = createEffect(() =>
     this.actions$.pipe(
@@ -181,6 +178,35 @@ export class AssembliesEffects {
               return of(AssembliesActions.addAssemblyItemFailure({ error }));
             })
           );
+      })
+    )
+  );
+
+  deleteAssemblyItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteAssemblyItem),
+      concatMap((action) => {
+        return this.assetManagerService.deleteItem(action.id).pipe(
+          map((result) => {
+            if (result) {
+              this.toastService.success(
+                this.translocoService.translate('assemblies.assemblyDetailsGrid.successDeleteItem')
+              );
+              return AssembliesActions.deleteAssemblyItemSuccess({ id: action.id });
+            } else {
+              this.toastService.error(
+                this.translocoService.translate('assemblies.assemblyDetailsGrid.failureDeleteItem')
+              );
+              return AssembliesActions.deleteAssemblyItemFailure({ error: 'failureDeleteItem' });
+            }
+          }),
+          catchError((error) => {
+            this.toastService.error(
+              this.translocoService.translate('assemblies.assemblyDetailsGrid.failureDeleteItem')
+            );
+            return of(AssembliesActions.deleteAssemblyItemFailure({ error }));
+          })
+        );
       })
     )
   );

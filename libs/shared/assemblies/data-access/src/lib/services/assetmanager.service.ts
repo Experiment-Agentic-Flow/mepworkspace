@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { IAssetManager, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { from, of } from 'rxjs';
+import { from, Observable, of } from 'rxjs';
 
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 
@@ -19,7 +19,7 @@ export class AssetManagerService {
     return of(item);
   }
 
-  deleteItem(id: string) {
+  deleteItem(id: string): Observable<boolean> {
     return of(this.assetManager.deleteItem(id));
   }
 

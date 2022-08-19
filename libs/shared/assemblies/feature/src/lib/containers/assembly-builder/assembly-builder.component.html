@@ -8,9 +8,15 @@
         [disabled]="!isAssemblyValid"
         (click)="onSaveAssembly()"
       >
-        Save
+        {{ t('saveButton') }}
       </button>
-      <dx-tooltip [target]="saveAssemblyButton" *ngIf="!isAssemblyValid" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <dx-tooltip
+        [target]="saveAssemblyButton"
+        *ngIf="!isAssemblyValid"
+        position="bottom"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+      >
         <div *dxTemplate="let data of 'content'">
           <p>{{ t('disabledSaveButtonTooltip') }}</p>
         </div>
@@ -24,9 +30,8 @@
           <as-split-area>
             <mep-assembly-details
               #assemblyDetails
-              (rowInserted)="onRowInserted($event)"
               (validateAssembly)="onValidateAssembly($event)"
-              (addAssemblyName)="onAddAssemblyName($event)"
+              (changeAssemblyName)="onChangeAssemblyName($event)"
               [assemblyName]="assemblyName"
             ></mep-assembly-details>
           </as-split-area>
