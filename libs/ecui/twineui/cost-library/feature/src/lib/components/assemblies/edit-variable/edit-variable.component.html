@@ -28,6 +28,7 @@
               (editingComplete)="onNameChange()"
               [restoreFocusOnError]="false"
               [disabled]="isAssemblyNameHasError"
+              [asterisk]="true"
             >
             </text-input>
           </div>
@@ -43,7 +44,7 @@
                 id="exampleFormControlTextarea1"
                 rows="10"
                 [title]="toolTipNote"
-                placeholder="{{ tl('costLibrary.createAssembly.general.notePlaceHolder') }}"
+                placeholder=""
                 [(ngModel)]="note"
                 [disabled]="isAssemblyNameHasError"
                 (focusout)="onNoteFocusOut()"
@@ -88,7 +89,7 @@
                 [textInput]="minimumLogic"
                 [includeMagicLabel]="true"
                 label="{{ tl('costLibrary.createAssembly.unitsSettings.minimum') }}"
-                placeHolder="{{ tl('costLibrary.createAssembly.unitsSettings.inputPlaceHolder') }}"
+                placeHolder=""
                 [title]="toolTipMinimum"
                 [isBubbleErrorToolTip]="true"
                 [isCssMedium]="true"
@@ -108,7 +109,7 @@
                 [textInput]="initialValueLogic"
                 [includeMagicLabel]="true"
                 label="{{ tl('costLibrary.createAssembly.unitsSettings.initialValue') }}"
-                placeHolder="{{ tl('costLibrary.createAssembly.unitsSettings.inputPlaceHolder') }}"
+                placeHolder=""
                 [title]="toolTipInitialValue"
                 [isBubbleErrorToolTip]="true"
                 [isCssMedium]="true"
@@ -126,7 +127,7 @@
                 [textInput]="maximumLogic"
                 [includeMagicLabel]="true"
                 label="{{ tl('costLibrary.createAssembly.unitsSettings.maximum') }}"
-                placeHolder="{{ tl('costLibrary.createAssembly.unitsSettings.inputPlaceHolder') }}"
+                placeHolder=""
                 [title]="toolTipMaximum"
                 [isBubbleErrorToolTip]="true"
                 [isCssMedium]="true"

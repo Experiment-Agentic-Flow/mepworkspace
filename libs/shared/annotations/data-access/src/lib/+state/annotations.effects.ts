@@ -15,7 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -141,7 +141,7 @@ export class AnnotationsEffects {
 
   loadAnnotationsForDrawing$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.loadDrawingAnnotations),
-    concatMap(action => {
+    switchMap(action => {
       return this.annotationsService.loadAnnotationsForDrawing(action.payload).pipe(
         map((annotations: AnnotationGroup[]) => {
           return AnnotationActions.loadDrawingAnnotationsSuccess(annotations);

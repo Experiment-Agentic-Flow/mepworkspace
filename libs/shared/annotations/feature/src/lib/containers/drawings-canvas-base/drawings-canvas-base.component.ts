@@ -396,13 +396,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         this.activeDrawing = drawing;
 
-        if (this.drawingChanged || scaleChanged) {
-          if (!this.activeCanvasService.isMultiPageRunInprogress) {
-            this.cancelRun();
-          }
-          this.resetAnnotations(drawing.id, this.drawingChanged);
+        if ((this.drawingChanged || scaleChanged) && !this.activeCanvasService.isMultiPageRunInprogress) {
+          this.cancelRun();
         }
 
+        if (this.drawingChanged) {
+          this.resetAnnotations(drawing.id, this.drawingChanged);
+        }
+        
         this.isScaleSet = !!drawing.scaleId && drawing.scaleId !== 'Not Set';
         this.isIsometric = !!drawing.scaleId && drawing.scale?.scaleType === ScaleType.NoScale;
 

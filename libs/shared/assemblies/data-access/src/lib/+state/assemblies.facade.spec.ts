@@ -244,14 +244,14 @@ describe('AssembliesFacade', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(AssembliesFacade);
-    const selectedAssembly :Assembly = {
+    const selectedAssembly: Assembly = {
       assemblyDescription: 'descr',
       createdBy: 'smb',
       createdDate: new Date(),
       id: '1',
       modifiedBy: 'smb',
       modifiedDate: new Date(),
-      path: 'path'
+      path: 'path',
     };
 
     subject.selectAssembly(selectedAssembly);

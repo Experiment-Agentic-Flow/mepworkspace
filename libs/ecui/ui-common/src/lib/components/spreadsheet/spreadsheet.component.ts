@@ -121,9 +121,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       ViewRow.rowHeight = 38;
     }
 
-    this.flexGrid.rows.forEach(row => {
-      row.height = ViewRow.rowHeight;
-    });
+    this.viewState.setRowHeight(ViewRow.rowHeight);
 
     //this.viewState.invalidateGrid();
 
@@ -1028,7 +1026,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   // Key event handler; move it out when the right place is ready
   onKeyDownGrid(event: KeyboardEvent) {
     //console.log(`onKeyDownGrid: key=${event.key} ctrl=${event.ctrlKey} shift=${event.shiftKey} alt=${event.altKey}` )
-    if (!this.flexGrid.rows.length) {
+    if (this.viewState.getRowCount() <= 0) {
       // rows is created as empty array, not undef
       return;
     }
