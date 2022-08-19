@@ -8,18 +8,17 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as actions from './elementselector-shell.actions';
 import * as sharedActions from '@hcworkspace/teklamep/shared/state';
-import { UtilsService, emptyString } from '@hcworkspace/teklamep/elementselector/util';
+import { UtilsService } from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { switchMap, map, withLatestFrom, catchError, mergeMap } from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
+import { ContentService, FilterItem } from '@hcworkspace/teklamep/shared/content-service';
 
 @Injectable()
 export class ElementSelectorEffects {
-  discipline: string;
   constructor(
     private readonly actions$: Actions,
     private readonly store$: Store<any>,
@@ -32,32 +31,21 @@ export class ElementSelectorEffects {
   /**
    * Initialize disciplines
    */
-  initializeDisciplines$ = createEffect(() =>
+  loadDisciplines$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.initializeFilters),
       switchMap((action) =>
-        UserConfig.IsDisciplineGiven
-          ? of(
-              actions.initializeDisciplines({
-                editComponent: action.editComponent,
-                commonProperties: action.commonProperties,
-                disciplines: [
-                  {
-                    id: this.formatDisciplineName(UserConfig.Discipline),
-                    name: this.formatDisciplineName(UserConfig.Discipline),
-                  },
-                ],
-              })
-            )
-          : this.filtersService.getAvailableDisciplines().pipe(
-              map((categoriesQueryResult) => {
-                return actions.initializeDisciplines({
-                  editComponent: action.editComponent,
-                  commonProperties: action.commonProperties,
-                  disciplines: [...categoriesQueryResult],
-                });
-              })
-            )
+        this.filtersService.getAvailableDisciplines().pipe(
+          map((disciplinesQueryResult) => {
+            return actions.loadDisciplinesSuccess({
+              editComponent: action.editComponent,
+              commonProperties: action.commonProperties,
+              disciplines: UserConfig.IsDisciplineGiven
+                ? this.getCorrectElements(disciplinesQueryResult, UserConfig.Discipline)
+                : disciplinesQueryResult,
+            });
+          })
+        )
       ),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
@@ -68,15 +56,15 @@ export class ElementSelectorEffects {
    */
   loadShapes$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.initializeDisciplines, actions.changeDiscipline),
+      ofType(actions.loadDisciplinesSuccess, actions.changeDiscipline),
       withLatestFrom(this.store$.select((store) => store.filters)),
       switchMap(([action, store]) =>
         this.filtersService.getAvailableShapes(store.discipline).pipe(
-          map((shapes) => {
+          map((shapesQueryResult) => {
             return actions.loadShapesSuccess({
               editComponent: (action as any).editComponent,
               commonProperties: (action as any).commonProperties,
-              shapes,
+              shapes: UserConfig.IsShapeGiven ? this.getCorrectElements(shapesQueryResult, UserConfig.Shape) : shapesQueryResult,
             });
           })
         )
@@ -340,12 +328,11 @@ export class ElementSelectorEffects {
     )
   );
 
-  private formatDisciplineName = (discipline: string) => {
-    const splittedItems = discipline.split(' ');
-    let result: string = emptyString;
-    splittedItems.forEach((item) => {
-      result += ' ' + item[0].toUpperCase() + item.slice(1).toLowerCase();
-    });
-    return result.trim();
-  };
+  private getCorrectElements(listOfElemets: FilterItem[], valueToSearch: string): FilterItem[] {
+    let element = listOfElemets.find((filterElement) => filterElement.id.toUpperCase() === valueToSearch.toUpperCase());
+    if (element) {
+      return [element];
+    }
+    return listOfElemets;
+  }
 }

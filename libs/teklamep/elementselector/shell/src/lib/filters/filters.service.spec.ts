@@ -7,6 +7,7 @@ import { FiltersService } from './filters.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import {
+  Discipline,
   ductCategories,
   ductFittingsCategories,
   pipeCategories,
@@ -15,7 +16,7 @@ import {
   shapesFittings,
 } from '@hcworkspace/teklamep/elementselector/util';
 
-import { Discipline, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ContentService, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { of } from 'rxjs/internal/observable/of';

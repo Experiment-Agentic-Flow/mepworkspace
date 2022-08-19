@@ -17,20 +17,15 @@ export enum OpenMode {
   ForEquipment = 'forequipment',
 }
 
-export enum Discipline {
-  /// Piping
-  Piping = 'Piping',
-  /// Ventilation
-  Ventilation = 'Ventilation',
-}
-
 @Injectable()
 export class UserConfig {
   private static readonly stringEmpty = '';
   private static readonly wpfDisciplineUrlParam = 'discipline';
+  private static readonly wpfShapeUrlParam = 'shape';
 
   private static openMode: string = OpenMode.ForFittings.toString();
-  private static discipline: string = Discipline.Piping.toString();
+  private static discipline: string = UserConfig.stringEmpty;
+  private static shape:string = UserConfig.stringEmpty;
   private static editTrimbleId = UserConfig.stringEmpty;
   private static preselectedProductType = UserConfig.stringEmpty;
   private static preselectedComponentGroup = UserConfig.stringEmpty;
@@ -42,6 +37,7 @@ export class UserConfig {
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
   private static isDisciplineGiven: boolean = false;
+  private static isShapeGiven: boolean = false;
   private static isEditMode: boolean = false;
   private static consent = UserConfig.stringEmpty;
   private static content = UserConfig.stringEmpty;
@@ -75,6 +71,10 @@ export class UserConfig {
 
   static get Discipline(): string {
     return UserConfig.discipline;
+  }
+
+  static get Shape(): string {
+    return UserConfig.shape;
   }
 
   static get PreselectedProductType(): string {
@@ -141,6 +141,10 @@ export class UserConfig {
     return UserConfig.isDisciplineGiven;
   }
 
+  static get IsShapeGiven(): boolean {
+    return UserConfig.isShapeGiven;
+  }
+
   static resetEditTrimbleId() {
     this.editTrimbleId = UserConfig.stringEmpty;
   }
@@ -199,7 +203,7 @@ export class UserConfig {
       ? params.searchParams.get(preselectedComponentGroup)
       : undefined;
 
-    this.protractorAccessToken = params.searchParams.get(e2eAccessToken)
+      this.protractorAccessToken = params.searchParams.get(e2eAccessToken)
       ? params.searchParams.get(e2eAccessToken)
       : undefined;
 
@@ -207,6 +211,12 @@ export class UserConfig {
 
     this.discipline = this.isDisciplineGiven
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
+      : undefined;
+
+    this.isShapeGiven = !!params.searchParams.get(this.wpfShapeUrlParam);
+
+    this.shape = this.isShapeGiven
+      ? params.searchParams.get(this.wpfShapeUrlParam).toString().toLowerCase()
       : undefined;
 
     this.commonProperties = {};
@@ -276,7 +286,15 @@ export class UserConfig {
 
     this.discipline = this.isDisciplineGiven
       ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
-      : Discipline.Piping.toLowerCase();
+      : undefined;
+ 
+    this.isShapeGiven =
+      !!window[this.inputObjectName][this.wpfShapeUrlParam] &&
+      !!window[this.inputObjectName][this.wpfShapeUrlParam].toString();
+
+    this.shape = this.isShapeGiven
+      ? window[this.InputObjectName][this.wpfShapeUrlParam]
+      : undefined;
 
     this.accessToken = window[this.inputObjectName][wpfAccessToken]
       ? window[this.inputObjectName][wpfAccessToken]

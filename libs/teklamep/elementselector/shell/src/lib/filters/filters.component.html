@@ -41,8 +41,7 @@
         #shape
         placeholder="{{ t('search/select') }}"
         id="shape"
-        [disabled]="shapes && shapes.length === 1"
-        [disabled]="currentDiscipline?.name === 'Piping' && currentShape?.name === 'Round'"
+        [disabled]="shapes && shapes.length === 1"     
         [dataSource]="shapes"
         displayExpr="name"
         valueExpr="id"
