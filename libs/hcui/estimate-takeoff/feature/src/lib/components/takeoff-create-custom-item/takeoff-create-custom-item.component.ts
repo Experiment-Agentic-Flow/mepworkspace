@@ -227,7 +227,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   }
 
   onSubmit() {
-    debugger
     this.isSubmitted = true;
 
     if (this.isSubmitDisabled || this.itemForm.invalid) return;
