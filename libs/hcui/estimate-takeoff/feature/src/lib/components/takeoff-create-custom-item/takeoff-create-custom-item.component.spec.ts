@@ -653,6 +653,35 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
+      [
+        {
+          shouldSaveAnnotation: true,
+          annotationGroupId: 'annotationGroupId',
+        },
+        {
+          shouldSaveAnnotation: false,
+          annotationGroupId: null,
+        },
+      ].forEach((testCase) => {
+        it(`onSubmit() should set shouldSaveAnnotation based on the existence of an annotation`, () => {
+          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+          spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(false));
+          estimateTakeoffFacade.isLineItemCreated$ = of(true);
+
+          setupFixture();
+
+          component.annotationGroupId = testCase.annotationGroupId;
+          component.isDevAddTakeoffSagaEnabled = false;
+
+          spyOn(component.takeoffCommitSuccess, 'emit');
+
+          const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+          commitButton.nativeElement.click(new Event('click'));
+
+          expect(component.takeoffCommitSuccess.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: testCase.shouldSaveAnnotation });
+        });
+      })
+
       it('should call generateAutoFittingsWithLineItems when generateAutomaticFittings is true', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         estimateTakeoffFacade.generateAutoFittingsWithLineItems = jasmine.createSpy(
@@ -804,6 +833,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
         it('should hide the progress indicator', () => {
           setupFixture();
+          component.isOpen = true;
           component.showBusy = true;
 
           const commitButton = fixture.debugElement.query(By.css('#submitButton'));
@@ -814,11 +844,12 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
         it('should reset the submitted state', () => {
           setupFixture();
+          component.isOpen = true;
           component.showBusy = true;
 
           const commitButton = fixture.debugElement.query(By.css('#submitButton'));
           commitButton.nativeElement.click(new Event('click'));
-
+          debugger
           expect(component.isSubmitted).toBeFalsy();
         });
 
