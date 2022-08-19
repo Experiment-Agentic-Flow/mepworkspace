@@ -23,21 +23,11 @@ describe('FeatureCardsComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create bomsCard', () => {
+  it('should create', () => {
     component.cardModel = {
       title: 'procurementProjects.boms',
       image: 'bom',
       totalsText: '5 BOM',
-    };
-
-    expect(component).toBeTruthy();
-  });
-
-  it('should create ordersCard', () => {
-    component.cardModel = {
-      title: 'procurementProjects.orders',
-      image: 'orders',
-      totalsText: '',
     };
 
     expect(component).toBeTruthy();
