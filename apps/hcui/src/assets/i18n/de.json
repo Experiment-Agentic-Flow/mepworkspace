@@ -1279,12 +1279,13 @@
       "requestWorkBreakdownDataFailed": "Fehler beim Laden der Arbeitsaufschlüsselungsdaten",
       "customerWorkBreakdownDataFailed": "Fehler beim Einrichten der Gliederungen",
       "referenceData": "Referenzdaten für Region {{region}} und Branche {{industry}} nicht gefunden",
-      "requestWorkBreakdownValueFailed": "Gliederungswert konnte nicht erstellt werden {{statusNumber}}, {{statusText}}",
       "requestListWorkBreakdownCategoriesFailed": "Fehler beim Auflisten der Gliederungskategorien",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Zusätzliche Gliederungskategorien konnten nicht erstellt werden",
       "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
       "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden",
-      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
+      "addTagFail":"Tag kann nicht hinzugefügt werden",
+      "deleteTagFail":"Tag konnte konnte nicht gelöscht werden"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Kennzeichnung-Name ist erforderlich",

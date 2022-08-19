@@ -644,45 +644,7 @@ describe(CostLibraryComponent.name, () => {
     component.addItem();
     expect(component.library.items.length).toBe(2);
   });
-
-  it('should import items', () => {
-    expect(component.itemSelected).toBeTruthy();
-    component.fileBrowse();
-
-    const stub = TestBed.inject(CostLibraryService);
-    const spy = spyOn(stub, 'importItems').and.returnValue(of(new LibraryDataDto()) as any);
-
-    const file: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
-    component.setFile({ target: { files: file } });
-    expect(spy).toHaveBeenCalled();
-  });
-  it('should not import items', () => {
-    expect(component.itemSelected).toBeTruthy();
-    component.fileBrowse();
-
-    const stub = TestBed.inject(CostLibraryService);
-    let spy = spyOn(stub, 'importItems').and.returnValue(of(null) as any);
-
-    const file: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
-    component.setFile({ target: { files: file } });
-    expect(spy).toHaveBeenCalled();
-  });
-  it('should throw error on import items', () => {
-    expect(component.itemSelected).toBeTruthy();
-    component.fileBrowse();
-    const error = 'Invalid File';
-    const stub = TestBed.inject(CostLibraryService);
-    let spy = spyOn(stub, 'importItems').and.returnValue(throwError(error) as any);
-
-    const file: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
-    component.setFile({ target: { files: file } });
-    expect(spy).toHaveBeenCalled();
-  });
-  it('should confirm imported items', () => {
-    const spy = spyOn(component.itemsContainerComponent, 'libraryLoaded');
-    component.itemsImportOk();
-    expect(component.selectedChipWbsHierarchies).toBeDefined();
-  });
+  
   it('it should return wbs type suggestion on add', () => {
     component.library.wbsTypes = new Array<WbsTypeVM>();
     component.library.wbsHierarchies = new Array<WbsHierarchy>();

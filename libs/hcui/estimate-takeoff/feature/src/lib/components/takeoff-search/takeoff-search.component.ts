@@ -4,8 +4,8 @@ import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { filter, map, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import {
@@ -37,6 +37,8 @@ export class TakeoffSearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
   selectedLineItem$: Observable<EstimateLineItem>;
+  showBusy$ = new BehaviorSubject(false);
+
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -46,10 +48,23 @@ export class TakeoffSearchComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$.subscribe((item) => {
+      this.showBusy$.next(true);
       this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey);
       this.showAddTakeoffPanel$.next(true);
       this.takeoffPanelOpenChange.emit(true);
     });
+
+    combineLatest([options.api.events.selectedItem$, this.showAddTakeoffPanel$.asObservable()])
+      .pipe(filter(([, showAddTakeoffPanel]) => showAddTakeoffPanel))
+      .subscribe(([selectedItemEvent]) => {
+        if (selectedItemEvent.data == null) {
+          this.estimateTakeoffFacade.setSelectedLineItem(null);
+          return;
+        }
+
+        this.showBusy$.next(true);
+        this.takeoffContentService.prepareContentForTakeoff(selectedItemEvent.data.id, selectedItemEvent.providerKey);
+      });
   }
 
   ngOnInit() {
