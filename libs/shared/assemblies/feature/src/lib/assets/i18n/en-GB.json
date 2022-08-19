@@ -15,8 +15,11 @@
       "deleteButtonDisabledTooltip": "Select an assembly to delete",
       "successDelete": "Assembly was deleted",
       "failureDelete": "Assembly was not deleted",
+      "successSaveAssembly": "Assembly was saved",
+      "failureSaveAssemby": "Assembly was not saved",
       "createAssemblyButton": "Create Assembly",
-      "permanentlyDeleteAssembly": "Confirm you want to delete this assembly"
+      "permanentlyDeleteAssembly": "Confirm you want to delete this assembly",
+      "disabledSaveButtonTooltip": "Assembly name and at least one item are required in the assembly"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Item Description",
