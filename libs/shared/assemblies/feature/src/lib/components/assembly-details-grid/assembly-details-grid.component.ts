@@ -1,15 +1,18 @@
-import { takeUntil } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ActivatedRoute, ParamMap } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
+import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -19,15 +22,14 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
 })
 export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @Output() validateAssembly = new EventEmitter<boolean>();
-  @Output() rowInserted = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
+  selectedRow = new BehaviorSubject<AssemblyItem>(undefined);
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
-    private route: ActivatedRoute,
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade
   ) {}
@@ -35,15 +37,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupGridOptions();
 
-    this.assembliesFacade.assemblyItems$
-    .pipe(
-      filter((assemblyItems) => assemblyItems.length !== 0),
-      takeUntil(this.unsubscribe$)
-    )
-    .subscribe((assemblyItems) => {
+    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
       this.gridOptions.dataSource = assemblyItems;
     });
-    
+
     window.onresize = () => {
       this.addNoDataText({
         component: this.mepGrid.dxGrid.instance,
@@ -57,6 +54,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.onRowValidating = this.onRowValidating;
     this.gridOptions.width = '100%';
@@ -68,6 +66,28 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedRow.asObservable().pipe(map((row) => !row)),
+        tooltipText$: this.selectedRow
+          .asObservable()
+          .pipe(
+            map((row) =>
+              row
+                ? this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonTooltip')
+                : this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip')
+            )
+          ),
+        itemClicked: () => {
+          this.deleteSelectedAssemblyItem(this.selectedRow.value);
+        },
+      },
+    ];
+  }
+
+  private deleteSelectedAssemblyItem(assemblyItem: AssemblyItem) {
+    this.assembliesFacade.deleteAssemblyItem(assemblyItem.id);
   }
 
   private addNoDataText(event: any) {
@@ -90,5 +110,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  onSelectionChanged(e) {
+    this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 }

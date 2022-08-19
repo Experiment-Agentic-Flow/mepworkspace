@@ -3,7 +3,7 @@ import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assem
 import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -49,34 +49,27 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         this.viewerParent.nativeElement.appendChild(this.viewer);
       }
     });
-    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((items) => {
-      this.assemblyItems = items;
-    });
-    this.assembliesFacade.selectedAssembly$
+    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((assembly) => (this.assemblyName = assembly?.assemblyDescription));
-    if (this.assemblyItems.length !== 0 && this.assemblyName) {
-      this.isAssemblyValid = true;
-    }
+      .subscribe(([items, assembly]) => {
+        this.assemblyItems = items;
+        this.assemblyName = assembly?.assemblyDescription;
+        this.isAssemblyValid = this.isValidAssembly();
+      });
+
   }
 
   onValidateAssembly(e) {
     this.isAssemblyValid = e;
   }
 
-  onAddAssemblyName(e) {
+  onChangeAssemblyName(e) {
     this.assemblyName = e;
-    if (this.assemblyItems.length !== 0) {
-      this.isAssemblyValid = true;
-    } else {
-      this.isAssemblyValid = this.isRowInserted;
-    }
+    this.isAssemblyValid = this.isValidAssembly();
   }
-  onRowInserted(e) {
-    this.isRowInserted = e;
-    if (this.assemblyName) {
-      this.isAssemblyValid = true;
-    }
+
+  private isValidAssembly(): boolean {
+    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName);
   }
 
   setupBreadCrumb() {
