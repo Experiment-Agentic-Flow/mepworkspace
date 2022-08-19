@@ -19,6 +19,7 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
 })
 export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @Output() validateAssembly = new EventEmitter<boolean>();
+  @Output() rowInserted = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
@@ -32,14 +33,16 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params: ParamMap) => {
-      this.selectedAssemblyId = params.get('assemblyId');
-      if (this.selectedAssemblyId) {
-        this.assembliesFacade.loadAssemblyItems(this.selectedAssemblyId);
-      }
-    });
-
     this.setupGridOptions();
+
+    this.assembliesFacade.assemblyItems$
+      .pipe(
+        filter((assemblyItems) => assemblyItems.length !== 0),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((assemblyItems) => {
+        this.gridOptions.dataSource = assemblyItems;
+      });
 
     window.onresize = () => {
       this.addNoDataText({
@@ -65,15 +68,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
-
-    this.assembliesFacade.assemblyItems$
-      .pipe(
-        filter((assemblyItems) => assemblyItems.length !== 0),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((assemblyItems) => {
-        this.gridOptions.dataSource = assemblyItems;
-      });
   }
 
   private addNoDataText(event: any) {
