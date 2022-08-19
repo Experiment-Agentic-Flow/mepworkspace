@@ -4,7 +4,7 @@
 
 import { using } from 'jasmine-test-cases';
 import { TestBed } from '@angular/core/testing';
-import { OpenMode, Discipline, UserConfig } from './user-config';
+import { OpenMode, UserConfig } from './user-config';
 
 let userConfig: any;
 
@@ -83,7 +83,7 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         undefined,
         undefined,
-        Discipline.Piping.toLocaleLowerCase(),
+        undefined,
         {},
         {},
         'inputObject',
@@ -101,7 +101,7 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         undefined,
         undefined,
-        Discipline.Piping.toLocaleLowerCase(),
+        undefined,
         {},
         {},
         'wrongInputObjectName',
@@ -199,15 +199,19 @@ describe('UserConfig', () => {
     });
 
   using
-    .cases(
-      ['', undefined],
-      ['Piping', Discipline.Piping.toLowerCase()],
-      ['Ventilation', Discipline.Ventilation.toLowerCase()]
-    )
+    .cases(['', undefined], ['Piping', 'piping'], ['Ventilation', 'ventilation'])
     .it('Set discipline from URL', (discipline, expectedDiscipline) => {
       const params = new URL(`http://test.com/?discipline=${discipline}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.Discipline).toEqual(expectedDiscipline);
+    });
+
+  using
+    .cases(['', undefined], ['Round', 'round'], ['Rectangular', 'rectangular'])
+    .it('Set shape from URL', (shape, expectedShape) => {
+      const params = new URL(`http://test.com/?shape=${shape}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.Shape).toEqual(expectedShape);
     });
 
   using
