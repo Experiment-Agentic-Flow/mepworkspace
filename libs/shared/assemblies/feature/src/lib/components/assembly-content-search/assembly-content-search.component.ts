@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
@@ -12,6 +12,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./assembly-content-search.component.scss'],
 })
 export class AssemblyContentSearchComponent implements OnInit {
+  @Output() rowInserted = new EventEmitter<boolean>();
   contentSearchOptions = new ContentSearchOptions();
 
   constructor(
@@ -36,6 +37,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       this.contentSearchOptions.providers = contentProviders.map((p) => p.contentSearchConfig);
     });
   }
+  
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$.subscribe((item: any) => {
       const assemblyItem: AssemblyItem = {
@@ -50,6 +52,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       };
 
       this.assembliesFacade.addAssemblyItem(assemblyItem);
+      this.rowInserted.emit(true);
     });
   }
 }

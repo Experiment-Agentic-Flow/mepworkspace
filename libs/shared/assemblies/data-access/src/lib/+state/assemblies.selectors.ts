@@ -1,4 +1,3 @@
-
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { AssembliesState, ASSEMBLIES_FEATURE_KEY } from './assemblies.reducer';
 
@@ -7,6 +6,7 @@ const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEA
 const getAllFolders = createSelector(getAssembliesState, (state) => state.folders);
 const getAssemblyItems = createSelector(getAssembliesState, (state) => state.assemblyItems);
 const getSelectedFolder = createSelector(getAssembliesState, (state) => state.selectedFolder);
+const getSelectedAssembly = createSelector(getAssembliesState, (state) => state.selectedAssembly);
 const getError = createSelector(getAssembliesState, (state) => state.error);
 const getSaveFolderStatus = createSelector(getAssembliesState, (state) => state.saveFolderStatus);
 
@@ -14,6 +14,7 @@ export const assembliesQuery = {
   getAllFolders,
   getAssemblyItems,
   getSelectedFolder,
+  getSelectedAssembly,
   getError,
-  getSaveFolderStatus
+  getSaveFolderStatus,
 };
