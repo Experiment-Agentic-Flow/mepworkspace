@@ -59,6 +59,16 @@
     "Unauthorized": "nl - License - Something Went Wrong! Try Again",
     "default": "nl - License Not Found!"
   },
+  "listManager": {
+    "assign": "nl - Assign",
+    "remove": "nl - Remove",
+    "moveUp": "nl - Move Up",
+    "moveDown": "nl - Move Down"
+  },
+  "importOptions": {
+    "chooseFile": "nl - Choose File",
+    "myDataHasColumnHeaders": "nl - My Data Has Column Headers"
+  },
   "gridOptions": {
     "gridOptions": "nl - Grid Options",
     "rowHeight": "nl - Row Height",
@@ -422,6 +432,11 @@
     "variables": {
       "deletedNamePrefix": "nl - Deleted",
       "defaultNameFormat": "nl - Variable [[index]]"
+    },
+    "importItems": {
+      "importCostLibraryItems": "nl - Import Cost Library Items",
+      "importFileColumns": "nl - Import File Columns",
+      "costLibraryItemFields": "nl - Cost Library Item Fields"
     },
     "editAssembly": "nl - Edit Assembly",
     "createAssembly": {
@@ -919,7 +934,7 @@
         },
         "takeoffCalculator": {
           "itemCaption": "nl - Takeoff Calculator",
-          "panelTitle": "nl - Takeoff Calculator",
+          "panelTitle": "nl - Takeoff Calculator"
         },
         "changeHistory": {
           "itemCaption": "nl - Change History",
