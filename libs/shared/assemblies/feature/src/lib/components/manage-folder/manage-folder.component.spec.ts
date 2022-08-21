@@ -207,7 +207,6 @@ describe('ManageFolderComponent', () => {
 
   describe('onPopupHiding', () => {
     it('onPopupHiding should reset error and close popup', () => {
-
       const fixture = TestBed.createComponent(ManageFolderComponent);
       const component = fixture.componentInstance;
       const assembliesFacade = TestBed.inject(AssembliesFacade);
@@ -225,7 +224,6 @@ describe('ManageFolderComponent', () => {
 
   describe('onFolderNameKeyPress', () => {
     it('onFolderNameKeyPress should reset error and set invalidFolderName  to false', () => {
-
       const fixture = TestBed.createComponent(ManageFolderComponent);
       const component = fixture.componentInstance;
       const assembliesFacade = TestBed.inject(AssembliesFacade);
@@ -240,7 +238,6 @@ describe('ManageFolderComponent', () => {
   })
 
   it('closePopUp function is not called if the status is not Done', () => {
-
     const fixture = TestBed.createComponent(ManageFolderComponent);
     const component = fixture.componentInstance;
     const assembliesFacade = TestBed.inject(AssembliesFacade);
@@ -252,7 +249,6 @@ describe('ManageFolderComponent', () => {
   });
 
   it('invalidFolderName is false when the assembliesFacade.error is null', () => {
-
     const fixture = TestBed.createComponent(ManageFolderComponent);
     const component = fixture.componentInstance;
 
@@ -263,9 +259,19 @@ describe('ManageFolderComponent', () => {
     expect(component.invalidFolderName).toBeFalsy();
   });
 
+  it('invalidFolderName is true when the assembliesFacade.error is not null', () => {
+    const fixture = TestBed.createComponent(ManageFolderComponent);
+    const component = fixture.componentInstance;
+
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.error$ = of('error');
+
+    component.ngOnInit();
+    expect(component.invalidFolderName).toBeTruthy();
+  });
+
   describe('onResetError', () => {
     it('onResetError should reset error and set invalidFolderName  to false', () => {
-
       const fixture = TestBed.createComponent(ManageFolderComponent);
       const component = fixture.componentInstance;
       const assembliesFacade = TestBed.inject(AssembliesFacade);

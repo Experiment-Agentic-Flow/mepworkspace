@@ -1,6 +1,6 @@
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, Observable } from 'rxjs';
+import { EMPTY, Observable, Subject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { CustomerEffects } from './customer.effects';
@@ -11,14 +11,16 @@ import { cold, hot } from 'jasmine-marbles';
 
 describe('CustomerEffects', () => {
   let actions$: Observable<any>;
-  let effects$: CustomerEffects;
-  const licenseServiceStub = MockService(LicenseService, {
-    getCustomers() {
-      return EMPTY;
-    },
-  });
 
   beforeEach(() => {
+    actions$ = undefined;
+
+    const licenseServiceStub = MockService(LicenseService, {
+      getCustomers() {
+        return EMPTY;
+      },
+    });
+
     TestBed.configureTestingModule({
       providers: [
         CustomerEffects,
@@ -32,13 +34,13 @@ describe('CustomerEffects', () => {
   });
 
   it('should be created', () => {
-    effects$ = TestBed.inject(CustomerEffects);
+    const effects$ = TestBed.inject(CustomerEffects);
     expect(effects$).toBeTruthy();
   });
 
   describe('loadCustomers$', () => {
     it('should dispatch an LoadCustomerSuccess action which contains a list of customers as payload when the service returns an observable of customers', () => {
-      effects$ = TestBed.inject(CustomerEffects);
+      const effects$ = TestBed.inject(CustomerEffects);
       const licenseService = TestBed.inject(LicenseService) as LicenseService;
       const moqCustomers: Customer[] = [
         {
@@ -71,8 +73,18 @@ describe('CustomerEffects', () => {
       expect(effects$.loadCustomers$).toBeObservable(expected);
     });
 
+    it('should dispatch LoadCustomerSuccess only once even if requested multiple times', () => {
+      const licenseService = TestBed.inject(LicenseService) as LicenseService;
+      licenseService.getCustomers = () => cold('-----a', { a: [] });
+
+      actions$ = hot('-ab', { a: CustomerActions.LoadCustomer(), b: CustomerActions.LoadCustomer() });
+
+      const effects$ = TestBed.inject(CustomerEffects);
+      expect(effects$.loadCustomers$).toBeObservable(hot('-------a', { a: CustomerActions.LoadCustomerSuccess({ customers: [] }) }));
+    });
+
     it('should dispatch an LoadCustomerFailure action which contains the actual error when the service returns error', () => {
-      effects$ = TestBed.inject(CustomerEffects);
+      const effects$ = TestBed.inject(CustomerEffects);
       const licenseService = TestBed.inject(LicenseService) as LicenseService;
 
       const error = new Error('Network Error');
@@ -95,14 +107,14 @@ describe('CustomerEffects', () => {
       ebsAccountNumber: '',
       licenseType: LicenseType.EmsPooled,
     };
-    effects$ = TestBed.inject(CustomerEffects);
+    const effects$ = TestBed.inject(CustomerEffects);
     actions$ = hot('a', { a: CustomerActions.LoadCustomerSuccess({ customers: [customer] }) });
 
     expect(effects$.selectCustomer$).toBeObservable(hot('a', { a: CustomerActions.AutoSelectCustomer({ customer }) }));
   });
 
   it('should return ShowCustomerSelection on CustomerLoaded when the payload is a list with multiple customers', () => {
-    effects$ = TestBed.inject(CustomerEffects);
+    const effects$ = TestBed.inject(CustomerEffects);
     actions$ = hot('a', {
       a: CustomerActions.LoadCustomerSuccess({ customers: [<any>{ accountId: '123' }, <any>{ accountId: '321' }] }),
     });
@@ -120,7 +132,7 @@ describe('CustomerEffects', () => {
       expiration: null,
       uuid: ''
     };
-    effects$ = TestBed.inject(CustomerEffects);
+    const effects$ = TestBed.inject(CustomerEffects);
     actions$ = hot('a', { a: CustomerActions.AutoSelectCustomer({ customer }) });
 
     expect(effects$.autoSelectCustomer$).toBeObservable(
@@ -129,14 +141,14 @@ describe('CustomerEffects', () => {
   });
 
   it('should return NoCustomerAvailable on CustomerLoaded when the payload is null', () => {
-    effects$ = TestBed.inject(CustomerEffects);
+    const effects$ = TestBed.inject(CustomerEffects);
     actions$ = hot('a', { a: CustomerActions.LoadCustomerSuccess({ customers: null }) });
 
     expect(effects$.selectCustomer$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
   });
 
   it('should return NoCustomerAvailable on CustomerLoaded when the payload is an empty list', () => {
-    effects$ = TestBed.inject(CustomerEffects);
+    const effects$ = TestBed.inject(CustomerEffects);
     actions$ = hot('a', { a: CustomerActions.LoadCustomerSuccess({ customers: [] }) });
 
     expect(effects$.selectCustomer$).toBeObservable(hot('a', { a: CustomerActions.NoCustomerAvailable() }));
