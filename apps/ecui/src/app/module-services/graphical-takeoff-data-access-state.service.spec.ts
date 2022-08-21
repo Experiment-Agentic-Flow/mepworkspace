@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { of } from 'rxjs';
 
-import { LiveCountGraphicalTakeoffDataAccessStateService } from './graphical-takeoff-data-access-state.service';
+import { EcuiGraphicalTakeoffDataAccessStateService } from './graphical-takeoff-data-access-state.service';
 
 describe('GraphicalTakeoffDataAccessStateService', () => {
-  let service: LiveCountGraphicalTakeoffDataAccessStateService;
+  let service: EcuiGraphicalTakeoffDataAccessStateService;
 
   const mepAuthStub = {
     userId$: of('a1'),
@@ -18,7 +18,7 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
         { provide: MepAuthenticateFacade, useValue: mepAuthStub },
       ]
     });
-    service = TestBed.inject(LiveCountGraphicalTakeoffDataAccessStateService);
+    service = TestBed.inject(EcuiGraphicalTakeoffDataAccessStateService);
   });
 
   it('should be created', () => {

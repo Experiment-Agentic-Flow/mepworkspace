@@ -64,7 +64,7 @@ const appRoutes: Routes = [
   {
     path: 'graphical-takeoff',
     loadChildren: () =>
-      import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
+      import('@hcworkspace/ecui/graphical-takeoff/feature').then((m) => m.EcuiGraphicalTakeoffFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard]
   },
   {

@@ -157,12 +157,9 @@ import { SharedCanvasFrameworkFeatureModule, StateService as SharedCanvasFramewo
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
-import {
-  LivecountGraphicalTakeoffDataAccessModule,
-  StateService as GraphicalTakeoffDataAccessStateServiceInterface,
-} from '@hcworkspace/livecount/graphical-takeoff/data-access';
-import { LivecountGraphicalTakeoffFeatureModule, StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
-import { LiveCountGraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
+import { EcuiGraphicalTakeoffDataAccessModule, StateService as GraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/ecui/graphical-takeoff/data-access';
+import { EcuiGraphicalTakeoffFeatureModule, StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/ecui/graphical-takeoff/feature';
+import { EcuiGraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,
@@ -195,7 +192,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { LiveCountGraphicalTakeoffStateService } from './module-services/livecount-graphical-takeoff-state.service';
+import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import { autocountConfig } from './module-configs/autocount.config';
@@ -232,7 +229,7 @@ const env = browserWindow['__environment'] || {};
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
-    { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
+    { provide: GraphicalTakeoffStateServiceInterface, useExisting: EcuiGraphicalTakeoffStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
@@ -252,7 +249,7 @@ const env = browserWindow['__environment'] || {};
     },
     {
       provide: GraphicalTakeoffDataAccessStateServiceInterface,
-      useExisting: LiveCountGraphicalTakeoffDataAccessStateService,
+      useExisting: EcuiGraphicalTakeoffDataAccessStateService,
     },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     {
@@ -339,7 +336,7 @@ const env = browserWindow['__environment'] || {};
     FeatureToggleModule,
     ApplicationSettingsModule.forRoot(appSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
-    LivecountGraphicalTakeoffFeatureModule,
+    EcuiGraphicalTakeoffFeatureModule,
     TwineuiProjectsFeatureModule,
     TwineuiWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,
@@ -354,7 +351,7 @@ const env = browserWindow['__environment'] || {};
     SharedFormulasDataAccessModule,
     SharedNavigationDataAccessModule,
     SharedNavigationFeatureModule,
-    LivecountGraphicalTakeoffDataAccessModule,
+    EcuiGraphicalTakeoffDataAccessModule,
     SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
