@@ -61,6 +61,16 @@
     "Unauthorized": "License - Something Went Wrong! Try Again",
     "default": "License Not Found!"
   },
+  "listManager": {
+    "assign": "Assign",
+    "remove": "Remove",
+    "moveUp": "Move Up",
+    "moveDown": "Move Down"
+  },
+  "importOptions": {
+    "chooseFile": "Choose File",
+    "myDataHasColumnHeaders": "My Data Has Column Headers"
+  },
   "gridOptions": {
     "gridOptions": "Grid Options",
     "rowHeight": "Row Height",
@@ -425,6 +435,11 @@
     "variables": {
       "deletedNamePrefix": "Deleted",
       "defaultNameFormat": "Variable [[index]]"
+    },
+    "importItems": {
+      "importCostLibraryItems": "Import Cost Library Items",
+      "importFileColumns": "Import File Columns",
+      "costLibraryItemFields": "Cost Library Item Fields"
     },
     "editAssembly": "Edit Assembly",
     "createAssembly": {
