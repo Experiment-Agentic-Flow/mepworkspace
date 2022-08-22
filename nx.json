@@ -32,19 +32,15 @@
       "styleext": "scss"
     },
     "@nrwl/angular:application": {
-      "style": "scss",
       "linter": "none",
       "unitTestRunner": "karma",
       "e2eTestRunner": "protractor"
     },
     "@nrwl/angular:library": {
-      "style": "scss",
       "linter": "none",
       "unitTestRunner": "karma"
     },
-    "@nrwl/angular:component": {
-      "style": "scss"
-    }
+    "@nrwl/angular:component": {}
   },
   "targetDependencies": {
     "build": [
