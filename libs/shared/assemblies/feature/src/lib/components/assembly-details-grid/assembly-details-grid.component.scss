@@ -15,7 +15,10 @@
     .dx-datagrid-rowsview {
       border: none;
     }
-  }
+  } 
+  .dx-toolbar .dx-toolbar-items-container {
+    height: 35px;
+  }  
 }
 
 :host ::ng-deep .mep-grid-compact {
