@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { ProjectsResolverService } from '@hcworkspace/projects-desktop-beta/ui/feature';
+import { ProjectsResolverService, ProjectDetailsComponent } from '@hcworkspace/projects-desktop-beta/ui/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -28,10 +28,20 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
+  // {
+  //   path: 'projects',
+  //   loadChildren: () =>
+  //     import('@hcworkspace/projects-desktop-beta/ui/feature').then((m) => m.ProjectsDesktopBetaProjectsUiFeatureModule),
+  //   canActivate: [MepAuthenticateGuard, AccessGuard],
+  //   resolve: { ProjectsResolverService },
+  //   // data: {
+  //   //   menuType: menuType.home,
+  //   //   menuItemIds: ['menuProjects'],
+  //   // },
+  // },
   {
     path: 'projects',
-    loadChildren: () =>
-      import('@hcworkspace/projects-desktop-beta/ui/feature').then((m) => m.projectsDesktopBetaProcurementProjectsFeatureModule),
+    component: ProjectDetailsComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService },
     // data: {

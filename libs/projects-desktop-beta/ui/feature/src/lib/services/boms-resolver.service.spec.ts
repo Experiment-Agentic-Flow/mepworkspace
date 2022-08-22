@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { projects-desktop-betaProjectsActions, projects-desktop-betaProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
+import { projects-desktop-betaProjectsActions, ProjectsDesktopBetaUiProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
 
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
@@ -33,7 +33,7 @@ describe('BomsResolverService', () => {
         BomsResolverService,
 
         { provide: Store, useFactory: () => storeStub },
-        { provide: projects-desktop-betaProjectsFacade, useFactory: () => MockService(projects-desktop-betaProjectsFacade, projectsFacadeStub) },
+        { provide: ProjectsDesktopBetaUiProjectsFacade, useFactory: () => MockService(ProjectsDesktopBetaUiProjectsFacade, projectsFacadeStub) },
         provideMockActions(() => actions$),
       ],
     });
@@ -45,9 +45,9 @@ describe('BomsResolverService', () => {
   });
 
   it('should provide true on action loadBomsSuccess', () => {
-    const projects-desktop-betaProjectsFacade = TestBed.inject(projects-desktop-betaProjectsFacade);
-    projects-desktop-betaProjectsFacade.selectedProjectId$ = of('id');
-    const loadBomsSpy = spyOn(projects-desktop-betaProjectsFacade, 'loadBoms');
+    const ProjectsDesktopBetaUiProjectsFacade = TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
+    ProjectsDesktopBetaUiProjectsFacade.selectedProjectId$ = of('id');
+    const loadBomsSpy = spyOn(ProjectsDesktopBetaUiProjectsFacade, 'loadBoms');
     const service = TestBed.inject(BomsResolverService);
     const emits = [];
     service.resolve().subscribe((result) => emits.push(result));

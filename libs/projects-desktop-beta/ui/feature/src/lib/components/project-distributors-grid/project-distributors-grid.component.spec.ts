@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { projects-desktop-betaProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
+import { ProjectsDesktopBetaUiProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -30,7 +30,7 @@ describe('ProjectDistributorsGridComponent', () => {
       myDistributors$: EMPTY,
     });
 
-    const projects-desktop-betaProjectsFacadeStub = MockService(projects-desktop-betaProjectsFacade, {
+    const ProjectsDesktopBetaUiProjectsFacadeStub = MockService(ProjectsDesktopBetaUiProjectsFacade, {
       loadProjectDistributors() {},
       deleteProjectDistributor() {},
       myDistributors$: EMPTY,
@@ -43,7 +43,7 @@ describe('ProjectDistributorsGridComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ProjectDistributorsGridConfig, useFactory: () => gridConfigStub },
         { provide: ProjectFeatureStateServiceInterface, useFactory: () => stateService },
-        { provide: projects-desktop-betaProjectsFacade, useFactory: () => projects-desktop-betaProjectsFacadeStub },
+        { provide: ProjectsDesktopBetaUiProjectsFacade, useFactory: () => ProjectsDesktopBetaUiProjectsFacadeStub },
       ],
     }).compileComponents();
   });
@@ -68,8 +68,8 @@ describe('ProjectDistributorsGridComponent', () => {
       const stateService = TestBed.inject(ProjectFeatureStateServiceInterface);
       stateService.myDistributors$ = of(distributors);
 
-      const projects-desktop-betaProjectsFacade = TestBed.inject(projects-desktop-betaProjectsFacade);
-      projects-desktop-betaProjectsFacade.myDistributors$ = of(distributors);
+      const ProjectsDesktopBetaUiProjectsFacade = TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
+      ProjectsDesktopBetaUiProjectsFacade.myDistributors$ = of(distributors);
 
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
       fixture.detectChanges();
@@ -121,8 +121,8 @@ describe('ProjectDistributorsGridComponent', () => {
   describe('deleteDistributor', () => {
     it('should display confirmation before deleting', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-      const projects-desktop-betaProjectsFacadeStub = <projects-desktop-betaProjectsFacade>TestBed.inject(projects-desktop-betaProjectsFacade);
-      spyOn(projects-desktop-betaProjectsFacadeStub, 'deleteProjectDistributor');
+      const ProjectsDesktopBetaUiProjectsFacadeStub = <ProjectsDesktopBetaUiProjectsFacade>TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
+      spyOn(ProjectsDesktopBetaUiProjectsFacadeStub, 'deleteProjectDistributor');
       const component = fixture.componentInstance;
       const testDistributor = [
         {
@@ -148,8 +148,8 @@ describe('ProjectDistributorsGridComponent', () => {
 
     it('should not display confirmation if distributor  is not selected ', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-      const projects-desktop-betaProjectsFacadeStub = <projects-desktop-betaProjectsFacade>TestBed.inject(projects-desktop-betaProjectsFacade);
-      spyOn(projects-desktop-betaProjectsFacadeStub, 'deleteProjectDistributor');
+      const ProjectsDesktopBetaUiProjectsFacadeStub = <ProjectsDesktopBetaUiProjectsFacade>TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
+      spyOn(ProjectsDesktopBetaUiProjectsFacadeStub, 'deleteProjectDistributor');
       const component = fixture.componentInstance;
       const testDistributor = [
         {
@@ -174,8 +174,8 @@ describe('ProjectDistributorsGridComponent', () => {
 
     it('should not display confirmation when  click cancel ', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-      const projects-desktop-betaProjectsFacadeStub = <projects-desktop-betaProjectsFacade>TestBed.inject(projects-desktop-betaProjectsFacade);
-      spyOn(projects-desktop-betaProjectsFacadeStub, 'deleteProjectDistributor');
+      const ProjectsDesktopBetaUiProjectsFacadeStub = <ProjectsDesktopBetaUiProjectsFacade>TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
+      spyOn(ProjectsDesktopBetaUiProjectsFacadeStub, 'deleteProjectDistributor');
       const component = fixture.componentInstance;
       const testDistributor = [
         {
@@ -200,8 +200,8 @@ describe('ProjectDistributorsGridComponent', () => {
 
     it('should not display confirmation if showDeleteConfirmationDialog  is null', () => {
       const fixture = TestBed.createComponent(ProjectDistributorsGridComponent);
-      const projects-desktop-betaProjectsFacadeStub = <projects-desktop-betaProjectsFacade>TestBed.inject(projects-desktop-betaProjectsFacade);
-      spyOn(projects-desktop-betaProjectsFacadeStub, 'deleteProjectDistributor');
+      const ProjectsDesktopBetaUiProjectsFacadeStub = <ProjectsDesktopBetaUiProjectsFacade>TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
+      spyOn(ProjectsDesktopBetaUiProjectsFacadeStub, 'deleteProjectDistributor');
       const component = fixture.componentInstance;
       const testDistributor = [
         {

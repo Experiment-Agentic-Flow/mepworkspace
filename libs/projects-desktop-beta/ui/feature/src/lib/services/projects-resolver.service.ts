@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
-import { projects-desktop-betaProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
+import { ProjectsDesktopBetaUiProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import { filter, mapTo, take } from 'rxjs/operators';
@@ -12,7 +12,7 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class ProjectsResolverService implements Resolve<boolean> {
-  constructor(private actions$: Actions, private projectsFacade: projects-desktop-betaProjectsFacade, private stateService: StateService) { }
+  constructor(private actions$: Actions, private projectsFacade: ProjectsDesktopBetaUiProjectsFacade, private stateService: StateService) { }
 
   resolve() {
     this.stateService.license$.pipe(filter((license) => !!license)).subscribe((license) => {

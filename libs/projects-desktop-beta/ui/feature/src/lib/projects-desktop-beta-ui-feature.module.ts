@@ -13,22 +13,15 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTooltipModule } from 'devextreme-angular';
 
-import { BomComponentIdGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-componentid-grouping-template.component';
 import { CardComponent } from './components/card/card.component';
 import { ManageProcurementProjectAddressComponent } from './components/manage-procurement-project-address/manage-procurement-project-address.component';
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 import { ProjectDistributorsGridComponent } from './components/project-distributors-grid/project-distributors-grid.component';
-import { BomListComponent } from './containers/bom-list/bom-list.component';
-import { BomComponent } from './containers/bom/bom.component';
-import { LandingPageComponent } from './containers/projects/landing-page/landing-page.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
-import { BomsResolverService } from './services/boms-resolver.service';
-import { ProjectDetailsResolverService } from './services/project-details-resolver.service';
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/templates/supplier-price-cell-template.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -36,31 +29,6 @@ export const projectRoutes: Route[] = [
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
     resolve: { data: ProjectsResolverService },
-  },
-  {
-    path: 'bomlist',
-    pathMatch: 'full',
-    component: BomListComponent,
-    data: {
-      menuType: 'Home',
-      menuItemIds: ['menuProjects'],
-    },
-    resolve: { data: BomsResolverService },
-  },
-  {
-    path: 'bom',
-    pathMatch: 'full',
-    component: BomComponent,
-    data: {
-      menuType: 'Home',
-      menuItemIds: ['menuProjects'],
-    },
-  },
-  {
-    path: ':projectId',
-    pathMatch: 'full',
-    component: LandingPageComponent,
-    resolve: { data: ProjectDetailsResolverService },
   },
 ];
 @NgModule({
@@ -82,13 +50,10 @@ export const projectRoutes: Route[] = [
   declarations: [
     ProjectsComponent,
     ProjectDetailsComponent,
-    LandingPageComponent,
     ProjectDistributorsGridComponent,
     CardComponent,
     ManageProcurementProjectComponent,
     ManageProcurementProjectAddressComponent,
-    BomComponentIdGroupingTemplateComponent,
-    SupplierPriceCellTemplateComponent,
   ],
   providers: [
     {
@@ -98,4 +63,5 @@ export const projectRoutes: Route[] = [
     },
   ],
 })
-export class projects-desktop-betaProcurementProjectsFeatureModule {}
+export class ProjectsDesktopBetaProjectsUiFeatureModule {}
+

@@ -8,7 +8,6 @@ import { ProjectsDesktopBetaUiProjectsEffects } from './+state/projects.effects'
 import { ProjectsDesktopBetaUiProjectsFacade } from './+state/projects.facade';
 import * as fromProjects from './+state/projects.reducer';
 import { initialState, reducer } from './+state/projects.reducer';
-import { BomConfig } from './config/bomConfig';
 
 @NgModule({
   imports: [
@@ -22,10 +21,9 @@ import { BomConfig } from './config/bomConfig';
   exports: [SharedProjectsModelModule, SharedProjectsDataAccessModule],
 })
 export class ProjectsDesktopBetaUiDataAccessModule {
-  static forRoot(config: BomConfig): ModuleWithProviders<ProjectsDesktopBetaUiDataAccessModule> {
+  static forRoot(): ModuleWithProviders<ProjectsDesktopBetaUiDataAccessModule> {
     return {
-      ngModule: ProjectsDesktopBetaUiDataAccessModule,
-      providers: [{ provide: BomConfig, useValue: config }],
+      ngModule: ProjectsDesktopBetaUiDataAccessModule
     };
   }
 }

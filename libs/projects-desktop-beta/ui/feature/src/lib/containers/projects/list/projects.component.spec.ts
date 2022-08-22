@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { projects-desktop-betaProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
+import { ProjectsDesktopBetaUiProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
 import {
   ManageProjectComponent as SharedManageProjectComponent,
   ProjectsComponent as SharedProjectsComponent,
@@ -31,7 +31,7 @@ describe('ProjectsComponent', () => {
         MockComponent(ManageProcurementProjectComponent),
       ],
       providers: [
-        { provide: projects-desktop-betaProjectsFacade, useFactory: () => MockService(projects-desktop-betaProjectsFacade, projectsFacadeStub) },
+        { provide: ProjectsDesktopBetaUiProjectsFacade, useFactory: () => MockService(ProjectsDesktopBetaUiProjectsFacade, projectsFacadeStub) },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
       ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
@@ -48,7 +48,7 @@ describe('ProjectsComponent', () => {
 
   describe('onChildGridRowDblClick', () => {
     it('should call selectProject on the projectsFacade and navigate to projects/{projectId}', () => {
-      const projectsFacade = TestBed.inject(projects-desktop-betaProjectsFacade);
+      const projectsFacade = TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
       projectsFacade.selectProject = jasmine.createSpy('selectProject');
 
       const fixture = TestBed.createComponent(ProjectsComponent);
@@ -68,7 +68,7 @@ describe('ProjectsComponent', () => {
 
   describe('onCloseManageProjectPopup', () => {
     it('should set isManageProjectPopupVisible to false and clear selected project users', () => {
-      const projectsFacade = TestBed.inject(projects-desktop-betaProjectsFacade);
+      const projectsFacade = TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
       const clearSelectedProjectUsersSpy = spyOn(projectsFacade, 'clearSelectedProjectUsers').and.callFake(() => {});
 
       const fixture = TestBed.createComponent(ProjectsComponent);
@@ -84,7 +84,7 @@ describe('ProjectsComponent', () => {
 
   describe('onEditClick', () => {
     it('should dispatch an action from the facade to get the project', () => {
-      const projectsFacade = TestBed.inject(projects-desktop-betaProjectsFacade);
+      const projectsFacade = TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
       const getProjectSpy = spyOn(projectsFacade, 'getProject').and.callFake(() => {});
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;

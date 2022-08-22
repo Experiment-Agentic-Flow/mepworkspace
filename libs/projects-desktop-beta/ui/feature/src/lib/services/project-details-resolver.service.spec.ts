@@ -1,6 +1,6 @@
 import { provideMockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
-import { projects-desktop-betaProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
+import { ProjectsDesktopBetaUiProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
@@ -18,9 +18,9 @@ describe('ProjectDetailsResolverService', () => {
       providers: [
         ProjectDetailsResolverService,
         {
-          provide: projects-desktop-betaProjectsFacade,
+          provide: ProjectsDesktopBetaUiProjectsFacade,
           useFactory: () =>
-            MockService(projects-desktop-betaProjectsFacade, {
+            MockService(ProjectsDesktopBetaUiProjectsFacade, {
               selectedProject$: EMPTY,
               getProject() {},
             }),
@@ -44,10 +44,10 @@ describe('ProjectDetailsResolverService', () => {
       },
     };
 
-    const projects-desktop-betaProjectsFacade = TestBed.inject(projects-desktop-betaProjectsFacade);
-    projects-desktop-betaProjectsFacade.selectedProject$ = of(<any>{});
+    const ProjectsDesktopBetaUiProjectsFacade = TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
+    ProjectsDesktopBetaUiProjectsFacade.selectedProject$ = of(<any>{});
 
-    const getProjectSpy = spyOn(projects-desktop-betaProjectsFacade, 'getProject');
+    const getProjectSpy = spyOn(ProjectsDesktopBetaUiProjectsFacade, 'getProject');
 
     let emit = {};
     const service = TestBed.inject(ProjectDetailsResolverService);
@@ -66,10 +66,10 @@ describe('ProjectDetailsResolverService', () => {
       },
     };
 
-    const projects-desktop-betaProjectsFacade = TestBed.inject(projects-desktop-betaProjectsFacade);
-    projects-desktop-betaProjectsFacade.selectedProject$ = of(<any>{});
+    const ProjectsDesktopBetaUiProjectsFacade = TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
+    ProjectsDesktopBetaUiProjectsFacade.selectedProject$ = of(<any>{});
 
-    const getProjectSpy = spyOn(projects-desktop-betaProjectsFacade, 'getProject');
+    const getProjectSpy = spyOn(ProjectsDesktopBetaUiProjectsFacade, 'getProject');
 
     let emit = {};
     const service = TestBed.inject(ProjectDetailsResolverService);
