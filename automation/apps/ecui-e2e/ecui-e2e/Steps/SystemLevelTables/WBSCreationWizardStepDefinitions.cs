@@ -42,7 +42,7 @@ namespace ecui_e2e
       }
     }
 
-    [When(@"the user clicks the Create button")]
+    [When(@"the user clicks the Create button in the WBS creation wizard")]
     public void WhenTheUserClicksTheCreateButton()
     {
       _scenarioContext["wbsName"] = _wbsCreationWizardPage.GetWBSName().ToUpper();

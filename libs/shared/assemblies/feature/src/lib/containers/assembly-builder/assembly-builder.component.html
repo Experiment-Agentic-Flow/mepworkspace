@@ -1,16 +1,40 @@
-<div class="assembly-builder-container" fxLayout="column">
+<div class="assembly-builder-container" fxLayout="column" *transloco="let t; read: 'assemblies.assembliesGrid'">
   <div class="action-items" fxLayout="row" fxLayoutAlign="start center">
-<mep-breadcrumb fxFlex [breadcrumbList]="breadCrumbs"></mep-breadcrumb>
-    <button id="saveAssemblyButton" class="theme-button-primary" [disabled]="!isAssemblyValid">
-      Save
-    </button>
+    <mep-breadcrumb fxFlex [breadcrumbList]="breadCrumbs"></mep-breadcrumb>
+    <div #saveAssemblyButton>
+      <button
+        id="saveAssemblyButton"
+        class="theme-button-primary"
+        [disabled]="!isAssemblyValid"
+        (click)="onSaveAssembly()"
+      >
+        Save
+      </button>
+      <dx-tooltip
+        [target]="saveAssemblyButton"
+        *ngIf="!isAssemblyValid"
+        position="bottom"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('disabledSaveButtonTooltip') }}</p>
+        </div>
+      </dx-tooltip>
+    </div>
   </div>
   <div id="assemblyBuilderContainerAreas" fxFlex>
     <as-split direction="horizontal">
       <as-split-area [size]="25" minSize="25">
         <as-split direction="vertical">
           <as-split-area>
-            <mep-assembly-details (validateAssembly)="onValidateAssembly($event)"></mep-assembly-details>
+            <mep-assembly-details
+              #assemblyDetails
+              (rowInserted)="onRowInserted($event)"
+              (validateAssembly)="onValidateAssembly($event)"
+              (addAssemblyName)="onAddAssemblyName($event)"
+              [assemblyName]="assemblyName"
+            ></mep-assembly-details>
           </as-split-area>
         </as-split>
       </as-split-area>
@@ -21,7 +45,7 @@
             <div id="webgl-viewer" #viewerParent></div>
           </as-split-area>
           <as-split-area [size]="50" minSize="25">
-            <mep-assembly-content-search></mep-assembly-content-search>
+            <mep-assembly-content-search (rowInserted)="onRowInserted($event)"></mep-assembly-content-search>
           </as-split-area>
         </as-split>
       </as-split-area>

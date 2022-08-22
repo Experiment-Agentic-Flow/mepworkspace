@@ -5,7 +5,8 @@
   },
   "assemblyLibrary": {
     "providerName": "Baugruppenbibliothek",
-    "assemblyDescription": "Baugruppenname"
+    "assemblyDescription": "Baugruppenname",
+    "folderPath": "Ordnerpfad"
   },
   "buildingData": {
     "providerName": "Trade Service",

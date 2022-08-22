@@ -226,5 +226,5 @@ describe(EstimateInfoComponent.name, () => {
     component.onKeyUp({ key: 'Tab' } as KeyboardEvent);
     expect(document.getElementById('project-size')).toBeNull();
   });
-  
+
 });
