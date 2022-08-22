@@ -112,7 +112,7 @@ export const environment = {
     createJobs: false,
     areaTool: true,
     filters: false,
-    mergeSplit: true,
+    mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,
     drawingCompare: false,

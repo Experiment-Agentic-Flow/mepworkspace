@@ -230,7 +230,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   setSortingOrderInState(component) {
     const state = component.state();
     const col = state.columns.find(c => c.sortOrder);
-    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder;
+    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder; 
     if(sortBy !== col.name || sortOrder !== col.sortOrder){
       this.currentOrDefaultSortOrder = {
         sortBy: col.name,
@@ -239,9 +239,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       if (col.sortIndex === 0) {
         this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
       }
-
+      
     }
-
+    
   }
 
   onToolbarPreparing(e) {
