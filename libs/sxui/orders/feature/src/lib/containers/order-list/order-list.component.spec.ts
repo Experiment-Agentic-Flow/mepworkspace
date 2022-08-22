@@ -1,4 +1,4 @@
-import { ProjectResponse } from './../../../../../../../shared/projects/model/src/lib/models/project-response';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MockComponent } from 'ng-mocks';
