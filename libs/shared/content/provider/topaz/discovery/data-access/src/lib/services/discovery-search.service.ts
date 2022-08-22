@@ -5,7 +5,7 @@ import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.confi
 import { DiscoveryDataFilter } from '../models/discovery-data-filter.model';
 import { DiscoveryItemViewModel } from '../models/discovery-item-view.model';
 import { HttpClient, HttpResponse } from '@angular/common/http';
-import { AccubidData, TopazItemResponse, TopazSearchResponse, TradeServiceData } from '../models/topaz-responses.model';
+import { AccubidData, TopazItemResponse, TopazMultipleItemResponse, TopazSearchResponse, TradeServiceData } from '../models/topaz-responses.model';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +17,12 @@ export class DiscoverySearchService {
     return this.httpClient
       .get<TopazItemResponse>(`${this.config.topazDiscoveryURI}/Components/${itemId}`)
       .pipe(map((topazItem) => this.mapTopazResponseToViewModel(topazItem)));
+  }
+
+  getMultipleItemsDetails(itemIds: string[]) {
+    return this.httpClient
+      .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/Components`, { ComponentIds: itemIds} )
+      .pipe(map((multiItemResponse) => multiItemResponse.items.map(topazItem => this.mapTopazResponseToViewModel(topazItem))));
   }
 
   search(searchConfig: DiscoveryDataFilter): Observable<DiscoveryItemViewModel[]> {
@@ -85,6 +91,11 @@ export class DiscoverySearchService {
       mappedData.itemType = this.getValueAsTranslatedString(topazItem.product.class);
       mappedData.product = this.getValueAsTranslatedString(topazItem.product.name);
       mappedData.measureType = this.getValueAsTranslatedString(topazItem.attributes.measureType);
+      mappedData.productLine = topazItem.product.line;
+      mappedData.productType = topazItem.product.type;
+      mappedData.materialName = topazItem.attributes.material;
+      mappedData.componentGroup = topazItem.componentGroup;
+
 
       // Topaz V3: usaArticleNumber and canArticleNumber were consolidated into catalogNumber
       // TODO: consolidate these in the view model and content data providers
@@ -114,6 +125,7 @@ export class DiscoverySearchService {
         mappedData.netPrice = topazItem.traser.column3Price; // FYI in Topaz V2 netPrice was mappepd from usaColumn3Price
         mappedData.pricePerUnit = topazItem.traser.uom?.trim();
         mappedData.priceQuantity = topazItem.traser.uomQuantity;
+        mappedData.currency = topazItem.traser.currency;
       }
       // HON-5341 if we did not get a unitOfMeasurequantity try to fall-back on accubid uomQuantity
       // This may or may not be valuable -- if there is no unitOfMeasurequantity there may not be any pricing either
