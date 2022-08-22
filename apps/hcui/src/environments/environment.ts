@@ -301,8 +301,8 @@ export const environment: IEnvironment = {
     //return 'http://localhost:49792/takeoffs/v2';
   },
   get termsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/termsofservices';
-    //return "http://localhost:50010/termsofservices";
+    //return 'https://dev-services.trimbleplatform.ninja/termsofservices';
+    return "https://localhost:50010/termsofservices";
   },
   get toolsURI() {
     return '';

@@ -123,7 +123,7 @@
                   [disabled]="!library"
                   borderRadius="2px"
                   isColorChanged="true"
-                  (onButton)="showCostLibraryImportModal()"
+                  (onButton)="showCostLibraryItemsImportModal()"
                   [disabled]="!itemSelected"
                 >
                 </primary-button>
@@ -299,10 +299,15 @@
   (okClicked)="itemsImportOk()"
 >
 </bs-simple-modal>
-<twineworkspace-bs-component-modal [id]="'cost-library-import-modal'" #costLibraryImportModal [style]="costLibraryImportModalStyle" (onKeyUp)="onKeyUpCostLibraryImport($event)">
-  <cost-library-import-popup
-    #costLibraryImportPopup
-    [costLibraryImportOptions]="costLibraryImportOptions"
-    (close)="closeCostLibraryImportModal($event)"
-  ></cost-library-import-popup>
+<twineworkspace-bs-component-modal 
+  [id]="'cost-library-items-import-modal'" 
+  #costLibraryItemsImportModal 
+  [style]="costLibraryItemsImportModalStyle" 
+  (onKeyUp)="onKeyUpCostLibraryItemsImport($event)">
+  <import-popup
+    #costLibraryItemsImportPopup
+    [id]="'cost-library-items-import-popup'"
+    [importOptions]="costLibraryItemsImportOptions"
+    (close)="closeCostLibraryItemsImportModal($event)"
+  ></import-popup>
 </twineworkspace-bs-component-modal>
