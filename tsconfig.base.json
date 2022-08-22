@@ -104,6 +104,7 @@
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
+      "@hcworkspace/projects-desktop-beta/ui": ["libs/projects-desktop-beta/ui/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
       ],

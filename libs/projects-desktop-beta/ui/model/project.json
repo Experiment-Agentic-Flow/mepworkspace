@@ -1,0 +1,37 @@
+{
+  "projectType": "library",
+  "root": "libs/projects-desktop-beta/ui/model",
+  "sourceRoot": "libs/projects-desktop-beta/ui/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/projects-desktop-beta/ui/model/**/*.ts",
+          "libs/projects-desktop-beta/ui/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/projects-desktop-beta/ui/model/src/test.ts",
+        "tsConfig": "libs/projects-desktop-beta/ui/model/tsconfig.spec.json",
+        "karmaConfig": "libs/projects-desktop-beta/ui/model/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/projects-desktop-beta-ui-model"
+      ]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": [
+    "scope:projects-desktop-beta",
+    "type:model"
+  ]
+}

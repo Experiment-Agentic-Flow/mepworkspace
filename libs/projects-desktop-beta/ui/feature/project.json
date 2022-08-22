@@ -1,0 +1,41 @@
+{
+  "projectType": "library",
+  "root": "libs/projects-desktop-beta/ui/feature",
+  "sourceRoot": "libs/projects-desktop-beta/ui/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/projects-desktop-beta/ui/feature/**/*.ts",
+          "libs/projects-desktop-beta/ui/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/projects-desktop-beta/ui/feature/src/test.ts",
+        "tsConfig": "libs/projects-desktop-beta/ui/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/projects-desktop-beta/ui/feature/karma.conf.js",
+        "codeCoverageExclude": [
+          "**/*.mocks.ts",
+          "**/*.mock.ts"
+        ]
+      },
+      "outputs": [
+        "testreports/projects-desktop-beta-ui-feature"
+      ]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": [
+    "scope:projects-desktop-beta",
+    "type:feature"
+  ]
+}
