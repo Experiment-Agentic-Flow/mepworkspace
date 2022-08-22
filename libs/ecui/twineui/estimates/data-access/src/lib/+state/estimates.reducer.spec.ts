@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError } from './estimates.actions';
+import { EstimatesLoaded, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError, ClearCreatedEstimate } from './estimates.actions';
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
 import { MEPEstimateDto } from '../models/dto/estimate';
 import { LaborUnits, PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -127,6 +127,12 @@ describe('Estimates Reducer', () => {
       expect(selectErrorResult.error).toBeDefined();
       expect(selectErrorResult.error.type).toBe('select');
       expect(selectErrorResult.error.message).toBe('error');
+
+      //clear create
+      const clearCreateAction = new ClearCreatedEstimate();
+      const clearCreateResult: EstimatesState = estimatesReducer(createErrorResult1, clearCreateAction);
+
+      expect(clearCreateResult.createdEstimateId).toBeUndefined();
 
       //update
       const updateEstimate = estimates[0];
