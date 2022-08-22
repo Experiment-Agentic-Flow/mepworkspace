@@ -11,6 +11,7 @@ import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { EstimatesActionTypes } from '@hcworkspace/ecui/estimates/data-access';
 import { of } from 'rxjs';
+import { ROUTE_PATHS } from '../app.constants';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -27,7 +28,7 @@ export class OrchestrationEffects {
       this.actions$.pipe(
         ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
         tap((action: any) => {
-          this.router.navigate(['libraries'], { state: { waitForResolver: false } });
+          this.router.navigate([ROUTE_PATHS.LIBRARIES], { state: { waitForResolver: false } });
         }),
       ),
     { dispatch: false }

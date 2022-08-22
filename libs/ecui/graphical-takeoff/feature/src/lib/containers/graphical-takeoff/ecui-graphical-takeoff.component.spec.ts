@@ -112,64 +112,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onActivateDrawingCompareMode()', () => {
-    it('should activate drawing compare mode, configure the drawings to use, hide the nav sidebar, and show the loading spinner', () => {
-      const navigationFacade = TestBed.inject(NavigationFacade);
-      spyOn(navigationFacade, 'setIsSidebarShown');
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      const drawings = <any>{ originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' } };
-      spyOn(component, 'onToggleSpinner');
-
-      component.onActivateDrawingCompareMode(drawings);
-
-      expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.drawingCompareConfig).toEqual(drawings);
-      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
-      expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
-    });
-  });
-
-  describe('onDeactivateDrawingCompareMode()', () => {
-    it('should always set drawing compare mode to false, reset the drawings to use, show the nav sidebar, and hide the loading spinner', () => {
-      const navigationFacade = TestBed.inject(NavigationFacade);
-      spyOn(navigationFacade, 'setIsSidebarShown');
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      spyOn(component, 'onToggleSpinner');
-
-      component.onDeactivateDrawingCompareMode(null);
-
-      expect(component.isDrawingCompareMode).toBe(false);
-      expect(component.drawingCompareConfig).toBeFalsy();
-      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
-      expect(component.onToggleSpinner).toHaveBeenCalledWith(false);
-    });
-
-    it('should show a success message if drawing compare is complete', () => {
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'success');
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-
-      component.onDeactivateDrawingCompareMode('woohoo!');
-
-      expect(toastService.success).toHaveBeenCalledWith('woohoo!', null, 5000);
-    });
-
-    it('should not show a success message if drawing compare is not complete (canceled)', () => {
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'success');
-
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-
-      component.onDeactivateDrawingCompareMode(null);
-
-      expect(toastService.success).not.toHaveBeenCalled();
-    });
-  });
-
   describe('onToggleSpinner()', () => {
     it('should show the spinner', () => {
       fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
