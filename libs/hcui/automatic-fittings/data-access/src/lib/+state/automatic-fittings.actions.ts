@@ -3,17 +3,17 @@ import { Annotation } from "@hcworkspace/shared/annotations/model";
 import { createAction, props } from "@ngrx/store";
 
   export const generateLineItemFittings = createAction(
-    '[AutomaticFittings] Generate Automatic Fittings',
+    '[AutomaticFittings] Generate Line Item Fittings',
     props<{ estimateLineItem: EstimateLineItem, automaticFittings: EstimateLineItem[] }>()
   );
   
   export const generateLineItemFittingsSuccess = createAction(
-    '[AutomaticFittings] Generate Automatic Fittings Success',
+    '[AutomaticFittings] Generate Line Item Fittings Success',
     props<{ estimateLineItem:EstimateLineItem, automaticFittings: EstimateLineItem[] }>()
   );
   
-  export const generateAutomaticFittingsFailure = createAction(
-    '[AutomaticFittings] Generate Automatic Fittings Failure',
+  export const generateLineItemFittingsFailure = createAction(
+    '[AutomaticFittings] Generate Line Item Fittings Failure',
     props<{ error: any }>()
   );
 
@@ -28,7 +28,7 @@ import { createAction, props } from "@ngrx/store";
   );
 
   export const getCurrentAnnotationSolution = createAction(
-    '[AutomaticFittings] Get Solution',
+    '[AutomaticFittings] Get Current Annotation Solution',
     props<{ annotationDetails: any[], estimateLineItem: EstimateLineItem }>()
   );
 
