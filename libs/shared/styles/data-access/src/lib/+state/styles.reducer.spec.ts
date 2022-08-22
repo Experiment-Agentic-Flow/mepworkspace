@@ -5,7 +5,7 @@ import { initialState, reducer, StylesState } from './styles.reducer';
 describe('styles Reducer', () => {
   beforeEach(() => {});
 
-  describe('loadstylesSuccess', () => {
+  describe('loadStylesSuccess', () => {
     it('should set loadstylesSuccess and stylesLoaded to true', () => {
       const mockPayload: Style[] = <any>[
         {
@@ -41,7 +41,7 @@ describe('styles Reducer', () => {
       expect(result.styles).toEqual(allStyles);
     });
 
-    it('should not load default style on loadstylesSuccess has style in default style name and stylesLoaded to true', () => {
+    it('should not load default style on loadStylesSuccess has style in default style name and stylesLoaded to true', () => {
       const mockPayload: Style[] = <any>[
         {
           id: '132556',
@@ -93,8 +93,8 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('loadstylesError', () => {
-    it('should set loadstylesError to false', () => {
+  describe('loadStylesError', () => {
+    it('should set loadStylesError to false', () => {
       const action = stylesActions.loadStylesError();
       const result: StylesState = reducer(initialState, action);
       expect(result).toBeDefined();
@@ -133,7 +133,11 @@ describe('styles Reducer', () => {
 
   describe('toggleCreateStyleForLayerDialog', () => {
     it('should set popupVisible to true, layerId and layerName for new style', () => {
-      const action = stylesActions.toggleCreateStyleForLayerDialog({ layerId: 'layer-id', layerName: 'layer-name', toggleDialog: true });
+      const action = stylesActions.toggleCreateStyleForLayerDialog({
+        layerId: 'layer-id',
+        layerName: 'layer-name',
+        toggleDialog: true,
+      });
       const result: StylesState = reducer(initialState, action);
 
       expect(result.popupVisible).toBeTruthy();
@@ -142,7 +146,11 @@ describe('styles Reducer', () => {
     });
 
     it('should set popupVisible to false', () => {
-      const action = stylesActions.toggleCreateStyleForLayerDialog({ layerId: 'layer-id', layerName: 'layer-name', toggleDialog: false });
+      const action = stylesActions.toggleCreateStyleForLayerDialog({
+        layerId: 'layer-id',
+        layerName: 'layer-name',
+        toggleDialog: false,
+      });
       const result: StylesState = reducer(initialState, action);
 
       expect(result.popupVisible).toBeFalsy();
@@ -189,7 +197,11 @@ describe('styles Reducer', () => {
   describe('createStyleForNewLayerSuccess', () => {
     it('should set styles payload and isStyleSaving to true, reset layerId and layerName', () => {
       const mockPayload: Style = <any>{ id: 132557, name: '1/39 = 1' };
-      const action = stylesActions.createStyleForNewLayerSuccess({ style: mockPayload, layerId: 'layer-id', layerName: 'layer-name' });
+      const action = stylesActions.createStyleForNewLayerSuccess({
+        style: mockPayload,
+        layerId: 'layer-id',
+        layerName: 'layer-name',
+      });
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
@@ -246,8 +258,8 @@ describe('styles Reducer', () => {
       const state = {
         styles: [
           { id: 'Test12', name: 'style' },
-          { id: 'Test123', name: 'style2' }
-        ]
+          { id: 'Test123', name: 'style2' },
+        ],
       };
       const mockPayload: Style = <any>{ style: { id: 132557, name: 'Test' } };
       const result = reducer(<any>state, stylesActions.editStyleSuccess({ style: mockPayload }));
@@ -276,12 +288,15 @@ describe('styles Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.selectedStyleId).toBeNull();
-      expect(result.styles).toEqual(result.styles.filter(x => x.id !== 'test-id'));
+      expect(result.styles).toEqual(result.styles.filter((x) => x.id !== 'test-id'));
     });
 
     it('should remove a style id in the list of styles', () => {
       const initialState: StylesState = <any>{
-        styles: [{ name: 'Style1', id: '1111' }, { name: 'Style2', id: '2222' }],
+        styles: [
+          { name: 'Style1', id: '1111' },
+          { name: 'Style2', id: '2222' },
+        ],
       };
       const initialAction = stylesActions.deleteStyleSuccess({ styleId: '1111' });
       const newState: StylesState = reducer(initialState, initialAction);
@@ -297,7 +312,7 @@ describe('styles Reducer', () => {
 
     expect(result).toBeDefined();
     expect(result.selectedStyleId).toEqual('1');
-  })
+  });
 
   it('setActiveStyle should set the activeStyleId', () => {
     const action = stylesActions.setActiveStyle({ styleId: '1' });
@@ -309,7 +324,24 @@ describe('styles Reducer', () => {
 
   it('resetActiveStyle should set the activeStyleId', () => {
     const initialState: StylesState = <any>{
-      styles: [{ name: 'Default', id: 'default' }, { name: 'Style2', id: '2222' }],
+      styles: [
+        { name: 'Default', id: 'default-style-id' },
+        { name: 'Style2', id: '2222' },
+      ],
+    };
+    const action = stylesActions.resetActiveStyle();
+    const result: StylesState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.activeStyleId).toEqual('default-style-id');
+  });
+
+  it('resetActiveStyle should set the default style as activeStyle', () => {
+    const initialState: StylesState = <any>{
+      styles: [
+        { name: 'Style 1', id: '1111' },
+        { name: 'Style 2', id: '2222' },
+      ],
     };
     const action = stylesActions.resetActiveStyle();
     const result: StylesState = reducer(initialState, action);
@@ -318,19 +350,7 @@ describe('styles Reducer', () => {
     expect(result.activeStyleId).toEqual('default');
   });
 
-  it('resetActiveStyle should set the first style as activestyle', () => {
-
-    const initialState: StylesState = <any>{
-      styles: [{ name: 'Style 1', id: '1111' }, { name: 'Style 2', id: '2222' }],
-    };
-    const action = stylesActions.resetActiveStyle();
-    const result: StylesState = reducer(initialState, action);
-
-    expect(result).toBeDefined();
-    expect(result.activeStyleId).toEqual('1111');
-  });
-
-  it('resetActiveStyle should not set activeStyleId if styles are empty', () => {
+  it('resetActiveStyle should set activeStyleId = "default" if styles are empty', () => {
     const initialState: StylesState = <any>{
       styles: [],
     };
@@ -338,6 +358,6 @@ describe('styles Reducer', () => {
     const result: StylesState = reducer(initialState, action);
 
     expect(result).toBeDefined();
-    expect(result.activeStyleId).toBeUndefined();
+    expect(result.activeStyleId).toEqual('default');
   });
 });
