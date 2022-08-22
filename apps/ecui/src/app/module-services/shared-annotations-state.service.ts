@@ -99,7 +99,7 @@ export class SharedAnnotationStateService extends StateService {
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
     this.allNewScales$ = combineLatest([this.scalesFacade.scales$]).pipe(
       map(([scales]) => {
-        return scales.filter((scale) => scale.scaleType !== ScaleType.Imperial);
+        return scales.filter((scale) => scale.scaleType !== ScaleType.Metric);
       })
     );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;

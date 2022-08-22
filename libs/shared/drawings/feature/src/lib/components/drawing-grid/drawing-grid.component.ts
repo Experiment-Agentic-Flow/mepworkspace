@@ -110,7 +110,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
       map(([all, converting]) => [
         ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
         ...(converting as Drawing[]),
-      ]),
+      ])
     );
 
     combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$])

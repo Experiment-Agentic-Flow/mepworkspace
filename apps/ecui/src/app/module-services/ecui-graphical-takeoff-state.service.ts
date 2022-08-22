@@ -6,9 +6,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 export class EcuiGraphicalTakeoffStateService extends StateService {
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
 
-  constructor(
-    private annotationsFacade: AnnotationsFacade
-  ) {
+  constructor(private annotationsFacade: AnnotationsFacade) {
     super();
   }
 }

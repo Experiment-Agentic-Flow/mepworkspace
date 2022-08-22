@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { annotationsError, AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';

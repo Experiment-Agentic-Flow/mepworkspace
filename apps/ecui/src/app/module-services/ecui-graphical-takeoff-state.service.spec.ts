@@ -5,12 +5,7 @@ import { EcuiGraphicalTakeoffStateService } from './ecui-graphical-takeoff-state
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('GraphicalTakeoffStateService', () => {
-  const mockDrawingConfig = <any>{
-    drawingsConvertURI: 'test-url',
-  };
-
   beforeEach(() => {
-    
     const annotationsFacade = {
       cancelTakeoff() {},
     };
@@ -20,7 +15,7 @@ describe('GraphicalTakeoffStateService', () => {
       providers: [
         EcuiGraphicalTakeoffStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-      ]
+      ],
     });
   });
 

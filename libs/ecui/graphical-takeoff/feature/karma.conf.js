@@ -11,7 +11,7 @@ module.exports = function (config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../../../testreports/ecui-graphical-takeoff-feature',
-      outputFile: 'ecui-ui-common.xml'
+      outputFile: 'ecui-graphical-takeoff-feature.xml'
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
