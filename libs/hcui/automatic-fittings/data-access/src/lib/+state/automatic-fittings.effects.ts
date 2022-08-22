@@ -136,7 +136,7 @@ export class AutomaticFittingsEffects {
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-            return of(AutomaticFittingsActions.generateAutomaticFittingsFailure({ error: error }));
+            return of(AutomaticFittingsActions.generateLineItemFittingsFailure({ error: error }));
           })
         );
       })
