@@ -79,9 +79,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableInsertPoint$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_InsertPoint || environmentFeatures.insertPoint)
     );
-    this.enableDrawingCompare$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
-    );
+    this.enableDrawingCompare$ = of(false);
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
     );

@@ -20,6 +20,7 @@ import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared-pla
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { ROUTE_PATHS } from './app.constants';
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
@@ -192,23 +193,23 @@ export class AppComponent implements OnInit {
             } else if (
               !data['Twine_Estimate'] &&
               data['Twine_CostLib'] &&
-              (this.router.url.includes('login') || this.router.url.includes('estimates') || this.router.url === '/')
+              (this.router.url.includes(ROUTE_PATHS.LOGIN) || this.router.url.includes(ROUTE_PATHS.ESTIMATES) || this.router.url === '/')
             ) {
-              this.router.navigate(['libraries']);
+              this.router.navigate([ROUTE_PATHS.LIBRARIES]);
               this.featureMenuItems.find((data) => {
                 if (data.featureName === 'Twine_CostLib') data.selected = true;
               });
             } else if (
               !data['Twine_CostLib'] &&
               data['Twine_Estimate'] &&
-              (this.router.url.includes('login') || this.router.url.includes('libraries') || this.router.url === '/')
+              (this.router.url.includes(ROUTE_PATHS.LOGIN) || this.router.url.includes(ROUTE_PATHS.LIBRARIES) || this.router.url === '/')
             ) {
-              this.router.navigate(['estimates']);
+              this.router.navigate([ROUTE_PATHS.ESTIMATES]);
               this.featureMenuItems.find((data) => {
                 if (data.featureName === 'Twine_Estimate') data.selected = true;
               });
             } else if (!data['Twine_Estimate'] && !data['Twine_CostLib']) {
-              this.router.navigate(['AccessForbidden']);
+              this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
             }
           }
           if (this.featureMenuItems.firstOrDefault((mi) => mi.selected === true))

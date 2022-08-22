@@ -10,6 +10,7 @@ import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestrat
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import * as OrchestrationActions from '../orchestration.actions';
+import { ROUTE_PATHS } from '../../app.constants';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -19,7 +20,7 @@ export class LoginOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(LicenseActions.sameCustomerSelection),
-        tap(() => this.router.navigate(['libraries']))
+        tap(() => this.router.navigate([ROUTE_PATHS.LIBRARIES]))
       ),
     { dispatch: false }
   );
