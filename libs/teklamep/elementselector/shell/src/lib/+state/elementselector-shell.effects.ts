@@ -328,6 +328,11 @@ export class ElementSelectorEffects {
     )
   );
 
+    /**
+   * get the correct list of Elements. if valueTosearch is found in the list, a list with this element will be return, else the list will be return
+   * @param listOfElemets 
+   * @param valueToSearch 
+   */
   private getCorrectElements(listOfElemets: FilterItem[], valueToSearch: string): FilterItem[] {
     let element = listOfElemets.find((filterElement) => filterElement.id.toUpperCase() === valueToSearch.toUpperCase());
     if (element) {
