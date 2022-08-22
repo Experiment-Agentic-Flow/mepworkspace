@@ -9,14 +9,12 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
 
   const mepAuthStub = {
     userId$: of('a1'),
-    userName$: of('b2')
+    userName$: of('b2'),
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        { provide: MepAuthenticateFacade, useValue: mepAuthStub },
-      ]
+      providers: [{ provide: MepAuthenticateFacade, useValue: mepAuthStub }],
     });
     service = TestBed.inject(EcuiGraphicalTakeoffDataAccessStateService);
   });
@@ -27,14 +25,14 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
 
   it('should set value for userId$', () => {
     let result;
-    service.userId$.subscribe(value => result = value);
+    service.userId$.subscribe((value) => (result = value));
 
     expect(result).toEqual('a1');
   });
 
   it('should set value for userName$', () => {
     let result;
-    service.userName$.subscribe(value => result = value);
+    service.userName$.subscribe((value) => (result = value));
 
     expect(result).toEqual('b2');
   });

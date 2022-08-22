@@ -1,7 +1,7 @@
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
-import { filter, map, tap, withLatestFrom, switchMap } from 'rxjs/operators';
+import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationFacade } from './orchestration.facade';
@@ -10,7 +10,6 @@ import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-acc
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { EstimatesActionTypes } from '@hcworkspace/ecui/estimates/data-access';
-import { of } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
 
 @Injectable()
@@ -20,7 +19,7 @@ export class OrchestrationEffects {
     private router: Router,
     private orchestrationFacade: OrchestrationFacade,
     private layersStateService: SharedLayerStateService,
-    private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade
   ) {}
 
   navigateToLandingPage$ = createEffect(
@@ -29,7 +28,7 @@ export class OrchestrationEffects {
         ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
         tap((action: any) => {
           this.router.navigate([ROUTE_PATHS.LIBRARIES], { state: { waitForResolver: false } });
-        }),
+        })
       ),
     { dispatch: false }
   );
@@ -109,13 +108,13 @@ export class OrchestrationEffects {
   );
 
   selectOrCreateEstimate$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(EstimatesActionTypes.SelectEstimate, EstimatesActionTypes.EstimateCreated),
-    withLatestFrom(this.layersStateService.featureLayers$),
-    filter(([action, layersFeature]) => layersFeature),
-    map((action) => {
-      return LayersActions.initializeEstimateTree();
-    })
-  )
-);
+    this.actions$.pipe(
+      ofType(EstimatesActionTypes.SelectEstimate, EstimatesActionTypes.EstimateCreated),
+      withLatestFrom(this.layersStateService.featureLayers$),
+      filter(([action, layersFeature]) => layersFeature),
+      map((action) => {
+        return LayersActions.initializeEstimateTree();
+      })
+    )
+  );
 }
