@@ -2,7 +2,6 @@ import { Observable } from 'rxjs';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CreateOrdersRequest } from '@hcworkspace/projects-desktop-beta/orders/model';
 
 export abstract class StateService {
   abstract applicationName: string;
@@ -18,5 +17,4 @@ export abstract class StateService {
 
   abstract loadMyDistributors();
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
-  abstract createOrders(createOrdersRequest: CreateOrdersRequest);
 }

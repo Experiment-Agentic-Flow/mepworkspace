@@ -1,15 +1,12 @@
-import { BomModel } from '@hcworkspace/projects-desktop-beta/ui/model';
 import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { projectsQuery } from './projects.selectors';
 
-describe('projects-desktop-betaProjects Selectors', () => {
+describe('ProjectsDesktopBetaProjects Selectors', () => {
   let storeState: any = null;
   beforeEach(() => {
     storeState = {
       projects: {
         myDistributors: [],
-        bomList: [],
-        selectedBom: undefined,
       },
     };
   });
@@ -43,31 +40,5 @@ describe('projects-desktop-betaProjects Selectors', () => {
 
       expect(result).toEqual([distributors[2]]);
     });
-  });
-
-  it('getBoms() should return the BOMs', () => {
-    const dummyBoms = [
-      {
-        name: 'test BOM',
-        description: 'Description of the test BOM',
-        applicationName: 'MEP',
-        createDate: new Date(),
-        createdBy: 'John',
-        lastUpdatedDate: new Date(),
-        projectId: null,
-      },
-    ] as BomModel[];
-
-    storeState.projects.boms = dummyBoms;
-    const result = projectsQuery.getBoms(storeState);
-
-    expect(result).toEqual(dummyBoms);
-  });
-
-  it('getSelectedBom() should return the selected BOM', () => {
-    storeState.projects.selectedBom = { name: 'selected-bom' };
-    const result = projectsQuery.getSelectedBom(storeState);
-
-    expect(result).toEqual(storeState.projects.selectedBom);
   });
 });

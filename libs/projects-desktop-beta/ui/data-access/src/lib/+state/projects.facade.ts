@@ -13,8 +13,6 @@ export class ProjectsDesktopBetaUiProjectsFacade extends ProjectsFacade {
   }
   myDistributors$ = this.store.select(projectsQuery.getMyDistributors);
   approvedDistributors$ = this.store.select(projectsQuery.getApprovedDistributors);
-  boms$ = this.store.select(projectsQuery.getBoms);
-  selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
 
   loadProjectDistributors(distributors: MyDistributor[]) {
     this.store.dispatch(ProjectsDesktopBetaUiProjectsActions.loadProjectDistributors(distributors));
@@ -24,15 +22,8 @@ export class ProjectsDesktopBetaUiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(ProjectsDesktopBetaUiProjectsActions.deleteProjectDistributor(relationshipId));
   }
 
-  loadBoms(projectId: string) {
-    this.store.dispatch(ProjectsDesktopBetaUiProjectsActions.loadBoms(projectId));
-  }
-
   getProject(projectId: string) {
     this.store.dispatch(ProjectsActions.getProject(projectId));
   }
 
-  bomUnloaded() {
-    this.store.dispatch(ProjectsDesktopBetaUiProjectsActions.bomUnloaded());
-  }
 }

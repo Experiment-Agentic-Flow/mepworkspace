@@ -11,7 +11,7 @@ import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/share
 export class ProjectsComponent  {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
 
-  constructor(private projectsFacade: ProjectsDesktopBetaUiProjectsFacade, private router: Router) {} 
+  constructor(private projectsFacade: ProjectsDesktopBetaUiProjectsFacade, private router: Router) {}
 
   onChildGridRowDblClick = (e) => {
     this.projectsFacade.selectProject(e.data.id);

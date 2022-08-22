@@ -4,4 +4,4 @@ import { CommonModule } from '@angular/common';
 @NgModule({
   imports: [CommonModule],
 })
-export class projects-desktop-betaProcurementProjectsModelModule {}
+export class ProjectsDesktopBetaUiProcurementProjectsModelModule {}

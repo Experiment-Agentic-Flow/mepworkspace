@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { projects-desktop-betaProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
+import { ProjectsDesktopBetaUiProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -38,13 +38,13 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   constructor(
     private gridConfig: ProjectDistributorsGridConfig,
     private stateService: StateService,
-    private projects-desktop-betaProjectsFacade: projects-desktop-betaProjectsFacade,
+    private projectsDesktopBetaUiProjectsFacade: ProjectsDesktopBetaUiProjectsFacade,
     private translocoService: TranslocoService
   ) {}
 
   ngOnInit(): void {
     this.stateService.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributors) => {
-      this.projects-desktop-betaProjectsFacade.loadProjectDistributors(distributors);
+      this.projectsDesktopBetaUiProjectsFacade.loadProjectDistributors(distributors);
     });
 
     this.setupGridOptions();
@@ -73,7 +73,7 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
       if (result) {
         result.show().then((dialogResult: any) => {
           if (dialogResult) {
-            this.projects-desktop-betaProjectsFacade.deleteProjectDistributor(distributor.relationshipId);
+            this.projectsDesktopBetaUiProjectsFacade.deleteProjectDistributor(distributor.relationshipId);
             this.mepGrid.dxGrid.instance.deselectAll();
             this.toolbarItemDisabled$.next(true);
             this.deleteTooltipText$.next(
@@ -125,7 +125,7 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   }
 
   setupDatasource(): void {
-    this.projects-desktop-betaProjectsFacade.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((myDistributors) => {
+    this.projectsDesktopBetaUiProjectsFacade.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((myDistributors) => {
       this.gridOptions.dataSource = myDistributors;
     });
   }

@@ -5,12 +5,11 @@ import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
-  BomConfig,
-  ProjectsDesktopBetaUiProjectsDataAccessModule,
-  ProcurementProjectsService,
+  ProjectsDesktopBetaUiDataAccessModule,
+  ProjectsService as DesktopProjectsService,
 } from '@hcworkspace/projects-desktop-beta/ui/data-access';
 import {
-  ProjectsDesktopBetaUiProjectsFeatureModule,
+  ProjectsDesktopBetaProjectsUiFeatureModule,
   ManageProcurementProjectService,
   StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/projects-desktop-beta/ui/feature';
@@ -60,7 +59,6 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { bomConfig } from './module-configs/bom.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -127,15 +125,11 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     },
     {
       provide: ProjectsService,
-      useExisting: ProcurementProjectsService,
+      useExisting: DesktopProjectsService,
     },
     {
       provide: ManageProjectService,
       useExisting: ManageProcurementProjectService,
-    },
-    {
-      provide: BomConfig,
-      useValue: bomConfig,
     },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],
@@ -174,9 +168,9 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedContentDistributorManagementFeatureModule,
-   // ProjectsDesktopBetaUiProjectsDataAccessModule.forRoot(bomConfig),
+    ProjectsDesktopBetaUiDataAccessModule,
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
-   // ProjectsDesktopBetaUiProjectsFeatureModule,
+    ProjectsDesktopBetaProjectsUiFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
   ],
 

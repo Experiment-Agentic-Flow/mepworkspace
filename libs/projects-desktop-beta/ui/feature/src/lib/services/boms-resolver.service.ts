@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
-import { projects-desktop-betaProjectsActions, projects-desktop-betaProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
+import { projects-desktop-betaProjectsActions, ProjectsDesktopBetaUiProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import { mapTo, take } from 'rxjs/operators';
@@ -9,7 +9,7 @@ import { mapTo, take } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class BomsResolverService implements Resolve<boolean> {
-  constructor(private actions$: Actions, private projectsFacade: projects-desktop-betaProjectsFacade) {}
+  constructor(private actions$: Actions, private projectsFacade: ProjectsDesktopBetaUiProjectsFacade) {}
 
   resolve() {
     this.projectsFacade.selectedProjectId$.pipe(take(1)).subscribe((selectedProjectId) => {

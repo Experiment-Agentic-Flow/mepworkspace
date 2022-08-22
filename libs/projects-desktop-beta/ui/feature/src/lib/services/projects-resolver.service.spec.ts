@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
-import { projects-desktop-betaProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
+import { ProjectsDesktopBetaUiProjectsFacade } from '@hcworkspace/projects-desktop-beta/ui/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -41,7 +41,7 @@ describe('ProjectsResolverService', () => {
           useFactory: () => MockService(ProjecFeatureStateServiceInterface, stateServiceStub),
         },
         { provide: Store, useFactory: () => storeStub },
-        { provide: projects-desktop-betaProjectsFacade, useFactory: () => MockService(projects-desktop-betaProjectsFacade, projectsFacadeStub) },
+        { provide: ProjectsDesktopBetaUiProjectsFacade, useFactory: () => MockService(ProjectsDesktopBetaUiProjectsFacade, projectsFacadeStub) },
         provideMockActions(() => actions$),
       ],
     });
@@ -53,7 +53,7 @@ describe('ProjectsResolverService', () => {
   });
 
   it('should get the users license then call setCustomersConnectLicenseId and loadCustomerProjects on the projects facade', () => {
-    const projectsFacade = TestBed.inject(projects-desktop-betaProjectsFacade);
+    const projectsFacade = TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
     const setCustomersSpy = spyOn(projectsFacade, 'setCustomersConnectLicenseId');
     const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
 
@@ -66,7 +66,7 @@ describe('ProjectsResolverService', () => {
   });
 
   it('should not call setCustomersConnectLicenseId and loadCustomerProjects when license is null', () => {
-    const projectsFacade = TestBed.inject(projects-desktop-betaProjectsFacade);
+    const projectsFacade = TestBed.inject(ProjectsDesktopBetaUiProjectsFacade);
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.license$ = of(null);
 
