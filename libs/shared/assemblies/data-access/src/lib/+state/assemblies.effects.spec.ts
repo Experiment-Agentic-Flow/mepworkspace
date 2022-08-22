@@ -523,4 +523,55 @@ describe('AssembliesEffects', () => {
       expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
     });
   });
+
+  describe('deleteAssemblyItem', () => {
+    it('should dispatch deleteAssemblyItemSuccess on success of delete item', () => {
+      const serviceStub = TestBed.inject(AssetManagerService);
+      spyOn(serviceStub, 'deleteItem').and.callFake(() => {
+        return of(true);
+      });
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'success');
+
+      actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.deleteAssemblyItem$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.deleteAssemblyItemSuccess({ id: 'idToDelete' }) })
+      );
+      expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.successDeleteItem');
+    });
+
+    it('should dispatch deleteAssemblyItemFailure on failure of delete item', () => {
+      const serviceStub = TestBed.inject(AssetManagerService);
+      spyOn(serviceStub, 'deleteItem').and.callFake(() => {
+        return of(false);
+      });
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.deleteAssemblyItem$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'failureDeleteItem' }) })
+      );
+      expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.failureDeleteItem');
+    });
+
+    it('should dispatch deleteAssemblyItemFailure on error', () => {
+      const serviceStub = TestBed.inject(AssetManagerService);
+      spyOn(serviceStub, 'deleteItem').and.returnValue(cold('#', {}, 'error'));
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.deleteAssemblyItem$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'error' }) })
+      );
+      expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.failureDeleteItem');
+    });
+  });
 });

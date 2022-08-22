@@ -26,7 +26,7 @@ describe('Assemblies Reducer', () => {
     });
 
     const newState = reducer(initialState, loadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders});
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
   });
 
   it('loadFoldersSuccess - should remove duplicate folders', () => {
@@ -41,7 +41,7 @@ describe('Assemblies Reducer', () => {
     });
 
     const newState = reducer(initialState, loadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders});
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
   });
 
   it('createFolderSuccess - should add folder when addToState is true', () => {
@@ -252,5 +252,87 @@ describe('Assemblies Reducer', () => {
 
     const newState = reducer(initialState, createAssemblyAction);
     expect(newState).toEqual({ ...initialState, selectedAssembly: null, assemblyItems: [] });
+  });
+
+  describe('deleteAssemblyItemSuccess', () => {
+    it('should remove deleted assembly from state', () => {
+      const assemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          itemDescription: 'name',
+          size: '',
+          base: '',
+          quantity: 4,
+          price: 11,
+          labor: 2,
+          priceLaborUnit: 3,
+        },
+        {
+          id: '2',
+          itemDescription: 'name2',
+          size: '',
+          base: '',
+          quantity: 4,
+          price: 11,
+          labor: 2,
+          priceLaborUnit: 3,
+        },
+      ];
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.deleteAssemblyItemSuccess({ id: '2' });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: [
+          {
+            id: '1',
+            itemDescription: 'name',
+            size: '',
+            base: '',
+            quantity: 4,
+            price: 11,
+            labor: 2,
+            priceLaborUnit: 3,
+          },
+        ],
+      });
+    });
+
+    it('should keep the assembly item list if deleted assembly was not found', () => {
+      const assemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          itemDescription: 'name',
+          size: '',
+          base: '',
+          quantity: 4,
+          price: 11,
+          labor: 2,
+          priceLaborUnit: 3,
+        },
+        {
+          id: '2',
+          itemDescription: 'name2',
+          size: '',
+          base: '',
+          quantity: 4,
+          price: 11,
+          labor: 2,
+          priceLaborUnit: 3,
+        },
+      ];
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.deleteAssemblyItemSuccess({ id: '3' });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: assemblyItems
+      });
+    });
+
   });
 });
