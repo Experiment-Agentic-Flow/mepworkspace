@@ -67,7 +67,7 @@ export class TakeoffOrchestratorEffects {
             })
           );
         const onTakeoffError$ = hub
-          .on<{ descriptionNotUniqueError?: boolean; isAssembly: boolean; isAutomaticFitting: boolean }>(
+          .on<{ descriptionNotUniqueError?: boolean }>(
             'CreateLineItemsAnnotationError'
           )
           .pipe(

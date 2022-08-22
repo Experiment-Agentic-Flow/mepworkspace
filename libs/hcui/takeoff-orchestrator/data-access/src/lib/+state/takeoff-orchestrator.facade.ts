@@ -18,17 +18,17 @@ export class TakeoffOrchestratorFacade {
     private store: Store<TakeoffOrchestratorPartialState>
   ) {}
 
-  createTakeoffHubConnection(estimateId: string) {
+  createTakeoffHubConnection(estimateId: string, userId: string) {
     const hub = {
-      url: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url + '?estimateId=' + estimateId,
+      url: `${this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
       hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
   }
 
-  disconnectTakeoffHub(estimateId: string) {
+  disconnectTakeoffHub(estimateId: string, userId: string) {
     const hub = {
-      url: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url + '?estimateId=' + estimateId,
+      url: `${this.takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
       hubName: this.takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
     };
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));

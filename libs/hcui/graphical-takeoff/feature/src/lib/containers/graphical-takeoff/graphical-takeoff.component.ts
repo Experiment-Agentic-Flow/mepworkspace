@@ -58,6 +58,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDevAddTakeoffSagaEnabled: boolean = false;
   isAutoFittingsToggled: boolean;
   estimateLineItem: EstimateLineItem;
+  userId: string;
 
   constructor(
     private stateService: StateService,
@@ -140,14 +141,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.estimateLineItem = cloneDeep(lineItem);
       });
 
-    combineLatest([this.stateService.isDevAddTakeoffSagaEnabled$, this.stateService.selectedEstimateId$])
+    combineLatest([this.stateService.isDevAddTakeoffSagaEnabled$, this.stateService.selectedEstimateId$, this.stateService.userId$])
       .pipe(
         take(1),
-        filter(([isDevAddTakeoffSagaEnabled, _]) => isDevAddTakeoffSagaEnabled)
+        filter(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => isDevAddTakeoffSagaEnabled)
       )
-      .subscribe(([isDevAddTakeoffSagaEnabled, selectedEstimateId]) => {
+      .subscribe(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => {
         this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSagaEnabled;
-        this.takeoffOrchestratorFacade.createTakeoffHubConnection(selectedEstimateId);
+        this.userId = userId;
+        this.takeoffOrchestratorFacade.createTakeoffHubConnection(selectedEstimateId, userId);
       });
   }
 
@@ -480,7 +482,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (this.isDevAddTakeoffSagaEnabled) {
-      this.takeoffOrchestratorFacade.disconnectTakeoffHub(this.selectedEstimateId);
+      this.takeoffOrchestratorFacade.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
     }
 
     this.alive = false;
