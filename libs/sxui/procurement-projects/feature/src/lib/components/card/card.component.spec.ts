@@ -33,15 +33,29 @@ describe('FeatureCardsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should navigate to bomlist when call openCard', () => {
+  it('should navigate to specified route when openCard was called with valid route', () => {
     fixture = TestBed.createComponent(CardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    component.route = '/bomlist';
 
     const routerStub = <Router>TestBed.inject(Router);
     const routeSpy = spyOn(routerStub, 'navigateByUrl');
 
     component.openCard();
     expect(routeSpy).toHaveBeenCalledWith(`/bomlist`);
+  });
+
+  it('should not navigate to specified route when openCard was called with invalid route', () => {
+    fixture = TestBed.createComponent(CardComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.route = '';
+
+    const routerStub = <Router>TestBed.inject(Router);
+    const routeSpy = spyOn(routerStub, 'navigateByUrl');
+
+    component.openCard();
+    expect(routeSpy).not.toHaveBeenCalled();
   });
 });
