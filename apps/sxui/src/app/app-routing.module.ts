@@ -13,7 +13,7 @@ import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shar
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ProjectsResolverService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { menuType } from './menu/menu-type';
-import { OrderListComponent } from 'libs/sxui/orders/feature/src/lib/containers/order-list/order-list.component';
+import { OrderListComponent } from '@hcworkspace/sxui/orders/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
