@@ -44,6 +44,7 @@
   "false": "nl - False",
   "emptyArray": "nl - (None)",
   "loadingProgressText": "nl - Loading...",
+  "deleteButton": "nl - Delete",
   "permanentlyDeleteItem": "nl - Permanently Delete Item?",
   "yesDelete": "nl - Yes, Delete",
   "app": {

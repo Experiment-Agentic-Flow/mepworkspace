@@ -9,7 +9,7 @@ import { NxModule } from '@nrwl/angular';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
 
-import { LoadEstimates, EstimatesLoaded, CreateEstimate, UpdateEstimate, DeleteEstimate, SelectEstimate, ClearDeletedEstimate, ClearEstimatesState } from './estimates.actions';
+import { LoadEstimates, EstimatesLoaded, CreateEstimate, UpdateEstimate, DeleteEstimate, SelectEstimate, ClearDeletedEstimate, ClearEstimatesState, ClearCreatedEstimate } from './estimates.actions';
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
 import { EstimatesConfig } from '../config/estimate.config';
 import { HttpClientModule } from '@angular/common/http';
@@ -170,6 +170,11 @@ describe('EstimatesFacade', () => {
       facade.clearEstimatesState();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearEstimatesState());
   });
+
+  it('clearCreatedEstimate should dispatch appropriate action', () => {
+    facade.clearCreatedEstimate();
+    expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedEstimate());
+});
 });
 
 // TODO: Finish
@@ -191,4 +196,5 @@ export class EstimatesFacadeStub {
   clearDeletedEstimate() {}
   createEstimate() {}
   selectEstimate () {}
+  clearCreatedEstimate() {}
 }

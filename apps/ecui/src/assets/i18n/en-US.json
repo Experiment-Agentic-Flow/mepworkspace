@@ -44,6 +44,7 @@
   "false": "False",
   "emptyArray": "(None)",
   "loadingProgressText": "Loading...",
+  "deleteButton": "Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
   "app": {
