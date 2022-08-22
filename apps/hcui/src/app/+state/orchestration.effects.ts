@@ -327,7 +327,7 @@ export class OrchestrationEffects {
 
   createLineItemsWithAutomaticFittings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AutomaticFittingsActions.generateAutomaticFittingsSuccess),
+      ofType(AutomaticFittingsActions.generateLineItemFittingsSuccess),
       withLatestFrom(
         this.licenseFacade.featureAutomaticFittings$,
         this.licenseFacade.featureDevAddTakeoffSaga$,

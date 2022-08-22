@@ -2,12 +2,12 @@ import { EstimateLineItem } from "@hcworkspace/hcui/estimate-takeoff/model";
 import { Annotation } from "@hcworkspace/shared/annotations/model";
 import { createAction, props } from "@ngrx/store";
 
-  export const generateAutomaticFittings = createAction(
+  export const generateLineItemFittings = createAction(
     '[AutomaticFittings] Generate Automatic Fittings',
     props<{ estimateLineItem: EstimateLineItem, automaticFittings: EstimateLineItem[] }>()
   );
   
-  export const generateAutomaticFittingsSuccess = createAction(
+  export const generateLineItemFittingsSuccess = createAction(
     '[AutomaticFittings] Generate Automatic Fittings Success',
     props<{ estimateLineItem:EstimateLineItem, automaticFittings: EstimateLineItem[] }>()
   );
@@ -25,6 +25,11 @@ import { createAction, props } from "@ngrx/store";
   export const getConnectorPoints = createAction(
     '[AutomaticFittings] Get Connector Points',
     props<{ estimateLineItem: EstimateLineItem }>()
+  );
+
+  export const getCurrentAnnotationSolution = createAction(
+    '[AutomaticFittings] Get Solution',
+    props<{ annotationDetails: any[], estimateLineItem: EstimateLineItem }>()
   );
 
   export const getNodeSolverSolution = createAction(
