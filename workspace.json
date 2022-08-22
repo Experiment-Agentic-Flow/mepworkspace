@@ -96,6 +96,7 @@
     "livecount-jobs-data-access": "libs/livecount/jobs/data-access",
     "livecount-jobs-feature": "libs/livecount/jobs/feature",
     "mep-content-portal": "apps/mep-content-portal",
+    "projects-desktop-beta": "apps/projects-desktop-beta",
     "quickconnector": "apps/quickconnector",
     "quickconnector-e2e": "apps/quickconnector-e2e",
     "shared-annotations-data-access": "libs/shared/annotations/data-access",
