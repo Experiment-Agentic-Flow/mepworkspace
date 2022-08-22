@@ -1,0 +1,30 @@
+<div id="landing-container" fxFlexFill>
+  <div id="landingPage" fxFlex fxLayout="row" fxLayoutAlign="none">
+    <div id="projectDetails">
+      <mep-project-details
+        [projectDetails]="projectDetails"
+        (editProjectClicked)="onEditProjectClicked()"
+      ></mep-project-details>
+    </div>
+
+    <div class="cards-container" fxFlex>
+      <div id="featureCards" fxLayout="row wrap" fxLayoutGap="41px grid">
+        <!-- *ngFor="let num of [1,2,3,4,5,6,7]" > -->
+        <mep-card [cardModel]="bomsCardModel" [route]="'/bomlist'"></mep-card>
+        <mep-card [cardModel]="ordersCardModel" [route]="'/orderlist'"></mep-card>
+      </div>
+    </div>
+  </div>
+
+  <mep-manage-project
+    manageProjectComponent
+    (close)="onCloseManageProjectPopup()"
+    [isPopUpVisible]="isManageProjectPopUpVisible"
+    [isNewProject]="false"
+  >
+    <mep-manage-procurement-project-address
+      manageProjectFirstColumnAdditionalFields
+    ></mep-manage-procurement-project-address>
+    <mep-manage-procurement-project manageProjectSecondColumnAdditionalFields></mep-manage-procurement-project>
+  </mep-manage-project>
+</div>

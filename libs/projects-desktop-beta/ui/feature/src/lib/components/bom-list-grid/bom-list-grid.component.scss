@@ -1,0 +1,9 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#bomListContainer {
+  height: 100%;
+}
+
+:host ::ng-deep #bomListContainer mep-grid .dx-sort {
+  display: none !important;
+}
