@@ -46,6 +46,7 @@ describe('GraphicalTakeoffComponent', () => {
         isDevAddTakeoffSagaEnabled$: EMPTY,
         isAutoFittingsToggled$: EMPTY,
         selectedLineItem$: EMPTY,
+        userId$: of(undefined),
         cancelCurrentTakeoff: () => {},
         clearSelectedLineItem: () => {},
         createAnnotationGroup: () => {},
@@ -1480,11 +1481,13 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.annotationGroups).toEqual(expectedAnnotationGroups);
   });
 
-  it('should call createTakeoffHubConnection with the selectedEstimateId when isDevAddTakeoffSagaEnabled is true', () => {
+  it('should call createTakeoffHubConnection with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isDevAddTakeoffSagaEnabled$ = of(true);
     const selectedEstimateId = 'estimate112';
     stateService.selectedEstimateId$ = of(selectedEstimateId);
+    const userId = 'userId1';
+    stateService.userId$ = of(userId);
 
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
@@ -1493,15 +1496,16 @@ describe('GraphicalTakeoffComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith(selectedEstimateId);
+    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
     expect(createTakeoffHubConnectionSpy).toHaveBeenCalledTimes(1);
     expect(component.isDevAddTakeoffSagaEnabled).toEqual(true);
   });
 
-  it('should not call createTakeoffHubConnection with the selectedEstimateId when isDevAddTakeoffSagaEnabled is false', () => {
+  it('should not call createTakeoffHubConnection when isDevAddTakeoffSagaEnabled is false', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isDevAddTakeoffSagaEnabled$ = of(false);
     stateService.selectedEstimateId$ = of('estimate112');
+    stateService.userId$ = of('userId1');
 
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
@@ -1514,11 +1518,13 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.isDevAddTakeoffSagaEnabled).toEqual(false);
   });
 
-  it('should call disconnectTakeoffHub with the selectedEstimateId when isDevAddTakeoffSagaEnabled is true', () => {
+  it('should call disconnectTakeoffHub with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isDevAddTakeoffSagaEnabled$ = of(true);
     const selectedEstimateId = 'estimate112';
     stateService.selectedEstimateId$ = of(selectedEstimateId);
+    const userId = 'userId1';
+    stateService.userId$ = of(userId);
 
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
@@ -1529,14 +1535,15 @@ describe('GraphicalTakeoffComponent', () => {
 
     component.ngOnDestroy();
 
-    expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId);
+    expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
     expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should not call disconnectTakeoffHub with the selectedEstimateId when isDevAddTakeoffSagaEnabled is false', () => {
+  it('should not call disconnectTakeoffHub when isDevAddTakeoffSagaEnabled is false', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isDevAddTakeoffSagaEnabled$ = of(false);
     stateService.selectedEstimateId$ = of('estimate112');
+    stateService.userId$ = of('userId1');
 
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');

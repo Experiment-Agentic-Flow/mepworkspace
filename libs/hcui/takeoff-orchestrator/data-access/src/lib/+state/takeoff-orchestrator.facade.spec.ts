@@ -31,11 +31,12 @@ describe('Service: TakeoffOrchestrator', () => {
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
 
     const estimateId = '112';
-    subject.createTakeoffHubConnection(estimateId);
+    const userId = 'userId112';
+    subject.createTakeoffHubConnection(estimateId, userId);
 
     const expectedHubConnection = {
       hubName: takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
-      url: takeoffOrchestratorConfig.takeoffSagaHubConfig.url + `?estimateId=${estimateId}`,
+      url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
   });
@@ -52,11 +53,12 @@ describe('Service: TakeoffOrchestrator', () => {
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
 
     const estimateId = '112';
-    subject.disconnectTakeoffHub(estimateId);
+    const userId = 'userId112';
+    subject.disconnectTakeoffHub(estimateId, userId);
 
     const expectedHubConnection = {
       hubName: takeoffOrchestratorConfig.takeoffSagaHubConfig.hubName,
-      url: takeoffOrchestratorConfig.takeoffSagaHubConfig.url + `?estimateId=${estimateId}`,
+      url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
   });
