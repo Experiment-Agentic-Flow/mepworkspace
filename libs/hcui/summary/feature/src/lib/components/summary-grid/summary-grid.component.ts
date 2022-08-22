@@ -92,6 +92,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     authorizationToken: undefined,
   };
   supplierPricingEnabled$: Observable<boolean>;
+  isSplitPriceLabourUnitEnabled$: Observable<boolean>;
   workBreakdownTrees: WorkBreakdownTree[] = [];
   isGridLoadPanelDisabled = true;
   isBusy = false;
@@ -156,6 +157,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       .subscribe((estimate) => (this.estimate = estimate));
 
     this.supplierPricingEnabled$ = stateService.isSupplierPricingEnabled$;
+    this.isSplitPriceLabourUnitEnabled$ = this.stateService.isSplitPriceLabourUnitEnabled$;
   }
 
   ngOnInit() {
@@ -702,13 +704,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     const itemIds: string[] = [];
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
 
-    combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
+    combineLatest([this.stateService.isSplitPriceLabourUnitEnabled$, this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
       .pipe(
         take(1),
-        map(([customer, estimate]) => {
+        map(([priceUnit, customer, estimate]) => {
           const createQuoteModel: QuoteCreateRequestModel = {
             attachments: sendQuoteModel.attachments,
             customerName: customer.accountName,
+            isSplitPriceLabourUnitEnabled: priceUnit,
             dueDate: estimate.dueDate,
             estimateId: estimate.id,
             estimateLineItemIds: itemIds,
