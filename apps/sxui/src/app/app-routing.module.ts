@@ -13,6 +13,7 @@ import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shar
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ProjectsResolverService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { menuType } from './menu/menu-type';
+import { OrderListComponent } from 'libs/sxui/orders/feature/src/lib/containers/order-list/order-list.component';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -76,6 +77,15 @@ const routes: Routes = [
     path: 'orders',
     pathMatch: 'full',
     loadChildren: () => import('@hcworkspace/sxui/orders/feature').then((m) => m.SxuiOrdersFeatureModule),
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuProjects'],
+    },
+  },
+  {
+    path: 'orderlist',
+    pathMatch: 'full',
+    component: OrderListComponent,
     data: {
       menuType: 'Home',
       menuItemIds: ['menuProjects'],

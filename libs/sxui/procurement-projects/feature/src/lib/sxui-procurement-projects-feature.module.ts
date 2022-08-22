@@ -31,7 +31,6 @@ import { ProjectsResolverService } from './services/projects-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/templates/supplier-price-cell-template.component';
-import { OrderListComponent } from 'libs/sxui/orders/feature/src/lib/containers/order-list/order-list.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -49,15 +48,6 @@ export const projectRoutes: Route[] = [
       menuItemIds: ['menuProjects'],
     },
     resolve: { data: BomsResolverService },
-  },
-  {
-    path: 'orderlist',
-    pathMatch: 'full',
-    component: OrderListComponent,
-    data: {
-      menuType: 'Home',
-      menuItemIds: ['menuProjects'],
-    },
   },
   {
     path: 'bom',
