@@ -11,7 +11,6 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { environment } from '../../environments/environment';
 import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
@@ -36,7 +35,6 @@ export class ProcurementProjectsStateService extends StateService {
     private distributorManagementFacade: DistributorManagementFacade,
     private distributorPricingFacade: DistributorPricingFacade,
     private projectsFacade: ProjectsFacade,
-    private ordersFacade: OrdersFacade
   ) {
     super();
 
@@ -46,8 +44,6 @@ export class ProcurementProjectsStateService extends StateService {
     this.myDistributors$ = this.distributorManagementFacade.myDistributors$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
-    this.isCreateOrdersSuccess$ = this.ordersFacade.isCreateOrdersSuccess$;
-    this.isCreateOrdersFailure$ = this.ordersFacade.isCreateOrdersFailure$;
   }
 
   loadMyDistributors() {
@@ -59,6 +55,5 @@ export class ProcurementProjectsStateService extends StateService {
   }
 
   createOrders(createOrdersRequest: CreateOrdersRequest) {
-    this.ordersFacade.createOrders(createOrdersRequest);
   }
 }

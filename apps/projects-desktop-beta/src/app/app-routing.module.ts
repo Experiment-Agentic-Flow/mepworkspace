@@ -28,26 +28,21 @@ const routes: Routes = [
       isSidebarShown: false,
     },
   },
-  // {
-  //   path: 'projects',
-  //   loadChildren: () =>
-  //     import('@hcworkspace/projects-desktop-beta/ui/feature').then((m) => m.ProjectsDesktopBetaProjectsUiFeatureModule),
-  //   canActivate: [MepAuthenticateGuard, AccessGuard],
-  //   resolve: { ProjectsResolverService },
-  //   // data: {
-  //   //   menuType: menuType.home,
-  //   //   menuItemIds: ['menuProjects'],
-  //   // },
-  // },
   {
     path: 'projects',
-    component: ProjectDetailsComponent,
+    loadChildren: () =>
+      import('@hcworkspace/projects-desktop-beta/ui/feature').then((m) => m.ProjectsDesktopBetaProjectsUiFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService },
-    // data: {
-    //   menuType: menuType.home,
-    //   menuItemIds: ['menuProjects'],
-    // },
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
   },
   {
     path: 'region',
