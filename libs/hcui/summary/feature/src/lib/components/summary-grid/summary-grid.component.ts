@@ -707,11 +707,11 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     combineLatest([this.stateService.isSplitPriceLabourUnitEnabled$, this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
       .pipe(
         take(1),
-        map(([priceUnit, customer, estimate]) => {
+        map(([isSplitPriceLabourUnitEnabledFlag, customer, estimate]) => {
           const createQuoteModel: QuoteCreateRequestModel = {
             attachments: sendQuoteModel.attachments,
             customerName: customer.accountName,
-            isSplitPriceLabourUnitEnabled: priceUnit,
+            isSplitPriceLabourUnitEnabled: isSplitPriceLabourUnitEnabledFlag,
             dueDate: estimate.dueDate,
             estimateId: estimate.id,
             estimateLineItemIds: itemIds,
