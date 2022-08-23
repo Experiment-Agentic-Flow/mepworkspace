@@ -34,8 +34,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   activeCommand$: Observable<CanvasCommand>;
   annotations$: Observable<AnnotationGroup[]>;
   annotationGroups: AnnotationGroup[];
-  canvasRefreshEnabled = false;
-  currentRotation = 0;
   drawingChanged = false;
   drawings$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
@@ -129,14 +127,9 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
       .subscribe((drawingId) => {
         this.resetAnnotations(drawingId, this.drawingChanged);
       });
-
-    this.annotationsFacade.isCanvasRefreshEnabled$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
   }
 
   private resetAnnotations(drawingId: string, refreshCanvas: boolean) {
-    this.annotationsFacade.toggleCanvasRefresh(refreshCanvas);
     if (refreshCanvas) {
       // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
       this.activeAnnotations = null;
@@ -149,9 +142,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     const objects = this.annotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))
       .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
-    // Change detection in canvas component will "batch" these together (canvasRefreshEnabled and activeAnnotations)
-    // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
-    this.canvasRefreshEnabled = this.drawingChanged;
+    
     this.activeAnnotations = { objects };
     this.drawingChanged = false;
   }
@@ -222,7 +213,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
 
   onRotationChangedEvent(event) {
     this.activeDrawing.rotation = event;
-    this.currentRotation = this.activeDrawing.rotation;
   }
 
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);

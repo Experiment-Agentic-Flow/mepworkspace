@@ -25,7 +25,6 @@ import {
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
-  toggleCanvasRefresh,
   setActiveCanvasCommand,
   clearActiveCanvasCommand,
   updateAnnotationScaleSuccess,
@@ -66,7 +65,6 @@ export interface AnnotationsState {
   isAnnotationGroupUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
-  isCanvasRefreshEnabled: boolean;
   activeCommand?: CanvasCommand;
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationGroupId: string;
@@ -88,7 +86,6 @@ export const initialState: AnnotationsState = {
   isAnnotationGroupUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
-  isCanvasRefreshEnabled: true,
   activeCommand: null,
   isAnnotationScaleUpdated: false,
   selectedAnnotationGroupId: null,
@@ -149,7 +146,6 @@ export function annotationsReducer(
         ...state,
         annotationGroups: [...state.annotationGroups, action.payload],
         currentAnnotation: null,
-        isCanvasRefreshEnabled: false,
       };
       break;
     }
@@ -165,7 +161,6 @@ export function annotationsReducer(
         ...newState,
         annotationGroups: [...newState.annotationGroups, action.payload],
         annotationsSaved: buildAnnotationsSaved([action.payload.id]),
-        isCanvasRefreshEnabled: false,
       };
       break;
     }
@@ -197,7 +192,6 @@ export function annotationsReducer(
         ...state,
         annotationGroups: [...updatedGroups],
         annotationsSaved: buildAnnotationsSaved(savedGroupIds),
-        isCanvasRefreshEnabled: false,
       };
       break;
     }
@@ -220,7 +214,6 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: [...updatedGroups],
-        isCanvasRefreshEnabled: false,
       };
       break;
     }
@@ -233,7 +226,6 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: [...groupsWithItemsRemoved],
-        isCanvasRefreshEnabled: false,
       };
       break;
     }
@@ -261,7 +253,6 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: [...listWithDeletedGroupRemoved],
-        isCanvasRefreshEnabled: false,
         isAnnotationGroupDeleted: true,
       };
       break;
@@ -301,7 +292,6 @@ export function annotationsReducer(
         ...state,
         annotationGroups: annotationGroupsWithoutDeleted,
         isAnnotationGroupDeleted: true,
-        isCanvasRefreshEnabled: false,
         selectedAnnotationGroupId: null,
       };
       break;
@@ -319,7 +309,6 @@ export function annotationsReducer(
         annotationGroups: [...updatedList, action.payload],
         annotationsSaved: buildAnnotationsSaved([group.id]),
         isAnnotationGroupUpdated: true,
-        isCanvasRefreshEnabled: false,
       };
       break;
     }
@@ -336,10 +325,6 @@ export function annotationsReducer(
         ...state,
         isAnnotationGroupError: true,
       };
-      break;
-    }
-    case toggleCanvasRefresh.type: {
-      state = { ...state, isCanvasRefreshEnabled: action.payload };
       break;
     }
     case setActiveCanvasCommand.type: {
@@ -432,7 +417,6 @@ export function annotationsReducer(
     }
     case setAnnotationsVisibilityByTakeoffIdSuccess.type: {
       const updatedGroups = [...state.annotationGroups];
-      let isCanvasRefreshEnabled = state.isCanvasRefreshEnabled;
       let updateAnnotationGroups: AnnotationGroup[] = [];
       action.takeOffIdsByDrawingIds.forEach((takeOffIdsByDrawingId) => {
         const annotationsVisibilityChangedForCurrentDrawing = updatedGroups.some(
@@ -448,7 +432,6 @@ export function annotationsReducer(
         }
       });
       updateAnnotationGroups.forEach((group) => {
-        isCanvasRefreshEnabled = false;
         const updatedGroup = cloneDeep(group);
         updatedGroup.annotations.forEach((annotation) => {
           annotation.visible = action.isVisible;
@@ -460,7 +443,6 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: updatedGroups,
-        isCanvasRefreshEnabled: isCanvasRefreshEnabled,
       };
       break;
     }
