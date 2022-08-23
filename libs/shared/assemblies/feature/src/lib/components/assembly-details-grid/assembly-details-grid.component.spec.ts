@@ -1,4 +1,4 @@
-import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -14,6 +14,7 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
   let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
+  let assembliesFacade: AssembliesFacade;
 
   const mockGridOptions = {
     columns: [{ dataField: 'itemDescription' }, { dataField: 'size' }],
@@ -28,31 +29,24 @@ describe('AssemblyDetailsGridComponent', () => {
     }),
   } as any;
 
-  const assembliesFacadeStub = {
-    selectedFolder$: of({ id: '', path: '' } as AssemblyFolder),
-    assemblyItems$: of([]),
+  beforeEach(async () => {
+    assembliesFacade = MockService(AssembliesFacade);
+    spyOnAllFunctions(assembliesFacade);
+    assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
+    assembliesFacade.assemblyItems$ = of([]);
+    assembliesFacade.folders$ = of([]);
 
-    loadAssemblyItems() {
-      return of([]);
-    },
-    getAssembly() {
-      return of();
-    },
-    folders$: of([]),
-  };
-
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [AssemblyDetailsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
-        { provide: ActivatedRoute, useValue: activatedRouteMock },
-        { provide: AssembliesFacade, useValue: assembliesFacadeStub },
+        { provide: ActivatedRoute, useValue: activatedRouteMock },        
+        { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
@@ -213,5 +207,60 @@ describe('AssemblyDetailsGridComponent', () => {
 
     expect(gridSetupStub).toHaveBeenCalledTimes(1);
     expect(component.gridOptions.dataSource).toEqual(expectedAssemblies);
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should provide translated tooltip of deleteItem when row is selected', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItem[];
+
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.deleteButtonTooltip');
+    });
+
+    it('should provide translated tooltip of deleteItem when NO row is selected', () => {
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItem[];
+
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
+      component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip');
+    });
+
+    it('should disabled delete button if NO row is selected', () => {
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItem[];
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => {
+        expected = disabled;
+      });
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+
+      expect(expected).toEqual(true);
+    });
+
+    it('should be enabled if one row is selected', () => {
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItem[];
+
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+
+      expect(expected).toEqual(false);
+    });
+
+    it('should call deleteSelectedAssembly() on the delete assembly button click', () => {
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItem[];
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+      component.gridOptions.toolbarOptions.items[0].itemClicked({} as any);
+
+      expect(assembliesFacade.deleteAssemblyItem).toHaveBeenCalledWith('1');
+    });
   });
 });
