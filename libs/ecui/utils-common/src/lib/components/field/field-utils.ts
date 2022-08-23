@@ -52,15 +52,31 @@ export class FieldUtils {
     static sameLocaleLowerCase(text1: string, text2: string) {
         if (text1 == undefined)
             text1 = "";
+        else 
+            text1 = text1.toLocaleLowerCase(FieldUtils._comparisonLocale)
 
         if (text2 == undefined)
             text2 = "";
+        else
+            text2 = text2.toLocaleLowerCase(FieldUtils._comparisonLocale);
 
-        return text1.toLocaleLowerCase(FieldUtils._comparisonLocale) === text2.toLocaleLowerCase(FieldUtils._comparisonLocale);
+        return text1 === text2;
     }
 
     static toLocaleLowerCase(text: string) {
-        return text.toLocaleLowerCase(FieldUtils._comparisonLocale);
+      const locale = FieldUtils._comparisonLocale;
+      if (locale === "en" || locale.startsWith("en-"))
+          return text.toLowerCase();
+
+      return text.toLocaleLowerCase(locale);
+    }
+
+    static toLocaleUpperCase(text: string) {
+      const locale = FieldUtils._comparisonLocale;
+      if (locale === "en" || locale.startsWith("en-"))
+          return text.toUpperCase();
+
+      return text.toLocaleUpperCase(locale);
     }
 
     static setFieldValue(item: Object, fieldName: string, value: number | string | boolean | Date) {

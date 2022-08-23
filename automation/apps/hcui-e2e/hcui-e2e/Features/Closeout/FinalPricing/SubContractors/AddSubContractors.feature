@@ -3,8 +3,8 @@ Feature: AddSubContractors
 
 @Ignore
 Scenario: Ensure the final pricing sub-total and total are correct when a sub-contractor group with a quote is added
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds quote to the group
@@ -24,8 +24,8 @@ Scenario: Ensure the final pricing sub-total and total are correct when a sub-co
 
 @Ignore
 Scenario: Ensure the final pricing sub-total and total are correct when lumpsum is entered and the quote is used
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote
@@ -46,8 +46,8 @@ Scenario: Ensure the final pricing sub-total and total are correct when lumpsum 
 
 @Ignore
 Scenario: Ensure the final pricing sub-total and total are correct when one more quote with lumpsum is added to the group and this quote is not used
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote
@@ -69,8 +69,8 @@ Scenario: Ensure the final pricing sub-total and total are correct when one more
 
 @Ignore
 Scenario: Ensure the final pricing sub-total and total are correct when one more quote with lumpsum is added to the group and the quote is used
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote
@@ -93,8 +93,8 @@ Scenario: Ensure the final pricing sub-total and total are correct when one more
 
 @Ignore
 Scenario: Ensure the final pricing sub-total and total are correct when tax, overhead and markup, adjustment are entered and the quote is used
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote
@@ -117,8 +117,8 @@ Scenario: Ensure the final pricing sub-total and total are correct when tax, ove
 
 @Ignore
 Scenario: Ensure the view link works fine
-	Given the user for <regionIndustry> has logged in 
-	And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in 
+	And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote

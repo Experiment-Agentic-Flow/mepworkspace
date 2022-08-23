@@ -115,6 +115,8 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     if(this.alert.monitor === AlertMonitor.AdClick ||
       this.alert.monitor === AlertMonitor.AdImpressions){
         return '/reports/ads';
+    } else if(this.alert.monitor === AlertMonitor.ItemSearches){
+      return '/reports/itemSearch';
     }
     else {
       return '/reports';

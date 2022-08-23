@@ -18,8 +18,8 @@ export class EstimateItemService {
     // estimateURL may be https://dev-services.trimbleplatform.ninja/estimates/estimate
     this.apiUri = env.takeoffURI;
       // MEP folks request that this be a separte controller, so instead of "takeoff", it is "batchtakeoff"
-    this.apiUriBatch = env.batchTakeoffURI;      
-    this.apiUriItem = env.estimateItemURI; 
+    this.apiUriBatch = env.batchTakeoffURI;
+    this.apiUriItem = env.estimateItemURI;
   }
 
   getById(id: string): Observable<any> {
@@ -27,10 +27,15 @@ export class EstimateItemService {
   }
 
   add(value: MEPAuditViewEstimateItemDto): Observable<any> {
+    console.log("Add Item: " + JSON.stringify(value));
     return this.client.put<MEPAuditViewEstimateItemDto>(`${this.apiUri}/records`, value, { headers: this.getHeaders });
   }
 
   batchadd(values: MEPAuditViewEstimateItemDto[]): Observable<any> {
+    values.forEach((value, index) => {
+      console.log("BatchAdd Item " + index + ": " + JSON.stringify(value));
+    });
+
     return this.client.post<MEPAuditViewEstimateItemDto[]>(`${this.apiUriBatch}/records/batchsave`, values, { headers: this.getHeaders });
   }
 

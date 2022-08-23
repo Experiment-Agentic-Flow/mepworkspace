@@ -25,6 +25,8 @@ test.describe('Element Selector batch change tests', () => {
       '',
       null,
       'true',
+      null,
+      null,
       BatchChangeConstants.pipe.batchChangeProperties
     );
     await pageObject.navigateToUrl(computedUrl);
@@ -46,6 +48,8 @@ test.describe('Element Selector batch change tests', () => {
         testCase.openMode,
         null,
         'true',
+        null,
+        null,
         testCase.batchChangeProperties
       );
 
@@ -53,7 +57,7 @@ test.describe('Element Selector batch change tests', () => {
 
       const selectedProperties = await pageObject.getAllSelectedProperties();
       const selectedProductLine = await pageObject.getSelectedProductLine();
-      const fittingsInput = await pageObject.getFittingFilterInput();
+      const fittingsInput = await pageObject.getFilterInput(pageObject.fittingId);
 
       expect(await fittingsInput.inputValue()).toEqual(testCase.expectedFittingsInput);
       expect(await selectedProductLine.textContent()).toEqual(testCase.batchChangeProperties.productLine);

@@ -2,11 +2,11 @@ Feature: AddAverageCrewRate
 
 @Ignore
 Scenario: Add average crew rate in direct labor
-	Given the user for <regionIndustry> has logged in
-	And the user has created an estimate without drawing in a project
-  And the user takeoff searched item
-  And the user navigates to closeout labor page
-	When the user adds average crew rate
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has created an estimate without drawing in a project
+  And the estimator takeoff searched item
+  And the estimator navigates to closeout labor page
+	When the estimator adds average crew rate
 	Then the totals should be calculated correctly
 
     Examples:
@@ -22,11 +22,11 @@ Scenario: Add average crew rate in direct labor
 
 @Ignore
 Scenario: Add takeoff and average crew rate in direct labor
-	Given the user for <regionIndustry> has logged in
-	And the user has created an estimate without drawing in a project
-  And the user takeoff searched item and adds average crew rate
-  And the user reviews direct labor
-	When the user takeoff searched item and adds average crew rate
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has created an estimate without drawing in a project
+  And the estimator takeoff searched item and adds average crew rate
+  And the estimator reviews direct labor
+	When the estimator takeoff searched item and adds average crew rate
 	Then the totals should be calculated correctly
 
     Examples:

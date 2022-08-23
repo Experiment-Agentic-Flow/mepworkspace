@@ -181,7 +181,7 @@ export class AttributeComponent implements OnInit {
       if (this.attribute.expanded) {
         window.setTimeout(() => {
           const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
-          if (filterTextInput) 
+          if (filterTextInput && filterTextInput.focus) 
             filterTextInput.focus();
         }, 5);
       }

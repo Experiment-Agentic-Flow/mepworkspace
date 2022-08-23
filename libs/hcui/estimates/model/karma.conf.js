@@ -13,10 +13,10 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/hcui-estimates-model',
       outputFile: 'hcui-estimates-model.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/hcui-estimates-model/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,
