@@ -4,7 +4,7 @@ import { CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/share
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { CostItem, Estimate, EstimateItem, WbsItem } from '@hcworkspace/ecui/estimates/feature';
-import { FieldPath, nameof } from '@hcworkspace/ecui/utils-common';
+import { ColumnInfo, DataType, FieldPath, nameof, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common';
 import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
 import { forkJoin, Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -14,6 +14,8 @@ import { selectionInfo, SourceInfo } from '../../select-dialog/selection-model';
 import { SpreadsheetComponent } from '../../spreadsheet.component';
 import { RepriceDetails } from './RepriceEstimateItem';
 import { TranslocoService } from '@ngneat/transloco';
+import { GridOptions, GridOptionsPopupComponent, RowHeight } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
+import { SortingColumnHeadersLogic } from '../../../sorting-column-header/sorting-column-header.component';
 
 export class RepriceCostLibraryItem {
   estimateItems: EstimateItem[] = [];
@@ -29,6 +31,7 @@ export class RepriceCostLibraryItem {
   repricedItemIds: string[] = [];
   selectedItemIds: string[] = [];
   costLibraries: CostLibraryDto[] = [];
+  items:ItemDto[];
   costCenterSelectionInfoList: selectionInfo[];
   private readonly _modalAdapters: ModalAdapter[];
   public getRepricedCLItemsSubject = new Subject<any>();
@@ -40,10 +43,16 @@ export class RepriceCostLibraryItem {
   wbsOrOtherItemsRepriced = false;
   costItemsRepriced = false;
   isItemCostCenterDeleted = false;
-
+  // @ViewChild('gridOptionsPopup') gridOptionsPopup: GridOptionsPopupComponent;
+  // @ViewChild('gridOptionsModal') gridOptionsModal: BsComponentModalComponent;
+  gridOptions: GridOptions = new GridOptions();
+  deletedItemColumnInfos: ColumnInfo[] = [];
+  deletedItemColumnHeadersLogic: SortingColumnHeadersLogic<DeletedItem>;
+  
   constructor(public itemService: CostLibraryItemService, public costTypeService: CosttypeService,
     public costLibraryFacade: CostLibrariesFacade, modalAdapters: ModalAdapter[], public translation: TranslocoService) {
     this._modalAdapters = modalAdapters;
+    this.deletedItemColumnHeadersLogic = new SortingColumnHeadersLogic<DeletedItem>();
   }
 
   repriceCostLibraryItem(data: RepriceDetails) {
@@ -83,67 +92,166 @@ export class RepriceCostLibraryItem {
       this.costLibraryFacade.allCostlibraries$.pipe(take(1)).subscribe((costLibraries) => {
         this.costLibraries = costLibraries;
       });
-
+      this.items= items;
       this.costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
       this.costCenterSelectionInfoList = [];
 
-      const wbsItemFieldNames = data.fieldNames.filter(fieldName => EstimateItem.isWbsItemFieldName(fieldName));
-      const costItemFieldNames = data.fieldNames.filter(fieldName => EstimateItem.isCostItemFieldName(fieldName));
-      const otherFieldNames = data.fieldNames.filter(fieldName => !EstimateItem.isCostItemFieldName(fieldName) && !EstimateItem.isWbsItemFieldName(fieldName));
-
-      if (wbsItemFieldNames.length === 0 && otherFieldNames.length === 0) {
-        this.wbsOrOtherItemsRepriced = true;
-      }
-      if (costItemFieldNames.length === 0) {
-        this.costItemsRepriced = true;
-      }
-
-      if (wbsItemFieldNames.length > 0 || otherFieldNames.length > 0) {
-        if (items) {
-          for (let ei = 0; ei < this.estimateItems.length; ei++) {
-            this.itemPatches = new JsonPatch();
-            this.itemRepriced = false;
-            const estimateItem = this.estimateItems[ei];
-            const item = items.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
-            if (wbsItemFieldNames.length > 0) {
-              wbsItemFieldNames.forEach(fieldName => {
-                this.wbsUpdate(item, estimateItem, fieldName);
-                this.repricedCLItems(this.itemRepriced, estimateItem);
-              })
-            }
-            if (otherFieldNames.length > 0) {
-              otherFieldNames.forEach(fieldName => {
-                fieldName = fieldName === "formulaName" ? "formulaId" : fieldName;
-                const newValue = estimateItem.getFieldValue(fieldName);
-                const oldValue = item[fieldName];
-                if (oldValue !== newValue) {
-                  this.itemRepriced = true;
-                  this.itemPatches.replace(fieldName, newValue);
-                }
-                this.repricedCLItems(this.itemRepriced, estimateItem);
-              });
-            }
-            if (ei === this.estimateItems.length - 1) {
-              this.wbsOrOtherItemsRepriced = true;
-              this.repriceComplete();
-            }
-          }
+      const deletedClItems = items ? this.estimateItems.filter((estItemFields)=> 
+      items.findIndex(fields=>fields.id === estItemFields.costLibraryItemId) === -1) : this.estimateItems;   
+      if(deletedClItems.length > 0){
+       let deletedItems: DeletedItem[] =[];        
+       deletedClItems.forEach(deletedClItem => {
+           let deletedItem = new DeletedItem();
+           deletedItem.code = deletedClItem.code;
+           deletedItem.description= deletedClItem.description;
+           deletedItem.costLibrary = this.costLibraries.firstOrDefault((lib)=>lib.id === deletedClItem.costLibraryId).name;
+           deletedItems.push( deletedItem);
+        });
+        const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'gridOptionsModal');
+        if (modalAdapter) {
+          this.createColumnInfos();
+          this.deletedItemColumnHeadersLogic.rows = deletedItems;
+          const deletedData = {
+            isTableData: true,
+            columnInfos:this.deletedItemColumnInfos ,
+            columnHeadersLogic: this.deletedItemColumnHeadersLogic
+          };
+        modalAdapter.init(deletedData);
+        modalAdapter.show();
+        modalAdapter.confirmClicked = ()=>{
+          modalAdapter.hide();
+          this.updateItems(data);
+        }
+        modalAdapter.cancelClicked=()=>{
+          modalAdapter.hide();
+        }
         }
       }
-      this.estimateItemIndexObservable$.subscribe((index) => {
-        if (this.estimateItems && this.estimateItems[index]) {
+      else{
+        this.updateItems(data);
+      }
+
+
+
+      // const wbsItemFieldNames = data.fieldNames.filter(fieldName => EstimateItem.isWbsItemFieldName(fieldName));
+      // const costItemFieldNames = data.fieldNames.filter(fieldName => EstimateItem.isCostItemFieldName(fieldName));
+      // const otherFieldNames = data.fieldNames.filter(fieldName => !EstimateItem.isCostItemFieldName(fieldName) && !EstimateItem.isWbsItemFieldName(fieldName));
+
+      // if (wbsItemFieldNames.length === 0 && otherFieldNames.length === 0) {
+      //   this.wbsOrOtherItemsRepriced = true;
+      // }
+      // if (costItemFieldNames.length === 0) {
+      //   this.costItemsRepriced = true;
+      // }
+
+      // if (wbsItemFieldNames.length > 0 || otherFieldNames.length > 0) {
+      //   if (items) {
+      //     for (let ei = 0; ei < this.estimateItems.length; ei++) {
+      //       this.itemPatches = new JsonPatch();
+      //       this.itemRepriced = false;
+      //       const estimateItem = this.estimateItems[ei];
+      //       const item = items.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
+      //       if (wbsItemFieldNames.length > 0) {
+      //         wbsItemFieldNames.forEach(fieldName => {
+      //           this.wbsUpdate(item, estimateItem, fieldName);
+      //           this.repricedCLItems(this.itemRepriced, estimateItem);
+      //         })
+      //       }
+      //       if (otherFieldNames.length > 0) {
+      //         otherFieldNames.forEach(fieldName => {
+      //           fieldName = fieldName === "formulaName" ? "formulaId" : fieldName;
+      //           const newValue = estimateItem.getFieldValue(fieldName);
+      //           const oldValue = item[fieldName];
+      //           if (oldValue !== newValue) {
+      //             this.itemRepriced = true;
+      //             this.itemPatches.replace(fieldName, newValue);
+      //           }
+      //           this.repricedCLItems(this.itemRepriced, estimateItem);
+      //         });
+      //       }
+      //       if (ei === this.estimateItems.length - 1) {
+      //         this.wbsOrOtherItemsRepriced = true;
+      //         this.repriceComplete();
+      //       }
+      //     }
+      //   }
+      // }
+      // this.estimateItemIndexObservable$.subscribe((index) => {
+      //   if (this.estimateItems && this.estimateItems[index]) {
+      //     this.itemPatches = new JsonPatch();
+      //     const estimateItem = this.estimateItems[index];
+      //     const item = items.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
+      //     this.checkClItemCostTypeForUpdate(item, estimateItem, costItemFieldNames);
+      //   }
+      // });
+      // if (costItemFieldNames.length > 0) {
+      //   if (items) {
+      //     this.estimateItemIndexSubject.next(this.estimateItemIndex);
+      //   }
+      // }
+    });
+  }
+
+  updateItems(data:RepriceDetails){
+
+    const wbsItemFieldNames = data.fieldNames.filter(fieldName => EstimateItem.isWbsItemFieldName(fieldName));
+    const costItemFieldNames = data.fieldNames.filter(fieldName => EstimateItem.isCostItemFieldName(fieldName));
+    const otherFieldNames = data.fieldNames.filter(fieldName => !EstimateItem.isCostItemFieldName(fieldName) && !EstimateItem.isWbsItemFieldName(fieldName));
+
+    if (wbsItemFieldNames.length === 0 && otherFieldNames.length === 0) {
+      this.wbsOrOtherItemsRepriced = true;
+    }
+    if (costItemFieldNames.length === 0) {
+      this.costItemsRepriced = true;
+    }
+
+    if (wbsItemFieldNames.length > 0 || otherFieldNames.length > 0) {
+      if (this.items) {
+        for (let ei = 0; ei < this.estimateItems.length; ei++) {
           this.itemPatches = new JsonPatch();
-          const estimateItem = this.estimateItems[index];
-          const item = items.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
-          this.checkClItemCostTypeForUpdate(item, estimateItem, costItemFieldNames);
+          this.itemRepriced = false;
+          const estimateItem = this.estimateItems[ei];
+          const item = this.items.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
+          if(item){
+          if (wbsItemFieldNames.length > 0) {
+            wbsItemFieldNames.forEach(fieldName => {
+              this.wbsUpdate(item, estimateItem, fieldName);
+              this.repricedCLItems(this.itemRepriced, estimateItem);
+            })
+          }
+          if (otherFieldNames.length > 0) {
+            otherFieldNames.forEach(fieldName => {
+              fieldName = fieldName === "formulaName" ? "formulaId" : fieldName;
+              const newValue = estimateItem.getFieldValue(fieldName);
+              const oldValue = item[fieldName];
+              if (oldValue !== newValue) {
+                this.itemRepriced = true;
+                this.itemPatches.replace(fieldName, newValue);
+              }
+              this.repricedCLItems(this.itemRepriced, estimateItem);
+            });
+          }}
+          if (ei === this.estimateItems.length - 1) {
+            this.wbsOrOtherItemsRepriced = true;
+            this.repriceComplete();
+          }
+        
         }
-      });
-      if (costItemFieldNames.length > 0) {
-        if (items) {
-          this.estimateItemIndexSubject.next(this.estimateItemIndex);
-        }
+      }
+    }
+    this.estimateItemIndexObservable$.subscribe((index) => {
+      if (this.estimateItems && this.estimateItems[index]) {
+        this.itemPatches = new JsonPatch();
+        const estimateItem = this.estimateItems[index];
+        const item = this.items.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
+        this.checkClItemCostTypeForUpdate(item, estimateItem, costItemFieldNames);
       }
     });
+    if (costItemFieldNames.length > 0) {
+      if (this.items) {
+        this.estimateItemIndexSubject.next(this.estimateItemIndex);
+      }
+    }
   }
 
   checkClItemCostTypeForUpdate(clItemToUpdate: ItemDto, estimateItem: EstimateItem, costItemFieldNames: string[]) {
@@ -475,4 +583,39 @@ export class RepriceCostLibraryItem {
     }
     this.costTypesPatches.add(costPath, costs);
   }
+
+  
+  createColumnInfos() {
+
+    this.deletedItemColumnInfos = [
+      this.createColumnInfo(FieldPath.nameof<DeletedItem>("code"), "Code", 160, DataType.String),
+      this.createColumnInfo(FieldPath.nameof<DeletedItem>("description"), "Description", 320, DataType.String),
+      this.createColumnInfo(FieldPath.nameof<DeletedItem>("costLibrary"), "Cost Library", 320, DataType.String)
+ ];
+  }
+  private createColumnInfo(
+    fieldName: string,
+    label: string,
+    width: number,
+    dataType: DataType,
+    format?: string,
+    valueToTextMap?: any,
+    displayAsIcon?: boolean
+  ): ColumnInfo {
+    const columnInfo = new SimpleColumnInfo(fieldName, label, dataType, width, format);
+
+    columnInfo.label = label;
+    columnInfo.valueToTextMap = valueToTextMap;
+    columnInfo.displayAsIcon = displayAsIcon;
+
+    return columnInfo;
+  }
+
+
+}
+export class DeletedItem{
+  code:string;
+  description: string;
+  costLibrary: string;
+  
 }
