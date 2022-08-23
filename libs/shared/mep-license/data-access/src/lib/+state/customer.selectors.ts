@@ -55,7 +55,7 @@ const getCustomer = createSelector(
 
 const getSku = createSelector(
   getSelectedCustomer,
-  (currentCustomer: Customer) => currentCustomer ? currentCustomer.sku : null
+  (currentCustomer: Customer) => currentCustomer ? currentCustomer.featureOrSku : null
 );
 
 const getShowCustomerSelection = createSelector(

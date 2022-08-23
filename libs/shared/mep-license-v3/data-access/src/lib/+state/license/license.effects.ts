@@ -5,7 +5,7 @@ import { catchError, concatMap, delay, filter, map, mergeMap, retryWhen, switchM
 
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import { License, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { License, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 
 import { MepLicenseConfig } from '../../config/mep-license.config';
 import { LicenseService } from './../../services/license.service';
@@ -21,7 +21,7 @@ export class LicenseEffects {
       ofType(LicenseActions.loadLicense),
       withLatestFrom(this.customerFacade.customer$),
       concatMap(([action, customer]) => {
-        const selectedCustomerCoreFeature = customer.feature;
+        const selectedCustomerCoreFeature = customer.featureOrSku;
         const type = LicenseType[action.licenseType as unknown as keyof LicenseType]
         const license: any = {
           licenseType: type,

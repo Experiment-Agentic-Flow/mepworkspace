@@ -5,7 +5,7 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as CustomerActions from './customer.actions';
 import { of } from 'rxjs';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 
 @Injectable()
 export class CustomerEffects {

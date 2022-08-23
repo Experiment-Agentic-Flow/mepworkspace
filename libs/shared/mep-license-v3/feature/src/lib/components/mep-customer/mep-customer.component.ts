@@ -5,7 +5,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 
 @Component({
   selector: 'mep-customer',
