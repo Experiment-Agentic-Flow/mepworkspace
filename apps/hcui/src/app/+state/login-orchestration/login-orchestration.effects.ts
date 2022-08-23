@@ -405,7 +405,7 @@ export class LoginOrchestrationEffects {
           const accountFields = new GainsightAccount();
           accountFields.id = customer.accountId;
           accountFields.name = customer.accountName;
-          accountFields.Program = customer.sku;
+          accountFields.Program = customer.featureOrSku;
 
           this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
         })

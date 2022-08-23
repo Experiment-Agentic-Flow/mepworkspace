@@ -1,6 +1,6 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, retry } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
@@ -64,8 +64,7 @@ export class LicenseService {
       accountName: customer.name,
       ebsAccountNumber: customer.ebsAccountNumber,
       licenseType: customer.licenseType,
-      sku: customer.sku,
-      feature: feature.coreFeature,
+      featureOrSku: feature.coreFeature,
       expiration: null,
       uuid: null
     }

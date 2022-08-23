@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 
 export abstract class StateService {
   abstract selectedCustomer$: Observable<Customer>;
