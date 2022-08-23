@@ -13,13 +13,13 @@ import { Key } from 'ts-key-enum';
   ]
 })
 export class ListManagerComponent implements OnDestroy {
-  @Input() id: string;
+  @Input() id: string = "list-manager";
   @Input() listHeight: string;
-  @Input() hintItems: string[]; //e.g. the file's column headings
-  @Input() mappedItems: string[]; //the selected items in the order of hintItems
-  @Input() availableItems: string[]; //the items the user can choose from to populate the mappedItems
+  @Input() mapToItems: string[]; //e.g. the file's column headings
+  @Input() mappedItems: string[]; //the available items the user mapped in the same index and order of mapToItems
+  @Input() availableItems: string[]; //the items the user can choose from to assign to the mappedItems
 
-  @Input() hintListLabel: string = "Map To"; //the label above the left list
+  @Input() mapToListLabel: string = "Map To"; //the label above the left list
   @Input() availableListLabel: string = "Assign From"; //the label above the right list
 
   @Output() close = new EventEmitter<string[]>();
@@ -40,10 +40,10 @@ export class ListManagerComponent implements OnDestroy {
   }
 
   loadTranslations() {
-    // this.assignText = this.translation.translate("listManager.assign");
-    // this.removeText = this.translation.translate("listManager.remove");
-    // this.moveUpText = this.translation.translate("listManager.moveUp");
-    // this.moveDownText = this.translation.translate("listManager.moveDown");
+    this.assignText = this.translation.translate("listManager.assign");
+    this.removeText = this.translation.translate("listManager.remove");
+    this.moveUpText = this.translation.translate("listManager.moveUp");
+    this.moveDownText = this.translation.translate("listManager.moveDown");
   }
 
   languageChanged() {
@@ -65,13 +65,13 @@ export class ListManagerComponent implements OnDestroy {
   onKeyDown(event: KeyboardEvent) {
     switch (event.key) {
       case '1': //set focus to list 1
-        var element = document.getElementById("list-manager-list1");
+        var element = document.getElementById(this.id + "-list1");
         if (element)
           element.focus();
         break;
 
       case '2': //set focus to list 2
-        var element = document.getElementById("list-manager-list2");
+        var element = document.getElementById(this.id + "-list2");
         if (element)
           element.focus();
         break;
@@ -84,14 +84,14 @@ export class ListManagerComponent implements OnDestroy {
 
     switch (event.key) {
       case '2': //set focus to list 2
-        const element = document.getElementById("list-manager-list2");
+        const element = document.getElementById(this.id + "-list2");
         if (element)
           element.focus();
         break;
 
       case KeyboardEventKey.Enter:
       case 'a':
-        if (this.selectedItemList1 >= 0 && this.selectedItemList2 >= 0)
+        if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.availableItems.length)
           this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
         break;
 
@@ -99,7 +99,7 @@ export class ListManagerComponent implements OnDestroy {
         if (event.ctrlKey) {
           this.onMoveDown();
         }
-        else if (this.selectedItemList1 + 1 < this.hintItems.length) {
+        else if (this.selectedItemList1 + 1 < this.mapToItems.length) {
           this.selectedItemList1 = this.selectedItemList1 + 1;
           select = this.selectedItemList1;
         }
@@ -125,13 +125,10 @@ export class ListManagerComponent implements OnDestroy {
     }
 
     if (select !== undefined) {
-      const element = document.getElementById("listmgr-list1-item" + select);
+      const element = document.getElementById(this.id + "-list1-item" + select);
       if (element)
       {
         element.scrollIntoView({block: "nearest", inline: "nearest"});
-        // element.tabIndex = 0; //for automatic scrolling into view
-        // element.focus();
-        // element.tabIndex = -1;
       }
     }
 
@@ -166,14 +163,14 @@ export class ListManagerComponent implements OnDestroy {
 
     switch (event.key) {
       case '1': //set focus to list 1
-        const element = document.getElementById("list-manager-list1");
+        const element = document.getElementById(this.id + "-list1");
         if (element)
           element.focus();
         break;
 
       case KeyboardEventKey.Enter:
       case 'a':
-        if (this.selectedItemList1 >= 0 && this.selectedItemList2 >= 0)
+        if (this.selectedItemList1 < this.mappedItems.length && this.selectedItemList2 < this.availableItems.length)
           this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
         break;
 
@@ -197,12 +194,9 @@ export class ListManagerComponent implements OnDestroy {
     }
 
     if (select !== undefined) {
-      const element = document.getElementById("listmgr-list2-item" + select);
+      const element = document.getElementById(this.id + "-list2-item" + select);
       if (element) {
         element.scrollIntoView({block: "nearest", inline: "nearest"});
-        // element.tabIndex = 0; //for automatic scrolling into view
-        // element.focus();
-        // element.tabIndex = -1;
       }
     }
 
@@ -212,7 +206,7 @@ export class ListManagerComponent implements OnDestroy {
     }
   }
 
-  onKeyUpList2(event: KeyboardEvent, index: number) {
+  onKeyUpList2(event: KeyboardEvent) {
     let processed = true;
     let select: number;
 
@@ -244,7 +238,8 @@ export class ListManagerComponent implements OnDestroy {
   }
 
   onAssign() {
-    this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
+    if (this.selectedItemList2 < this.availableItems.length)
+      this.mappedItems[this.selectedItemList1] = this.availableItems[this.selectedItemList2];
   }
 
   onRemove() {
@@ -263,18 +258,15 @@ export class ListManagerComponent implements OnDestroy {
       //move the selection up one
       this.selectedItemList1 = this.selectedItemList1 - 1;
       //set focus
-      const element = document.getElementById("listmgr-list1-item" + this.selectedItemList1);
+      const element = document.getElementById(this.id + "-list1-item" + this.selectedItemList1);
       if (element) {
         element.scrollIntoView({block: "nearest", inline: "nearest"});
-        // element.tabIndex = 0; //for automatic scrolling into view
-        // element.focus();
-        // element.tabIndex = -1;
       }
     }
   }
 
   onMoveDown() {
-    if (this.selectedItemList1 + 1 < this.hintItems.length) {
+    if (this.selectedItemList1 + 1 < this.mapToItems.length) {
       //get the mapped value that we are moving
       const mappedFrom = this.mappedItems[this.selectedItemList1];
       //get the value of the slot we are moving to
@@ -285,27 +277,24 @@ export class ListManagerComponent implements OnDestroy {
       //move the selection down one
       this.selectedItemList1 = this.selectedItemList1 + 1;
       //set focus
-      const element = document.getElementById("listmgr-list1-item" + this.selectedItemList1);
+      const element = document.getElementById(this.id + "-list1-item" + this.selectedItemList1);
       if (element) {
         element.scrollIntoView({block: "nearest", inline: "nearest"});
-        // element.tabIndex = 0; //for automatic scrolling into view
-        // element.focus();
-        // element.tabIndex = -1;
       }
     }
   }
 
-  static deepCopy<T>(source: T): T {
-    return Array.isArray(source)
-    ? source.map(item => this.deepCopy(item))
-    : source instanceof Date
-    ? new Date(source.getTime())
-    : source && typeof source === 'object'
-    ? Object.getOwnPropertyNames(source).reduce((o, prop) => {
-       Object.defineProperty(o, prop, Object.getOwnPropertyDescriptor(source, prop));
-       o[prop] = this.deepCopy(source[prop]);
-       return o;
-       }, Object.create(Object.getPrototypeOf(source)))
-    : source as T;
-  }
+  // static deepCopy<T>(source: T): T {
+  //   return Array.isArray(source)
+  //   ? source.map(item => this.deepCopy(item))
+  //   : source instanceof Date
+  //   ? new Date(source.getTime())
+  //   : source && typeof source === 'object'
+  //   ? Object.getOwnPropertyNames(source).reduce((o, prop) => {
+  //      Object.defineProperty(o, prop, Object.getOwnPropertyDescriptor(source, prop));
+  //      o[prop] = this.deepCopy(source[prop]);
+  //      return o;
+  //      }, Object.create(Object.getPrototypeOf(source)))
+  //   : source as T;
+  // }
 }

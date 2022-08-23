@@ -295,7 +295,7 @@ export const environment: IEnvironment = {
   },
   get termsURI() {
     return 'https://dev-services.trimbleplatform.ninja/termsofservices';
-    //return "http://localhost:50010/termsofservices";
+    //return "https://localhost:50010/termsofservices";
   },
   get toolsURI() {
     return '';
