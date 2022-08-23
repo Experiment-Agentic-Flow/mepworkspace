@@ -73,7 +73,7 @@ import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { TwineuiCostTypesDataAccessModule } from '@hcworkspace/ecui/cost-types/data-access';
 import { TwineuiCostTypesFeatureModule } from '@hcworkspace/ecui/cost-types/feature';
 import { TwineuiEstimatesFeatureModule } from '@hcworkspace/ecui/estimates/feature';
-import { TwineuiEstimatesDataAccessModule } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimatesConfig, TwineuiEstimatesDataAccessModule } from '@hcworkspace/ecui/estimates/data-access';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { TwineuiCostLibraryDataAccessModule } from '@hcworkspace/ecui/cost-library/data-access';
 import { TwineuiCostLibraryFeatureModule } from '@hcworkspace/ecui/cost-library/feature';
@@ -132,6 +132,73 @@ import { gainsightConfig } from './module-configs/gainsight.config';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
+import {
+  SharedDrawingsDataAccessModule,
+  StateService as DrawingsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/drawings/data-access';
+import {
+  SharedDrawingsFeatureModule,
+  StateService as SharedDrawingsStateServiceInterface,
+} from '@hcworkspace/shared/drawings/feature';
+import { drawingsConfig } from './module-configs/drawings-data-access-config';
+import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
+import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
+import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/annotations/util';
+import {
+  SharedAnnotationsDataAccessModule,
+  StateService as SharedAnnonationsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/annotations/data-access';
+import { SharedAnnotationsFeatureModule, StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { annotationsConfig } from './module-configs/annotations.config';
+import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
+import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
+import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
+import { SharedCanvasFrameworkFeatureModule, StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
+import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
+import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
+import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
+import { EcuiGraphicalTakeoffDataAccessModule, StateService as GraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/ecui/graphical-takeoff/data-access';
+import { EcuiGraphicalTakeoffFeatureModule, StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/ecui/graphical-takeoff/feature';
+import { EcuiGraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
+import {
+  SharedUserSettingsDataAccessModule,
+  StateService as SharedUserSettingsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/user-settings/data-access';
+import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
+import { userSettingsConfig } from './module-configs/user-settings.config';
+import { SharedUserSettingsDataAccessStateService } from './module-services/shared-user-settings-data-access-state.service';
+import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
+import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
+import { stylesConfig } from './module-configs/styles.config';
+import {
+  LayersStateService as layersStateServiceInterface,
+  SharedLayersDataAccessModule,
+} from '@hcworkspace/shared/layers/data-access';
+import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
+import { layersConfig } from './module-configs/layers.config';
+import { LayersStateApiService } from './module-services/layers-state.service';
+import { SharedLayerStateService } from './module-services/shared-layer-state.service';
+import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
+import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
+import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
+import { scalesConfig } from './module-configs/scales.config';
+import { SharedScalesStateService } from './module-services/shared-scales-state.service';
+import {
+  SharedViewsDataAccessModule,
+  ViewsStateService as ViewsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/views/data-access';
+import { viewsConfig } from './module-configs/views.config';
+import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { symbolPointsConfig } from './module-configs/symbolPoints.config';
+import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
+import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
+import { autocountConfig } from './module-configs/autocount.config';
+import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
+import * as fromOrchestration from './+state/orchestration.reducer';
+import { OrchestrationFacade } from './+state/orchestration.facade';
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
@@ -158,10 +225,45 @@ const env = browserWindow['__environment'] || {};
       useValue: defaultsTranslocoConfig as TranslocoConfig,
     },
     translocoLoader,
-
+    OrchestrationFacade,
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: GraphicalTakeoffStateServiceInterface, useExisting: EcuiGraphicalTakeoffStateService },
+    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
+    { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
+    { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
+    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
+    { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
+    { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
+    { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
+    { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
+    {
+      provide: SharedCanvasFrameworkFeatureStateServiceInterface,
+      useExisting: SharedCanvasFrameworkFeatureStateService,
+    },
+    {
+      provide: SharedCanvasFrameworkUtilStateServiceInterface,
+      useExisting: SharedCanvasFrameworkUtilStateService,
+    },
+    {
+      provide: GraphicalTakeoffDataAccessStateServiceInterface,
+      useExisting: EcuiGraphicalTakeoffDataAccessStateService,
+    },
+    { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
+    {
+      provide: SharedUserSettingsDataAccessStateServiceInterface,
+      useExisting: SharedUserSettingsDataAccessStateService,
+    },
+    {
+      provide: ViewsDataAccessStateServiceInterface,
+      useExisting: ViewsDataAccessStateService,
+    },
+    {
+      provide: EstimatesConfig,
+      useValue: estimatesConfig,
+    },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
@@ -181,9 +283,29 @@ const env = browserWindow['__environment'] || {};
     TwineuiCostLibraryDataAccessModule.forRoot(costLibraryConfig),
     TwineuiCostTypesDataAccessModule.forRoot(costLibraryConfig),
     TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAutocountDataAccessModule.forRoot(autocountConfig),
+    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
+    SharedStylesDataAccessModule.forRoot(stylesConfig),
+    SharedLayersDataAccessModule.forRoot(layersConfig),
+    SharedScalesDataAccessModule.forRoot(scalesConfig),
+    SharedViewsDataAccessModule.forRoot(viewsConfig),
+    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    MultiWindowModule.forRoot({
+      keyPrefix: 'ngxmw_',
+      heartbeat: 1000,
+      newWindowScan: 5000,
+      messageTimeout: 10000,
+      windowTimeout: 15000,
+      windowSaveStrategy: WindowSaveStrategy.NONE,
+    }),
     MatIconModule,
     UtilsCommonModule,
     TwineuiEstimatesFeatureModule,
+    SharedDrawingsFeatureModule,
+    SharedAnnotationsFeatureModule,
+    SharedCanvasFrameworkFeatureModule,
     TwineuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     // LicenseModule.forRoot(licenseConfig),
     TwineuiUnitsFeatureModule,
@@ -199,6 +321,7 @@ const env = browserWindow['__environment'] || {};
         strictActionSerializability: false,
       },
     }),
+    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     // StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
     // StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     // EffectsModule.forFeature([LicenseEffects]),
@@ -213,6 +336,7 @@ const env = browserWindow['__environment'] || {};
     FeatureToggleModule,
     ApplicationSettingsModule.forRoot(appSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
+    EcuiGraphicalTakeoffFeatureModule,
     TwineuiProjectsFeatureModule,
     TwineuiWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,
@@ -227,6 +351,8 @@ const env = browserWindow['__environment'] || {};
     SharedFormulasDataAccessModule,
     SharedNavigationDataAccessModule,
     SharedNavigationFeatureModule,
+    EcuiGraphicalTakeoffDataAccessModule,
+    SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     WjGridModule,

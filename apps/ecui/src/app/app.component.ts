@@ -20,6 +20,7 @@ import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared-pla
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { ROUTE_PATHS } from './app.constants';
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
@@ -31,6 +32,7 @@ export class AppComponent implements OnInit {
   menuData = null;
   menuItems: any[] = null;
   featureMenuItems: any[] = [];
+  graphicalTakeoffMenuItems: any[] = [];
   // TODO: Uncomment if used
   //showBusy$: Observable<boolean>;
   featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -42,6 +44,8 @@ export class AppComponent implements OnInit {
 
   estimateURL: string;
   projectURL: string;
+  drawingsURL: string;
+  graphicalTakeoffURL: string;
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -88,6 +92,8 @@ export class AppComponent implements OnInit {
   ) {
     this.estimateURL = '/estimates';
     this.projectURL = '/projects';
+    this.drawingsURL = '/drawings';
+    this.graphicalTakeoffURL = '/graphical-takeoff';
 
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
@@ -187,23 +193,23 @@ export class AppComponent implements OnInit {
             } else if (
               !data['Twine_Estimate'] &&
               data['Twine_CostLib'] &&
-              (this.router.url.includes('login') || this.router.url.includes('estimates') || this.router.url === '/')
+              (this.router.url.includes(ROUTE_PATHS.LOGIN) || this.router.url.includes(ROUTE_PATHS.ESTIMATES) || this.router.url === '/')
             ) {
-              this.router.navigate(['libraries']);
+              this.router.navigate([ROUTE_PATHS.LIBRARIES]);
               this.featureMenuItems.find((data) => {
                 if (data.featureName === 'Twine_CostLib') data.selected = true;
               });
             } else if (
               !data['Twine_CostLib'] &&
               data['Twine_Estimate'] &&
-              (this.router.url.includes('login') || this.router.url.includes('libraries') || this.router.url === '/')
+              (this.router.url.includes(ROUTE_PATHS.LOGIN) || this.router.url.includes(ROUTE_PATHS.LIBRARIES) || this.router.url === '/')
             ) {
-              this.router.navigate(['estimates']);
+              this.router.navigate([ROUTE_PATHS.ESTIMATES]);
               this.featureMenuItems.find((data) => {
                 if (data.featureName === 'Twine_Estimate') data.selected = true;
               });
             } else if (!data['Twine_Estimate'] && !data['Twine_CostLib']) {
-              this.router.navigate(['AccessForbidden']);
+              this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
             }
           }
           if (this.featureMenuItems.firstOrDefault((mi) => mi.selected === true))
@@ -308,6 +314,25 @@ export class AppComponent implements OnInit {
         id: 'left-nav-menu-item-project',
       },
     ];
+
+    this.graphicalTakeoffMenuItems = [
+      {
+        text: this.translation.translate('drawings.title'),
+        link: this.drawingsURL,
+        icon: 'drawings',
+        selected: false,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-drawings',
+      },
+      {
+        text: this.translation.translate('takeoff.title'),
+        link: this.graphicalTakeoffURL,
+        icon: 'takeoff',
+        selected: false,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-takeoff',
+      },
+    ]
   }
 
   // private addEstimateToFeatureMenu() {

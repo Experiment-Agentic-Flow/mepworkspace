@@ -17,6 +17,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { TakeoffAddAssemblyComponent } from '../takeoff-add-assembly/takeoff-add-assembly.component';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -510,6 +511,9 @@ describe('FavoritesTakeoffComponent', () => {
     });
 
     it('should emit an event when the takeoff item is commited', () => {
+      let takeoffCommittedEventArgs: TakeoffCommittedEventArgs = {
+        shouldSaveAnnotation: false
+      };
       const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
@@ -519,9 +523,9 @@ describe('FavoritesTakeoffComponent', () => {
       const takeoffAddItemComponent = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
-      takeoffAddItemComponent.takeoffCommitted.emit();
+      takeoffAddItemComponent.takeoffCommitted.emit(takeoffCommittedEventArgs);
 
-      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
+      expect(component.takeoffCommitted.emit).toHaveBeenCalledWith(takeoffCommittedEventArgs);
     });
 
     it('should emit an event when the takeoff item is cancelled', () => {
