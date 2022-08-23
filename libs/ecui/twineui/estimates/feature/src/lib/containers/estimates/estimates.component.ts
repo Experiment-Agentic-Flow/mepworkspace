@@ -159,7 +159,14 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       withLatestFrom(this.estimatesFacade.allEstimates$)
     )
     .subscribe(([, allEstimates]) => {
-      this.init(allEstimates);
+      const ests: MEPEstimateDto[] = [];
+      allEstimates.forEach(e => {
+        const ee = new MEPEstimateDto();
+        Object.assign(ee, e);
+        ests.push(ee);
+      });
+      
+      this.init(ests);
     });
 
     this.estimatesFacade.deletedEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id) => {
@@ -171,6 +178,13 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           SnackbarEntryMessageType.Success,
           { action: MoreKeys.Delete, item: estimate }
         );
+
+        if (estimate) {
+          this.estimates.remove(estimate);
+          // this.estimates is being watched by angular, give it a fresh array
+          this.estimates = [...this.estimates];
+          this.columnHeadersLogic.rows = this.estimates;          
+        }
       }
 
       this.estimatesFacade.clearDeletedEstimate();
@@ -178,8 +192,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((estimateId) => {
       if (estimateId) {
-        // estimates has the duplicate
-        this.duplicateEstimateData(estimateId);
+        if (this.duplicatingEstimate)
+          this.duplicateEstimateData(estimateId);
       }
     });
 
@@ -198,7 +212,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           SnackbarEntryMessageType.Error,
           undefined
         );
-        if (this.costLibraryFacade.clearCostLibraryError) this.costLibraryFacade.clearCostLibraryError();
+        if (this.costLibraryFacade.clearCostLibraryError) 
+          this.costLibraryFacade.clearCostLibraryError();
       }
     });
 
@@ -720,7 +735,17 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   duplicateEstimateData(newId: string) {
     EstimateItemHelper.endAssembly = this.translation.translate('estimates.estimate.endAssembly');
-    const newEst = this.estimates.mustFind((me) => me.id === newId);
+    let newEst = this.estimates.firstOrDefault((me) => me.id === newId);
+    if ( ! newEst) {
+      newEst = new MEPEstimateDto();
+      newEst.id = newId;
+      newEst.name = this.duplicatingEstimate.name;
+      newEst.createdDate = new Date();
+      newEst.modifiedDate = newEst.createdDate;
+      newEst.estimatorName = this.userName;
+      newEst.customPayload = this.duplicatingEstimate.sourceEstimate.customPayload;
+      this.estimates.push(newEst);
+    }
 
     forkJoin([this.getAllHierarchyWbsTypes(), this.getAllWbsItems()]).subscribe(
       ([allHierarchyWbsTypes, allWbsItems]) => {

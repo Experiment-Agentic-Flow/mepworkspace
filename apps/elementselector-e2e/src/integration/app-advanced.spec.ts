@@ -27,7 +27,7 @@ test.describe('Element Selector advanced tests', () => {
   test('Test if selection of another filter is working', async () => {
     const noOfPropertiesBeforeFiltering = await pageObject.getNoOfProperties();
 
-    const fittingsFilter = await pageObject.getFittingFilter();
+    const fittingsFilter = await pageObject.getFilter(pageObject.fittingId);
     await fittingsFilter.click();
 
     await pageObject.selectFilterItemByName(pageObject.createExactMatch('Tee'));
@@ -40,10 +40,10 @@ test.describe('Element Selector advanced tests', () => {
   test('Test if searching for an existing fitting is working', async () => {
     const noOfPropertiesBeforeFiltering = await pageObject.getNoOfProperties();
 
-    const fittingsFilter = await pageObject.getFittingFilter();
+    const fittingsFilter = await pageObject.getFilter(pageObject.fittingId);
     await fittingsFilter.click();
 
-    const filterInput = await pageObject.getFittingFilterInput();
+    const filterInput = await pageObject.getFilterInput(pageObject.fittingId);
     await filterInput.fill('tee');
 
     const filterItems = await pageObject.getAllFilterItems();
@@ -61,10 +61,10 @@ test.describe('Element Selector advanced tests', () => {
   });
 
   test('Test if searching for a wrong fitting gives no result and x button delets input', async () => {
-    const fittingsFilter = await pageObject.getFittingFilter();
+    const fittingsFilter = await pageObject.getFilter(pageObject.fittingId);
     await fittingsFilter.click();
 
-    const filterInput = await pageObject.getFittingFilterInput();
+    const filterInput = await pageObject.getFilterInput(pageObject.fittingId);
     await filterInput.fill('wrong');
 
     const selectBox = await pageObject.getFittingsSelectBox();
