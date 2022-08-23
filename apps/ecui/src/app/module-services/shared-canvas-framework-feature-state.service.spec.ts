@@ -11,6 +11,7 @@ import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framew
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { environment } from '../../environments/environment';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;
@@ -58,6 +59,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableMergeSplitAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.mergeSplit = false;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableMergeSplitAnnotations$).toBeObservable(hot('a', { a: value }));
@@ -104,6 +106,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableManualCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.manualCountTool = false;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableManualCountTool$).toBeObservable(hot('a', { a: value }));
@@ -113,6 +116,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableLengthTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.lengthTool = false;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LengthAnnotation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLengthTool$).toBeObservable(hot('a', { a: value }));
@@ -137,6 +141,25 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+  describe('enableAreaTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.areaTool = false;
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation : value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableLegend$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend : value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
   describe('enablePolarModeTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -158,6 +181,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableMultiPageRuns$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.multiPageRuns = false;
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
@@ -183,15 +207,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-  describe('enableDrawingCompare$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingCompare: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableDrawingCompare$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
+
   describe('enableLinkedViewTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

@@ -7,10 +7,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/ecui/application-settings/**/*.ts",
-          "libs/ecui/application-settings/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/ecui/application-settings/**/*.ts", "libs/ecui/application-settings/**/*.html"]
       }
     },
     "test": {
@@ -23,7 +20,7 @@
       "outputs": ["testreports/ecui-application-settings"]
     }
   },
-  "schematics": {
+  "generators": {
     "@nrwl/angular:component": {
       "styleext": "scss"
     }
