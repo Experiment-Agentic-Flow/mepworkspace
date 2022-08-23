@@ -91,6 +91,24 @@ export class DebugToolsPanelComponent implements OnDestroy {
     });
   }
 
+  /**
+   * This can be used to do add takeoff from the drawing list (press the button, then navigate to Drawings).
+   */
+  addTakeoffAfterSeconds(seconds: number) {
+    const actionParams = {
+      takeoffId: this.takeoffId,
+      takeoffMode: this.takeoffMode,
+      drawingId: this.drawingId,
+      systemName: this.layerName,
+    };
+    setTimeout(() => {
+      this.stateService.handleDebugMessage({
+        action: 'addTakeoff',
+        actionParams,
+      });
+    }, seconds * 1000);
+  }
+
   softDeleteTakeoffsOnDrawings() {
     const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = [
       { drawingId: this.drawingId, takeoffIds: [this.takeoffId] },
