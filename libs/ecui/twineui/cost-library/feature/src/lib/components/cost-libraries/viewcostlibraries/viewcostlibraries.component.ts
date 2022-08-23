@@ -65,7 +65,8 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     this.costLibraryFacade.allCostlibraries$.subscribe(
       (data: CostLibraryDto[]) => {
         this.loaderStatus.emit({ showLoader: false, showAlert: false });
-        this.costLibraryCollection = data.sort((a, b) => {
+        let defaultClList = data.filter(item => item.isDefault);
+        let otherClList = data.sort((a, b) => {
           const sampleCostLibrary = 'Sample Cost Library';
           if (a.name === sampleCostLibrary) {
             return -1;
@@ -75,6 +76,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
             return FieldUtils.compareStrings(a.name, b.name);
           }
         });
+        this.costLibraryCollection = [...defaultClList, ...otherClList]
       },
       () => {
         this.loaderStatus.emit({ showLoader: false, showAlert: false });
