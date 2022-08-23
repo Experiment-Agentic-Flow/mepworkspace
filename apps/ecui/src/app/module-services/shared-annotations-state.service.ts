@@ -19,7 +19,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -97,16 +97,11 @@ export class SharedAnnotationStateService extends StateService {
     this.allScales$ = this.drawingsFacade.allScales$;
     this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
-    // this.allNewScales$ = combineLatest([
-    //   this.scalesFacade.scales$,
-    //   this.estimatesFacade.selectedEstimateMeasurementSystem$,
-    // ]).pipe(
-    //   map(([scales, measurementSystem]) => {
-    //     return measurementSystem === MeasurementSystem.UsScale
-    //       ? scales.filter((scale) => scale.scaleType !== ScaleType.Metric)
-    //       : scales.filter((scale) => scale.scaleType !== ScaleType.Imperial);
-    //   })
-    // );
+    this.allNewScales$ = combineLatest([this.scalesFacade.scales$]).pipe(
+      map(([scales]) => {
+        return scales.filter((scale) => scale.scaleType !== ScaleType.Metric);
+      })
+    );
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
@@ -164,7 +159,7 @@ export class SharedAnnotationStateService extends StateService {
     this.activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
     this.isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
-    // this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.isMetric$ = of(false);
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
     );

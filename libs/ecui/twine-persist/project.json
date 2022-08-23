@@ -16,12 +16,9 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/ecui/twine-persist/**/*.ts",
-          "libs/ecui/twine-persist/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/ecui/twine-persist/**/*.ts", "libs/ecui/twine-persist/**/*.html"]
       }
     }
   },
-  "schematics": {}
+  "generators": {}
 }

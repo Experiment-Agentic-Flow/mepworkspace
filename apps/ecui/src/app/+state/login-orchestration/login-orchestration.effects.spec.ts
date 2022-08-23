@@ -15,6 +15,9 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import * as OrchestrationActions from '../orchestration.actions';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -151,23 +154,28 @@ describe('LoginOrchestrationEffects', () => {
   //   expect(routerSpy).toHaveBeenCalledWith(['projects']);
   // });
 
-  it('should dispatch loadInitialFeatureFlags on SessionAcquired action', () => {
+  it(`should dispatch loadInitialFeatureFlags, "${loadScales()}" and "${new RequestLoadUserSettings()}" on SessionAcquired action`, () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: new SessionAcquired() });
 
-    expect(subject.loadFeatureFlags$).toBeObservable(hot('a', { a: LicenseActions.loadInitialFeatureFlags() }));
+    expect(subject.loadFeatureFlags$).toBeObservable(
+      hot('(abc)', {
+        a: LicenseActions.loadInitialFeatureFlags(),
+        b: new RequestLoadUserSettings(),
+        c: loadScales(),
+      })
+    );
   });
 
-  it('should dispatch sendGainsightInfo on loadInitialFeatureFlagsSuccess action', () => {
+  it(`should dispatch sendGainsightInfo and "${OrchestrationActions.doWorkBehindFeatureFlag()}" on loadInitialFeatureFlagsSuccess action`, () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    const payload = FeatureFlagsData.initialFeatureData;
-
     actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess({} as any) });
 
     expect(subject.dispatchGainSight$).toBeObservable(
-      hot('(a)', {
+      hot('(ab)', {
         a: LoginOrchestrationActions.sendGainsightInfo(),
+        b: OrchestrationActions.doWorkBehindFeatureFlag(),
       })
     );
   });
