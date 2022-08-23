@@ -23,7 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _totalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _totalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _unlinkedState = By.CssSelector(".annotation-badge");
-    private By _byAdderValueField = By.CssSelector("[class=\"theme-input ng-untouched ng-pristine ng-valid\"]"); // cannot get adder text - need to resolve
+    private By _byAdderValueField = By.Id("editAdderElevation");
 
     // IWebElement elements
     private IWebElement styleDropdown => WebDriver.FindElement(_styleDropdown);
@@ -49,6 +49,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextTotalCount() => ActionsHelper.ReturnText(totalCount, _totalCount);
     public string ReturnTextTotalSegments() => ActionsHelper.ReturnText(totalSegments, _totalSegments);
     public string ReturnTextUnlinkedState() => ActionsHelper.ReturnText(unlinkedState, _unlinkedState);
-    public string ReturnTextAdderValueField() => ActionsHelper.ReturnText(AdderValueField, _byAdderValueField);
+    public string ReturnTextAdderValueField() => ActionsHelper.ReturnAttributeValue(AdderValueField, _byAdderValueField, "value");
   }
 }

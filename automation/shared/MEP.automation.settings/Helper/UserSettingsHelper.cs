@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.settings.Pages;
+using System.Threading;
 
 namespace MEP.automation.settings.Helper
 {
@@ -29,6 +30,7 @@ namespace MEP.automation.settings.Helper
           default:
             break;
         }
+      Thread.Sleep(2000); // small sleep is required for now as waiting for toaster to be present does not work if option to be selected is already selected
     }
 
   }
