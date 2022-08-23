@@ -12,7 +12,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
     timeout: 5000,
   },
   use: {
-    headless: false,
+    headless: true,
     baseURL: 'http://localhost:4200/',
     browserName: 'chromium',
     trace: 'off',
@@ -20,7 +20,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
   webServer: {
     command: 'npm start contentbrowser',
     port: 4200,
-    timeout: 120 * 1000,
+    timeout: 240 * 1000,
   },
   projects: [
     {
