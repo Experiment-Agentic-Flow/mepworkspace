@@ -1,18 +1,15 @@
 import { map, takeUntil } from 'rxjs/operators';
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { filter } from 'rxjs/operators';
 
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   selector: 'mep-assembly-details-grid',

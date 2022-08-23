@@ -112,6 +112,7 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(mepGrid.gridOptions.onRowValidating).toBeDefined();
     });
   });
+
   describe('OnContentReady', () => {
     it('should prepare no data text on content ready', fakeAsync(() => {
       const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
@@ -196,22 +197,6 @@ describe('AssemblyDetailsGridComponent', () => {
     component.onRowValidating(event);
 
     expect(spy).toHaveBeenCalled();
-  });
-
-  it('should not set dataSource when assemblyItems$ has no items', () => {
-    const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
-    const expectedAssemblies = [];
-    assembliesFacadeStub.assemblyItems$ = of(expectedAssemblies);
-
-    const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-    const component = fixture.componentInstance;
-    const gridSetupStub = spyOn(component, 'setupGridOptions');
-    component.gridOptions = {} as MEPGridOptions;
-
-    fixture.detectChanges();
-
-    expect(gridSetupStub).toHaveBeenCalledTimes(1);
-    expect(component.gridOptions.dataSource).toBeUndefined();
   });
 
   it('should set dataSource when assemblyItems$ has items', () => {

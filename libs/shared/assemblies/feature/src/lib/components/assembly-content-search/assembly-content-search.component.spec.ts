@@ -4,7 +4,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -44,6 +44,7 @@ describe('AssemblyContentSearchComponent', () => {
             stateServiceStub
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     })
       .compileComponents();

@@ -24,7 +24,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   selectedFolderPath: string;
   currentCustomerId: string;
   assemblyName: string;
-  isRowInserted = false;
   assemblyItems: AssemblyItem[];
 
   constructor(
@@ -56,7 +55,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         this.assemblyName = assembly?.assemblyDescription;
         this.isAssemblyValid = this.isValidAssembly();
       });
-
   }
 
   onValidateAssembly(e) {
@@ -69,7 +67,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   }
 
   private isValidAssembly(): boolean {
-    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName);
+    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim());
   }
 
   setupBreadCrumb() {
