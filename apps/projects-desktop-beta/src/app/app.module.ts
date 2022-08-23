@@ -83,6 +83,7 @@ import { SharedContentDistributorManagementStateService } from './module-service
 import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { ManageProcurementProjectComponent } from '@hcworkspace/projects-desktop-beta/ui/feature';
 
 @NgModule({
   declarations: [AppComponent],

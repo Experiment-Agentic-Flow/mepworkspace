@@ -5,4 +5,5 @@ export * from './lib/containers/projects/list/projects.component';
 export * from './lib/projects-desktop-beta-ui-feature.module';
 export * from './lib/services/projects-resolver.service';
 export * from './lib/application-services/state.service';
-export * from './lib/services/manage-procurement-project.service'
+export * from './lib/services/manage-procurement-project.service';
+export * from './lib/components/manage-procurement-project/manage-procurement-project.component';
