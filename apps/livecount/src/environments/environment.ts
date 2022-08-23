@@ -113,7 +113,7 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecount2local',
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
-  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
+  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices'
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
 };

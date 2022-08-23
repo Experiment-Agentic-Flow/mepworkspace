@@ -1,0 +1,14 @@
+@import 'trimbleThemes/hcui/core/colors.scss';
+
+.order-list-container {
+  height: 100%;
+  background-color: $col_white;
+}
+
+.order-navigation-breadcrumbs {
+  padding: 16px 16px 0 16px;
+}
+
+:host ::ng-deep .breadcrumb-inactive {
+  color: $col_blue;
+}
