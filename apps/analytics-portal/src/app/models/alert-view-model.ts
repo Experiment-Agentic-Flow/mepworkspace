@@ -34,29 +34,4 @@ export class AlertViewModel {
   public dataEndDate: string;
   public notificationEndDate: string;
   isNotifiedByEmail: boolean;
-  public constructor(
-    alertDefinitionId?: string,
-    trigger?: AlertTrigger,
-    count?: number,
-    monitor?: AlertMonitor,
-    ads?: string[],
-    companies?: CompanyViewModel[],
-    commodities?: CommodityViewModel[],
-    name?: string,
-    dataStartDate?: string,
-    dataEndDate?: string,
-    notificationEndDate?: string,
-    isNotifiedByEmail?: boolean){
-      alertDefinitionId = alertDefinitionId;
-      trigger = trigger;
-      count = count;
-      monitor = monitor;
-      ads = ads;
-      companies = companies;
-      commodities = commodities;
-      name = name;
-      dataStartDate = dataEndDate;
-      notificationEndDate = notificationEndDate;
-      isNotifiedByEmail = isNotifiedByEmail;
-  }
 }

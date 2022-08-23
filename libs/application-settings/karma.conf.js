@@ -13,10 +13,10 @@ module.exports = function(config) {
       outputDir: '../../testreports/application-settings',
       outputFile: 'application-settings.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../testreports/application-settings/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 90,

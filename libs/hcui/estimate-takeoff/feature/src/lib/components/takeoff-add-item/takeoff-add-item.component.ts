@@ -30,7 +30,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
-  @Input() showBusy = true;
+  @Input() showBusy$ = new BehaviorSubject(false);
   @Input() showAutomaticFittings = false;
 
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
@@ -134,7 +134,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe)
       )
       .subscribe((lineItem) => {
-        this.showBusy = false;
+        this.showBusy$.next(false);
         this.estimateLineItem = cloneDeep(lineItem);
         this.updateLaborAndPriceModel();
       });
@@ -240,7 +240,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.showBusy = true;
+    this.showBusy$.next(true);
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
 
@@ -252,8 +252,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     //set any wbs tags on estimate line item
     this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
-    if (this.isDevAddTakeoffSagaEnabled && !this.generateAutomaticFittings && this.annotationGroupId != null) {
-      this.estimateTakeoffFacade.saveTakeoff(this.estimateLineItem, this.currentAnnotation);
+    if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+      if (this.generateAutomaticFittings) {
+        this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
+      } else {
+        this.estimateTakeoffFacade.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
+      }
     } else {
       this.commitWithDistinctRequests();
     }

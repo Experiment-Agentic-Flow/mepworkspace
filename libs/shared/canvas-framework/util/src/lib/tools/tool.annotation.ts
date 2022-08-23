@@ -13,9 +13,9 @@ export abstract class AnnotationTool {
     this.canvas = canvas;
   }
 
-  onMouseDown?(ev: IEvent): void;
-  onMouseUp?(ev: IEvent): void;
-  onMouseMove?(ev: IEvent): void;
+  onMouseDown?(ev: IEvent<MouseEvent>): void;
+  onMouseUp?(ev: IEvent<MouseEvent>): void;
+  onMouseMove?(ev: IEvent<MouseEvent>): void;
   onKeyDown?(ev: IEvent): void;
   onKeyUp?(ev: IEvent): void;
   endRun?(args?: { continueRun?: boolean; notify?: boolean }): void;
@@ -24,10 +24,11 @@ export abstract class AnnotationTool {
   onObjectModified?(): void;
   setElevation?(args: { elevation: number }): void;
   onPathCreated?(args: { path: fabric.Path }): void;
+  calculateCalibration?(): void;
+  cleanupCalibration?(): void;
 
   isActive(methodName?: string): boolean {
-    return !ActiveMode.isPanning &&
-      ActiveMode.mode.name !== MODES.pan;
+    return !ActiveMode.isPanning && ActiveMode.mode.name !== MODES.pan;
   }
 
   protected resetOptions(options = {}) {

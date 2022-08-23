@@ -78,8 +78,7 @@ describe(CostLibrariesFacade.name, () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    xit('loadAll() should return empty list', async done => {
-      try {
+    xit('loadAll() should return empty list', async () => {
         let list = await readFirst(facade.allCostlibraries$);
 
         if (list) {
@@ -95,18 +94,12 @@ describe(CostLibrariesFacade.name, () => {
           expect(list.length).toBe(0);
         }
         expect(facade.loaded$).toBeTruthy();
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
     /**
      * Use `CostlibrariesLoaded` to manually submit list for state management
      */
-    it('allCostlibraries$ should return the loaded list; and loaded flag == true', async done => {
-      try {
+    it('allCostlibraries$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.allCostlibraries$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -124,18 +117,12 @@ describe(CostLibrariesFacade.name, () => {
           expect(list.length).toBe(2);
         }
         expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
     /**
      * Use `CostLibrariesLoaded` to manually submit list for state management
      */
-    it('allEstimates$ should return the loaded list; and loaded flag == true', async done => {
-      try {
+    it('allEstimates$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.allCostlibraries$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -153,15 +140,9 @@ describe(CostLibrariesFacade.name, () => {
           expect(list.length).toBe(2);
         }
         expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('updatedLibrary$ should return the loaded list; and loaded flag == true', async done => {
-      try {
+    it('updatedLibrary$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.updatedLibrary$);
 
         if (list) {
@@ -175,94 +156,59 @@ describe(CostLibrariesFacade.name, () => {
         if (list) {
           expect(list.length).toBeGreaterThan(0);
         }
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
 
 
     // FIX this:
     // TypeError: Cannot read property 'length' of null
-    xit('createCostLibrary should dispatch appropriate action', async done => {
-      try {
+    xit('createCostLibrary should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         const costLibrary = createCostlibraries('Product-AAA');
         facade.createCostLibrary(costLibrary);
         expect(dispatchSpy).toHaveBeenCalledWith(new CreateCostLibrary(costLibrary));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('getLibraryForSpreadsheet should dispatch appropriate action', async done => {
-      try {
+    it('getLibraryForSpreadsheet should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.getLibraryForSpreadsheet('1');
         expect(dispatchSpy).toHaveBeenCalledWith(new GetLibraryForSpreadsheet('1'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('deleteCostLibrary should dispatch appropriate action', async done => {
-      try {
+    it('deleteCostLibrary should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.deleteCostLibrary('2');
         expect(dispatchSpy).toHaveBeenCalledWith(new DeleteCostLibrary('2'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('updateCostLibrary should dispatch appropriate action', async done => {
-      try {
+    it('updateCostLibrary should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
         const patch = new JsonPatch();
 
         facade.updateCostLibrary('2', patch);
         expect(dispatchSpy).toHaveBeenCalledWith(new UpdateCostLibrary('2', patch));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('costLibrariesWithCostCenters should dispatch appropriate action', async done => {
-      try {
+    it('costLibrariesWithCostCenters should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.costLibrariesWithCostCenters();
         expect(dispatchSpy).toHaveBeenCalledWith(new LoadCostLibrariesWithCostCenters());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('clearDeletedLibrary should dispatch appropriate action', async done => {
-      try {
+    it('clearDeletedLibrary should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearDeletedLibrary();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedLibrary());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
   });
 });

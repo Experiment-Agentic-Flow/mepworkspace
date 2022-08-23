@@ -20,6 +20,8 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { OrderListComponent } from './containers/order-list/order-list.component';
+import { MyOrdersComponent } from './containers/my-orders/my-orders.component';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -55,6 +57,8 @@ export const ordersFeatureRoutes: Route[] = [
     OrderItemsComponent,
     OrderItemsCellTemplateComponent,
     OrderSelectionComponent,
+    OrderListComponent,
+    MyOrdersComponent
   ],
   providers: [
     {

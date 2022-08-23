@@ -76,5 +76,6 @@
   "projectManager": "Chef de projet",
   "internalProjectId": "ID de projet interne",
   "accountProjectId": "ID de projet de comptabilité",
-  "editProjectTooltip": "Modifier le projet"
+  "editProjectTooltip": "Modifier le projet",
+  "orders":"Commandes"
 }

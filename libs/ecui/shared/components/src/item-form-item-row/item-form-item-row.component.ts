@@ -412,6 +412,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           if (ItemFormItemRowComponent.dataEntryPlaceHolders) {
             logic.placeHolder = ItemFormItemRowComponent.dataEntryPlaceHolders[entry.fieldName];
           }
+          if (entry.fieldName === nameof<Item>('description')) {
+            logic.showPlaceHolders = false;
+         }
 
           this.dataEntryLogics.push(logic);
         }

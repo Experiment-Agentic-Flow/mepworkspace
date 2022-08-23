@@ -62,34 +62,19 @@ describe('EstimateItemsFacade', () => {
     dispatchSpy = spyOn(store, 'dispatch');
   });
 
-  it('selectEstimateItems should dispatch appropriate action', async done => {
-    try {
+  it('selectEstimateItems should dispatch appropriate action', () => {
       facade.selectEstimateItems('1');
       expect(dispatchSpy).toHaveBeenCalledWith(new SelectEstimateItems('1'));
-      done();
-    } catch (err) {
-      done.fail(err);
-    }
   });
 
-  it('addEstimateItem should dispatch appropriate action', async done => {
-    try {
+  it('addEstimateItem should dispatch appropriate action', () => {
       const estimateItem = createEstimateItem('1');
       facade.addEstimateItem(estimateItem);
       expect(dispatchSpy).toHaveBeenCalledWith(new AddEstimateItem(estimateItem));
-      done();
-    } catch (err) {
-      done.fail(err);
-    }
   });
 
-  it('clearEstimateItemsState should dispatch appropriate action', async done => {
-    try {
+  it('clearEstimateItemsState should dispatch appropriate action', () => {
       facade.clearEstimateItemsState();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearEstimateItemsState());
-      done();
-    } catch (err) {
-      done.fail(err);
-    }
   });
 });

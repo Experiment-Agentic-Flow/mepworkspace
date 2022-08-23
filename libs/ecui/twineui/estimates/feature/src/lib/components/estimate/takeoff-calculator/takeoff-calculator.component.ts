@@ -17,27 +17,27 @@ import { TextInputLogicMode, TextInputLogic } from '@hcworkspace/ecui/ui-common'
 import { FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 export enum TakeoffCalculatorStatus {
-  None = 'none',
-  Loading = 'loading',
-  Calculating = 'calculating',
+  None = "none",
+  Loading = "loading",
+  Calculating = "calculating",
 }
 
 @Component({
-  selector: 'twineworkspace-takeoff-calculator',
-  templateUrl: './takeoff-calculator.component.html',
-  styleUrls: ['./takeoff-calculator.component.scss'],
+  selector: "twineworkspace-takeoff-calculator",
+  templateUrl: "./takeoff-calculator.component.html",
+  styleUrls: ["./takeoff-calculator.component.scss"],
 })
 export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   variablesList: TakeoffVariable[];
-  quantityResult = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V6:Z-');
+  quantityResult = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
   //variableListTextInputLogics : TextInputLogic[];
-  closeButtonId = 'closeButton';
+  closeButtonId = "closeButton";
   variable: Variable[];
 
-  @Input('isActive') set isActive(newActiveState: boolean) {
+  @Input("isActive") set isActive(newActiveState: boolean) {
     // if activating, set focus
     if (newActiveState && newActiveState !== this.isActiveState) {
-      let idOfFirstVariable = '';
+      let idOfFirstVariable = "";
       if (this.variablesList && this.variablesList.length) idOfFirstVariable = this.variablesList[0].id;
 
       if (idOfFirstVariable) this.focusHelper.requestFocusOnId(idOfFirstVariable);
@@ -49,7 +49,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     this.isActiveState = newActiveState;
   }
 
-  @Input('status') set status(newStatus: TakeoffCalculatorStatus) {
+  @Input("status") set status(newStatus: TakeoffCalculatorStatus) {
     if (newStatus !== this.currentStatus) {
 
       if (newStatus === TakeoffCalculatorStatus.Calculating) {
@@ -71,8 +71,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
   /*@Input()*/ formulaUnit: string;
 
-  @Input('variablesList') set setvariablesList(variables: Variable[]) {
-    this.quantityResult.value = '';
+  @Input("variablesList") set setvariablesList(variables: Variable[]) {
+    this.quantityResult.value = "";
     this.variablesList = [];
     this.variable = variables ? [...variables] : [];
     variables?.forEach((variable) => {
@@ -84,9 +84,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     //   console.log(this.variableListTextInputLogics);
     // })
   }
-  @Input('result') set setResultValue(result: FormulaResult) {
+  @Input("result") set setResultValue(result: FormulaResult) {
     let value = 0;
-    let unit = '';
+    let unit = "";
     if (result) {
       value = result.value;
       unit = result.unit;
@@ -114,18 +114,22 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onValueChanged = new EventEmitter();
   @Output() twoDTakeoffButtonClicked = new EventEmitter();
-  @ViewChild('variableField') variableField: ElementRef;
-  @ViewChild('addSubtract') addSubtract: ElementRef;
+  @ViewChild("variableField") variableField: ElementRef;
+  @ViewChild("addSubtract") addSubtract: ElementRef;
 
   public currentStatus = TakeoffCalculatorStatus.None;
   public isActiveState = false;
   private focusHelper = new FocusHelper();
   //public statusText = "";
   //public statusTextNone = "";
-  public statusTextLoading = '';
-  public statusTextCalculating = '';
+  public statusTextLoading = "";
+  public statusTextCalculating = "";
 
   private translationLanguageChanged: TranslationLanguageChanged;
+
+  // not sure why we need this, but it probably should be translated
+  public missingUnitPlaceholderText = "Unit";
+
 
   constructor(private translation: TranslocoService, private changeDetectionRef: ChangeDetectorRef) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -142,8 +146,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['errorMessage'] && changes['errorMessage'].currentValue) {
-      this.errorMessage = changes['errorMessage'].currentValue;
+    const propName = "errorMessage";
+    if (changes[propName] && changes[propName].currentValue) {
+      this.errorMessage = changes[propName].currentValue;
     }
   }
 
@@ -152,7 +157,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   }
 
   get resultPlaceholder(): string {
-    let placeholder = '';
+    let placeholder = "";
     if (this.currentStatus === TakeoffCalculatorStatus.Calculating) {
       placeholder = this.statusTextCalculating;
     } else if (this.currentStatus === TakeoffCalculatorStatus.Loading) {
@@ -164,8 +169,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
   loadStatusLabels() {
     //this.statusTextNone = "";
-    this.statusTextLoading = this.translation.translate('estimates.estimate.takeoffCalculator.loading');
-    this.statusTextCalculating = this.translation.translate('estimates.estimate.takeoffCalculator.calculating');
+    this.statusTextLoading = this.translation.translate("takeoffCalculator.loading");
+    this.statusTextCalculating = this.translation.translate("takeoffCalculator.calculating");
   }
 
   // not sure if we should actually disable the add/subtract buttons, might be a bit distracting.
@@ -182,8 +187,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       this.variablesList.any(
         (x) =>
           x.textInputLogic.hasError &&
-          x.textInputLogic.errorCode !== 'valueBelowMinError' &&
-          x.textInputLogic.errorCode !== 'valueAboveMaxError'
+          x.textInputLogic.errorCode !== "valueBelowMinError" &&
+          x.textInputLogic.errorCode !== "valueAboveMaxError"
       )
     )
       isDisabled = true;

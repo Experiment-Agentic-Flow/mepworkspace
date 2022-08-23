@@ -20,6 +20,7 @@
     .treeview-area {
       background-color: $col_white;
       flex: auto;
+      overflow: auto;
 
       ::ng-deep.category-filter {
         background-color: $col_gray_half;
@@ -72,4 +73,8 @@
     grid-area: grid-selection;
     background-color: $col_gray_1;
   }
+}
+
+:host ::ng-deep #categoryFilters {
+  scrollbar-width: thin;
 }
