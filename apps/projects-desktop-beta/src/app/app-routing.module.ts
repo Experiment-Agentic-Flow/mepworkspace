@@ -10,6 +10,7 @@ import {
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { ProjectsResolverService, ProjectDetailsComponent } from '@hcworkspace/projects-desktop-beta/ui/feature';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -73,6 +74,21 @@ const routes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
     },
+  },
+  {
+    path: 'customers',
+    canActivate: [MepAuthenticateGuard],
+    component: MepCustomerComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+    resolve: { CustomerResolverService },
   },
   {
     path: 'apiError',
