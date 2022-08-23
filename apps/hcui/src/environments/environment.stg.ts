@@ -144,6 +144,10 @@ export const environment: IEnvironment = {
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   takeoffOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
+  takeoffSagaHubConfig: {
+    hubName: 'CreateLineItemsAnnotation',
+    url: 'https://stg-services.trimbleplatform.ninja/takeofforchestrator/createlineitemsannotation',
+  },
   takeoffV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',

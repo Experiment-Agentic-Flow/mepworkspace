@@ -47,6 +47,7 @@ libs/content-data/                                                @@EstimationGr
 libs/data-models/                                                 @@EstimationGroup
 libs/gainsight/                                                   @@EstimationGroup
 libs/hcui/	                                                      @@EstimationGroup
+libs/hcui/automatic-fittings                                      @@Quantum
 libs/hcui/closeout/	                                              @@EstimationGroup
 libs/hcui/content-providers/	                                    @@Willow
 libs/hcui/drawings/	                                              @@EstimationGroup
@@ -79,6 +80,7 @@ libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/	@@Quantum
 libs/hcui/shared/ui/src/lib/components/price-and-labor/	          @@Beethoven
 libs/hcui/summary/	                                              @@Willow
 libs/hcui/takeoff/	                                              @@EstimationGroup
+libs/hcui/takeoff-orchestrator                                    @@Quantum
 libs/hcui/wbs/	                                                  @@Quantum
 libs/ipaddress/	                                                  @@Quantum
 libs/livecount/	                                                  @@Panthers @@Phoenix @@Galaxy
