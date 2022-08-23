@@ -178,7 +178,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public takeoffIdToDelete: string = null;
   public takeoffIdsToDelete: string[] = [];
   public annotationGroups: AnnotationGroup[];
-  public canvasRefreshEnabled: boolean;
   public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
@@ -398,7 +397,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           if (!this.activeCanvasService.isMultiPageRunInprogress) {
             this.cancelRun();
           }
-          this.resetAnnotations(drawing.id, this.drawingChanged);
+          this.resetAnnotations(drawing.id);
         }
 
         this.isScaleSet = !!drawing.scaleId && drawing.scaleId !== 'Not Set';
@@ -466,10 +465,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.annotationFiltersService.updateAnnotationFilterCategories(this.annotationGroups, this.layers, true);
       });
-
-    this.annotationsFacade.isCanvasRefreshEnabled$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
 
     this.annotationsFacade.isAnnotationScaleUpdated$
       .pipe(
@@ -734,13 +729,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.cancelSplit();
   };
 
-  private resetAnnotations(drawingId: string, refreshCanvas: boolean) {
-    this.annotationsFacade.toggleCanvasRefresh(refreshCanvas);
-    if (refreshCanvas) {
-      // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
-      this.activeAnnotations = null;
-    }
-
+  private resetAnnotations(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 
@@ -1274,10 +1263,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.hideDeleteTakeoffDialog();
   }
 
-  toggleCanvasRefresh() {
-    this.annotationsFacade.toggleCanvasRefresh(true);
-  }
-
   ngOnDestroy(): void {
     this.alive = false;
     this.unsubscribe.next();
@@ -1404,9 +1389,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .map((group) => this.annotationSerializer.ungroup(group))
       .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 
-    // Change detection in canvas component will "batch" these together (canvasRefreshEnabled and activeAnnotations)
-    // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
-    this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
     this.drawingChanged = false;
     this.annotationFiltersInUse = this.checkFiltersInUse();
