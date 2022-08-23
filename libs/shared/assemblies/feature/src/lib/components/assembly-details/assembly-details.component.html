@@ -10,7 +10,7 @@
         class="theme-input input-with-clear"
         (keyup)="onChangeAssemblyName(assemblyName.value)"
         [placeholder]="t('namePlaceholder')"
-        (clearButtonClicked)="onClearAssemblyName()"
+        (clearButtonClicked)="onChangeAssemblyName('')"
       />
     </form>
   </div>

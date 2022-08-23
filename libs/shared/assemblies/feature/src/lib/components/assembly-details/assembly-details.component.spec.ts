@@ -45,16 +45,6 @@ describe('AssemblyDetailsComponent', () => {
     });
   });
 
-  describe('onClearAssemblyName', () => {
-    it('should emit a changeAssemblyName event with empty name', () => {
-      const spy = spyOn(component.changeAssemblyName, 'emit');
-
-      component.onClearAssemblyName();
-
-      expect(spy).toHaveBeenCalledWith('');
-    });
-  });
-
   describe('onChangeAssemblyName', () => {
     it('should emit changeAssemblyName', () => {
       const spy = spyOn(component.changeAssemblyName, 'emit');

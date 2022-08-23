@@ -20,13 +20,9 @@ export class AssemblyDetailsComponent implements OnInit {
       assemblyName: this.assemblyName,
     });
   }
-  
+
   onValidateAssembly(e) {
     this.validateAssembly.emit(e);
-  }
-
-  onClearAssemblyName() {
-    this.changeAssemblyName.emit('');
   }
 
   onChangeAssemblyName(assemblyName: string) {
