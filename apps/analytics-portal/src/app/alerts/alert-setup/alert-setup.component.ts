@@ -95,7 +95,7 @@ export class AlertSetupComponent implements OnInit {
       sendEmail: new FormControl(this.alert.isNotifiedByEmail === undefined ? false : this.alert.isNotifiedByEmail),
       selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : []),
       companies: new FormControl(this.alert.companies !== undefined ? this.alert.companies : []),
-      catalogNumbers: new FormControl(this.alert.commodities !== undefined ? this.commoditiesToCatalogs : []),
+      catalogNumbers: new FormControl([]),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
       notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
         new Date(this.alert.notificationEndDate) : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
@@ -164,6 +164,7 @@ export class AlertSetupComponent implements OnInit {
       }
       else if(monitor === 'ItemSearches'){
         this.stateService.showModalProgress('Getting Filters...');
+
         this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
           //this.companySelect = response.data.companies;
           this.catalogNumberSelect = response? response.data.catalogs : [];
@@ -181,6 +182,16 @@ export class AlertSetupComponent implements OnInit {
           this.stateService.hideModalProgress();
           this.errorService.navigateToErrorPage();
         });
+        if(this.alert.commodities){
+          if(this.alert.commodities.length === 0){
+            this.selectAllCatalogs();
+          }
+          else{
+            this.alertForm.patchValue({
+              catalogNumbers: this.commoditiesToCatalogs()
+            });
+          }
+        }
       }
     };
     this.step = nextstep;
@@ -247,6 +258,11 @@ export class AlertSetupComponent implements OnInit {
 
   disableFilterSelection() {
     const vals = this.alertForm.value;
+    if((vals.selectedAds === null) ||
+    (vals.catalogNumbers === null)){
+      return false;
+    }
+
     return (vals.selectedAds.length < 1) &&
             (vals.catalogNumbers.length < 1);
   }
