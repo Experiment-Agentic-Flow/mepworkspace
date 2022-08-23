@@ -1148,6 +1148,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       // this.estimateItemsLoaded(takeoffServiceResults.auditList); /*** Construct Estimate Item Service***/
       this.estimateItemsLoaded(takeoffServiceResults); /*** Construct Estimate Item Service***/
     }
+
     this.repriceItemDisplayCategories = this.transition.getRepriceFieldDisplayCategories(this.estimate.costTypes.getAll(), this.estimate.wbsTypes.getAll());
     // At this time, TWINE views can be created properly since cost types are loaded
     this.initialize();
@@ -3426,6 +3427,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
     if (modalAdapter) {
       modalAdapter.confirmClicked(event);
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      const opened = window.open(url, '_blank');
+
+      if (opened) {
+        modalAdapter.hide();
+      }
     }
   }
 

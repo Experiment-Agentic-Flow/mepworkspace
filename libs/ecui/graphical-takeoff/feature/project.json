@@ -1,0 +1,34 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/graphical-takeoff/feature",
+  "sourceRoot": "libs/ecui/graphical-takeoff/feature/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/graphical-takeoff/feature/**/*.ts",
+          "libs/ecui/graphical-takeoff/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/graphical-takeoff/feature/src/test.ts",
+        "tsConfig": "libs/ecui/graphical-takeoff/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/graphical-takeoff/feature/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/ecui-graphical-takeoff-feature"
+      ]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:ecui", "type:feature"]
+}

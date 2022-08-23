@@ -181,7 +181,7 @@ export class CostType {
     return key.split("@");
   }
 
-  hasHours(): boolean {
+  get hasHours(): boolean {
     return this.costCategory === CostCategory.Labor || this.costCategory === CostCategory.Equipment || this.costCategory === CostCategory.Subcontractor; 
   }
 
