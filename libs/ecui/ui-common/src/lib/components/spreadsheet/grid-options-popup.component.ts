@@ -1,8 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { ColumnInfo, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { SortingColumnHeadersLogic } from '../sorting-column-header/sorting-column-header.component';
+import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 export enum RowHeight {
   thin = "thin",
@@ -24,8 +23,6 @@ export class GridOptions {
 })
 export class GridOptionsPopupComponent implements OnDestroy {
   private _gridOptions: GridOptions = new GridOptions();
-   columnHeadersLogic = new SortingColumnHeadersLogic<any>();
-   columnInfos: ColumnInfo[] = [];
   @Input() 
   set gridOptions(options: GridOptions) {
     this._gridOptions = GridOptionsPopupComponent.deepCopy(options);
@@ -34,7 +31,7 @@ export class GridOptionsPopupComponent implements OnDestroy {
     return this._gridOptions;
   }
 
-  @Output() close = new EventEmitter<object>();
+  @Output() close = new EventEmitter<GridOptions>();
 
   private translationLanguageChanged: TranslationLanguageChanged;
 
@@ -45,8 +42,7 @@ export class GridOptionsPopupComponent implements OnDestroy {
   thinText = "Thin";
   mediumText = "Medium";
   tallText = "Tall";
-   isTableData = false;
-   spreadsheetRowHeightText="";
+
   constructor(public translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.loadTranslations();
@@ -80,11 +76,7 @@ export class GridOptionsPopupComponent implements OnDestroy {
   }
 
   onOk() {
-    const closeEmit = {
-      gridOptions: this.gridOptions,
-      isTableData: this.isTableData
-    }
-    this.close.emit(closeEmit);
+    this.close.emit(this.gridOptions);
   }
 
   onCancel() {
@@ -115,15 +107,6 @@ export class GridOptionsPopupComponent implements OnDestroy {
        return o;
        }, Object.create(Object.getPrototypeOf(source)))
     : source as T;
-  }  
-
-  init(data :{isTableData: boolean,columnInfos:ColumnInfo[] , columnHeadersLogic: SortingColumnHeadersLogic<Object>}){   
-    this.columnInfos = data.columnInfos;
-    this.isTableData = data.isTableData;
-    this.columnHeadersLogic = data.columnHeadersLogic;
-    this.titleText= "Update CostLibrary Item Fields";
-    this.spreadsheetRowHeightText = "The Following could not be found in the chosen cost library";
-    }
-
+  }
 
 }

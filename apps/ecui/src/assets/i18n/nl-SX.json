@@ -983,6 +983,9 @@
         "cancelButton":"nl - Cancel",
         "close":"nl - Close"
       },
+      "deletedItemPopup":{
+       "deletedItemMessage":"nl - The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
+      },
       "2DTakeoffPopup":{
         "title": "nl - 2D Takeoff Variable & Tool",
         "popupDescription": "nl - Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
