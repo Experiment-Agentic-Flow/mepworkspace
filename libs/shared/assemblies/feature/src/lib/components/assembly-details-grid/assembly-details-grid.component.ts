@@ -23,7 +23,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
-  selectedRow = new BehaviorSubject<AssemblyItem>(undefined);
+  private selectedRow = new BehaviorSubject<AssemblyItem>(undefined);
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
