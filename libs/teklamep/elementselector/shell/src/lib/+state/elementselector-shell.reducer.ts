@@ -322,7 +322,7 @@ const filtersReducer = createReducer(
     })
   ),
   on(
-    ESActions.initializeDisciplines,
+    ESActions.loadDisciplinesSuccess,
     (state, { disciplines }): FiltersState => ({
       ...state,
       availableDisciplines: disciplines,

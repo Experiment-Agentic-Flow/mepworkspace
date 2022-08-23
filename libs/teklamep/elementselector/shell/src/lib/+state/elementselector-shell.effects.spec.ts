@@ -17,6 +17,7 @@ import {
   UtilsService,
   pipeCategories,
   ductCategories,
+  Discipline,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
@@ -31,7 +32,7 @@ import {
 } from './elementselector-shell.reducer';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store } from '@ngrx/store';
-import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ContentService, Property } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('ElementSelectorEffects', () => {
@@ -152,7 +153,8 @@ describe('ElementSelectorEffects', () => {
     ],
     noContent: false,
   };
-
+  const testShapes = [{ id: 'testShape', name: 'testShape' }];
+  const testDisciplines = [{ id: 'testDiscipline', name: 'testDiscipline' }, { id: 'testDiscipline2', name: 'testDiscipline2' }];
   const error = 'Error';
   const warning = 'Warning';
 
@@ -201,9 +203,9 @@ describe('ElementSelectorEffects', () => {
     TestBed.resetTestingModule();
   });
 
-  it('initializeDisciplines$', () => {
+  it('loadDisciplines$', () => {
     spyOnProperty(UserConfig, 'IsDisciplineGiven').and.returnValue(false);
-    const testDisciplines = [{ id: 'testDiscipline', name: 'testDiscipline' }];
+
     actions$ = hot('-a', {
       a: actions.initializeFilters({
         commonProperties: null,
@@ -213,9 +215,9 @@ describe('ElementSelectorEffects', () => {
 
     spyOn((esEffects as any).filtersService, 'getAvailableDisciplines').and.returnValue(of(testDisciplines));
 
-    expect(esEffects.initializeDisciplines$).toBeObservable(
+    expect(esEffects.loadDisciplines$).toBeObservable(
       hot('-a', {
-        a: actions.initializeDisciplines({
+        a: actions.loadDisciplinesSuccess({
           commonProperties: null,
           editComponent: null,
           disciplines: testDisciplines,
@@ -224,11 +226,12 @@ describe('ElementSelectorEffects', () => {
     );
   });
 
-  it('initializeDisciplines$ - givenDiscipline', () => {
+  it('loadDisciplines$ - givenDiscipline', () => {
     const mockDiscipline = 'testDiscipline';
+    spyOn((esEffects as any).filtersService, 'getAvailableDisciplines').and.returnValue(of(testDisciplines));
     spyOnProperty(UserConfig, 'IsDisciplineGiven').and.returnValue(true);
     spyOnProperty(UserConfig, 'Discipline').and.returnValue(mockDiscipline);
-    const testDisciplines = [{ id: 'Testdiscipline', name: 'Testdiscipline' }];
+  
     actions$ = hot('-a', {
       a: actions.initializeFilters({
         commonProperties: null,
@@ -236,18 +239,18 @@ describe('ElementSelectorEffects', () => {
       }),
     });
 
-    expect(esEffects.initializeDisciplines$).toBeObservable(
+    expect(esEffects.loadDisciplines$).toBeObservable(
       hot('-a', {
-        a: actions.initializeDisciplines({
+        a: actions.loadDisciplinesSuccess({
           commonProperties: null,
           editComponent: null,
-          disciplines: testDisciplines,
+          disciplines: [testDisciplines[0]],
         }),
       })
     );
   });
 
-  it('initializeDisciplines$ - throw error', () => {
+  it('loadDisciplines$ - throw error', () => {
     actions$ = hot('-a', {
       a: actions.initializeFilters({
         commonProperties: null,
@@ -255,10 +258,9 @@ describe('ElementSelectorEffects', () => {
       }),
     });
 
-    const service = TestBed.inject(FiltersService);
-    spyOn(service, 'getAvailableDisciplines').and.returnValue(cold('#', {}, error));
+    spyOn((esEffects as any).filtersService, 'getAvailableDisciplines').and.returnValue(cold('#', {}, error));
 
-    expect(esEffects.initializeDisciplines$).toBeObservable(
+    expect(esEffects.loadDisciplines$).toBeObservable(
       hot('-(a|)', {
         a: fromSharedState.displayError({ newError: error }),
       })
@@ -266,16 +268,41 @@ describe('ElementSelectorEffects', () => {
   });
 
   it('loadShapes$', () => {
-    const testShapes = [{ id: 'testShape', name: 'testShape' }];
+
+    spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
+
     actions$ = hot('-a', {
-      a: actions.initializeDisciplines({
+      a: actions.loadDisciplinesSuccess({
         commonProperties: null,
         editComponent: null,
         disciplines: [],
       }),
     });
 
+    expect(esEffects.loadShapes$).toBeObservable(
+      hot('-a', {
+        a: actions.loadShapesSuccess({
+          commonProperties: null,
+          editComponent: null,
+          shapes: testShapes,
+        }),
+      })
+    );
+  });
+
+  it('loadShapes$- given shape', () => {
+    
+    spyOnProperty(UserConfig, 'IsShapeGiven').and.returnValue(true);
+    spyOnProperty(UserConfig, 'Shape').and.returnValue(testShapes[0].id);
     spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
+
+    actions$ = hot('-a', {
+      a: actions.loadDisciplinesSuccess({
+        commonProperties: null,
+        editComponent: null,
+        disciplines: testDisciplines,
+      }),
+    });
 
     expect(esEffects.loadShapes$).toBeObservable(
       hot('-a', {
@@ -290,7 +317,7 @@ describe('ElementSelectorEffects', () => {
 
   it('loadShapes$ - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.initializeDisciplines({
+      a: actions.loadDisciplinesSuccess({
         commonProperties: null,
         editComponent: null,
         disciplines: [],
@@ -743,14 +770,14 @@ describe('ElementSelectorEffects', () => {
       );
     });
 
-  [
-    { testInput: 'piping', expectedResult: 'Piping' },
-    { testInput: 'heating and cooling', expectedResult: 'Heating And Cooling' },
-  ].forEach((args) => {
-    it('formatDisciplineName$', () => {
-      const result = (esEffects as any).formatDisciplineName(args.testInput);
-
-      expect(result).toEqual(args.expectedResult);
-    });
-  });
+    [
+      { listOfElemets: testDisciplines, valueToSearch: 'Piping', result:testDisciplines },
+      { listOfElemets: testDisciplines, valueToSearch: testDisciplines[0].id,result:[testDisciplines[0]]  },
+    ].forEach((args) => {
+      it('getCorrectElements$', () => {
+        const result = (esEffects as any).getCorrectElements(args.listOfElemets, args.valueToSearch);
+  
+        expect(result).toEqual(args.result);
+      });
+    });    
 });
