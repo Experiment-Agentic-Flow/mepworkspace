@@ -55,7 +55,9 @@ export class EstimateDataAccess {
   private _batchDeleteCount = 0; // so we catch nested batch calls
   private _batchAddCount = 0; // so we catch nested batch calls
   public isBusyAdding: boolean;
-
+  public estimateId: string;
+  public noUpdatesOnAdd = false;
+  
   // Used by WbsChooser to backup field names like wbsItemsByCode.UniFormat_3#UniFormat.code before .code is dropped
   // and Item Explorer for WBS changes
   // TODO: Rename to wbsCodeOrName
@@ -71,6 +73,12 @@ export class EstimateDataAccess {
     private eiNotifier?: EstimateItemNotifier,
     private wbsItemNotifier?: WbsItemNotifier,
   ) {
+    this.estimateId = "";
+    if (this.mepEstimate)
+      this.estimateId = mepEstimate.estimateid;
+    else if (this.estimate)
+      this.estimateId = estimate.id;
+    
     this._pendingUpdates = undefined;
     this._pendingAdds = undefined;
     this._pendingDeletes = undefined;
@@ -94,7 +102,7 @@ export class EstimateDataAccess {
   }
 
   updateEstimateModifiedDate() {
-    if (this.estimateService && this.mepEstimate) {
+    if (this.estimateService && this.mepEstimate && this.estimate) {
       this.mepEstimate.modifiedDate = new Date(Date.now());
       this.estimateService.update(this.mepEstimate).subscribe(
         result => {
@@ -112,7 +120,7 @@ export class EstimateDataAccess {
   }
 
   updateEstimate() {
-    if (this.estimateService && this.mepEstimate) {
+    if (this.estimateService && this.mepEstimate && this.estimate) {
       this.estimate.toDto(this.mepEstimate);
       this.mepEstimate.modifiedDate = new Date(Date.now());
       this.estimateService.update(this.mepEstimate).subscribe(
@@ -145,7 +153,7 @@ export class EstimateDataAccess {
         if (typeId === EstimateItem.typeId) {
           EstimateChangeHelper.beforeUpdateItem(trackableChangeUpdate, entity as EstimateItem);
         }
-        EstimateDataAccess.stringifyFields(trackableChangeUpdate, this.estimate ? this.estimate.id : "");
+        EstimateDataAccess.stringifyFields(trackableChangeUpdate, this.estimateId);
     }
 
     if (this._pendingUpdates) {
@@ -417,18 +425,23 @@ export class EstimateDataAccess {
         return;
       } 
       
-      if (!estimateItem.createdOn) {
-        estimateItem.createdOn = new Date();
-        estimateItem.lastModifiedOn = estimateItem.createdOn;
-      }
+      if ( ! this.noUpdatesOnAdd) {
 
-      estimateItem.createdBy = EstimateItem.composeCreatedBy();
+        if (!estimateItem.createdOn) {
+          estimateItem.createdOn = new Date();
+          estimateItem.lastModifiedOn = estimateItem.createdOn;
+        }
+
+        estimateItem.createdBy = EstimateItem.composeCreatedBy();
+      }
 
       // send to service
       const dto = new TakeoffServiceEstimateItemDto();
       TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
       // EstimateItemService accepts add as update
-      this.estimate.estimateItems.add(estimateItem);
+      if (this.estimate)
+        this.estimate.estimateItems.add(estimateItem);
+
       this.estimateItemService.add(dto).subscribe(
         result => {
           if (result) {
@@ -443,7 +456,8 @@ export class EstimateDataAccess {
         },
         error => {
           console.log("AddItem error", error);
-          this.estimate.estimateItems.removeById(estimateItem.id);
+        if (this.estimate)
+            this.estimate.estimateItems.removeById(estimateItem.id);
         }
       );
     } else if (typeId === TotalsPageItem.typeId) {
@@ -454,7 +468,9 @@ export class EstimateDataAccess {
       // send to service
       const dto = TotalsPageItem.toDto(totalsPageItem);
       // EstimateItemService accepts add as update
-      this.estimate.totalsPageItems.add(totalsPageItem);
+      if (this.estimate)
+        this.estimate.totalsPageItems.add(totalsPageItem);
+
       this.estimateTotalsService.createEstimateTotals(dto).subscribe(
         result => {
           if (result) {
@@ -468,7 +484,8 @@ export class EstimateDataAccess {
           }
         },
         error => {
-          this.estimate.totalsPageItems.removeById(totalsPageItem.id);
+          if (this.estimate)
+            this.estimate.totalsPageItems.removeById(totalsPageItem.id);
           console.log("AddItem TotalsPageItem error", error);
         });
     } else if (typeId === WbsItem.typeId) {
@@ -522,12 +539,14 @@ export class EstimateDataAccess {
         if ( ! this.estimateItemService) {
           this.doneBatch(ChangeType.Add, -1, completed, typeId);
         } else {
-          pendingAddEstimateItems.forEach(pa => {
-            const estimateItem = pa.entity;
-            if (!estimateItem.order) 
-                estimateItem.order = this.estimate.getNextEstimateItemOrder();
-          });
-
+          if ( ! this.noUpdatesOnAdd) {
+            pendingAddEstimateItems.forEach(pa => {
+              const estimateItem = pa.entity;
+              if (!estimateItem.order && this.estimate) 
+                  estimateItem.order = this.estimate.getNextEstimateItemOrder();
+            });
+          }
+          
           const createdBy = EstimateItem.composeCreatedBy();            
           const createdOn = new Date();
 
@@ -536,14 +555,17 @@ export class EstimateDataAccess {
             const estimateItem = pa.entity as EstimateItem;
             const dto = new TakeoffServiceEstimateItemDto();
 
-            estimateItem.createdBy = createdBy;
-            
-            if ( ! estimateItem.createdOn) {
-                estimateItem.createdOn = createdOn;
-                estimateItem.lastModifiedOn = estimateItem.createdOn;
+            if (! this.noUpdatesOnAdd) {
+              estimateItem.createdBy = createdBy;
+              
+              if ( ! estimateItem.createdOn) {
+                  estimateItem.createdOn = createdOn;
+                  estimateItem.lastModifiedOn = estimateItem.createdOn;
+              }
             }
 
-            this.estimate.estimateItems.add(estimateItem);
+            if (this.estimate)
+                this.estimate.estimateItems.add(estimateItem);
 
             TakeoffServiceEstimateItem.loadFromEstimateItem(dto, estimateItem);
             dtos.push(dto);
@@ -568,7 +590,8 @@ export class EstimateDataAccess {
               }
             },
               error => {
-                dtos.forEach(dto => this.estimate.estimateItems.removeById(dto.itemId));
+                if (this.estimate)
+                    dtos.forEach(dto => this.estimate.estimateItems.removeById(dto.itemId));
                 this.doneBatch(ChangeType.Add, -1, completed, typeId);
                 console.log("AddItem error", error);
             }
@@ -587,7 +610,8 @@ export class EstimateDataAccess {
             if (totalsPageItem instanceof TotalsPageRowItem)
               totalsPageItem = (pa.entity as TotalsPageRowItem).totalsPageItem;
 
-            this.estimate.totalsPageItems.add(totalsPageItem);
+            if (this.estimate)
+              this.estimate.totalsPageItems.add(totalsPageItem);
 
             const dto = TotalsPageItem.toDto(totalsPageItem);
             dtos.push(dto);
@@ -618,7 +642,9 @@ export class EstimateDataAccess {
                   }
                 },
                 error => {
-                  dtos.forEach(dto => this.estimate.totalsPageItems.removeById(dto.id));
+                  if (this.estimate)
+                    dtos.forEach(dto => this.estimate.totalsPageItems.removeById(dto.id));
+
                   this.doneBatch(ChangeType.Add, -1, completed, typeId);
                   console.log("AddItem TotalsPageItem error", error);
                 });
@@ -682,15 +708,17 @@ export class EstimateDataAccess {
         return;
       } 
       
-      this.estimate.estimateItems.removeById(entity.id);            
-      this.estimateItemService.delete({ estimateId: this.estimate.id, itemId: entity.id }).subscribe(
+      if (this.estimate)
+        this.estimate.estimateItems.removeById(entity.id);            
+
+      this.estimateItemService.delete({ estimateId: this.estimateId, itemId: entity.id }).subscribe(
         result => {
           if (result) {
 
             const trackableChanges: TrackableChange[] = [];
             if (entity !== null) {
               const trackableChangeDelete = this.trackableChangeDeleteRecord(entity, changeMethod, typeId);
-              trackableChangeDelete.baseItemId = this.estimate.id;
+              trackableChangeDelete.baseItemId = this.estimateId;
               trackableChanges.push(trackableChangeDelete);
             }
             this.writeToHistory(trackableChanges);
@@ -700,7 +728,8 @@ export class EstimateDataAccess {
         },
         error => {
           console.log("DeleteItem error", error);
-          this.estimate.estimateItems.add(entity as EstimateItem);            
+          if (this.estimate)
+            this.estimate.estimateItems.add(entity as EstimateItem);            
         }
       );
     } else if (typeId === TypeId.TotalsPageItem) {
@@ -708,7 +737,9 @@ export class EstimateDataAccess {
       if (!this.estimateTotalsService) 
         return;
                 
-      this.estimate.totalsPageItems.removeById(entity.id);            
+      if (this.estimate)
+        this.estimate.totalsPageItems.removeById(entity.id);            
+
       this.estimateTotalsService.deleteEstimateTotalsById(entity.id).subscribe(
         result => {
           if (result) {
@@ -720,7 +751,8 @@ export class EstimateDataAccess {
         },
         error => {
           console.log("DeleteTotalsPageItem error", error);
-          this.estimate.totalsPageItems.add(entity as TotalsPageItem);            
+          if (this.estimate)
+            this.estimate.totalsPageItems.add(entity as TotalsPageItem);            
         }
       );
     } else if (typeId === TypeId.WbsItem) {
@@ -783,7 +815,7 @@ export class EstimateDataAccess {
       else {
         const estimateItems = pendingDeleteEstimateItems.map(pd => pd.entity);
         const ids = estimateItems.map(estimateItem => estimateItem.id);
-        const request: EstimateItemBatchDeleteRequest = { estimateId: this.estimate.id, itemIds: ids };
+        const request: EstimateItemBatchDeleteRequest = { estimateId: this.estimateId, itemIds: ids };
         
         this.estimateItemService.batchdelete(request).subscribe(
           result => {
@@ -793,7 +825,7 @@ export class EstimateDataAccess {
                 const pd = pendingDeletes.firstOrDefault(pd => pd.entity.id === estimateItem.id);
                 const method = pd ? pd.deleteMethod : ChangeMethod.Unknown;
                 const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, method);
-                trackableChangeDelete.baseItemId = this.estimate.id;
+                trackableChangeDelete.baseItemId = this.estimateId;
                 trackableChanges.push(trackableChangeDelete);
               });
 
@@ -822,7 +854,8 @@ export class EstimateDataAccess {
               totalsPageItem = pa.entity.totalsPageItem;
 
           const dto = TotalsPageItem.toDto(totalsPageItem);
-          this.estimate.totalsPageItems.removeById(dto.id);
+          if (this.estimate)
+            this.estimate.totalsPageItems.removeById(dto.id);
           dtos.push(dto);
         });
 
@@ -865,7 +898,7 @@ export class EstimateDataAccess {
       pendingDeleteWbsItems.forEach(pa => {
         const wbsItem = pa.entity as WbsItem;
         const dto = new WbsEstimateIntersectDto();
-        dto.estimateId = this.estimate.id;
+        dto.estimateId = this.estimateId;
         dto.wbsId = wbsItem.id;
         dtos.push(dto);
         const trackableChangeDelete = this.trackableChangeDeleteRecord(wbsItem, pa.deleteMethod, typeId);
@@ -925,14 +958,14 @@ export class EstimateDataAccess {
   // addedRecord: MEPAuditViewEstimateItemDto.payload | TotalsPageItemDto
   private trackableChangeAddRecord(addedRecord: any, changeMethod: ChangeMethod, typeId: string): TrackableChangeAddRecord {
     const trackableChangeAdd = new TrackableChangeAddRecord(addedRecord, changeMethod);
-    trackableChangeAdd.baseItemId = this.estimate.id;
+    trackableChangeAdd.baseItemId = this.estimateId;
     trackableChangeAdd.typeIdOfRecord = typeId;
     return trackableChangeAdd;
   }
 
   private trackableChangeDeleteRecord(deletedRecord: any, changeMethod: ChangeMethod, typeId: string): TrackableChangeDeleteRecord {
     const trackableChangeDelete = new TrackableChangeDeleteRecord(deletedRecord, changeMethod);
-    trackableChangeDelete.baseItemId = this.estimate.id;
+    trackableChangeDelete.baseItemId = this.estimateId;
     trackableChangeDelete.typeIdOfRecord = typeId;
     return trackableChangeDelete;
   }
