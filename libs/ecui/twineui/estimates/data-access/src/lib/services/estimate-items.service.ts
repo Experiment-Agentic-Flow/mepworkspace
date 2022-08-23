@@ -27,10 +27,15 @@ export class EstimateItemService {
   }
 
   add(value: MEPAuditViewEstimateItemDto): Observable<any> {
+    console.log("Add Item: " + JSON.stringify(value));
     return this.client.put<MEPAuditViewEstimateItemDto>(`${this.apiUri}/records`, value, { headers: this.getHeaders });
   }
 
   batchadd(values: MEPAuditViewEstimateItemDto[]): Observable<any> {
+    values.forEach((value, index) => {
+      console.log("BatchAdd Item " + index + ": " + JSON.stringify(value));
+    });
+
     return this.client.post<MEPAuditViewEstimateItemDto[]>(`${this.apiUriBatch}/records/batchsave`, values, { headers: this.getHeaders });
   }
 
