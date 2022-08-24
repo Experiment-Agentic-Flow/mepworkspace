@@ -5,21 +5,21 @@ Feature: ContentSearch
 Scenario: Content search in Trade Service, Luckins and IGH
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project 
-	When the user clicks on Continue without drawing button
+	When the user selects an option to continue without drawing
 	And the user searches for content
 	And the user takes off the content
 	Then the content is displayed in the audit trail
 
   Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+	#	| CAElec         |
+	#	| CAMech         |
+	#	| CHElec         |
+	#	| CHMech         |
+	#	| UKElec         |
+	#	| UKMech         |
 		| USElec         |
-		| USMech         |
+	#	| USMech         |
 
 @contentSearch
 Scenario: Cancel content search in Trade Service, Luckins and IGH
@@ -32,39 +32,39 @@ Scenario: Cancel content search in Trade Service, Luckins and IGH
 
   Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+	#	| CAElec         |
+	#	| CAMech         |
+	#	| CHElec         |
+	#	| CHMech         |
+	#	| UKElec         |
+	#	| UKMech         |
 		| USElec         |
-		| USMech         |
+	#	| USMech         |
 
-@contentSearch
+ @contentSearch
 Scenario: Content Search for NA Elec Assemblies
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project 
 	When the user selects an option to continue without drawing
 	And the user searches for assembly content
-	And the user takes off the content
+	And the user takes off the assembly content
 	Then the assembly content is displayed in the audit trail
 
   Examples:
 		| regionIndustry |
-		| CAElec         |    
+	#	| CAElec         |    
 		| USElec         |
 
-@contentSearch
+ @contentSearch
 Scenario: Cancel Content Search for NA Elec Assemblies
 	Given the user for <regionIndustry> has logged in
 	And the user has created an estimate in a project 
 	When the user selects an option to continue without drawing
 	And the user searches for assembly content
-	And the user cancels take off
+	And the user cancels assembly take off
 	Then the content is not displayed in the audit trail
 
   Examples:
 		| regionIndustry |
-		| CAElec         |    
+	#	| CAElec         |    
 		| USElec         |
