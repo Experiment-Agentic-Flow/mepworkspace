@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { SharedUserSettingsStateService } from './shared-user-settings-state.service';
-import { of } from 'rxjs';
-import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
-import { hot } from 'jasmine-marbles';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { hot } from 'jasmine-marbles';
+import { of } from 'rxjs';
+import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
+import { SharedUserSettingsStateService } from './shared-user-settings-state.service';
 
 describe('SharedUserSettingsStateService', () => {
   const licenseFacadeStub = <any>{

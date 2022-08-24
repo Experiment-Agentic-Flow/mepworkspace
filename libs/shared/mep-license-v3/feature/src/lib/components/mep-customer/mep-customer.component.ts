@@ -1,11 +1,9 @@
-import { takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
-import { filter, first } from 'rxjs/operators';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import cloneDeep from 'lodash/cloneDeep';
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
+import { Subject } from 'rxjs';
+import { filter, first, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-customer',

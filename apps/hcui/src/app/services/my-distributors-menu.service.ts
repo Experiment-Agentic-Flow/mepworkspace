@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
+import { CompanySettingsService } from '@hcworkspace/application-settings';
+import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { Menu } from '@hcworkspace/shared/navigation/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Menu } from '@hcworkspace/shared/navigation/model';
-import { MenuDefinition } from '../menu/menu-definition';
-import { CompanySettingsService } from '@hcworkspace/application-settings';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { environment } from '../../environments/environment';
+import { MenuDefinition } from '../menu/menu-definition';
 
 @Injectable({ providedIn: 'root' })
 export class MyDistributorsMenuService {

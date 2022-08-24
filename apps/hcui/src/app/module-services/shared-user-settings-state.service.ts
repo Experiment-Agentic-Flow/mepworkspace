@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { StateService } from '@hcworkspace/shared/user-settings/feature';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';

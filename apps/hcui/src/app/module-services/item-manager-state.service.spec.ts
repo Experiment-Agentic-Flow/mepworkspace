@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { hot } from 'jasmine-marbles';
-import { ItemManagerStateService } from './item-manager-state.service';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { of, EMPTY } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { hot } from 'jasmine-marbles';
+import { EMPTY, of } from 'rxjs';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { ItemManagerStateService } from './item-manager-state.service';
 
 describe('ItemManagerStateService', () => {
   const mepAuthenticateFacadeStub = <any>{ token$: EMPTY };

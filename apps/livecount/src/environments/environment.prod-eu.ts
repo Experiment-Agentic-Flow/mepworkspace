@@ -28,7 +28,7 @@ export const environment: IEnvironment = {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',
     drawingCompareFeatureCount: 5000,
-    drawingCompareFeaturePercent: 40
+    drawingCompareFeaturePercent: 40,
   },
   drawingConvertURI: '',
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
@@ -94,5 +94,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   termsCommonTag: 'MEP-COMMON',
-  viewsURI: 'https://euservices.trimbleplatform.com/drawings/view'
+  viewsURI: 'https://euservices.trimbleplatform.com/drawings/view',
 };

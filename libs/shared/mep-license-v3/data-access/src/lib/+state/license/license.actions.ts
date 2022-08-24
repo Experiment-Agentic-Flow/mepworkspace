@@ -2,9 +2,12 @@ import { createAction, props } from '@ngrx/store';
 
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
-export const loadLicense = createAction('[License] Load License', props<{ customerId: string, licenseType: LicenseType }>());
+export const loadLicense = createAction(
+  '[License] Load License',
+  props<{ customerId: string; licenseType: LicenseType }>()
+);
 export const licenseSelected = createAction('[License] License Selected', props<{ licenseId: string }>());
 export const loadLicenseSuccess = createAction('[License] Load License Success', props<{ license: TrimbleLicense }>());
 export const loadLicenseFailure = createAction('[License] Load License Failure', props<{ error: any }>());
@@ -31,7 +34,9 @@ export const renewLicenseSuccess = createAction(
   props<{ license: TrimbleLicense }>()
 );
 export const renewLicenseFailure = createAction('[License] Renew License Failure', props<{ error: any }>());
-export const renewLicenseFailureCausedByInactivity = createAction('[License] Renew License Failure Caused By Inactivity');
+export const renewLicenseFailureCausedByInactivity = createAction(
+  '[License] Renew License Failure Caused By Inactivity'
+);
 
 export const deleteLicense = createAction('[License] Delete License', props<{ licenseId: string }>());
 export const deleteLicenseSuccess = createAction('[License] Delete License Success');

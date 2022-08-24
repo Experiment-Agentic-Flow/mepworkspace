@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Style } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { StateService } from '@hcworkspace/shared/layers/feature'
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StateService } from '@hcworkspace/shared/layers/feature';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -22,8 +22,10 @@ export class SharedLayerStateService extends StateService {
   ) {
     super();
     const environmentFeatures = environment.features;
-    this.styles$ =this.stylesFacade.styles$;
-    this.featureLayers$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
+    this.styles$ = this.stylesFacade.styles$;
+    this.featureLayers$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
+    );
     this.selectedAnnotationLayerId$ = this.annotationsFacade.selectedAnnotationLayerId$;
   }
 }

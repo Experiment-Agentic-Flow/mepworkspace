@@ -1,64 +1,39 @@
-import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of } from 'rxjs';
-import { hot, getTestScheduler } from 'jasmine-marbles';
+import { Router } from '@angular/router';
 import {
-  LicenseLoadError,
-  CustomerSelected,
-  CustomerLoadError,
-  CustomerSelectedError,
-  TrialRequestSuccess,
-  TrialRequestError,
-  LicenseFacade,
-  SameCustomerSelection,
-  NewCustomerSelection,
-  RequestTrial,
-  NoCustomerAvailable,
-  CheckoutLicense,
-  CustomerClaimAdded,
-  LicenseCheckedOut,
-  RequestInitialFeatureFlags,
-  InitialFeatureFlagSuccess,
-  FeatureFlagsByGroupSuccess,
-  LoadFeatureFlagsByGroup,
-  FeatureFlagError,
-  CustomerFacade,
-} from '@hcworkspace/shared/mep-license/data-access';
-import {
-  ClearCompanySettings,
-  LoadCompanySettings,
-  SelectRegionForCompanySettings,
-  CompanySettingsSaved,
-  ApplicationSettingsError,
-  UpdateCompanySettingsLoading,
-  ApplicationSettingsFacade,
-  SaveCompanyWbsForest,
-  SaveCompanyWbsForestSuccess,
+    ApplicationSettingsError, ApplicationSettingsFacade, ClearCompanySettings, CompanySettingsSaved, LoadCompanySettings, SaveCompanyWbsForest,
+    SaveCompanyWbsForestSuccess, SelectRegionForCompanySettings, UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
+import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import {
+    CheckoutLicense,
+    CustomerClaimAdded, CustomerFacade, CustomerLoadError, CustomerSelected, CustomerSelectedError, FeatureFlagError, FeatureFlagsByGroupSuccess, InitialFeatureFlagSuccess, LicenseCheckedOut, LicenseFacade, LicenseLoadError, LoadFeatureFlagsByGroup, NewCustomerSelection, NoCustomerAvailable, RequestInitialFeatureFlags, RequestTrial, SameCustomerSelection, TrialRequestError, TrialRequestSuccess
+} from '@hcworkspace/hcui/mep-license/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import {
-  GetSession,
-  LoginIsValid,
-  MepAuthenticateFacade,
-  MepCredentialService,
-  SessionAcquired,
-  TokenParserService,
+    GetSession,
+    LoginIsValid,
+    MepAuthenticateFacade,
+    MepCredentialService,
+    SessionAcquired,
+    TokenParserService
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
-import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
-import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { EMPTY, of } from 'rxjs';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
-import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;

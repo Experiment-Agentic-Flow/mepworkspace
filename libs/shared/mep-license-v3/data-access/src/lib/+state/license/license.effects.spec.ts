@@ -1,3 +1,4 @@
+import { HttpResponse, HttpStatusCode } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
@@ -6,7 +7,6 @@ import { StoreModule } from '@ngrx/store';
 import { DataPersistence, NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
-import { HttpResponse, HttpStatusCode } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
@@ -15,9 +15,9 @@ import { LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/
 
 import { MepLicenseConfig } from '../../config/mep-license.config';
 import { LicenseService } from '../../services/license.service';
+import { CustomerFacade } from '../customer/customer.facade';
 import * as LicenseActions from './license.actions';
 import { LicenseEffects } from './license.effects';
-import { CustomerFacade } from '../customer/customer.facade';
 
 describe('LicenseEffects', () => {
   let actions$: Observable<any>;
@@ -50,7 +50,7 @@ describe('LicenseEffects', () => {
     };
 
     configStub = <any>{
-      features: [{coreFeature:"FEA-MEP-CORE",licenseType: LicenseType.EmsNamed}]
+      features: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
     };
 
     const customerFacadeStub: CustomerFacade = <any>{
@@ -79,17 +79,17 @@ describe('LicenseEffects', () => {
   describe('loadLicense$', () => {
     it('should return loadLicense when the service returns results', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.customer$ = of(<any>
-        [{
+      customerFacade.customer$ = of(<any>[
+        {
           id: 'test',
           name: 'customer1',
           ebsAccountNumber: '',
           licenseType: LicenseType.EmsNamed,
           sku: 'sku-product-1',
           feature: 'FEA-MEP-CORE',
-          uuid: 'test'
+          uuid: 'test',
         },
-        ]);
+      ]);
       const testLicense: TrimbleLicense = {
         id: 'test',
         accountName: 'test',
@@ -97,12 +97,12 @@ describe('LicenseEffects', () => {
         accountId: 'test',
         uuid: 'test',
         expires: new Date(),
-        productSku: ''
+        productSku: '',
       };
       const licenseService = TestBed.inject(LicenseService);
       spyOn(licenseService, 'checkoutLicense').and.returnValue(of(testLicense));
 
-      actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: 'test',licenseType:"EmsNamed" }) });
+      actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: 'test', licenseType: 'EmsNamed' }) });
 
       expect(effects.loadLicense$).toBeObservable(
         hot('a', { a: LicenseActions.loadLicenseSuccess({ license: testLicense }) })
@@ -110,7 +110,7 @@ describe('LicenseEffects', () => {
     });
 
     it('should emit a LicenseLoadError when an error occurs', () => {
-      actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: 'test', licenseType:"EmsNamed" }) });
+      actions$ = hot('a', { a: LicenseActions.loadLicense(<any>{ customerId: 'test', licenseType: 'EmsNamed' }) });
 
       const restLicenseService = TestBed.inject(LicenseService);
       const error = 'error!';
@@ -130,12 +130,10 @@ describe('LicenseEffects', () => {
         accountId: 'account-id',
         uuid: 'uuid',
         expires: new Date(),
-        productSku: ''
-      }
+        productSku: '',
+      };
 
-      licenseService.renewLicense = jasmine
-        .createSpy('renewLicense')
-        .and.returnValue(of(trimbleLicense));
+      licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of(trimbleLicense));
 
       const expiryAboveThreshold = new Date();
       expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
@@ -172,12 +170,10 @@ describe('LicenseEffects', () => {
         accountId: 'account-id',
         uuid: 'uuid',
         expires: new Date(),
-        productSku: ''
-      }
+        productSku: '',
+      };
 
-      licenseService.renewLicense = jasmine
-        .createSpy('renewLicense')
-        .and.returnValue(of(trimbleLicense));
+      licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of(trimbleLicense));
 
       const subject = TestBed.inject(LicenseEffects);
       subject.automaticPoolLicenseRefresh$.subscribe();
@@ -208,12 +204,10 @@ describe('LicenseEffects', () => {
         accountId: 'account-id',
         uuid: 'uuid',
         expires: new Date(),
-        productSku: ''
-      }
+        productSku: '',
+      };
 
-      licenseService.renewLicense = jasmine
-        .createSpy('renewLicense')
-        .and.returnValue(of(trimbleLicense));
+      licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of(trimbleLicense));
 
       const expiryAboveThreshold = new Date();
       expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
@@ -248,8 +242,8 @@ describe('LicenseEffects', () => {
         accountId: 'account-id',
         uuid: 'uuid',
         expires: new Date(),
-        productSku: ''
-      }
+        productSku: '',
+      };
 
       let refreshAttempts = 0;
       const licenseService = TestBed.inject(LicenseService);
@@ -293,8 +287,8 @@ describe('LicenseEffects', () => {
         accountId: 'account-id',
         uuid: 'uuid',
         expires: new Date(),
-        productSku: ''
-      }
+        productSku: '',
+      };
       const licenseService = TestBed.inject(LicenseService);
       licenseService.renewLicense = jasmine.createSpy('renewLicense').and.callFake(() => {
         return throwError({ error: 'license-refresh-failed' });
@@ -310,9 +304,7 @@ describe('LicenseEffects', () => {
       actionsSubject.next(LicenseActions.renewLicenseSuccess({ license: trimbleLicense }));
       tick(6 * 60 * 1000);
 
-      expect(results[0]).toEqual(
-        LicenseActions.renewLicenseFailure({ error: 'license-refresh-failed' })
-      );
+      expect(results[0]).toEqual(LicenseActions.renewLicenseFailure({ error: 'license-refresh-failed' }));
     }));
 
     it('should NOT refresh the license when the mepLicenseExpiry is null', fakeAsync(() => {
@@ -326,8 +318,8 @@ describe('LicenseEffects', () => {
         accountId: 'account-id',
         uuid: 'uuid',
         expires: null,
-        productSku: ''
-      }
+        productSku: '',
+      };
 
       const licenseService = TestBed.inject(LicenseService);
       licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of({}));
@@ -357,8 +349,8 @@ describe('LicenseEffects', () => {
         accountId: 'account-id',
         uuid: 'uuid',
         expires: new Date(2020, 1, 1), // in past
-        productSku: ''
-      }
+        productSku: '',
+      };
 
       const licenseService = TestBed.inject(LicenseService);
       licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of({}));
@@ -373,7 +365,6 @@ describe('LicenseEffects', () => {
 
       expect(licenseService.renewLicense).not.toHaveBeenCalled();
     }));
-
   });
 
   describe('loadFeatureFlags$', () => {

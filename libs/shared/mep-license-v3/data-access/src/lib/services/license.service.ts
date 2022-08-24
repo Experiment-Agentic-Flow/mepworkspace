@@ -1,10 +1,10 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, retry } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 @Injectable({
   providedIn: 'root',
@@ -46,7 +46,7 @@ export class LicenseService {
   getCustomerData(feature): Observable<Customer[]> {
     return this.httpClient.get<Customer[]>(
       this.env.licenseURI + `/account?feature=${feature.coreFeature}&licenseType=${feature.licenseType}`
-      )
+    )
       .pipe(
         map((customers) => {
           if (customers) {
@@ -70,7 +70,7 @@ export class LicenseService {
     }
   }
 
-  mapLicenseToTrimbleLicenseV3(license):TrimbleLicense {
+  mapLicenseToTrimbleLicenseV3(license): TrimbleLicense {
     return {
       id: license.id,
       productSku: '',

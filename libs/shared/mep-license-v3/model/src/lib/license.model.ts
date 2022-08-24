@@ -1,5 +1,9 @@
 import { LicenseType } from './license-type.enum';
-import { License as LicenseBase }  from '@hcworkspace/shared/mep-license/model'
-export interface License extends LicenseBase {
-  licenseType: LicenseType;
+
+export interface License {
+  userId: string;
+  email: string;
+  customerId: string;
+  feature: string;
+  licenseType?: LicenseType;
 }

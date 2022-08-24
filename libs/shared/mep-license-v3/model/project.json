@@ -2,15 +2,12 @@
   "projectType": "library",
   "root": "libs/shared/mep-license-v3/model",
   "sourceRoot": "libs/shared/mep-license-v3/model/src",
-  "prefix": "mep",
+  "prefix": "hcworkspace",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/shared/mep-license-v3/model/**/*.ts",
-          "libs/shared/mep-license-v3/model/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/shared/mep-license-v3/model/**/*.ts", "libs/shared/mep-license-v3/model/**/*.html"]
       }
     },
     "test": {
@@ -20,9 +17,7 @@
         "tsConfig": "libs/shared/mep-license-v3/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/mep-license-v3/model/karma.conf.js"
       },
-      "outputs": [
-        "testreports/shared-mep-license-v3-model"
-      ]
+      "outputs": ["testreports/shared-mep-license-model"]
     }
   },
   "generators": {
@@ -30,8 +25,5 @@
       "style": "scss"
     }
   },
-  "tags": [
-    "scope:shared",
-    "type:model"
-  ]
+  "tags": ["scope:shared", "type:model"]
 }

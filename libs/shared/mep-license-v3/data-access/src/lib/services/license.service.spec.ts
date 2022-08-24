@@ -5,9 +5,9 @@ import { of, throwError } from 'rxjs';
 
 import { Customer, License, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 describe('LicenseService', () => {
   const configStub: MepLicenseConfig = <any>{
@@ -22,15 +22,15 @@ describe('LicenseService', () => {
     get allLogs$() {
       return;
     },
-    loadUserLogs() {},
-    saveLog(op, msg) {},
+    loadUserLogs() { },
+    saveLog(op, msg) { },
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         LicenseService,
         {
           provide: MepLicenseConfig,
@@ -55,13 +55,13 @@ describe('LicenseService', () => {
 
       const testRequest = httpTestingController.expectOne(
         configStub.licenseURI +
-          `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
+        `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
       );
       expect(testRequest.request.method).toEqual('GET');
 
       expect(testRequest.request.url).toEqual(
         configStub.licenseURI +
-          `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
+        `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
       );
     });
     it('should return list of customers', () => {
@@ -105,7 +105,7 @@ describe('LicenseService', () => {
         customerId: 'CUSTOMER-1',
         feature: 'TEST-CORE-FEATURE',
         userId: '',
-        email: ''
+        email: '',
       };
 
       service.checkoutLicense(license).subscribe();
@@ -166,13 +166,13 @@ describe('LicenseService', () => {
       sku: 'ems',
       feature: 'feature',
       expiration: null,
-      uuid: null
-    }
+      uuid: null,
+    };
 
     const result = service.mapCustomerResponseToCustomerModel(customerResponse, coreFeature);
 
-    expect(result).toEqual(expectedCustomer)
-  })
+    expect(result).toEqual(expectedCustomer);
+  });
 
   it('mapLicenseToTrimbleLicenseV3 should map corectly to the model', () => {
     const service: LicenseService = TestBed.inject(LicenseService);
@@ -185,7 +185,7 @@ describe('LicenseService', () => {
       accountId: 'test',
       Uuid: 'test',
       mepLicenseExpiry: new Date(),
-      productSku: ''
+      productSku: '',
     };
     const testLicense: TrimbleLicense = {
       id: 'test',
@@ -194,11 +194,11 @@ describe('LicenseService', () => {
       accountId: 'test',
       uuid: 'test',
       expires: new Date(),
-      productSku: ''
+      productSku: '',
     };
 
     const result = service.mapLicenseToTrimbleLicenseV3(responseLicense);
 
-    expect(result).toEqual(testLicense)
-  })
+    expect(result).toEqual(testLicense);
+  });
 });

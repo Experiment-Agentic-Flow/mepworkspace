@@ -1,30 +1,30 @@
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
-import { MepCustomerComponent } from './mep-customer.component';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import { FormsModule } from '@angular/forms';
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import { EMPTY, of } from 'rxjs';
+import { MepCustomerComponent } from './mep-customer.component';
 
 describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
   let fixture: ComponentFixture<MepCustomerComponent>;
   const newCustomer = (id: string) =>
-    ({
-      accountId: id,
-      accountName: undefined,
-      ebsAccountNumber: '',
-      sku: `sku-product-${id}`,
-    } as Customer);
+  ({
+    accountId: id,
+    accountName: undefined,
+    ebsAccountNumber: '',
+    sku: `sku-product-${id}`,
+  } as Customer);
 
   const licenseFacade = {
-    sameCustomerSelection() {},
-    newCustomerSelection() {},
+    sameCustomerSelection() { },
+    newCustomerSelection() { },
   };
   const customerFacadeStub = {
     allCustomer$: of(<any>[{}]),
@@ -101,7 +101,7 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
-    const dispatchEventFunction = (event) => {};
+    const dispatchEventFunction = (event) => { };
     const event = { target: { localName: 'ng-select', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
     const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 
@@ -114,7 +114,7 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should NOT trigger mousedownEvent onSelectClicked and localName is NOT ng-select', () => {
-    const dispatchEventFunction = (event) => {};
+    const dispatchEventFunction = (event) => { };
     const event = { target: { localName: 'test', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
     const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 

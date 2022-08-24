@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
-import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { Observable } from 'rxjs';
-import {
-  CompanySettings,
-  DiscriminatorIndustry,
-  Region,
-  WorkBreakdownTree,
-} from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import {
+    CompanySettings,
+    DiscriminatorIndustry,
+    Region,
+    WorkBreakdownTree
+} from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class WbsStateApiService extends WbsStateService {

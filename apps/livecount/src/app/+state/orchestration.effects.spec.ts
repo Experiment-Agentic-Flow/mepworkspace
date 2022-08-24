@@ -1,40 +1,37 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { OrchestrationEffects } from './orchestration.effects';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of } from 'rxjs';
-import { getTestScheduler, hot } from 'jasmine-marbles';
-import { LicenseFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { OrchestrationFacade } from './orchestration.facade';
-import { ActionWithFeatureFlag } from './orchestration.reducer';
-import * as OrchestrationActions from './orchestration.actions';
-import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import * as StylesActions from '@hcworkspace/shared/styles/data-access';
-import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
+import { inject, TestBed } from '@angular/core/testing';
 import {
-  ApplicationSettingsFacade,
-  AppSettingsActionTypes,
-  ClearCompanySettings,
-  CompanySettingsLoaded,
-  CompanySettingsSaved,
-  LoadCompanySettings,
-  SelectRegionForCompanySettings,
-  UpdateCompanySettingsLoading,
+    ApplicationSettingsFacade, ClearCompanySettings,
+    CompanySettingsLoaded,
+    CompanySettingsSaved,
+    LoadCompanySettings,
+    SelectRegionForCompanySettings,
+    UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { MockService } from 'ng-mocks';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
-  RefreshDrawings,
-  UpdateCustomerForDrawingsOfEstimate,
-  UpdateCustomerForDrawingsOfEstimateSuccess,
+    RefreshDrawings,
+    UpdateCustomerForDrawingsOfEstimate,
+    UpdateCustomerForDrawingsOfEstimateSuccess
 } from '@hcworkspace/shared/drawings/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import * as LayersActions from '@hcworkspace/shared/layers/data-access';
+import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import * as StylesActions from '@hcworkspace/shared/styles/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import { getBrowserCultureLang, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
+import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
+import * as OrchestrationActions from './orchestration.actions';
+import { OrchestrationEffects } from './orchestration.effects';
+import { OrchestrationFacade } from './orchestration.facade';
+import { ActionWithFeatureFlag } from './orchestration.reducer';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -64,11 +61,11 @@ describe('Orchestration effects', () => {
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
       companySettings$: of(),
     };
-    
+
     const aptrinsicServiceStub = {
       aptrinsicIdentify() {},
     };
-    
+
     const tokenParserService = {
       decodeJwtClaims() {},
     };

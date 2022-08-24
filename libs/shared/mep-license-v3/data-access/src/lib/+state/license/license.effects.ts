@@ -5,12 +5,12 @@ import { catchError, concatMap, delay, filter, map, mergeMap, retryWhen, switchM
 
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import { License, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
+import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { MepLicenseConfig } from '../../config/mep-license.config';
+import { CustomerFacade } from '../customer/customer.facade';
 import { LicenseService } from './../../services/license.service';
 import * as LicenseActions from './license.actions';
-import { CustomerFacade } from '../customer/customer.facade';
 
 @Injectable()
 export class LicenseEffects {

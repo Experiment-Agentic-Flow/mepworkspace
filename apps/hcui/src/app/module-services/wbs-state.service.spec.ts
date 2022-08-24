@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { WbsStateApiService } from './wbs-state.service';
-import { EMPTY, of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { EMPTY, of } from 'rxjs';
+import { WbsStateApiService } from './wbs-state.service';
 
 describe('WbsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
