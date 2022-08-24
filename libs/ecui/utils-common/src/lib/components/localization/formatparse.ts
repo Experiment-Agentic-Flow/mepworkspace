@@ -612,7 +612,8 @@ export class FormatParse {
 
     static parseBoolean(valueText: string, format: string): boolean {
         let value = false;
-        const lower = FieldUtils.toLocaleLowerCase(valueText); 
+        // TODO: Localize?
+        const lower = valueText.toLowerCase(); 
         if (lower == "true" || lower == "1" ||  lower == "x")
           value = true;
 
