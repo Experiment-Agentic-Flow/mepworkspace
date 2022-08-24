@@ -901,6 +901,7 @@
     "regionSelectBoxTitle": "Sélectionner la région",
     "regionSelectBoxText": "Choisir votre pays",
     "industrySelectBoxTitle": "Sélectionner un secteur",
+    "industriesSelectBoxTitle": "Sélectionner les industries",
     "industrySelectBoxText": "Choisir votre secteur",
     "selectBoxTextReadOnly": "Région déjà sélectionnée comme ",
     "title": "Paramètres de l'entreprise",
@@ -909,6 +910,7 @@
     "cancel": "Annuler",
     "save": "Enregistrer",
     "industryResetSuccessfully": "Secteur réinitialisée avec succès",
+    "industriesResetSuccessfully": "Les industries sélectionnées ont bien été mises à jour",
     "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "itemManager": {
@@ -1064,13 +1066,13 @@
       "hide": "Désactiver la légende du dessin",
       "header": {
         "style": "Style",
-        "quantity":"Quantité",
-        "description":"Description",
-        "type":"Type",
-        "estimator":"Calculateur"
+        "quantity": "Quantité",
+        "description": "Description",
+        "type": "Type",
+        "estimator": "Calculateur"
       },
-      "itemCount" :"Nombre",
-      "itemLength":"Longueur"
+      "itemCount": "Nombre",
+      "itemLength": "Longueur"
     }
   },
   "contacts": {
@@ -1618,6 +1620,8 @@
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "priceLaborUnit": "Unité Main d'œuvre / Prix",
+      "priceUnit": "Unité de prix",
+      "laborUnit": "Unité de travail",
       "labor": "Main d'œuvre",
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'œuvre",

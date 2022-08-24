@@ -69,7 +69,7 @@ describe('Estimates Selectors', () => {
   beforeEach(() => {
     storeState = {
       estimates: {
-        list: [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])],
+        estimateList: [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])],
         error: new EstimateError('add', 'error'),
         loaded: true,
         selectedEstimate: undefined,
@@ -79,7 +79,7 @@ describe('Estimates Selectors', () => {
     };
   });
 
-  it('getAllEstimate() should return the list of Units', () => {
+  it('getAllEstimate() should return the list of Estimates', () => {
     let results = estimatesQuery.getAllEstimates(storeState);
 
     expect(results.length).toBe(2);
