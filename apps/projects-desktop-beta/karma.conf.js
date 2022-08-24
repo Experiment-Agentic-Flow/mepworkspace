@@ -8,9 +8,23 @@ module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/apps/projects-desktop-beta'),
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../testreports/projects-desktop-beta',
+      outputFile: 'projects-desktop-beta.xml',
+    },
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
+      dir: join(__dirname, '../../testreports/projects-desktop-beta/coverage'),
+      check: {
+        emitWarning: false,
+        global: {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
+        },
+      },
     },
   });
 };
