@@ -1,3 +1,4 @@
+import { DataFilter } from '@hcworkspace/hcui/legacy/content-data';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from "@angular/core";
@@ -8,63 +9,90 @@ export class OrderListGridColumnDefinition {
 
   constructor(private translocoService: TranslocoService) {}
 
-  po = createColumnOptions({
-    allowResizing: false,
-    caption: this.translocoService.translate(`${this.translationBaseSelector}.po#`),
-    dataField: 'po',
-    sortOrder: 'asc',
-    minWidth: 50
-  });
+  get po() {
+    return createColumnOptions({
+      allowResizing: false,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.po#`),
+      dataField: 'po',
+      name: 'po',
+      sortOrder: 'asc',
+      minWidth: 50
+    });
+  }
 
-  supplier = createColumnOptions({
-    allowResizing: false,
-    caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
-    dataField: 'supplier'
-  });
+  get supplier() {
+    return createColumnOptions({
+      allowResizing: false,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
+      dataField: 'supplier',
+      name: 'supplier',
+    });
+  }
 
-  projectName = createColumnOptions({
-    allowResizing: false,
-    caption: this.translocoService.translate(`${this.translationBaseSelector}.projectName`),
-    dataField: 'projectName'
-  });
+  get projectName() {
+    return createColumnOptions({
+      allowResizing: false,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.projectName`),
+      dataField: 'projectName',
+      name: 'projectName'
+    });
+  }
 
-  bomName = createColumnOptions({
-    allowResizing: false,
-    caption: this.translocoService.translate(`${this.translationBaseSelector}.bomName`),
-    dataField: 'bomName'
-  });
+  get bomName() {
+    return createColumnOptions({
+      allowResizing: false,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.bomName`),
+      dataField: 'bomName',
+      name: 'bomName'
+    });
+  }
 
-  needByDate = createColumnOptions({
-    allowResizing: false,
-    caption: this.translocoService.translate(`${this.translationBaseSelector}.needByDate`),
-    dataField: 'needByDate',
-    dataType: 'date',
-    format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`)
-  });
+  get needByDate() {
+    return createColumnOptions({
+      allowResizing: false,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.needByDate`),
+      dataField: 'needByDate',
+      name: 'needByDate',
+      dataType: 'date',
+      format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`)
+    });
+  }
 
-  lastModified = createColumnOptions({
-    allowResizing: false,
-    caption: this.translocoService.translate(`${this.translationBaseSelector}.lastModified`),
-    dataField: 'lastModified',
-    dataType: 'date',
-    format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`)
-  });
+  get lastModified() {
+    return createColumnOptions({
+      allowResizing: false,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.lastModified`),
+      dataField: 'lastModified',
+      name: 'lastModified',
+      dataType: 'date',
+      format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`)
+    });
+  }
 
-  totalOrderAmount = createColumnOptions({
-    allowResizing: false,
-    caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOrderAmount`),
-    dataField: 'totalOrderAmount'
-  });
+  get totalOrderAmount() {
+    return createColumnOptions({
+      allowResizing: false,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOrderAmount`),
+      dataField: 'totalOrderAmount',
+      name: 'totalOrderAmount'
+    });
+  }
 
-  totalOfItems = createColumnOptions({
-    allowResizing: false,
-    caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOfItems`),
-    dataField: 'totalOfItems'
-  });
+  get totalOfItems() {
+    return createColumnOptions({
+      allowResizing: false,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOfItems`),
+      dataField: 'totalOfItems',
+      name: 'totalOfItems'
+    });
+  }
 
-  status = createColumnOptions({
-    allowResizing: false,
-    caption: this.translocoService.translate(`${this.translationBaseSelector}.status`),
-    dataField: 'status'
-  });
+  get status() {
+    return createColumnOptions({
+      allowResizing: false,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.status`),
+      dataField: 'status',
+      name: 'status'
+    });
+  }
 }
