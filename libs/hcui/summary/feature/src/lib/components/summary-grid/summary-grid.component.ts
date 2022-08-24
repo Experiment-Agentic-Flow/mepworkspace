@@ -92,7 +92,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     authorizationToken: undefined,
   };
   supplierPricingEnabled$: Observable<boolean>;
-  isSplitPriceLabourUnitEnabled$: Observable<boolean>;
   workBreakdownTrees: WorkBreakdownTree[] = [];
   isGridLoadPanelDisabled = true;
   isBusy = false;
@@ -157,7 +156,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       .subscribe((estimate) => (this.estimate = estimate));
 
     this.supplierPricingEnabled$ = stateService.isSupplierPricingEnabled$;
-    this.isSplitPriceLabourUnitEnabled$ = this.stateService.isSplitPriceLabourUnitEnabled$;
   }
 
   ngOnInit() {
