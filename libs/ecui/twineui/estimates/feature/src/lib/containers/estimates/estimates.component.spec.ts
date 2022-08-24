@@ -82,7 +82,7 @@ describe('EstimatesComponent', () => {
         // IF return undefined, UI MUST handle it properly
         delete: () => of(),
         add: (item: any) => of(item),
-        batchadd: (item: any) => of(item),
+        batchaddOldTakeoffService: (item: any) => of(item),
         batchdelete: () => of(),
         getByEstimateId: () => of({ estimateItem: [] }),
       };
@@ -698,7 +698,7 @@ describe('EstimatesComponent', () => {
 
     component.showImportModal();
     component.importData.sourceEstimate = component.estimates[0];
-    component.importData.includeQuantities = component.importData.includeWbses = false;
+    component.importData.clearQuantities = component.importData.includeWbses = false;
     component.closeImportModal(true);
     component.closeImportModal(false);
   });

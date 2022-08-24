@@ -13,6 +13,7 @@ import {
   MEPEstimateCustomPayload,
   CreateMEPEstimateDto,
   EstimateItemService,
+  EstimateTotalsService,
 } from '@hcworkspace/ecui/estimates/data-access';
 import { DataType, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ProjectDetails, ProjectItemTypes, ProjectService, ProjectDto } from '@hcworkspace/ecui/projects/data-access';
@@ -47,6 +48,7 @@ import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 import { BreadcrumbItem, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Guid } from "guid-typescript";
 
 class DuplicatingEstimate {
   constructor(public sourceEstimate: MEPEstimateDto, public name: string, public isImport: boolean) {}
@@ -108,6 +110,9 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   showAlert = false;
   alertMessage: string;
 
+  copyOfTemplate: "";
+  copyCountOfTemplate: "";
+
   constructor(
     authFacade: MepAuthenticateFacade,
     readonly router: Router,
@@ -121,6 +126,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     private readonly wbsService: WbsService,
     private readonly projectService: ProjectService,
     private readonly estimateItemService: EstimateItemService,
+    private readonly estimateTotalsService: EstimateTotalsService,
     private costLibraryFacade: CostLibrariesFacade,
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -336,6 +342,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   languageChanged() {
+
+    this.copyOfTemplate = this.translation.translate("copyOf");
+    this.copyCountOfTemplate = this.translation.translate("copyCountOf");
+
     this.addMenuItems = [];
     let dditem = new DropdownItem(this.translation.translate('estimates.addEstimate.menuItemCreateNew'));
     dditem.action = () => this.router.navigate([`${this.router.url}/create`]);
@@ -539,13 +549,15 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           this.showRemovePopup(id);
         });
         break;
+
       case MoreKeys.Duplicate:
         const est = this.estimates.mustFind((es) => es.id === id);
-        const temp = ImportEstimateComponent.getFreeName(est, this.estimates);
+        const newName = FieldUtils.getCopyOfName(est.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
 
-        this.duplicatingEstimate = new DuplicatingEstimate(est, temp, false);
+        this.duplicatingEstimate = new DuplicatingEstimate(est, newName, false);
         this.showDuplicatePopup();
         break;
+
       case EstimatesComponent.moveKey:
         this.moveEstimate = this.estimates.mustFind((e) => e.id === id);
         this.showImportModal(false);
@@ -705,7 +717,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         return false;
       }
 
-      if (!modalData.validatorKey(logic)) return false;
+      if (!modalData.validatorKey(logic)) 
+        return false;
 
       logic.errorCode = '';
       return true;
@@ -757,6 +770,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
           this.wbsTypeService,
           this.wbsService,
           this.estimateItemService,
+          this.estimateTotalsService,
           (dirty) => {
             if (dirty) {
               this.estimatesFacade.updateEstimate(newEst);
@@ -771,7 +785,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
         if (this.duplicatingEstimate.isImport) {
           cloner.includeItems = this.importData.includeItems;
-          cloner.includeQuantities = this.importData.includeQuantities;
+          cloner.clearQuantities = this.importData.clearQuantities;
           cloner.includeWbses = this.importData.includeWbses;
         }
         cloner.duplicate();
