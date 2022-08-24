@@ -65,9 +65,11 @@ describe(ImportEstimateComponent.name, () => {
         component.checkBoxClicked('quant');
         component.checkBoxClicked('item');
         component.checkBoxClicked('wbs');
+        component.checkBoxClicked('totalspageitem');
         expect(data.includeItems).toBeFalsy();
-        expect(data.includeQuantities).toBeFalsy();
+        expect(data.clearQuantities).toBeFalsy();
         expect(data.includeWbses).toBeFalsy();
+        expect(data.includeTotalsPageItems).toBeFalsy();
 
         component.checkBoxClicked('item');
         expect(data.includeItems).toBeTruthy();
