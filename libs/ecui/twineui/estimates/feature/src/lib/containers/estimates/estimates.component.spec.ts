@@ -10,6 +10,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   EstimateError,
   EstimateItemService,
+  EstimateTotalsService,
   MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/estimates/data-access';
@@ -86,6 +87,9 @@ describe('EstimatesComponent', () => {
         batchdelete: () => of(),
         getByEstimateId: () => of({ estimateItem: [] }),
       };
+      const estimateTotalsServiceStub = <any>{
+        getEstimateTotalsByEstimateId: () => of([]),
+      };
       const projectServiceStub = <any>{
         getConfigAndProjects: () => of(undefined),
         getDetails: () => of(undefined),
@@ -125,6 +129,7 @@ describe('EstimatesComponent', () => {
           WbsTypeServiceStub.provide(),
           WbsServiceStub.provide(),
           { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
+          { provide: EstimateTotalsService, useFactory: () => estimateTotalsServiceStub },
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
           {
