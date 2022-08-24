@@ -1066,13 +1066,13 @@
       "hide": "Deactivate Drawing Legend",
       "header": {
         "style": "Style",
-        "quantity":"Quantity",
-        "description":"Description",
-        "type":"Type",
-        "estimator":"Estimator"
+        "quantity": "Quantity",
+        "description": "Description",
+        "type": "Type",
+        "estimator": "Estimator"
       },
-      "itemCount" :"Count",
-      "itemLength":"Length"
+      "itemCount": "Count",
+      "itemLength": "Length"
     }
   },
   "contacts": {
@@ -1620,6 +1620,8 @@
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
       "priceLaborUnit": "Price / Labor Unit",
+      "priceUnit": "Price Unit",
+      "laborUnit": "Labour Unit",
       "labor": "Labor",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labor",
