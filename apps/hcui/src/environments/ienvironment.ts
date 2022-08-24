@@ -24,6 +24,8 @@ export interface IEnvironment {
   readonly annotationsURI: string;
   readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
+  readonly assembliesURI: string;
+  readonly assetsURI: string;
   readonly authenticationURI: string;
   readonly authorizationURI: string;
   readonly azureSignalRConnectionInfoURI: string;
@@ -76,6 +78,7 @@ export interface IEnvironment {
   readonly summaryV2_URI: string;
   readonly systemURI: string;
   readonly takeoffOrchestratorURI: string;
+  readonly takeoffSagaHubConfig: { hubName: string; url: string };
   readonly takeoffV2_URI: string;
   readonly termsCommonTag: string;
   readonly termsURI: string;
@@ -155,6 +158,8 @@ export class IEnvironmentTest implements IEnvironment {
   annotationsURI = null;
   annotationsStylesURI = null;
   applicationSettingsURI = null;
+  assembliesURI = null;
+  assetsURI = null;
   authenticationURI = null;
   authorizationURI = null;
   azureSignalRConnectionInfoURI = null;
@@ -202,6 +207,7 @@ export class IEnvironmentTest implements IEnvironment {
   summaryV2_URI = null;
   systemURI = null;
   takeoffOrchestratorURI = null;
+  takeoffSagaHubConfig = null;
   takeoffV2_URI = null;
   termsCommonTag = null;
   termsURI = null;

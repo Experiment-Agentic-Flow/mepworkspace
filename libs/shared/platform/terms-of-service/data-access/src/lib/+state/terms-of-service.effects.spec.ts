@@ -100,7 +100,7 @@ describe('TermsOfServiceEffects', () => {
       const subject = TestBed.inject(TermsOfServiceEffects);
       expect(subject.termsError$).toBeObservable(actions$);
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-      expect(toastSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error.message}`);
+      expect(toastSpy).toHaveBeenCalledWith(`${payloadError.message}`);
     });
   });
 

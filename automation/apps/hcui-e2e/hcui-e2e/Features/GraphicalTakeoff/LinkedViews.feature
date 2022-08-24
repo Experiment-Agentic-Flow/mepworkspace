@@ -4,20 +4,20 @@ Feature: LinkedViews
 
 @ignore
 Scenario: Placing the graphical node on the canvas
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
   And the estimator has uploaded a drawing
   And the estimator has set a scale on the drawing
 	When the estimator clicks on the Linked View icon
   And places the first node via a left click on the canvas
   Then the node icon is displayed
   And the "view" icon will continue to be shown as depressed
-  And the user cannot immediately place the second node after placing the first node
+  And the estimator cannot immediately place the second node after placing the first node
   And the node icon will be locked down so it cannot be altered (cannot change its size, color, rotation...)
   And the graphical node is attached to the current view of the current drawing
   And the graphical node is considered to be a non-takeoff item
   And the graphical node is attached to the current layer
-  And the user can navigate via pan/zoom and select a different drawing before second node is placed
+  And the estimator can navigate via pan/zoom and select a different drawing before second node is placed
 
 	Examples:
 		| regionIndustry |
@@ -32,8 +32,8 @@ Scenario: Placing the graphical node on the canvas
 
 @ignore
 Scenario: Cancelling the linked view process
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
   And the estimator has uploaded a drawing
   And the estimator has set a scale on the drawing
 	And the estimator clicks on the Linked View icon
@@ -55,9 +55,9 @@ Scenario: Cancelling the linked view process
 
 @ignore
 Scenario: Both nodes visible
-	Given the user for <regionIndustry> has logged in
-	And the user has placed the first node of a linked view on the canvas
-  When the user places the wecond node on the canvas
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has placed the first node of a linked view on the canvas
+  When the estimator places the wecond node on the canvas
   Then both nodes  are visible on the drawing
 
 	Examples:
@@ -73,9 +73,9 @@ Scenario: Both nodes visible
 
 @ignore
 Scenario: Both nodes persist
-	Given the user for <regionIndustry> has logged in
-	And the user has successfully completed a linked view
-  When the user leaves the canvas
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has successfully completed a linked view
+  When the estimator leaves the canvas
   And returns to the drawing
   Then both nodes remain visible
 
@@ -92,11 +92,11 @@ Scenario: Both nodes persist
 
 @ignore
 Scenario: Navigating via a linked view - same drawing
-	Given the user for <regionIndustry> has logged in
-	And the user has successfully completed a linked view with both nodes on the same drawing
-  When the user clicks on the link text that appears after hovering over a Linked View node that belongs to a pair of nodes that are on the same drawing
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has successfully completed a linked view with both nodes on the same drawing
+  When the estimator clicks on the link text that appears after hovering over a Linked View node that belongs to a pair of nodes that are on the same drawing
   Then the display shows the view on the canvas that was present when the partner node was placed
-  And clicking on the link under this parnter node returns the user to the view on the canvas that was present for the other node
+  And clicking on the link under this parnter node returns the estimator to the view on the canvas that was present for the other node
   And continuing to click on the links for the shown node takes you back and forth between the 2 views
 
 	Examples:
@@ -112,11 +112,11 @@ Scenario: Navigating via a linked view - same drawing
 
 @ignore
 Scenario: Navigating via a linked view - different drawings
-	Given the user for <regionIndustry> has logged in
-	And the user has successfully completed a linked view with both nodes on different drawings
-  When the user clicks on the link text that appears after hovering over a Linked View node that belongs to a pair of nodes that are on the same drawing
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has successfully completed a linked view with both nodes on different drawings
+  When the estimator clicks on the link text that appears after hovering over a Linked View node that belongs to a pair of nodes that are on the same drawing
   Then the display shows the view on the canvas that was present when the partner node was placed
-  And clicking on the link under this parnter node returns the user to the view on the canvas that was present for the other node
+  And clicking on the link under this parnter node returns the estimator to the view on the canvas that was present for the other node
   And continuing to click on the links for the shown node takes you back and forth between the 2 views
 
 	Examples:
@@ -132,9 +132,9 @@ Scenario: Navigating via a linked view - different drawings
 
 @ignore
 Scenario: Moving to another layer - both on same drawing
-	Given the user for <regionIndustry> has logged in
-	And the user has successfully completed a linked view with both nodes on the same drawing
-  When the user selects a Linked View node graphic where both nodes are on the same drawing
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has successfully completed a linked view with both nodes on the same drawing
+  When the estimator selects a Linked View node graphic where both nodes are on the same drawing
   And moves it to another layer by selecting it and editing it in the annotation property side panel
   Then both nodes will be moved to the new layer
 
@@ -151,9 +151,9 @@ Scenario: Moving to another layer - both on same drawing
 
 @ignore
 Scenario: Moving to another layer - each on different drawing
-	Given the user for <regionIndustry> has logged in
-	And the user has successfully completed a linked view with both nodes on different drawings
-  When the user selects a Linked View node graphic where each node is on a different drawing
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has successfully completed a linked view with both nodes on different drawings
+  When the estimator selects a Linked View node graphic where each node is on a different drawing
   And moves it to another layer by selecting it and editing it in the annotation property side panel
   Then the selected node will be moved to the other layer
   And the assocated node on the other drawing will stay on its initial layer (it has not been moved to another layer)
@@ -171,9 +171,9 @@ Scenario: Moving to another layer - each on different drawing
 
 @ignore
 Scenario: Drawing name change
-	Given the user for <regionIndustry> has logged in
-	And the user has successfully completed a linked view
-  When the user renames a drawing that has a Linked View node
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has successfully completed a linked view
+  When the estimator renames a drawing that has a Linked View node
   Then any nodes that point to that drawing use the new drawing name in their clickable link text
 
 	Examples:
@@ -189,9 +189,9 @@ Scenario: Drawing name change
 
 @ignore
 Scenario: Hovering over linked node
-	Given the user for <regionIndustry> has logged in
-	And the user has successfully completed a linked view
-  When the user navigates to the canvas
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has successfully completed a linked view
+  When the estimator navigates to the canvas
   And hovers over one of the Linked View nodes
   Then a clickable link appears
   And the link text is the name of the drawing that the partner node is placed on
@@ -213,9 +213,9 @@ Scenario: Hovering over linked node
 
 @ignore
 Scenario: Link text becomes underlined / pointer change
-	Given the user for <regionIndustry> has logged in
-	And the user has successfully completed a linked view
-  When the user hovers over the link text that appears after hovering over a Linked View node
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has successfully completed a linked view
+  When the estimator hovers over the link text that appears after hovering over a Linked View node
   Then the link text is underlined
   And the pointer is changed to "hand" 
 
@@ -232,9 +232,9 @@ Scenario: Link text becomes underlined / pointer change
 
 @ignore
 Scenario: Delete using Delete button
-	Given the user for <regionIndustry> has logged in
-	And the user has successfully completed a linked view
-  When the user highlights a node 
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has successfully completed a linked view
+  When the estimator highlights a node 
   And and the Delete button is pressed
   Then the linked pair of nodes are both deleted
 
@@ -251,9 +251,9 @@ Scenario: Delete using Delete button
 
 @ignore
 Scenario: Delete using right click context menu
-	Given the user for <regionIndustry> has logged in
-	And the user has successfully completed a linked view
-  When the user selects Delete in the right click context menu
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has successfully completed a linked view
+  When the estimator selects Delete in the right click context menu
   Then the linked pair of nodes are both deleted
 
 	Examples:

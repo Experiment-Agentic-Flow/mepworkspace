@@ -1,0 +1,35 @@
+<div class="w-100 h-100" style="padding: 16px" [id]="id" tabindex="-1" (keydown)="onKeyDown($event)">
+  <div class="row title-bar">
+    <div class="modal-title">{{importOptions.title}}</div>
+  </div>
+
+  <div class="row p-2 align-items-center">
+    <label class="col-auto pl-3 pr-3 options browse-button" [for]="id + '-import-filename'" style="padding-top: 5px;">{{chooseFileText}}</label>
+    <input class="col-auto options" style="opacity: 0; width: 0px;" type="file" size="1" [id]="id + '-import-filename'" [name]="id + 'import-filename'" accept="text/*" (change)="onChangeFilename($event)">
+    <input class="col-auto pl-2 pr-2 ml-3 flex-fill options" type="text" readonly size="56" [id]="id + '-display-filename'" [value]="importOptions.filename">
+  </div>
+
+  <div class="row p-2 align-items-center options">
+    <input class="col-auto pl-3 pr-3 options" type="checkbox" [id]="id + '-has-column-headings'" [name]="id + '-has-column-headings'" [value]="importOptions.hasColumnHeadings" (click)="clickHasColumnHeadings($event)" [checked]="importOptions.hasColumnHeadings">
+    <label class="col-auto pl-3 pr-3 options" [for]="id + '-has-column-headings'" style="padding-top: 5px;">{{hasColumnHeadingsText}}</label>
+  </div>
+
+  <list-manager
+    #listmanager
+    [id]="id + '-list-manager'"
+    [listHeight]="'430px'"
+    [mapToItems]="importOptions.columnHeadings"
+    [mappedItems]="importOptions.mappedFields"
+    [availableItems]="importOptions.availableFieldDisplayNames"
+    [mapToListLabel]="importOptions.mapToListLabel"
+    [availableListLabel]="importOptions.availableListLabel"
+  ></list-manager>
+
+  <div id="{{id}}-buttons" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 40px">
+    <primary-button [text]="cancelText" (onButton)="onCancel()" isButtonMedium="true" isColorChanged="true"
+    width="112px" height="32px" borderRadius="2px" [id]="id + '-cancel'"></primary-button>
+
+    <primary-button [text]="okText" (onButton)="onOk()" isButtonMedium="true" [disabled]="okDisabled"
+      width="112px" height="32px" borderRadius="2px" [id]="id + '-ok'"></primary-button>
+  </div>
+</div>

@@ -48,6 +48,8 @@ import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/da
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -291,7 +293,7 @@ export class OrchestrationEffects {
     )
   );
 
-  clearNodesFromNodeSolver$ = createEffect(()=>
+  clearNodesFromNodeSolver$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsActionTypes.ClearDrawings),
       map((_) => {
@@ -328,10 +330,17 @@ export class OrchestrationEffects {
   createLineItemsWithAutomaticFittings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AutomaticFittingsActions.generateAutomaticFittingsSuccess),
-      withLatestFrom(this.licenseFacade.featureAutomaticFittings$),
+      withLatestFrom(
+        this.licenseFacade.featureAutomaticFittings$,
+        this.licenseFacade.featureDevAddTakeoffSaga$,
+        this.annotationsFacade.currentAnnotation$
+      ),
       filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
-      map(([action, _]) => {
+      map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
+        if (isAddTakeoffSagaEnabled) {
+          return EstimateTakeoffActions.saveTakeoff({ lineItems: lineItemsToCreate, annotationGroup: annotationGroup });
+        }
         return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
       })
     )
@@ -343,7 +352,10 @@ export class OrchestrationEffects {
       mergeMap((action) => {
         //get the first item in the list, but all the items should have the wbs populated with the same values
         const estimateLineItem = action.lineItems[0];
-        return [WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }), GraphicalTakeoffActions.saveAnnotations()];
+        return [
+          WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }),
+          GraphicalTakeoffActions.saveAnnotations(),
+        ];
       })
     )
   );
@@ -425,6 +437,62 @@ export class OrchestrationEffects {
         pendingEstimate.projectId = action.payload.id;
 
         return EstimateActions.editEstimate({ estimate: pendingEstimate });
+      })
+    )
+  );
+
+  takeoffWithSagaCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.takeoffCreated),
+      mergeMap((action) => {
+        return [
+          EstimateTakeoffActions.saveLineItemsBySagaSuccess({
+            lineItems: action.takeoffInformation.estimateLineItems,
+          }),
+          AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup),
+        ];
+      })
+    )
+  );
+
+  saveAnnotationGroupBySagaSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.saveAnnotationGroupBySagaSuccess),
+      withLatestFrom(this.estimateTakeoffFacade.isLineItemCreated$),
+      filter(([_, isLineItemCreated]) => isLineItemCreated),
+      map(() => {
+        return GraphicalTakeoffActions.saveTakeoffBySagaCompleted();
+      })
+    )
+  );
+
+  saveTakeoffBySagaCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.saveTakeoffBySagaCompleted),
+      mergeMap(() => [
+        //when the takeoff by SAGA is completed, state properties should be re-initialized
+        //these properties are used for showing/hiding the slider and the grid during takeoff
+        EstimateTakeoffActions.initializeStateForSagaTakeoff(),
+        GraphicalTakeoffActions.initializeStateForSagaTakeoff(),
+      ])
+    )
+  );
+
+  takeoffWithSagaError$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.takeoffError),
+      mergeMap((action) => {
+        if (action.takeoffErrorInformation?.descriptionNotUniqueError) {
+          return [
+            EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }),
+            GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
+          ];
+        }
+
+        return [
+          EstimateTakeoffActions.saveTakeoffBySagaError(),
+          GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
+        ];
       })
     )
   );

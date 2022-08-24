@@ -10,6 +10,8 @@ import {
     WbsTypeDto, WbsTypeClients, WbsEstimateIntersectDto
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
+import { ChangeMethod, TrackableChange } from "@hcworkspace/ecui/utils-common";
+import { EstimateDataAccess } from "../../services/EstimateDataAccess";
 
 class LevelInfo {
     constructor(public readonly source: WbsTypeDto) {}
@@ -283,7 +285,7 @@ export class EstDataCloner {
         }
     
         //console.log("dup eis", this.wtMap)
-        const dtos: TakeoffServiceEstimateItemDto[] = [];
+        //const dtos: TakeoffServiceEstimateItemDto[] = [];
         estimateItems.forEach(ei => {
             // Replace
             ei.estimateId = this.newEst.id;
@@ -319,16 +321,20 @@ export class EstDataCloner {
                 }
             }
 
-            const dto = new TakeoffServiceEstimateItemDto();
-            TakeoffServiceEstimateItem.loadFromEstimateItem(dto, ei);
-            dtos.push(dto);
+            //const dto = new TakeoffServiceEstimateItemDto();
+            //TakeoffServiceEstimateItem.loadFromEstimateItem(dto, ei);
+            //dtos.push(dto);
         });
 
-        if (dtos.length) {
-            this.eiSvc.batchadd(dtos).subscribe((added) => {
-                //console.log("added eis", added);
-                this.doneDuplicate();
-            });
+        if (estimateItems.length) {
+          const eda = new EstimateDataAccess(this.newEst, undefined, undefined, this.eiSvc, undefined, undefined);
+          eda.noUpdatesOnAdd = true;
+          eda.batchAddBegin();
+          estimateItems.forEach(ei => {
+            eda.addItem(ei.typeId, ei, ChangeMethod.Duplicate);
+          });
+          eda.batchAddEnd();
+          this.doneDuplicate();
         } else {
             this.doneDuplicate();
         }

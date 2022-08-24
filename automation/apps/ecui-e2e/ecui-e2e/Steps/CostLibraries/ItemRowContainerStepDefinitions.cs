@@ -18,7 +18,7 @@ namespace ecui_e2e.Steps.CostLibraries
     private ItemsPage _itemsPage;
     private SnackbarPage _snackbarPage;
     private ActionsHelper _actionsHelper;
-    private dynamic _snackbarText;
+    private dynamic _snackbarText = JsonConvert.DeserializeObject<dynamic>(File.ReadAllText(@"TestData/Common/SnackbarText.json"));
 
     public ItemRowContainerStepDefinitions(CostLibrariesHelper costLibrariesHelper, ActionsHelper actionsHelper, LibraryHeaderPage libraryHeaderPage, ItemsPage itemsPage, SnackbarPage snackbarPage)
     {
@@ -27,7 +27,7 @@ namespace ecui_e2e.Steps.CostLibraries
       _libraryHeaderPage = libraryHeaderPage;
       _itemsPage = itemsPage;
       _snackbarPage = snackbarPage;
-      _snackbarText = JsonConvert.DeserializeObject<dynamic>(File.ReadAllText(@"TestData/Common/SnackbarText.json"));
+     // _snackbarText = JsonConvert.DeserializeObject<dynamic>(File.ReadAllText(@"TestData/Common/SnackbarText.json"));
     }
 
     [Given(@"the user has navigated to the cost library items page")]

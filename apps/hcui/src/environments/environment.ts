@@ -105,6 +105,14 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/applicationsettings';
     //return "http://localhost:50009/applicationsettings";
   },
+  get assembliesURI() {
+    return 'https://dev-services.trimbleplatform.ninja/assemblyservices';
+    //return "https://localhost:55272/assemblyservices";
+  },
+  get assetsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/asset';
+    //return "http://localhost:19832/asset";
+  },
   get authenticationURI() {
     return 'https://dev-services.trimbleplatform.ninja/authentications/v3';
     //return "http://localhost:5000/authentications";
@@ -245,7 +253,7 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
   },
   get nodesolverURI() {
-    return 'https://dev-nodesolverws.mepdevelopment.com';
+    return 'https://stg-nodesolverws.mepdevelopment.com';
   },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
@@ -279,7 +287,14 @@ export const environment: IEnvironment = {
   },
   get takeoffOrchestratorURI() {
     return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
-    // return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+    //return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+  },
+  get takeoffSagaHubConfig() {
+    return {
+      hubName: 'CreateLineItemsAnnotation',
+      url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrator/createlineitemsannotation',
+    };
+    //return { hubName: 'CreateLineItemsAnnotation', url: 'http://localhost:57947/takeofforchestrator/createlineitemsannotation' };
   },
   get takeoffV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';
@@ -287,7 +302,7 @@ export const environment: IEnvironment = {
   },
   get termsURI() {
     return 'https://dev-services.trimbleplatform.ninja/termsofservices';
-    //return "http://localhost:50010/termsofservices";
+    //return "https://localhost:50010/termsofservices";
   },
   get toolsURI() {
     return '';

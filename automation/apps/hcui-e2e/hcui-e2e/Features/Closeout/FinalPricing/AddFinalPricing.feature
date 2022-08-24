@@ -3,12 +3,12 @@ Feature: AddFinalPricing
 
 @Ignore
 Scenario: Ensure final pricing total labor hours and project total are correct in final pricing after adding new data
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator takeoff searched item and adds average crew rate
   And the estimator adds global factor
-  And the user adds values for general foreman in indirect labor
+  And the estimator adds values for general foreman in indirect labor
   And the estimator adds values for existing rental equipment
   And the estimator adds values for existing general expense
   And the estimator adds a new sub-contractor group
@@ -31,12 +31,12 @@ Scenario: Ensure final pricing total labor hours and project total are correct i
 
 @Ignore
 Scenario: Ensure the download estimate works fine
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator takeoff searched item and adds average crew rate
   And the estimator adds global factor
-  And the user adds values for general foreman in indirect labor
+  And the estimator adds values for general foreman in indirect labor
   And the estimator adds values for existing rental equipment
   And the estimator adds values for existing general expense
   And the estimator adds a new sub-contractor group
