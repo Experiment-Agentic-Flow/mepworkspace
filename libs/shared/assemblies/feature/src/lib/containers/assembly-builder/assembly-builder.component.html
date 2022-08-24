@@ -1,6 +1,15 @@
 <div class="assembly-builder-container" fxLayout="column" *transloco="let t; read: 'assemblies.assembliesGrid'">
   <div class="action-items" fxLayout="row" fxLayoutAlign="start center">
     <mep-breadcrumb fxFlex [breadcrumbList]="breadCrumbs"></mep-breadcrumb>
+    <div #closeAssemblyButton>
+      <button
+        id="closeAssemblyButton"
+        class="theme-button-secondary"        
+        (click)="onCloseAssembly()"
+      >
+        Close
+      </button>
+    </div>
     <div #saveAssemblyButton>
       <button
         id="saveAssemblyButton"
