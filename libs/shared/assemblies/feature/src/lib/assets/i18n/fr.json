@@ -15,8 +15,11 @@
       "deleteButtonDisabledTooltip": "Sélectionner un assemblage à supprimer",
       "successDelete": "L'assemblage a été supprimé",
       "failureDelete": "L'assemblage n'a pas été supprimé",
+      "successSaveAssembly": "L'assemblage a été enregistré",
+      "failureSaveAssemby": "L'assemblage n'a pas été enregistré",
       "createAssemblyButton": "Créer un assemblage",
-      "permanentlyDeleteAssembly": "Confirmer que vous voulez supprimer cette assemblage"
+      "permanentlyDeleteAssembly": "Confirmer que vous voulez supprimer cette assemblage",
+      "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage."
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Description de l'élément",

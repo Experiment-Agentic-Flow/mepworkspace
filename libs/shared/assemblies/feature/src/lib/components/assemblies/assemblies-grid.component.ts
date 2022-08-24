@@ -150,6 +150,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   onRowDblClick = (e) => {
+    this.assembliesFacade.selectAssembly(e.data);
     this.router.navigate(['/assembly-builder', e.data.id]);
   };
 
@@ -169,7 +170,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   createAssembly() {
-    this.router.navigate(['/assembly-builder']);
+    this.assembliesFacade.createAssembly();
   }
 
   createAssemblyButton() {

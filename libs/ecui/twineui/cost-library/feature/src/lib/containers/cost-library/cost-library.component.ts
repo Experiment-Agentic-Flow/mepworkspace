@@ -79,7 +79,7 @@ import { UserAppSettingsCostLibraryItemsOrAssemblies, UserAppDataViewModel, User
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { EstimateFieldsLoader } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateFieldsLoader";
 import { EstimateFieldInfoTemplates } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateFieldInfoTemplates";
-import { CostLibraryImportOptions, CostLibraryImportPopupComponent } from '../../components/cost-library-import-popup/cost-library-import-popup.component';
+import { ImportOptions, ImportPopupComponent } from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
 import { Key } from 'ts-key-enum';
 import { CostLibrary } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
 
@@ -98,8 +98,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   @ViewChild('panelCostCentersEditor') panelCostCentersEditor: TextInputComponent;
   @ViewChild('chipPanelRow') chipPanelRow: ElementRef;
   @ViewChild('panelWbsTypesEditor') panelWbsTypesEditor: SimpleTextInputWithAutoSuggestOptionsComponent;
-  @ViewChild('costLibraryImportModal') costLibraryImportModal: BsComponentModalComponent;
-  @ViewChild('costLibraryImportPopup') costLibraryImportPopup: CostLibraryImportPopupComponent;
+  @ViewChild('costLibraryItemsImportModal') costLibraryItemsImportModal: BsComponentModalComponent;
+  @ViewChild('costLibraryItemsImportPopup') costLibraryItemsImportPopup: ImportPopupComponent;
   @Input() id: string;
 
   library: LibraryDataVM;
@@ -149,7 +149,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
   isLeftMenuExpand = false;
 
-  costLibraryImportOptions: CostLibraryImportOptions = new CostLibraryImportOptions();
+  costLibraryItemsImportOptions: ImportOptions = new ImportOptions();
 
   private static filterByProp(
     item: { id: string }, // ItemVM aka Item
@@ -239,20 +239,17 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
     this.costCenterInput.validatorBlur = () => this.validateCostCenterInputBlur();
     this.costCenterInput.showError = false;
-
-    //TODO: replace this test data with real
-    // this.costLibraryImportOptions.availableFields = 
-    //   ["BNi Minor Section Code", "BNi Minor Section Name", "Item Code", "Description", "Takeoff Unit", 
-    //   "Labor Crew", "Labor Productivity", "Labor Rate", "Labor Unit Cost", 
-    //   "Material Conversion", "Material Unit", "Material Waste", "Material Cost", "Material Unit Cost",
-    //   "Equipment Piece", "Equipment Productivity", "Equipment Rate", "Equipment Unit", "Equipment Unit Cost",
-    //   "Subcontractor Productivity", "Subcontractor Rate", "Subcontractor Unit", "Subcontractor Unit Cost"];
   }
 
   ngOnInit() {
     // Reset stale ones
     this.unitRepository.reset();
     this.formulaRepository.reset();
+
+    this.costLibraryItemsImportOptions = new ImportOptions();
+    this.costLibraryItemsImportOptions.mapToListLabel = this.translation.translate("costLibrary.importItems.importFileColumns");
+    this.costLibraryItemsImportOptions.availableListLabel = this.translation.translate("costLibrary.importItems.costLibraryItemFields");
+    this.costLibraryItemsImportOptions.title = this.translation.translate("costLibrary.importItems.importCostLibraryItems");
 
     this.sub = this.route.params.subscribe((params) => {
       this.costLibraryId = params['costLibraryId'];
@@ -353,19 +350,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           });
 
           const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypesForImport);          
-
-          // fieldInfos.forEach((fi, index) => {
-          //     console.log("fientry " + index + ": " + fi.fieldDisplayName + ", " + fi.fieldName);
-          // });
-
           const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
           const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(fieldInfos, costTypes, wbsTypesForImport, wbsLabel);
-
-          // costItemDisplayCategories.forEach((dc, index) => {
-          //   dc.members.forEach(mem => {
-          //     console.log("entry " + index + ": " + dc.categoryName + ", " + mem[dc.memberNameProperty], ", " + mem[dc.memberKeyProperty]);
-          //   });
-          // });
           
           // build a list in the order the DisplayCats are, but just a fieldInfos
           let orderedFieldInfos: FieldInfo[] = [];
@@ -377,49 +363,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             });
           });
 
-          // console.log("----------orderedFieldInfos----------");
-          // orderedFieldInfos.forEach(fi => console.log(fi.fieldDisplayName + ", " + fi.fieldName));
-
-          const af = this.costLibraryImportOptions.availableFieldDisplayNames = [];
-          const afi = this.costLibraryImportOptions.availableFieldnames = [];
+          const af = this.costLibraryItemsImportOptions.availableFieldDisplayNames = [];
+          const afi = this.costLibraryItemsImportOptions.availableFieldnames = [];
 
           orderedFieldInfos.forEach(ofi => {
             af.push(ofi.fieldDisplayName);
             afi.push(ofi.fieldName);
           });
-          
-          //item fields
-          // Item.updateableFieldNames.forEach((fn) => af.push(fn));
-          
-          //cost fields
-          // costTypes.forEach(ct => {
-          //   Object.keys(ct).forEach(prop => {
-          //     if (prop.startsWith("displayName") &&
-          //         ct[prop] &&
-          //         !prop.includes("Quantity") &&
-          //         !prop.includes("Gross") &&
-          //         !prop.includes("Adjust") &&
-          //         !prop.includes("Total") &&
-          //         !(prop === "displayNameUnit" && ct[prop] === "Productivity Unit"))
-          //         {
-          //           af.push(ct.name + " " + ct[prop]);
-          //         }
-          //   });
-          // });
-
-          //wbs fields
-          // var libWbsTypes = this.library.wbsTypes;
-          // const hierTypes = libWbsTypes.filter(wt => (wt.wbsTypeClient === WbsTypeClients.system) && ! libWbsTypes.firstOrDefault(wtp => wtp.parentId === wt.id));
-          // hierTypes.forEach(wt => {
-          //   let fi: FieldInfo = new FieldInfo("", "", DataType.String);
-          //   af.push(wt.name + " " + this.translation.translate("fieldDisplayNames.wbsItem.code"));
-          //   fi.fieldName = "wbses." + wt.code + ".code";
-          //   afi.push()
-
-          //   af.push(wt.name + " " + this.translation.translate("fieldDisplayNames.wbsItem.name"));
-          //   fi.fieldName = "wbses." + wt.code + ".name";
-          //   afi.push()
-          // });
         }
       );
   }
@@ -675,7 +625,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   //   elem.click();
   // }
 
-  importItems(options: CostLibraryImportOptions) {
+  importItems(options: ImportOptions) {
     const isItemsImport = true;
 
     if (! options.file)
@@ -1506,31 +1456,29 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }, 500);
   }
 
-  onKeyUpCostLibraryImport(event: KeyboardEvent) {
+  onKeyUpCostLibraryItemsImport(event: KeyboardEvent) {
     switch (event.key) {
       case Key.Enter:
-        const ops = this.costLibraryImportOptions = this.costLibraryImportPopup.costLibraryImportOptions;
+        const ops = this.costLibraryItemsImportOptions = this.costLibraryItemsImportPopup.importOptions;
         this.importItems(ops);
-        this.costLibraryImportModal.hide();
+        this.costLibraryItemsImportModal.hide();
         break;
       case Key.Escape:
-        this.costLibraryImportModal.hide();
+        this.costLibraryItemsImportModal.hide();
         break;
     }
   }
 
-  showCostLibraryImportModal() {
-    //this.costLibraryImportPopup.costLibraryImportOptions = CostLibraryImportPopupComponent.deepCopy(this.costLibraryImportOptions);
-    this.costLibraryImportPopup.costLibraryImportOptions = this.costLibraryImportOptions;
-    this.costLibraryImportModal.show();
+  showCostLibraryItemsImportModal() {
+    this.costLibraryItemsImportModal.show();
   }
 
-  closeCostLibraryImportModal(options: CostLibraryImportOptions) {
+  closeCostLibraryItemsImportModal(options: ImportOptions) {
     if (options) {
-      this.costLibraryImportOptions = options;
+      this.costLibraryItemsImportOptions = options;
       this.importItems(options);
     }
-    this.costLibraryImportModal.hide();
+    this.costLibraryItemsImportModal.hide();
   }
 
   onCostLibraryKeyUp(event: KeyboardEvent) {
@@ -1543,7 +1491,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  get costLibraryImportModalStyle(): { [key: string]: string } {
+  costLibraryImportItemsPopupTitle: string = "Cost Library Import Items";
+
+  get costLibraryItemsImportModalStyle(): { [key: string]: string } {
     let width = 1024;
     let height = 786;
     return {

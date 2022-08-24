@@ -23,5 +23,5 @@
       "outputs": ["testreports/ecui-work-breakdown-structures-data-access"]
     }
   },
-  "schematics": {}
+  "generators": {}
 }

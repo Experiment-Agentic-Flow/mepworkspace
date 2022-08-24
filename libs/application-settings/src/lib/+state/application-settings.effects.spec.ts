@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 
@@ -29,6 +28,9 @@ import { DataPersistence } from '@nrwl/angular';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { ApplicationSettingsFacade } from './application-settings.facade';
+import { MockService } from 'ng-mocks';
+import { AppSettingsStateService } from '../application-services/state.service';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ApplicationSettings Effects', () => {
   let actions$: Observable<any>;
@@ -63,6 +65,10 @@ describe('ApplicationSettings Effects', () => {
       navigate() {},
     };
 
+    const appSettingsStateService = MockService(AppSettingsStateService, {
+      improveIndustrySelectionEnabled$: of(false)
+    });
+
     const initialState = <any>{
       customer: <any>{
         customer: <Customer>{
@@ -80,20 +86,21 @@ describe('ApplicationSettings Effects', () => {
       regionSettings$: of({
         luckinsIdentifier: '1222222222222',
       }),
+
     };
 
     TestBed.configureTestingModule({
-      imports: [],
+      imports: [TranslocoTestingModule],
       providers: [
-        ApplicationSettingsEffects,
-        DataPersistence,
+        ApplicationSettingsEffects,       
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: TranslocoService, useFactory: () => transLocoServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
+        { provide: AppSettingsStateService, useFactory: () => appSettingsStateService },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
       ],
@@ -218,6 +225,36 @@ describe('ApplicationSettings Effects', () => {
       subject.saveCompanySettings$.subscribe((d) => resultActions.push(d));
 
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
+      expect(toastServiceSpy).toHaveBeenCalledWith("en.region.industryResetSuccessfully");
+    });
+
+    it('should return a different toast message when Industry is updated successfully and user has the improveIndustrySelection feature flag', () => {
+      const euSettings: EUSettings = {
+        luckinsIdentifier: '1222222222222',
+      };
+      const settings: CompanySettings = <any>{
+        region: 'UK',
+        industry: 'Mechanical',
+        tenant: 'customer accountId',
+        regionSettings: euSettings,
+        isEditMode: true,
+      };
+      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
+
+      actions$ = of(new SaveCompanySettings(settings));
+      const companySettingsService = TestBed.inject(CompanySettingsService);
+      spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(of(settings));
+
+      const toastService = TestBed.inject(ToastService);
+      const toastServiceSpy = spyOn(toastService, 'success');
+
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+      const resultActions = [];
+      subject.saveCompanySettings$.subscribe((d) => resultActions.push(d));
+
+      expect(toastServiceSpy).toHaveBeenCalledTimes(1);
+      expect(toastServiceSpy).toHaveBeenCalledWith("en.region.industriesResetSuccessfully");
     });
 
     it('should emit ApplicationSettingsError when an error happens', () => {

@@ -1,16 +1,15 @@
-
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
+import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
+import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
-import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
@@ -30,12 +29,17 @@ describe('AssemblyDetailsGridComponent', () => {
   } as any;
 
   const assembliesFacadeStub = {
-    get assemblyItems$() {
+    selectedFolder$: of({ id: '', path: '' } as AssemblyFolder),
+    assemblyItems$: of([]),
+
+    loadAssemblyItems() {
+      return of([]);
+    },
+    getAssembly() {
       return of();
     },
-    loadAssemblyItems() { return of([]);},
-    getAssembly(){  return of();}
-  }
+    folders$: of([]),
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -194,58 +198,35 @@ describe('AssemblyDetailsGridComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it(`should call 'AssembliesFacade.loadAssemblyItems' when selectedAssemblyId is not null`, () => {
-    fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-    component = fixture.componentInstance;
-    const serviceSpy = TestBed.inject(AssembliesFacade);
-    const calculatePriceAndLaborSpy = spyOn(serviceSpy, 'loadAssemblyItems');
+  it('should not set dataSource when assemblyItems$ has no items', () => {
+    const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
+    const expectedAssemblies = [];
+    assembliesFacadeStub.assemblyItems$ = of(expectedAssemblies);
 
-    const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-    spyOnProperty(assembliesFacade, 'assemblyItems$').and.returnValue(of([
-      {
-        itemDescription: 'Item description 1',
-        size: '1/2',
-        base: 'Cnt',
-        quantity: 5,
-        price: 250,
-        labor: 12,
-        priceLaborUnit: 10,
-      },
-      {
-        itemDescription: 'Item description 2',
-        size: '3/4',
-        base: 'Length',
-        quantity: 22,
-        price: 1500,
-        labor: 225,
-        priceLaborUnit: 100,
-      },
-    ]));
-
-    const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
-    activatedRouteSub.paramMap = of({
-      get: () => '2',
-    } as any);
+    const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+    const component = fixture.componentInstance;
+    const gridSetupStub = spyOn(component, 'setupGridOptions');
+    component.gridOptions = {} as MEPGridOptions;
 
     fixture.detectChanges();
 
-    expect(component.selectedAssemblyId).toEqual('2');
-    expect(calculatePriceAndLaborSpy).toHaveBeenCalledTimes(1);
+    expect(gridSetupStub).toHaveBeenCalledTimes(1);
+    expect(component.gridOptions.dataSource).toBeUndefined();
   });
 
-  it(`should not call 'service.getAssemblyItems' when selectedAssemblyId is null`, () => {
-    fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-    component = fixture.componentInstance;
-    const serviceSpy = TestBed.inject(AssembliesFacade);
-    const calculatePriceAndLaborSpy = spyOn(serviceSpy, 'loadAssemblyItems');
-    const activatedRouteSub = TestBed.inject(ActivatedRoute) as any;
-    activatedRouteSub.paramMap = of({
-      get: () => null,
-    } as any);
+  it('should set dataSource when assemblyItems$ has items', () => {
+    const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
+    const expectedAssemblies = [{ id: '12345677' } as AssemblyItem];
+    assembliesFacadeStub.assemblyItems$ = of(expectedAssemblies);
+
+    const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+    const component = fixture.componentInstance;
+    const gridSetupStub = spyOn(component, 'setupGridOptions');
+    component.gridOptions = {} as MEPGridOptions;
 
     fixture.detectChanges();
 
-    expect(component.selectedAssemblyId).toBeNull();
-    expect(calculatePriceAndLaborSpy).toHaveBeenCalledTimes(0);
+    expect(gridSetupStub).toHaveBeenCalledTimes(1);
+    expect(component.gridOptions.dataSource).toEqual(expectedAssemblies);
   });
 });
