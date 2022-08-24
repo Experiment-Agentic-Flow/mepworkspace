@@ -52,7 +52,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
       const replaceNoDataSpan = document.createElement('span');
       replaceNoDataSpan.id = 'noDataSpan';
       replaceNoDataSpan.append(
-        `${this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.noData')}`
+        `${this.translocoService.translate('orders.orderListGrid.noData')}`
       );
 
       setTimeout(() => {

@@ -1,9 +1,14 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#orderListContainer {
+#order-list-container {
+  box-sizing: border-box;
+  background-color: white;
   height: 100%;
+  #order-list-grid-container {
+    height: 100%;
+  }
 }
 
-:host ::ng-deep #orderListContainer mep-grid .dx-sort {
+:host ::ng-deep #order-list-container mep-grid .dx-sort {
   display: none !important;
 }

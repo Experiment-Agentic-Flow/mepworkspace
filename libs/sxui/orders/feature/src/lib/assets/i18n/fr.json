@@ -81,6 +81,9 @@
     "totalOrderAmount": "Coût total de la commande",
     "totalOfItems": "Quantité totale de la commande",
     "status": "Statut",
-    "dateFormat": "dd/MM/yyyy"
-  }
+    "dateFormat": "dd/MM/yyyy",
+    "noData": "Pas de données"
+  },
+  "projects": "Projets",
+  "orders": "Commandes"
 }
