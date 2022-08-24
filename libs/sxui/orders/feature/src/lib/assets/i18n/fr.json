@@ -70,5 +70,17 @@
     "message": "Des modifications non sauvegardées ont été apportées à la commande. Si vous continuez, ces modifications seront annulées.",
     "cancel": "Annuler",
     "continue": "Poursuivre"
+  },
+  "orderListGrid": {
+    "po#": "N° de bon de commande",
+    "supplier": "Fournisseur",
+    "projectName": "Nom du projet",
+    "bomName": "Nom de la liste BOM",
+    "needByDate": "Requis(e) d'ici",
+    "lastModified": "Dernières modifications",
+    "totalOrderAmount": "Coût total de la commande",
+    "totalOfItems": "Quantité totale de la commande",
+    "status": "Statut",
+    "dateFormat": "dd/MM/yyyy"
   }
 }
