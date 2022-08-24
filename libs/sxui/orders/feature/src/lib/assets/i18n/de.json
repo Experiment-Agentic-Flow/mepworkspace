@@ -70,5 +70,17 @@
     "message": "Es gibt ungespeicherte Änderungen an der Bestellung. Beim Fortfahren werden diese Änderungen verworfen.",
     "cancel": "Abbrechen",
     "continue": "Fortfahren"
+  },
+  "orderListGrid": {
+    "po#": "Bestellnummer",
+    "supplier": "Lieferant",
+    "projectName": "Name des Projekts",
+    "bomName": "Stücklistenname",
+    "needByDate": "Erforderlich-bis-Datum",
+    "lastModified": "Zuletzt geändert",
+    "totalOrderAmount": "Gesamtkosten der Bestellung",
+    "totalOfItems": "Gesamtmenge der Bestellung",
+    "status": "Status",
+    "dateFormat": "dd/MM/yyyy"
   }
 }
