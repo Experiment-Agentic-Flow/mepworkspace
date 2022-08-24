@@ -12,6 +12,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 @Component({
@@ -117,8 +118,8 @@ export class FavoritesTakeoffComponent implements OnInit {
     this.takeoffQuantityCleared.emit(e);
   }
 
-  onTakeoffItemCommitted() {
-    this.takeoffCommitted.emit();
+  onTakeoffItemCommitted(eventArgs: TakeoffCommittedEventArgs) {
+    this.takeoffCommitted.emit(eventArgs);
   }
 
   onTakeoffItemCancelled() {

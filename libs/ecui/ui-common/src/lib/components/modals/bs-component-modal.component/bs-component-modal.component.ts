@@ -22,7 +22,9 @@ export class BsComponentModalComponent implements OnDestroy{
   ngOnDestroy() {
     const modalBackdrop = document.getElementsByClassName('modal-backdrop show');
     for (let i = 0; i < modalBackdrop.length; i++) {
-      modalBackdrop.item(i).remove();
+      if(modalBackdrop && modalBackdrop.item){
+        modalBackdrop.item(i).remove();
+      }
     }
   }
 

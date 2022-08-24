@@ -3,14 +3,14 @@ Feature: EditMaterial
 
 @Ignore
 Scenario: Ensure the default value of sub-total, total and total cost is correct when a priced item is edited
-	Given the user for <regionIndustry> has logged in 
-	And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in 
+	And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
   And the estimator takeoff searched item
   And the estimator navigates to closeout final pricing page
   And the estimator adds tax, overhead, markup
-  And the user navigates to Summary
-	When the user changes net price for the item
+  And the estimator navigates to Summary
+	When the estimator changes net price for the item
   And the estimator navigates to closeout final pricing page
 	Then final pricing page is displayed
   And the subtotal and total should be calculated correctly
@@ -28,8 +28,8 @@ Scenario: Ensure the default value of sub-total, total and total cost is correct
 
 @Ignore
 Scenario: Ensure the default value of sub-total, total and total cost is correct when a priced item is added and markup is edited
-	Given the user for <regionIndustry> has logged in 
-	And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in 
+	And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
   And the estimator takeoff searched item
   And the estimator navigates to closeout final pricing page

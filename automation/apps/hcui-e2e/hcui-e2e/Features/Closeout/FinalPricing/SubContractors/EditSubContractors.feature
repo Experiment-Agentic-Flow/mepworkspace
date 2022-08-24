@@ -3,8 +3,8 @@ Feature: EditSubContractors
 
 @Ignore
 Scenario: Ensure the final pricing sub-total and total of the sub-contractor are correct when lumpsum is changed
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote
@@ -26,8 +26,8 @@ Scenario: Ensure the final pricing sub-total and total of the sub-contractor are
 
 @Ignore
 Scenario: Ensure the final pricing sub-total and total of the sub-contractor are correct when tax, overhead, markup are changed
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote

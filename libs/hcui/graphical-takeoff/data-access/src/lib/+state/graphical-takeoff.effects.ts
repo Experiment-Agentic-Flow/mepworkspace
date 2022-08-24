@@ -70,7 +70,7 @@ export class GraphicalTakeoffEffects {
           }),
           tap(() => {
             if (this.enableDetachedWindow) {
-              this.stateService.notifyDetachedWindows();
+              this.stateService.notifyActiveAnnotationsUpdated();
             }
           }),
           catchError((error) => {
@@ -135,7 +135,6 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateScaleSuccess),
       switchMap((action) => {
-        this.annotationsFacade.loadAnnotationsForDrawing(action.drawingId);
         return of(GraphicalTakeoffActions.auditTrailRefreshed());
       })
     )
@@ -301,7 +300,7 @@ export class GraphicalTakeoffEffects {
           }),
           tap(() => {
             if (this.enableDetachedWindow) {
-              this.stateService.notifyDetachedWindows();
+              this.stateService.notifyActiveAnnotationsUpdated();
             }
           }),
           catchError((error) => {

@@ -11,7 +11,8 @@ import {
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffAuditTrailComponent,
   TakeoffSearchComponent,
-  AssembliesTakeoffComponent
+  AssembliesTakeoffComponent,
+  TakeoffCommittedEventArgs
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -164,11 +165,14 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     it('should emit an event when the takeoff item is commited', () => {
+      let takeoffCommittedEventArgs: TakeoffCommittedEventArgs = {
+        shouldSaveAnnotation: true
+      };
       spyOn(component.takeoffCommitted, 'emit');
 
-      takeoffSearchComponent.takeoffCommitted.emit();
+      takeoffSearchComponent.takeoffCommitted.emit(takeoffCommittedEventArgs);
 
-      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
+      expect(component.takeoffCommitted.emit).toHaveBeenCalledWith(takeoffCommittedEventArgs);
     });
 
     it('should emit an event when the takeoff item is cancelled', () => {
@@ -285,7 +289,6 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(component.takeoffCancelled.emit).toHaveBeenCalled();
     });
 
-  
   });
 
   describe('Favorites Takeoff', () => {

@@ -30,6 +30,9 @@ export class AutomaticFittingsSolverService {
           } else {
             jsonNode = jsonNode90;
           }
+
+          jsonNode.Elements[0].PropertySet.pipeLength = annotationLines[0].rawLength;
+          jsonNode.Elements[1].PropertySet.pipeLength = annotationLines[1].rawLength;   
         }
       }
     });

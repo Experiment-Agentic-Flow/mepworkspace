@@ -3,8 +3,8 @@ Feature: AddGeneralExpense
 
 @Ignore
 Scenario: Ensure general expense subtotal and total are correct in final pricing after adding new GE data
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds values for existing general expense
   When the estimator navigates to closeout final pricing page
@@ -23,8 +23,8 @@ Scenario: Ensure general expense subtotal and total are correct in final pricing
 
 @Ignore    
 Scenario: Ensure general expense subtotal and total are correct in final pricing with changes in adjustment
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds values for existing general expense
   And the estimator navigates to closeout final pricing page
@@ -44,8 +44,8 @@ Scenario: Ensure general expense subtotal and total are correct in final pricing
 
 @Ignore
 Scenario: Ensure general expense subtotal and total are correct in final pricing when tax, overhead and markup are added
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds values for existing general expense
   And the estimator adds tax, overhead, markup
@@ -65,8 +65,8 @@ Scenario: Ensure general expense subtotal and total are correct in final pricing
 
 @Ignore
 Scenario: Ensure the view link works fine
-	Given the user for <regionIndustry> has logged in 
-	And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in 
+	And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
   And the estimator adds values for existing general expense
   And the estimator navigates to closeout final pricing page

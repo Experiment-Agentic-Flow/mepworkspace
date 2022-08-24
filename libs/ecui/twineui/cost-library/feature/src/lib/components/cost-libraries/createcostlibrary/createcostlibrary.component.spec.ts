@@ -4,7 +4,7 @@ import { of, throwError } from 'rxjs';
 import { CreateCostlibraryComponent } from './createcostlibrary.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from 'rxjs/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import {
@@ -28,6 +28,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { MockComponent } from 'ng-mocks';
 import { CostLibraryComponent } from '../../../containers/cost-library/cost-library.component';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(CreateCostlibraryComponent.name, () => {
   let component: CreateCostlibraryComponent;
@@ -93,7 +94,16 @@ describe(CreateCostlibraryComponent.name, () => {
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub },
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
