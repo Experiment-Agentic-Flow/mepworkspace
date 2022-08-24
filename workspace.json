@@ -93,7 +93,6 @@
     "hcui-wbs-ui": "libs/hcui/wbs/ui",
     "livecount": "apps/livecount",
     "livecount-e2e": "apps/livecount-e2e",
-    "livecount-graphical-takeoff-data-access": "libs/livecount/graphical-takeoff/data-access",
     "livecount-graphical-takeoff-feature": "libs/livecount/graphical-takeoff/feature",
     "livecount-jobs-data-access": "libs/livecount/jobs/data-access",
     "livecount-jobs-feature": "libs/livecount/jobs/feature",
