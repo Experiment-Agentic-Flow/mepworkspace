@@ -67,7 +67,7 @@ export class LoginEffects {
       ofType(LicenseActions.loadLicenseSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
+        return TermsActions.getAcceptanceTermsStatus(customer.featureOrSku, true);
       })
     )
   );
