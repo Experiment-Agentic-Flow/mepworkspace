@@ -808,17 +808,17 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'saveTakeoff');
 
-      actions$.next( 
+      actions$.next(
         EstimateTakeoffActions.saveTakeoff({
-          lineItems: lineItems,  
+          lineItems: lineItems,
           annotationGroup: annotation as AnnotationGroup,
         })
       );
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
-      effect.saveTakeoff$.subscribe(x => emits.push(x));     
-      
+      effect.saveTakeoff$.subscribe(x => emits.push(x));
+
       expect(emits[0]).toBeUndefined();
       expect(getEffectsMetadata(effect).saveTakeoff$.dispatch).toBe(false);
       expect(serviceSpy).toHaveBeenCalledTimes(1);

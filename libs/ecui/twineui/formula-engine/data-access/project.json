@@ -23,5 +23,5 @@
       "outputs": ["testreports/ecui-formula-engine-data-access"]
     }
   },
-  "schematics": {}
+  "generators": {}
 }

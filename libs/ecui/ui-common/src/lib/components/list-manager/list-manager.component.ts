@@ -206,7 +206,7 @@ export class ListManagerComponent implements OnDestroy {
     }
   }
 
-  onKeyUpList2(event: KeyboardEvent, index: number) {
+  onKeyUpList2(event: KeyboardEvent) {
     let processed = true;
     let select: number;
 
