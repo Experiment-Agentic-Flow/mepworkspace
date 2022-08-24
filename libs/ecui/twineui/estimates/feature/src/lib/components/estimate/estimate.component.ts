@@ -3122,7 +3122,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   gridCommandKeyPressed(event: KeyboardEvent) {
     if (event.key.length === 1) {
-      const keyCharacter = event.key.toUpperCase();
+      const keyCharacter = FieldUtils.toLocaleUpperCase(event.key);
       switch (keyCharacter) {
         case 'C':
           event.preventDefault();

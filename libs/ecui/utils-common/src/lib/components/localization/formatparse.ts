@@ -6,6 +6,7 @@ import { Globalize } from "@grapecity/wijmo";
 import { Translation, TranslocoService } from "@ngneat/transloco";
 import { DataType } from "../field/datatype";
 import { LocaleId } from "./LocalizationManager";
+import { FieldUtils } from "../field/field-utils";
 //import { LocaleId } from "@hcworkspace/ecui/utils-common";
 
 //import { Logger } from "../../../common/logging/Logger"
@@ -611,7 +612,7 @@ export class FormatParse {
 
     static parseBoolean(valueText: string, format: string): boolean {
         let value = false;
-        const lower = valueText.toLowerCase(); 
+        const lower = FieldUtils.toLocaleLowerCase(valueText); 
         if (lower == "true" || lower == "1" ||  lower == "x")
           value = true;
 
