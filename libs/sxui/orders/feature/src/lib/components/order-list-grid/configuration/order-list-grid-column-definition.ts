@@ -10,7 +10,7 @@ export class OrderListGridColumnDefinition {
 
   po = createColumnOptions({
     allowResizing: false,
-    caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
+    caption: this.translocoService.translate(`${this.translationBaseSelector}.po#`),
     dataField: 'po',
     sortOrder: 'asc',
     minWidth: 50
