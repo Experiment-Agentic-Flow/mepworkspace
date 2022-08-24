@@ -16,6 +16,7 @@ export class ImportOptions {
   file: any; //the file object from the file input element
   title: string;
   mapToListLabel: string;
+  mappedLabel: string;
   availableListLabel: string;
 }
 
@@ -38,10 +39,15 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
 
   private translationLanguageChanged: TranslationLanguageChanged;
 
-  okText = "OK";
+  importText = "Import";
   cancelText = "Cancel";
-  chooseFileText = "Choose File";
+  importFileNameText = "Import File Name";
+  chooseFileText = "Browse";
   hasColumnHeadingsText = "My data has column headers";
+  instructions = "Below on the left is a list of fields we detected from your import file. " +
+                  "Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option<i> from the list on the right, or select it " +
+                  "and click the Assign '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. " +
+                  "Double-click an <i>Import Field Label</i> or select it and click the Remove '&gt;&gt;' button to unassign it.";
 
   constructor(public translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -49,10 +55,12 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
   }
 
   loadTranslations() {
-    this.okText = this.translation.translate("ok");
+    this.importText = this.translation.translate("importButton");
     this.cancelText = this.translation.translate("cancel");
     this.chooseFileText = this.translation.translate("importOptions.chooseFile");
-    this.hasColumnHeadingsText = this.translation.translate("importOptions.myDataHasColumnHeaders");
+    this.importFileNameText = this.translation.translate("importOptions.importFileName");
+    this.hasColumnHeadingsText = this.translation.translate("importOptions.importFileHasAColumnHeaderRow");
+    this.instructions = this.translation.translate("importOptions.instructions");
   }
 
   languageChanged() {
@@ -80,11 +88,19 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
   onCancel() {
     this.close.emit(undefined);
   }
-
+  
   clickHasColumnHeadings(event: MouseEvent) {
     const element = event.target as HTMLInputElement;
     this.importOptions.hasColumnHeadings = element.checked;
     this.setImportColumns(this.importOptions.textData);
+  }
+
+  clickFileDisplayName(event: MouseEvent) {
+    // TODO: why isn't this getting called from (click)="clickFileDisplayName()" ?
+    const filenameElement = document.getElementById(this.id + "-import-filename") as HTMLInputElement;
+    if (filenameElement) {
+      filenameElement.click();
+    }
   }
 
   setImportColumns(text: string) {
