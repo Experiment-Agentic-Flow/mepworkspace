@@ -47,6 +47,7 @@
   "deleteButton": "Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
+  "browse": "Browse",
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
@@ -69,8 +70,10 @@
     "moveDown": "Move Down"
   },
   "importOptions": {
-    "chooseFile": "Choose File",
-    "myDataHasColumnHeaders": "My Data Has Column Headers"
+    "chooseFile": "Browse",
+    "importFileName": "Import File Name",
+    "importFileHasAColumnHeaderRow": "Import File Has A Column Header Row",
+    "instructions": "Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it."
   },
   "gridOptions": {
     "gridOptions": "Grid Options",
@@ -135,6 +138,12 @@
     "settingLevel": {
       "settingLevelLabel": "Level {{value}}",
       "settingLevelValue": "Level {{value}}"
+    },
+    "import": {
+      "importWBS": "Import WBS",
+      "columnsFromYourData": "Columns From Your Data",
+      "importFieldLabels": "Import Field Labels",
+      "fieldLabelOptions": "Field Label Options"
     }
   },
   "createCostLibrary": {
@@ -439,8 +448,9 @@
     },
     "importItems": {
       "importCostLibraryItems": "Import Cost Library Items",
-      "importFileColumns": "Import File Columns",
-      "costLibraryItemFields": "Cost Library Item Fields"
+      "columnsFromYourData": "Columns From Your Data",
+      "importFieldLabels": "Import Field Labels",
+      "fieldLabelOptions": "Field Label Options"
     },
     "editAssembly": "Edit Assembly",
     "createAssembly": {
