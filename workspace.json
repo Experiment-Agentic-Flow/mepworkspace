@@ -235,6 +235,7 @@
     "teklamep-shared-filters": "libs/teklamep/shared/filters",
     "teklamep-shared-gainsight": "libs/teklamep/shared/gainsight",
     "teklamep-shared-loading-screen": "libs/teklamep/shared/loading-screen",
+    "teklamep-shared-search-bar": "libs/teklamep/shared/search-bar",
     "teklamep-shared-single-option-list": "libs/teklamep/shared/single-option-list",
     "teklamep-shared-state": "libs/teklamep/shared/state",
     "teklamep-shared-user-info": "libs/teklamep/shared/user-info",
