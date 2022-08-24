@@ -20,8 +20,8 @@ export const environment: IEnvironment = {
     // return "http://localhost:60088";
   },
   get annotationsURI() {
-   return 'https://dev-services.trimbleplatform.ninja/annotations';
-   //return 'http://localhost:12485/annotations';
+    return 'https://dev-services.trimbleplatform.ninja/annotations';
+    //return 'http://localhost:12485/annotations';
   },
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
 

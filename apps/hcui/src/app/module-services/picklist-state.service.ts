@@ -1,7 +1,7 @@
-import { Inject, Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Observable } from 'rxjs';
+import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class PickListStateService extends StateService {

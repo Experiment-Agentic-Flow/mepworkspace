@@ -1,13 +1,13 @@
-import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, Observable, Subject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable } from 'rxjs';
 
-import { CustomerEffects } from './customer.effects';
-import { LicenseService } from '../../services/license.service';
-import * as CustomerActions from './customer.actions';
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { cold, hot } from 'jasmine-marbles';
+import { LicenseService } from '../../services/license.service';
+import * as CustomerActions from './customer.actions';
+import { CustomerEffects } from './customer.effects';
 
 describe('CustomerEffects', () => {
   let actions$: Observable<any>;
@@ -50,7 +50,7 @@ describe('CustomerEffects', () => {
           licenseType: LicenseType.EmsNamed,
           sku: 'sku-product-1',
           expiration: null,
-          uuid: ''
+          uuid: '',
         },
         {
           accountId: '222222222222',
@@ -59,10 +59,10 @@ describe('CustomerEffects', () => {
           licenseType: LicenseType.EmsPooled,
           sku: 'sku-product-2',
           expiration: null,
-          uuid: ''
+          uuid: '',
         },
       ];
-      const action = CustomerActions.LoadCustomer()
+      const action = CustomerActions.LoadCustomer();
       const outcome = CustomerActions.LoadCustomerSuccess({ customers: moqCustomers });
 
       actions$ = hot('-a', { a: action });
@@ -80,7 +80,9 @@ describe('CustomerEffects', () => {
       actions$ = hot('-ab', { a: CustomerActions.LoadCustomer(), b: CustomerActions.LoadCustomer() });
 
       const effects$ = TestBed.inject(CustomerEffects);
-      expect(effects$.loadCustomers$).toBeObservable(hot('-------a', { a: CustomerActions.LoadCustomerSuccess({ customers: [] }) }));
+      expect(effects$.loadCustomers$).toBeObservable(
+        hot('-------a', { a: CustomerActions.LoadCustomerSuccess({ customers: [] }) })
+      );
     });
 
     it('should dispatch an LoadCustomerFailure action which contains the actual error when the service returns error', () => {
@@ -130,7 +132,7 @@ describe('CustomerEffects', () => {
       licenseType: LicenseType.EmsPooled,
       sku: 'sku-product-1',
       expiration: null,
-      uuid: ''
+      uuid: '',
     };
     const effects$ = TestBed.inject(CustomerEffects);
     actions$ = hot('a', { a: CustomerActions.AutoSelectCustomer({ customer }) });

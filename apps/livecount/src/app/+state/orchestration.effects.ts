@@ -1,38 +1,36 @@
 import { Injectable } from '@angular/core';
 import {
-  AppSettingsActionTypes,
+  ApplicationSettingsFacade, AppSettingsActionTypes,
   ClearCompanySettings,
   CompanySettingsLoaded,
   CompanySettingsSaved,
   LoadCompanySettings,
-  UpdateCompanySettingsLoading,
+  UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   DrawingsActionTypes,
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,
-  UpdateCustomerForDrawingsOfEstimateSuccess,
+  UpdateCustomerForDrawingsOfEstimateSuccess
 } from '@hcworkspace/shared/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import {
   LicenseActions,
-  LicenseFacade,
+  LicenseFacade
 } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationFacade } from './orchestration.facade';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
-import { TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -47,7 +45,7 @@ export class OrchestrationEffects {
     private appSettingsFacade: ApplicationSettingsFacade,
     private tokenParserService: TokenParserService,
     private aptrinsicService: AptrinsicService,
-  ) {}
+  ) { }
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(

@@ -1,15 +1,15 @@
+import { Injectable } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { LicenseService } from './../../services/license.service';
-import { Injectable } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
 
-import * as CustomerActions from './customer.actions';
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import { of } from 'rxjs';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import * as CustomerActions from './customer.actions';
 
 @Injectable()
 export class CustomerEffects {
-  constructor(private actions$: Actions, private licenseService: LicenseService) {}
+  constructor(private actions$: Actions, private licenseService: LicenseService) { }
 
   selectCustomer$ = createEffect(() =>
     this.actions$.pipe(

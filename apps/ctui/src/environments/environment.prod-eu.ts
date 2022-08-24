@@ -13,7 +13,7 @@ export const environment: IEnvironment = {
   clientIdQ: '',
   consumerKey: '',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  licenseFeatures: [<Feature>{coreFeature:'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed}],
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: '',
   loggerURI: '',
   logoutUrl: '',

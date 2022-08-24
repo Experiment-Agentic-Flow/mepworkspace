@@ -1,36 +1,26 @@
 import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 
-import { ApplicationSettingsEffects } from './application-settings.effects';
-import {
-  LoadCompanySettings,
-  CompanySettingsLoaded,
-  BuildCompanySettings,
-  ApplicationSettingsError,
-  SelectRegionForCompanySettings,
-  SetDefaultIndustrySetting,
-  SaveCompanySettings,
-  CompanySettingsSaved,
-  SaveCompanyWbsForest,
-  SaveCompanyWbsForestSuccess,
-  SetDefaultMeasurementUnits,
-  SaveDefaultMeasurementUnitsSuccess,
-} from './application-settings.actions';
-import { CompanySettingsService } from '../services/company-settings.service';
-import { CompanySettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
-import { RegionalSettingsService } from '../services/regional-settings.service';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Router } from '@angular/router';
-import { hot, cold } from 'jasmine-marbles';
-import { DataPersistence } from '@nrwl/angular';
+import { CompanySettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
-import { ApplicationSettingsFacade } from './application-settings.facade';
+import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { AppSettingsStateService } from '../application-services/state.service';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { CompanySettingsService } from '../services/company-settings.service';
+import { RegionalSettingsService } from '../services/regional-settings.service';
+import {
+    ApplicationSettingsError, BuildCompanySettings, CompanySettingsLoaded, CompanySettingsSaved, LoadCompanySettings, SaveCompanySettings, SaveCompanyWbsForest,
+    SaveCompanyWbsForestSuccess, SaveDefaultMeasurementUnitsSuccess, SelectRegionForCompanySettings,
+    SetDefaultIndustrySetting, SetDefaultMeasurementUnits
+} from './application-settings.actions';
+import { ApplicationSettingsEffects } from './application-settings.effects';
+import { ApplicationSettingsFacade } from './application-settings.facade';
 
 describe('ApplicationSettings Effects', () => {
   let actions$: Observable<any>;
@@ -66,7 +56,7 @@ describe('ApplicationSettings Effects', () => {
     };
 
     const appSettingsStateService = MockService(AppSettingsStateService, {
-      improveIndustrySelectionEnabled$: of(false)
+      improveIndustrySelectionEnabled$: of(false),
     });
 
     const initialState = <any>{
@@ -86,13 +76,12 @@ describe('ApplicationSettings Effects', () => {
       regionSettings$: of({
         luckinsIdentifier: '1222222222222',
       }),
-
     };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        ApplicationSettingsEffects,       
+        ApplicationSettingsEffects,
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
@@ -225,7 +214,7 @@ describe('ApplicationSettings Effects', () => {
       subject.saveCompanySettings$.subscribe((d) => resultActions.push(d));
 
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
-      expect(toastServiceSpy).toHaveBeenCalledWith("en.region.industryResetSuccessfully");
+      expect(toastServiceSpy).toHaveBeenCalledWith('en.region.industryResetSuccessfully');
     });
 
     it('should return a different toast message when Industry is updated successfully and user has the improveIndustrySelection feature flag', () => {
@@ -254,7 +243,7 @@ describe('ApplicationSettings Effects', () => {
       subject.saveCompanySettings$.subscribe((d) => resultActions.push(d));
 
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
-      expect(toastServiceSpy).toHaveBeenCalledWith("en.region.industriesResetSuccessfully");
+      expect(toastServiceSpy).toHaveBeenCalledWith('en.region.industriesResetSuccessfully');
     });
 
     it('should emit ApplicationSettingsError when an error happens', () => {

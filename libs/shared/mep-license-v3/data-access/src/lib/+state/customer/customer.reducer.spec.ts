@@ -1,6 +1,6 @@
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import * as CustomerActions from './customer.actions';
-import { CustomerState, initialCustomerState, customerReducer } from './customer.reducer';
+import { customerReducer, CustomerState, initialCustomerState } from './customer.reducer';
 
 describe('Customer Reducer', () => {
   const getCustomerId = (it) => it['accountId'];

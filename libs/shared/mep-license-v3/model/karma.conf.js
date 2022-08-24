@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-mep-license-v3-model',
-      outputFile: 'shared-mep-license-v3-model.xml'
+      outputDir: '../../../../testreports/shared-mep-license-model',
+      outputFile: 'shared-mep-license-model.xml',
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/shared-mep-license-v3-model/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-mep-license-model/coverage'),
     },
   });
 };

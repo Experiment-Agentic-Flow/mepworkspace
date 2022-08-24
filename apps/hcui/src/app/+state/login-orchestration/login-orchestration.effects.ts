@@ -1,51 +1,41 @@
 import { Injectable } from '@angular/core';
-import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
-import { of } from 'rxjs';
 import {
-  AppSettingsActionTypes,
-  LoadCompanySettings,
-  CompanySettingsLoaded,
-  ClearCompanySettings,
-  CompanySettingsSaved,
-  UpdateCompanySettingsLoading,
-  ApplicationSettingsFacade,
-  SaveCompanyWbsForest,
+    ApplicationSettingsFacade, AppSettingsActionTypes, ClearCompanySettings, CompanySettingsLoaded, CompanySettingsSaved, LoadCompanySettings, SaveCompanyWbsForest, UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
+import {
+    CheckoutLicense,
+    CustomerActionTypes,
+    CustomerClaimAdded,
+    CustomerFacade,
+    CustomerSelected,
+    LicenseActionTypes,
+    LicenseFacade,
+    LoadFeatureFlagsByGroup,
+    NewCustomerSelection,
+    RequestInitialFeatureFlags,
+    RequestTrial
+} from '@hcworkspace/hcui/mep-license/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import {
-  MepAuthenticateFacade,
-  MepAuthenticateActionTypes,
-  GetSession,
+    GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade, TokenParserService
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
-import {
-  CheckoutLicense,
-  CustomerActionTypes,
-  CustomerClaimAdded,
-  CustomerFacade,
-  CustomerSelected,
-  LicenseActionTypes,
-  LicenseFacade,
-  LoadFeatureFlagsByGroup,
-  NewCustomerSelection,
-  RequestInitialFeatureFlags,
-  RequestTrial,
-} from '@hcworkspace/shared/mep-license/data-access';
-import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
-import { OrchestrationFacade } from '../orchestration.facade';
-import * as OrchestrationActions from '../orchestration.actions';
-import { TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import cloneDeep from 'lodash/cloneDeep';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import { getBrowserCultureLang } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import cloneDeep from 'lodash/cloneDeep';
+import { of } from 'rxjs';
+import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import * as OrchestrationActions from '../orchestration.actions';
+import { OrchestrationFacade } from '../orchestration.facade';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process

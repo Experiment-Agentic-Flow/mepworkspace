@@ -1,58 +1,58 @@
-import { MockService } from 'ng-mocks';
-import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, throwError, EMPTY } from 'rxjs';
+import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { Observable, of, throwError } from 'rxjs';
 
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoService } from '@ngneat/transloco';
 
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import {
   ApplicationSettings,
   DiscriminatorIndustry,
-  RegionalSettings,
+  RegionalSettings
 } from '@hcworkspace/shared/application-settings/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 
-import { RegionalSettingsService } from '../../services/regional-settings.service';
 import { ApplicationSettingsService } from '../../services/application-settings.service';
-import { ApplicationSettingsFacade } from './application-settings.facade';
-import { ApplicationSettingsEffects } from './application-settings.effects';
+import { RegionalSettingsService } from '../../services/regional-settings.service';
 import * as ApplicationSettingsActions from './application-settings.actions';
+import { ApplicationSettingsEffects } from './application-settings.effects';
+import { ApplicationSettingsFacade } from './application-settings.facade';
 
 describe('ApplicationSettingsEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
     const applicationSettingsServiceStub: ApplicationSettingsService = <any>{
-      getApplicationSettings() {},
-      saveApplicationSettings() {},
-      getUserAppData() {},
-      saveUserAppData() {},
+      getApplicationSettings() { },
+      saveApplicationSettings() { },
+      getUserAppData() { },
+      saveUserAppData() { },
     };
 
     const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-      buildSettings() {},
+      buildSettings() { },
     };
 
     const toastServiceStub: ToastService = <any>{
-      error() {},
-      success() {},
+      error() { },
+      success() { },
     };
 
     const transLocoServiceStub: TranslocoService = <any>{
-      translate() {},
+      translate() { },
     };
 
     const logsFacadeStub: LogsFacade = <any>{
-      saveLog() {},
+      saveLog() { },
     };
 
     const router: Router = <any>{
-      navigate() {},
+      navigate() { },
     };
 
     const initialState = <any>{

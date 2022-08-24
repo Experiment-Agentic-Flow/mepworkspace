@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { of, EMPTY } from 'rxjs';
 import {
-  ApplicationSettingsConfig,
-  ApplicationSettingsConfigService,
-  CompanySettingsService,
+    ApplicationSettingsConfig,
+    ApplicationSettingsConfigService,
+    CompanySettingsService
 } from '@hcworkspace/application-settings';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade, CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { MenuDefinition } from '../menu/menu-definition';
 import { MyDistributorsMenuService } from './my-distributors-menu.service';
 

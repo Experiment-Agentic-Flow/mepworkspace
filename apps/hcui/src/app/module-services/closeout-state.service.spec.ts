@@ -1,16 +1,16 @@
-import { provideMockStore } from '@ngrx/store/testing';
-import { HideSystemsService } from '../services/hide-systems.service';
-import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { CloseoutStateApiService } from './closeout-state.service';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of } from 'rxjs';
+import { HideSystemsService } from '../services/hide-systems.service';
+import { CloseoutStateApiService } from './closeout-state.service';
 
 describe('CloseoutStateService', () => {
   beforeEach(() => {
@@ -112,11 +112,11 @@ describe('CloseoutStateService', () => {
   });
 
   it('should set estimateWbsTreeList$ to value of wbsTreeList$ from the estimateFacade', () => {
-    const tree : WorkBreakdownTree = {
+    const tree: WorkBreakdownTree = {
       id: 'treeId',
       name: 'treeName',
-      color: 'red'
-    }
+      color: 'red',
+    };
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     spyOnProperty(estimatesFacade, 'wbsTreeList$').and.returnValue(of([tree]));
 
@@ -140,10 +140,10 @@ describe('CloseoutStateService', () => {
   });
 
   it('should set allDrawings$ to value of allDrawings$ from the drawingsFacade', () => {
-    const drawing : Drawing = <any>{
+    const drawing: Drawing = <any>{
       id: 'drawingId',
       name: 'drawingName',
-    }
+    };
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(of([drawing]));
 

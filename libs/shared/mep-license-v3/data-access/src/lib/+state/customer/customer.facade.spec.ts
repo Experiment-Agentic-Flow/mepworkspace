@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 
-import { CustomerFacade } from './customer.facade';
-import { customerQuery } from './customer.selectors';
-import * as CustomerActions from './customer.actions';
-import * as LicenseActions from './../license/license.actions';
-import { CustomerState, CustomerPartialState } from './customer.reducer';
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
-import { Store } from '@ngrx/store';
 import { MepLicenseConfig } from '../../config/mep-license.config';
+import * as LicenseActions from './../license/license.actions';
+import * as CustomerActions from './customer.actions';
+import { CustomerFacade } from './customer.facade';
+import { CustomerPartialState, CustomerState } from './customer.reducer';
+import { customerQuery } from './customer.selectors';
 
 describe('CustomerFacade', () => {
   const initialState: CustomerState = {
@@ -26,14 +26,19 @@ describe('CustomerFacade', () => {
   let configStub: MepLicenseConfig;
 
   beforeEach(() => {
-    createCustomer = (id: string, name = '', licenseType: LicenseType = LicenseType.EmsNamed, sku: string): Customer => ({
+    createCustomer = (
+      id: string,
+      name = '',
+      licenseType: LicenseType = LicenseType.EmsNamed,
+      sku: string
+    ): Customer => ({
       accountId: id,
       accountName: name || `name-${id}`,
       licenseType: licenseType,
       ebsAccountNumber: '',
       sku: sku,
       expiration: null,
-      uuid: ''
+      uuid: '',
     });
 
     configStub = <any>{
@@ -85,7 +90,6 @@ describe('CustomerFacade', () => {
     facade = new CustomerFacade(store, configStub);
     facade.loadAll();
 
-
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(CustomerActions.LoadCustomer());
   });
@@ -99,6 +103,6 @@ describe('CustomerFacade', () => {
     facade.selectCustomer(customerId, licenseType);
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(LicenseActions.loadLicense({ customerId ,licenseType}));
+    expect(action).toEqual(LicenseActions.loadLicense({ customerId, licenseType }));
   });
 });

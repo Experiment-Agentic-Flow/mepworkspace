@@ -1,29 +1,29 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentProviderFactory } from './content-provider.factory';
-import { of } from 'rxjs';
-import {
-  Catalog,
-  ContentProvider,
-  Discriminator,
-  DiscriminatorIndustry,
-} from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
-  AssembliesContentProvider,
-  AssemblyFavoritesContentProvider,
-  AssemblyLibraryContentProvider,
-  BuildingDataContentProvider,
-  DiscoveryNAElectricalContentProvider,
-  FavoritesContentProvider,
-  ItemLibraryContentProvider,
-  LuckinsContentProvider,
-  LuckinsIghContentProvider,
-  TopazCaElectricalContentProvider,
-  TopazUsElectricalContentProvider,
+    Catalog,
+    ContentProvider,
+    Discriminator,
+    DiscriminatorIndustry
+} from '@hcworkspace/data-models/estimate-models';
+import {
+    AssembliesContentProvider,
+    AssemblyFavoritesContentProvider,
+    AssemblyLibraryContentProvider,
+    BuildingDataContentProvider,
+    DiscoveryNAElectricalContentProvider,
+    FavoritesContentProvider,
+    ItemLibraryContentProvider,
+    LuckinsContentProvider,
+    LuckinsIghContentProvider,
+    TopazCaElectricalContentProvider,
+    TopazUsElectricalContentProvider
 } from '@hcworkspace/hcui/content-providers/feature';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { of } from 'rxjs';
+import { ContentProviderFactory } from './content-provider.factory';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
