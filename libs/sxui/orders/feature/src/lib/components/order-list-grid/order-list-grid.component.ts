@@ -6,6 +6,7 @@ import { Component, OnInit } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import * as $ from 'jquery';
 
 @Component({
   selector: 'mep-sxui-order-list-grid',
@@ -37,12 +38,13 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions.height = '100%';
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
-    //this.gridOptions.onContentReady = (event) => {
-    //  this.addNoDataText(event);
-    //}
+    this.gridOptions.onContentReady = (event) => {
+      this.addNoDataText(event);
+    }
   }
 
   private addNoDataText(event: any) {
