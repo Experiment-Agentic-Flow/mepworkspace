@@ -42,6 +42,7 @@ import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data
 import { WbsTypeServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { EstimatesFacadeStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItem } from '../../data/EstimateItem';
+import { EstimateTotalsServiceStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
@@ -87,9 +88,7 @@ describe('EstimatesComponent', () => {
         batchdelete: () => of(),
         getByEstimateId: () => of({ estimateItem: [] }),
       };
-      const estimateTotalsServiceStub = <any>{
-        getEstimateTotalsByEstimateId: () => of([]),
-      };
+
       const projectServiceStub = <any>{
         getConfigAndProjects: () => of(undefined),
         getDetails: () => of(undefined),
@@ -129,7 +128,7 @@ describe('EstimatesComponent', () => {
           WbsTypeServiceStub.provide(),
           WbsServiceStub.provide(),
           { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-          { provide: EstimateTotalsService, useFactory: () => estimateTotalsServiceStub },
+          EstimateTotalsServiceStub.provide(),
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
           {
@@ -426,7 +425,7 @@ describe('EstimatesComponent', () => {
 
     expect(component.duplicatingEstimate).toBeDefined();
     expect(component.duplicatingEstimate.sourceEstimate.id).toBe(component.estimates[0].id);
-    expect(component.duplicatingEstimate.name).toBe(component.estimates[0].name + '_1');
+
     expect(component.confirmWhat).toBe(MoreKeys.Duplicate);
     helper.mustHaveIds(['dialog-bs-confirm']);
 
