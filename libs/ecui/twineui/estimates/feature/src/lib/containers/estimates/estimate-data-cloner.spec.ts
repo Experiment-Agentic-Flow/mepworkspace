@@ -29,7 +29,7 @@ describe(EstDataCloner.name, () => {
     it('should import w/o Quant, EI and est WBS', () => {
         let dirty = false;
         subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, undefined, undefined, undefined, (res) => { dirty = res });
-        subject.clearQuantities = subject.includeItems = subject.includeWbses = false;
+        subject.clearQuantities = subject.includeItems = subject.includeTotalsPageItems = subject.includeWbses = false;
         subject.duplicate();
         expect(dirty).toBeFalsy();
     });
@@ -52,7 +52,7 @@ describe(EstDataCloner.name, () => {
         };
 
         subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, wbsSvc, undefined, undefined, () => {});
-        subject.clearQuantities = subject.includeItems = subject.includeWbses = false;
+        subject.clearQuantities = subject.includeItems = subject.includeTotalsPageItems = subject.includeWbses = false;
 
         subject.duplicate();
         expect(subject).toBeDefined();
@@ -142,7 +142,7 @@ describe(EstDataCloner.name, () => {
         // Reset
         newEst.customPayload = payload.toString();
         subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, totalsSvc, () => {});
-        subject.includeItems = subject.includeWbses = false;
+        subject.includeItems = subject.includeTotalsPageItems = subject.includeWbses = false;
         subject.duplicate();
 
         // 1 sys attr and no alter
