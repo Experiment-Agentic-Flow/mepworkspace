@@ -1,4 +1,5 @@
 import { Injectable, EventEmitter } from '@angular/core';
+import { FieldUtils } from '../field/field-utils';
 import { GermanTranslation } from './strings.de-DE';
 
 // TODO: Share it w/ other apps? Move it out of common folder which is for common controls?
@@ -18,17 +19,17 @@ export class LocaleId {
       const parts = language.split('-');
 
       // TODO: fix this naive implementation
-      this.primary = parts[0].toLowerCase();
+      this.primary = FieldUtils.toLocaleLowerCase(parts[0]);
       this.script = '';
       this.region = '';
       this.variant = '';
-      if (parts.length === 2) this.region = parts[1].toUpperCase();
+      if (parts.length === 2) this.region = FieldUtils.toLocaleUpperCase(parts[1]);
       else if (parts.length === 3) {
-        this.script = parts[1].toUpperCase();
+        this.script = FieldUtils.toLocaleUpperCase(parts[1]);
         if (this.script.length > 1)
-          this.script = this.script.substr(0, 1).toUpperCase() + this.script.substr(1).toLowerCase();
+          this.script = FieldUtils.toLocaleUpperCase(this.script.substr(0, 1)) + FieldUtils.toLocaleLowerCase(this.script.substr(1));
 
-        this.region = parts[2].toUpperCase();
+        this.region = FieldUtils.toLocaleUpperCase(parts[2]);
       }
     }
   }
