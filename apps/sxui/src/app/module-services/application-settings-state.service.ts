@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { StateService } from '@hcworkspace/shared/application-settings/feature';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
