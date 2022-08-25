@@ -3,12 +3,12 @@ import { inject, TestBed } from '@angular/core/testing';
 import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { MepLicenseConfigService } from '../config/mep-license-config-service';
-import { MepLicenseConfig } from '../config/mep-license.config';
+import { HcuiLicenseConfigService } from '../config/hcui-license-config-service';
+import { HcuiLicenseConfig } from '../config/hcui-license.config';
 import { RestLicenseService } from './rest-license.service';
 
 describe('RestLicenseService', () => {
-  const configStub: MepLicenseConfig = <any>{
+  const configStub: HcuiLicenseConfig = <any>{
     get licenseURIv2() {
       return '';
     },
@@ -35,7 +35,7 @@ describe('RestLicenseService', () => {
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         RestLicenseService,
         {
-          provide: MepLicenseConfigService,
+          provide: HcuiLicenseConfigService,
           useFactory: () => configStub,
         },
       ],
@@ -81,7 +81,7 @@ describe('RestLicenseService', () => {
         accountId: 'testId',
         accountName: 'CustomerName',
         licenseState: 1,
-        sku: 'sku',
+        featureOrSku: 'sku',
         uuid: 'uuid',
         expiration: null,
       } as Customer;
@@ -214,5 +214,30 @@ describe('RestLicenseService', () => {
 
       expect(testRequest.request.body).toEqual({ oldAccessToken: 'old-token' });
     });
+  });
+
+  it('mapCustomerResponseToCustomerModel should map corectly to the model', () => {
+    const restService: RestLicenseService = TestBed.inject(RestLicenseService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const coreFeature: any = { coreFeature: 'feature' };
+    const customerResponse: any = {
+      accountId: '123456',
+      accountName: 'test',
+      uuid: '222',
+      sku: 'feature',
+      expiration: null,
+    };
+    const expectedCustomer: Customer = {
+      accountId: '123456',
+      accountName: 'test',
+      featureOrSku: 'feature',
+      expiration: null,
+      uuid: '222',
+    };
+
+    const result = restService.mapCustomerResponseToCustomerModel(customerResponse);
+
+    expect(result).toEqual(expectedCustomer);
   });
 });

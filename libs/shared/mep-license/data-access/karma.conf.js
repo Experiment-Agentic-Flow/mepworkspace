@@ -10,12 +10,20 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-mep-license-data-access',
-      outputFile: 'shared-mep-license-data-access.xml',
+      outputDir: '../../../../testreports/shared-projects-feature',
+      outputFile: 'shared-projects-feature.xml'
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/shared-mep-license-data-access/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-projects-feature/coverage'),
+      check: {
+        global: {
+          statements: 95,
+          branches: 90,
+          functions: 95,
+          lines: 95
+        }
+      }
     },
   });
 };
