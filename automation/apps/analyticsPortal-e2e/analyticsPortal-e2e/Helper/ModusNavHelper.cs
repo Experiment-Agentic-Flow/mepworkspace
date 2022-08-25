@@ -12,7 +12,7 @@ using Xunit.Abstractions;
 namespace analyticsPortal_e2e.Helper
 {
   [ExcludeFromCodeCoverage]
-  class NavigationHelper
+  class ModusNavHelper
   {
     private WebDriverWait _webDriverWait;
     private WaitHelper _waitHelper;
@@ -26,7 +26,7 @@ namespace analyticsPortal_e2e.Helper
     private readonly HelpPage _helpPage;
     private ITestOutputHelper _output;
 
-    public NavigationHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
+    public ModusNavHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
@@ -97,7 +97,7 @@ namespace analyticsPortal_e2e.Helper
           _output.WriteLine("Invalid page");
           break;
       }
-      Thread.Sleep(1000);
+      Thread.Sleep(2000);
     }
 
     public bool VerifyPageLoaded(string targetPage)
@@ -113,7 +113,7 @@ namespace analyticsPortal_e2e.Helper
           result = _homePage.IsGoToReportsButtonDisplayed();
           break;
         case "HomeINT":
-          result = _homePage.IsAnalyticsScoreReportsDisplayed();          
+          result = _homePage.IsShowAboutInfoButtonDisplayed();          
           break;
         case "ReportsMFG":
           result = _reportsPage.IsAdsTabDisplayed();
@@ -132,8 +132,10 @@ namespace analyticsPortal_e2e.Helper
           break;
         case "HelpMFG":
         case "HelpCTR":
-        case "HelpINT":
           result = _helpPage.IsHelpPageDisplayed();
+          break;
+        case "HelpINT":
+          result = _helpPage.FindFirstUserGuideButton();
           break;
         default:
           _output.WriteLine("~~~~ Invalid case");
