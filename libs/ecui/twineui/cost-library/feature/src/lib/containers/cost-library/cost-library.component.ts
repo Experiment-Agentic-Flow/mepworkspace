@@ -247,9 +247,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.formulaRepository.reset();
 
     this.costLibraryItemsImportOptions = new ImportOptions();
-    this.costLibraryItemsImportOptions.mapToListLabel = this.translation.translate("costLibrary.importItems.importFileColumns");
-    this.costLibraryItemsImportOptions.availableListLabel = this.translation.translate("costLibrary.importItems.costLibraryItemFields");
     this.costLibraryItemsImportOptions.title = this.translation.translate("costLibrary.importItems.importCostLibraryItems");
+    this.costLibraryItemsImportOptions.mapToListLabel = this.translation.translate("costLibrary.importItems.columnsFromYourData");
+    this.costLibraryItemsImportOptions.mappedLabel = this.translation.translate("costLibrary.importItems.importFieldLabels");
+    this.costLibraryItemsImportOptions.availableListLabel = this.translation.translate("costLibrary.importItems.fieldLabelOptions");
 
     this.sub = this.route.params.subscribe((params) => {
       this.costLibraryId = params['costLibraryId'];
@@ -628,7 +629,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   importItems(options: ImportOptions) {
     const isItemsImport = true;
 
-    if (! options.file)
+    if (! options || ! options.file)
       return;
 
     const mappedFieldnames = [];
@@ -1491,11 +1492,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  costLibraryImportItemsPopupTitle: string = "Cost Library Import Items";
-
   get costLibraryItemsImportModalStyle(): { [key: string]: string } {
-    let width = 1024;
-    let height = 786;
+    let width = 990;
+    let height = 820;
     return {
       width: width + 'px',
       left: 'calc(50% - ' + width / 2 + 'px)',
