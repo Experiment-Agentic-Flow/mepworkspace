@@ -1,0 +1,221 @@
+import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+const { GROUP_TYPE, TYPE } = AnnotationsConstants;
+
+@Component({
+  selector: 'mep-annotation-style-inputs',
+  templateUrl: './annotation-style-inputs.component.html',
+  styleUrls: ['./annotation-style-inputs.component.scss'],
+})
+export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterViewInit {
+  private readonly unsubscribe$ = new Subject();
+
+  updateAnnotationStyleForm: FormGroup;
+  selectedAnnotationIds: string[];
+  groupId: string;
+  currentLinePattern: any;
+  submitted = false;
+
+  selectedAnnotations$ = combineLatest([
+    this.annotationsFacade.selectedAnnotationGroup$,
+    this.annotationsFacade.selectedAnnotationIds$,
+  ]).pipe(
+    map(([selectedAnnotationGroup, selectedAnnotationIds]) => {
+      this.selectedAnnotationIds = selectedAnnotationIds;
+      return selectedAnnotationGroup?.annotations.filter((a) => selectedAnnotationIds.includes(a.id));
+    })
+  );
+
+  get formControls(): { [key: string]: AbstractControl } {
+    return this.updateAnnotationStyleForm.controls;
+  }
+
+  get pointSize() {
+    return this.updateAnnotationStyleForm.get('pointSize');
+  }
+  get pointLabel() {
+    return this.updateAnnotationStyleForm.get('pointLabel');
+  }
+  get strokeWidth() {
+    return this.updateAnnotationStyleForm.get('strokeWidth');
+  }
+  get transparency() {
+    return this.updateAnnotationStyleForm.get('transparency');
+  }
+
+  canApplyPointSize$ = combineLatest([this.annotationsFacade.annotationGroupType$, this.selectedAnnotations$]).pipe(
+    filter(([annotationGroupType, selectedAnnotations]) => {
+      return Boolean(selectedAnnotations);
+    }),
+    map(([annotationGroupType, selectedAnnotations]) => {
+      return (
+        [GROUP_TYPE.pointGroup, GROUP_TYPE.searchResults, GROUP_TYPE.connectedLine, GROUP_TYPE.arrow].includes(
+          annotationGroupType
+        ) && selectedAnnotations[0]?.type === TYPE.circle
+      );
+    })
+  );
+
+  canApplyPointLabel$ = combineLatest([this.annotationsFacade.annotationGroupType$, this.selectedAnnotations$]).pipe(
+    filter(([annotationGroupType, selectedAnnotations]) => {
+      return Boolean(selectedAnnotations);
+    }),
+    map(([annotationGroupType, selectedAnnotations]) => {
+      return (
+        [GROUP_TYPE.pointGroup, GROUP_TYPE.searchResults, GROUP_TYPE.connectedLine].includes(annotationGroupType) &&
+        selectedAnnotations[0]?.type === TYPE.circle
+      );
+    })
+  );
+
+  canApplyStrokeWidth$ = combineLatest([this.annotationsFacade.annotationGroupType$, this.selectedAnnotations$]).pipe(
+    filter(([annotationGroupType, selectedAnnotations]) => {
+      return Boolean(selectedAnnotations);
+    }),
+    map(([annotationGroupType, selectedAnnotations]) => {
+      return (
+        [
+          GROUP_TYPE.polygonWorkspace,
+          GROUP_TYPE.rectangleWorkspace,
+          GROUP_TYPE.areaAnnotation,
+          GROUP_TYPE.polygonCircle,
+          GROUP_TYPE.connectedPolygon,
+          GROUP_TYPE.rectangle,
+          GROUP_TYPE.circle,
+          GROUP_TYPE.pointGroup,
+          GROUP_TYPE.searchResults,
+          GROUP_TYPE.connectedLine,
+          GROUP_TYPE.arrow,
+        ].includes(annotationGroupType) ||
+        (GROUP_TYPE.dimensionLine === annotationGroupType && selectedAnnotations[0]?.type === TYPE.line)
+      );
+    })
+  );
+
+  canApplyTransparency$ = this.annotationsFacade.annotationGroupType$.pipe(
+    map((groupType) => {
+      return [
+        GROUP_TYPE.polygonWorkspace,
+        GROUP_TYPE.rectangleWorkspace,
+        GROUP_TYPE.areaAnnotation,
+        GROUP_TYPE.polygonCircle,
+        GROUP_TYPE.connectedPolygon,
+        GROUP_TYPE.rectangle,
+        GROUP_TYPE.circle,
+        GROUP_TYPE.pointGroup,
+        GROUP_TYPE.searchResults,
+        GROUP_TYPE.connectedLine,
+        GROUP_TYPE.arrow,
+      ].includes(groupType);
+    })
+  );
+
+  constructor(
+    private transLoco: TranslocoService,
+    public formBuilder: FormBuilder,
+    private annotationsFacade: AnnotationsFacade
+  ) {}
+
+  ngOnInit(): void {
+    this.updateAnnotationStyleForm = new FormGroup({
+      pointSize: new FormControl({ value: 0 }, [Validators.required, Validators.min(1), Validators.max(200)]),
+      pointLabel: new FormControl({ value: '' }),
+      strokeWidth: new FormControl({ value: 0 }, [Validators.required, Validators.min(1), Validators.max(50)]),
+      transparency: new FormControl({ value: 0 }),
+    });
+
+    this.selectedAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAnnotations) => {
+      if (selectedAnnotations && selectedAnnotations.length > 0) {
+        this.groupId = selectedAnnotations[0].groupId;
+        const selectedAnnotation = selectedAnnotations[0];
+
+        if (selectedAnnotation) {
+          this.updateAnnotationStyleForm.setValue(
+            {
+              pointSize: [selectedAnnotation.radius ? selectedAnnotation.radius : 0],
+              pointLabel: [selectedAnnotation.pointText],
+              strokeWidth: [selectedAnnotation.strokeWidth],
+              transparency: [this.opacityToTransparency(selectedAnnotation.opacity)],
+            },
+            { emitEvent: false }
+          );
+        }
+      }
+    });
+  }
+
+  public ngAfterViewInit() {
+    this.pointSize.valueChanges
+      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged(), debounceTime(1000))
+      .subscribe((radius: number) => {
+        this.submitted = true;
+
+        if (this.formControls.pointSize.errors) {
+          return;
+        }
+
+        this.annotationsFacade.updateAnnotationProperties({
+          groupId: this.groupId,
+          selectedAnnotationIds: this.selectedAnnotationIds,
+          radius,
+        });
+      });
+
+    this.strokeWidth.valueChanges
+      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged(), debounceTime(1000))
+      .subscribe((strokeWidth: number) => {
+        this.submitted = true;
+
+        if (this.formControls.strokeWidth.errors) {
+          return;
+        }
+
+        this.annotationsFacade.updateAnnotationProperties({
+          groupId: this.groupId,
+          selectedAnnotationIds: this.selectedAnnotationIds,
+          strokeWidth,
+        });
+      });
+
+    this.transparency.valueChanges
+      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged(), debounceTime(1000))
+      .subscribe((transparency: number) => {
+        this.submitted = true;
+
+        if (this.formControls.transparency.errors) {
+          return;
+        }
+
+        this.annotationsFacade.updateAnnotationProperties({
+          groupId: this.groupId,
+          selectedAnnotationIds: this.selectedAnnotationIds,
+          opacity: transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1,
+        });
+      });
+
+    this.pointLabel.valueChanges
+      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged(), debounceTime(1000))
+      .subscribe((pointLabel: string) => {
+        this.annotationsFacade.updateAnnotationProperties({
+          groupId: this.groupId,
+          selectedAnnotationIds: this.selectedAnnotationIds,
+          pointText: pointLabel,
+        });
+      });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+
+  private opacityToTransparency(opacity: number) {
+    return opacity < 1 && opacity >= 0 ? ((1 - opacity) * 100).toFixed(0) : 0;
+  }
+}

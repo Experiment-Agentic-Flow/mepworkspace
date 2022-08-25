@@ -121,3 +121,21 @@ export interface LinkedView {
   linkedViewPartnerDrawingName?: string;
   linkedViewPartnerDrawingId: string
 }
+
+export interface AnnotationPropertiesToUpdate {
+  groupId: string;
+  selectedAnnotationIds?: string[];
+  baseStroke?: string;
+  baseVertexStroke?: string;
+  baseFill?: string;
+  baseStrokeDashArray?: string;
+  strokeWidth?: any;
+  styleId?: string;
+  pointText?: string;
+  circleStyle?: string;
+  opacity?: number;
+  strokeDashArray?: string;
+  symbolPointId?: string;
+  radius?: number;
+  linePattern?: any;
+}
