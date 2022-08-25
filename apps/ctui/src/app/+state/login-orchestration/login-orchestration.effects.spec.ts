@@ -212,7 +212,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action with getByTag payload set to true', () => {
-    const customer = { id: '1234', sku: 'sku22' } as any;
+    const customer = { id: '1234', featureOrSku: 'sku22' } as any;
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
