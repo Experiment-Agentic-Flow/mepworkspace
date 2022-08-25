@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/utilities/routing",
+  "sourceRoot": "libs/shared/utilities/routing/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/utilities/routing/**/*.ts",
+          "libs/shared/utilities/routing/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/utilities/routing/src/test.ts",
+        "tsConfig": "libs/shared/utilities/routing/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/utilities/routing/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-utilities-routing"]
+    },
+    "generators": {
+      "@schematics/angular:component": {
+        "style": "scss"
+      }
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}

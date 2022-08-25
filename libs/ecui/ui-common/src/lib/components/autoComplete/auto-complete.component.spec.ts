@@ -124,8 +124,9 @@ describe(AutoCompleteComponent.name, () => {
     component.fieldName = 'Test';
     component.specialCharacterErrorCode = 'fieldMustBeSpecial3';
     component.specialCharacterErrorArgs = '/^{}\\"<>|';
-
-    //component.onKeyDown({key: KeyboardEventKey.Space} as KeyboardEvent);
+    
+    component.onKeyUp({key: KeyboardEventKey.ArrowUp} as KeyboardEvent);
+    component.onKeyUp({key: KeyboardEventKey.Escape} as KeyboardEvent);
     component.onKeyDown({key: ">"} as KeyboardEvent);
     component.onKeyUp({key: ">"} as KeyboardEvent);
     fixture.detectChanges();
@@ -312,6 +313,7 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent, item);
     component.onKeyDownItem({ key: KeyboardEventKey.Escape } as KeyboardEvent, item);
+    component.onKeyDownItem({ key: KeyboardEventKey.Tab, shiftKey:true } as KeyboardEvent, item);
 
     expect(spy).toHaveBeenCalled();
   });
@@ -413,6 +415,19 @@ describe(AutoCompleteComponent.name, () => {
   it('On Destroy, remove errorcode',()=>{
     component.OnDestroy();
     expect(component.textInput.errorCode).toEqual('');
+  });
+  it('checkForClosed',()=>{
+    component.textInput.focused = false;
+    component.dropdownFocused = false;
+    component.checkForClosed();
+    expect(component.textInput.errorCode).toEqual('')
+  });
+
+  it('onFocusOut',()=>{
+      component.usedByFlexGrid= false;
+      component.dropdownFocused = false;
+      component.onFocusOut();
+      expect(component.textInput.errorCode).toEqual('')
   });
 
   afterAll(() => {

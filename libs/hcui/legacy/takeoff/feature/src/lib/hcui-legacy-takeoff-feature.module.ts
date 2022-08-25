@@ -37,7 +37,7 @@ import { HcuiLegacyLuckinsModule } from '@hcworkspace/hcui/legacy/luckinsmodule'
 import { HcuiLegacyContentDataModule } from '@hcworkspace/hcui/legacy/content-data';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthenticateGuard] }];

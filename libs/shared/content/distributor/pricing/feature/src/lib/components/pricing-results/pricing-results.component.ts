@@ -19,7 +19,7 @@ import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { Router } from '@angular/router';
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';

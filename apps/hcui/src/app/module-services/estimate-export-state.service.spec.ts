@@ -5,7 +5,8 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { EMPTY, of } from 'rxjs';
 import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcui/summary/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('EstimateExportStateService', () => {
   const closeoutFacadeStub = <any>{
@@ -14,6 +15,9 @@ describe('EstimateExportStateService', () => {
   const drawingsFacadeStub = <any>{
     allDrawings$: EMPTY,
   };
+  const licenseFacadeStub = <any>{
+    isSplitPriceLabourUnitEnabled$: EMPTY,
+  }
   const summaryServiceStub = <any>{
     getSummaryWithDrawings() {
       return;
@@ -36,6 +40,11 @@ describe('EstimateExportStateService', () => {
         {
           provide: CloseoutFacade,
           useFactory: () => closeoutFacadeStub,
+        },
+        {
+          provide: LicenseFacade,
+          useFactory: () => licenseFacadeStub,
+
         },
         { provide: SummaryService, useFactory: () => summaryServiceStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
@@ -82,9 +91,8 @@ describe('EstimateExportStateService', () => {
   });
 
   it('should getSummary on click', () => {
-    const estimateLineItemSummaryService: EstimateLineItemSummaryService = TestBed.inject(
-      EstimateLineItemSummaryService
-    );
+    const estimateLineItemSummaryService: EstimateLineItemSummaryService =
+      TestBed.inject(EstimateLineItemSummaryService);
     const getSummarySpy = spyOn(estimateLineItemSummaryService, 'getSummary');
 
     const estimateId = 'estimateId';

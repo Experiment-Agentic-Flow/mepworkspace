@@ -107,12 +107,14 @@
         </ng-container>
         <ng-template #noAsm>
           <twineworkspace-empty-state
-              [id]="id + '-noassemblies'"
-              [icon]="'empty-cl-item-asm.svg'"
-              [isHorizontal]="false"
-              maxTextWidth="300px"
-              title="{{ 'itemsContainer.noAssembliesTitle' | transloco }}"
-              [innerHtml]="translation.translate('itemsContainer.noAssembliesText') | safeHtml">
+            *ngIf="!isLoading"
+            [id]="id + '-noassemblies'"
+            [icon]="'empty-cl-item-asm.svg'"
+            [iconWidth]="'154px'"
+            [isHorizontal]="false"
+            maxTextWidth="320px"
+            title="{{ 'itemsContainer.noAssembliesTitle' | transloco }}"
+            [innerHtml]="translation.translate('itemsContainer.noAssembliesText') | safeHtml">
           </twineworkspace-empty-state>
         </ng-template>
       </div>

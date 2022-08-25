@@ -6,8 +6,7 @@ import * as OrdersActions from './orders.actions';
 import * as OrdersSelectors from './orders.selectors';
 
 import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
-
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Injectable()
 export class OrdersFacade {

@@ -11,6 +11,7 @@ import { SearchBreadcrumbComponent } from './default-components/search-breadcrum
 import { ResultsGridComponent } from './default-components/search-results/results-grid.component';
 import { CategorySelectorComponent } from './custom-components/category-selector/category-selector.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { BeginYourSearchComponent } from './default-components/begin-your-search/begin-your-search.component';
 
@@ -26,6 +27,7 @@ import { BeginYourSearchComponent } from './default-components/begin-your-search
     SharedLegacyUiModule,
     NgbTooltipModule,
     NgSelectModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
   ],
   exports: [
     SearchBarComponent,

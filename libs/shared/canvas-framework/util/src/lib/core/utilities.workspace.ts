@@ -50,7 +50,7 @@ export default class WorkspaceUtil {
       if (processingObjects.hasOwnProperty(key)) {
         let groupedAnnotations = processingObjects[key] as any[];
 
-        if (AnnotationObjectInfo.isWorkspace(groupedAnnotations[0])) {
+        if (this.annotationObjectInfo.isWorkspace(groupedAnnotations[0])) {
           const workspace = groupedAnnotations[0];
 
           objectsToSave.add(workspace);
@@ -61,7 +61,7 @@ export default class WorkspaceUtil {
           const toUpdateScale = collidingObjects.filter((ann) => {
             objectsToSave.add(ann);
 
-            if (!AnnotationObjectInfo.isWorkspace(ann)) {
+            if (!this.annotationObjectInfo.isWorkspace(ann)) {
               ann.workspaceId = workspace.id;
               return true;
             }
@@ -74,7 +74,7 @@ export default class WorkspaceUtil {
             if (collidingObjects.indexOf(outsideWorkspace) === -1) {
               objectsToSave.add(outsideWorkspace);
 
-              if (!AnnotationObjectInfo.isWorkspace(outsideWorkspace)) {
+              if (!this.annotationObjectInfo.isWorkspace(outsideWorkspace)) {
                 outsideWorkspace.workspaceId = null;
 
                 return true;
@@ -149,7 +149,7 @@ export default class WorkspaceUtil {
           : annotations;
       isInside = annotationsToCheck.every((ann) => {
         const aCoords = this.annotationObjectInfo.getAbsoluteCoords(ann);
-        return this.isPointInPolygon({ x: aCoords.left, y: aCoords.top }, workspacePoints);
+        return Calculate.isPointInPolygon({ x: aCoords.left, y: aCoords.top }, workspacePoints);
       });
     }
 
@@ -223,40 +223,4 @@ export default class WorkspaceUtil {
     return workspacePoints;
   }
 
-  private isPointInPolygon(point: { x: number; y: number }, polygonPoints: Array<{ x: number; y: number }>) {
-    let isInside = false;
-    let minX = polygonPoints[0].x,
-      maxX = polygonPoints[0].x,
-      minY = polygonPoints[0].y,
-      maxY = polygonPoints[0].y;
-
-    for (var n = 1; n < polygonPoints.length; n++) {
-      var q = polygonPoints[n];
-      minX = Math.min(q.x, minX);
-      maxX = Math.max(q.x, maxX);
-      minY = Math.min(q.y, minY);
-      maxY = Math.max(q.y, maxY);
-    }
-
-    if (point.x < minX || point.x > maxX || point.y < minY || point.y > maxY) {
-      return false;
-    }
-
-    for (let i = 0, j = polygonPoints.length - 1; i < polygonPoints.length; j = i++) {
-      const xi = polygonPoints[i].x,
-        yi = polygonPoints[i].y,
-        xj = polygonPoints[j].x,
-        yj = polygonPoints[j].y,
-        yiCond = yi > point.y,
-        yjCond = yj > point.y;
-
-      let intersect = yiCond !== yjCond && point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi;
-
-      if (intersect) {
-        isInside = !isInside;
-      }
-    }
-
-    return isInside;
-  }
 }

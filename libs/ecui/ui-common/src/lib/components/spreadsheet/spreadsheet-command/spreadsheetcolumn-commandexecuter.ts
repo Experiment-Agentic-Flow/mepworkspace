@@ -99,7 +99,7 @@ export class SpreadsheetColumnCommandExecuter extends CommandExecuter {
   public queryRemoveColumn(state: CommandState, arg?: any): boolean {
     let numberOfHiddenColumns = 0;
     this._viewState.columns.forEach(c => { if (c.hidden) numberOfHiddenColumns++ });
-
+      
     const canRemove = this._viewState.columns.length > 1 && numberOfHiddenColumns+1 < this._viewState.columns.length;
     if (state)
       state.setState(false, false, !canRemove);

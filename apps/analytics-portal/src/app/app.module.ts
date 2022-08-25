@@ -30,6 +30,7 @@ import { CarouselModule } from 'ngx-bootstrap/carousel';
 import { CollapseModule } from 'ngx-bootstrap/collapse';
 import { BsDatepickerModule, DatepickerModule } from 'ngx-bootstrap/datepicker';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { HelpComponent } from './help/help.component';
 import { HomeComponent } from './home/home.component';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -150,6 +151,7 @@ import { AlertsReportComponent } from './alerts/components/alerts-report/alerts-
     SharedDataSharingUtilModule.forRoot(dataSharingConfig),
     DatepickerModule.forRoot(),
     FormsModule,
+    NgSelectModule,
     HttpClientModule,
     ModalModule,
     PaginationModule.forRoot(),

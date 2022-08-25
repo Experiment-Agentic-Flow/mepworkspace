@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { EstimateDataService, EstimatesEffects, StateService } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateDataService, EstimatesEffects, StateService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { TranslocoService } from '@ngneat/transloco';

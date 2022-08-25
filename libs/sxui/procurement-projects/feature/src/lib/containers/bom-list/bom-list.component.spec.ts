@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
@@ -30,7 +30,7 @@ describe('BomListComponent', () => {
       ],
       declarations: [
         BomListComponent,
-        MockComponent(NavigationBreadcrumbsComponent),
+        MockComponent(MepBreadcrumbComponent),
         MockComponent(BomListGridComponent),
       ],
       providers: [
@@ -59,8 +59,8 @@ describe('BomListComponent', () => {
     fixture.detectChanges();
 
     const breadcrumbComponent = fixture.debugElement
-      .query(By.directive(NavigationBreadcrumbsComponent))
-      .injector.get(NavigationBreadcrumbsComponent);
+      .query(By.directive(MepBreadcrumbComponent))
+      .injector.get(MepBreadcrumbComponent);
 
     expect(breadcrumbComponent.breadcrumbList.length).toEqual(3);
   });
@@ -74,8 +74,8 @@ describe('BomListComponent', () => {
     fixture.detectChanges();
     component.ngOnInit();
     const breadcrumbComponent = fixture.debugElement
-      .query(By.directive(NavigationBreadcrumbsComponent))
-      .injector.get(NavigationBreadcrumbsComponent);
+      .query(By.directive(MepBreadcrumbComponent))
+      .injector.get(MepBreadcrumbComponent);
     expect(breadcrumbComponent.breadcrumbList.length).toEqual(3);
     expect(breadcrumbComponent.breadcrumbList[1].name).toEqual(undefined);
   });

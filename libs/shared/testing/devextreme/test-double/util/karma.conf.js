@@ -13,10 +13,10 @@ module.exports = function(config) {
       outputDir: '../../../../../../testreports/shared-testing-devextreme-test-double-util',
       outputFile: 'shared-testing-devextreme-test-double-util.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../../testreports/shared-testing-devextreme-test-double-util/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 98,

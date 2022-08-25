@@ -37,7 +37,7 @@ import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/drawings/feature';
-import { EstimatesConfig } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
@@ -54,7 +54,7 @@ import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/lo
 import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
@@ -153,7 +153,7 @@ import { SetJobComponent } from './set-job/set-job.component';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
-import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimates/data-access';
+import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { NothingComponent } from './nothing/nothing.component';
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent, NothingComponent],

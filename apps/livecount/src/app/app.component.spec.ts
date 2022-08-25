@@ -1,10 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  LogRocketService,
+  MepAuthenticateFacade,
+  SessionToken,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
@@ -27,15 +31,15 @@ const navigationFacadeStub = {
 };
 
 const estimationsFacadeStub = <EstimatesFacade>{
-  selectedEstimate$: of(<Estimate>{})
-}
+  selectedEstimate$: of(<Estimate>{}),
+};
 
 const licenseFacadeStub: LicenseFacade = <any>{
   license$: EMPTY,
 };
 
 const customerFacadeStub = <any>{
-  customer$: of()
+  customer$: of(),
 };
 
 const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
@@ -45,10 +49,7 @@ const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [AppComponent, MockComponent(LayoutComponent)],
       providers: [
         { provide: Store, useFactory: () => storeStub },
@@ -62,7 +63,7 @@ describe('AppComponent', () => {
           provide: LogRocketService,
           useFactory: () =>
             MockService(LogRocketService, {
-              initLogRocket(): void { },
+              initLogRocket(): void {},
             }),
         },
         {
@@ -81,8 +82,8 @@ describe('AppComponent', () => {
           provide: AptrinsicService,
           useFactory: () =>
             MockService(AptrinsicService, {
-              initializeGainsight() { },
-              aptrinsicIdentify() { }
+              initializeGainsight() {},
+              aptrinsicIdentify() {},
             }),
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -101,7 +102,6 @@ describe('AppComponent', () => {
     const app = fixture.componentInstance;
     expect(app.title).toEqual('livecount');
   });
-
 
   it('it should set title as estimate name if the menu type is Jobs', () => {
     const fixture = TestBed.createComponent(AppComponent);
@@ -159,45 +159,9 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
 
-  it('should disable gainsight tracking when logging is disabled', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
-
-    const aptrinsicService = TestBed.inject(AptrinsicService);
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
-
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-
-    expect(initializeGainsightSpy).not.toHaveBeenCalled();
-  });
-
-  it('should enable gainsight tracking when logging is enabled and send user and account details to aptrinsicIdentify ', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
-    mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
-      name: 'Test-Name',
-      email: 'Test-Email',
-    });
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
-
-    const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
-
-    const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
-    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
-
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-
-    expect(initializeGainsightSpy).toHaveBeenCalled();
-  });
 });

@@ -17,6 +17,8 @@
 */
 
 import { Injectable } from '@angular/core';
+import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-alert-view-model';
+import { ResponseModel } from 'apps/analytics-portal/src/app/models/response-model';
 import { Observable, of } from 'rxjs';
 
 @Injectable({
@@ -27,7 +29,9 @@ export class MockAlertsService {
   constructor() { }
 
   public getAlerts() {
-    return of([]);
+    const body = new ResponseModel<GetAlertViewModel[]>();
+    body.data = [];
+    return of();
   }
 
   public createAlert() {

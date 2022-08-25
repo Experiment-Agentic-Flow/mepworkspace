@@ -339,13 +339,13 @@ describe('ToolbarComponent', () => {
 
       component.tools.push(legendTool);
       selectedDrawingSubject.next({ id: 'test-drawing-id1' } as Drawing);
-      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id1' });
+      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id1' } as Drawing);
       expect(legendTool.state).toBe(false);
       expect(differentTool.state).toBe(false);
 
       (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(true);
       selectedDrawingSubject.next({ id: 'test-drawing-id2' } as Drawing);
-      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id2' });
+      expect(legendProcessor.isLegendActive).toHaveBeenCalledWith({ id: 'test-drawing-id2' } as Drawing);
       expect(legendTool.state).toBe(true);
       expect(differentTool.state).toBe(false);
     });
@@ -456,7 +456,7 @@ describe('ToolbarComponent', () => {
       spyOn(hotKeysService, 'remove');
 
       //Mock the result from the hotkeysService.hotkeys.find method
-      spyOn(hotKeysService.hotkeys, 'find').and.returnValue(<any>{ description: 'KEY-TEST' });
+      spyOn(hotKeysService.hotkeys, 'find').and.returnValue({ description: 'KEY-TEST' } as Hotkey);
       component.unbindKeys(component.tools);
       expect(hotKeysService.remove).toHaveBeenCalled();
     });

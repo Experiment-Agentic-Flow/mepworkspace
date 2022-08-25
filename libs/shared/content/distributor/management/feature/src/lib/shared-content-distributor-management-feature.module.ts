@@ -6,6 +6,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
@@ -60,6 +61,7 @@ export const distributorsFeatureRoutes: Route[] = [
     ReactiveFormsModule,
     NgSelectModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     TranslocoModule,
     DxDataGridModule,
     RouterModule,

@@ -5,7 +5,7 @@ import {
   EstimatesState,
   initialState,
   reducer as sharedEstimatesReducer,
-} from '@hcworkspace/shared/estimates/data-access';
+} from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
 

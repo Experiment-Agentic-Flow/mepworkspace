@@ -7,7 +7,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DistributorPricingComponent } from './distributor-pricing.component';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { StateService } from '../../application-services/state.service';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
@@ -48,7 +48,7 @@ describe('DistributorPricingComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [DistributorPricingComponent, StubComponent, MockComponent(NavigationBreadcrumbsComponent)],
+        declarations: [DistributorPricingComponent, StubComponent, MockComponent(MepBreadcrumbComponent)],
         providers: [
           { provide: DistributorPricingFacade, useFactory: () => mockPricingFacade },
           { provide: StateService, useFactory: () => mockStateService },
@@ -75,7 +75,7 @@ describe('DistributorPricingComponent', () => {
       await fixture.ngZone.run(() => router.navigate(['summary']));
       fixture.detectChanges();
 
-      const breadcrumbComponent = fixture.debugElement.query(By.directive(NavigationBreadcrumbsComponent));
+      const breadcrumbComponent = fixture.debugElement.query(By.directive(MepBreadcrumbComponent));
       expect(breadcrumbComponent).toBeNull();
     });
 
@@ -90,8 +90,8 @@ describe('DistributorPricingComponent', () => {
       fixture.detectChanges();
 
       const breadcrumbComponent = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
 
       expect(breadcrumbComponent.breadcrumbList).toEqual([
         {
@@ -124,8 +124,8 @@ describe('DistributorPricingComponent', () => {
       fixture.detectChanges();
 
       const breadcrumbComponent = fixture.debugElement
-        .query(By.directive(NavigationBreadcrumbsComponent))
-        .injector.get(NavigationBreadcrumbsComponent);
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
 
       expect(breadcrumbComponent.breadcrumbList).toEqual([
         {

@@ -20,7 +20,7 @@ import {
   MepAuthenticateFacade,
   MepAuthenticateActionTypes,
   GetSession,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
@@ -40,7 +40,7 @@ import {
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
-import { TokenParserService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import cloneDeep from 'lodash/cloneDeep';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';

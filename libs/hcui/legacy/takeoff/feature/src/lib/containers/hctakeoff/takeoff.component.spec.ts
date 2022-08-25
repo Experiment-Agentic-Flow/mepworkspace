@@ -38,7 +38,7 @@ import {
   DrawingSelectComponent,
   FileUploadComponent,
 } from '@hcworkspace/shared/drawings/feature';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';

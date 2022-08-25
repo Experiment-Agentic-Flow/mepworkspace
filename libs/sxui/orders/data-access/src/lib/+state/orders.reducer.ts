@@ -1,4 +1,4 @@
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
@@ -47,12 +47,12 @@ const ordersReducer = createReducer(
   })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
     const orderLines = cloneDeep(state.orderLines);
-    const orderLine =  orderLines.find((orderLine) => orderLine.id === lineId);
+    const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
     orderLine.quantity = newQuantity;
     orderLine.totalPrice = newTotalPrice;
     return {
       ...state,
-      orderLines:  orderLines,
+      orderLines: orderLines,
     };
   }),
   on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {

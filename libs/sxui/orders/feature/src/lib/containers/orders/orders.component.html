@@ -1,6 +1,6 @@
 <div class="orders-container">
   <div class="orders-navigation-breadcrumbs">
-    <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs" maxItemsShown="5"></mep-navigation-breadcrumbs>
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs" maxItemsShown="5"></mep-breadcrumb>
   </div>
 
   <div class="orders-toolbar">
@@ -10,11 +10,19 @@
 
   <div class="main-body" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
     <div class="details-container">
-      <mep-sxui-order-details (orderDetailsChanged)="onOrderDetailsChanged()"></mep-sxui-order-details>
+      <mep-sxui-order-details
+        (orderDetailsChanged)="onOrderDetailsChanged()"
+        (orderEmailToSupplierCheckChanged)="onOrderEmailToSupplierCheckChanged($event)"
+        (orderRequiredDetailsValidationChanged)="onOrderRequiredDetailsValidationChanged($event)"
+      ></mep-sxui-order-details>
     </div>
 
     <div class="order-items-container">
-      <mep-sxui-order-items (orderLineDeleted)="onOrderLineDeleted()" (orderLineChanged)="onOrderLineChanged()"></mep-sxui-order-items>
+      <mep-sxui-order-items
+        (orderLineDeleted)="onOrderLineDeleted()"
+        (orderLineChanged)="onOrderLineChanged()"
+        (orderLineQuantityValidationChanged)="onOrderLineQuantityValidationChanged($event)"
+      ></mep-sxui-order-items>
     </div>
   </div>
 </div>

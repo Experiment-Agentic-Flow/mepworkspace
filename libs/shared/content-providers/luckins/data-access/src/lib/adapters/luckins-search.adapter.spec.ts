@@ -4,10 +4,12 @@ import { LuckinsSearchAdapter } from './luckins-search.adapter';
 import {
   LuckinsSearchService,
   LuckinsDataFilter,
-  LuckinsIdentifierType
+  LuckinsIdentifierType,
+  LuckinsSearchResultsViewModel,
+  TSIUniqueIdentifierPair
 } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { CategoryFilterKeys } from '../models/category-filter-keys';
-import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import { PagedSearchParams, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 
 describe('LuckinsSearchAdapter', () => {
   const luckinsSearchServiceStub = <LuckinsSearchService>{
@@ -72,7 +74,7 @@ describe('LuckinsSearchAdapter', () => {
         // Assert
         expect(emits[0]).toEqual({ data: [{ id: '1', tsiItemCode: '1' }], totalCount: 1 });
       });
-      
+
       it('should transform the keyword search results into the expected paged results format', () => {
         const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
@@ -110,14 +112,14 @@ describe('LuckinsSearchAdapter', () => {
         subject.runPagedSearchQuery({ searchTerm: 'second-page-search', pageNumber: 2, pageSize: 1 }).subscribe();
 
         // Assert
-        expect(mockLuckinsSearchService.lookupItems).toHaveBeenCalledWith([{ tsiItemCode: '2' }]);
+        expect(mockLuckinsSearchService.lookupItems).toHaveBeenCalledWith([{ tsiItemCode: '2' }] as LuckinsSearchResultsViewModel[]);
       });
 
       it('should transform the lookup results into the expected paged results format', () => {
         const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = () =>
-          of(<any>[{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }]);
+          of([{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }] as LuckinsSearchResultsViewModel[]);
         subject.runPagedSearchQuery({ searchTerm: 'first-page-search', pageNumber: 1, pageSize: 1 }).subscribe();
         mockLuckinsSearchService.lookupItems = jasmine
           .createSpy('lookupItems')
@@ -144,28 +146,28 @@ describe('LuckinsSearchAdapter', () => {
 
         const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         subject
-          .runPagedSearchQuery(<any>{
+          .runPagedSearchQuery({
             pageSize: 10,
             pageNumber: 1,
-            filters: <any>[
+            filters:[
               { filterKey: 'filter-1', filterValue: { tSIUniqueIdentifier: '' } },
               { filterKey: 'filter-2', filterValue: { tSIUniqueIdentifier: 'filter-2-value' } }
-            ]
-          })
+            ]as any
+          }as PagedSearchParams)
           .subscribe(() => { });
         expect(luckinsSearchService.searchByCategoryFilters).not.toHaveBeenCalled();
 
         subject
-          .runPagedSearchQuery(<any>{
+          .runPagedSearchQuery({
             pageSize: 10,
             pageNumber: 1,
             searchTerm: '',
-            filters: <any>[
+            filters: [
               { filterKey: 'filter-1', filterValue: { tSIUniqueIdentifier: 'filter-1-value' } },
               { filterKey: 'filter-2', filterValue: { tSIUniqueIdentifier: 'filter-2-value' } },
               { filterKey: CategoryFilterKeys.minorRange, filterValue: { tSIUniqueIdentifier: 'filter-3-value' } }
-            ]
-          })
+            ] as SearchFilterCategory[]
+          }as PagedSearchParams)
           .subscribe(() => { });
 
         expect(luckinsSearchService.searchByCategoryFilters).toHaveBeenCalledWith(
@@ -173,7 +175,7 @@ describe('LuckinsSearchAdapter', () => {
             { tSIUniqueIdentifier: 'filter-1-value' },
             { tSIUniqueIdentifier: 'filter-2-value' },
             { tSIUniqueIdentifier: 'filter-3-value' }
-          ],
+          ] as TSIUniqueIdentifierPair[],
           jasmine.any(Number)
         );
       });
@@ -189,13 +191,13 @@ describe('LuckinsSearchAdapter', () => {
           .runPagedSearchQuery(<any>{
             pageSize: 10,
             pageNumber: 1,
-            filters: <any>[
+            filters: [
               { filterKey: 'filter-1', filterValue: { tSIUniqueIdentifier: '' } },
               { filterKey: 'filter-2', filterValue: { tSIUniqueIdentifier: 'filter-2-value' } },
               { filterKey: 'filter-3', filterValue: { tSIUniqueIdentifier: 'filter-3-value' } },
               { filterKey: CategoryFilterKeys.minorRange, filterValue: { tSIUniqueIdentifier: 'filter-4-value' } }
-            ]
-          })
+            ] as SearchFilterCategory[]
+          } as PagedSearchParams)
           .subscribe(() => { });
 
         expect(luckinsSearchService.searchByCategoryFilters).toHaveBeenCalledWith(
@@ -203,12 +205,12 @@ describe('LuckinsSearchAdapter', () => {
             { tSIUniqueIdentifier: 'filter-2-value' },
             { tSIUniqueIdentifier: 'filter-3-value' },
             { tSIUniqueIdentifier: 'filter-4-value' }
-          ],
+          ]as TSIUniqueIdentifierPair[],
           jasmine.any(Number)
         );
       });
 
-      it('should map filter category search results to paged result format', () => {        
+      it('should map filter category search results to paged result format', () => {
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.searchByCategoryFilters = jasmine
           .createSpy('searchByCategoryFilters')
@@ -222,14 +224,14 @@ describe('LuckinsSearchAdapter', () => {
         const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         let pagedresults;
         subject
-          .runPagedSearchQuery(<any>{
+          .runPagedSearchQuery({
             pageSize: 10,
             pageNumber: 1,
             filters: <any>[
               { filterKey: 'filter-1', filterValue: { tSIUniqueIdentifier: '' } },
               { filterKey: CategoryFilterKeys.minorRange, filterValue: { tSIUniqueIdentifier: 'filter-2-value' } }
-            ]
-          })
+            ]as SearchFilterCategory[]
+          }as PagedSearchParams)
           .subscribe(results => (pagedresults = results));
 
         expect(pagedresults).toEqual({
@@ -426,12 +428,12 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
             },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
-              }
+              }as any
             ]
           )
           .subscribe(filters => { });
@@ -469,12 +471,12 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
             },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
-              }
+              } as any
             ]
           )
           .subscribe(results => (filters = results));
@@ -505,12 +507,12 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
             },
             [
-              <any>{
+             {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
-              }
+              } as any
             ]
           )
           .subscribe(results => (filters = results));
@@ -544,13 +546,13 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
             },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -580,13 +582,13 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
             },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -616,13 +618,13 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
             },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -640,18 +642,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.commodityCodeMajor,
-            <any>{
+           {
               tSIUniqueIdentifier: 'commodity-major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
-            },
+            } as TSIUniqueIdentifierPair,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(filters => { });
 
@@ -691,18 +693,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.commodityCodeMajor,
-            <any>{
+            {
               tSIUniqueIdentifier: 'commodity-major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
-            },
+            }as TSIUniqueIdentifierPair,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -731,18 +733,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.commodityCodeMajor,
-            <any>{
+           {
               tSIUniqueIdentifier: 'commodity-major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
-            },
+            }as TSIUniqueIdentifierPair,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -774,18 +776,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.commodityCodeMajor,
-            <any>{
+            {
               tSIUniqueIdentifier: 'commodity-major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
-            },
+            } as TSIUniqueIdentifierPair,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -814,18 +816,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.commodityCodeMajor,
-            <any>{
+            {
               tSIUniqueIdentifier: 'commodity-major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
-            },
+            }as any,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -854,18 +856,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.commodityCodeMajor,
-            <any>{
+            {
               tSIUniqueIdentifier: 'commodity-major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
-            },
+            } as any,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -888,19 +890,19 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MINOR
             },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               },
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-major-range-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(filters => { });
 
@@ -951,19 +953,19 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MINOR
             },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               },
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-major-range-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1001,19 +1003,19 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MINOR
             },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               },
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-major-range-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1054,19 +1056,19 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MINOR
             },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               },
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-major-range-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1104,19 +1106,19 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MINOR
             },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               },
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-major-range-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1154,19 +1156,19 @@ describe('LuckinsSearchAdapter', () => {
               tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MINOR
             },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
                 }
               },
-              <any>{
+             {
                 filterValue: {
                   tSIUniqueIdentifier: 'commodity-major-range-identifer',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_MAJOR
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1310,13 +1312,13 @@ describe('LuckinsSearchAdapter', () => {
             CategoryFilterKeys.manufacturer,
             { tSIUniqueIdentifier: 'identifier', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(filters => { });
 
@@ -1342,13 +1344,13 @@ describe('LuckinsSearchAdapter', () => {
             CategoryFilterKeys.manufacturer,
             { tSIUniqueIdentifier: 'identifier', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
-              }
-            ]
+               }
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1372,13 +1374,13 @@ describe('LuckinsSearchAdapter', () => {
             CategoryFilterKeys.manufacturer,
             { tSIUniqueIdentifier: 'identifier', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1405,13 +1407,13 @@ describe('LuckinsSearchAdapter', () => {
             CategoryFilterKeys.manufacturer,
             { tSIUniqueIdentifier: 'identifier', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1435,13 +1437,13 @@ describe('LuckinsSearchAdapter', () => {
             CategoryFilterKeys.manufacturer,
             { tSIUniqueIdentifier: 'identifier', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1465,13 +1467,13 @@ describe('LuckinsSearchAdapter', () => {
             CategoryFilterKeys.manufacturer,
             { tSIUniqueIdentifier: 'identifier', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER },
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: '',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1489,18 +1491,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.majorRange,
-            <any>{
+            {
               tSIUniqueIdentifier: 'major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR
-            },
+            } as any,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'manufacturer-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(filters => { });
 
@@ -1538,18 +1540,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.majorRange,
-            <any>{
+            {
               tSIUniqueIdentifier: 'major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR
-            },
+            } as any,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'manufacturer-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1578,18 +1580,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.majorRange,
-            <any>{
+            {
               tSIUniqueIdentifier: 'major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR
-            },
+            } as any,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'manufacturer-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1621,18 +1623,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.majorRange,
-            <any>{
+            {
               tSIUniqueIdentifier: 'major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR
-            },
+            } as any,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'manufacturer-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1661,18 +1663,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.majorRange,
-            <any>{
+            {
               tSIUniqueIdentifier: 'major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR
-            },
+            } as any,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'manufacturer-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 
@@ -1701,18 +1703,18 @@ describe('LuckinsSearchAdapter', () => {
         subject
           .loadFilterSubCategories(
             CategoryFilterKeys.majorRange,
-            <any>{
+            {
               tSIUniqueIdentifier: 'major-range-identifier',
               tSIUniqueIdentifierType: LuckinsIdentifierType.PRODUCT_RANGE_MAJOR
-            },
+            }as any,
             [
-              <any>{
+              {
                 filterValue: {
                   tSIUniqueIdentifier: 'manufacturer-identifier',
                   tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
                 }
               }
-            ]
+            ] as SearchFilterCategory[]
           )
           .subscribe(results => (filters = results));
 

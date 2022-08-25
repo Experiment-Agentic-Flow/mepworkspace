@@ -43,6 +43,7 @@ describe('EstimateClItemRowComponent', () => {
     itemDto.costs = { [costTypes[0].code]: costDto, [costTypes[1].code]: costDto1};
     const bli = BrowserListItem.createFromItemDto(itemDto, "");
     const addEstimateTakeoffItem = bli.toAddEstimateTakeoffItem();
+    component.setData = addEstimateTakeoffItem;
     
     component.costTypeCodeToIcons = {};
     component.setData = addEstimateTakeoffItem;

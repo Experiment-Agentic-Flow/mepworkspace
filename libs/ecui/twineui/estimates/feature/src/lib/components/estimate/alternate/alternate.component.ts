@@ -65,7 +65,7 @@ export class AlternateComponent {
     }
 
     private languageChanged() {
-        this.baseEstimateLabel = this.translation.translate("estimates.estimate.alternate.baseEstimate");
+        this.baseEstimateLabel = this.translation.translate("estimates.estimate.alternate.baseEstimateName");
         this.addMenuItems.clear();
 
         let item = new DropdownItem(this.translation.translate('estimates.estimate.alternate.estimateLevel'));

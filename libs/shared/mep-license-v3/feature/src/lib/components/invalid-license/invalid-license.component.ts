@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-invalid-license',
@@ -8,10 +8,9 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
   encapsulation: ViewEncapsulation.None,
 })
 export class InvalidLicenseComponent {
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) { }
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
 
   logout() {
     this.mepAuthenticateFacade.logout();
   }
-
 }

@@ -6,8 +6,9 @@ import { ColumnPopupComponent } from './column-popup.component';
 import { DataType, FieldFormat, FieldFormatMode } from "@hcworkspace/ecui/utils-common";
 import { HttpClientModule } from '@angular/common/http';
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
-import { UiCommonModule, ViewColumnInfo, ViewInfoKeys, ColumnInfoOperations } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { UiCommonModule, ViewColumnInfo, ViewInfoKeys, ColumnInfoOperations, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 describe(ColumnPopupComponent.name, () => {
   let component: ColumnPopupComponent;
@@ -22,13 +23,22 @@ describe(ColumnPopupComponent.name, () => {
     // };
 
     TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
+      imports: [FormsModule, MatIconModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule, HttpClientModule],
       declarations:[ColumnPopupComponent],
       providers: [
        // { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: TwinePersistConfigService, useValue: {} }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -126,15 +136,21 @@ describe(ColumnPopupComponent.name, () => {
     component.init(ColumnInfoOperations.EditColumnFormat, columns[1], 1);
     component.formatChanged('Number.4');
     component.formatDecimalChanged('Decimal.16');
+    component.formatDecimalChanged('Decimal');
     ['left', 'right', 'center'].forEach(key => component.formatAlignmentChanged(key));
     component.onOk();
-
+    component.formatChanged('Number.9');
     component.init(ColumnInfoOperations.EditColumnFormat, columns[2], 2);
     component.formatChanged('Boolean.Y');
     component.onOk();
 
     component.init(ColumnInfoOperations.EditColumnLabel, columns[0], 0);
     component.name.value = 'New Code';
+    component.onOk();
+
+    component.init(ColumnInfoOperations.EditColumnLabel, columns[0], 0);
+    component.name.value = 'columnLabel';
+    component.columnInfo.label = 'columnLabel'
     component.onOk();
 
     component.columnInfoAlign = 'right';
@@ -149,6 +165,10 @@ describe(ColumnPopupComponent.name, () => {
     component.onOk();
     expect(component.columnInfo.align).toBe('left');
 
+    component.columnInfoAlign = undefined;
+    component.init(ColumnInfoOperations.EditColumnFormat, columns[2], 2);
+    component.onOk();
+
     component.init(ColumnInfoOperations.EditColumnFormat, columns[3], 3);
     component.formatDateTimeChanged('Date.D1');
     component.onCancel();
@@ -156,5 +176,21 @@ describe(ColumnPopupComponent.name, () => {
     component.formatDateTimeChanged('Date.DI');
     component.formatDateTimeChanged('Time.T1');
     component.formatDateTimeChanged('Time.TI');
+    const spy = spyOn(component,'onOk')
+    component.onKeyUpInput({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    expect(spy).toHaveBeenCalled()
+
+    component.onKeyUpInput({ key: KeyboardEventKey.Space } as KeyboardEvent);
+
+    const spy1 = spyOn(component,'onCancel')
+    component.onKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+    expect(spy1).toHaveBeenCalled()
+    component.onKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);
   })
+  it('else part for formatAlignmentChanged', () => {
+    component.operation =undefined;
+    component.formatChanged('Number.4');
+    component.formatDateTimeChanged("a");
+    component.formatDecimalChanged('Decimal.16');
+    ['left', 'right', 'center'].forEach(key => component.formatAlignmentChanged(key));})
 });

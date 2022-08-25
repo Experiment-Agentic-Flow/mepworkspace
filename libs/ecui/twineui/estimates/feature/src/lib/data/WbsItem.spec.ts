@@ -129,29 +129,8 @@ describe('WbsItem', () => {
     const wbsItem = recs[0];
 
     wbsItem.quantity = 3;
-    wbsItem.unitCost = 4;
-    wbsItem.total = 0;
-    wbsItem.recalcOnFieldChange(WbsItem.nameof('quantity'), undefined, undefined);
-    expect(wbsItem.total).toBe(12);
-
-    wbsItem.quantity = 3;
-    wbsItem.unitCost = 4;
-    wbsItem.total = 0;
-    wbsItem.recalcOnFieldChange(WbsItem.nameof('unitCost'), undefined, undefined);
-    expect(wbsItem.total).toBe(12);
-
-    wbsItem.quantity = 3;
-    wbsItem.unitCost = 0;
-    wbsItem.total = 24;
-    wbsItem.recalcOnFieldChange(WbsItem.nameof('total'), undefined, undefined);
-    expect(wbsItem.unitCost).toBe(8);
-
-    wbsItem.quantity = 0;
-    wbsItem.unitCost = 0;
     wbsItem.total = 12;
-    wbsItem.recalcOnFieldChange(WbsItem.nameof('total'), undefined, undefined);
-    expect(wbsItem.quantity).toBe(1);
-    expect(wbsItem.unitCost).toBe(12);
+    expect(wbsItem.unitCost).toBe(4);
   });
 
   it('fieldChangeAllowed', () => {

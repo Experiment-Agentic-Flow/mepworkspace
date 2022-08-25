@@ -1,0 +1,265 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { inject, TestBed } from '@angular/core/testing';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { of, throwError } from 'rxjs';
+import { HttpInterceptService } from './httpintercept.service';
+
+describe('HttpInterceptService', () => {
+  beforeEach(() => {
+    const logsFacade: LogsFacade = <any>{
+      saveLog: () => {},
+    };
+    const mepAuthenticateFacade: MepAuthenticateFacade = <any>{
+      token$: of(),
+    };
+    const licenseFacade: LicenseFacade = <any>{
+      license$: of(),
+    };
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      providers: [
+        HttpInterceptService,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
+        { provide: LogsFacade, useFactory: () => logsFacade },
+      ],
+    });
+  });
+
+  it('should be created', inject([HttpInterceptService], () => {
+    const subject = TestBed.inject(HttpInterceptService);
+    expect(subject).toBeTruthy();
+  }));
+
+  it('should set skipIntercept based on header values and handle the case of skipIntercept', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.token$ = of('auth-token');
+
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.license$ = of(null);
+
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+
+    const fakeRequest = <any>{
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
+      headers: {
+        has: (value) => value === 'skipIntercept',
+        delete() {},
+      },
+    };
+
+    const hasSpy = spyOn(fakeRequest.headers, 'has').and.callThrough();
+    const headerDeleteSpy = spyOn(fakeRequest.headers, 'delete');
+
+    const translation = TestBed.inject(TranslocoService);
+    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.and.returnValue('fr-CH');
+
+    const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
+    subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
+      () => {},
+      () => {}
+    );
+
+    expect(hasSpy).toHaveBeenCalledWith('skipIntercept');
+    expect(headerDeleteSpy).toHaveBeenCalled();
+  });
+
+  it('should include authentication credentials for all http requests', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.token$ = of('auth-token');
+
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.license$ = of(null);
+
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+
+    const fakeRequest = {
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
+    } as any;
+
+    const translation = TestBed.inject(TranslocoService);
+    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.and.returnValue('fr-CH');
+
+    const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
+    subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
+      () => {},
+      () => {}
+    );
+
+    expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
+      {
+        setHeaders: {
+          Authorization: 'Bearer auth-token',
+          'Accept-Language': 'fr-CH',
+        },
+      },
+    ]);
+  });
+
+  it('should include Bearer in the authentication credentials for all http requests', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.token$ = of('test-token');
+
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.license$ = of(null);
+
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+
+    const fakeRequest = {
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
+    } as any;
+
+    const translation = TestBed.inject(TranslocoService);
+    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    const activeLanguage = 'en-US';
+    activeLangSpyOn.and.returnValue(activeLanguage);
+
+    const subject = TestBed.inject(HttpInterceptService);
+    subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
+      () => {},
+      () => {}
+    );
+
+    expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
+      {
+        setHeaders: {
+          Authorization: 'Bearer test-token',
+          'Accept-Language': activeLanguage,
+        },
+      },
+    ]);
+  });
+
+  // // See note on licence in ts file for why this has been disabled.
+  // xit('should include license credentials for all http requests when present', () => {
+  //   const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+  //   mepAuthenticateFacade.token$ = of('auth-token');
+
+  //   const licenseFacade = TestBed.inject(LicenseFacade);
+  //   licenseFacade.license$ = of(<any>{ id: 'license-id' });
+
+  //   const nextHandlerStub = { handle: () => { } };
+  //   nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+  // const fakeRequest = {
+  //   clone(request) {
+  //     return { ...request };
+  //   },
+  //   url: 'testURI',
+  // } as any;
+
+  //   const translation = TestBed.inject(TranslocoService);
+  //   const activeLangSpyOn = spyOn(translation, 'getActiveLang');
+  //   activeLangSpyOn.and.returnValue('de-CH');
+
+  //   const subject = TestBed.inject(HttpInterceptService);
+  //   subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
+  //     () => { },
+  //     () => { }
+  //   );
+
+  // expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
+  //   {
+  //     setHeaders: {
+  //       ['x-licenseid']: 'license-id',
+  //       Authorization: 'Bearer auth-token',
+  //       'Accept-Language': 'de-CH',
+  //     },
+  //   },
+  // ]);
+  // });
+
+  it('should NOT log authentication http request failures', () => {
+    const logsFacade = TestBed.inject(LogsFacade);
+    const logSpy = spyOn(logsFacade, 'saveLog');
+
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine
+      .createSpy('handle')
+      .and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+
+    const fakeRequest = {
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
+    } as any;
+
+    const subject = TestBed.inject(HttpInterceptService);
+    subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
+      () => {},
+      () => {}
+    );
+
+    expect(logSpy).not.toHaveBeenCalled();
+  });
+
+  it('should NOT log error for http status code 400', () => {
+    const logsFacade = TestBed.inject(LogsFacade);
+    const logSpy = spyOn(logsFacade, 'saveLog');
+
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine
+      .createSpy('handle')
+      .and.returnValue(throwError(new HttpErrorResponse({ status: 400 })));
+
+    const fakeRequest = {
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
+    } as any;
+
+    const subject = TestBed.inject(HttpInterceptService);
+    subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
+      () => {},
+      () => {}
+    );
+
+    expect(logSpy).not.toHaveBeenCalled();
+  });
+
+  it('should log all non authentication related http request failures', () => {
+    const logsFacade = TestBed.inject(LogsFacade);
+    const logSpy = spyOn(logsFacade, 'saveLog');
+
+    const nextHandlerStub = { handle: () => {} };
+    nextHandlerStub.handle = jasmine
+      .createSpy('handle')
+      .and.returnValue(throwError(new HttpErrorResponse({ status: 500 })));
+
+    const fakeRequest = {
+      clone(request) {
+        return { ...request };
+      },
+      url: 'testURI',
+    } as any;
+
+    const subject = TestBed.inject(HttpInterceptService);
+    subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
+      () => {},
+      () => {}
+    );
+
+    expect(logSpy).toHaveBeenCalled();
+  });
+});

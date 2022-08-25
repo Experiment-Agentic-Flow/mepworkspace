@@ -325,7 +325,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
             event.repriceDetails.estimateItems = estimateItemsForRepricing;
             this.setUserAppData(event.repriceDetails.fieldNames);
 
-            const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters);
+            const repriceCostLibraryItem = new RepriceCostLibraryItem(this._itemService, this._costTypeService,this._costLibraryFacade, this._modalAdapters, this.translation);
             //repriceCostLibraryItem.applyCLItemsRepricing(event.repriceEstimateItemDetails);
             repriceCostLibraryItem.getRepricedCLItemsObservable$.subscribe((result) => {
               const message = this.translation.translate<string>('estimates.snackbar.costLibraryItemsUpdated', {

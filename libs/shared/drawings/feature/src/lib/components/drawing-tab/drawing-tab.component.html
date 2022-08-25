@@ -47,7 +47,7 @@
                     </span>
                   </div>
               </div>
-              <div class="drawing-option-newTab" *ngIf="item.isDigitalDrawing && enableDetachedWindows$ | async">
+              <div class="drawing-option-newTab" *ngIf="!detachedMode && item.isDigitalDrawing && enableDetachedWindows$ | async">
                 <a (click)="detachWindow(item.id)" target="_blank">
                   <i class="ticons ticons-launch" id="detachedWindow{{index}}">
                   </i>

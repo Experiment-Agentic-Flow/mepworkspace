@@ -210,17 +210,13 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       // isSingleCell means cells.length === 1
       const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
       const col = this.viewState.getColumnAtIndex(cells[0].colIndex);
-      if (
-        ViewRow.isDataItemRow(row) &&
-        row.dataItem instanceof EstimateItem &&
-        !(row.dataItem instanceof EstimateItemParentFooter) &&
-        !(row.dataItem instanceof EstimateItemGroupRow)
-      ) {
+      if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimatingEntity) {
         canDelete = row.dataItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellDelete);
       }
     }
 
-    if (state) state.isDisabled = !canDelete;
+    if (state) 
+      state.isDisabled = !canDelete;
 
     return canDelete;
   }
@@ -255,18 +251,13 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
       const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
       const col = this.viewState.getColumnAtIndex(cells[0].colIndex);
-      if (
-        row &&
-        ViewRow.isDataItemRow(row) &&
-        row.dataItem instanceof EstimateItem &&
-        !(row.dataItem instanceof EstimateItemParentFooter) &&
-        !(row.dataItem instanceof EstimateItemGroupRow)
-      ) {
+      if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimatingEntity) {
         canCut = row.dataItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellCut);
       }
     }
 
-    if (state) state.isDisabled = !canCut;
+    if (state) 
+      state.isDisabled = !canCut;
 
     return canCut;
   }

@@ -1,7 +1,7 @@
 import { Observable } from 'rxjs';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
 
 export abstract class StateService {

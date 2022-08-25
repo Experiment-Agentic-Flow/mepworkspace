@@ -2,8 +2,8 @@ Feature: CustomItem
 	Create and commit custom item tests
 
 Scenario: Estimator creates and commits custom items
-	Given the user for <regionIndustry> has logged in
-	And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
 	When the estimator creates and commits custom items with following data:
 		| itemDescription | catalogueNumber | itemIs      | quantity | sizeOne | sizeTwo | sizeThree | itemType  | manufacturer  | price | priceLaborUnit | labor |
@@ -12,30 +12,30 @@ Scenario: Estimator creates and commits custom items
 	Then the custom item is created
   	Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Estimator cancels create and commit custom item
-	Given the user for <regionIndustry> has logged in
-	And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator has Create and Commit Custom Item slider open
 	When the estimator cancels the creation of custom item
 	Then the custom item slider is closed 
 
-	Examples:
+ 	Examples:
 		| regionIndustry |
-		| CAElec         |
-		| CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |

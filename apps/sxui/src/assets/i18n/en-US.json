@@ -23,6 +23,7 @@
   },
   "leftNavigation": {
     "projects": "Projects",
+    "myOrders": "My Orders",
     "mySuppliers": "My Suppliers"
   },
   "yesDelete": "Yes, Delete",

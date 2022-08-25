@@ -187,7 +187,7 @@ describe('AutocountRepeatSearchComponent', () => {
     it('should call SearchResultService to get title of search result', () => {
       initComponent();
       component.getSearchTitle({} as SearchResult);
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({});
+      expect(searchResultService.getSearchTitle).toHaveBeenCalledWith({} as any);
     });
   });
 

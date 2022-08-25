@@ -1,9 +1,9 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharedEstimatesModelModule } from '@hcworkspace/shared/estimates/model';
+import { SharedEstimatesModelModule } from '@hcworkspace/shared/estimating/estimates/model';
 
 @NgModule({
   imports: [CommonModule, SharedEstimatesModelModule],
-  exports: [SharedEstimatesModelModule]
+  exports: [SharedEstimatesModelModule],
 })
 export class HcuiEstimatesModelModule {}

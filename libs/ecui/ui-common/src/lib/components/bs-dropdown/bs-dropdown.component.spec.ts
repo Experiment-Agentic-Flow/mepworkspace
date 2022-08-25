@@ -99,6 +99,7 @@ describe(BsDropdownComponent.name, () => {
     component.itemsSource = available;
     component.ngOnChanges({ itemsSource: <any>{ currentValue: available } });
     expect(component.itemsSource.length).toBe(3);
-    component.ngOnChanges({ itemsSource: undefined });
+    component.ngOnChanges({ itemsSource: <any>{ currentValue: undefined } });
+    expect(component.itemsSource.length).toBe(3);
   });
 });
