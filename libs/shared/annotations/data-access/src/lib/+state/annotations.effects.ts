@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanvasCommandRequest, linePatternMap } from '@hcworkspace/data-models/estimate-models';
 import {
   AnnotationGroup,
+  AnnotationPropertiesToUpdate,
   MultiPageRunProperties,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId
@@ -435,6 +436,15 @@ export class AnnotationsEffects {
     })
   ));
 
+  updateAnnotationProperties = createEffect(() =>  this.actions$.pipe(
+    ofType(AnnotationActions.updateAnnotationProperties),
+    concatMap((action) => {
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateAnnotationProperties, action.payload);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ))
+
   annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationStyleChanged),
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
@@ -447,18 +457,13 @@ export class AnnotationsEffects {
         pointStyle: circleStyle,
         pointColor: baseVertexStroke,
         pointSize: radius,
-        highlighterColor,
-        highlighterWidth,
-        transparency,
         pointText,
         opacity
       } = selectedStyle;
 
       const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
-      const commandArgs = {
+      const commandArgs: AnnotationPropertiesToUpdate = {
         groupId: selectedAnnotation.id,
-        highlighterColor,
-        highlighterWidth,
         strokeWidth,
         baseVertexStroke,
         baseFill,
@@ -468,13 +473,11 @@ export class AnnotationsEffects {
         circleStyle,
         radius,
         opacity,
-        transparency,
         pointText,
         symbolPointId: selectedStyle.symbolPointId
       };
-      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
-      command.executeImmediately = true;
-      return of(AnnotationActions.setActiveCanvasCommand(command));
+
+      return of(AnnotationActions.updateAnnotationProperties(commandArgs));
     })
   ));
 

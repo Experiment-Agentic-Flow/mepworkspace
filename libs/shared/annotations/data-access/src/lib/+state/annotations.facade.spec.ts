@@ -493,7 +493,7 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       const emits = [];
-      subject.annotationType$.subscribe((result) => emits.push(result));
+      subject.annotationGroupType$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual('test-type');
     });
   });
