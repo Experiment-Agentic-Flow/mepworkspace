@@ -246,7 +246,7 @@ describe('LoginEffects', () => {
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on LicenseActions.loadLicenseSuccess action with getByTag payload set to true', () => {
-    customerFacade.customer$ = of({ accountId: 'test', licenseType: 1, sku: 'sku22' } as Customer);
+    customerFacade.customer$ = of({ accountId: 'test', licenseType: 1, featureOrSku: 'sku22' } as Customer);
     const trimbleLicense: TrimbleLicense = {
       id: 'id-license',
       accountName: 'account-name',
