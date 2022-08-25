@@ -87,6 +87,7 @@ libs/luckinsmodule/	                                              @@EstimationGr
 libs/persist/                                                     @@EstimationGroup
 libs/share/                                                       @@EstimationGroup
 libs/shared/	                                                    @@EstimationGroup
+libs/shared/mep-license/	                                        @@EstimationGroup
 libs/shared/annotations/	                                        @@Panthers @@Phoenix @@Galaxy
 libs/shared/drawings                                                @@EstimationGroup @@Galaxy
 libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
