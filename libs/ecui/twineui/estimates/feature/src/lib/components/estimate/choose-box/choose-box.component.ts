@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, ViewChildren, QueryList, AfterViewInit } from '@angular/core';
-import { FocusHelper } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common';
 import { BsComboBoxComponent } from 'libs/ecui/ui-common/src/lib/components/bs-combobox/bs-combobox.component';
 
 //callback interfaces
@@ -201,10 +201,10 @@ export class ChooseBoxComponent implements AfterViewInit {
 
     if (text) {
       //filter the list
-      const t = text.toLowerCase();
+      const t = FieldUtils.toLocaleLowerCase(text);
       let ix = 0;
       const filteredlist = this.unfilteredlists[list].filter(c => {
-        const choice = c.toLowerCase();
+        const choice = FieldUtils.toLocaleLowerCase(c);
         const include = (ix === 0 && this.dontFilterFirstChoice) || choice.includes(t);
         ++ix;
         return include;
