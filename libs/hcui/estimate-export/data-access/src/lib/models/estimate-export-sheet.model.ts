@@ -42,23 +42,25 @@ export interface FinalPricingSheetTemplate {
 }
 
 export interface DrawingsSheetTemplate {
-  drawingName: ColumnTemplate,
-  uploadedDate: ColumnTemplate
+  drawingName: ColumnTemplate;
+  uploadedDate: ColumnTemplate;
 }
 
 export interface BomSheetTemplate {
-  itemType: ColumnTemplate,
-  catalogNumber: ColumnTemplate,
-  itemDescription: ColumnTemplate,
-  size: ColumnTemplate,
-  manufacturer: ColumnTemplate,
-  vendor: ColumnTemplate,
-  quantity: ColumnTemplate,
-  price: ColumnTemplate,
-  discountMultiplier: ColumnTemplate,
-  netPrice: ColumnTemplate,
-  priceLaborUnit: ColumnTemplate,
-  labor: ColumnTemplate,
-  totalPrice: ColumnTemplate,
-  totalLabor: ColumnTemplate,
+  itemType: ColumnTemplate;
+  catalogNumber: ColumnTemplate;
+  itemDescription: ColumnTemplate;
+  size: ColumnTemplate;
+  manufacturer: ColumnTemplate;
+  vendor: ColumnTemplate;
+  quantity: ColumnTemplate;
+  price: ColumnTemplate;
+  discountMultiplier: ColumnTemplate;
+  netPrice: ColumnTemplate;
+  priceLaborUnit: ColumnTemplate;
+  priceUnit: ColumnTemplate;
+  laborUnit: ColumnTemplate;
+  labor: ColumnTemplate;
+  totalPrice: ColumnTemplate;
+  totalLabor: ColumnTemplate;
 }

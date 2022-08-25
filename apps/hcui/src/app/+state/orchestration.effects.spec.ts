@@ -949,7 +949,7 @@ describe('Orchestration effects', () => {
         <any>{ itemDescription: 'Bend 2' },
       ];
       actions$ = hot('a', {
-        a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
+        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
           estimateLineItem: estimateLineItem,
           automaticFittings: automaticFittings,
         }),
@@ -982,7 +982,7 @@ describe('Orchestration effects', () => {
         <any>{ itemDescription: 'Bend 2' },
       ];
       actions$ = hot('a', {
-        a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
+        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
           estimateLineItem: estimateLineItem,
           automaticFittings: automaticFittings,
         }),

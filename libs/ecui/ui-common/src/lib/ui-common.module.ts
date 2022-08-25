@@ -98,6 +98,7 @@ export const uiCommonRoutes: Route[] = [
   { path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] },
 ];
 import { AutosizeModule } from 'ngx-autosize';
+import { TablePopupComponent } from './components/spreadsheet/table-popup/table-popup.component';
 
 @NgModule({
   imports: [
@@ -195,6 +196,8 @@ import { AutosizeModule } from 'ngx-autosize';
     SelectDialogComponent,
     EmptyStateComponent,
     ListManagerComponent,
+    TablePopupComponent
+
   ],
   exports: [
     TrimbleButtonComponent,
@@ -276,6 +279,7 @@ import { AutosizeModule } from 'ngx-autosize';
     SelectDialogComponent,
     EmptyStateComponent,
     ListManagerComponent,
+    TablePopupComponent
   ],
 })
 export class UiCommonModule {}
