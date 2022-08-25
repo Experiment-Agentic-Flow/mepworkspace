@@ -1,5 +1,6 @@
 import { TextInputLogic, TextInputValidator } from '@hcworkspace/ecui/ui-common';
 import { ProjectDto } from '@hcworkspace/ecui/projects/data-access';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 export class WizardHelper {
     static readonly None = 'None';
@@ -124,7 +125,7 @@ export class WizardHelper {
         }
     
         if (names && logic.dirty) {
-            const nameInUse = names.any(name => name.toLowerCase() === logic.value.toLowerCase());
+            const nameInUse = names.any(name => FieldUtils.sameLocaleLowerCase(name, logic.value));
             logic.errorCode = nameInUse ? 'projectNameAlreadyExists' : '';
         }
         return true;
