@@ -436,7 +436,7 @@ export class AnnotationsEffects {
     })
   ));
 
-  updateAnnotationProperties = createEffect(() =>  this.actions$.pipe(
+  updateAnnotationProperties$ = createEffect(() =>  this.actions$.pipe(
     ofType(AnnotationActions.updateAnnotationProperties),
     concatMap((action) => {
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateAnnotationProperties, action.payload);
