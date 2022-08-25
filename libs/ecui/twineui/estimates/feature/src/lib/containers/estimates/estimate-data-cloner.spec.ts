@@ -3,6 +3,7 @@ import { MEPEstimateDto, MEPEstimateCustomPayload } from '@hcworkspace/ecui/esti
 import { WbsTypeDto, WbsTypeClients, WbsDto, WbsEstimateIntersectDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { EstDataCloner } from './estimate-data-cloner';
 import { EstimateItem, EstimateItemParentHeader, EstimateItemParentFooter } from '../../data/EstimateItem';
+import { TotalsPageItem } from "../../data/totalspageitem";
 
 describe(EstDataCloner.name, () => {
     const eid = '1';
@@ -27,8 +28,8 @@ describe(EstDataCloner.name, () => {
 
     it('should import w/o Quant, EI and est WBS', () => {
         let dirty = false;
-        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, undefined, undefined, (res) => { dirty = res });
-        subject.includeQuantities = subject.includeItems = subject.includeWbses = false;
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, undefined, undefined, undefined, (res) => { dirty = res });
+        subject.clearQuantities = subject.includeItems = subject.includeTotalsPageItems = subject.includeWbses = false;
         subject.duplicate();
         expect(dirty).toBeFalsy();
     });
@@ -50,8 +51,8 @@ describe(EstDataCloner.name, () => {
             addWbsEstimateIntersects(records: any[]) { return of(records) }
         };
 
-        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, wbsSvc, undefined, () => {});
-        subject.includeQuantities = subject.includeItems = subject.includeWbses = false;
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, undefined, wbsSvc, undefined, undefined, () => {});
+        subject.clearQuantities = subject.includeItems = subject.includeTotalsPageItems = subject.includeWbses = false;
 
         subject.duplicate();
         expect(subject).toBeDefined();
@@ -98,6 +99,8 @@ describe(EstDataCloner.name, () => {
         const assmHeader = new EstimateItemParentHeader(eid, '3');
         const assmFooter = new EstimateItemParentFooter(eid, '4');
 
+        const tpitem = new TotalsPageItem(eid, "tpi_id7");
+
         const wtSvc = <any>{
             getWbsTypesByRootWorkBreakDownTypeId(id: string) {
                 // Can't use switch or subscribe on undefined
@@ -121,20 +124,25 @@ describe(EstDataCloner.name, () => {
         };
         const eiSvc = <any>{
             // IF return undefined, UI MUST handle it properly
-            batchadd(item: any) { return of(item); },
+            batchaddOldTakeoffService(item: any) { return of(item); },
             getByEstimateId(id: string) { return of([item1, assmHeader, item2, assmFooter]) }
         };
+        const totalsSvc = <any>{
+          // IF return undefined, UI MUST handle it properly
+          //batchaddOldTakeoffService(item: any) { return of(item); },
+          getEstimateTotalsByEstimateId(id: string) { return of([tpitem]) }
+      };
 
         let dirty = false;
-        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, (res) => { dirty = res });
-        subject.includeQuantities = false;
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, totalsSvc, (res) => { dirty = res });
+        subject.clearQuantities = false;
         subject.duplicate();
         expect(dirty).toBeTruthy();
         
         // Reset
         newEst.customPayload = payload.toString();
-        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, () => {});
-        subject.includeItems = subject.includeWbses = false;
+        subject = new EstDataCloner(mepEst, newEst, allRootWbsTypes, allWbses, wtSvc, wbsSvc, eiSvc, totalsSvc, () => {});
+        subject.includeItems = subject.includeTotalsPageItems = subject.includeWbses = false;
         subject.duplicate();
 
         // 1 sys attr and no alter
