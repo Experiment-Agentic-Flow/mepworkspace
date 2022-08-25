@@ -43,6 +43,7 @@ export abstract class TwineRec implements ViewRec {
   // }
 
   // TODO: move this to string extensions?
+  /*
   static firstCharToUpperCase(text: string): string {
     // return copy of the string with the first character converted to upper case (if it is a letter)
     const firstChar = text.charAt(0);
@@ -63,6 +64,7 @@ export abstract class TwineRec implements ViewRec {
 
     return text;
   }
+  */
 
   // We maintain a default record has all basic fields (number, boolean, string, Date) assigned with a default value and
   // also a record that contains only the basic fields (be they properties or actual field)).
