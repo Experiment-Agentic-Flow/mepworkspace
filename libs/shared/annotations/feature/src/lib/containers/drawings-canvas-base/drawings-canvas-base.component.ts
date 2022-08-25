@@ -275,7 +275,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           case 'annotationsUpdated': {
             const activeDrawingId = this.activeDrawing?.id;
             if (detachedMessage.data.drawingId === activeDrawingId) {
-              this.resetAnnotations(activeDrawingId, false);
+              this.resetAnnotations(activeDrawingId);
             }
             break;
           }
