@@ -47,7 +47,8 @@ export class ViewSelection {
         this.ranges.push(SelectionCellRange.createRowSelection(range.row, range.row2));
       else if (range.rowSpan === grid.rows.length)
         this.ranges.push(SelectionCellRange.createColumnSelection(range.col, range.col2));
-      else this.ranges.push(SelectionCellRange.createCellSelection(range.row, range.col, range.row2, range.col2));
+      else 
+        this.ranges.push(SelectionCellRange.createCellSelection(range.row, range.col, range.row2, range.col2));
     });
   }
 

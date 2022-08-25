@@ -79,8 +79,7 @@ describe('ProjectsFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    it('loadAll() should return empty list', async done => {
-      try {
+    it('loadAll() should return empty list', async () => {
         let list = await readFirst(facade.allProjects$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -94,18 +93,12 @@ describe('ProjectsFacade', () => {
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
     /**
      * Use `ProjectsLoaded` to manually submit list for state management
      */
-    it('allProjects$ should return the loaded list; and loaded flag == true', async done => {
-      try {
+    it('allProjects$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.allProjects$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -119,131 +112,81 @@ describe('ProjectsFacade', () => {
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('loadAllProjectTypes should dispatch appropriate action', async done => {
-      try {
+    it('loadAllProjectTypes should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.loadAllProjectTypes();
         expect(dispatchSpy).toHaveBeenCalledWith(new LoadProjectTypes());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('loadConnectLicenses should dispatch appropriate action', async done => {
-      try {
+    it('loadConnectLicenses should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.loadConnectLicenses();
         expect(dispatchSpy).toHaveBeenCalledWith(new LoadConnectLicenses());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('createProject should dispatch appropriate action', async done => {
-      try {
+    it('createProject should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
         const form = new FormData();
 
         facade.createProject(form);
         expect(dispatchSpy).toHaveBeenCalledWith(new CreateProject(form));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearProject should dispatch appropriate action', async done => {
-      try {
+    it('clearProject should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearProject();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearProject());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('updateProject should dispatch appropriate action', async done => {
-      try {
+    it('updateProject should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
         const json = new JsonPatch();
 
         facade.updateProject('1', json);
         expect(dispatchSpy).toHaveBeenCalledWith(new UpdateProject('1', json));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('selectProject should dispatch appropriate action', async done => {
-      try {
+    it('selectProject should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.selectProject('1');
         expect(dispatchSpy).toHaveBeenCalledWith(new SelectProject('1'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('projectDetails should dispatch appropriate action', async done => {
-      try {
+    it('projectDetails should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.projectDetails('1');
         expect(dispatchSpy).toHaveBeenCalledWith(new GetProjectDetails('1'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('getFolderItems should dispatch appropriate action', async done => {
-      try {
+    it('getFolderItems should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.getFolderItems('1', 'Item1');
         expect(dispatchSpy).toHaveBeenCalledWith(new GetFolderItems('1', 'Item1'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('updateItem should dispatch appropriate action', async done => {
-      try {
+    it('updateItem should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
         const item = new UpdateItemDesc();
 
         facade.updateItem(item);
         expect(dispatchSpy).toHaveBeenCalledWith(new UpdateItemDescription(item));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
   });
 });

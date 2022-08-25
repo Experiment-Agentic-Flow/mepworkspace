@@ -35,8 +35,7 @@ describe('LuckinsHttpClientService', () => {
 
     // Act
     subject.request('post', 'http://luckins-request', { headers: { custom: 'custom-header-value' } }).subscribe();
-    const actualRequest = (requestHandler.handle as jasmine.Spy<InferableFunction>).calls.first()
-      .args[0] as HttpRequest<any>;
+    const actualRequest = (requestHandler.handle as jasmine.Spy).calls.first().args[0] as HttpRequest<any>;
 
     // Assert
     expect(actualRequest.headers.get('custom')).toEqual('custom-header-value');
@@ -54,7 +53,7 @@ describe('LuckinsHttpClientService', () => {
 
     // Act
     subject.request('post', 'http://luckins-request', {}).subscribe();
-    const actualRequest = (requestHandler.handle as jasmine.Spy<InferableFunction>).calls.first().args[0];
+    const actualRequest = (requestHandler.handle as jasmine.Spy).calls.first().args[0];
 
     // Assert
     expect(actualRequest.headers.get('Luckins')).toEqual(
@@ -75,7 +74,7 @@ describe('LuckinsHttpClientService', () => {
 
     // Act
     subject.request('post', 'http://luckins-request', {}).subscribe();
-    const actualRequest = (requestHandler.handle as jasmine.Spy<InferableFunction>).calls.first().args[0];
+    const actualRequest = (requestHandler.handle as jasmine.Spy).calls.first().args[0];
 
     // Assert
     expect(actualRequest.headers.get('Content-Type')).toEqual('application/json');
@@ -92,7 +91,7 @@ describe('LuckinsHttpClientService', () => {
 
     // Act
     subject.request('post', 'http://luckins-request', {}).subscribe();
-    const actualRequest = (requestHandler.handle as jasmine.Spy<InferableFunction>).calls.first().args[0];
+    const actualRequest = (requestHandler.handle as jasmine.Spy).calls.first().args[0];
 
     // Assert
     expect(actualRequest.url).toEqual('http://luckins-request');
@@ -110,7 +109,7 @@ describe('LuckinsHttpClientService', () => {
 
     // Act
     subject.request('post', 'http://luckins-request', {}).subscribe();
-    const actualRequest = (requestHandler.handle as jasmine.Spy<InferableFunction>).calls.first().args[0];
+    const actualRequest = (requestHandler.handle as jasmine.Spy).calls.first().args[0];
 
     // Assert
     expect(actualRequest.method).toEqual('POST');

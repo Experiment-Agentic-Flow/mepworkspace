@@ -58,8 +58,10 @@ export class EstimateChangeHelper extends ChangeHelper {
       this.groups.push(new ChangeHistoryGroup('ch-ei', EstimateItem.typeId));
       this.groups.push(new ChangeHistoryGroup('ch-tpi', TotalsPageItem.typeId));
       this.groups.push(new ChangeHistoryGroup('ch-est', Estimate.typeId));
+      this.groups.push(new ChangeHistoryGroup('ch-wbs', WbsItem.typeId));
       this.groups[0].canFilterByItem = true;
       this.groups[1].canFilterByItem = true;
+      this.groups[3].canFilterByItem = true;
     }
 
     languageChanged() {
@@ -71,15 +73,16 @@ export class EstimateChangeHelper extends ChangeHelper {
 
       this.noneText = this.translation.translate("emptyArray");
       this.defaultText = this.translation.translate("default");
-      this.resultText = this.translation.translate("estimates.estimate.takeoffCalculator.quantityResult");
+      this.resultText = this.translation.translate("takeoffCalculator.quantityResult");
       this.unassignedWbsText = this.translation.translate("wbsRow.Unassigned_Wbs");
       this.toText = this.translation.translate("changeHistory.to");
       this.deletedItemText = this.translation.translate("changeHistory.deletedItem");
       this.missingWbsText = this.translation.translate("changeHistory.missingWBS");
 
       this.groups[0].displayName = this.translation.translate("changeHistory.item");
+      this.groups[1].displayName = this.translation.translate("changeHistory.totalsPage");
       this.groups[2].displayName = this.translation.translate("changeHistory.estimate");
-      this.groups[1].displayName = this.translation.translate("estimates.views.twineViews.totalsPage");
+      this.groups[3].displayName = this.translation.translate("changeHistory.wbsItems");
 
       this.updateGroupFilters();
     }
@@ -89,12 +92,12 @@ export class EstimateChangeHelper extends ChangeHelper {
     }
 
     changeView(typeId: string) {
-      const isTotalsPage = typeId === TotalsPageItem.typeId || typeId === TotalsPageRowItem.typeId;
-
       // Reset since view may change selected item
       this.selectItems([],  typeId);
-      this.groups[0].visible = !isTotalsPage;
-      this.groups[1].visible = isTotalsPage;
+      this.groups[0].visible = typeId === EstimateItem.typeId;
+      this.groups[1].visible = typeId === TotalsPageItem.typeId || typeId === TotalsPageRowItem.typeId;
+      this.groups[3].visible = typeId === WbsItem.typeId;
+
       this.viewChanged.emit(this.groups.map(g => g.visible));
     }
 
@@ -113,6 +116,10 @@ export class EstimateChangeHelper extends ChangeHelper {
 
         this.estimate.getFieldInfosByTypeId(TotalsPageItem.typeId)
           .forEach(fieldInfo => this.groups[1].filters.push({id: fieldInfo.fieldName, name: fieldInfo.fieldDisplayName}));
+
+        this.estimate.getFieldInfosByTypeId(WbsItem.typeId)
+          .forEach(fieldInfo => this.groups[3].filters.push({id: fieldInfo.fieldName, name: fieldInfo.fieldDisplayName}));
+
       }
     }
 
@@ -150,8 +157,8 @@ export class EstimateChangeHelper extends ChangeHelper {
         }
         return fi;
       }
-      else if (objectTypeId === Estimate.typeId) {
-        const fi = this.estimate.getFieldInfosByTypeId(Estimate.typeId).firstOrDefault(fi => fi.fieldName === fieldName);
+      else if (objectTypeId === Estimate.typeId || objectTypeId === WbsItem.typeId) {
+        const fi = this.estimate.getFieldInfosByTypeId(objectTypeId).firstOrDefault(fi => fi.fieldName === fieldName);
         return fi;
       }
       else if (objectTypeId === TotalsPageItem.typeId) {

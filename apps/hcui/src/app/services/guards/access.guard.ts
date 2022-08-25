@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { UrlTree, CanActivate, Router } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Observable, combineLatest, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';

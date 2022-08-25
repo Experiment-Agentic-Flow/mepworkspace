@@ -85,7 +85,7 @@
             'background-color': isSelectedRow(row)
               ? 'rgb(188, 213, 231)'
               : bkgdColor(rowIndex),
-            cursor: isSelectedRow(row) ? getCursor(rowIndex) : pointer
+            cursor: getCursor(rowIndex)
           }"
           cdkDrag
           cdkDragBoundary=".table"
@@ -98,7 +98,7 @@
         >
         <td *ngIf="showDragVertIcon" [style.width.px]="rowNumberColumnWidthPx">
           <div>
-            <i *ngIf="getCursor(rowIndex)" class="ticons ticons-drag_vert dragIcon"></i>
+            <mat-icon [svgIcon]="'common:drag'" style="color: #6A6E79;"></mat-icon>           
           </div>
         </td>
         <td *ngIf="showRowNumberColumn" [style.width.px]="rowNumberColumnWidthPx" data-placement="top" title="{{ '' + (rowIndex + 1) }}">

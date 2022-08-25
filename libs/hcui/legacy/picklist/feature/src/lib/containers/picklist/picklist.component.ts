@@ -3,9 +3,13 @@ import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operator
 import cloneDeep from 'lodash/cloneDeep';
 import { Observable, merge } from 'rxjs';
 import { Router } from '@angular/router';
-import { EstimateViewModel } from '@hcworkspace/shared/estimates/model';
+import { EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import {
+  SystemSetupViewModel,
+  PickListSetupViewModel,
+  PicklistsFacade,
+} from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 

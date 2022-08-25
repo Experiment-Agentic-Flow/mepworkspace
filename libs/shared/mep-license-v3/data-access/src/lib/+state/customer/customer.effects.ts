@@ -1,4 +1,4 @@
-import { catchError, concatMap, map } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
 import { LicenseService } from './../../services/license.service';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
@@ -37,7 +37,7 @@ export class CustomerEffects {
   loadCustomers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomerActions.LoadCustomer),
-      concatMap((action) =>
+      switchMap(() =>
         this.licenseService.getCustomers().pipe(
           map((customers) => {
             return CustomerActions.LoadCustomerSuccess({ customers });

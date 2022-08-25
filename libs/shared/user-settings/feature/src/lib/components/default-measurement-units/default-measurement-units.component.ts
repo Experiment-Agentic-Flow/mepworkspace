@@ -1,4 +1,4 @@
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Component, OnInit } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
@@ -8,10 +8,9 @@ import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 @Component({
   selector: 'mep-default-measurement-units',
   templateUrl: './default-measurement-units.component.html',
-  styleUrls: ['./default-measurement-units.component.scss']
+  styleUrls: ['./default-measurement-units.component.scss'],
 })
 export class DefaultMeasurementUnitsComponent implements OnInit {
-
   alive = true;
   measurementsUnitsForm: FormGroup;
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
@@ -19,16 +18,14 @@ export class DefaultMeasurementUnitsComponent implements OnInit {
   isEURegion: boolean;
   measurementUnit: MeasurementUnits;
 
-  constructor(
-    private formBuilder: FormBuilder,
-    private stateService: StateService
-  ) {
+  constructor(private formBuilder: FormBuilder, private stateService: StateService) {
     this.stateService.isEUContent$.pipe(take(1)).subscribe((isEUContent) => (this.isEURegion = isEUContent));
   }
 
   ngOnInit() {
-    this.stateService.defaultMeasurementUnits$.pipe(takeWhile(() => this.alive)).subscribe(measurementUnit =>
-      this.measurementUnit  = measurementUnit ?? 'UsScale');
+    this.stateService.defaultMeasurementUnits$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((measurementUnit) => (this.measurementUnit = measurementUnit ?? 'UsScale'));
     this.measurementsUnitsForm = this.formBuilder.group({
       measurementUnits: [this.measurementUnit],
     });
@@ -46,5 +43,4 @@ export class DefaultMeasurementUnitsComponent implements OnInit {
         return 'imperialMeasurementUnits';
     }
   }
-
 }

@@ -200,7 +200,7 @@ describe('LinkTakeoffComponent', () => {
         ],
       } as AnnotationGroup;
       (annotationsFacade.selectedAnnotationGroup$ as BehaviorSubject<AnnotationGroup>).next(selectedAnnotationGroup);
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({ takeoffId: 'next-takeoffId' });
+      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue({ takeoffId: 'next-takeoffId' } as NextTakeoff);
     });
 
     it('should link selected annotation group with next takeoff by id', () => {

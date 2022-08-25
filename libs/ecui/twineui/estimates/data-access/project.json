@@ -22,15 +22,9 @@
       },
       "outputs": ["testreports/ecui-estimates-data-access"]
     },
-    "allowedCommonJsDependencies": [
-      "lodash",
-      "jquery",
-      "flat",
-      "rxjs/Rx",
-      "bootstrap"
-    ]
+    "allowedCommonJsDependencies": ["lodash", "jquery", "flat", "rxjs/Rx", "bootstrap"]
   },
-  "schematics": {
+  "generators": {
     "@nrwl/angular:component": {
       "style": "scss"
     }

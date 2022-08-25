@@ -39,7 +39,7 @@ interface TestSchema {
   wbsItems: SystemwbsesState;
 }
 
-describe('WbsItemsFacade', () => {
+describe('SystemwbsesFacade', () => {
   let facade: SystemwbsesFacade;
   let store: Store<TestSchema>;
   let createSystemWbses;
@@ -109,105 +109,64 @@ describe('WbsItemsFacade', () => {
       store = TestBed.inject(Store);
       facade = TestBed.inject(SystemwbsesFacade);
     });
-    it('loadAllSystemWbses should dispatch appropriate action', async done => {
-      try {
+    it('loadAllSystemWbses should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.loadAllSystemWbses();
         expect(dispatchSpy).toHaveBeenCalledWith(new LoadSystemwbses());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('loadAllSystemWbses should not dispatch appropriate action', async done => {
-      try {
+    it('loadAllSystemWbses should not dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.loadAllSystemWbses('child');
         expect(dispatchSpy).not.toHaveBeenCalledWith(new LoadSystemwbses());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('clearSelectedWbsTypes should dispatch appropriate action', async done => {
-      try {
+    it('clearSelectedWbsTypes should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearSelectedWbsTypes();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearSelectedWbsTypes());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('clearWbsTypeError should dispatch appropriate action', async done => {
-      try {
+    it('clearWbsTypeError should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearWbsTypeError();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearWbsTypeError());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('clearDeletedWbsType should dispatch appropriate action', async done => {
-      try {
+    it('clearDeletedWbsType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearDeletedWbsType();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedWbsType());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('selectWbsTypes should dispatch appropriate action', async done => {
-      try {
+    it('selectWbsTypes should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.selectWbsTypes('2');
         expect(dispatchSpy).toHaveBeenCalledWith(new SelectWbsTypes('2'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('deleteWbsType should dispatch appropriate action', async done => {
-      try {
+    it('deleteWbsType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.deleteWbsType('2');
         expect(dispatchSpy).toHaveBeenCalledWith(new DeleteWbsType('2'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('createWbs should dispatch appropriate action', async done => {
-      try {
+    it('createWbs should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         const wbsType = createSystemWbses('Product-AAA');
         facade.createWbs(wbsType);
         expect(dispatchSpy).toHaveBeenCalledWith(new CreateWbsType(wbsType));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('updateWbsType should dispatch appropriate action', async done => {
-      try {
+    it('updateWbsType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
@@ -215,71 +174,42 @@ describe('WbsItemsFacade', () => {
         const patch = new JsonPatch();
         facade.updateWbsType(wbsType, patch);
         expect(dispatchSpy).toHaveBeenCalledWith(new UpdateWbsType(wbsType, patch));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('clearWbsTypeUpdateError should dispatch appropriate action', async done => {
-      try {
+    it('clearWbsTypeUpdateError should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearWbsTypeUpdateError();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearWbsTypeUpdateError());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('clearUpdatedWbsType should dispatch appropriate action', async done => {
-      try {
+    it('clearUpdatedWbsType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearUpdatedWbsType();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedWbsType());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('clearSystemwbsesState should dispatch appropriate action', async done => {
-      try {
+    it('clearSystemwbsesState should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearSystemwbsesState();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearSystemwbsesState());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('importItems should dispatch appropriate action', async done => {
-      try {
+    it('importItems should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         const data = new FormData();
         facade.importItems('new-id',data);
         expect(dispatchSpy).toHaveBeenCalledWith(new ImportItems('new-id',data));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('clearImportItems should dispatch appropriate action', async done => {
-      try {
+    it('clearImportItems should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearImportedItems();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearImportedItems());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
   });
 });

@@ -56,6 +56,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   enableLinkedViewTool$: Observable<boolean>;
+  enableDetachedWindowSelect$: Observable<boolean>;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -177,6 +178,10 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
 
     this.keyboardShortcuts$ = this.sharedUserSettingsFacade.keyboardShortcuts$;
+    
+    this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
+    );
   }
 
   saveLegend(drawingId: string, legend: Legend) {

@@ -4,7 +4,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
 import { SearchBreadcrumbComponent } from './search-breadcrumb.component';
 import { MockComponent } from 'ng-mocks';
-import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/legacy/ui';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 describe('SearchBreadcrumbComponent', () => {
   let component: SearchBreadcrumbComponent;
@@ -13,7 +13,7 @@ describe('SearchBreadcrumbComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [SearchBreadcrumbComponent, MockComponent(NavigationBreadcrumbsComponent)],
+        declarations: [SearchBreadcrumbComponent, MockComponent(MepBreadcrumbComponent)],
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FormsModule],
         providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();

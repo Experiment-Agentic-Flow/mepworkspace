@@ -3,7 +3,7 @@ import { CanvasCommand, MultiPageRunInfo } from '@hcworkspace/shared/canvas-fram
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 
 export interface NextTakeoff {
   takeoffId: string;
@@ -85,7 +85,7 @@ export class ActiveCanvasService {
     this.cancelRun$.next(isExternal);
     const runInfo = this.currentMultiPageRunInfo;
     if (runInfo?.isNew) {
-      CallbackHandler.invokeDeleteAnnotationCallBack({ groupId: runInfo.groupId });
+      CallbackInvoker.invokeDeleteAnnotationCallBack({ groupId: runInfo.groupId });
     }
     this.clearMultiPageRunInfo();
   }

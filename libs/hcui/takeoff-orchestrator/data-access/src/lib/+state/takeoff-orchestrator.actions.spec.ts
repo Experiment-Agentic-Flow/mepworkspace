@@ -1,0 +1,27 @@
+import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+
+describe('TakeoffOrchestrator Actions', () => {
+  it('should return takeoffOrchestratorConnected action', () => {
+    expect(TakeoffOrchestratorActions.takeoffOrchestratorConnected().type).toBe(
+      '[TakeoffOrchestrator] Takeoff Orchestrator Connected'
+    );
+  });
+
+  it('should return takeoffOrchestratorDisconnected action', () => {
+    expect(TakeoffOrchestratorActions.takeoffOrchestratorDisconnected().type).toBe(
+      '[TakeoffOrchestrator] Takeoff Orchestrator Disconnected'
+    );
+  });
+
+  it('should return takeoffCreated action', () => {
+    expect(TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: undefined }).type).toBe(
+      '[TakeoffOrchestrator] Takeoff Created'
+    );
+  });
+
+  it('should return takeoffError action', () => {
+    expect(TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: undefined }).type).toBe(
+      '[TakeoffOrchestrator] Takeoff Error'
+    );
+  });
+});

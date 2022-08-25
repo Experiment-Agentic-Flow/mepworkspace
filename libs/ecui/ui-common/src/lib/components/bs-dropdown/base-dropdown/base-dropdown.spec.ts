@@ -84,7 +84,7 @@ describe(HierarchicalItem.name, () => {
         const child = new Array<any>();
         [1, 2, 3].forEach(i => childSource.push({ id: i, text: `Item${i}` }));
 
-        const source = [{ name: "name", id: "1", key: "1", text: "name", textPath, keyPath }, { name: "name1", id: "2", key: "2", text: "name1", textPath, keyPath }, { name: "name2", id: "3", key: "3", text: "name3", textPath, keyPath }];
+        const source = [{ name: "name", id: "1", key: "1", text: "name", textPath, keyPath, disabled : false }, { name: "name1", id: "2", key: "2", text: "name1", textPath, keyPath }, { name: "name2", id: "3", key: "3", text: "name3", textPath, keyPath }];
         const items = HierarchicalItem.sourceToHierachichalItems(source, text => new HierarchicalItem(text), textPath, keyPath, "1", child, "name", "id");
 
         expect(items).toBeDefined();

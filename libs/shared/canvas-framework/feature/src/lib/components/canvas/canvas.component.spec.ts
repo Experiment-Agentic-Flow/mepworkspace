@@ -4,9 +4,9 @@ import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
 import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
 import { NEVER, of, Subject } from 'rxjs';
@@ -34,17 +34,6 @@ describe('CanvasComponent', () => {
     polarCountEnabled: false,
   };
 
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    config: {
-      availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false,
-    },
-    getActiveLang() {},
-    langChanges$: of(),
-  };
-
   let annotationReverter: AnnotationReverter;
 
   const stateServiceStub = {
@@ -58,6 +47,7 @@ describe('CanvasComponent', () => {
     showSegmentLength$: of(),
     showVerticalLength$: of(),
     showPointText$: of(),
+    enableDetachedWindowSelect$: of(false),
   } as StateService;
 
   let spyResult: any;
@@ -111,7 +101,6 @@ describe('CanvasComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -281,7 +270,7 @@ describe('CanvasComponent', () => {
       fixture.detectChanges();
 
       expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, '');
-      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing' }, [{ id: 'test-aid' }]);
+      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing' } as Drawing, [{ id: 'test-aid' }] as Annotation[]);
       expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
     }));
 
@@ -501,7 +490,7 @@ describe('CanvasComponent', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
     const masterContainerStub = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
-    spyOn(document, 'getElementById').and.returnValue(<any>masterContainerStub);
+    spyOn(document, 'getElementById').and.returnValue(masterContainerStub as HTMLElement);
 
     component.ngAfterViewInit();
 
@@ -600,7 +589,7 @@ describe('CanvasComponent', () => {
 
     expect(component.notificationEvent.emit).toHaveBeenCalled();
     expect(component.loadAnnotations).toHaveBeenCalled();
-    expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing' }, [{ id: 'test-aid' }]);
+    expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing' }  as Drawing, [{ id: 'test-aid' }] as Annotation[]);
   });
 
   it('should load the drawing on an annotationsLoadedCallback', () => {
@@ -646,8 +635,8 @@ describe('CanvasComponent', () => {
         angle: 0,
         scaleX: 2,
         scaleY: 1.5,
-      },
-      { id: '1', name: 'MockSVGDrawing', imagePath: '../assets/testDrawings/testPlan.svg' }
+      } as LegendPosition,
+      { id: '1', name: 'MockSVGDrawing', imagePath: '../assets/testDrawings/testPlan.svg' } as Drawing
     );
   });
 
@@ -673,11 +662,11 @@ describe('CanvasComponent', () => {
     };
     component.callbackDelegate(callback);
     expect(legendProcessor.sortLegend).toHaveBeenCalledWith(
-      'columnHeaderId',
+      'columnHeaderId' as string,
       {
         id: 'test-drawing-id',
-      },
-      [{ id: 'test-annotation-id' }]
+      } as Drawing,
+      [{ id: 'test-annotation-id' }] as Annotation[]
     );
   });
 
@@ -854,8 +843,8 @@ describe('CanvasComponent', () => {
         true,
         {
           id: 'test-drawing-id',
-        },
-        [{ id: 'test-annotation-id' }]
+        }  as Drawing,
+        [{ id: 'test-annotation-id' }]  as Annotation[]
       );
     });
 
@@ -962,7 +951,7 @@ describe('CanvasComponent', () => {
 
       component.loadAnnotations();
 
-      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing' }, [{ id: 'test-aid' }]);
+      expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing' } as Drawing, [{ id: 'test-aid' }] as Annotation[]);
     });
   });
 
@@ -1061,7 +1050,7 @@ describe('CanvasComponent', () => {
       component.processCommand(mockModeCommand);
 
       expect(toolsService.getAdditionTool).toHaveBeenCalledWith(activeObject);
-      expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
+      expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool as CanvasCommand);
     });
 
     it('should not change tool on add to run if there is no active canvas', () => {
@@ -1145,7 +1134,7 @@ describe('CanvasComponent', () => {
 
   it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.selectedOrDefaultStyle$ = of(<any>{ id: 'test' });
+    stateService.selectedOrDefaultStyle$ = of({ id: 'test'} as any);
 
     component.ngOnInit();
     fixture.detectChanges();

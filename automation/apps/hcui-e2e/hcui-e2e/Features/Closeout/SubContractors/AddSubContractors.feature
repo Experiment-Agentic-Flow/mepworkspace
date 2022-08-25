@@ -3,8 +3,8 @@ Feature: AddSubContractors
 
 @Ignore
 Scenario: Adding a new quote
-	Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   When the estimator adds values for a new quote
@@ -25,8 +25,8 @@ Scenario: Adding a new quote
 
 @Ignore
 Scenario: Adding a new sub-contractor group
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote

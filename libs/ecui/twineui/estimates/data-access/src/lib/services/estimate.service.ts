@@ -10,11 +10,11 @@ import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 export class EstimateService {
   private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US', 'X-Application': 'EstimationConstruct' });
   private readonly apiUri: string;
-  
+
   constructor(protected client: HttpClient, @Inject(EstimatesConfig) public env: EstimatesConfig) {
     this.apiUri = env.estimateURI;
   }
-  
+
   get(): Observable<MEPEstimateDto[]> {
     return this.client.get<MEPEstimateDto[]>(`${this.apiUri}/list`, { headers: this.getHeaders });
   }

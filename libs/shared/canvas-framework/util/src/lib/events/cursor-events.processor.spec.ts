@@ -9,7 +9,7 @@ import ActiveRun from '../+state/active-run';
 import { ActiveCanvasService } from '../+state/active.canvas.service';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { MODES, MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import { DecorationSpecialTypes } from '../models/decoration-special-types';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
@@ -47,9 +47,9 @@ describe('CursorEventsProcessor', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveMode.mode.name = MODES.select;
 
-    CallbackHandler.invoke = () => {};
+    CallbackInvoker.invoke = () => {};
 
-    spyOn(CallbackHandler, 'invoke');
+    spyOn(CallbackInvoker, 'invoke');
 
     subject = TestBed.configureTestingModule({
       providers: [
@@ -93,7 +93,7 @@ describe('CursorEventsProcessor', () => {
       subject.onMouseDown(mouseEvent, target);
     });
 
-    it('should not invoke CallbackHandler if is not ReviewOnDrawingInProgress', () => {
+    it('should not invoke CallbackInvoker if is not ReviewOnDrawingInProgress', () => {
       mouseEvent = {
         button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
@@ -107,7 +107,7 @@ describe('CursorEventsProcessor', () => {
       spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
       subject.onMouseDown(mouseEvent, target);
 
-      expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invoke as jasmine.Spy).not.toHaveBeenCalled();
     });
 
     using
@@ -117,7 +117,7 @@ describe('CursorEventsProcessor', () => {
         [MOUSE_EVENT_BUTTON.fourth],
         [MOUSE_EVENT_BUTTON.fifth]
       )
-      .it('should not invoke CallbackHandler for other mouse events than mouse button left', (mouseButton) => {
+      .it('should not invoke CallbackInvoker for other mouse events than mouse button left', (mouseButton) => {
         mouseEvent = {
           button: mouseButton,
         } as MouseEvent;
@@ -132,10 +132,10 @@ describe('CursorEventsProcessor', () => {
         spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
         subject.onMouseDown(mouseEvent, target);
 
-        expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
+        expect(CallbackInvoker.invoke as jasmine.Spy).not.toHaveBeenCalled();
       });
 
-    it('should not invoke CallbackHandler if annotation is counted', () => {
+    it('should not invoke CallbackInvoker if annotation is counted', () => {
       mouseEvent = {
         button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
@@ -148,10 +148,10 @@ describe('CursorEventsProcessor', () => {
       spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
       subject.onMouseDown(mouseEvent, target);
 
-      expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invoke as jasmine.Spy).not.toHaveBeenCalled();
     });
 
-    using.cases([null], [undefined]).it('should not invoke CallbackHandler without annotation', (target) => {
+    using.cases([null], [undefined]).it('should not invoke CallbackInvoker without annotation', (target) => {
       mouseEvent = {
         button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
@@ -160,7 +160,7 @@ describe('CursorEventsProcessor', () => {
       spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
       subject.onMouseDown(mouseEvent, target);
 
-      expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invoke as jasmine.Spy).not.toHaveBeenCalled();
     });
 
     using
@@ -185,7 +185,7 @@ describe('CursorEventsProcessor', () => {
           type: 'notify',
           data: { target },
         };
-        expect(CallbackHandler.invoke as jasmine.Spy).toHaveBeenCalledWith(args);
+        expect(CallbackInvoker.invoke as jasmine.Spy).toHaveBeenCalledWith(args);
       });
 
     using.cases([false], [true]).it('should set base fill color consistent with selected status', (selected) => {
@@ -235,14 +235,14 @@ describe('CursorEventsProcessor', () => {
         },
       };
       subject.onMouseOver(mouseEvent, target);
-      expect(CallbackHandler.invoke as jasmine.Spy).toHaveBeenCalledWith(args);
+      expect(CallbackInvoker.invoke as jasmine.Spy).toHaveBeenCalledWith(args);
     });
 
     it('should not invoke callback if mouse is over linkedView and run is progress', () => {
       ActiveRun.inProgress = true;
       const target = {specialType: DecorationSpecialTypes.linkDecoration, groupType: AnnotationsConstants.GROUP_TYPE.linkedView};
       subject.onMouseOver(mouseEvent, target);
-      expect(CallbackHandler.invoke as jasmine.Spy).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invoke as jasmine.Spy).not.toHaveBeenCalled();
     });
   });
 

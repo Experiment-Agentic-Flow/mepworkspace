@@ -38,14 +38,14 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _waitHelper = new WaitHelper(_webDriverManager);
     }
    
-    [Given(@"Estimator created a project")]
-    public void GivenEstimatorCreatedAProject()
+    [Given(@"the estimator created a project")]
+    public void GivenTheEstimatorCreatedAProject()
     {
       _projectHelper.CreateProject("ProjectTest");
     }
 
-    [When(@"Estimator click create estimate,enter valid data and click on create button")]
-    public void WhenEstimatorClickCreateEstimateEnterValidDataAndClickOnCreateButton()
+    [When(@"the estimator click create estimate,enter valid data and click on create button")]
+    public void WhenTheEstimatorClickCreateEstimateEnterValidDataAndClickOnCreateButton()
     {
       _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
     }
@@ -64,8 +64,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"Estimator click create estimate,enter valid data and click on cancel button")]
-    public void WhenEstimatorClickCreateEstimateEnterValidDataAndClickOnCancelButton()
+    [When(@"the estimator click create estimate,enter valid data and click on cancel button")]
+    public void WhenTheEstimatorClickCreateEstimateEnterValidDataAndClickOnCancelButton()
     {
       _estimateHelper.CancelCreateEstimate(_estimateSetUp.ScenarioRegionIndustry, cancelCreateEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
     }
@@ -77,8 +77,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"Estimator double click on the estimate in the grid")]
-    public void WhenEstimatorDoubleClickOnTheEstimateInTheGrid()
+    [When(@"the estimator double click on the estimate in the grid")]
+    public void WhenTheEstimatorDoubleClickOnTheEstimateInTheGrid()
     {
       _estimatesPage.ClickEstimatesLink();
       _estimateHelper.OpenEstimate(createEstimateName);
@@ -91,14 +91,14 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Given(@"the user has created an estimate in a project")]
-    public void TheUserHasCreatedAnEstimateInAProject()
+    [Given(@"the estimator has created an estimate in a project")]
+    public void GivenTheEstimatorHasCreatedAnEstimateInAProject()
     {
       _projectHelper.CreateProject("ProjectTest");
       _estimateHelper.CreateEstimate(_estimateSetUp.ScenarioRegionIndustry, createEstimateName, estimateId, _estimateSetUp.Estimate.Status["draft"], _estimateSetUp.Estimate.BidDateTime, _estimateSetUp.Estimate.ContentLanguage["french"], _estimateSetUp.Estimate.LaborUnits["TrimbleLabor"], _estimateSetUp.Estimate.MeasurementUnits["ImperialUnit"]);
     }
-    [When(@"Estimator click on the estimate in the grid and click on edit icon")]
-    public void WhenEstimatorClickOnTheEstimateInTheGridAndClickOnEditIcon()
+    [When(@"the estimator click on the estimate in the grid and click on edit icon")]
+    public void WhenTheEstimatorClickOnTheEstimateInTheGridAndClickOnEditIcon()
     {
       _estimatesPage.ClickEstimatesLink();
       _estimatesPage.ClickFirstEstimateDisplayed(createEstimateName);
@@ -132,8 +132,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [When(@"Estimator click on the estimate in the grid and click on delete icon")]
-    public void WhenEstimatorClickOnTheEstimateInTheGridAndClickOnDeleteIcon()
+    [When(@"the estimator click on the estimate in the grid and click on delete icon")]
+    public void WhenTheEstimatorClickOnTheEstimateInTheGridAndClickOnDeleteIcon()
     {
       _estimatesPage.ClickEstimatesLink();
       _estimatesPage.ClickFirstEstimateDisplayed(createEstimateName);

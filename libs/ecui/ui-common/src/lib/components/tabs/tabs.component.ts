@@ -32,7 +32,7 @@ export class TabsComponent {
     tabs: TabComponent[] = [];
 
     selectTab(tab: TabComponent) {
-        if (tab.disabled)
+        if (!tab || tab.disabled)
             return;
 
         this.tabs.forEach((tab) => {

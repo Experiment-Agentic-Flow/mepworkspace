@@ -15,13 +15,14 @@ export const ESTIMATES_FEATURE_KEY = 'estimates';
 
 
 export interface EstimatesState {
-  list: MEPEstimateDto[]; // list of Estimates; analogous to a sql normalized table
+  estimateList: MEPEstimateDto[]; // list of Estimates; analogous to a sql normalized table
   selectedEstimate?: MEPEstimateDto; // which Estimates record has been selected
   loaded: boolean; // has the Estimates list been loaded
   error?: EstimateError; // last none error (if any)
   deletedEstimateId?: string;
   createdEstimateId?: string;
   updated?: MEPEstimateDto;
+  selectedId?: string;
 }
 
 export interface EstimatesPartialState {
@@ -29,8 +30,9 @@ export interface EstimatesPartialState {
 }
 
 export const initialEstimatesState: EstimatesState = {
-  list: [],
-  loaded: false
+  estimateList: [],
+  loaded: false,
+  selectedId: null,
 };
 
 export function estimatesReducer(state: EstimatesState = initialEstimatesState, action: EstimatesAction): EstimatesState {
@@ -38,7 +40,7 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
     case EstimatesActionTypes.EstimatesLoaded: {
       state = {
         ...state,
-        list: action.payload,
+        estimateList: action.payload,
         loaded: true,
         updated: null
       };
@@ -58,13 +60,16 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
         state = {
           ...state,
           createdEstimateId: action.payload.id,
-          list: [...state.list, action.payload]
+          estimateList: [...state.estimateList, action.payload],
+          selectedId: action.payload.id,
+          selectedEstimate: action.payload
         }
       }
       else {
         state = {
           ...state,
           createdEstimateId: undefined,
+          selectedId: null,
           error: new EstimateError("create", "estimateAlreadyExists")
         }
       }
@@ -80,19 +85,19 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
     }
 
     case EstimatesActionTypes.EstimateUpdated: {
-      const estimateIndex = state.list.findIndex(l => l.id === action.payload.id);
+      const estimateIndex = state.estimateList.findIndex(l => l.id === action.payload.id);
 
       const updatedEstimate = {
-        ...state.list[estimateIndex],
+        ...state.estimateList[estimateIndex],
         ...action.payload
       }
 
-      const estimates = [...state.list];
+      const estimates = [...state.estimateList];
       estimates[estimateIndex] = updatedEstimate;
 
       state = {
         ...state,
-        list: [...estimates],
+        estimateList: [...estimates],
         updated: action.payload
       };
       break;
@@ -107,20 +112,20 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
     }
 
     case EstimatesActionTypes.EstimateDeleted: {
-      const estimateIndex = state.list.findIndex(l => l.id === action.payload);
+      const estimateIndex = state.estimateList.findIndex(l => l.id === action.payload);
 
       const deletedEstimate = {
-        ...state.list[estimateIndex],
+        ...state.estimateList[estimateIndex],
         isDeleted: true
       };
 
-      const estimates = [...state.list];
+      const estimates = [...state.estimateList];
       estimates[estimateIndex] = deletedEstimate;
 
       state = {
         ...state,
         deletedEstimateId: action.payload,
-        list: [...estimates]
+        estimateList: [...estimates]
       };
       break;
     }
@@ -136,6 +141,7 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
+        selectedId: action.payload.id,
         selectedEstimate: action.payload
       };
       break;
@@ -160,6 +166,14 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
       state = {
         ...state,
         deletedEstimateId: undefined
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.ClearCreatedEstimate: {
+      state = {
+        ...state,
+        createdEstimateId: undefined
       };
       break;
     }

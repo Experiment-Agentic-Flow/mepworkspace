@@ -36,8 +36,8 @@ describe('DrawingGridColumnDefinition', () =>
       { propertyName: 'thumbnailPath', expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' } },
       { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: '20%' } },
       { propertyName: 'hasAnnotations', expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '10%' } },
-      { propertyName: 'status', expected: { dataField: 'status', alignment: 'left', cssClass: 'read-only-cell', width: '15%' } },
-      { propertyName: 'scale', expected: { dataField: 'scaleId', alignment: 'left', cssClass: 'read-only-cell', width: '15%' } },
+      { propertyName: 'status', expected: { dataField: 'status', alignment: 'left', showEditorAlways: false, cssClass: 'editable-dropdown-cell', width: '15%' } },
+      { propertyName: 'scale', expected: { dataField: 'scaleId', alignment: 'left', showEditorAlways: false, cssClass: 'editable-dropdown-cell', width: '15%' } },
       { propertyName: 'uploaded', expected: { dataField: 'createdDate', alignment: 'left', cssClass: 'read-only-cell', dataType: 'date', width: '10%' } },
     ];
     cases.forEach(testData => {
@@ -73,6 +73,32 @@ describe('DrawingGridColumnDefinition', () =>
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
 
       expect(definitions.name.calculateCellValue({ status: '' })).toBeUndefined();
+    });
+  });
+
+  describe('scale', () => {
+    describe('customizeText', () => {
+      it('should return cell text if defined', () => {
+        const cellInfo = {
+          valueText: 'test-value-text',
+        };
+
+        const subject = TestBed.inject(DrawingGridColumnDefinition);
+        const result = subject.scale.customizeText(cellInfo);
+
+        expect(result).toBe('test-value-text');
+      });
+
+      it('should return "No Scale Selected" if cell text is not defined', () => {
+        const cellInfo = {
+          valueText: undefined,
+        };
+
+        const subject = TestBed.inject(DrawingGridColumnDefinition);
+        const result = subject.scale.customizeText(cellInfo);
+
+        expect(result).toBe('en.drawingsFeature.newDrawingList.noScaleSelected');
+      });
     });
   });
 

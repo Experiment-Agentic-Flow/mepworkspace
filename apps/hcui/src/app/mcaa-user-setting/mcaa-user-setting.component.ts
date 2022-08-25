@@ -1,25 +1,22 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { combineLatest } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-mcaa-user-setting',
   templateUrl: './mcaa-user-setting.component.html',
   styleUrls: ['./mcaa-user-setting.component.scss'],
 })
-export class McaaUserSettingComponent {
+export class McaaUserSettingComponent implements OnDestroy {
   mcaaDetails$ = this.mcaaFacade.mcaaAuthDetails$;
-  showMcaa$ = combineLatest([this.licenseFacade.featureMCAALabor$, this.appSettingsFacade.companySettings$]).pipe(
-    map(([featureMCAALabor, companySettings]) => {
-      return featureMCAALabor && companySettings.industry === DiscriminatorIndustry.Mechanical;
-    })
-  );
+  showMcaa$: Observable<boolean>;
+  unsubscribe = new Subject();
 
   constructor(
     private router: Router,
@@ -27,7 +24,19 @@ export class McaaUserSettingComponent {
     private mcaaFacade: McaaFacade,
     private licenseFacade: LicenseFacade,
     private appSettingsFacade: ApplicationSettingsFacade
-  ) {}
+  ) {
+    this.showMcaa$ = combineLatest([this.licenseFacade.featureMCAALabor$, this.appSettingsFacade.companySettings$, this.licenseFacade.featureImproveIndustrySelection$]).pipe(
+      takeUntil(this.unsubscribe),
+      map(([featureMCAALabor, companySettings, featureImproveIndustrySelection]) => {
+  
+        if (featureImproveIndustrySelection && companySettings.selectedIndustries?.length > 0){
+          return featureMCAALabor && companySettings.selectedIndustries.includes(DiscriminatorIndustry.Mechanical);
+        }
+  
+        return featureMCAALabor && companySettings.industry === DiscriminatorIndustry.Mechanical;
+      })
+    );
+  }
 
   addMcaaToken() {
     const relativePath = 'mcaaauthentication';
@@ -47,5 +56,10 @@ export class McaaUserSettingComponent {
   // it is overkill to provide this as an InjectionToken at this point
   private getWindow() {
     return window;
+  }
+
+  ngOnDestroy() {    
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 }

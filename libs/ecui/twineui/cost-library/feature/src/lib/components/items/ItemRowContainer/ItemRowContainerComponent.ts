@@ -353,9 +353,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     let div: HTMLElement = null;
 
     //only measure the active tab div
-    if (this.tabsComp.tabs[0].active) {
+    if (this.tabsComp.tabs[0]?.active) {
       div = costdiv;
-    } else if (this.tabsComp.tabs[1].active) {
+    } else if (this.tabsComp.tabs[1]?.active) {
       div = wbsdiv;
     } else {
       div = memodiv;

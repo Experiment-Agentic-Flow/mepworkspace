@@ -6,7 +6,7 @@ import {
   DrawingsActionTypes,
 } from '@hcworkspace/shared/drawings/data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/layers/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { createStyleForNewLayerSuccess, setActiveStyle } from '@hcworkspace/shared/styles/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';

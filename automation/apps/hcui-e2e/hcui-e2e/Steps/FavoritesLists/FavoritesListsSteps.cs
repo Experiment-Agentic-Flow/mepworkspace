@@ -32,8 +32,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
 
     }
 
-    [When(@"the user creates a favorites list")]
-    public void WhenTheUserCreatesAFavoritesList()
+    [When(@"the estimator creates a favorites list")]
+    public void WhenTheEstimatorCreatesAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
@@ -47,8 +47,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.DeleteAllFavoritesLists();
     }
 
-    [When(@"the user deletes a favorites list")]
-    public void WhenTheUserDeletesAFavoritesList()
+    [When(@"the estimator deletes a favorites list")]
+    public void WhenTheEstimatorDeletesAFavoritesList()
     {
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
       _favoritesListsHelper.DeleteAFavoritesList(favoritesListName);
@@ -60,8 +60,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.CheckFavoritesListDeleted(favoritesListName);
     }
 
-    [When(@"the user deletes all favorites lists")]
-    public void WhenTheUserDeletesAllFavoritesLists()
+    [When(@"the estimator deletes all favorites lists")]
+    public void WhenTheEstimatorDeletesAllFavoritesLists()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
     }
@@ -73,8 +73,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
 
     }
 
-    [When(@"the user searches for a Favorites List")]
-    public void WhenTheUserSearchesForAFavoritesList()
+    [When(@"the estimator searches for a Favorites List")]
+    public void WhenTheEstimatorSearchesForAFavoritesList()
     {
       _favoritesListsHelper.FindAFavoritesList(favoritesListName);
     }
@@ -85,8 +85,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       Equals(1, 1);
     }
 
-    [When(@"the user edits a Favorites List")]
-    public void WhenTheUserEditsAFavoritesList()
+    [When(@"the estimator edits a Favorites List")]
+    public void WhenTheEstimatorEditsAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
@@ -99,8 +99,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.CheckFavoritesListEdited(favoritesListNameEdited).ShouldBe(true);
     }
 
-    [When(@"the user adds items to a Favorites List")]
-    public void WhenTheUserAddsItemsToAFavoritesList()
+    [When(@"the estimator adds items to a Favorites List")]
+    public void WhenTheEstimatorAddsItemsToAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
@@ -123,8 +123,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
 
     }
 
-    [Given(@"the user adds items to a Favorites List")]
-    public void GivenTheUserAddsItemsToAFavoritesList()
+    [Given(@"the estimator adds items to a Favorites List")]
+    public void GivenTheEstimatorAddsItemsToAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
@@ -133,8 +133,8 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsPage.ClickFavoritesListsLink();
     }
 
-    [When(@"the user deletes items from a Favorites List")]
-    public void WhenTheUserDeletesItemsFromAFavoritesList()
+    [When(@"the estimator deletes items from a Favorites List")]
+    public void WhenTheEstimatorDeletesItemsFromAFavoritesList()
     {
     
       _favoritesListsHelper.SelectAFavoritesList(favoritesListName);

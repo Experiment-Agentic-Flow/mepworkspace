@@ -19,7 +19,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 class FakeComponent {}
 
 describe('TermsOfServiceEffects', () => {
-  let actions$: Observable<any>;
+  let actions$;
 
   beforeEach(() => {
     const termsService: TermsService = <any>{
@@ -100,7 +100,7 @@ describe('TermsOfServiceEffects', () => {
       const subject = TestBed.inject(TermsOfServiceEffects);
       expect(subject.termsError$).toBeObservable(actions$);
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-      expect(toastSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error.message}`);
+      expect(toastSpy).toHaveBeenCalledWith(`${payloadError.message}`);
     });
   });
 

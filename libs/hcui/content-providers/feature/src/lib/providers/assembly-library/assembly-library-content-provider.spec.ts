@@ -86,7 +86,7 @@ describe('AssemblyLibraryContentProvider', () => {
     });
 
     describe('Results Component Configuration', () => {
-      it('should display the Assembly Description column', () => {
+      it('should display the Assembly Description and Path column', () => {
         const subject = TestBed.inject(AssemblyLibraryContentProvider);
 
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
@@ -94,6 +94,10 @@ describe('AssemblyLibraryContentProvider', () => {
             {
               dataField: 'name',
               caption: 'contentProviders.assemblyLibrary.assemblyDescription',
+            },
+            {
+              dataField: 'path',
+              caption: 'contentProviders.assemblyLibrary.folderPath',
             },
           ])
         );

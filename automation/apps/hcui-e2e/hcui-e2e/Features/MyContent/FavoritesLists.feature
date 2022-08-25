@@ -3,84 +3,84 @@ Feature: FavoritesLists
 
 @Favorites
 Scenario: Create Favorites List
-	Given the user for <regionIndustry> has logged in
-	When the user creates a favorites list
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator creates a favorites list
 	Then the favorites list is created
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
     
   Scenario: Delete all Favorites List
-	Given the user for <regionIndustry> has logged in
-	When the user deletes all favorites lists
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator deletes all favorites lists
 	Then all the favorites lists are deleted
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
  
 Scenario: Edit a Favorites List
-	Given the user for <regionIndustry> has logged in
-	When the user edits a Favorites List
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator edits a Favorites List
 	Then the favorites list is edited
 
    Examples:
-	| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+		| regionIndustry |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Add items to Favorites List
-  Given the user for <regionIndustry> has logged in
-  When the user adds items to a Favorites List
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator adds items to a Favorites List
   Then the items are added to the Favorites List
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |
 
 Scenario: Delete items from  Favorites List
-  Given the user for <regionIndustry> has logged in
-  And the user adds items to a Favorites List
-  When the user deletes items from a Favorites List
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator adds items to a Favorites List
+  When the estimator deletes items from a Favorites List
   Then the items are deleted from the Favorites List
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
-    | CAMech         |
-		| CHElec         |
-		| CHMech         |
-		| UKElec         |
-		| UKMech         |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
 		| USElec         |
-		| USMech         |
+#		| USMech         |

@@ -525,7 +525,7 @@ describe('ANNOTATION CANVAS', function () {
 
         canvas.requestUpdatePanZoomAndRenderAllCache();
 
-        expect(window.clearTimeout).toHaveBeenCalledWith(7);
+        expect(window.clearTimeout).toHaveBeenCalledWith(7 as any);
         expect(window.setTimeout).toHaveBeenCalled();
       });
     });

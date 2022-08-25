@@ -43,7 +43,7 @@ describe('AttributeComponent', () => {
     wbsType3.id = '3';
     wbsType3.rootWorkBreakDownTypeId = wbsType.rootWorkBreakDownTypeId;
     wbsType3.name = "test3";
-    wbsType2.code = wbsType.code + "#2";
+    wbsType3.code = wbsType.code + "#2";
     wbsType3.parentWorkBreakDownTypeId = '2';
 
     //all wbs types
@@ -202,23 +202,22 @@ describe('AttributeComponent', () => {
     component.attribute = new WbsAttribute(wbsHierarchy, component.allWbsDtos);
   }
 
-  // beforeAll(()=>{
-  //   spy = spyOn(document, "getElementById");
-  // });
-
   beforeEach(() => {
-  TestBed.configureTestingModule({
-    imports: [FormsModule],
-    declarations: [AttributeComponent]
-  }).compileComponents();
+    TestBed.configureTestingModule({
+      imports: [FormsModule],
+      declarations: [AttributeComponent]
+    }).compileComponents();
 
-  fixture = TestBed.createComponent(AttributeComponent);
-  component = fixture.componentInstance;
+    fixture = TestBed.createComponent(AttributeComponent);
+    component = fixture.componentInstance;
 
-  setupComponent();
+    setupComponent();
+    const elem = document.createElement("div");
+    elem.appendChild(document.createElement('div'));
+    document.getElementById = jasmine.createSpy('spy1').and.returnValue(elem as any);
 
-  fixture.detectChanges();
-});
+    fixture.detectChanges();
+  });
 
 it('should create', () => {
   expect(component).toBeTruthy();
@@ -269,7 +268,7 @@ it('should have no wbs selected initially', () => {
 it('should select wbs item', () => {
   const takeoffItems: AddEstimateTakeoffItem[] = [];
   const takeoffItem = new AddEstimateTakeoffItem();
-  takeoffItem.workBreakDownIds = {};
+  takeoffItem.workBreakDownIds = {"1#3": '1', "test1#2": '1'};
   takeoffItem.isRowSelected = true;
   takeoffItem.id = '1';
   takeoffItem.code = '101';
@@ -284,18 +283,23 @@ it('should select wbs item', () => {
   component.clickWbs(1);
   component.clickWbs(1);
   expect(component.attribute.drilledWbsItems.length).toBe(2);
-  expect(component.title.endsWith("WBS 11")).toBeTruthy();
+  expect(component.title.endsWith("WBS 11")).toBeFalsy();
 });
 
 it('should display selected takeoff item\'s wbs assignment', () => {
 
   const takeoffItems: AddEstimateTakeoffItem[] = [];
   const takeoffItem = new AddEstimateTakeoffItem();
-  takeoffItem.workBreakDownIds = {};
+  takeoffItem.workBreakDownIds = {"1#3": '1011', "test1#2": '10112'};
 
   takeoffItem.isRowSelected = true;
   takeoffItem.id = '1';
   takeoffItems.push(takeoffItem);
+
+  let element = document.createElement("div");
+  element.id = component.attribute.wbsHierarchy.name + 'FilterText';
+  document.body.append(element);
+  spyOn(element, 'focus').and.callThrough();
 
   component.clickWbs(1);
   component.selectedTakeoffItems = takeoffItems;
@@ -309,9 +313,7 @@ it('should display selected takeoff item\'s wbs assignment', () => {
   // const code = component.attribute.wbsTypeHierarchy.last().code;
   takeoffItems[0].workBreakDownIds = { ["3"]: "1" }
 
-  // let elem = document.createElement('div');
-  // elem.id = component.attribute.wbsType.name + 'FilterText';
-  //spy = spyOn(document, "getElementById").withArgs(component.attribute.wbsType.name + 'FilterText').and.returnValue(elem);
+  component.clickWbs(0);
   component.clickWbs(0);
   component.clickWbs(1);
 
@@ -332,6 +334,10 @@ it('should unselect (unassign) wbs item', () => {
   // component.takeoffItems.push(takeoffItem);
   component.selectedTakeoffItems = takeoffItems;
 
+  let element = document.createElement("div");
+  element.id = component.attribute.wbsHierarchy.name + 'FilterText';
+  document.body.append(element);
+  spyOn(element, 'focus').and.callThrough();
   component.clickWbs(1);
   expect(component.attribute.drilledWbsItems.length).toBe(1);
 
@@ -368,6 +374,7 @@ it('should stay at bottom level when click again', () => {
 });
 
 it('should click breadcrumb', () => {
+   
   component.clickWbs(1);
   component.clickWbs(1);
   expect(component.breadcrumbs.length).toBe(1);
@@ -388,11 +395,15 @@ it('should click breadcrumb', () => {
 });
 
 it('should expand and collapse', () => {
-  // const elem = document.createElement('div');
-  // elem.id = "attribute-container";
-  // //spy.withArgs('attribute-container').and.returnValue(elem);
-  // elem.id = 'attribute' + component.attribute.wbsType.id;
-  //spy.withArgs('attribute' + component.attribute.wbsType.id).and.returnValue(elem);
+  component.clickTitle();
+
+  component.attribute.expanded = false;
+  const elem = document.createElement('div');
+  elem.id = 'attribute-container';
+  document.body.append(elem);
+  document.body.append('<div id="attribute-container"> <div id="attribute1"> </div></div>');
+  fixture.detectChanges();
+
   component.clickTitle();
   expect(component.attribute.expanded).toBeTruthy();
   component.clickTitle();
@@ -409,15 +420,16 @@ it('should remove attribute', () => {
 });
 
 it('should keyboard expand collapse', () => {
-  // let elem = document.createElement('div');
-  // elem.id = component.attribute.wbsType.name + 'FilterText';
-  //spy.withArgs(component.attribute.wbsType.name + 'FilterText').and.returnValue(elem);
-  let event = { key: KeyboardEventKey.ArrowDown, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  let event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  component.keyUpAttribute(event);
+  expect(component.attribute.expanded).toBeTruthy();
+
+  event = { key: KeyboardEventKey.ArrowDown, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
   component.keyUpAttribute(event);
 
   event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
   component.keyUpAttribute(event);
-  expect(component.attribute.expanded).toBeTruthy();
+  expect(component.attribute.expanded).toBeFalsy();
 
   component.attribute.expanded = true;
   component.keyUpAttribute(event);
@@ -453,6 +465,16 @@ it('should click second level breadcrumb in three level wbs', () => {
   component.wbsAttributeDropdown = { nativeElement: document.createElement('input') } as ElementRef;
   component.clickBreadcrumb(1);
   expect(component.breadcrumbs.length).toBe(1);
+
+  const takeoffItems: AddEstimateTakeoffItem[] = [];
+  const takeoffItem = new AddEstimateTakeoffItem();
+  takeoffItem['wbses'] = { '1': 'wbs' };
+
+  takeoffItem.isRowSelected = true;
+  takeoffItem.id = '1';
+  takeoffItems.push(takeoffItem);
+  component.selectedTakeoffItems = takeoffItems;
+
   component.clickBreadcrumb(0);
   expect(component.breadcrumbs.length).toBe(0);
 });
@@ -476,10 +498,9 @@ it('should handle keys in wbs list', () => {
   const eventEnter = new KeyboardEvent("keydown", { key: KeyboardEventKey.Enter });
   const eventSpace = new KeyboardEvent("keydown", { key: KeyboardEventKey.Space });
 
-  let elem = document.createElement('div');
-  // spy.withArgs(component.attribute.wbsType.name + 'WbsList').and.returnValue(elem);
-  // spy.withArgs(component.attribute.wbsType.name + 'FilterText').and.returnValue(elem);
+  component.keyDownWbsList({ key: KeyboardEventKey.Delete } as KeyboardEvent, 0);
 
+  fixture.detectChanges();
   component.keyDownWbsList({ key: KeyboardEventKey.Delete } as KeyboardEvent, 0);
   component.keyDownWbsList(eventDown, 0); //focus on the first wbs of the first level
   component.keyDownWbsList(eventEnter, 1); //press enter on first wbs

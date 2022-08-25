@@ -14,6 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { PrintOptionComponent} from './print-option/print-option.component';
 import { UiCommonModule } from '../../ui-common.module';
 import { ColumnPopupComponent } from './column-popup.component';
+import { GridOptionsPopupComponent } from './grid-options-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
@@ -23,10 +24,10 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
         CommonModule, MatIconModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule.init(), UiCommonModule, UtilsCommonModule
     ],
     declarations: [
-        InsertColumnComponent, UnitEditorComponent, SpreadsheetComponent, ColumnPopupComponent, PrintOptionComponent, ClipboardInstructionComponent
+        InsertColumnComponent, UnitEditorComponent, SpreadsheetComponent, ColumnPopupComponent, GridOptionsPopupComponent, PrintOptionComponent, ClipboardInstructionComponent
     ],
     exports: [
-        InsertColumnComponent, UnitEditorComponent, SpreadsheetComponent, ColumnPopupComponent, PrintOptionComponent
+        InsertColumnComponent, UnitEditorComponent, SpreadsheetComponent, ColumnPopupComponent, GridOptionsPopupComponent, PrintOptionComponent
     ]
 })
 export class TwineSpreadsheetModule {}

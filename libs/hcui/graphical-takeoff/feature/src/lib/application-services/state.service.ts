@@ -17,6 +17,7 @@ export abstract class StateService {
   abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract isAutoFittingsToggled$: Observable<boolean>;
   abstract selectedLineItem$: Observable<EstimateLineItem>;
+  abstract userId$: Observable<string>;
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
   abstract clearSelectedLineItem();

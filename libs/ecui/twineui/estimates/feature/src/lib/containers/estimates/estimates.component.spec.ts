@@ -11,32 +11,34 @@ import {
   EstimateError,
   EstimateItemService,
   MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
-  MEPEstimateCustomPayload
+  MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/estimates/data-access';
 import { EstimatesComponent } from './estimates.component';
-import {
-  ProjectDto,
-  ProjectService,
-  ProjectDetails,
-  ConnectFolderItem
-} from '@hcworkspace/ecui/projects/data-access';
+import { ProjectDto, ProjectService, ProjectDetails, ConnectFolderItem } from '@hcworkspace/ecui/projects/data-access';
 import { MEPEstimateDto, EstimatesFacade, EstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import { Router, ActivatedRoute } from '@angular/router';
 import {
   WbsTypeDto,
   WbsTypeClients,
   WbsTypeService,
-  WbsDto
+  WbsDto,
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SystemwbsesFacade, CostLibraryConfig, CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { ImportEstimateComponent } from '../../components/import-estimate/import-estimate.component';
-import { UiCommonModule, MoreKeys, SnackbarEntryActionType, TextInputErrorCodes, KeyboardEventKey, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
+import {
+  UiCommonModule,
+  MoreKeys,
+  SnackbarEntryActionType,
+  TextInputErrorCodes,
+  KeyboardEventKey,
+  SnackbarEntryMessageType,
+} from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
-import { WbsTypeServiceStub } from "libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec";
+import { WbsTypeServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { EstimatesFacadeStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItem } from '../../data/EstimateItem';
 
@@ -44,83 +46,97 @@ describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
   let fixture: ComponentFixture<EstimatesComponent>;
 
-  beforeEach(waitForAsync(() => {
-    const authFacadeStub = {
-      get userName$() { return of(null); }
-    };/* TODO: Use in future
+  beforeEach(
+    waitForAsync(() => {
+      const authFacadeStub = {
+        get userName$() {
+          return of(null);
+        },
+      }; /* TODO: Use in future
     const estimateServiceStub = <any>{
       get: () => of([]),
       delete: () => of(true),
       update: (dto: MEPEstimateDto) => of(dto)
     };*/
-    const costLibrariesFacadeStub = <any> {
-      get loadError$() { return of("error"); },
-      clearCostLibraryError() {}
-    }
-    const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() { return of([]); },
-      get deletedWbsType$() { return of(); },
+      const costLibrariesFacadeStub = <any>{
+        get loadError$() {
+          return of('error');
+        },
+        clearCostLibraryError() {},
+      };
+      const systemWbsesFacadeStub = <any>{
+        get allSystemWbses$() {
+          return of([]);
+        },
+        get deletedWbsType$() {
+          return of();
+        },
 
-      loadAllSystemWbses() {},
-      createWbs() {},
-      deleteWbsType() {},
-      updateWbsType() {},
-      clearDeletedWbsType() {}
-    };
-    const estimateItemServiceStub = <any>{
-      // IF return undefined, UI MUST handle it properly
-      delete: () => of(),
-      add: (item: any) => of(item),
-      batchadd: (item: any) => of(item),
-      batchdelete: () => of(),
-      getByEstimateId: () => of({ estimateItem: [] }),
-    };
-    const projectServiceStub = <any>{
-      getConfigAndProjects: () => of(undefined),
-      getDetails: () => of(undefined)
-    };
-    const activatedRouteStub = <any>{
-      get params() { return of({ projectId: undefined }) },
-      get snapshot() {
-        return { queryParamMap: {
-          get: (name: string) => 'false'
-      }}}
-    };
+        loadAllSystemWbses() {},
+        createWbs() {},
+        deleteWbsType() {},
+        updateWbsType() {},
+        clearDeletedWbsType() {},
+      };
+      const estimateItemServiceStub = <any>{
+        // IF return undefined, UI MUST handle it properly
+        delete: () => of(),
+        add: (item: any) => of(item),
+        batchadd: (item: any) => of(item),
+        batchdelete: () => of(),
+        getByEstimateId: () => of({ estimateItem: [] }),
+      };
+      const projectServiceStub = <any>{
+        getConfigAndProjects: () => of(undefined),
+        getDetails: () => of(undefined),
+      };
+      const activatedRouteStub = <any>{
+        get params() {
+          return of({ projectId: undefined });
+        },
+        get snapshot() {
+          return {
+            queryParamMap: {
+              get: (name: string) => 'false',
+            },
+          };
+        },
+      };
 
-    TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        HttpClientTestingModule,
-        FormsModule,
-        MatIconModule,
-        UiCommonModule,
-        UtilsCommonModule,
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init()
-      ],
-      declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-        //{ provide: EstimateService, useFactory: () => estimateServiceStub },
-        EstimatesFacadeStub.provide(),
-        { provide: ProjectService, useFactory: () => projectServiceStub },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        WbsTypeServiceStub.provide(),
-        WbsServiceStub.provide(),
-        { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
-        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
-        { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
-        {
-          provide: CostLibraryConfig,
-          useValue: {
-            estimateURI: 'http://service/estimates'
-          }
-        }
-      ]
+      TestBed.configureTestingModule({
+        imports: [
+          RouterTestingModule,
+          HttpClientTestingModule,
+          FormsModule,
+          MatIconModule,
+          UiCommonModule,
+          UtilsCommonModule,
+          TranslocoTestingModule,
+          TranslocoLocaleModule.init(),
+        ],
+        declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
+          //{ provide: EstimateService, useFactory: () => estimateServiceStub },
+          EstimatesFacadeStub.provide(),
+          { provide: ProjectService, useFactory: () => projectServiceStub },
+          { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+          WbsTypeServiceStub.provide(),
+          WbsServiceStub.provide(),
+          { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
+          { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+          { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
+          {
+            provide: CostLibraryConfig,
+            useValue: {
+              estimateURI: 'http://service/estimates',
+            },
+          },
+        ],
+      }).compileComponents();
     })
-    .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimatesComponent);
@@ -153,13 +169,11 @@ describe('EstimatesComponent', () => {
     component.init([{ id: '1', createdDate: new Date(2019, 7, 21), modifiedDate: null } as MEPEstimateDto]);
     expect(component.estimatesLoaded).toBeTruthy();
     expect(component.estimates[0].modifiedDate).toBeTruthy();
-    
+
     routeSpy.and.returnValue('/projects/1213' as any);
     component.projectId = '1';
 
-    component.init([
-      { id: '1', modifiedDate: new Date(2019, 7, 21), projectId: '1213' } as MEPEstimateDto
-    ]);
+    component.init([{ id: '1', modifiedDate: new Date(2019, 7, 21), projectId: '1213' } as MEPEstimateDto]);
 
     //const helper = new TestHelper(fixture.debugElement);
     // fixture.detectChanges();
@@ -229,7 +243,7 @@ describe('EstimatesComponent', () => {
     component.moreClicked(component.estimates[0].id, MoreKeys.Delete);
     fixture.detectChanges();
 
-    const eventArg = { id: component.estimates[0].id }
+    const eventArg = { id: component.estimates[0].id };
     helper.mustHaveIds(['dialog-bs-confirm']);
     expect(component.estimates[0].isDeleted).toBeFalsy();
     expect(component.allEstimateWbsTypes.length).toBe(1);
@@ -259,12 +273,14 @@ describe('EstimatesComponent', () => {
   it('should navigate correctly with navToCreate & navigateToEstimate', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    const selectEstimateSpy = spyOn(facadeStub, 'selectEstimate');
     component.navToCreate();
     expect(routerSpy).toHaveBeenCalled();
 
     component.navigateToEstimate('123');
     expect(routerSpy).toHaveBeenCalled();
-
+    expect(selectEstimateSpy).toHaveBeenCalled();
     spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213' as any);
     component.navigateToEstimate('123');
   });
@@ -337,7 +353,12 @@ describe('EstimatesComponent', () => {
   it('should show snackbar', () => {
     const estimate = new MEPEstimateDto();
     estimate.id = '2';
-    component.showSnackbar('deleted successfully', SnackbarEntryActionType.Undo, SnackbarEntryMessageType.Success, estimate);
+    component.showSnackbar(
+      'deleted successfully',
+      SnackbarEntryActionType.Undo,
+      SnackbarEntryMessageType.Success,
+      estimate
+    );
     fixture.detectChanges();
     expect(component.showSnackbar).toBeTruthy();
   });
@@ -360,9 +381,11 @@ describe('EstimatesComponent', () => {
   }
 
   it('Estimate duplication error - estimateAlreadyExists', () => {
-    spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({queryParamMap: {
-      get: (name: string) => 'true'
-    }} as any);
+    spyOnProperty(TestBed.inject(ActivatedRoute), 'snapshot').and.returnValue({
+      queryParamMap: {
+        get: (name: string) => 'true',
+      },
+    } as any);
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const estLoadError = new EstimateError('create', 'estimateAlreadyExists');
@@ -371,8 +394,8 @@ describe('EstimatesComponent', () => {
     expect(spy1).toHaveBeenCalled();
     fixture.detectChanges();
 
-    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({projectId: '1'}) as any);
-    component.duplicatingEstimate = <any>{errorCode: ''};
+    spyOnProperty(TestBed.inject(ActivatedRoute), 'params').and.returnValue(of({ projectId: '1' }) as any);
+    component.duplicatingEstimate = <any>{ errorCode: '' };
     component.ngOnInit();
     expect(component.duplicatingEstimate.errorCode).toBeDefined();
   });
@@ -477,9 +500,9 @@ describe('EstimatesComponent', () => {
     const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
     // 1 sys wt
     workBreakDownIds['UniFormat_3'] = '10';
-    const item = new EstimateItem(component.estimates[0].id,'1');
+    const item = new EstimateItem(component.estimates[0].id, '1');
     item.costs = {};
-    item.workBreakDownIds= workBreakDownIds;
+    item.workBreakDownIds = workBreakDownIds;
 
     const eiSvc = TestBed.inject(EstimateItemService);
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of({ estimateItem: [item] }) as any);
@@ -578,7 +601,7 @@ describe('EstimatesComponent', () => {
 
     item.secondaryPayload = JSON.stringify({
       costs: {},
-      workBreakDownIds: workBreakDownIds
+      workBreakDownIds: workBreakDownIds,
     });
 
     const eiSvc = TestBed.inject(EstimateItemService);
@@ -682,7 +705,7 @@ describe('EstimatesComponent', () => {
 
   it('should handle projectconfig error', () => {
     const projectSvc = TestBed.inject(ProjectService);
-    const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(throwError({status: 500}) as any);
+    const spy1 = spyOn(projectSvc, 'getConfigAndProjects').and.returnValue(throwError({ status: 500 }) as any);
 
     component.ngOnInit();
     component.getProjects();
@@ -697,7 +720,7 @@ describe('EstimatesComponent', () => {
     component.closeAlert();
     expect(routerSpy).toHaveBeenCalled();
     expect(component.isNotFound).toBeFalsy();
-  })
+  });
 
   //   it('sortByColumn with "name" if sortAscending is true', () => {
   //     component.sortColumn = 'name';

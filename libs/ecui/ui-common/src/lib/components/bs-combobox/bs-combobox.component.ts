@@ -564,7 +564,10 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
       const selected = value.split('@');
       this._selectedItem = this.items.find(x => x.key === selected[0]);
       const childList: any[] = [];
-      this.items.forEach(item => { if (item.childList && item.childList.length > 0) { childList.push(...item.childList); } });
+      this.items.forEach(item => { 
+        if (item.childList && item.childList.length > 0) { 
+          childList.push(...item.childList); 
+        } });
       this._childSelectedItem = childList.find(x => x.key === value);
     }
     else {

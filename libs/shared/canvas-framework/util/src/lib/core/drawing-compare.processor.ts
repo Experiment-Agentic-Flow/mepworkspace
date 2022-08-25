@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, DrawingCompareConfig, ImageConfig, ImageName, ManualAlignStep, OriginalImageConfig, RevisedImageConfig } from '@hcworkspace/shared/annotations/model';
 import ActiveCanvas from '../+state/active-canvas';
 import { fabric } from 'fabric';
 import cloneDeep from 'lodash/cloneDeep';
@@ -39,9 +39,6 @@ export class DrawingCompareProcessor {
   loadImage(imageConfig: ImageConfig): Promise<fabric.Image> {
     const image = new fabric.Image();
 
-    // Apply transform values to passed image. Do this before setting image options because:
-    // The transformation from eCog leaves us with incorrect offset (values in top and left)
-    // In setOptions() we set the "normal" values for left and top which corrects for this
     if (imageConfig.transformMatrix) {
       const { a, b, c, d, tx, ty } = imageConfig.transformMatrix;
       (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);

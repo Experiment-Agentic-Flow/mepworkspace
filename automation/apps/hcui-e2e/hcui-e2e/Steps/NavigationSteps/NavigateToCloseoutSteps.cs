@@ -17,8 +17,8 @@ namespace hcui_e2e.Steps.NavigationSteps
       _navigationHelper = navigationHelper;
     }
 
-    [When(@"the user clicks on Closeout link")]
-    public void WhenTheUserClicksOnCloseoutLink()
+    [When(@"the estimator clicks on Closeout link")]
+    public void WhenTheEstimatorClicksOnCloseoutLink()
     {
       _navigationMenuPage.ClickCloseoutLink();
     }

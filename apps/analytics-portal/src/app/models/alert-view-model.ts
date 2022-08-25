@@ -18,6 +18,8 @@
 
 import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor';
 import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
+import { CommodityViewModel } from './commodity-view-model';
+import { CompanyViewModel } from './company-view-model';
 
 export class AlertViewModel {
   public alertDefinitionId: string;
@@ -25,6 +27,8 @@ export class AlertViewModel {
   public count: number;
   public monitor: AlertMonitor;
   public ads: string[];
+  public companies: CompanyViewModel[];
+  public commodities: CommodityViewModel[];
   public name: string;
   public dataStartDate: string;
   public dataEndDate: string;

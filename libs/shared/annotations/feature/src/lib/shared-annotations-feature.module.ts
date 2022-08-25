@@ -48,6 +48,7 @@ import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-view
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { AnnotationColorComponent } from './components/annotation-color/annotation-color.component';
 import { ColorPickerModule } from 'ngx-color-picker';
+import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 
 @NgModule({
   imports: [
@@ -100,6 +101,7 @@ import { ColorPickerModule } from 'ngx-color-picker';
     DrawingViewerComponent,
     AnnotationColorComponent,
     FiltersAndViewsPanelComponent,
+    DrawingViewCanvasToolbarComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,

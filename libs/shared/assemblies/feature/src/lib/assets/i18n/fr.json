@@ -7,14 +7,19 @@
       "modifiedBy":"Modifié par",
       "selectFolder": "Sélectionner un dossier",
       "selectFolderDescription": "Sélectionnez un dossier sur la gauche pour voir vos assemblages.",
+      "createInitialFolder": "Créer un dossier initial",
+      "createInitialFolderDescription":"Ajoutez un dossier initial en sélectionnant l'icône «+» dans le coin supérieur gauche",
       "noAssemblies": "Le dossier sélectionné ne contient pas d'assemblages",
       "noAssembliesDescription": "Passez à un autre dossier pour voir vos assemblages",
       "deleteButtonTooltip": "Supprimer un assemblage",
       "deleteButtonDisabledTooltip": "Sélectionner un assemblage à supprimer",
       "successDelete": "L'assemblage a été supprimé",
       "failureDelete": "L'assemblage n'a pas été supprimé",
+      "successSaveAssembly": "L'assemblage a été enregistré",
+      "failureSaveAssemby": "L'assemblage n'a pas été enregistré",
       "createAssemblyButton": "Créer un assemblage",
-      "permanentlyDeleteAssembly": "Confirmer que vous voulez supprimer cette assemblage"
+      "permanentlyDeleteAssembly": "Confirmer que vous voulez supprimer cette assemblage",
+      "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage."
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Description de l'élément",
@@ -44,7 +49,8 @@
       "successDelete": "Le dossier a été supprimé",
       "failureDelete": "Le dossier n'a pas été supprimé",
       "permanentlyDeleteFolder": "Confirmez que vous voulez supprimer le dossier et l'intégralité de son contenu",
-      "addAssembliesFolder": "Ajouter un dossier"
+      "addAssembliesFolder": "Ajouter un dossier",
+      "noData": "Pas de données"
     },
     "manageFolder": {
       "createNewFolder": "Créer un nouveau dossier",
@@ -55,7 +61,8 @@
       "addTopLevelFolder":"Ajouter un dossier racine",
       "folderNamePlaceholder": "Entrer un nom",
       "createNewFolderSuccess": "Le nouveau dossier a été créé avec succès.",
-      "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout"
+      "createNewFolderFailure": "Aucun nouveau dossier n'a été ajout",
+      "invalidFolderName": "Vous avez saisi un nom invalide"
     },
     "folderTree":{
       "searchPlaceholder": "Rechercher dans toute la bibliothèque des assemblages"
