@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -22,9 +22,7 @@ export class SharedAnnotationsDataAccessStateService {
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
-    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
-    );
+    this.enableDetachedWindows$ = of(false);
   }
 
   notifyActiveAnnotationsUpdated() {
