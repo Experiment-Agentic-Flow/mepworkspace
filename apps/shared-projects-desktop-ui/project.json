@@ -1,21 +1,21 @@
 {
   "projectType": "application",
-  "root": "apps/projects-desktop-beta",
-  "sourceRoot": "apps/projects-desktop-beta/src",
+  "root": "apps/shared-projects-desktop-ui",
+  "sourceRoot": "apps/shared-projects-desktop-ui/src",
   "prefix": "hcworkspace",
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
       "outputs": ["{options.outputPath}"],
       "options": {
-        "outputPath": "dist/apps/projects-desktop-beta",
-        "index": "apps/projects-desktop-beta/src/index.html",
-        "main": "apps/projects-desktop-beta/src/main.ts",
-        "polyfills": "apps/projects-desktop-beta/src/polyfills.ts",
-        "tsConfig": "apps/projects-desktop-beta/tsconfig.app.json",
+        "outputPath": "dist/apps/shared-projects-desktop-ui",
+        "index": "apps/shared-projects-desktop-ui/src/index.html",
+        "main": "apps/shared-projects-desktop-ui/src/main.ts",
+        "polyfills": "apps/shared-projects-desktop-ui/src/polyfills.ts",
+        "tsConfig": "apps/shared-projects-desktop-ui/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
-        "assets": ["apps/projects-desktop-beta/src/favicon.ico", "apps/projects-desktop-beta/src/assets"],
-        "styles": ["apps/projects-desktop-beta/src/styles.scss"],
+        "assets": ["apps/shared-projects-desktop-ui/src/favicon.ico", "apps/shared-projects-desktop-ui/src/assets"],
+        "styles": ["apps/shared-projects-desktop-ui/src/styles.scss"],
         "scripts": []
       },
       "configurations": {
@@ -34,8 +34,8 @@
           ],
           "fileReplacements": [
             {
-              "replace": "apps/projects-desktop-beta/src/environments/environment.ts",
-              "with": "apps/projects-desktop-beta/src/environments/environment.prod.ts"
+              "replace": "apps/shared-projects-desktop-ui/src/environments/environment.ts",
+              "with": "apps/shared-projects-desktop-ui/src/environments/environment.prod.ts"
             }
           ],
           "outputHashing": "all"
@@ -55,10 +55,10 @@
       "executor": "@angular-devkit/build-angular:dev-server",
       "configurations": {
         "production": {
-          "browserTarget": "projects-desktop-beta:build:production"
+          "browserTarget": "shared-projects-desktop-ui:build:production"
         },
         "development": {
-          "browserTarget": "projects-desktop-beta:build:development"
+          "browserTarget": "shared-projects-desktop-ui:build:development"
         }
       },
       "defaultConfiguration": "development"
@@ -66,22 +66,22 @@
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "projects-desktop-beta:build"
+        "browserTarget": "shared-projects-desktop-ui:build"
       }
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",
       "options": {
-        "lintFilePatterns": ["apps/projects-desktop-beta/src/**/*.ts", "apps/projects-desktop-beta/src/**/*.html"]
+        "lintFilePatterns": ["apps/shared-projects-desktop-ui/src/**/*.ts", "apps/shared-projects-desktop-ui/src/**/*.html"]
       }
     },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "main": "apps/projects-desktop-beta/src/test.ts",
-        "tsConfig": "apps/projects-desktop-beta/tsconfig.spec.json",
-        "karmaConfig": "apps/projects-desktop-beta/karma.conf.js",
-        "polyfills": "apps/projects-desktop-beta/src/polyfills.ts",
+        "main": "apps/shared-projects-desktop-ui/src/test.ts",
+        "tsConfig": "apps/shared-projects-desktop-ui/tsconfig.spec.json",
+        "karmaConfig": "apps/shared-projects-desktop-ui/karma.conf.js",
+        "polyfills": "apps/shared-projects-desktop-ui/src/polyfills.ts",
         "styles": [],
         "scripts": [],
         "assets": []
