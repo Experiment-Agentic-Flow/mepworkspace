@@ -16,7 +16,7 @@ namespace analyticsPortal_e2e.Steps
     private readonly ScenarioContext _scenarioContext;
     private readonly ITestOutputHelper _output;
     private WebDriverManager _webDriverManager;
-    private readonly NavigationHelper _navigationHelper;
+    private readonly ModusNavHelper _navigationHelper;
     private readonly DataHelper _dataHelper;
     private readonly PublicHomePage _publicHomePage;
 
@@ -25,7 +25,7 @@ namespace analyticsPortal_e2e.Steps
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
       _publicHomePage = new PublicHomePage(_webDriverManager);
-      _navigationHelper = new NavigationHelper(_webDriverManager, output);
+      _navigationHelper = new ModusNavHelper(_webDriverManager, output);
       _dataHelper = new DataHelper(output);
       _output = output;
     }
@@ -36,7 +36,7 @@ namespace analyticsPortal_e2e.Steps
       _scenarioContext.Add("user", role);
       _webDriverManager.SwitchWebDriver(role);
       _publicHomePage.WaitForSignInLogoToBeInvisibile();
-      Thread.Sleep(9900);
+      Thread.Sleep(11000);
     }
 
     [When(@"User lands on the default page")]

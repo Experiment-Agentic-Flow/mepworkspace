@@ -42,13 +42,13 @@ namespace analyticsPortal_e2e.Hooks
       {
         output.WriteLine($"Logging in webdriver for 'featureContext.FeatureInfo.Title'");
         var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-        new Helper.NavigationHelper(webDriverManager, output).StartByClickingSigninButton();
+        new Helper.ModusNavHelper(webDriverManager, output).StartByClickingSigninButton();
         new LoginHelper(webDriverManager).LoginToSite(
             login.UserName,
             login.Password
             );
 
-        new Helper.NavigationHelper(webDriverManager, output).page_load_complete();     //wait call, to allow time for page to finish loading after login  
+        new Helper.ModusNavHelper(webDriverManager, output).page_load_complete();     //wait call, to allow time for page to finish loading after login  
         webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry); 
       }
       else                                                                            // if User already logged in, this re-uses the browser window

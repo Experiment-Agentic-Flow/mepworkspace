@@ -4,6 +4,8 @@ using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace analyticsPortal_e2e.Pages
 {
@@ -24,15 +26,20 @@ namespace analyticsPortal_e2e.Pages
     private By _byContactInformationButton = By.XPath("//a[text()='Open Contact Information']");
     private By _byLicensingCardTitle = By.XPath("//h3[text()='Licensing']");
     private By _byLicensingButton = By.XPath("//a[text()='Go to Portal']");
+    private By _byUserGuideMfgButtons = By.XPath("//a[text()='Open User Guide PDF']");
 
     private IWebElement contactInformationCard => WebDriver.FindElement(_byContactInforCard);
     private IWebElement contactInformationCardTitle => WebDriver.FindElement(_byContactInformationCardTitle);
     private IWebElement contactInformationButton => WebDriver.FindElement(_byContactInformationButton);
     private IWebElement licensingCardTitle => WebDriver.FindElement(_byLicensingCardTitle);
     private IWebElement licensingButton => WebDriver.FindElement(_byContactInformationButton);
+    private IReadOnlyCollection<IWebElement> _allUserGuideMfgButtons => WebDriver.FindElements(By.XPath("//a[text()='Open User Guide PDF']"));
 
     // Methods to access Elements
     public bool WaitForContactInformationCardToDisplay() => ActionsHelper.IsElementDisplayed(contactInformationCard, 3000);
+    public void ClickFirstUserGuideButton() => ActionsHelper.Click(_allUserGuideMfgButtons.ElementAt(0));
+    public bool FindFirstUserGuideButton() => ActionsHelper.DoesElementExist(_byUserGuideMfgButtons);
+
     public bool IsHelpPageDisplayed()
     {
       bool isDisplayed;

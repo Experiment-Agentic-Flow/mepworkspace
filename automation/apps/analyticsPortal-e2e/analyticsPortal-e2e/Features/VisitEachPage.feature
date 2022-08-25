@@ -30,3 +30,15 @@ Scenario: Visit each page in Construction Analytics for Manufacturer user
       Examples:
 		| UserRole       | 
 		| Contractor     |
+
+
+  Scenario: Visit each page in Construction Analytics for Internal user
+  Given the user 'Internal' has logged in
+  When User navigates to Second page in CA
+	Then Assert that correct page is displayed
+ # When User navigates to Help page in CA
+	#Then Assert that correct page is displayed
+
+      Examples:
+		| UserRole       | 
+		| Internal     |
