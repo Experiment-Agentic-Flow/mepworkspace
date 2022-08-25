@@ -169,8 +169,8 @@ describe('AlertSetupComponent', () => {
     expect(component.alertForm.value.selectedAds).toEqual([]);
   });
 
-  it('should fill out the form on init', () => {
-
+  it('should validate the date range', () => {
+    component.dateRangeRequired = true;
     component.validateDateRange([new Date(moment().add(1, 'days').format('YYYY-MM-DD')),
       new Date(moment().add(1, 'years').add(3, 'days').format('YYYY-MM-DD'))]);
 
