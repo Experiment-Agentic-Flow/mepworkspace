@@ -10,14 +10,10 @@ import { ActiveCanvasService } from './active.canvas.service';
 
 describe('ActiveCanvasService', () => {
   let activeCanvasService: ActiveCanvasService;
-  let canvasManager: CanvasManager;
   beforeEach(() => {
     spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
 
     activeCanvasService = TestBed.inject(ActiveCanvasService);
-
-    canvasManager = MockService(CanvasManager);
-    spyOnAllFunctions(canvasManager);
   });
 
   describe('setPolarMode()', () => {
