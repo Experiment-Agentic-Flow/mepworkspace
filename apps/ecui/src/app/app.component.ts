@@ -46,6 +46,7 @@ export class AppComponent implements OnInit {
   projectURL: string;
   drawingsURL: string;
   graphicalTakeoffURL: string;
+  settingsURL: string;
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -94,6 +95,7 @@ export class AppComponent implements OnInit {
     this.projectURL = '/projects';
     this.drawingsURL = '/drawings';
     this.graphicalTakeoffURL = '/graphical-takeoff';
+    this.settingsURL = '/settings';
 
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
