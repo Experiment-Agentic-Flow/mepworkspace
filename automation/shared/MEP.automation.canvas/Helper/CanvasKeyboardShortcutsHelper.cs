@@ -32,5 +32,17 @@ namespace MEP.automation.graphicalTakeoff.Helper
       actions.SendKeys(Keys.Space).Perform();
     }
 
+    public void UncountDefaultShortcutKeyDown()
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.KeyDown(Keys.Shift).Perform();
+    }
+
+    public void UncountDefaultShortcutKeyUp()
+    {
+      Actions actions = new Actions(_webDriverManager.WebDriver);
+      actions.KeyUp(Keys.Shift).Perform();
+    }
+
   }
 }

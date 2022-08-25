@@ -116,15 +116,14 @@ Scenario: Update Layer and Style for placed length annotation
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |  
 
-@ignore @movePoint
+@movePoint
 Scenario: Move placed unlinked length annotation with default style and layer by point
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style
   And the estimator moves the annotation to a new location by its <point>
-  And the estimator leaves and returns to the canvas
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> and <point>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | point    |
@@ -135,15 +134,15 @@ Scenario: Move placed unlinked length annotation with default style and layer by
     | LcSelenium     | Metric (centimeters, meters) | interior |
     | LcSelenium     | Metric (centimeters, meters) | end      |
 
-@ignore @movePoint
+@movePoint
 Scenario: Move placed unlinked length annotation with custom style and custom layer by point
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws three segment unlinked length annotation on custom layer with custom style  
+  When the estimator draws a three segment unlinked length annotation on custom layer with custom style  
   And the estimator moves the annotation to a new location by its <point>
-  And the estimator leaves and returns to the canvas
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  Then the estimator validates the unlinked length drawn on custom layer and style via Annotation Properties Side Panel for <unitOfMeasure> and <point>
+  And the estimator deletes the custom style
 
       Examples: 
     | regionIndustry | unitOfMeasure                | point    |
@@ -282,14 +281,14 @@ Scenario: Uncount points in placed unlinked length run by annotation properties
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @uncountPoints
+@uncountPoints
 Scenario: Uncount points in placed unlinked length run by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style
-  Then the estimator uncounts 2 points by shortcut key
-  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  Then the estimator uncounts one point by default shortcut key
+  And the estimator validates the unlinked length with uncounted point via the Annotation Properties Side Panel for <unitOfMeasure>  
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -340,14 +339,14 @@ Scenario: Uncount segments in placed unlinked length run by annotation propertie
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @uncountSegments
+@uncountSegments
 Scenario: Uncount segments in placed unlinked length run by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style 
-  Then I uncount 1 segment by shortcut key
-  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  Then estimator uncounts one segment by default shortcut key
+  And the estimator validates the unlinked length with uncounted segment via the Annotation Properties Side Panel for <unitOfMeasure>  
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -360,8 +359,8 @@ Scenario: Re-count uncounted segments in placed unlinked length run by shortcut 
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style 
-  Then I uncount 1 segment  by annotation properties
-  And I recount 1 segment by shortcut key
+  Then the estimator uncounts 1 segment  by annotation properties
+  And the estimator recounts 1 segment by shortcut key
   Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
 
        Examples: 
@@ -375,8 +374,8 @@ Scenario: Re-count uncounted segments in placed unlinked length run by annotatio
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style 
-  Then I uncounts 1 segment  by shortcut key 
-  And I recounts 1 segment by annotation properties
+  Then the estimator uncounts 1 segment  by shortcut key 
+  And the estimator recounts 1 segment by annotation properties
   Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
 
        Examples: 
