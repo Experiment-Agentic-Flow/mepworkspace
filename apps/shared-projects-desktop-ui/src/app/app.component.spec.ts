@@ -14,16 +14,16 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have as title 'projects-desktop-beta'`, () => {
+  it(`should have as title 'shared-projects-desktop-ui'`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('projects-desktop-beta');
+    expect(app.title).toEqual('shared-projects-desktop-ui');
   });
 
   it('should render title', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Welcome to projects-desktop-beta!');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Welcome to shared-projects-desktop-ui!');
   });
 });
