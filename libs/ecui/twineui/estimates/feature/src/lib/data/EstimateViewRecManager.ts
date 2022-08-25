@@ -357,7 +357,7 @@ export class EstimateViewRecManager implements ViewRecManager {
 
     // sorting these is presumably just for convenience while debugging
     this.totalsPageEngine.costTypeCodes = costTypeCodes.sort((c1, c2) =>
-      c1.toUpperCase().compareAlphaNumeric(c2.toUpperCase())
+    FieldUtils.toLocaleUpperCase(c1).compareAlphaNumeric(FieldUtils.toLocaleUpperCase(c2))
     );
 
     this.totalsPageEngine.start();

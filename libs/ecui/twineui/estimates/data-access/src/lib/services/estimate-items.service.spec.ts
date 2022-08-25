@@ -146,7 +146,7 @@ describe(EstimateItemService.name, () => {
 
     const results = [];
     const estimateItems = [estimateItem('1'), estimateItem('2', 1, '1')];
-    service.batchadd(estimateItems).subscribe(result => {
+    service.batchaddOldTakeoffService(estimateItems).subscribe(result => {
       results.push(result);
     })
 
@@ -222,8 +222,8 @@ export class EstimateItemServiceStub extends CurdServiceStub {
   static spyAdd(stub: EstimateItemService, returnValue: any = {auditList: {}}) { return spyOn(stub, 'add').and.returnValue(of(returnValue) as any) }
   static spyDelete(stub: EstimateItemService, returnValue: boolean) { return spyOn(stub, 'delete').and.returnValue(of(returnValue) as any) }
 
-  batchadd(values: MEPAuditViewEstimateItemDto[]) { return of() }
+  batchaddOldTakeoffService(values: MEPAuditViewEstimateItemDto[]) { return of() }
   batchdelete(request: EstimateItemBatchDeleteRequest) { return of(true) }
-  addEstimateItem(value: string[]) { return of([]) }
+  addEstimateItems(value: string[]) { return of([]) }
   getByEstimateId(estimateId: string) { return of([]) }
 }
