@@ -124,7 +124,7 @@ export const environment: IEnvironment = {
   takeoffOrchestratorURI: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
   takeoffSagaHubConfig: {
     hubName: 'CreateLineItemsAnnotation',
-    url: 'https://euservices.trimbleplatform.com/takeofforchestrator/createlineitemsannotation',
+    url: 'https://euservices.trimbleplatform.com/takeofforchestrators/createlineitemsannotation',
   },
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
