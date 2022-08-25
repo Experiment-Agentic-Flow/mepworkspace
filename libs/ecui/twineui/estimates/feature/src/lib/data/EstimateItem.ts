@@ -1295,6 +1295,10 @@ export class EstimateItem extends EstimateItemBase {
         return parts;
     }
 
+    static isWbsMappableFieldName(fieldName: string) {
+      return EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted") || fieldName === EstimateItem.nameof("takeoffUnit");
+    }
+
     static isWbsItemFieldName(fieldName: string, lastPartOpt?: string) {
       if (fieldName && fieldName.startsWith(EstimateItem.nameof("wbsItemsByCode") + "."))
          return lastPartOpt != undefined ? fieldName.endsWith("." + lastPartOpt) : true;
@@ -3073,10 +3077,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     }*/
 
     public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
-        // TODO: for now, editing group heading rows is not allowed.
-        return false;
-
-        //let allowed = true;
+        let allowed = false;
 
         // DVRBCB
         // if (! super.fieldChangeAllowed(fieldName))
@@ -3085,19 +3086,22 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         // if (this.estimate == undefined)
         //     return false;
 
-        // const isGroupRow = this instanceof EstimateItemGroupRow;
+        let wbsItem = this.getSortWbsItem();
+        if (wbsItem) {
+          allowed = fieldName === EstimateItem.nameof("takeoffQuantity") || 
+                  fieldName === EstimateItem.nameof("takeoffQuantityAdjusted") || 
+                  fieldName === EstimateItem.nameof("takeoffUnit")
+        }
 
-        // if (isGroupRow) {
-        //     // basic rule - cannot edit grandtotal
-        //     allowed = this.groupType !== ViewRecGroupType.GrandTotal;
 
-        //     // TODO: expand this with rules that look at fieldName to decide if appropriate to edit.
-        // }
+        // basic rule - cannot edit grandtotal since they aredisplayed as wijmo grid footers 
+        if (allowed)
+          allowed = this.groupType !== ViewRecGroupType.GrandTotal;
 
-        // return allowed;
+        return allowed;
     }
 
-    private getSortWbsItem(): WbsItem | undefined {
+    public getSortWbsItem(): WbsItem | undefined {
         if (this.sorts && this.level < this.sorts.length) {
             const sort = this.sorts[this.level];
 

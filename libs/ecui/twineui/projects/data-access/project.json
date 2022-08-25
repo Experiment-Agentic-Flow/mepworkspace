@@ -23,5 +23,5 @@
       "outputs": ["testreports/ecui-projects-data-access"]
     }
   },
-  "schematics": {}
+  "generators": {}
 }

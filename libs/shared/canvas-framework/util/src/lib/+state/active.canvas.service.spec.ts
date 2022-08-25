@@ -1,17 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { MockService } from 'ng-mocks';
 import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { CanvasManager } from '../..';
 import { MODES } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ActiveCanvasService } from './active.canvas.service';
 
 describe('ActiveCanvasService', () => {
   let activeCanvasService: ActiveCanvasService;
+  let canvasManager: CanvasManager;
   beforeEach(() => {
     spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
 
     activeCanvasService = TestBed.inject(ActiveCanvasService);
+
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
   });
 
   describe('setPolarMode()', () => {
@@ -252,4 +258,27 @@ describe('ActiveCanvasService', () => {
       });
     });
   });
+
+  describe('whenCanvasManagerIsInitialized', () => {
+    it('should only call the given callback when canvas manager is initialized', () => {
+      activeCanvasService.resetInitializedCanvasManager();
+
+      const callback = jasmine.createSpy('callback');
+      activeCanvasService.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).not.toHaveBeenCalled();
+
+      activeCanvasService.setInitializedCanvasManager();
+      expect(callback).toHaveBeenCalled();
+    });
+
+    it('should only call the given callback immediately if canvas manager is already initialized', () => {
+      activeCanvasService.setInitializedCanvasManager();
+
+      const callback = jasmine.createSpy('callback');
+      activeCanvasService.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).toHaveBeenCalled();
+    });
+  })
 });

@@ -46,6 +46,8 @@ import { GroupSortRowComponent } from './components/group-sort/group-sort-row/gr
 import { GroupSortPanelComponent } from './components/group-sort/group-sort-panel/group-sort-panel.component';
 import { HeaderComponent } from './components/header/header.component';
 import { InputLabelComponent } from './components/input-label/input-label.component';
+import { ImportPopupComponent } from './components/import-popup/import-popup.component';
+import { ListManagerComponent } from './components/list-manager/list-manager.component';
 import { BsComponentModalComponent } from './components/modals/bs-component-modal.component/bs-component-modal.component';
 import { BsSimpleModalComponent } from './components/modals/bs-simple-modal.component/bs-simple-modal.component';
 import { BsConfirmModalComponent } from './components/modals/bs-confirm-modal.component/bs-confirm-modal.component';
@@ -97,6 +99,7 @@ export const uiCommonRoutes: Route[] = [
   { path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] },
 ];
 import { AutosizeModule } from 'ngx-autosize';
+import { TablePopupComponent } from './components/spreadsheet/table-popup/table-popup.component';
 
 @NgModule({
   imports: [
@@ -193,6 +196,10 @@ import { AutosizeModule } from 'ngx-autosize';
     BannerComponent,
     SelectDialogComponent,
     EmptyStateComponent,
+    ImportPopupComponent,
+    ListManagerComponent,
+    TablePopupComponent
+
   ],
   exports: [
     TrimbleButtonComponent,
@@ -273,6 +280,9 @@ import { AutosizeModule } from 'ngx-autosize';
     BannerComponent,
     SelectDialogComponent,
     EmptyStateComponent,
+    ImportPopupComponent,
+    ListManagerComponent,
+    TablePopupComponent
   ],
 })
 export class UiCommonModule {}

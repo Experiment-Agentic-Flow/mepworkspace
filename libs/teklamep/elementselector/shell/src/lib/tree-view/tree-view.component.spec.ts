@@ -30,6 +30,7 @@ import {
 import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { By } from '@angular/platform-browser';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('TreeViewComponent', () => {
   let store: MockStore<{
@@ -837,4 +838,33 @@ describe('TreeViewComponent', () => {
 
       expect(treeViewMock.focusStateEnabled).toEqual(expectedResult);
     });
+
+  using
+    .cases(
+      [true, true, true,[], 1,true,false],
+      [false, true, false,[], 1,true, true],
+      [true, false, true,testManufacturers, 0,true,false],
+      [true, false, false,testManufacturers, 0,false, true] 
+    )
+    .it('test set treeView focus state', 
+    (isEditMode, showTreeVLoading, showSelectablePropsLoading,
+    expManufacturers,expectedDesCalls,expectedShowTreeVLoading, expectFirstLoad ) => {
+      spyOnProperty(UserConfig, 'IsEditMode').and.returnValue(isEditMode);
+      spyOn(component, 'deselectElement');
+       store.setState({
+          ...mockedState,
+          treeView: {
+            ...mockedState.treeView,
+            showTreeViewLoading: showTreeVLoading,
+          },
+          selectableProperties: {
+            ...mockedState.selectableProperties,
+            showSelectablePropertiesLoading: showSelectablePropsLoading
+       }});
+
+      expect(component.manufacturers).toEqual(expManufacturers);
+      expect(component.deselectElement).toHaveBeenCalledTimes(expectedDesCalls);
+      expect(component.showLoadingScreenOnTreeView).toEqual(expectedShowTreeVLoading)
+      expect((component as any).firstSelectablePropsLoad).toEqual(expectFirstLoad)
+});
 });

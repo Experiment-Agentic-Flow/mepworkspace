@@ -77,7 +77,6 @@ export const librariesRoutes: Route[] = [
     EditVariableComponent,
     SystemlevelTablesComponent,
     AssembliesContainerComponent,
-    CostLibraryComponent,
   ],
   providers: [CreateCostlibraryComponent],
   exports: [EditVariableComponent],
