@@ -75,6 +75,7 @@ export class AssembliesEffects {
             for (let i = 0; i < items.length; i++) {
               const assemblyItem: AssemblyItem = {
                 id: items[i].id,
+                topazId: items[i].topazId,
                 itemDescription: items[i].metadata.get('itemDescription'),
                 size: items[i].metadata.get('size').toString(),
                 base: items[i].metadata.get('base'),
@@ -155,7 +156,7 @@ export class AssembliesEffects {
         return this.assetManagerService
           .addItem(
             {
-              id: action.item.id,
+              id: action.item.topazId,
               binaryUrl: '',
               name: action.item.itemDescription,
               owner: '',

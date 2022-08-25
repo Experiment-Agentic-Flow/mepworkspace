@@ -24,6 +24,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
   private selectedRow = new BehaviorSubject<AssemblyItem>(undefined);
+  private assemblyItems: AssemblyItem[];
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
@@ -35,6 +36,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.setupGridOptions();
 
     this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
+      this.assemblyItems = assemblyItems;
       this.gridOptions.dataSource = assemblyItems;
     });
 
@@ -73,7 +75,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             map((row) =>
               row
                 ? this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonTooltip')
-                : this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip')
+                : this.toolTipDeleteButtonDisabled()
             )
           ),
         itemClicked: () => {
@@ -81,6 +83,12 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
         },
       },
     ];
+  }
+
+  private toolTipDeleteButtonDisabled(): string {
+    return this.assemblyItems.length > 0
+      ? this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip')
+      : '';
   }
 
   private deleteSelectedAssemblyItem(assemblyItem: AssemblyItem) {
