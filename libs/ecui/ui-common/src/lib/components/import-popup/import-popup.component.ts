@@ -13,7 +13,7 @@ export class ImportOptions {
   mappedFields: string[] = [];
   availableFieldDisplayNames: string[] = [];
   availableFieldnames: string[];
-  file: any; //the file object from the file input element
+  file: File; //the file object from the file input element
   title: string;
   mapToListLabel: string;
   mappedLabel: string;
