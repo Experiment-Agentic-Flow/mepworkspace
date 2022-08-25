@@ -37,7 +37,7 @@ describe('Service: MenuDefinition', () => {
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.myOrders();
 
-    expect(data.link).toEqual('/myorders');
+    expect(data.link).toEqual('orders/myorders');
     expect(data.icon).toEqual('icon-shopping-cart.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuMyOrders');
