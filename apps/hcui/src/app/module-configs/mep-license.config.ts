@@ -1,7 +1,7 @@
-import { MepLicenseConfig } from '@hcworkspace/hcui/mep-license/data-access';
+import { HcuiLicenseConfig } from '@hcworkspace/hcui/hcui-license/data-access';
 import { environment } from '../../environments/environment';
 
-export const mepLicenseConfig: MepLicenseConfig = {
+export const mepLicenseConfig: HcuiLicenseConfig = {
   productSKUs: environment.productSKUs,
   trialproductSKUs: environment.trialproductSKUs,
   licenseURI: environment.licenseURI,

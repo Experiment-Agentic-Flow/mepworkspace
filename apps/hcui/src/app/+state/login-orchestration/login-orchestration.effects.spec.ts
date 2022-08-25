@@ -5,12 +5,12 @@ import {
     SaveCompanyWbsForestSuccess, SelectRegionForCompanySettings, UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
 import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
-import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
-import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import {
     CheckoutLicense,
     CustomerClaimAdded, CustomerFacade, CustomerLoadError, CustomerSelected, CustomerSelectedError, FeatureFlagError, FeatureFlagsByGroupSuccess, InitialFeatureFlagSuccess, LicenseCheckedOut, LicenseFacade, LicenseLoadError, LoadFeatureFlagsByGroup, NewCustomerSelection, NoCustomerAvailable, RequestInitialFeatureFlags, RequestTrial, SameCustomerSelection, TrialRequestError, TrialRequestSuccess
-} from '@hcworkspace/hcui/mep-license/data-access';
+} from '@hcworkspace/hcui/hcui-license/data-access';
+import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import {

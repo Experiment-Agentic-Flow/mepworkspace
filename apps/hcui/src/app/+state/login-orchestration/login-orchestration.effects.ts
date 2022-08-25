@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import {
     ApplicationSettingsFacade, AppSettingsActionTypes, ClearCompanySettings, CompanySettingsLoaded, CompanySettingsSaved, LoadCompanySettings, SaveCompanyWbsForest, UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import {
     CheckoutLicense,
     CustomerActionTypes,
@@ -16,7 +15,8 @@ import {
     NewCustomerSelection,
     RequestInitialFeatureFlags,
     RequestTrial
-} from '@hcworkspace/hcui/mep-license/data-access';
+} from '@hcworkspace/hcui/hcui-license/data-access';
+import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import {
     GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade, TokenParserService

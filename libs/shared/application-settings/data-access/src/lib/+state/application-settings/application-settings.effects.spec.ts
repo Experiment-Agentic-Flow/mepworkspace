@@ -10,12 +10,12 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoService } from '@ngneat/transloco';
 
 import {
-  ApplicationSettings,
-  DiscriminatorIndustry,
-  RegionalSettings
+    ApplicationSettings,
+    DiscriminatorIndustry,
+    RegionalSettings
 } from '@hcworkspace/shared/application-settings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 
 import { ApplicationSettingsService } from '../../services/application-settings.service';
 import { RegionalSettingsService } from '../../services/regional-settings.service';

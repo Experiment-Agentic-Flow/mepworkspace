@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { of } from 'rxjs';
 import { ApplicationSettingsApiService } from './application-settings-state.service';

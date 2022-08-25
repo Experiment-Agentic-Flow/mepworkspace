@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';

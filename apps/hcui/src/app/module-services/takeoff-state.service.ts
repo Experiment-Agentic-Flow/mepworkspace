@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { PicklistsFacade, TakeoffPartView } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { StateService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';

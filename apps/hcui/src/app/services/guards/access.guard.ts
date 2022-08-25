@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, Router, UrlTree } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { combineLatest, Observable, of } from 'rxjs';

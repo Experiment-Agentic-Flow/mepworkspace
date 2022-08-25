@@ -5,8 +5,8 @@ import {
     MepAuthenticateFacade,
     SessionAcquired
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license/data-access';
+import { Customer, LicenseType } from '@hcworkspace/shared/mep-license/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';

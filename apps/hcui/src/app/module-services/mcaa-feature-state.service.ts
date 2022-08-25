@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { StateService } from '@hcworkspace/hcui/mcaa/feature';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 

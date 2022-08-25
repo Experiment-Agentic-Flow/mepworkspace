@@ -1,26 +1,25 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { librariesRoutes } from '@hcworkspace/ecui/cost-library/feature';
 import { estimatingRoutes } from '@hcworkspace/ecui/estimates/feature';
-import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
+import { WbsComponent, WbsCreateComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 // For development experimentation.
-import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
-import { UnitComponent } from '@hcworkspace/ecui/units/feature';
-import { FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
-import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature';
-import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
-import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature';
+import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
+import { EditFormulaComponent, FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
+import { UnitComponent } from '@hcworkspace/ecui/units/feature';
+import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
 import {
-  MepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
+    MepAuthenticateGuard,
+    MepLoginAuthenticateGuard
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AccessGuard } from './services/guards/access.guard';
+import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
-import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
+import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
+import { AccessGuard } from './services/guards/access.guard';
 
 const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
 

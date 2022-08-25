@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';

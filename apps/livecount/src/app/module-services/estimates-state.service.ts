@@ -1,17 +1,17 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Observable, of } from 'rxjs';
-import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '@hcworkspace/hcui/estimates/feature';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { environment } from '../../environments/environment';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Observable, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {

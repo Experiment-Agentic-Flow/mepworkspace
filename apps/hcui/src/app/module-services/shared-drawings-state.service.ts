@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';

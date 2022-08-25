@@ -2,13 +2,13 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { fakeAsync, getTestBed, TestBed, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
 
-import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 import {
-    Distributor,
-    MyDistributor,
-    Paginated,
-    SearchedDistributor
+  Distributor,
+  MyDistributor,
+  Paginated,
+  SearchedDistributor
 } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorManagementConfig } from '../config/distributor-management.config';
 import { DistributorManagementService } from './distributor-management.service';
@@ -234,7 +234,7 @@ describe('DistributorManagementService', () => {
         (result) => {
           emit = result;
         },
-        () => {}
+        () => { }
       );
 
       const req = httpTestingController.expectOne(`${uri}/v3/relationships/1`);

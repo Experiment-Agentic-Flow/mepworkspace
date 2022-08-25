@@ -1,4 +1,4 @@
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {

@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
 import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access'
-import { ROUTE_PATHS } from '../app.constants';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { ROUTE_PATHS } from '../app.constants';
 
 @Injectable({
   providedIn: 'root'

@@ -3,48 +3,48 @@ import { Route, RouterModule, Routes } from '@angular/router';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import {
-  closeoutRoutes,
-  EquipmentResolverService,
-  estimateCloseoutRoutes,
-  GeneralExpenseResolverService,
-  LaborResolverService,
-  SubResolverService
+    closeoutRoutes,
+    EquipmentResolverService,
+    estimateCloseoutRoutes,
+    GeneralExpenseResolverService,
+    LaborResolverService,
+    SubResolverService
 } from '@hcworkspace/hcui/closeout/feature';
 import {
-  estimateTakeoffRoutes,
-  EstimateV2Guard,
-  WbsNodesResolverService
+    estimateTakeoffRoutes,
+    EstimateV2Guard,
+    WbsNodesResolverService
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import {
-  EstimatesComponent,
-  EstimatesGuard,
-  EstimatesProjectGuard,
-  EstimatesResolverService,
-  EstimateV1Guard,
-  UserResolverService
+    EstimatesComponent,
+    EstimatesGuard,
+    EstimatesProjectGuard,
+    EstimatesResolverService,
+    EstimateV1Guard,
+    UserResolverService
 } from '@hcworkspace/hcui/estimates/feature';
+import {
+    CustomerResolverService,
+    LicenseExpiredComponent,
+    MepCustomerComponent
+} from '@hcworkspace/hcui/hcui-license/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import {
-  picklistRoutes,
-  PicklistSetupEstimateResolver,
-  SystemSetupEstimateResolver
+    picklistRoutes,
+    PicklistSetupEstimateResolver,
+    SystemSetupEstimateResolver
 } from '@hcworkspace/hcui/legacy/picklist/feature';
 import {
-  TakeoffGuard,
-  TakeoffResolverService,
-  takeoffRoutes,
-  ticksheetRoutes
+    TakeoffGuard,
+    TakeoffResolverService,
+    takeoffRoutes,
+    ticksheetRoutes
 } from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
-import {
-  CustomerResolverService,
-  LicenseExpiredComponent,
-  MepCustomerComponent
-} from '@hcworkspace/hcui/mep-license/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import {
-  MepAuthenticateGuard,
-  MepLoginAuthenticateGuard
+    MepAuthenticateGuard,
+    MepLoginAuthenticateGuard
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';

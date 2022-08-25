@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { ApplicationSettingsApiService } from './application-settings-state.service';
-import { EMPTY, of } from 'rxjs';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { cold } from 'jasmine-marbles';
+import { EMPTY, of } from 'rxjs';
+import { ApplicationSettingsApiService } from './application-settings-state.service';
 
 describe('ApplicationSettingsApiService', () => {
   const licenseFacade = <any>{

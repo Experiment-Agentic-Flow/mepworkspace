@@ -1,61 +1,51 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MatIcon, MatIconModule } from '@angular/material/icon';
-import { StoreModule, Store } from '@ngrx/store';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common';
-import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, GroupRow } from '@grapecity/wijmo.grid';
-import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
-import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
-import { of } from 'rxjs';
+import { RouterTestingModule } from '@angular/router/testing';
+import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@grapecity/wijmo.angular2.grid';
+import { WjContextMenu, WjMenu } from '@grapecity/wijmo.angular2.input';
+import { CellEditEndingEventArgs, CellRange, CellRangeEventArgs, GroupRow, SelectionMode } from '@grapecity/wijmo.grid';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
-import { SpreadsheetComponent } from './spreadsheet.component';
+import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Store, StoreModule } from '@ngrx/store';
+import { of } from 'rxjs';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
+import { SpreadsheetComponent } from './spreadsheet.component';
 import { UnitEditorComponent } from './unit-editor/unit-editor.component';
-import { TestSpreadsheetCommandExecuter } from './spreadsheet-command/spreadsheetrowcell-command-executer.spec';
 //import { TestViewState } from './SpreadsheetViewState.spec';
-import { ViewState } from './view/view-state';
-import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
-import { FormulaDto, Formula } from '@hcworkspace/ecui/twine-persist';
 import { HttpClientModule } from '@angular/common/http';
-import {
-  //UiCommonModule, ItemFormCostRowComponent, WbsRowComponent, ItemFormGrandRowComponent, ItemFormItemRowComponent, KeyboardEventKey,
-  UiCommonModule,
-  KeyboardEventKey,
-  ViewTableRowsChangedReason,
-  ViewRec,
-  ViewGroupRec,
-  SuggestionSelection,
-  FormulaSearchType,
-  ViewColumn,
-  ViewColumnInfo,
-  ViewGroupEndRow,
-  ViewGroupRow,
-  ViewInfo,
-  ViewRow,
-  ViewSettingsDto,
-  ColumnOperationData, ColumnInfoOperations
-} from '@hcworkspace/ecui/ui-common';
-import { FormulaService, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
-import { PrintOptionComponent } from './print-option/print-option.component';
+import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import {
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent,
   ItemFormItemRowComponent
 } from '@hcworkspace/ecui/shared/components';
+import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
+import { Formula, FormulaDto } from '@hcworkspace/ecui/twine-persist';
+import {
+  ColumnInfoOperations, ColumnOperationData, FormulaSearchType, KeyboardEventKey, SuggestionSelection,
+  //UiCommonModule, ItemFormCostRowComponent, WbsRowComponent, ItemFormGrandRowComponent, ItemFormItemRowComponent, KeyboardEventKey,
+  UiCommonModule, ViewColumn,
+  ViewColumnInfo,
+  ViewGroupEndRow, ViewGroupRec, ViewGroupRow,
+  ViewInfo, ViewRec, ViewRow,
+  ViewSettingsDto, ViewTableRowsChangedReason
+} from '@hcworkspace/ecui/ui-common';
+import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
 import { WbsRowComponent } from '../wbs-row/wbs-row';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { PrintOptionComponent } from './print-option/print-option.component';
+import { ViewState } from './view/view-state';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { createKeyboardEvent, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
-import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
-import { ColumnPopupComponent } from './column-popup.component';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { createKeyboardEvent, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { ColumnPopupComponent } from './column-popup.component';
+import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 
 class TestItem {
   typeId: string;
-  constructor(public id: string) {}
+  constructor(public id: string) { }
 
   code: string;
   description: string;
@@ -101,7 +91,7 @@ describe(SpreadsheetComponent.name, () => {
       get userAppData$() {
         return of({ value: { settings: { Views: new ViewSettingsDto() } } });
       },
-      saveUserAppSettings: () => {}
+      saveUserAppSettings: () => { }
     };
 
     TestBed.configureTestingModule({
@@ -141,14 +131,14 @@ describe(SpreadsheetComponent.name, () => {
       ]
     }).overrideModule(MatIconModule, {
       remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
+        declarations: [MatIcon],
+        exports: [MatIcon]
       },
       add: {
-          declarations: [MockMatIconComponent],
-          exports: [MockMatIconComponent]
-     }
-     }).compileComponents();
+        declarations: [MockMatIconComponent],
+        exports: [MockMatIconComponent]
+      }
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -305,11 +295,11 @@ describe(SpreadsheetComponent.name, () => {
     expect(component.updateMenuForSelection(undefined)).toBeUndefined();
 
     let subject = new SpreadsheetClipboard();
-    const entry = SpreadsheetClipboard.createRowDataEntry(1, new EstimateItem('1','1'));
+    const entry = SpreadsheetClipboard.createRowDataEntry(1, new EstimateItem('1', '1'));
     subject.addRow(entry);
 
     const mockSelection = <any>{ isSingleCell: true, isSingleRowSelection: false, isRowSelection: false };
-    const mockClipboard = <any>{ containsRowData: true, rowEntries: [1], containsCellData: false, getRows:()=>{ return subject.rowEntries as any}};
+    const mockClipboard = <any>{ containsRowData: true, rowEntries: [1], containsCellData: false, getRows: () => { return subject.rowEntries as any } };
     component.updateMenuForSelection(mockSelection, mockClipboard);
 
     mockSelection.isSingleCell = false;
@@ -354,7 +344,7 @@ describe(SpreadsheetComponent.name, () => {
 
     component.columnHeaderWasDblClicked();
     const row = component.flexGrid.rows[0] as ViewRow;
-    component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[4]});
+    component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[4] });
     expect(component.onKeyUpGrid(createKeyboardEvent(KeyboardEventKey.ArrowDown))).toBeUndefined();
     expect(component.onKeyUpGrid(createKeyboardEvent(KeyboardEventKey.ArrowUp))).toBeUndefined();
   });
@@ -379,7 +369,7 @@ describe(SpreadsheetComponent.name, () => {
       component.onKeyDownGrid(createKeyboardEvent('c', true));
 
       const row = component.flexGrid.rows[0] as ViewRow;
-      component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[0]});
+      component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[0] });
     })
 
     // // Col index/field/editor: 0=code/text, 1=desc, 2=quant, 3=unit/unitCombo, 4=formula/combo, 5=taxable/combo
@@ -423,9 +413,9 @@ describe(SpreadsheetComponent.name, () => {
       const row = component.flexGrid.rows[0] as ViewRow;
       [1, 4].forEach(col => {
         component.viewState.setSelectionToCell(0, col);
-        component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[col]});
+        component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[col] });
         [KeyboardEventKey.ArrowDown, KeyboardEventKey.ArrowUp]
-        .forEach(key => expect(component.onKeyDownGrid(createKeyboardEvent(key))).toBeUndefined());
+          .forEach(key => expect(component.onKeyDownGrid(createKeyboardEvent(key))).toBeUndefined());
       })
     })
 
@@ -438,17 +428,17 @@ describe(SpreadsheetComponent.name, () => {
 
       [1, 3, 4, 5].forEach(col => {
         component.viewState.setSelectionToCell(0, col);
-        component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[col]});
+        component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[col] });
         expect(component.onKeyDownGrid(createKeyboardEvent(KeyboardEventKey.Escape))).toBeUndefined()
       });
 
       component.viewState.setSelectionToCell(0, 1);
-      component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[1]});
+      component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[1] });
       expect(component.onKeyDownGrid(createKeyboardEvent(KeyboardEventKey.Tab))).toBeUndefined();
 
       [1, 5].forEach(col => {
         component.viewState.setSelectionToCell(0, col);
-        component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[col]});
+        component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[col] });
         expect(component.onKeyDownGrid(createKeyboardEvent(KeyboardEventKey.Enter))).toBeUndefined()
       });
     })
@@ -621,8 +611,8 @@ describe(SpreadsheetComponent.name, () => {
       const name = 'test';
       const functors = {
         itemExcludedFunc: (dataItem: any): boolean => false,
-        beforePrintFunc: (dataItem: any): void => {},
-        afterPrintFunc: (dataItem: any): void => {}
+        beforePrintFunc: (dataItem: any): void => { },
+        afterPrintFunc: (dataItem: any): void => { }
       };
 
       component.onPrintClose(undefined);
@@ -655,7 +645,7 @@ describe(SpreadsheetComponent.name, () => {
       component.flexGrid.select(0, 3);
       expect(component.flexGrid.selection.isSingleCell).toBeTruthy();
 
-      const event = { preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent;
+      const event = { preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent;
       const spy = spyOn(event, 'preventDefault');
 
       component.clickCell(event, { row: { index: 0 } as ViewRow, col: { index: 3 } as ViewColumn });
@@ -690,8 +680,8 @@ describe(SpreadsheetComponent.name, () => {
 
     const column5 = new ViewColumnInfo('formulaId', 'Formula', DataType.String);
     column5.dataEntryMode = DataEntryMode.ComboBox;
-    column5.valueToTextMap = [{value: 'f1', text: 'Formula1'}];
-    column5.valueToTextMap.push({value: 'f2', text: 'Formula2'}, {value: 'f3', text: 'Formula3'});
+    column5.valueToTextMap = [{ value: 'f1', text: 'Formula1' }];
+    column5.valueToTextMap.push({ value: 'f2', text: 'Formula2' }, { value: 'f3', text: 'Formula3' });
 
     const column6 = new ViewColumnInfo('taxable', 'Taxable', DataType.Boolean);
     column6.dataEntryMode = DataEntryMode.ComboBox;
@@ -762,14 +752,14 @@ describe(SpreadsheetComponent.name, () => {
   // });
 
   it('unhideColumnLeft', () => {
-    component.onMoreClicked({ preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent);
+    component.onMoreClicked({ preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent);
     expect(component.unhideColumnLeft(1)).toEqual(-1);
   });
 
   it('unhideColumnRight', () => {
     expect(component.unhideColumnRight(1)).toEqual(-1);
     // Cover for contextMenu
-    spyOn(component.flexGrid, 'hitTest').and.returnValue(<any>{panel: {}} as any);
+    spyOn(component.flexGrid, 'hitTest').and.returnValue(<any>{ panel: {} } as any);
     component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
   });
 
@@ -854,7 +844,7 @@ describe(SpreadsheetComponent.name, () => {
     grid.onSelectionChanging(rngEvt);
     grid.onSelectionChanged(rngEvt);
     state.getSelectedCellIndexes();
-    grid.addEventListener(new EventTarget() ,'mousemove', (evt) => {});
+    grid.addEventListener(new EventTarget(), 'mousemove', (evt) => { });
 
     state.setSelectionToRow(0);
     state.getActiveViewRec();
@@ -974,16 +964,16 @@ describe(SpreadsheetComponent.name, () => {
 
     let row = component.flexGrid.rows[0] as ViewRow;
     viewColumns[0].locked = true;
-    component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[0]});
+    component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[0] });
 
     viewColumns[0].readOnly = true;
-    component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[0]});
+    component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[0] });
 
     viewColumns[0].locked = viewColumns[0].readOnly = false;
 
     // description
     component.viewState.setSelectionToCell(0, 1);
-    component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[1]});
+    component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[1] });
     component.initTextEditor(document.createElement('input'), 'left', 'text');
     fixture.detectChanges();
     component.onTextInputChange();
@@ -993,7 +983,7 @@ describe(SpreadsheetComponent.name, () => {
     component.getCustomDroplistSelectedValue(row, viewColumns[4])
     component.viewState.setSelectionToCell(0, 4);
     component.autoCompleteCellTextColor(0, 1);
-    component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[4]});
+    component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[4] });
     component.initCustomEditor(document.createElement('input'), true);
     component.onCustomDroplistChanged('f1');
     component.initCustomEditor(document.createElement('input'), false);
@@ -1003,7 +993,7 @@ describe(SpreadsheetComponent.name, () => {
 
     // taxable
     component.viewState.setSelectionToCell(0, 5);
-    component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[5]});
+    component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[5] });
     fixture.detectChanges();
     component.onBooleanChanged('false');
     // Don't test fieldName's value since it uses DefaultViewRecManager which doesn't change value!
@@ -1018,7 +1008,7 @@ describe(SpreadsheetComponent.name, () => {
     component.updateItemFromDroplist(undefined);
 
     component.viewState.setSelectionToCell(0, 1);
-    component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[1]});
+    component.dblClickCell(undefined, { row: row, col: component.flexGrid.columns[1] });
     component.onTextInputChange();
 
     component.flexGrid.rows[3] = new GroupRow({ id: '1' });  // group row

@@ -1,19 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  ApplicationSettingsConfig,
-  ApplicationSettingsConfigService,
-  ApplicationSettingsFacade,
+    ApplicationSettingsConfig,
+    ApplicationSettingsConfigService,
+    ApplicationSettingsFacade
 } from '@hcworkspace/application-settings';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
-import { hot } from 'jasmine-marbles';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {

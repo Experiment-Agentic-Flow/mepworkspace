@@ -19,8 +19,8 @@ import {
     TopazCaElectricalContentProvider,
     TopazUsElectricalContentProvider
 } from '@hcworkspace/hcui/content-providers/feature';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';

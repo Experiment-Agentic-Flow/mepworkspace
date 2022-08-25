@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EMPTY, of } from 'rxjs';
 import { HideSystemsService } from '../services/hide-systems.service';
