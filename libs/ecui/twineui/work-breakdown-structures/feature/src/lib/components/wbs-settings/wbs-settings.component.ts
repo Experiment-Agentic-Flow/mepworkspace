@@ -26,7 +26,7 @@ import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
 } from '@hcworkspace/ecui/ui-common';
-import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   selector: 'twineworkspace-wbssettings',
@@ -268,7 +268,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
           (wbsType.clientId === this.wbsType.clientId || // both are system, or both in same estimate
            !wbsType.clientId && this.wbsType.clientId || // this estimate has same as in system
            wbsType.clientId && !this.wbsType.clientId) && // this system same as in an estimate
-          wbsType.name.trim().toLowerCase() === this.nameLogic.value.trim().toLowerCase()
+           FieldUtils.toLocaleLowerCase(wbsType.name.trim()) === FieldUtils.toLocaleLowerCase(this.nameLogic.value.trim())
         ) {
           nameInUse1 = true;
           break;
