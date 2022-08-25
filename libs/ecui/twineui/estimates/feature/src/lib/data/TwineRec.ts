@@ -1,6 +1,6 @@
 import { Estimate } from './Estimate';
 import { ViewRec, ViewGroupRec, ViewRecGroupType, ViewSortInfo, ViewRow } from '@hcworkspace/ecui/ui-common';
-import { FieldPath, ChangeMethod, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, ChangeMethod, TrackableChangeUpdate, FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 export abstract class TwineRec implements ViewRec {
   private static defaultTwineRec: TwineRec;
@@ -47,9 +47,9 @@ export abstract class TwineRec implements ViewRec {
   static firstCharToUpperCase(text: string): string {
     // return copy of the string with the first character converted to upper case (if it is a letter)
     const firstChar = text.charAt(0);
-    if (firstChar.toUpperCase() !== firstChar.toLowerCase() && firstChar === firstChar.toLowerCase())
+    if (FieldUtils.toLocaleUpperCase(firstChar) !== FieldUtils.toLocaleLowerCase(firstChar) && firstChar === FieldUtils.toLocaleLowerCase(firstChar))
       // its a lowercase letter
-      text = firstChar.toUpperCase() + text.substr(1);
+      text = FieldUtils.toLocaleUpperCase(firstChar) + text.substr(1);
 
     return text;
   }
@@ -58,9 +58,9 @@ export abstract class TwineRec implements ViewRec {
   static firstCharToLowerCase(text: string): string {
     // return a copy of the string with the first character converted to lower case (if it is a letter)
     const firstChar = text.charAt(0);
-    if (firstChar.toUpperCase() !== firstChar.toLowerCase() && firstChar === firstChar.toUpperCase())
+    if (FieldUtils.toLocaleUpperCase(firstChar) !== FieldUtils.toLocaleLowerCase(firstChar) && firstChar === FieldUtils.toLocaleUpperCase(firstChar))
       // its an uppercase letter
-      text = firstChar.toLowerCase() + text.substr(1);
+      text = FieldUtils.toLocaleLowerCase(firstChar) + text.substr(1);
 
     return text;
   }

@@ -707,12 +707,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
    * @
    */
   getAddWbsHierarchySuggestions(value: string): WbsHierarchy[] {
-    value = value.toLowerCase();
+    value = FieldUtils.toLocaleLowerCase(value);
     let suggestions = this.library.allSelectableWbsHierarchies
       // Filter to those wbs types that have not already been added.
       .filter((swt) => this.library.wbsHierarchies.every((wt) => wt.id !== swt.id))
       // Filter to those wbs types that contain the string value (case insensitive).
-      .filter((swt) => swt.name.toLowerCase().includes(value))
+      .filter((swt) => FieldUtils.toLocaleLowerCase(swt.name).includes(value))
       // Filter out the job cost category types
       //.filter((swt) => swt.wbsTypes && swt.wbsTypes[0] && swt.wbsTypes[0].isJobCostCategory)
       // Filter out offline types
@@ -1069,8 +1069,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   validateCostCenterInputBlur() {
     if (this.costCenterInput.dirty) {
-      const ln = this.costCenterInput.value.trim().toLowerCase();
-      if (this.library.costCenters.any((p) => p.name.toLowerCase() === ln)) {
+      const ln = FieldUtils.toLocaleLowerCase(this.costCenterInput.value.trim());
+      if (this.library.costCenters.any((p) => FieldUtils.toLocaleLowerCase(p.name) === ln)) {
         this.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
         return false;
       }
