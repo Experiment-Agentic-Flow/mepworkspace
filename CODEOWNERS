@@ -9,14 +9,14 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Raptor                 cristian_secheli@trimble.com dana_scanteie@trimble.com imola_csiki@trimble.com ionutalexandru_alesandrescu@trimble.com jozsef_kurta@trimble.com victor_vladu@trimble.com george_folea@trimble.com
 
 @@@Bizet                  raluca_lapusneanu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com luminita_bobu@trimble.com mugurel_cinjauionut@trimble.com dragosmihai_stancioi@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
-@@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com monika_tutunea@trimble.com
-@@@Panthers               alexandru_basangeac@trimble.com andrei_coconasu@trimble.com constantin_dede@trimble.com raluca_lapusneanu@trimble.com viorel_samoila@trimble.com matthew_dexter@trimble.com
+@@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com monika_tutunea@trimble.com raluca_lapusneanu@trimble.com luminita_bobu@trimble.com dragosmihai_stancioi@trimble.com
+@@@Panthers               alexandru_basangeac@trimble.com andrei_coconasu@trimble.com constantin_dede@trimble.com viorel_samoila@trimble.com matthew_dexter@trimble.com
 @@@Phoenix                christopher_s_johnson@trimble.com neil_clayton@trimble.com william_peck@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Willow                 edmund_covington@trimble.com mike_warden@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com vijayabaskar_e@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com danut_iarca@trimble.com nicolae_tipeiu@trimble.com matthew_dexter@trimble.com
 @@@Galaxy                 vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com dinesh_chandramohan@trimble.com
 @@@Analytics              andy_seracuse@trimble.com michael_wermert@trimble.com rekha_bhupatiraju@trimble.com ron_niave@trimble.com
-@@@Twine				  gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com daniel_weng@trimble.com sivakumar_seenivasan@trimble.com sabarish_dhandapani@trimble.com
+@@@Twine				  gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com daniel_weng@trimble.com sivakumar_seenivasan@trimble.com sabarish_dhandapani@trimble.com vasistan_shakkaravarthi@trimble.com
 CODEOWNERS               @@OwnersGroup
 *               			   @@OwnersGroup
 
@@ -47,6 +47,7 @@ libs/content-data/                                                @@EstimationGr
 libs/data-models/                                                 @@EstimationGroup
 libs/gainsight/                                                   @@EstimationGroup
 libs/hcui/	                                                      @@EstimationGroup
+libs/hcui/automatic-fittings                                      @@Quantum
 libs/hcui/closeout/	                                              @@EstimationGroup
 libs/hcui/content-providers/	                                    @@Willow
 libs/hcui/drawings/	                                              @@EstimationGroup
@@ -79,6 +80,7 @@ libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/	@@Quantum
 libs/hcui/shared/ui/src/lib/components/price-and-labor/	          @@Beethoven
 libs/hcui/summary/	                                              @@Willow
 libs/hcui/takeoff/	                                              @@EstimationGroup
+libs/hcui/takeoff-orchestrator                                    @@Quantum
 libs/hcui/wbs/	                                                  @@Quantum
 libs/ipaddress/	                                                  @@Quantum
 libs/livecount/	                                                  @@Panthers @@Phoenix @@Galaxy
@@ -109,6 +111,7 @@ libs/takeoff/	                                                    @@EstimationGr
 libs/ui-common/	                                                  @@EstimationGroup
 libs/utils-common/	                                              @@EstimationGroup
 libs/shared/data-sharing/                                         @@Analytics
+libs/shared/assemblies/	                                            @@Beethoven
 
 apps/hangers/			  	   @@Pulsar
 apps/hangers-e2e/		       @@Pulsar

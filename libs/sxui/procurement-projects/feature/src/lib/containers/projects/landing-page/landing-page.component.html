@@ -9,10 +9,9 @@
 
     <div class="cards-container" fxFlex>
       <div id="featureCards" fxLayout="row wrap" fxLayoutGap="41px grid">
-        <div fxFlex.xs="100%" fxFlex.sm="100%" fxFlex.md="50%" fxFlex.lg="33%" fxFlex.xl="25%">
-          <!-- *ngFor="let num of [1,2,3,4,5,6,7]" > -->
-          <mep-card [cardModel]="cardModel"></mep-card>
-        </div>
+        <!-- *ngFor="let num of [1,2,3,4,5,6,7]" > -->
+        <mep-card [cardModel]="bomsCardModel" [route]="'/bomlist'"></mep-card>
+        <mep-card [cardModel]="ordersCardModel" [route]="'orders/orderlist'"></mep-card>
       </div>
     </div>
   </div>

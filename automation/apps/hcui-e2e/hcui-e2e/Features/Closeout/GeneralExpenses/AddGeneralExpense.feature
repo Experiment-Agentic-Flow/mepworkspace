@@ -3,8 +3,8 @@ Feature: AddGeneralExpense
 
 @Ignore
 Scenario: Add values for existing general expense
-	Given the user for <regionIndustry> has logged in 
-	And the user has created an estimate in a project
+	Given the estimator for <regionIndustry> has logged in 
+	And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
 	When the estimator adds values for existing general expense
 	Then the subtotal and total should be calculated correctly
@@ -24,8 +24,8 @@ Scenario: Add values for existing general expense
 
 @Ignore
 Scenario: Add new general expense
-  Given the user has created an estimate in a project
-  And the user has created an estimate in a project
+  Given the estimator has created an estimate in a project
+  And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
   When the estimator adds a new general expense
   And the estimator adds values for a new general expense

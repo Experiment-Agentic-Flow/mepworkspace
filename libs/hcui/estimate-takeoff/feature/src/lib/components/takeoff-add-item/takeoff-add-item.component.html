@@ -10,7 +10,7 @@
     [showCloseBtn]="true"
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
-    [showMepBusy]="showBusy"
+    [showMepBusy]="showBusy$ | async"
     mepBusySize="medium"
     (close)="onPanelClosed()"
   >

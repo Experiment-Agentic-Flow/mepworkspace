@@ -16,15 +16,15 @@ export const initializeFilters = createAction(
 );
 
 /**
- * Initialize Filters action
+ * Load Filters action
  */
-export const initializeDisciplines = createAction(
-  '[Filters] Init disciplines',
+export const loadDisciplinesSuccess = createAction(
+  '[Filters] Load disciplines',
   props<{ editComponent: any; commonProperties: any; disciplines: FilterItem[] }>()
 );
 
 /**
- * Load Filters action
+ * Load Shapes action
  */
 export const loadShapesSuccess = createAction(
   '[Filters] Load shapes',

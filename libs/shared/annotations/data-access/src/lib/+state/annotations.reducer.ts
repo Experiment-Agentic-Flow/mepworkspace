@@ -52,6 +52,7 @@ import {
   deleteLinkedViewAnnotationsSuccess,
   updateDescriptionsByTakeoffIds,
   updateDescriptionsByTakeoffIdsSuccess,
+  saveAnnotationGroupBySagaSuccess
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -141,6 +142,7 @@ export function annotationsReducer(
       break;
     }
 
+    case saveAnnotationGroupBySagaSuccess.type:
     case saveAnnotationGroupSuccess.type: {
       state = {
         ...state,

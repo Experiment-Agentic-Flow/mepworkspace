@@ -21,6 +21,7 @@ import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -374,10 +375,10 @@ describe('DrawingGridComponent', () => {
     it('should filter out non physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([
-        { id: 'drawing-id-1', scaleId: 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+        { id: 'drawing-id-1', scaleId: NOT_SET_SCALE_ID, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
         {
           id: 'drawing-id-3',
-          scaleId: 'Not Set',
+          scaleId: NOT_SET_SCALE_ID,
           hasAnnotations: false,
           isConverting: false,
           isDigitalDrawing: false,
@@ -387,7 +388,7 @@ describe('DrawingGridComponent', () => {
       ]);
       drawingsFacade.convertingDrawings$ = <any>(
         of([
-          { id: 'drawing-id-2', scaleId: 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId: NOT_SET_SCALE_ID, hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
         ])
       );
 
@@ -399,8 +400,8 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId: 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId: 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
+          { id: 'drawing-id-1', scaleId: NOT_SET_SCALE_ID, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId: NOT_SET_SCALE_ID, hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
         ],
       ]);
     });
@@ -476,23 +477,96 @@ describe('DrawingGridComponent', () => {
 
       expect(editDrawingSpy).not.toHaveBeenCalled();
     });
+  });
+
+  describe('onOptionChanged', () => {
+    it('should call the drawing facade on status change', () => {
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      fixture.detectChanges();
+      const optionChangeArgs = {
+        name: 'editing',
+        value: [{ data: { id: 'test', status: 2 }, key: 'test123' }],
+        previousValue: [{ data: { status: 1 } }],
+      };
+      const editDrawingStatusSpy = spyOn(drawingsFacade, 'editDrawingStatus');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
+
+      component.onOptionChanged(optionChangeArgs);
+      fixture.detectChanges();
+
+      expect(editDrawingStatusSpy).toHaveBeenCalled();
+    });
+
+    it('should call the drawing facade on scale change', () => {
+      const scalesService = TestBed.inject(ScalesService) as ScalesService;
+      scalesService.scales$ = of(<Scale[]>[{ id: 'drawing name' }]);
+
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      const component = fixture.componentInstance;
+
+      component.scalesData = <any>[{ id: 'testId' }];
+      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, scale: { id: 'scale-id' } }];
+      const optionChangeArgs = {
+        name: 'editing',
+        value: [{ data: { id: 'test', scaleId: 'testId1' }, key: 'drawing-id-1' }],
+        previousValue: [{ data: { scaleId: 'testId' } }],
+      };
+
+      const editDrawingScaleSpy = spyOn(drawingsFacade, 'editDrawingScale');
+      component.onOptionChanged(optionChangeArgs);
+
+      expect(editDrawingScaleSpy).toHaveBeenCalled();
+    });
+
+    it('should call the drawing facade on scale change and pass previousValue as null if No scale selected', () => {
+      const scalesService = TestBed.inject(ScalesService) as ScalesService;
+      scalesService.scales$ = of(<Scale[]>[{ id: 'drawing name' }]);
+
+      const fixture = TestBed.createComponent(DrawingGridComponent);
+      const component = fixture.componentInstance;
+
+      component.scalesData = <any>[{ id: 'testId' }];
+      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false }];
+      const optionChangeArgs = {
+        name: 'editing',
+        value: [{ data: { id: 'test', scaleId: 'testId1' }, key: 'drawing-id-1' }],
+        previousValue: [{ data: { scaleId: 'testId' } }],
+      };
+
+      const editDrawingScaleSpy = spyOn(drawingsFacade, 'editDrawingScale');
+      component.onOptionChanged(optionChangeArgs);
+
+      expect(editDrawingScaleSpy).toHaveBeenCalled();
+    });
 
     it('should NOT call updateAnnotations on the component', () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const componentSpy = spyOn(component, 'updateAnnotations');
-      const rowUpdateArgs = {
-        newData: { scaleId: '123' },
-        oldData: { scaleId: '124' },
-        key: { id: 1 },
+
+      component.drawings = <any>[
+        {
+          id: 'drawing-id-1',
+          isConverting: false,
+          isDigitalDrawing: true,
+          hasAnnotations: true,
+          scale: { id: 'scale-id' },
+          ScaleType: ScaleType.NoScale,
+        },
+      ];
+      const optionChangeArgs = {
+        name: 'editing',
+        value: [{ data: { id: 'test', scaleId: 'testId1' }, key: 'drawing-id-1' }],
+        previousValue: [{ data: { scaleId: 'testId' } }],
       };
       component.scalesData = <any>[
-        { scaleType: ScaleType.Calibrated, id: '123' },
-        { scaleType: ScaleType.NoScale, id: '124' },
+        { scaleType: ScaleType.Calibrated, id: 'test' },
+        { scaleType: ScaleType.NoScale, id: 'testId1' },
       ];
 
-      component.onRowUpdating(rowUpdateArgs);
+      component.onOptionChanged(optionChangeArgs);
 
       expect(componentSpy).not.toHaveBeenCalled();
     });
@@ -502,116 +576,65 @@ describe('DrawingGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const componentSpy = spyOn(component, 'updateAnnotations');
-      const rowUpdateArgs = {
-        newData: { scaleId: '123' },
-        oldData: { scaleId: '124' },
-        key: { id: 1 },
+      component.drawings = <any>[
+        {
+          id: 'drawing-id-1',
+          isConverting: false,
+          isDigitalDrawing: true,
+          hasAnnotations: true,
+          scale: { id: 'scale-id' },
+          ScaleType: ScaleType.Metric,
+        },
+      ];
+
+      const optionChangeArgs = {
+        name: 'editing',
+        value: [{ data: { id: 'test', scaleId: '123' }, key: 'drawing-id-1' }],
+        previousValue: [{ data: { scaleId: '124' } }],
       };
       component.scalesData = <any>[
         { scaleType: ScaleType.Calibrated, id: '123' },
         { scaleType: ScaleType.Metric, id: '124' },
       ];
 
-      component.onRowUpdating(rowUpdateArgs);
+      component.onOptionChanged(optionChangeArgs);
 
       expect(componentSpy).toHaveBeenCalled();
     });
 
-    it('should call the drawing facade on status change', () => {
+    it('should not call editDrawingStatus if it is not editing', () => {
+      const editDrawingStatusSpy = spyOn(drawingsFacade, 'editDrawingStatus');
+      const optionChangeArgs = {
+        name: 'hover',
+        value: [{ data: { id: 'test', status: 2 }, key: 'test123' }],
+        previousValue: [{ data: { status: 1 } }],
+      };
+      component.onOptionChanged(optionChangeArgs);
+
+      expect(editDrawingStatusSpy).not.toHaveBeenCalled();
+    });
+
+    it('should assign previous scale value if current scale is null', () => {
+      const scalesService = TestBed.inject(ScalesService) as ScalesService;
+      scalesService.scales$ = of(<Scale[]>[{ id: 'testId' }]);
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingStatus');
-      const rowUpdateArgs = {
-        newData: { status: 0, id: 1 },
-        oldData: { status: 1, id: 2 },
-        key: { id: 1 },
+      component.scalesData = <any>[{ name: 'test123', id: 'testId' }];
+      component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, scale: { id: 'scale-id' } }];
+
+      const optionChangeArgs = {
+        name: 'editing',
+        value: [{ data: { id: 'test', scaleId: '123' }, key: 'drawing-id-1' }],
+        previousValue: [{ data: { scaleId: 'testId' } }],
       };
-      component.onRowUpdating(rowUpdateArgs);
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       fixture.detectChanges();
-
-      expect(editDrawingSpy).toHaveBeenCalled();
+  
+      mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
+      const previousScale = { scaleId: 'testId' };
+      fixture.detectChanges();
+      expect(previousScale).toEqual(optionChangeArgs.previousValue[0].data);
     });
-  });
-
-  it('should call the drawing facade on scale change', () => {
-    const scalesService = TestBed.inject(ScalesService) as ScalesService;
-    scalesService.scales$ = of(<Scale[]>[{ id: 'drawing name' }]);
-    const fixture = TestBed.createComponent(DrawingGridComponent);
-    const component = fixture.componentInstance;
-    component.scalesData = <any>[{ id: 'drawing name' }];
-
-    const rowUpdateArgs = <any>{
-      newData: { scaleId: 'testId' },
-      oldData: { scaleId: 'new testId', id: 2 },
-      key: { scale: null },
-    };
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingScale');
-
-    fixture.detectChanges();
-    mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-    const scale = <any>{ id: 'test', drawingUoM: { isMetric: true } };
-    component.getScaleMultiplier(scale);
-    const updatePropertyName = 'scaleId';
-    const drawingId = null;
-    const scaleMultiplier = 1.233;
-    component.updateAnnotationsForScaleChange(drawingId, scaleMultiplier);
-    fixture.detectChanges();
-    expect(editDrawingSpy).toHaveBeenCalled();
-  });
-
-  it('should NOT call editDrawingScale on the facade', () => {
-    const stateservice = TestBed.inject(StateService);
-    const updateannotationService = spyOn(stateservice, 'updateAnnotationsScale');
-    const updateEstimateItemService = spyOn(stateservice, 'updateEstimateItemsScale');
-    const fixture = TestBed.createComponent(DrawingGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    const scaleMultiplier = 1;
-    const scalesService = TestBed.inject(ScalesService);
-    const facadeStub = TestBed.inject(DrawingsFacade);
-    const editDrawingSpy = spyOn(facadeStub, 'editDrawingScale');
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    const rowUpdateArgs = <any>{
-      newData: { test: 'testId', id: 1 },
-      oldData: { test: 'new testId', id: 2 },
-      key: { id: 1 },
-    };
-    const drawingId = null;
-    const updatePropertyName = 'test';
-    component.updateAnnotationsForScaleChange(drawingId, scaleMultiplier);
-    component.updateEstimateItemsForScaleChange(drawingId, scaleMultiplier);
-    const scale = null;
-    component.getScaleMultiplier(scale);
-    mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-    expect(updateannotationService).not.toHaveBeenCalled();
-    expect(updateEstimateItemService).not.toHaveBeenCalled();
-    expect(editDrawingSpy).not.toHaveBeenCalled();
-  });
-
-  it('should assign previous scale value if current scale is null', () => {
-    const scalesService = TestBed.inject(ScalesService) as ScalesService;
-    scalesService.scales$ = of(<Scale[]>[{ id: 'testId' }]);
-    const fixture = TestBed.createComponent(DrawingGridComponent);
-    const component = fixture.componentInstance;
-    component.scalesData = <any>[{ name: 'test123', id: 'testId' }];
-
-    const rowUpdateArgs = <any>{
-      newData: { scaleId: 'testId' },
-      oldData: { scaleId: 'new testId', id: 2 },
-      key: { scale: { scaleId: 'testId' } },
-    };
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    fixture.detectChanges();
-
-    mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
-    const previousScale = { scaleId: 'testId' };
-    fixture.detectChanges();
-    expect(previousScale).toEqual(rowUpdateArgs.key.scale);
   });
 
   it('should provide a storage key for saving grid state that is unique for the user and the new drawing list grid', () => {
@@ -741,7 +764,7 @@ describe('DrawingGridComponent', () => {
     drawingsFacade.convertingDrawings$ = of([]);
     drawingsFacade.allDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: null, isDigitalDrawing: true },
-      { id: '1', name: 'drawingId', scale: null, scaleId: 'Not Set', isDigitalDrawing: true },
+      { id: '1', name: 'drawingId', scale: null, scaleId: NOT_SET_SCALE_ID, isDigitalDrawing: true },
     ]);
 
     spyOn(component.mepGrid.dxGrid.instance, 'option');
@@ -921,7 +944,7 @@ describe('DrawingGridComponent', () => {
       drawingsFacade.convertingDrawings$ = of([]);
       drawingsFacade.allDrawings$ = of([
         <any>{ id: '1', name: 'drawingId', scale: { id: 'test123' }, scaleId: null, isDigitalDrawing: true },
-        { id: '1', name: 'drawingId', scale: null, scaleId: 'Not Set', isDigitalDrawing: true },
+        { id: '1', name: 'drawingId', scale: null, scaleId: NOT_SET_SCALE_ID, isDigitalDrawing: true },
       ]);
 
       const fixture = TestBed.createComponent(DrawingGridComponent);

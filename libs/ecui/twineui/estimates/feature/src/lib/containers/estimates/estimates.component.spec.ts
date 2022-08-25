@@ -10,6 +10,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   EstimateError,
   EstimateItemService,
+  EstimateTotalsService,
   MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/estimates/data-access';
@@ -41,6 +42,7 @@ import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data
 import { WbsTypeServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { EstimatesFacadeStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItem } from '../../data/EstimateItem';
+import { EstimateTotalsServiceStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
@@ -82,10 +84,11 @@ describe('EstimatesComponent', () => {
         // IF return undefined, UI MUST handle it properly
         delete: () => of(),
         add: (item: any) => of(item),
-        batchadd: (item: any) => of(item),
+        batchaddOldTakeoffService: (item: any) => of(item),
         batchdelete: () => of(),
         getByEstimateId: () => of({ estimateItem: [] }),
       };
+
       const projectServiceStub = <any>{
         getConfigAndProjects: () => of(undefined),
         getDetails: () => of(undefined),
@@ -125,6 +128,7 @@ describe('EstimatesComponent', () => {
           WbsTypeServiceStub.provide(),
           WbsServiceStub.provide(),
           { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
+          EstimateTotalsServiceStub.provide(),
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
           {
@@ -273,12 +277,14 @@ describe('EstimatesComponent', () => {
   it('should navigate correctly with navToCreate & navigateToEstimate', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    const selectEstimateSpy = spyOn(facadeStub, 'selectEstimate');
     component.navToCreate();
     expect(routerSpy).toHaveBeenCalled();
 
     component.navigateToEstimate('123');
     expect(routerSpy).toHaveBeenCalled();
-
+    expect(selectEstimateSpy).toHaveBeenCalled();
     spyOnProperty(router, 'url', 'get').and.returnValue('/projects/1213' as any);
     component.navigateToEstimate('123');
   });
@@ -419,7 +425,7 @@ describe('EstimatesComponent', () => {
 
     expect(component.duplicatingEstimate).toBeDefined();
     expect(component.duplicatingEstimate.sourceEstimate.id).toBe(component.estimates[0].id);
-    expect(component.duplicatingEstimate.name).toBe(component.estimates[0].name + '_1');
+
     expect(component.confirmWhat).toBe(MoreKeys.Duplicate);
     helper.mustHaveIds(['dialog-bs-confirm']);
 
@@ -696,7 +702,7 @@ describe('EstimatesComponent', () => {
 
     component.showImportModal();
     component.importData.sourceEstimate = component.estimates[0];
-    component.importData.includeQuantities = component.importData.includeWbses = false;
+    component.importData.clearQuantities = component.importData.includeWbses = false;
     component.closeImportModal(true);
     component.closeImportModal(false);
   });

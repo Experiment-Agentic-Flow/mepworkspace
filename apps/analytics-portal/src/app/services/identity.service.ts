@@ -95,7 +95,6 @@ export class IdentityService {
     // }
     this.stateService.setIsAuthenticated(true);
     this.stateService.setHasValidToken(true);
-    this.stateService.setIdToken(res.idToken);
     this.stateService.refreshNotifications();
     this.stateService.setTokenTimeout(moment(res.expires));
   }
@@ -176,7 +175,7 @@ export class IdentityService {
   }
 
   public licenseCheck(){
-    if(this.stateService.currentUser.customerId === -1) {
+    if(this.stateService.currentUser === null || this.stateService.currentUser.customerId === -1) {
       sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
       this.logout();
     }

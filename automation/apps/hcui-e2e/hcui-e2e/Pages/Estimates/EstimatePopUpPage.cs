@@ -13,6 +13,7 @@ namespace hcui_e2e.Pages
     public Dictionary<string, string> ContentLanguage { get; set; }
     public Dictionary<string, string> LaborUnits { get; set; }
     public Dictionary<string, string> MeasurementUnits { get; set; }
+    public Dictionary<string, string> ProjectsOptions { get; set; }
   }
 
   public class EstimatePopUpPage : BasePageModel
@@ -37,7 +38,7 @@ namespace hcui_e2e.Pages
     private IWebElement _createEstimatePopUpTitle => WebDriver.FindElement(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
     private IWebElement _selectProjectDropdown => WebDriver.FindElement(By.Id("estimateProjects"));
     public IWebElement _selectCreateNewProjectOption => WebDriver.FindElement(By.Id("btnCreateNewProjectOption"));
-    private IList<IWebElement> _projectsOptions => WebDriver.FindElements(By.CssSelector("div[class^='ng-option']"));
+    private IReadOnlyCollection<IWebElement> _projectsOptions => WebDriver.FindElements(By.CssSelector("div[class^='ng-option']"));
 
   //Methods
     public bool IsCreateEstimatePopUpDisplayed()
@@ -69,9 +70,13 @@ namespace hcui_e2e.Pages
     {
       ActionsHelper.Click(_contentLanguageDropdown);
     }
-    public void ClickLaborUnitsDropdown()
+    public void ClickLaborUnitsDropdown()                     
     {
       ActionsHelper.Click(_laborUnitsDropdown);
+    }
+    public void ClickSelectProjectDropdown()
+    {
+      ActionsHelper.Click(_selectProjectDropdown);
     }
     public void ClickCreateButton()
     {
@@ -103,6 +108,16 @@ namespace hcui_e2e.Pages
     public void SelectMeasurementUnits(string measurementUnits)
     {
       ActionsHelper.ClickSpecificRecord(_radioButtons, measurementUnits, Times.MINUTE);
+    }
+    public void SelectProject(string projectname)
+    {
+      ClickSelectProjectDropdown();
+      ActionsHelper.ClickSpecificRecord(_projectsOptions, projectname, Times.MINUTE);
+         }
+    public void SelectCreatNewProject()
+      {
+        ClickSelectProjectDropdown();
+        ActionsHelper.Click(_selectCreateNewProjectOption);     
     }
   }
 }

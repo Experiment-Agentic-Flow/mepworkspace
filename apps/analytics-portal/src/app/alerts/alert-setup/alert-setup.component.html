@@ -1,17 +1,17 @@
 <h1>Alerts Setup</h1>
-<p>create and manage alerts to receive an email notification for product-related activity.</p>
-<hr>
+<p>Create and manage alerts to receive an email notification for product-related activity.</p>
+<hr class="divider">
 <div id="step-1" *ngIf="step===1">
     <p class="info-text">Details <span class="step-text"><em>Step 1 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)" ngNativeValidate>
             <div class="form-border shadow-sm">
-
-
-                <div class="form-group">
+              <div class="form-wrapper-1">
+                <div class="form-group step-one-form">
+                  <div>
                     <label for="monitorSelection">What do you want to monitor?</label>
                     <div>
-                        <input id="ad-impressions-count" type="radio" value="AdImpressions" name="monitorSelection"
+                        <input id="ad-impressions-count" type="radio"  value="AdImpressions" name="monitorSelection"
                             formControlName="monitorSelection">
                         <label for="ad-impressions-count" class="radio-label">Ad Impression Count</label>
                     </div>
@@ -25,7 +25,8 @@
                     <div>
                       <input id="item-searches-count" type="radio" value="ItemSearches" name="monitorSelection"
                           formControlName="monitorSelection">
-                      <label for="item-searches" class="radio-label">Item Search Count</label>
+                      <label for="item-searches" class="radio-label item-search-count-label">Item Search Count</label>
+                    </div>
                   </div>
                 </div>
 
@@ -73,7 +74,7 @@
                         name="start"
                         formControlName="start"
                         bsDaterangepicker
-                        [bsConfig]="{ adaptivePosition: true }"
+                        [bsConfig]="{ adaptivePosition: true, containerClass: 'theme-dark-blue' }"
                         (bsValueChange)="validateDateRange($event)" >
                         <label *ngIf="!validDateRange" style="color: red;" for="start-date">Please select an end date that is in the future.</label>
                 </div>
@@ -88,6 +89,7 @@
                             {{userEmail}}</label>
                     </div>
                 </div>
+              </div>
             </div>
             <button class="btn btn-primary next-button" [disabled]="this.alertForm.value.monitorSelection === '' ||
               this.alertForm.value.triggerSelection === '' ||
@@ -106,11 +108,13 @@
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
             <div class="form-border shadow-sm">
               <div class="ads-page" *ngIf="adSelection">
-                <div *ngFor="let ad of adList">
+                <div class="ad-container" *ngFor="let ad of adList">
                     <div class="form-group">
-                        <div style="display: flex;">
+                        <div style="display: flex; margin: 0px; width: 100%;">
                             <input class="form-control" type="checkbox" [value]="ad.id" [checked]="this.alertForm.value.selectedAds.indexOf(ad.id) > -1" (change)="onCheckChange($event)">
                             <p class="description-text">{{ad.description}}</p>
+                            <div style="flex-grow: 1;"></div>
+                            <p>{{ad.webPageName}}</p>
                         </div>
                         <img src="{{ad.adImageUri}}" (error)="ad.adImageUri = '../../../assets/images/Blocker-Image.png'" class="ad-image shadow-sm" alt="Ad-Image">
                     </div>
@@ -146,21 +150,25 @@
                             </ng-template>
                         </ng-select>
                       </div> -->
-                      <label for="catalog-number"> Commodity(ies) and Catalog Number(s)</label>
+                      <label for="catalog-number"> Product Category(ies) and Catalog Number(s)</label>
                       <div>
                         <ng-select
                             formControlName="catalogNumbers"
-                            [items]="catalogNumberSelect"
+                            [items]="catalogNumberBuffer"
+                            [virtualScroll]="true"
                             [closeOnSelect]="false"
                             [multiple]="true"
-                            bindLabel="catalogKey"
+                            bindLabel="catalogCode"
                             groupBy="commodity"
                             [selectableGroup]="true"
                             [selectableGroupAsModel]="false"
-                            [searchFn]="searchCommodities">
+                            (search)="searchCommodities($event)"
+                            [searchFn]="searchFn"
+                            (scroll)="onScroll($event)"
+                            (scrollToEnd)="onScrollToEnd()">
                             <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
                               <div class="ng-value" *ngFor="let item of items | slice:0:10">
-                                  <span class="ng-value-label">{{item.catalogKey}}</span>
+                                  <span class="ng-value-label">{{item.catalogCode}}</span>
                                   <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
                               </div>
                               <div class="ng-value" *ngIf="items.length > 10">
@@ -178,16 +186,16 @@
                             </ng-template>
                             <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogKey}}
+                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogCode}}
                             </ng-template>
                         </ng-select>
                       </div>
                   </div>
                 </div>
             </div>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
             <button class="btn btn-primary next-button" [disabled]="disableFilterSelection()" type="submit">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>
-            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
         </form>
     </div>
 </div>
@@ -197,6 +205,7 @@
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
             <div class="form-border shadow-sm">
+              <div>
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
                     <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
@@ -213,16 +222,17 @@
                         name="notificationEndDate"
                         formControlName="notificationEndDate"
                         bsDatepicker
-                        [bsConfig]="{ isAnimated: true, adaptivePosition: true }"
+                        [bsConfig]="{ isAnimated: true, adaptivePosition: true, containerClass: 'theme-dark-blue' }"
                         [bsValue]="this.minDate"
                         [minDate]="this.minDate">
-               </div>
+                </div>
+              </div>
             </div>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()" type="submit">Cancel</button>
             <button class="btn btn-primary next-button" type="submit"
             [disabled]="this.alertForm.value.alertName === null || this.alertForm.value.alertName === '' ||
             this.alertForm.value.notificationEndDate === null">Next</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button>
-            <button class="btn btn-outline-dark next-button" (click)="cancel()" type="submit">Cancel</button>
         </form>
     </div>
 </div>
@@ -232,6 +242,7 @@
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="submit(true)">
             <div class="form-border shadow-sm">
+              <div>
                 <div class="form-group">
                     <label for="monitorSelection">What do you want to monitor?</label>
                     <div>
@@ -240,16 +251,16 @@
                         <label for="ad-impressions-count" class="radio-label">Ad Impressions Count</label>
                     </div>
 
-                    <div>
+                    <div> 
                         <input id="ad-click-count" type="radio" value="AdClick" name="monitorSelection"
                             formControlName="monitorSelection">
                         <label for="ad-click-count" class="radio-label">Ad Click Count</label>
                     </div>
 
                     <div>
-                      <input id="item-search-count" type="radio" value="ItemSearches" name="monitorSelection"
+                      <input class="item-search-count" type="radio" value="ItemSearches" name="monitorSelection"
                           formControlName="monitorSelection">
-                      <label for="item-search-count" class="radio-label">Item Search Count</label>
+                      <label for="item-search-count" class="radio-label item-search-count-label">Item Search Count</label>
                   </div>
                 </div>
 
@@ -280,7 +291,7 @@
                     </div>
                     <div class="form-group">
                         <label for="trigger-count">What count should trigger a notification?</label>
-                        <div><input class="form-control" id="trigger-count" type="number" placeholder="e.g. 20"
+                        <div><input class="form-control  summary-input" id="trigger-count" type="number" placeholder="e.g. 20"
                                 name="triggerCount" formControlName="triggerCount">
                         </div>
                     </div>
@@ -291,12 +302,12 @@
                     <label for="start-date">What date range should be included in the notification?</label>
                     <input type="text"
                         placeholder="Daterange picker"
-                        class="form-control"
+                        class="form-control  summary-input"
                         id="start-date"
                         name="start"
                         formControlName="start"
                         bsDaterangepicker
-                        [bsConfig]="{ adaptivePosition: true }" >
+                        [bsConfig]="{ adaptivePosition: true, containerClass: 'theme-dark-blue' }" >
                 </div>
 
                 <div class="form-group">
@@ -312,25 +323,25 @@
                 <div class="form-group" *ngIf="adSelection">
                     <label for="ads-selection">Number of Ads Selected</label>
                     <div style="display: flex;">
-                        <div><input class="form-control" id="ads-selection" value="{{this.alertForm.value.selectedAds.length}}" [disabled]="true">
+                        <div><input class="form-control summary-input" id="ads-selection" value="{{this.alertForm.value.selectedAds.length}}" [disabled]="true">
                     </div>
                     </div>
                 </div>
                 <div class="form-group" *ngIf="searchSelection">
-                  <label for="companies-selection">Number of Companies Selected</label>
+                  <!-- <label for="companies-selection">Number of Companies Selected</label>
                   <div style="display: flex;">
                       <div><input class="form-control" id="companies-selection" value="{{this.alertForm.value.companies.length}}" [disabled]="true">
                   </div>
-                  </div>
+                  </div> -->
                   <label for="catalog-numbers-selection">Number of Catalog Numbers Selected</label>
                   <div style="display: flex;">
-                      <div><input class="form-control" id="catalog-numbers-selection" value="{{this.alertForm.value.catalogNumbers.length}}" [disabled]="true">
+                      <div><input class="form-control" id="catalog-numbers-selection" value="{{catalogsSelected}}" [disabled]="true">
                   </div>
                   </div>
                 </div>
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
-                    <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
+                    <div><input class="form-control summary-input" id="trigger-name" placeholder="Name" name="alertName"
                             formControlName="alertName">
                     </div>
                 </div>
@@ -339,18 +350,19 @@
                     <input type="text"
                         id="notification-end-date"
                         placeholder="Datepicker"
-                        class="form-control"
+                        class="form-control summary-input"
                         name="notificationEndDate"
                         formControlName="notificationEndDate"
                         bsDatepicker
                         [disabled] = "true"
-                        [bsConfig]="{ isAnimated: true, adaptivePosition: true }"
+                        [bsConfig]="{ isAnimated: true, adaptivePosition: true, containerClass: 'theme-dark-blue' }"
                         [bsValue]="this.minDate"
                         [minDate]="this.minDate">
                </div>
+              </div>
             </div>
-            <button class="btn btn-primary next-button" type="submit">Submit</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="button">Back</button>
+            <button class="btn btn-primary next-button" type="submit">Submit</button>
             <button class="btn btn-outline-dark next-button" (click)="cancel()" type="button">Cancel</button>
         </form>
     </div>

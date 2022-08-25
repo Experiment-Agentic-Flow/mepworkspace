@@ -1,11 +1,12 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, DetachedMessage } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -59,7 +60,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private annotationSerializer: AnnotationSerializer,
     private canvasCallbackHandler: CanvasCallbackHandler,
-    private drawingViewerStore: DrawingViewerStore,    
+    private drawingViewerStore: DrawingViewerStore,
     private multiWindowService: MultiWindowService,
     private annotationsFacade: AnnotationsFacade,
     private stateService: StateService,
@@ -100,7 +101,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe),
         filter((drawing) => !!drawing)
       )
-      .subscribe((drawing) => {                        
+      .subscribe((drawing) => {
         this.drawingChanged = this.activeDrawing?.id !== drawing.id;
         this.activeDrawing = drawing;
 
@@ -119,13 +120,20 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
         this.loadAnnotations();
       });
 
-    combineLatest([this.multiWindowService.onMessage(), this.drawingViewerStore.selectedDrawingId$])
-      .pipe(
-        distinctUntilChanged(),
-        map(([_, id]) => id)
-      )
-      .subscribe((drawingId) => {
-        this.resetAnnotations(drawingId, this.drawingChanged);
+    (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
+      .pipe(distinctUntilChanged())
+      .subscribe((detachedMessage) => {
+        switch (detachedMessage.event) {
+          case 'annotationsUpdated': {
+            const activeDrawingId = this.activeDrawing?.id;
+            const drawingId = detachedMessage.data.drawingId;
+
+            if (drawingId === activeDrawingId) {
+              this.resetAnnotations(drawingId, this.drawingChanged);
+            }
+            break;
+          }
+        }
       });
   }
 
@@ -177,7 +185,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
       map(([drawings, oldScales]) => {
         return drawings.map((drawing) => {
-          if (!drawing.scale && drawing.scaleId !== 'Not Set') {
+          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID) {
             const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
             return { ...drawing, scale: oldScale };
           }
@@ -199,7 +207,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     this.canvasComponent.processCommand(command);
   }
 
-  onNotifyUser(e) {
+  onNotifyUser(e: CanvasCallback) {
     this.canvasCallbackHandler.handleNotifyCallback(e, {
       cannotDeleteMultiDrawingLinkCallback: () => {
         this.showToastMultiRunDeleteWarning();

@@ -1,6 +1,5 @@
 import { Variable } from '@hcworkspace/ecui/twine-persist';
 import { TextInputLogic, TextInputLogicMode } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
-import { EstimateValidator } from '../../create/create-estimate.component';
 
 export class TakeoffVariable {
   variable: Variable;
@@ -13,9 +12,6 @@ export class TakeoffVariable {
     this.textInputLogic.setInitialValue(variable.initialValue);
     //this.textInputLogic.validatorKey = () => this.validateTakeoffVariableKey();
   }
-  // validateTakeoffVariableKey(): boolean {
-  //   return EstimateValidator.validateProjectSizeKey(this.textInputLogic);
-  // }
 
   get id(): string {
     return this.variable.id ? this.variable.id : '';
