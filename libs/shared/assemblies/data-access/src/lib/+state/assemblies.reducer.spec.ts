@@ -141,6 +141,7 @@ describe('Assemblies Reducer', () => {
       labor: 12,
       priceLaborUnit: 10,
       id: '11',
+      topazId:'11topazId'
     };
 
     const addAssemblyItemAction = AssembliesActions.addAssemblyItemSuccess({
@@ -162,6 +163,7 @@ describe('Assemblies Reducer', () => {
         labor: 12,
         priceLaborUnit: 10,
         id: '11',
+        topazId:'11topazId'
       },
     ];
 
@@ -247,6 +249,7 @@ describe('Assemblies Reducer', () => {
         price: 11,
         labor: 2,
         priceLaborUnit: 3,
+        topazId:'1topazId'
       },
     ];
 
@@ -266,6 +269,7 @@ describe('Assemblies Reducer', () => {
           price: 11,
           labor: 2,
           priceLaborUnit: 3,
+          topazId:'1topazId'
         },
         {
           id: '2',
@@ -276,6 +280,7 @@ describe('Assemblies Reducer', () => {
           price: 11,
           labor: 2,
           priceLaborUnit: 3,
+          topazId:'2topazId'
         },
       ];
 
@@ -295,6 +300,7 @@ describe('Assemblies Reducer', () => {
             price: 11,
             labor: 2,
             priceLaborUnit: 3,
+            topazId:'1topazId'
           },
         ],
       });
@@ -311,6 +317,7 @@ describe('Assemblies Reducer', () => {
           price: 11,
           labor: 2,
           priceLaborUnit: 3,
+          topazId:'1topazId'
         },
         {
           id: '2',
@@ -321,6 +328,7 @@ describe('Assemblies Reducer', () => {
           price: 11,
           labor: 2,
           priceLaborUnit: 3,
+          topazId:'2topazId'
         },
       ];
 

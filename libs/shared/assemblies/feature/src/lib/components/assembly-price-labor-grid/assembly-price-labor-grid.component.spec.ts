@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
+import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -119,6 +120,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           labor: 12,
           priceLaborUnit: 10,
           id: '11',
+          topazId:'11TopazId'
         },
         {
           itemDescription: 'Item description 2',
@@ -129,8 +131,9 @@ describe('AssemblyPriceLaborGridComponent', () => {
           labor: 225,
           priceLaborUnit: 100,
           id: '21',
+          topazId:'21TopazId'
         },
-      ];
+      ] as AssemblyItem[];
 
       const fixture = TestBed.createComponent(AssemblyPriceLaborGridComponent);
       const component = fixture.componentInstance;

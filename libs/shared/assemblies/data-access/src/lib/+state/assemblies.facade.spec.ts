@@ -131,6 +131,7 @@ describe('AssembliesFacade', () => {
       labor: 12,
       priceLaborUnit: 10,
       id: '11',
+      topazId:'11topazId'
     };
 
     subject.addAssemblyItem(assemblyItem);

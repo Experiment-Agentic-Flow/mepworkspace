@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
@@ -32,8 +32,8 @@ describe('AssemblyDetailsGridComponent', () => {
   beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
-    assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
-    assembliesFacade.assemblyItems$ = of([]);
+    assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);    
+    assembliesFacade.assemblyItems$ = new Subject<AssemblyItem[]>();
     assembliesFacade.folders$ = of([]);
 
     await TestBed.configureTestingModule({
@@ -42,7 +42,7 @@ describe('AssemblyDetailsGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
-        { provide: ActivatedRoute, useValue: activatedRouteMock },        
+        { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
     }).compileComponents();
@@ -210,28 +210,42 @@ describe('AssemblyDetailsGridComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
-    it('should provide translated tooltip of deleteItem when row is selected', () => {
+    it('should provide translated tooltip of delete button when row is selected', () => {
+      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next( [{ id: '1' }, { id: '2' }] as AssemblyItem[]);
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-
-      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItem[];
-
+      
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.deleteButtonTooltip');
     });
 
-    it('should provide translated tooltip of deleteItem when NO row is selected', () => {
+    it('should provide translated tooltip of delete button when NO row is selected', () => {
+      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next( [{ id: '1' }, { id: '2' }] as AssemblyItem[]);
+  
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-
-      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItem[];
 
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
       component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip');
+    });
+
+    it('should provide empty tooltip of delete button when NO rows in grid', () => {
+      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next( [] as AssemblyItem[]);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+      
+      const result = [];
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
+        result.push(tooltipText);        
+      });
+      component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(translateSpy).not.toHaveBeenCalled();
+      expect(result[0]).toEqual('');      
     });
 
     it('should disabled delete button if NO row is selected', () => {

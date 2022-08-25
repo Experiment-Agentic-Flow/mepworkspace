@@ -1,6 +1,6 @@
 /* tslint:disable:no-unused-variable */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
@@ -22,33 +22,27 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   const assembliesFacadeStub = {
-    addAssemblyItem() { }
-  }
+    addAssemblyItem() {},
+  };
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [AssemblyContentSearchComponent,
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [
+        AssemblyContentSearchComponent,
         MockComponent(ContentSearchComponent),
         MockComponent(AssemblyDetailsGridComponent),
       ],
-      imports: [
-        DxToolbarModule,
-        AngularSvgIconModule,
-        HttpClientTestingModule,
-        TranslocoTestingModule
-      ],
+      imports: [DxToolbarModule, AngularSvgIconModule, HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         {
           provide: StateService,
-          useFactory: () =>
-            stateServiceStub
+          useFactory: () => stateServiceStub,
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ]
-    })
-      .compileComponents();
-  }));
+      ],
+    }).compileComponents();
+  });
 
   it('should create', () => {
     fixture = TestBed.createComponent(AssemblyContentSearchComponent);
@@ -82,7 +76,7 @@ describe('AssemblyContentSearchComponent', () => {
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => { });
+    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
     const addItemSubject = new Subject();
     const searchOptions = <any>{
       api: {
@@ -100,8 +94,8 @@ describe('AssemblyContentSearchComponent', () => {
         longDescription: 'desc',
         size: '1/2',
         measureType: 'CNT',
-        pricePerUnit: 1000
-      }
+        pricePerUnit: 1000,
+      },
     });
     fixture.detectChanges();
     expect(addAssemblyItemSpy).toHaveBeenCalled();
@@ -111,7 +105,7 @@ describe('AssemblyContentSearchComponent', () => {
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => { });
+    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
     const addItemSubject = new Subject();
     const searchOptions = <any>{
       api: {
@@ -130,7 +124,8 @@ describe('AssemblyContentSearchComponent', () => {
       trimbleLabor: undefined,
       usPrice: undefined,
       pricePerUnit: 0,
-      id: 'assembly ID'
+      id: 'assembly ID',
+      topazId: 'assembly ID',
     };
     addItemSubject.next({ data: assemblyItem });
 
@@ -144,7 +139,8 @@ describe('AssemblyContentSearchComponent', () => {
       price: 0,
       quantity: 1,
       priceLaborUnit: 1,
-      id: 'assembly ID'
+      id: 'assembly ID',
+      topazId: 'assembly ID',
     });
   });
 });

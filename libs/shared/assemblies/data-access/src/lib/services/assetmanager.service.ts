@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
+import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { IAssetManager, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { from, Observable, of } from 'rxjs';
 
@@ -14,9 +15,10 @@ export class AssetManagerService {
     return from(this.assetManager.createAssembly());
   }
 
-  addItem(topazItem: TopazItem, item: any, metadata?: Map<string, string> | undefined) {
-    this.assetManager.addItem(topazItem, metadata);
-    return of(item);
+  addItem(topazItem: TopazItem, item: AssemblyItem, metadata?: Map<string, string> | undefined) {
+    const id = this.assetManager.addItem(topazItem, metadata);
+    const assemblyItem = { ...item, id }; //workaround to have in assemblyItem the correct id. This part will be completely changed after npm update
+    return of(assemblyItem);
   }
 
   deleteItem(id: string): Observable<boolean> {
