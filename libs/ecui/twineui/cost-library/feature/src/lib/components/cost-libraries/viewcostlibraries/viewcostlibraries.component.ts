@@ -279,7 +279,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
       data.confirmText = this.translation.translate('delete');
       data.inputLabel = this.translation.translate('libraries.costLibraries.view.modalPopup.deleteText', {
-        value: data.confirmText.toLowerCase(),
+        value: FieldUtils.toLocaleLowerCase(data.confirmText),
       });
 
       data.cancelText = this.translation.translate('cancel');
