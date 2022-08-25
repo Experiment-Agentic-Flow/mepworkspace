@@ -284,6 +284,7 @@
       "@hcworkspace/teklamep/shared/filters": ["libs/teklamep/shared/filters/src/index.ts"],
       "@hcworkspace/teklamep/shared/gainsight": ["libs/teklamep/shared/gainsight/src/index.ts"],
       "@hcworkspace/teklamep/shared/loading-screen": ["libs/teklamep/shared/loading-screen/src/index.ts"],
+      "@hcworkspace/teklamep/shared/search-bar": ["libs/teklamep/shared/search-bar/src/index.ts"],
       "@hcworkspace/teklamep/shared/single-option-list": ["libs/teklamep/shared/single-option-list/src/index.ts"],
       "@hcworkspace/teklamep/shared/state": ["libs/teklamep/shared/state/src/index.ts"],
       "@hcworkspace/teklamep/shared/user-info": ["libs/teklamep/shared/user-info/src/index.ts"],
