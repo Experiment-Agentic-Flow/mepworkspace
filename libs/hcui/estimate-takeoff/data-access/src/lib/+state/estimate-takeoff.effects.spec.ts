@@ -806,7 +806,7 @@ describe('EstimateTakeoffEffects', () => {
         annotations: [],
       };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'saveTakeoff');
+      const serviceSpy = spyOn(estimateItemService, 'saveTakeoff').and.returnValue(of(<any>{}));
 
       actions$.next(
         EstimateTakeoffActions.saveTakeoff({
@@ -817,9 +817,9 @@ describe('EstimateTakeoffEffects', () => {
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
-      effect.saveTakeoff$.subscribe(x => emits.push(x));
+      effect.saveTakeoff$.subscribe((x) => emits.push(x));
 
-      expect(emits[0]).toBeUndefined();
+      expect(emits[0]).toEqual(<any>{});
       expect(getEffectsMetadata(effect).saveTakeoff$.dispatch).toBe(false);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
