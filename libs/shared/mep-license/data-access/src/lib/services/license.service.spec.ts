@@ -163,8 +163,7 @@ describe('LicenseService', () => {
       accountName: 'test',
       ebsAccountNumber: '',
       licenseType: LicenseType.EmsNamed,
-      sku: 'ems',
-      feature: 'feature',
+      featureOrSku: 'feature',
       expiration: null,
       uuid: null,
     };

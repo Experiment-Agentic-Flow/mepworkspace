@@ -12,7 +12,7 @@ describe('Customer Selectors', () => {
     accountName: name || `name-${id}`,
     licenseType: licenseType,
     ebsAccountNumber: '',
-    sku: sku,
+    featureOrSku: sku,
     expiration: null,
     uuid: ''
   });
@@ -66,9 +66,7 @@ describe('Customer Selectors', () => {
   describe('getSelectedCustomer()', () => {
     it('should return the selected Entity', () => {
       const result = customerQuery.getSelectedCustomer(storeState);
-      console.log(result)
       const selId = getCustomerId(result);
-
 
       expect(selId).toBe('456');
     });

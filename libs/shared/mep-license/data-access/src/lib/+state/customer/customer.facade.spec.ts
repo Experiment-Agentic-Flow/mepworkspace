@@ -36,7 +36,7 @@ describe('CustomerFacade', () => {
       accountName: name || `name-${id}`,
       licenseType: licenseType,
       ebsAccountNumber: '',
-      sku: sku,
+      featureOrSku: sku,
       expiration: null,
       uuid: '',
     });

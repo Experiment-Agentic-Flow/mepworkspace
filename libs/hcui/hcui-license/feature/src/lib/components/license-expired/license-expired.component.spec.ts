@@ -1,12 +1,12 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { LicenseFacade, MepLicenseConfig, MepLicenseConfigService } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade, HcuiLicenseConfig, HcuiLicenseConfigService } from '@hcworkspace/hcui/hcui-license/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { LicenseExpiredComponent } from './license-expired.component';
 
 describe('LicenseExpiredComponent', () => {
-  const configStub: MepLicenseConfig = <any>{
+  const configStub: HcuiLicenseConfig = <any>{
     trialproductSKUs: [],
     trimbleEcom: '',
   };
@@ -22,7 +22,7 @@ describe('LicenseExpiredComponent', () => {
         declarations: [LicenseExpiredComponent],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: MepLicenseConfigService, useFactory: () => configStub },
+          { provide: HcuiLicenseConfigService, useFactory: () => configStub },
           { provide: LicenseFacade, useFactory: () => licenseFacade },
         ],
       }).compileComponents();
@@ -86,7 +86,7 @@ describe('LicenseExpiredComponent', () => {
     });
   });
   it('should open license subscription page in blank window', () => {
-    const mepLicenseConfigService: MepLicenseConfig = TestBed.inject(MepLicenseConfigService);
+    const mepLicenseConfigService: HcuiLicenseConfig = TestBed.inject(HcuiLicenseConfigService);
     mepLicenseConfigService.trialproductSKUs = [<any>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET' }];
     mepLicenseConfigService.trimbleEcom = 'trimbleEcom';
 
