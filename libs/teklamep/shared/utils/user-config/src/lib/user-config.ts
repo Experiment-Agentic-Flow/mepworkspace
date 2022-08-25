@@ -25,7 +25,7 @@ export class UserConfig {
 
   private static openMode: string = OpenMode.ForFittings.toString();
   private static discipline: string = UserConfig.stringEmpty;
-  private static shape:string = UserConfig.stringEmpty;
+  private static shape: string = UserConfig.stringEmpty;
   private static editTrimbleId = UserConfig.stringEmpty;
   private static preselectedProductType = UserConfig.stringEmpty;
   private static preselectedComponentGroup = UserConfig.stringEmpty;
@@ -122,7 +122,7 @@ export class UserConfig {
   }
 
   static get AccessToken(): string {
-    return UserConfig.accessToken;
+    return 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiIsImtpZCI6IjEifQ.eyJpc3MiOiJodHRwczovL3N0YWdlLmlkLnRyaW1ibGVjbG91ZC5jb20iLCJleHAiOjE2NjE0MzA0NDYsIm5iZiI6MTY2MTQyNjg0NiwiaWF0IjoxNjYxNDI2ODQ2LCJqdGkiOiI0YjhiZGI3YzE2YTg0OGY1OWY4Yzk4NDNjM2IxZWYyOSIsImp3dF92ZXIiOjIsInN1YiI6IjM0MGE5NDA5LWVhNjAtNDY2NS05ZmU1LTMyODUwNDhiNjkzMSIsImlkZW50aXR5X3R5cGUiOiJ1c2VyIiwiYW1yIjpbImZlZGVyYXRlZCIsIm9rdGFfdHJpbWJsZSIsIm1mYSJdLCJhdXRoX3RpbWUiOjE2NjE0MTU4NzAsImF6cCI6IjJiMTYzYWRlLWVlYWItNGEzOS1hZjk4LTY1M2IyOTYxN2QzYiIsImF1ZCI6WyIyYjE2M2FkZS1lZWFiLTRhMzktYWY5OC02NTNiMjk2MTdkM2IiXSwic2NvcGUiOiJUZWtsYU1lcFRlc3RBcHBfdjI6YWxsIiwiZGF0YV9yZWdpb24iOiJ1cyJ9.NeyqinlphVHvA1m5XFIAIWAwRDTmwJBe3SkVHQFnHB0e1Ir4Z4GGvvoltt4BKO6PptJdoi4izKQew_DbQkAE6bnRxZx5i_2QCIx3M-8bul0plOpRZc3IL049c-fWDHqCWJklKnjkmhWqUOEKl_3njf1-qz8WC5PwKP9iJEDZl0CgEiG5emDDjsRLrjzwf7sNJyJ3lw8zaSXjWoVjpEa-JVR6zVmU8B3BtnPhCdTZ3MIdMWXNjQM24qHRGCxv7AKKT8GfGmxfXELoJTM5aAv97G3wByKKgxVRZ5e4Kqfj3ybpl7yLd3Z4U6YwBNLbea2u_ZAeOe2MeDnZlwVYn2OuKA';
   }
 
   static set AccessToken(accessToken: string) {
@@ -203,7 +203,7 @@ export class UserConfig {
       ? params.searchParams.get(preselectedComponentGroup)
       : undefined;
 
-      this.protractorAccessToken = params.searchParams.get(e2eAccessToken)
+    this.protractorAccessToken = params.searchParams.get(e2eAccessToken)
       ? params.searchParams.get(e2eAccessToken)
       : undefined;
 
@@ -287,7 +287,7 @@ export class UserConfig {
     this.discipline = this.isDisciplineGiven
       ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
       : undefined;
- 
+
     this.isShapeGiven =
       !!window[this.inputObjectName][this.wpfShapeUrlParam] &&
       !!window[this.inputObjectName][this.wpfShapeUrlParam].toString();
