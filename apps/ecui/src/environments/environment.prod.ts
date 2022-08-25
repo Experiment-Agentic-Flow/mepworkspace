@@ -1,4 +1,4 @@
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license/model';
 
 export const environment = {
   env: 'prod',

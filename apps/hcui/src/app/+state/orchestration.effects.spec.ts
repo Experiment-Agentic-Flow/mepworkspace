@@ -1,11 +1,11 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
-  Catalog,
-  DiscriminatorIndustry,
-  LaborUnits,
-  Tier,
-  WorkBreakdownTree
+    Catalog,
+    DiscriminatorIndustry,
+    LaborUnits,
+    Tier,
+    WorkBreakdownTree
 } from '@hcworkspace/data-models/estimate-models';
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
@@ -15,16 +15,16 @@ import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
+import { LicenseFacade, RestLicenseService } from '@hcworkspace/hcui/hcui-license/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { LicenseFacade, RestLicenseService } from '@hcworkspace/hcui/mep-license/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import {
-  ApplyPricingUpdateSuccess,
-  EstimateLineItemPriceUpdate,
-  EstimateLineItemSummaryService,
-  LoadContacts as SummaryLoadContactsAction
+    ApplyPricingUpdateSuccess,
+    EstimateLineItemPriceUpdate,
+    EstimateLineItemSummaryService,
+    LoadContacts as SummaryLoadContactsAction
 } from '@hcworkspace/hcui/summary/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -33,8 +33,8 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import {
-  BuildingDataSearchService,
-  UpdateFittingItemLaborViewModel
+    BuildingDataSearchService,
+    UpdateFittingItemLaborViewModel
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';

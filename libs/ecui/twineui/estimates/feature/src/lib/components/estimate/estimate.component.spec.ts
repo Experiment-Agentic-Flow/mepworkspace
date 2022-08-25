@@ -1,96 +1,83 @@
 // This file was TOO long!!!
-import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import { ActivatedRoute, Router } from '@angular/router';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
-import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { StoreModule, Store } from '@ngrx/store';
-import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
-import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { of, throwError } from 'rxjs';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@grapecity/wijmo.angular2.grid';
+import { WjContextMenu, WjMenu } from '@grapecity/wijmo.angular2.input';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
+import { of, throwError } from 'rxjs';
 
 import { EstimateComponent } from './estimate.component';
 // Long path
-import {
-  TwinePersistConfigService,
-  Variable,
-  VariableValue,
-  Formula,
-  FormulaResult
-} from '@hcworkspace/ecui/twine-persist';
-import {
-  SystemwbsesFacade,
-  CostLibrariesFacade,
-  CostLibraryConfig
-} from '@hcworkspace/ecui/cost-library/data-access';
-import { ItemDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
-import {
-  AddEstimateTakeoffItem,
-  EstimateService,
-  EstimatesFacade,
-  MEPEstimateDto,
-  EstimateItemService,
-  SharedEstimateService,
-  BrowserListItem
-} from '@hcworkspace/ecui/estimates/data-access';
-import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { By } from '@angular/platform-browser';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
-import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
-import { WbsCreateComponent } from 'libs/ecui/twineui/work-breakdown-structures/feature/src/lib/containers/wbs-create/wbs-create.component';
-import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { ChooseBoxComponent, ChoiceSelected } from '../estimate/choose-box/choose-box.component';
-import { ChangeMethod, DataType, ChangeType, RepositoryById } from '@hcworkspace/ecui/utils-common';
-import { ProjectViewService } from '@hcworkspace/ecui/projects/data-access';
 import {
-  WbsService,
-  WbsTypeService,
-  WbsTypeDto,
-  WbsTypeClients,
-  WbsDto,
-} from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+    CostLibrariesFacade,
+    CostLibraryConfig, SystemwbsesFacade
+} from '@hcworkspace/ecui/cost-library/data-access';
+import {
+    BrowserListItem, EstimateItemService, EstimateService,
+    EstimatesFacade,
+    MEPEstimateDto, SharedEstimateService
+} from '@hcworkspace/ecui/estimates/data-access';
+import { ItemExplorerComponent } from '@hcworkspace/ecui/estimates/feature';
+import { ProjectViewService } from '@hcworkspace/ecui/projects/data-access';
+import { AddEstimateItemComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent, ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
+import { CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { ItemExplorerComponent } from '@hcworkspace/ecui/estimates/feature';
-import { Estimate, EstimateItem, CostItem, EstimateItemParentHeader, EstimateItemParentFooter, EstimateItemGroupRow } from '../../..';
-import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../data/totalspageitem';
-import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
-import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import {
-  UiCommonModule, ViewInfoKeys, ViewInfoType, ViewRow, ViewSettingsDto, ViewSortInfo, ViewState,
-  TwineSpreadsheetModule, EditingViewSortInfo, WbsItemNotifier, WbsHierarchyNotifier, FindCommandNames
-} from '@hcworkspace/ecui/ui-common';
-import { ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent, AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
-import { By } from '@angular/platform-browser';
+    Formula,
+    FormulaResult, TwinePersistConfigService,
+    Variable,
+    VariableValue
+} from '@hcworkspace/ecui/twine-persist';
+import { EditingViewSortInfo, FindCommandNames, TwineSpreadsheetModule, UiCommonModule, ViewInfoKeys, ViewInfoType, ViewRow, ViewSettingsDto, ViewSortInfo, ViewState, WbsHierarchyNotifier, WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
+import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
+import { ChangeMethod, ChangeType, DataType, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import {
+    WbsDto, WbsService, WbsTypeClients, WbsTypeDto, WbsTypeService
+} from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { WbsCreateComponent } from 'libs/ecui/twineui/work-breakdown-structures/feature/src/lib/containers/wbs-create/wbs-create.component';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { CostItem, Estimate, EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter } from '../../..';
+import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
+import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from '../../data/totalspageitem';
+import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
-import { WbsType } from '../../data/WbsType';
 import { WbsItem } from "../../data/WbsItem";
+import { WbsType } from '../../data/WbsType';
+import { ChoiceSelected, ChooseBoxComponent } from '../estimate/choose-box/choose-box.component';
+import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
+import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 
-import { estWbsAlterTests } from './est-wbs-alt.spec';
-import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { CostLibraryAssemblyServiceStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/services/costlibraryassembly.service.spec';
 import { CostLibraryItemServiceStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/services/costlibraryitem.service.spec';
-import { CostLibrariesFacadeStub } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.facade.spec';
 import { CostTypeServiceStub } from 'libs/ecui/shared/cost-types/data-access/src/lib/services/costtypes.service.spec';
+import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
+import { FormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula-repository.spec';
+import { FormulaServiceStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula.service.spec';
+import { CostLibrariesFacadeStub } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.facade.spec';
+import { SystemWbsesFacadeStub } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/systemwbses/systemwbses.facade.spec';
 import { EstimatesFacadeStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/+state/estimates.facade.spec';
-import { EstimateItemServiceStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
+import { EstimateItemServiceStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateTotalsServiceStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { FormulaEngineServiceStub } from 'libs/ecui/twineui/formula-engine/data-access/src/lib/services/formula-engine.service.spec';
-import { FormulaServiceStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula.service.spec';
-import { FormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/formula-repository.spec'
-import { SystemWbsesFacadeStub } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/systemwbses/systemwbses.facade.spec';
 import { UnitServiceStub } from 'libs/ecui/twineui/units/data-access/src/lib/services/units.service.spec';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 import { WbsTypeServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { estWbsAlterTests } from './est-wbs-alt.spec';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 

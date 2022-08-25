@@ -11,8 +11,8 @@ import {
     AssembliesContentProvider, AssemblyFavoritesContentProvider, AssemblyLibraryContentProvider, BuildingDataContentProvider, DiscoveryNAElectricalContentProvider, FavoritesContentProvider, ItemLibraryContentProvider, LuckinsContentProvider,
     LuckinsIghContentProvider, TopazCaElectricalContentProvider, TopazUsElectricalContentProvider
 } from '@hcworkspace/hcui/content-providers/feature';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';

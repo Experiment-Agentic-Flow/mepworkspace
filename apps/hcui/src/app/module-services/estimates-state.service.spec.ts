@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry, LocalesRecord, Tier, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';

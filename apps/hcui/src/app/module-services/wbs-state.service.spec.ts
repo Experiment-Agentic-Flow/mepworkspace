@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EMPTY, of } from 'rxjs';
 import { WbsStateApiService } from './wbs-state.service';

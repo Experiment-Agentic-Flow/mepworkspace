@@ -9,8 +9,8 @@ import {
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license/data-access';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';

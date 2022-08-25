@@ -1,10 +1,10 @@
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
 import { ESTIMATETAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
 import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { MCAA_FEATURE_KEY } from '@hcworkspace/hcui/mcaa/data-access';
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/mep-license/data-access';
 import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
 import {
     MepAuthenticateActionTypes,

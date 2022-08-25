@@ -1,28 +1,28 @@
 import { Injectable } from '@angular/core';
 import {
-  ApplicationSettingsFacade, AppSettingsActionTypes,
-  ClearCompanySettings,
-  CompanySettingsLoaded,
-  CompanySettingsSaved,
-  LoadCompanySettings,
-  UpdateCompanySettingsLoading
+    ApplicationSettingsFacade, AppSettingsActionTypes,
+    ClearCompanySettings,
+    CompanySettingsLoaded,
+    CompanySettingsSaved,
+    LoadCompanySettings,
+    UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
-  DrawingsActionTypes,
-  RefreshDrawings,
-  UpdateCustomerForDrawingsOfEstimate,
-  UpdateCustomerForDrawingsOfEstimateSuccess
+    DrawingsActionTypes,
+    RefreshDrawings,
+    UpdateCustomerForDrawingsOfEstimate,
+    UpdateCustomerForDrawingsOfEstimateSuccess
 } from '@hcworkspace/shared/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import {
-  LicenseActions,
-  LicenseFacade
-} from '@hcworkspace/shared/mep-license-v3/data-access';
+    LicenseActions,
+    LicenseFacade
+} from '@hcworkspace/shared/mep-license/data-access';
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';

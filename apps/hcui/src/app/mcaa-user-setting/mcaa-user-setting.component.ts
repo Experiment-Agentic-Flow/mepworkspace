@@ -2,8 +2,8 @@ import { Component, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
@@ -28,11 +28,11 @@ export class McaaUserSettingComponent implements OnDestroy {
     this.showMcaa$ = combineLatest([this.licenseFacade.featureMCAALabor$, this.appSettingsFacade.companySettings$, this.licenseFacade.featureImproveIndustrySelection$]).pipe(
       takeUntil(this.unsubscribe),
       map(([featureMCAALabor, companySettings, featureImproveIndustrySelection]) => {
-  
+
         if (featureImproveIndustrySelection && companySettings.selectedIndustries?.length > 0){
           return featureMCAALabor && companySettings.selectedIndustries.includes(DiscriminatorIndustry.Mechanical);
         }
-  
+
         return featureMCAALabor && companySettings.industry === DiscriminatorIndustry.Mechanical;
       })
     );
@@ -58,7 +58,7 @@ export class McaaUserSettingComponent implements OnDestroy {
     return window;
   }
 
-  ngOnDestroy() {    
+  ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }

@@ -17,7 +17,7 @@ import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distr
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
 import {
     CustomizeExcelCellOptions,

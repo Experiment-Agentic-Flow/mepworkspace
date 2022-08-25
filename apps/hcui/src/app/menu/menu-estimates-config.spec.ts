@@ -1,6 +1,6 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';

@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { StoreModule } from '@ngrx/store';

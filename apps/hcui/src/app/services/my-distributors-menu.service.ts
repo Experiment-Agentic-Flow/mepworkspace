@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CompanySettingsService } from '@hcworkspace/application-settings';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { Menu } from '@hcworkspace/shared/navigation/model';
 import { combineLatest, Observable } from 'rxjs';

@@ -1,16 +1,16 @@
-import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
-import * as fromRouter from '@ngrx/router-store';
-import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
-import { AppAction, AppActionTypes } from './app.actions';
-import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/ecui/estimates/data-access';
+import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
-import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license/data-access';
+import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/user-settings/data-access';
+import * as fromRouter from '@ngrx/router-store';
+import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ngrx/store';
+import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
+import { AppAction, AppActionTypes } from './app.actions';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
@@ -46,7 +46,7 @@ const RECOMPUTE = '@ngrx/store-devtools/recompute';
 
 export class Storage implements Action {
   readonly type = STORAGE;
-  constructor(readonly payload: string) {}
+  constructor(readonly payload: string) { }
 }
 
 export class ClearToken implements Action {

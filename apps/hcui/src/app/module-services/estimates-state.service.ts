@@ -13,8 +13,8 @@ import {
     WbsTreeFilter
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';

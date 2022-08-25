@@ -60,7 +60,7 @@ libs/hcui/estimates/	                                            @@Beethoven
 libs/hcui/graphical-takeoff/	                                    @@Phoenix
 libs/hcui/item-manager/	                                          @@Phoenix
 libs/hcui/mcaa/	                                                  @@EstimationGroup
-libs/hcui/mep-license/	                                          @@EstimationGroup
+libs/hcui/hcui-license/	                                          @@EstimationGroup
 libs/hcui/picklist/	                                              @@EstimationGroup
 libs/hcui/shared/ui/	                                            @@EstimationGroup
 libs/hcui/projects/	                                              @@Beethoven @@Phoenix

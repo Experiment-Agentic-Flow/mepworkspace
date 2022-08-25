@@ -1,177 +1,138 @@
 // This file is getting TOO long w/ 3300+ lines!!!
 import {
-  Component,
-  ViewChild,
-  OnInit,
-  OnDestroy,
-  ElementRef,
-  ChangeDetectorRef,
-  EventEmitter,
-  AfterViewChecked,
-  AfterViewInit,
+    AfterViewChecked,
+    AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, OnDestroy, OnInit, ViewChild
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  Formula,
-  FormulaResult,
-  Variable,
-  VariableValue,
-} from '@hcworkspace/ecui/twine-persist';
-import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import {
-  EstimateItemService,
-  MEPEstimateDto,
-  EstimateService,
-  AddEstimateTakeoffItem,
-  SharedEstimateService,
-  EstimateTotalsService,
-  EstimatesFacade,
-  EstimateItemHistoryService
-} from '@hcworkspace/ecui/estimates/data-access';
-import { takeUntil } from 'rxjs/operators';
-import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
-import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
-import { GridOptions, GridOptionsPopupComponent, RowHeight } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
-import { Transition } from './view/transition';
-import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from '@grapecity/wijmo.input';
 import {
-  WbsDto,
-  WbsTypeClients,
-  WbsTypeDto,
-  WbsService,
-  WbsTypeService,
-  WbsEstimateIntersectDto
+    AddEstimateTakeoffItem, EstimateItemHistoryService, EstimateItemService, EstimateService, EstimatesFacade, EstimateTotalsService, MEPEstimateDto, SharedEstimateService
+} from '@hcworkspace/ecui/estimates/data-access';
+import { CostType, CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import {
+    Formula,
+    FormulaResult,
+    Variable,
+    VariableValue
+} from '@hcworkspace/ecui/twine-persist';
+import {
+    WbsDto, WbsEstimateIntersectDto, WbsService, WbsTypeClients,
+    WbsTypeDto, WbsTypeService
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { GridOptions, GridOptionsPopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
+import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
+import { forkJoin, Observable, of, Subject, Subscription } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { Transition } from './view/transition';
 
 import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
-import { IsChoosable, ChooseBoxComponent } from './choose-box/choose-box.component';
+import { ChooseBoxComponent, IsChoosable } from './choose-box/choose-box.component';
 
-import {
-  ConditionCriteria,
-  ConditionInfo,
-  DataEntryMode,
-  DataType,
-  DisplayCategory,
-  FieldPath,
-  RepositoryByKey,
-  TrackableChangeAddRecord,
-  TrackableChangeDeleteRecord,
-  TranslationLanguageChanged,
-  TrackableChangeUpdate,
-  ValuesProvider,
-  TrackableChange,
-  ChangeType,
-  FieldUtils,
-  TwineException
-} from '@hcworkspace/ecui/utils-common';
-import { FindCommandExecuter, FindCommandNames, FindState, ViewGroupRow } from '@hcworkspace/ecui/ui-common';
-import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
-import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/projects/data-access';
-import { EstimateItemHelper } from './helpers/EstimateItemHelper';
-import { FormulaEngineManager } from './view/formulaengine-manager';
-import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
+import { ProjectViewDto, ProjectViewService } from '@hcworkspace/ecui/projects/data-access';
 import { AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
+import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
+import {
+    AutoCompleteComponent,
+    ChangeMethod,
+    CommandRouter,
+    CommandState,
+    ContextMenuCommand, FindCommandExecuter, FindCommandNames, FindState, KeyboardEventKey, PanelToolbarHelper, PtbItemNames, SpreadsheetRowCellCommandNames, TextInputComponent, UndoRedoStack, ViewConditionInfo,
+    ViewInfo,
+    ViewInfoKeys,
+    ViewInfoOperations,
+    ViewInfoType,
+    ViewOperationData, ViewPopupComponent, ViewRec,
+    ViewRow,
+    ViewState,
+    ViewTableRowsChangedReason, WbsHierarchyNotifier, WbsItemNotifier
+} from '@hcworkspace/ecui/ui-common';
+import { UnitRepository, UnitService } from '@hcworkspace/ecui/units/data-access';
+import {
+    ChangeType, ConditionCriteria,
+    ConditionInfo,
+    DataEntryMode,
+    DataType,
+    DisplayCategory,
+    FieldPath, FieldUtils, RepositoryByKey, TrackableChange, TrackableChangeAddRecord,
+    TrackableChangeDeleteRecord, TrackableChangeUpdate, TranslationLanguageChanged, TwineException, ValuesProvider
+} from '@hcworkspace/ecui/utils-common';
+import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
+import {
+    BsConfirmModalComponent,
+    ConfirmModalData
+} from 'libs/ecui/ui-common/src/lib/components/modals/bs-confirm-modal.component/bs-confirm-modal.component';
+import { ModalAdapter } from 'libs/ecui/ui-common/src/lib/components/modals/modal-adapter';
+import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
 import { SidePanelComponent } from 'libs/ecui/ui-common/src/lib/components/side-panel/side-panel.component';
 import {
-  BsConfirmModalComponent,
-  ConfirmModalData,
-} from 'libs/ecui/ui-common/src/lib/components/modals/bs-confirm-modal.component/bs-confirm-modal.component';
-import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';
-import {
-  SnackbarEntryActionType,
-  SnackbarEntryMessageType,
+    SnackbarEntryActionType,
+    SnackbarEntryMessageType
 } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
-import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/components/modals/bs-component-modal.component/bs-component-modal.component';
-import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
-import {
-  AutoCompleteComponent,
-  ChangeMethod,
-  CommandRouter,
-  CommandState,
-  ContextMenuCommand,
-  KeyboardEventKey,
-  PtbItemNames,
-  PanelToolbarHelper,
-  SpreadsheetRowCellCommandNames,
-  ViewConditionInfo,
-  ViewInfo,
-  ViewInfoKeys,
-  ViewInfoOperations,
-  ViewInfoType,
-  ViewOperationData,
-  ViewRec,
-  ViewRow,
-  ViewState,
-  ViewTableRowsChangedReason,
-  UndoRedoStack,
-  ViewPopupComponent,
-  WbsItemNotifier,
-  WbsHierarchyNotifier,
-  TextInputComponent,
-} from '@hcworkspace/ecui/ui-common';
-import { TakeoffCalculatorStatus } from './takeoff-calculator/takeoff-calculator.component';
-import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
-import { TakeoffCalculatorState } from './takeoff-calculator/takeoff-calculator-state';
+import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';
 import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { Estimate, EstInfo } from '../../data/Estimate';
-import {
-  EstimateItem,
-  EstimateItemParentFooter,
-  EstimateItemParentHeader,
-} from '../../data/EstimateItem';
-import { TotalsPageItem } from '../../data/totalspageitem';
 import { ViewColumnInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
-import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
-import { SelectionCellRange, ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
+import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
+import { Estimate, EstInfo } from '../../data/Estimate';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
-import { TotalsPageItemDto } from '../../data/totalspageitemdto';
-import { EstimateDataAccess } from '../../services/EstimateDataAccess';
+import {
+    EstimateItem,
+    EstimateItemParentFooter,
+    EstimateItemParentHeader
+} from '../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../data/EstimateViewRecManager';
+import { TotalsPageItem } from '../../data/totalspageitem';
+import { TotalsPageItemDto } from '../../data/totalspageitemdto';
+import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
 import { TypeId } from '../../data/TypeId';
+import { EstimateDataAccess } from '../../services/EstimateDataAccess';
+import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
+import { EstimateItemHelper } from './helpers/EstimateItemHelper';
 import { ToolbarHelper } from './helpers/ToolbarHelper';
-import { UnitRepository, UnitService } from '@hcworkspace/ecui/units/data-access';
-import { ModalAdapter } from 'libs/ecui/ui-common/src/lib/components/modals/modal-adapter';
 import { EstimateItemCommandExecuter } from './services/estimateitem-commandexecuter';
 import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './services/estimateitems-spreadsheetrowcell-commandexecuter';
 import { TotalsPageItemsSpreadsheetRowCellCommandExecuter } from './services/totalspageitems-spreadsheetrowcell-commandexecuter';
 import { WbsItemsSpreadsheetRowCellCommandExecuter } from './services/wbsitems-spreadsheetrowcell-commandexecuter';
+import { TakeoffCalculatorState } from './takeoff-calculator/takeoff-calculator-state';
+import { TakeoffCalculatorStatus } from './takeoff-calculator/takeoff-calculator.component';
+import { FormulaEngineManager } from './view/formulaengine-manager';
 
 //import { DevConfig } from 'libs/ui-common/src/lib/components/spreadsheet/util/dev-config';
-import { WbsChooser } from './helpers/WbsChooser';
-import { ChipHelper } from './helpers/ChipHelper';
 import { HostListener } from '@angular/core';
-import { EstimateViewSortOrGroup } from '../../views/EstimateViewSortOrGroup';
-import { EstimateStatusBar } from './estimate-statusbar';
-import { CostCenterDto, CostLibraryDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {
-  CostLibrariesFacade,
-  DuplicateImage,
-  SystemwbsesFacade,
-} from '@hcworkspace/ecui/cost-library/data-access';
-import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
-import { ManageTotalsPageItemComponent } from './manage-totalspageitem/manage-totalspageitem.component';
-import { Pass, PassType, PassValue } from '../../data/pass';
-import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
-import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { ItemExplorerComponent } from "../item-explorer/item-explorer.component";
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import {
+    CostLibrariesFacade,
+    DuplicateImage,
+    SystemwbsesFacade
+} from '@hcworkspace/ecui/cost-library/data-access';
+import { TrackableChangeDto } from '@hcworkspace/ecui/estimates/data-access';
 import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
-import { RepriceComponent } from "libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component";
-import { RepriceDetails } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
+import { CostLibraryDto, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsClientInfo } from '@hcworkspace/ecui/work-breakdown-structures/feature';
-import { WbsItem } from "../../data/WbsItem";
-import { WbsType } from "../../data/WbsType";
-import { WbsHierarchy } from "../../data/WbsHierarchy";
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { RepriceDetails } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
+import { RepriceComponent } from "libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component";
 import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
 import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
 import { Key } from 'ts-key-enum';
+import { Pass, PassType, PassValue } from '../../data/pass';
+import { WbsHierarchy } from "../../data/WbsHierarchy";
+import { WbsItem } from "../../data/WbsItem";
+import { WbsType } from "../../data/WbsType";
+import { EstimateViewSortOrGroup } from '../../views/EstimateViewSortOrGroup';
+import { ItemExplorerComponent } from "../item-explorer/item-explorer.component";
+import { EstimateStatusBar } from './estimate-statusbar';
+import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
+import { ChipHelper } from './helpers/ChipHelper';
+import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
+import { WbsChooser } from './helpers/WbsChooser';
+import { ManageTotalsPageItemComponent } from './manage-totalspageitem/manage-totalspageitem.component';
+import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
 
 import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from "../../views/DefaultTwineViews";
@@ -221,10 +182,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.estimateDataAccess?.isBusyAdding;
   }
   showAddItemScreen: boolean;
-  
+
   featureEnable2DTakeOff: boolean;
   featureEnableWbsQuantities: boolean = false;
-  
+
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
 
@@ -1056,7 +1017,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         }
         setTimeout(() => {
           this.estimateIsLoading = false;
-        }, 1000);   
+        }, 1000);
 
       });
   }

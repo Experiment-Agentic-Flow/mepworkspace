@@ -6,8 +6,8 @@ import { HideSystemsService } from '../services/hide-systems.service';
 import { getCurrencySymbol } from '@angular/common';
 import { Contact, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { LuckinsFacade } from '@hcworkspace/hcui/legacy/luckinsmodule';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { StateService as SummaryStateServiceDataAccess } from '@hcworkspace/hcui/summary/data-access';
 import { StateService } from '@hcworkspace/hcui/summary/feature';
@@ -20,7 +20,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { environment } from '../../environments/environment';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 

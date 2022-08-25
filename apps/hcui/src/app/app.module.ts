@@ -44,6 +44,7 @@ import {
     StateService as GraphicalTakeoffDataAccessStateServiceInterface
 } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { HcuiLicenseDataAccessModule } from '@hcworkspace/hcui/hcui-license/data-access';
 import {
     HcuiItemManagerDataAccessModule,
     StateService as ItemManagerDataAccessStateServiceInterface
@@ -75,7 +76,6 @@ import {
     HcuiMcaaFeatureModule,
     StateService as McaaFeatureStateServiceInterface
 } from '@hcworkspace/hcui/mcaa/feature';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import {
     HcuiProjectsFeatureModule,
@@ -480,7 +480,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     }),
     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedGainsightDataAccessModule,
-    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    HcuiLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,

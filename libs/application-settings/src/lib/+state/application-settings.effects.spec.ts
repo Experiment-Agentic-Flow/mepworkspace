@@ -6,7 +6,7 @@ import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { Router } from '@angular/router';
 import { CompanySettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -15,9 +15,9 @@ import { AppSettingsStateService } from '../application-services/state.service';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import {
-    ApplicationSettingsError, BuildCompanySettings, CompanySettingsLoaded, CompanySettingsSaved, LoadCompanySettings, SaveCompanySettings, SaveCompanyWbsForest,
-    SaveCompanyWbsForestSuccess, SaveDefaultMeasurementUnitsSuccess, SelectRegionForCompanySettings,
-    SetDefaultIndustrySetting, SetDefaultMeasurementUnits
+  ApplicationSettingsError, BuildCompanySettings, CompanySettingsLoaded, CompanySettingsSaved, LoadCompanySettings, SaveCompanySettings, SaveCompanyWbsForest,
+  SaveCompanyWbsForestSuccess, SaveDefaultMeasurementUnitsSuccess, SelectRegionForCompanySettings,
+  SetDefaultIndustrySetting, SetDefaultMeasurementUnits
 } from './application-settings.actions';
 import { ApplicationSettingsEffects } from './application-settings.effects';
 import { ApplicationSettingsFacade } from './application-settings.facade';
@@ -28,31 +28,31 @@ describe('ApplicationSettings Effects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     const companySettingsServiceStub: CompanySettingsService = <any>{
-      getCompanySettings(): any {},
-      saveCompanySettings(): any {},
-      getUserAppData(): any {},
-      saveUserAppData: function () {},
+      getCompanySettings(): any { },
+      saveCompanySettings(): any { },
+      getUserAppData(): any { },
+      saveUserAppData: function () { },
     };
 
     const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-      buildSettings(): any {},
+      buildSettings(): any { },
     };
 
     const toastServiceStub: ToastService = <any>{
-      error(): any {},
-      success(): any {},
+      error(): any { },
+      success(): any { },
     };
 
     const transLocoServiceStub: TranslocoService = <any>{
-      translate(): any {},
+      translate(): any { },
     };
 
     const logsFacadeStub: LogsFacade = <any>{
-      saveLog(): any {},
+      saveLog(): any { },
     };
 
     const router: Router = <any>{
-      navigate() {},
+      navigate() { },
     };
 
     const appSettingsStateService = MockService(AppSettingsStateService, {
