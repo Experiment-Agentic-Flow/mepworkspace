@@ -480,6 +480,13 @@
   ></grid-options-popup>
 </twineworkspace-bs-component-modal>
 
+<twineworkspace-bs-component-modal [id]="'table-modal'" #tableModal [style]="tableModalStyle">
+  <table-popup
+    #tablePopup
+    (close)="closeTableModal($event)"
+  ></table-popup>
+</twineworkspace-bs-component-modal>
+
 <twineworkspace-bs-component-modal [id]="'reprice-dialog'" [backgroundColor]="'#F3F3F7'"
   [style]="repriceModalStyle"  [class]="['h-100', 'p-4']" #repriceDialog>
   <twineworkspace-reprice 

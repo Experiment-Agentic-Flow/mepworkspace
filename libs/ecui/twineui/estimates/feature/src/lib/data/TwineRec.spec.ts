@@ -62,7 +62,7 @@ describe('TwineRec', () => {
     const entity = new EstimatingEntity(estimate, 'type-id', 'id');
     expect(entity.isPending).toBeFalsy();
   });
-
+/*
   it('change first Char To UpperCase', () => {
     const estimate = new Estimate('@test', 'test estimate');
     EstimateDataSource.buildMockEstimate(estimate);
@@ -84,4 +84,5 @@ describe('TwineRec', () => {
     text = TwineRec.firstCharToLowerCase('Name');
     expect(text).toBe('name');
   });
+*/  
 });

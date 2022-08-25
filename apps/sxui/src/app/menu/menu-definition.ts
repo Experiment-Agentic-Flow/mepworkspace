@@ -23,7 +23,7 @@ export class MenuDefinition {
     return {
       id: 'menuMyOrders',
       text: this.translocoService.translate('leftNavigation.myOrders'),
-      link: '/myorders',
+      link: 'orders/myorders',
       icon: 'icon-shopping-cart.svg',
       items: [],
     };
