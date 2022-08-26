@@ -1064,13 +1064,13 @@
       "hide": "Zeichnungslegende deaktivieren",
       "header": {
         "style": "Stil",
-        "quantity":"Menge",
-        "description":"Bezeichnung",
-        "type":"Typ",
-        "estimator":"Kalkulator"
+        "quantity": "Menge",
+        "description": "Bezeichnung",
+        "type": "Typ",
+        "estimator": "Kalkulator"
       },
-      "itemCount" :"Anzahl",
-      "itemLength":"Länge"
+      "itemCount": "Anzahl",
+      "itemLength": "Länge"
     }
   },
   "contacts": {
@@ -1618,6 +1618,8 @@
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
       "priceLaborUnit": "Preis / Arbeitseinheit",
+      "priceUnit": "Preis Einheit",
+      "laborUnit": "Arbeit Einheit",
       "labor": "Arbeit",
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",

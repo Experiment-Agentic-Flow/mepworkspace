@@ -18,10 +18,10 @@ describe('Distributor Pricing Selectors', () => {
 
   describe('getPricingRequestId', () => {
     it('should return the pricingRequestId', () => {
-      storeState.distributorPricing.pricingRequestId = '1';
+      storeState.distributorPricing.pricingRequestId = 'correlation-id';
       const result = distributorPricingQuery.getPricingRequestId(storeState);
 
-      expect(result).toEqual('1');
+      expect(result).toEqual('correlation-id');
     });
   });
 

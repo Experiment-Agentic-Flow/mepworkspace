@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError } from './estimates.actions';
+import { EstimatesLoaded, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError, ClearCreatedEstimate } from './estimates.actions';
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
 import { MEPEstimateDto } from '../models/dto/estimate';
 import { LaborUnits, PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -78,9 +78,9 @@ describe('Estimates Reducer', () => {
       const loadAction = new EstimatesLoaded(estimates);
       const loadResult: EstimatesState = estimatesReducer(initialEstimatesState, loadAction);
 
-      expect(loadResult.list).toBeDefined();
+      expect(loadResult.estimateList).toBeDefined();
       expect(loadResult.loaded).toBe(true);
-      expect(loadResult.list.length).toBe(2);
+      expect(loadResult.estimateList.length).toBe(2);
 
       //load error
       const loadErrorAction = new EstimatesLoadError({error: 'error'});
@@ -95,7 +95,7 @@ describe('Estimates Reducer', () => {
       const createResult: EstimatesState = estimatesReducer(loadErrorResult, createAction);
 
       expect(createResult.createdEstimateId).toBe('3');
-      expect(createResult.list.length).toBe(3);
+      expect(createResult.estimateList.length).toBe(3);
 
       //create error 1
       const createErrorAction1 = new EstimateCreated(undefined);
@@ -128,13 +128,19 @@ describe('Estimates Reducer', () => {
       expect(selectErrorResult.error.type).toBe('select');
       expect(selectErrorResult.error.message).toBe('error');
 
+      //clear create
+      const clearCreateAction = new ClearCreatedEstimate();
+      const clearCreateResult: EstimatesState = estimatesReducer(createErrorResult1, clearCreateAction);
+
+      expect(clearCreateResult.createdEstimateId).toBeUndefined();
+
       //update
       const updateEstimate = estimates[0];
       updateEstimate.name = 'code';
       const updateAction = new EstimateUpdated(updateEstimate);
       const updateResult: EstimatesState = estimatesReducer(selectErrorResult, updateAction);
 
-      expect(updateResult.list[0].name).toBe('code');
+      expect(updateResult.estimateList[0].name).toBe('code');
 
       //update error
       const updateErrorAction = new UpdateEstimateError({error: 'error'});
@@ -150,7 +156,7 @@ describe('Estimates Reducer', () => {
 
       expect(deleteResult.deletedEstimateId).toBeDefined();
       expect(deleteResult.deletedEstimateId).toBe('2');
-      expect(deleteResult.list[1].isDeleted).toBe(true);
+      expect(deleteResult.estimateList[1].isDeleted).toBe(true);
 
       //delete error
       const deleteErrorAction = new DeleteEstimateError({error: 'error'});
@@ -174,7 +180,7 @@ describe('Estimates Reducer', () => {
       expect(clearStateResult.error).toBeUndefined();
       expect(clearStateResult.selectedEstimate).toBeUndefined();
       expect(clearStateResult.loaded).toBe(false);
-      expect(clearStateResult.list.length).toBe(0);
+      expect(clearStateResult.estimateList.length).toBe(0);
     })
   });
 });
