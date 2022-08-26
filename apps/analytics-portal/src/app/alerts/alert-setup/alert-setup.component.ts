@@ -217,10 +217,13 @@ export class AlertSetupComponent implements OnInit {
     const editing = this.alert.name !== null;
     const alert = this.processNewAlert();
     if(editing){
-      this.alertsService.editAlert(alert)
-      this.stateService.hideModalProgress();
-      this.stateService.editAlert(alert);
-      this.returnEvent.emit(alert);
+      this.alertsService.editAlert(alert).subscribe((response: ResponseModel<string>) => {
+        this.stateService.hideModalProgress();
+        this.stateService.editAlert(alert);
+        this.returnEvent.emit(alert);
+      },
+      (err) => this.errorService.navigateToErrorPage());
+
     }
     else{
       this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
