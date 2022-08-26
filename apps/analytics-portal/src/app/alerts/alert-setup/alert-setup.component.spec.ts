@@ -17,6 +17,7 @@ import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { CustomerRole } from '../../models/customer-role';
 import { CompanyRole } from '../../models/company-role';
+import { AlertViewModel } from '../../models/alert-view-model';
 
 describe('AlertSetupComponent', () => {
   let component: AlertSetupComponent;
@@ -183,6 +184,7 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should call create on submit', () => {
+    component.alert = new AlertViewModel();
     const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
     component.submit();
 
