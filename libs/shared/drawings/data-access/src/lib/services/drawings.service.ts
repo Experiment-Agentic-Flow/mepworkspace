@@ -11,6 +11,7 @@ import {
   Legend,
   StatusType,
 } from '@hcworkspace/shared/drawings/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 export interface UploadDocument {
@@ -33,7 +34,7 @@ export class DrawingsService {
     return this.httpClient.put<UploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, {
       documentId,
       estimateId,
-      scaleId: 'Not Set',
+      scaleId: NOT_SET_SCALE_ID,
     });
   }
 

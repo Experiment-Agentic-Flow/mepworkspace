@@ -421,9 +421,9 @@ export class ContentDataService {
     const areMainFilterPropertiesEqual =
       !!firstFilter &&
       !!secondFilter &&
-      firstFilter.componentGroup === secondFilter.componentGroup &&
-      firstFilter.discipline === secondFilter.discipline &&
-      firstFilter.productType === secondFilter.productType &&
+      firstFilter.componentGroup.toLowerCase() === secondFilter.componentGroup.toLowerCase() &&
+      firstFilter.discipline.toLowerCase() === secondFilter.discipline.toLowerCase() &&
+      firstFilter.productType.toLowerCase() === secondFilter.productType.toLowerCase() &&
       firstFilter.manufacturers.length === secondFilter.manufacturers.length &&
       firstFilter.manufacturers.every((firstFilterManufacturer) =>
         secondFilter.manufacturers.includes(firstFilterManufacturer)
@@ -485,11 +485,11 @@ export class ContentDataService {
       result = result && filterProperties.manufacturers.includes(productProperties.manufacturerName);
     }
     if (filterProperties.discipline) {
-      result = result && filterProperties.discipline === productProperties.tradeDisciplines;
+      result = result && filterProperties.discipline.toLowerCase() === productProperties.tradeDisciplines.toLowerCase();
     }
     return (
       result &&
-      filterProperties.componentGroup === productProperties.componentGroup &&
+      filterProperties.componentGroup.toLowerCase() === productProperties.componentGroup.toLowerCase() &&
       filterProperties.productType.toLowerCase() === productProperties.type.toLowerCase()
     );
   }

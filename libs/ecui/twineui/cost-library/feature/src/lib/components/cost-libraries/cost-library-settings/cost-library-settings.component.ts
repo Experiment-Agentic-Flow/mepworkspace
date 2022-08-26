@@ -198,7 +198,7 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
     let nameInUse = false;
     if (this.idNameLibs && this.name.dirty) {
       for (const id in this.idNameLibs) {
-        if (id !== this.library.id && this.idNameLibs[id].trim().toLowerCase() === value.toLowerCase()) {
+        if (id !== this.library.id && FieldUtils.sameLocaleLowerCase(this.idNameLibs[id].trim(), value)) {
           nameInUse = true;
           break;
         }
@@ -564,8 +564,8 @@ export class CostLibrarySettingsComponent implements AfterViewChecked, OnChanges
         this.showSpaceAndScrollDown(true);
         return false;
       }
-      const ln = this.centerName.value.toLowerCase();
-      if (this.library.costCenters.any((p) => p.id !== this.editingCenterId && p.name.toLowerCase() === ln)) {
+      const ln = FieldUtils.toLocaleLowerCase(this.centerName.value);
+      if (this.library.costCenters.any((p) => p.id !== this.editingCenterId && FieldUtils.toLocaleLowerCase(p.name) === ln)) {
         this.centerName.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
         this.showSpaceAndScrollDown(true);
         return false;
