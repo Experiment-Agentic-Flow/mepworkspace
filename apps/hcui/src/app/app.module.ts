@@ -305,6 +305,8 @@ import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '
 import { StateService as AutomaticFittingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { AutomaticFittingsDataAccessStateService } from './module-services/automatic-fittings-data-access-state.service';
 import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import { StateService as SharedContentProviderTopazDiscoveryDataAccessStateServiceInterface } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { SharedContentProviderTopazDiscoveryDataAccessStateService } from './module-services/shared-content-provider-topaz-discovery-data-access-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -443,6 +445,10 @@ import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeo
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
     OrchestrationFacade,
     MenuConfigFactory,
+    {
+      provide: SharedContentProviderTopazDiscoveryDataAccessStateServiceInterface,
+      useExisting: SharedContentProviderTopazDiscoveryDataAccessStateService,
+    },
   ],
   imports: [
     SharedLegacyUtilsCommonModule,

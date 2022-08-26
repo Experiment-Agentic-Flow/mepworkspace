@@ -1,26 +1,16 @@
-export class TopazSearchResponse {
-  pageNumber: number;
-  pageSize: number;
-  sort?: [];
-  itemCount: number;
-  totalPages: number;
-  totalItems: number;
-  items: TopazItemResponse[];
-}
-
-export class TopazItemResponse {
+export class DiscoveryItemResponse {
   componentId: string;
   componentName: string;
-  references: TopazReference;
-  attributes: TopazAttributes;
+  references: DiscoveryReference;
+  attributes: DiscoveryAttributes;
   componentGroup: string;
   accubid?: AccubidData;
-  traser?: TradeServiceData;
-  product: TopazProduct;
-  contributors: TopazContributor[];
+  traser?: TraserData;
+  product: DiscoveryProduct;
+  contributors: DiscoveryContributor[];
 }
 
-export class TopazProduct {
+export class DiscoveryProduct {
   productId: string;
   name: string;
   line: string;
@@ -36,20 +26,20 @@ export class TopazProduct {
   countryCode: string;
 }
 
-export class TopazAttributes {
+export class DiscoveryAttributes {
   material: string;
   measureType: string;
   units: string;
 }
 
-export class TopazContributor {
+export class DiscoveryContributor {
   provider: string;
   version: string;
-  data: string;
+  data: AccubidData | TraserData;
   files: any[];
 }
 
-export class TopazReference {
+export class DiscoveryReference {
   upcCode: string;
   catalogNumber: string;
 }
@@ -64,7 +54,7 @@ export class AccubidData {
   uomQuantity?: number;
 }
 
-export class TradeServiceData {
+export class TraserData {
   column3Price?: number;
   listPrice?: number;
   currency?: string;
@@ -82,5 +72,5 @@ export class TopazMultipleItemResponse {
   requestCount: number;
   missingCount: number;
   itemCount: number;
-  items: TopazItemResponse[];
+  items: DiscoveryItemResponse[];
 }
