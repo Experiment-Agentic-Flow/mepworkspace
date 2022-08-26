@@ -6,6 +6,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -193,7 +194,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
       map(([drawings, oldScales]) => {
         return drawings.map((drawing) => {
-          if (!drawing.scale && drawing.scaleId !== 'Not Set') {
+          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID) {
             const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
             return { ...drawing, scale: oldScale };
           }

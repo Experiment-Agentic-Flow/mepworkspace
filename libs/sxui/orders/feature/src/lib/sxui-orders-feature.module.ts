@@ -22,6 +22,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { OrderListComponent } from './containers/order-list/order-list.component';
 import { MyOrdersComponent } from './containers/my-orders/my-orders.component';
+import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -29,6 +30,22 @@ export const ordersFeatureRoutes: Route[] = [
     component: OrdersComponent,
     canDeactivate: [CanDeactivateGuard]
   },
+  {
+    path: 'myorders',
+    component: MyOrdersComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuMyOrders']
+    }
+  },
+  {
+    path: 'orderlist',
+    component: OrderListComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuProjects'],
+    }
+  }
 ];
 
 @NgModule({
@@ -58,7 +75,8 @@ export const ordersFeatureRoutes: Route[] = [
     OrderItemsCellTemplateComponent,
     OrderSelectionComponent,
     OrderListComponent,
-    MyOrdersComponent
+    MyOrdersComponent,
+    OrderListGridComponent
   ],
   providers: [
     {

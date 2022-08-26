@@ -70,6 +70,8 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.retryStateForSagaTakeoff.type:
+    case EstimateTakeoffActions.initializeStateForSagaTakeoff.type:
     case EstimateTakeoffActions.createAssembly.type:
     case EstimateTakeoffActions.createLineItems.type:
     case EstimateTakeoffActions.createLineItem.type: {
@@ -80,6 +82,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.saveLineItemsBySagaSuccess.type:
     case EstimateTakeoffActions.createAssemblySuccess.type:
     case EstimateTakeoffActions.createLineItemsSuccess.type:
     case EstimateTakeoffActions.createLineItemSuccess.type: {
@@ -145,6 +148,15 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: { ...state.selectedEstimateLineItem, quantity: undefined },
+        isEstimateItemError: true,
+        isEstimateItemCreated: false,
+        lineItemToCreate: undefined,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.saveTakeoffBySagaError.type: {
+      state = {
+        ...state,
         isEstimateItemError: true,
         isEstimateItemCreated: false,
         lineItemToCreate: undefined,
