@@ -2,11 +2,11 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
@@ -23,15 +23,20 @@ describe('FolderTreeComponent', () => {
       get folders$() {
         return of();
       },
-      loadFolders() { },
-      createFolder() { },
-      unloadFolders() { },
-      deleteFolder() { },
-      selectedFolderChanged() { }
+      loadFolders() {},
+      createFolder() {},
+      unloadFolders() {},
+      deleteFolder() {},
+      selectedFolderChanged() {},
     };
 
     TestBed.configureTestingModule({
-      declarations: [FolderTreeComponent, MockComponent(MepToolbarComponent), MockComponent(ManageFolderComponent)],
+      declarations: [
+        FolderTreeComponent,
+        MockComponent(MepToolbarComponent),
+        MockComponent(ManageFolderComponent),
+        MockDirective(SpinnerDirective),
+      ],
       imports: [HttpClientTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
       providers: [
         { provide: AssembliesConfig, useFactory: () => config },
@@ -40,24 +45,38 @@ describe('FolderTreeComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
         },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() { } }) },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
       ],
     }).compileComponents();
   });
 
   describe('onSelectionChanged', () => {
-    it('should emit the row selection event when call onSelectionChanged', () => {
+    it('should call assembliesFacade selectedFolderChanged if is only one row selected', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
-      const spyOnselectedFolderChanged = spyOn(assembliesFacade, 'selectedFolderChanged');
+      const spyOnSelectedFolderChanged = spyOn(assembliesFacade, 'selectedFolderChanged');
 
       const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
-      component.onSelectionChanged(<any>{ selectedRowKeys: [assembliesFolders] });
+      component.onSelectionChanged(<any>{ selectedRowsData: [assembliesFolders] });
       fixture.detectChanges();
 
-      expect(spyOnselectedFolderChanged).toHaveBeenCalledTimes(1);
+      expect(spyOnSelectedFolderChanged).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call assembliesFacade selectedFolderChanged if is more than one row selected', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+      const spyOnSelectedFolderChanged = spyOn(assembliesFacade, 'selectedFolderChanged');
+
+      const assembliesFolders: AssemblyFolder[] = [<any>{ folderName: 'Folder 1' }, <any>{ folderName: 'Folder 2' }];
+
+      component.onSelectionChanged(<any>{ selectedRowsData: assembliesFolders });
+      fixture.detectChanges();
+
+      expect(spyOnSelectedFolderChanged).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -618,6 +637,9 @@ describe('FolderTreeComponent', () => {
     });
 
     it('should call deleteSelectedFolder when item clicked', () => {
+      const fixture = TestBed.createComponent(FolderTreeComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
       const spyAssembliDelete = spyOn(component, 'deleteSelectedFolder');
 
       component.setToolbarItems();

@@ -125,13 +125,13 @@ export class EstimateChangeHelper extends ChangeHelper {
 
     private formatChangeType(cm: ChangeModel): string {
       const type = cm.changeType.toString();
-      const key = type[0].toLowerCase() + type.substring(1);
+      const key = FieldUtils.toLocaleLowerCase(type[0]) + type.substring(1);
       return this.translation.translate("changeHistoryChangeType." + key);
     }
 
     formatChangeMethod(cm: ChangeModel): string {
       const method = cm.changeMethod.toString();
-      const key = method[0].toLowerCase() + method.substring(1);
+      const key = FieldUtils.toLocaleLowerCase(method[0]) + method.substring(1);
       return this.translation.translate("changeHistoryChangeMethod." + key);
     }
 

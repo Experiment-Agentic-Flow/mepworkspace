@@ -4,6 +4,8 @@ import { SelectDialogComponent } from '././select-dialog.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { CostCenterDto, CostLibraryDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { selectionInfo, SourceInfo } from './selection-model';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe('CostcenterDialogueBoxComponent', () => {
   let component: SelectDialogComponent;
@@ -12,11 +14,20 @@ describe('CostcenterDialogueBoxComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectDialogComponent],
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, MatIconModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
-    })
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     })
       .compileComponents();
   });
 

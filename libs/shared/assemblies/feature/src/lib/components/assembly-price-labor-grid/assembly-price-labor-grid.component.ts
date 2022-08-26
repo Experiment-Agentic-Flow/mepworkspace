@@ -9,7 +9,6 @@ import { AssemblyPriceLaborGridColumnDefinition } from './configuration/assembly
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
 import { Subject } from 'rxjs';
 
-
 @Component({
   selector: 'mep-assembly-price-labor-grid',
   templateUrl: './assembly-price-labor-grid.component.html',
@@ -17,13 +16,15 @@ import { Subject } from 'rxjs';
   providers: [AssemblyPriceLaborGridConfig, AssemblyPriceLaborGridColumnDefinition],
 })
 export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
-
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
 
-  constructor(private gridConfig: AssemblyPriceLaborGridConfig, private route: ActivatedRoute,private assembliesFacade :AssembliesFacade) {
-  }
+  constructor(
+    private gridConfig: AssemblyPriceLaborGridConfig,
+    private route: ActivatedRoute,
+    private assembliesFacade: AssembliesFacade
+  ) {}
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params: ParamMap) => {
@@ -46,12 +47,9 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
       rowRenderingMode: 'virtual',
     });
 
-    this.assembliesFacade.assemblyItems$.pipe(
-      filter((assemblyItems) => assemblyItems.length !== 0),
-      takeUntil(this.unsubscribe$))
-      .subscribe((assemblyItems) => {
-        this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems);;
-      })
+    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
+      this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems);
+    });
   }
 
   // there does not appear to be a reason to save the total price/labor for each item at this point

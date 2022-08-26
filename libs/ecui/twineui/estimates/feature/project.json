@@ -13,13 +13,7 @@
         ]
       }
     },
-    "allowedCommonJsDependencies": [
-      "lodash",
-      "jquery",
-      "flat",
-      "rxjs/Rx",
-      "bootstrap"
-    ],
+    "allowedCommonJsDependencies": ["lodash", "jquery", "flat", "rxjs/Rx", "bootstrap"],
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
@@ -30,7 +24,7 @@
       "outputs": ["testreports/ecui-estimates-feature"]
     }
   },
-  "schematics": {
+  "generators": {
     "@nrwl/angular:component": {
       "style": "scss"
     }

@@ -11,7 +11,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { Subject } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { DataType } from '@hcworkspace/ecui/utils-common';
+import { DataType, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/estimates/data-access';
 import { VariableUtilities } from '../../variables/variable-utilities';
 import {
@@ -651,7 +651,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
 
       data.confirmText = this.translation.translate("delete");
       data.inputLabel = this.translation.translate("libraries.systemLevelTables.modalPopup.deleteText", {
-        value: data.confirmText.toLowerCase()
+        value: FieldUtils.toLocaleLowerCase(data.confirmText)
       });
 
       data.cancelText = this.translation.translate("cancel");
@@ -748,7 +748,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
 
       data.confirmText = this.translation.translate("delete");
       data.inputLabel = this.translation.translate("libraries.systemLevelTables.modalPopup.deleteText", {
-        value: data.confirmText.toLowerCase()
+        value: FieldUtils.toLocaleLowerCase(data.confirmText)
       });
 
       data.cancelText = this.translation.translate("cancel");

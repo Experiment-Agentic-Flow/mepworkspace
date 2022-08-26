@@ -569,7 +569,84 @@
     "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
     "workspaceName": "",
     "workspaceScale": ""
+  },
+  {
+    // Scenario : Draw unlinked 3 segment run with adders - Imperial
+    "adders": "10.5",
+    "annotationType": "LengthUnlinked",
+    "area": "",
+    "elevation": "",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "noteText": "",
+    "perimeter": "",
+    "pointText": "",
+    "style": "Default",
+    "totalCount": "4 of 4",
+    "totalLength": "38.92 ft",
+    "totalSegments": "3 of 3",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "workspaceName": "",
+    "workspaceScale": ""
+  },
+  {
+    // Scenario : Draw unlinked 3 segment run with adders - Metric
+    "adders": "33.33",
+    "annotationType": "LengthUnlinked",
+    "area": "",
+    "elevation": "",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "noteText": "",
+    "perimeter": "",
+    "pointText": "",
+    "style": "Default",
+    "totalCount": "4 of 4",
+    "totalLength": "95.1 m",
+    "totalSegments": "3 of 3",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "workspaceName": "",
+    "workspaceScale": ""
+  },
+  {
+    // Scenario : Draw unlinked 3 segment run with elevation - Imperial
+    "adders": "",
+    "annotationType": "LengthUnlinked",
+    "area": "",
+    "elevation": "20.05",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "noteText": "",
+    "perimeter": "",
+    "pointText": "",
+    "style": "Default",
+    "totalCount": "5 of 4",
+    "totalLength": "37.97 ft",
+    "totalSegments": "3 of 3",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "workspaceName": "",
+    "workspaceScale": ""
+  },
+  {
+    // Scenario : Draw unlinked 3 segment run with elevation - Metric
+    "adders": "",
+    "annotationType": "LengthUnlinked",
+    "area": "",
+    "elevation": "-30.33",
+    "layer": "Default",
+    "linkedState": "Unlinked",
+    "noteText": "",
+    "perimeter": "",
+    "pointText": "",
+    "style": "Default",
+    "totalCount": "5 of 4",
+    "totalLength": "58.77 m",
+    "totalSegments": "3 of 3",
+    "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
+    "workspaceName": "",
+    "workspaceScale": ""
   }
+
 ]
 
 
