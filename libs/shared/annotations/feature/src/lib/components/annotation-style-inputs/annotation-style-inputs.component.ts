@@ -151,7 +151,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     });
   }
 
-  public ngAfterViewInit() {
+  ngAfterViewInit() {
     this.pointSize.valueChanges
       .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged(), debounceTime(1000))
       .subscribe((radius: number) => {
@@ -216,6 +216,6 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   }
 
   private opacityToTransparency(opacity: number) {
-    return opacity < 1 && opacity >= 0 ? ((1 - opacity) * 100).toFixed(0) : 0;
+    return opacity < 1 && opacity >= 0 ? +((1 - opacity) * 100).toFixed(0) : 0;
   }
 }
