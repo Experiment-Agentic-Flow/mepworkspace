@@ -999,7 +999,7 @@
     "noFavoriteItemsMessage": "There are no items here! Click \"Add Item\" to add your first item to this list."
   },
   "itemList": {
-    "description": "Item Description",
+    "description": "Item Description OLD",
     "material": "Material",
     "itemType": "Item Type",
     "sizeString": "Size",
