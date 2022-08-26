@@ -1,0 +1,34 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/graphical-takeoff/data-access",
+  "sourceRoot": "libs/ecui/graphical-takeoff/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/graphical-takeoff/data-access/**/*.ts",
+          "libs/ecui/graphical-takeoff/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/graphical-takeoff/data-access/src/test.ts",
+        "tsConfig": "libs/ecui/graphical-takeoff/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/graphical-takeoff/data-access/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/ecui-graphical-takeoff-data-access"
+      ]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:ecui", "type:data-access"]
+}

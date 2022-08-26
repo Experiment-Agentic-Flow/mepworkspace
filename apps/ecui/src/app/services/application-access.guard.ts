@@ -1,9 +1,11 @@
+/* Uncomment if needed
 import { Injectable } from '@angular/core';
 import { UrlTree, CanActivate, Router } from '@angular/router';
 import { Observable, of, Subject, combineLatest } from 'rxjs';
 import { filter, switchMap, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
+import { ROUTE_PATHS } from '../app.constants';
 
 @Injectable({
   providedIn: 'root'
@@ -21,7 +23,7 @@ export class ApplicationAccessGuard implements CanActivate {
         if (featureData["Twine_Estimate"] || featureData["Twine_CostLib"]) {
           return of(true);
         } else {
-          this.router.navigate(['AccessForbidden']);
+          this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
         }
       })
     );
@@ -32,3 +34,4 @@ export class ApplicationAccessGuard implements CanActivate {
     return this.isAllowedToUse();
   }
 }
+*/
