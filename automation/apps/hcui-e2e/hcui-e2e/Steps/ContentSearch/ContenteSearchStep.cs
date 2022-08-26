@@ -46,7 +46,7 @@ namespace hcui_e2e.Steps.ContentSearch
       {
         case "USMech":
         case "CAMech":
-          _contentSearchHelper.SearchForContent(naMechContent.Source, naMechContent.ItemDescription);
+          _contentSearchHelper.SearchForContent(naMechContent.Source, naMechContent.CatalogNumber);
           break;
         case "USElec":          
         case "CAElec":
@@ -77,7 +77,7 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.TakeoffContent(quantity);
     }
 
-    [When(@"the user takes off the assembly content")]
+    [When(@"the estimator takes off the assembly content")]
     public void WhenTheUserTakesOffTheAssemblyContent()
     {
       _contentSearchHelper.TakeoffContent(quantity, true);
@@ -127,7 +127,7 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.CancelTakeoffContent(quantity);
     }
 
-    [When(@"the user cancels assembly take off")]
+    [When(@"the estimator cancels assembly take off")]
     public void WhenTheUserCancelsAssemblyTakeOff()
     {
       _contentSearchHelper.CancelTakeoffContent(quantity, true);
