@@ -24,7 +24,7 @@
       "outputs": ["testreports/ecui-cost-library-data-access"]
     }
   },
-  "schematics": {
+  "generators": {
     "@nrwl/angular:component": {
       "style": "scss"
     }

@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
-export class LiveCountGraphicalTakeoffDataAccessStateService {
+export class EcuiGraphicalTakeoffDataAccessStateService {
   userId$: Observable<string>;
   userName$: Observable<string>;
 

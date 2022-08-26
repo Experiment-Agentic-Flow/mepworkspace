@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { EstimatesPartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate, ClearUpdatedEstimate } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate, ClearUpdatedEstimate, ClearCreatedEstimate } from './estimates.actions';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 
 // DEV: Please sync up with EstimatesFacadeStub (in spec) whenever you change EstimatesFacade
@@ -51,5 +51,9 @@ export class EstimatesFacade {
 
   clearEstimatesState(){
     this.store.dispatch(new ClearEstimatesState());
+  }
+
+  clearCreatedEstimate() {
+    this.store.dispatch(new ClearCreatedEstimate());
   }
 }

@@ -7,10 +7,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/ecui/shared/components/**/*.ts",
-          "libs/ecui/shared/components/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/ecui/shared/components/**/*.ts", "libs/ecui/shared/components/**/*.html"]
       }
     },
     "test": {
@@ -23,7 +20,7 @@
       "outputs": ["testreports/ecui-shared-components"]
     }
   },
-  "schematics": {
+  "generators": {
     "@nrwl/angular:component": {
       "style": "scss"
     }
