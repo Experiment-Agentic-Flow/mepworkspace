@@ -184,7 +184,6 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should call create on submit', () => {
-    component.alert = new AlertViewModel();
     const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
     component.submit();
 
@@ -192,8 +191,27 @@ describe('AlertSetupComponent', () => {
     expect(createSpy).toHaveBeenCalled();
   });
 
-  it('should call navigateToErrorPage', () => {
+  it('should call edit on submit if editing', () => {
+    component.alert.name = 'Alert Name';
+    const editSpy = spyOn(component.alertsService, 'editAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(editSpy).toHaveBeenCalled();
+  });
+
+  it('should call navigateToErrorPage if createAlert returns an error', () => {
     const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(throwError('error'));
+    const errorSpy = spyOn(component.errorService, 'navigateToErrorPage');
+
+    component.submit();
+
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
+  it('should call navigateToErrorPage if editAlert returns an error', () => {
+    component.alert.name = 'Alert Name';
+    const editSpy = spyOn(component.alertsService, 'editAlert').and.returnValue(throwError('error'));
     const errorSpy = spyOn(component.errorService, 'navigateToErrorPage');
 
     component.submit();
@@ -224,6 +242,41 @@ describe('AlertSetupComponent', () => {
   it('should not return text for filterInfoText when the filter is not ads', () => {
     component.alertForm.value.monitorSelection = 'ItemSearches';
     expect(component.filterInfoText).toBeNull();
+  });
+
+  it('should sort commodities to catalogs if an existing search alert is being edited', () => {
+    component.alert.commodities = [
+      {
+        name: 'commodity1',
+        catalogKeys: [
+          'key1',
+          'key2'
+        ]
+      },
+      {
+        name: 'commodity2',
+        catalogKeys: [
+          'key3',
+          'key4'
+        ]
+      }
+    ];
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
+    const sortSpy = spyOn(component, 'commoditiesToCatalogs');
+    component.proceedToNextStep(2);
+    expect(sortSpy).toHaveBeenCalled();
+  });
+
+  it('should select all catalogs if an existing search alert with all commodities selected is being edited', () => {
+    component.alert.commodities = [];
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
+    const sortSpy = spyOn(component, 'selectAllCatalogs').and.callThrough();
+    component.proceedToNextStep(2);
+    expect(sortSpy).toHaveBeenCalled();
   });
 
   it('should return all the catalog numbers for the commodiities in a preexisting alert', () => {
