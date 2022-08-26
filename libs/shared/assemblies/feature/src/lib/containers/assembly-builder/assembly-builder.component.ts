@@ -6,6 +6,8 @@ import { Web3DViewer } from '@technology/web3d';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { Router } from '@angular/router';
+import { AssemblyBuilderService } from '../../services/assembly-builder.service';
 
 export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies';
 
@@ -30,7 +32,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   constructor(
     private assetManager: AssetManagerService,
     private assembliesFacade: AssembliesFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private router: Router,
+    private assemblyBuilderService: AssemblyBuilderService
   ) {
     this.assembliesFacade.selectedFolder$
       .pipe(takeUntil(this.unsubscribe$))
@@ -102,6 +106,11 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
 
   onSaveAssembly() {
     this.assembliesFacade.saveAssembly(this.assemblyName);
+  }
+
+  onCloseAssembly() {
+    this.router.navigate([ASSEMBLIES_HIDDEN_ROOT_FOLDER]);
+    this.assemblyBuilderService.closeAssemblyBuilder(true);
   }
 
   ngOnDestroy(): void {
