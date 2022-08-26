@@ -66,7 +66,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       (data: CostLibraryDto[]) => {
         this.loaderStatus.emit({ showLoader: false, showAlert: false });
         let defaultClList = data.filter(item => item.isDefault);
-        let otherClList = data.sort((a, b) => {
+        let otherClList = data.filter(item => !item.isDefault).sort((a, b) => {
           const sampleCostLibrary = 'Sample Cost Library';
           if (a.name === sampleCostLibrary) {
             return -1;
