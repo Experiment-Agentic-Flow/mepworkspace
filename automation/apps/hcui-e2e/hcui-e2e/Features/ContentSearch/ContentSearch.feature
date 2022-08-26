@@ -5,7 +5,6 @@ Feature: ContentSearch
 Scenario: Content search in Trade Service, Luckins and IGH
 	Given the estimator for <regionIndustry> has logged in
 	And the estimator has created an estimate in a project 
-	When the user selects an option to continue without drawing
   When the estimator selects an option to continue without drawing
 	And the estimator searches for content
 	And the estimator takes off the content
@@ -48,7 +47,7 @@ Scenario: Content Search for NA Elec Assemblies
 	And the estimator has created an estimate in a project 
 	When the estimator selects an option to continue without drawing
 	And the estimator searches for assembly content
-	And the user takes off the assembly content
+	And the estimator takes off the assembly content
 	Then the assembly content is displayed in the audit trail
 
   Examples:
@@ -62,7 +61,7 @@ Scenario: Cancel Content Search for NA Elec Assemblies
 	And the estimator has created an estimate in a project 
 	When the estimator selects an option to continue without drawing
 	And the estimator searches for assembly content
-	And the user cancels assembly take off
+	And the estimator cancels assembly take off
 	Then the content is not displayed in the audit trail
 
   Examples:
