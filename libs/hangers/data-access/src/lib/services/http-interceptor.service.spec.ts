@@ -57,6 +57,7 @@ describe('HttpInterceptorService', () => {
   });
 
   afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
     jasmine.clock().uninstall();
   });
 
