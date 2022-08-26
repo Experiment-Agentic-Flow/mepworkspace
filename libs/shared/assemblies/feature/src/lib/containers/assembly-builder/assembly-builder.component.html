@@ -17,7 +17,7 @@
         [disabled]="!isAssemblyValid"
         (click)="onSaveAssembly()"
       >
-        Save
+        {{ t('saveButton') }}
       </button>
       <dx-tooltip
         [target]="saveAssemblyButton"
@@ -39,9 +39,8 @@
           <as-split-area>
             <mep-assembly-details
               #assemblyDetails
-              (rowInserted)="onRowInserted($event)"
               (validateAssembly)="onValidateAssembly($event)"
-              (addAssemblyName)="onAddAssemblyName($event)"
+              (changeAssemblyName)="onChangeAssemblyName($event)"
               [assemblyName]="assemblyName"
             ></mep-assembly-details>
           </as-split-area>
@@ -54,7 +53,7 @@
             <div id="webgl-viewer" #viewerParent></div>
           </as-split-area>
           <as-split-area [size]="50" minSize="25">
-            <mep-assembly-content-search (rowInserted)="onRowInserted($event)"></mep-assembly-content-search>
+            <mep-assembly-content-search></mep-assembly-content-search>
           </as-split-area>
         </as-split>
       </as-split-area>

@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Variable } from '@hcworkspace/ecui/twine-persist';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { VariableUtilities } from '../../variables/variable-utilities';
-import { FieldPath, FocusHelper } from '@hcworkspace/ecui/utils-common'
+import { FieldPath, FieldUtils, FocusHelper } from '@hcworkspace/ecui/utils-common'
 import { TextInputLogic, TextInputLogicMode, UnitSearchProvider, SuggestionSelection, TextInputValidator, TextInputErrorCodes } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
@@ -269,12 +269,12 @@ export class EditVariableComponent implements OnInit, OnDestroy, OnChanges, Afte
       }
      else if (this.allVariables && this.variableNameLogic.value) {
         const name = this.variableNameLogic.value.trim();
-        const lower = name.toLowerCase();
+        const lower = FieldUtils.toLocaleLowerCase(name);
         let newName = true;
-        if (this.allVariables && this.variableToEdit.name && this.variableToEdit.name.trim().toLowerCase() === lower) {
+        if (this.allVariables && this.variableToEdit.name && FieldUtils.sameLocaleLowerCase(this.variableToEdit.name.trim(), lower)) {
           newName = false;
         }
-        if (this.allVariables.any(v => v.name.trim().toLowerCase() === lower && newName)) {
+        if (this.allVariables.any(v => FieldUtils.sameLocaleLowerCase(v.name.trim(), lower) && newName)) {
           this.variableNameLogic.errorCode = "variableNameAlreadyExists";
           return false;
         }
