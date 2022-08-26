@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import {
   ActionType,
   Annotation,
@@ -1125,48 +1126,46 @@ export class CanvasManager {
   }
 
   updateAnnotationProperties(properties: AnnotationPropertiesToUpdate) {
-    let objectGroup: any[];
-
-    if (properties.groupId) {
-      objectGroup = Selector.getObjectGroup(properties.groupId);
-    }
-
-    objectGroup.forEach((annotation) => {
-      if (properties.selectedAnnotationIds && !properties.selectedAnnotationIds?.includes(annotation?.id)) {
+    const group = Selector.getObjectGroup(properties.groupId);
+    group.forEach((obj) => {
+      if (properties.selectedAnnotationIds && !properties.selectedAnnotationIds.includes(obj.id)) {
         return;
       }
 
-      const propertiesListToUpdate = Object.keys(properties);
-
-      propertiesListToUpdate.forEach((propertyToUpdate) => {
-        if (annotation.hasOwnProperty(propertyToUpdate)) {
-          annotation[propertyToUpdate] = properties[propertyToUpdate];
+      const objectsToUpdate = [obj];
+      if (properties.selectedAnnotationIds?.length > 1) {
+        const previousLine = obj.connections?.find((connection) => connection.attach === 'end')?.line;
+        if (previousLine) {
+          objectsToUpdate.push(previousLine);
         }
-
-        // selected more points for connected-line
-        if (properties.selectedAnnotationIds.length > 1) {
-          const previousLine = annotation.connections?.find((connection) => connection.attach === 'end')?.line;
-
-          if (previousLine && previousLine.hasOwnProperty(propertyToUpdate)) {
-            previousLine[propertyToUpdate] = properties[propertyToUpdate];
-            this.utilities.setObjectSpecialStyle(previousLine);
-            previousLine.dirty = true;
-          }
-        }
-      });
-
-      if (properties.pointText) {
-        annotation.pointText = properties.pointText;
       }
 
-      this.utilities.setObjectSpecialStyle(annotation);
+      objectsToUpdate.forEach((objToUpdate) => {
+        Object.keys(properties).forEach((propKey) => {
+          if (this.canUpdateProperty(objToUpdate, propKey)) {
+            objToUpdate[propKey] = properties[propKey];
+          }
+        });
 
-      annotation.dirty = true;
+        this.utilities.setObjectSpecialStyle(objToUpdate);
+
+        objToUpdate.dirty = true;
+      });
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(group, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
+  }
+
+  private canUpdateProperty(obj, propKey: string) {
+    if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote) {
+      return !['baseStroke', 'strokeWidth'].includes(propKey);
+    }
+    if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.circle) {
+      return !['circleStyle', 'radius', 'pointText'].includes(propKey);
+    }
+    return true;
   }
 
   updateObjectText(properties: any) {
@@ -1275,34 +1274,11 @@ export class CanvasManager {
     annotationProperty: string;
     selectedAnnotationIds: string[];
   }) {
-    if (!properties.groupId) {
-      return;
-    }
-
-    const objectGroup = Selector.getObjectGroup(properties.groupId);
-
-    objectGroup.forEach((annotation: any) => {
-      if (properties.selectedAnnotationIds.includes(annotation.id)) {
-        annotation[properties.annotationProperty] = properties.color;
-        this.utilities.setObjectSpecialStyle(annotation);
-        annotation.dirty = true;
-
-        // selected more points for connected-line
-        if (properties.selectedAnnotationIds.length > 1) {
-          const previousLine = annotation.connections?.find((connection) => connection.attach === 'end')?.line;
-
-          if (previousLine) {
-            previousLine[properties.annotationProperty] = properties.color;
-            this.utilities.setObjectSpecialStyle(previousLine);
-            previousLine.dirty = true;
-          }
-        }
-      }
+    this.updateAnnotationProperties({
+      groupId: properties.groupId,
+      selectedAnnotationIds: properties.selectedAnnotationIds,
+      [properties.annotationProperty]: properties.color,
     });
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
-    this.bindObjectDecorations();
   }
 
   updateObjectTakeoff(properties: any) {
