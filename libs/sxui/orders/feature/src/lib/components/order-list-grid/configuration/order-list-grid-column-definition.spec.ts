@@ -22,7 +22,7 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'po',
           name: 'po',
           sortOrder: 'asc',
-          allowResizing: false,
+          allowResizing: true,
           minWidth: 50
         }
       },
@@ -31,7 +31,7 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'supplier',
           name: 'supplier',
-          allowResizing: false
+          allowResizing: true
         }
       },
       {
@@ -39,7 +39,7 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'projectName',
           name: 'projectName',
-          allowResizing: false
+          allowResizing: true
         }
       },
       {
@@ -47,7 +47,7 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'bomName',
           name: 'bomName',
-          allowResizing: false
+          allowResizing: true
         }
       },
       {
@@ -55,7 +55,7 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'needByDate',
           name: 'needByDate',
-          allowResizing: false,
+          allowResizing: true,
           dataType: 'date'
         }
       },
@@ -64,7 +64,7 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'lastModified',
           name: 'lastModified',
-          allowResizing: false,
+          allowResizing: true,
           dataType: 'date'
         }
       },
@@ -73,7 +73,7 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'totalOrderAmount',
           name: 'totalOrderAmount',
-          allowResizing: false
+          allowResizing: true
         }
       },
       {
@@ -81,7 +81,7 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'totalOfItems',
           name: 'totalOfItems',
-          allowResizing: false
+          allowResizing: true
         }
       },
       {
@@ -89,7 +89,7 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'status',
           name: 'status',
-          allowResizing: false
+          allowResizing: true
         }
       }
     ];
