@@ -361,11 +361,6 @@ export class WbsComponent implements OnInit, OnDestroy {
     this.wbsImportModal.hide();
   }
 
-  fileBrowse() {
-    const elem = document.getElementById('fileImport') as HTMLInputElement;
-    elem.click();
-  }
-
   importWbs(options: ImportOptions) {
     if (!options || ! options.file)
       return;
