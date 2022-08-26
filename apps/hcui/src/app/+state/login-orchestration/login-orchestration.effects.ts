@@ -4,6 +4,7 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   AppSettingsActionTypes,
   LoadCompanySettings,
@@ -11,7 +12,6 @@ import {
   ClearCompanySettings,
   CompanySettingsSaved,
   UpdateCompanySettingsLoading,
-  ApplicationSettingsFacade,
   SaveCompanyWbsForest,
 } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -326,7 +326,7 @@ export class LoginOrchestrationEffects {
   updateSettingsWithCustomerWbsForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createCustomerForestWbsSuccess),
-      withLatestFrom(this.appSettingsFacade.companySettings$),
+      withLatestFrom(this.appSettingsFacade.applicationSettings$),
       map(([action, companySettings]) => {
         const companySettingsToUpdate = cloneDeep(companySettings);
         companySettingsToUpdate.estimationSettings = {
@@ -340,7 +340,7 @@ export class LoginOrchestrationEffects {
   updateWbsForestAndAdditionalTrees$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.updateWbsForestAndTrees),
-      withLatestFrom(this.appSettingsFacade.companySettings$),
+      withLatestFrom(this.appSettingsFacade.applicationSettings$),
       map(([action, companySettings]) => {
         const companySettingsToUpdate = cloneDeep(companySettings);
         companySettingsToUpdate.estimationSettings = {
@@ -377,7 +377,7 @@ export class LoginOrchestrationEffects {
           this.mepAuthenticateFacade.sessionToken$,
           this.licenseFacade.license$,
           this.customerFacade.customer$,
-          this.appSettingsFacade.companySettings$
+          this.appSettingsFacade.applicationSettings$
         ),
         map(([_, sessionToken, license, customer, companySettings]) => {
           const userFields = new GainsightUser();
