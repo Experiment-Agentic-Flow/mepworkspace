@@ -6,6 +6,7 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { EMPTY, of } from 'rxjs';
 import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('EstimateExportStateService', () => {
   const closeoutFacadeStub = <any>{
@@ -14,6 +15,9 @@ describe('EstimateExportStateService', () => {
   const drawingsFacadeStub = <any>{
     allDrawings$: EMPTY,
   };
+  const licenseFacadeStub = <any>{
+    isSplitPriceLabourUnitEnabled$: EMPTY,
+  }
   const summaryServiceStub = <any>{
     getSummaryWithDrawings() {
       return;
@@ -36,6 +40,11 @@ describe('EstimateExportStateService', () => {
         {
           provide: CloseoutFacade,
           useFactory: () => closeoutFacadeStub,
+        },
+        {
+          provide: LicenseFacade,
+          useFactory: () => licenseFacadeStub,
+
         },
         { provide: SummaryService, useFactory: () => summaryServiceStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },

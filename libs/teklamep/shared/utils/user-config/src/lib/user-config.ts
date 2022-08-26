@@ -25,7 +25,7 @@ export class UserConfig {
 
   private static openMode: string = OpenMode.ForFittings.toString();
   private static discipline: string = UserConfig.stringEmpty;
-  private static shape:string = UserConfig.stringEmpty;
+  private static shape: string = UserConfig.stringEmpty;
   private static editTrimbleId = UserConfig.stringEmpty;
   private static preselectedProductType = UserConfig.stringEmpty;
   private static preselectedComponentGroup = UserConfig.stringEmpty;
@@ -203,7 +203,7 @@ export class UserConfig {
       ? params.searchParams.get(preselectedComponentGroup)
       : undefined;
 
-      this.protractorAccessToken = params.searchParams.get(e2eAccessToken)
+    this.protractorAccessToken = params.searchParams.get(e2eAccessToken)
       ? params.searchParams.get(e2eAccessToken)
       : undefined;
 
@@ -287,7 +287,7 @@ export class UserConfig {
     this.discipline = this.isDisciplineGiven
       ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
       : undefined;
- 
+
     this.isShapeGiven =
       !!window[this.inputObjectName][this.wpfShapeUrlParam] &&
       !!window[this.inputObjectName][this.wpfShapeUrlParam].toString();

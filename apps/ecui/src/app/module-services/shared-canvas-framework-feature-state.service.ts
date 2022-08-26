@@ -79,9 +79,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableInsertPoint$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_InsertPoint || environmentFeatures.insertPoint)
     );
-    this.enableDrawingCompare$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
-    );
+    this.enableDrawingCompare$ = of(false);
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
     );
@@ -167,6 +165,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
 
     this.keyboardShortcuts$ = this.sharedUserSettingsFacade.keyboardShortcuts$;
+    this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
+    );
   }
 
   saveLegend(drawingId: string, legend: Legend) {

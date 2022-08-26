@@ -1,4 +1,4 @@
-import { LicenseType } from "../../../../libs/shared/mep-license-v3/model/src";
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
 export const environment = {
   env: 'prod',
@@ -72,6 +72,7 @@ export const environment = {
   viewsURI: 'https://services.trimbleplatform.com/drawings/view',
   symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
   systemURI: 'https://services.trimbleplatform.com/estimates/system',
+  autocountURI: 'https://services.trimbleplatform.com/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2',
   logRocketProjectId: 'nrtgow/estimationconstructprod',
   coreFeature: 'FEA-SUB-EST-GC-BASE',
@@ -83,7 +84,9 @@ export const environment = {
   storeInLocal: false,
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
-  licenseFeatures: [{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
+  licenseFeatures: [
+    <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
+  ],
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' },
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
@@ -101,28 +104,29 @@ export const environment = {
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
-    manualCountTool: false,
-    lengthTool: false,
+    manualCountTool: true,
+    lengthTool: true,
     styles: false,
     annotationProperties: false,
     drawingExport: false,
     layers: false,
     autoCountTool: false,
     createJobs: false,
-    areaTool: false,
+    areaTool: true,
     filters: false,
     mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
-    multiPageRuns: false,
+    multiPageRuns: true,
     detachedWindows: false,
     debugTools: false,
     selectionOutline: false,
     pinnedViews: false,
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
   },
 };
 

@@ -1,0 +1,21 @@
+<div class="dropdown-area" (blur)="toggleShowOptions(false)" tabindex="-1">
+  <div class="dropdown-text-area">
+    <div (click)="toggleShowOptions()" class="text" [class]="isDisabled ? 'disabledDiv' : ''">{{ textValue }}</div>
+    <div
+      class="ticons ticons-cancel icon reset-button"
+      (click)="resetValue()"
+      *ngIf="textValue !== searchFilter.placeholder"
+      [class]="isDisabled ? 'disabledDiv' : ''"
+    ></div>
+    <div
+      (click)="toggleShowOptions()"
+      class="ticons ticons-arrow_drop_down icon dropdown-arrow-icon"
+      [class]="isDisabled ? 'disabledDiv' : ''"
+    ></div>
+  </div>
+  <div class="dropdown-list" *ngIf="toggleShow">
+    <div *ngFor="let option of searchFilter.items">
+      <div class="option" (click)="onSelect(option)">{{ option }}</div>
+    </div>
+  </div>
+</div>
