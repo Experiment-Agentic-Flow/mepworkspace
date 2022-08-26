@@ -1,0 +1,18 @@
+{
+  "itemList": {
+    "description": "Item Description NEW",
+    "material": "Material",
+    "itemType": "Item Type",
+    "sizeString": "Size",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "labor": "Labor",
+    "pricePer": "Price / Labor Unit",
+    "quantityIs": "Quantity Is",
+    "catalogNumber": "Catalog Number",
+    "itemSource": "Item Source",
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list.",
+    "priceUnit": "Price Unit",
+    "laborUnit": "Labor Unit"
+  }
+}
