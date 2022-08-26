@@ -29,13 +29,23 @@ describe('VariableUtilities', () => {
   });
 
   it('should create defaultName', () => {
-    //let defaultName = subject.createDefaultName([]);
-    //expect(defaultName).toBe("Variable 1");
+    let defaultName = subject.createDefaultName([]);
+    expect(defaultName).toBe("en.costLibrary.variables.defaultNameFormat1");
+
+    let translation = TestBed.inject(TranslocoService);
+    spyOn(translation, "translate").and.returnValue(undefined);
+    defaultName = subject.createDefaultName([]);
+    expect(defaultName).toBe("Variable 1");
+
+    let variable = new Variable();
+    variable.name = "Variable 3";
+    defaultName = subject.createDefaultName([variable, new Variable()]);
+    expect(defaultName).toBe("Variable 1");
   });
 
   it('should validate name', () => {
     const variable = new Variable();
-   //variable.name = 'test';
+    //variable.name = 'test';
 
     let result = subject.validateName(variable, 'test', [variable1, variable2], 0);
     expect(result.errorCode).toBe('');
@@ -51,39 +61,39 @@ describe('VariableUtilities', () => {
     expect(result.errorCode).toBe('formulaVariableNameInvalid');
 
     //variable.name = 'A .test2';
-    result = subject.validateName(variable,  'A .test2', [variable1, variable2], 0);
+    result = subject.validateName(variable, 'A .test2', [variable1, variable2], 0);
 
     expect(result.errorCode).toBe('formulaVariableNameInvalid');
   });
-/*
-  // We have decided for now to not do validation of min/max/init.  Maybe revisit someday.
-  it('should validate minmax', () => {
-    let variable = new Variable();
-    variable.name = 'test1';
-    variable.default = 0;
-
-    let result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, "");
-    expect(result.errorCode).toBe('');
-
-    variable.default = 1.5;
-    variable.minimum = 1;
-    variable.maximum = 2;
-    result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, "");
-    expect(result.errorCode).toBe('');
-
-    variable.default = 0;
-    result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, FieldPath.nameof<Variable>("default"));
-    expect(result.errorCode).toBe('initialValueBelowMinimum');
-
-    variable.default = 3;
-    result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, FieldPath.nameof<Variable>("default"));
-    expect(result.errorCode).toBe('initialValueAboveMaximum');
-
-    variable.maximum = 0.5;
-    result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, FieldPath.nameof<Variable>("minimum"));
-    expect(result.errorCode).toBe('maximumBelowMinimum');
-  });
-*/
+  /*
+    // We have decided for now to not do validation of min/max/init.  Maybe revisit someday.
+    it('should validate minmax', () => {
+      let variable = new Variable();
+      variable.name = 'test1';
+      variable.default = 0;
+  
+      let result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, "");
+      expect(result.errorCode).toBe('');
+  
+      variable.default = 1.5;
+      variable.minimum = 1;
+      variable.maximum = 2;
+      result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, "");
+      expect(result.errorCode).toBe('');
+  
+      variable.default = 0;
+      result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, FieldPath.nameof<Variable>("default"));
+      expect(result.errorCode).toBe('initialValueBelowMinimum');
+  
+      variable.default = 3;
+      result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, FieldPath.nameof<Variable>("default"));
+      expect(result.errorCode).toBe('initialValueAboveMaximum');
+  
+      variable.maximum = 0.5;
+      result = subject.validateMinMaxInit(variable.minimum, variable.maximum, variable.default, FieldPath.nameof<Variable>("minimum"));
+      expect(result.errorCode).toBe('maximumBelowMinimum');
+    });
+  */
   it('validate undefined name and default name', () => {
     let name = subject.createDefaultName(undefined);
     expect(name).toBeTruthy();
@@ -108,5 +118,18 @@ describe('VariableUtilities', () => {
     expect(result).toBeTruthy();
     //expect(result.errorCode).toBe('formulaVariableNameIsKeyword');
 
-  })
+  });
+
+  it("should validate Name On Key", () => {
+    expect(subject.validateNameOnKey(new Variable(), undefined)).toEqual({ errorCode: "formulaVariableNameInvalid", errorArgs: {} });
+    expect(subject.validateNameOnKey(new Variable(), "^[^\.]+$")).toEqual({ errorCode: "formulaVariableNameInvalid", errorArgs: {} });
+    expect(subject.validateNameOnKey(new Variable(), "12333")).toEqual({ errorCode: "formulaVariableNameInvalid", errorArgs: {} });
+
+  });
+
+  it("should validate Name", () => {
+    expect(subject.validateName(new Variable(), "bool", [], undefined)).toEqual({ errorCode: "formulaVariableNameIsKeyword", errorArgs: {} });
+    expect(subject.validateName(new Variable(), "bool", [], FormulaLanguage.VisualBasic)).toEqual({ errorCode: "", errorArgs: {} });
+  });
+
 });

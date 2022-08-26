@@ -176,10 +176,16 @@ describe(BsConfirmModalComponent.name, () => {
 
   it('create modalAdapter', () => {
     const data = createConfirmData(true);
-    const adapter = new ModalAdapter(component.id, component);
-
+    const adapter = new ModalAdapter(component.id, component,{init: () => true});
     adapter.init(data);
     adapter.show();
+
+    adapter.modal.init = undefined;
+    adapter.init(data);
+
+    const adapter1 = new ModalAdapter(component.id, component,undefined)
+    adapter1.init(data);
+    adapter1.hide();
 
     component.value = '  ';
     component.onFocusOut();

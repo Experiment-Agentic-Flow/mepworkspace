@@ -19,6 +19,11 @@ describe('WorkspaceUtil', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOn(annotationObjectInfo, 'getAbsoluteCoords').and.returnValue({ left: 34, top: 56 });
     spyOn(annotationObjectInfo, 'getAbsoluteCoordsOffset').and.returnValue({ left: 78, top: 91 });
+    spyOn(annotationObjectInfo, 'isWorkspace').and.callFake((annotation) => {
+      return annotation.groupType === 'rectangleWorkspace' || annotation.groupType === 'polygonWorkspace'
+        ? true
+        : false;
+    });
 
     workspaceUtil = new WorkspaceUtil(annotationObjectInfo);
 
@@ -93,9 +98,11 @@ describe('WorkspaceUtil', () => {
         return { left: annotation.left, top: annotation.top };
       });
 
+      const isPointInPolygonSpy = spyOn(Calculate, 'isPointInPolygon').and.returnValue(true);
       const areInside = workspaceUtil.areAnnotationsInWorkspace(annotations, workspace);
 
       expect(areInside).toBe(true);
+      expect(isPointInPolygonSpy).toHaveBeenCalled();
     });
 
     it('should return true if groupType="connectedLine" and first and last point are in polygon', function () {

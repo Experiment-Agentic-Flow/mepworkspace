@@ -53,7 +53,7 @@
                     [text]="importText"
                     borderRadius="2px"
                     isColorChanged="true"
-                    (onButton)="fileBrowse()"
+                    (onButton)="showWbsImportModal()"
                   >
                   </primary-button>
                 </section-header>
@@ -140,3 +140,15 @@
     <twineworkspace-spinner [loading]="busy"></twineworkspace-spinner>
   </div>
 </div>
+<twineworkspace-bs-component-modal 
+  [id]="'wbs-import-modal'" 
+  #wbsImportModal 
+  [style]="wbsImportModalStyle" 
+  (onKeyUp)="onKeyUpWbsImport($event)">
+  <import-popup
+    #wbsImportPopup
+    [id]="'wbs-import-popup'"
+    [importOptions]="wbsImportOptions"
+    (close)="closeWbsImportModal($event)"
+  ></import-popup>
+</twineworkspace-bs-component-modal>

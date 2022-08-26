@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditFormulaComponent } from './edit-formula.component';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
 //import { AssemblyVariableType, FormulaDto, TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -16,7 +16,10 @@ import { BsConfirmModalComponent, FormulaDefinitionChanges, UiCommonModule } fro
 import { FormulaMetaData, Variable } from '@hcworkspace/ecui/twine-persist';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { Component, Input } from '@angular/core';
 
+@Component({ selector: 'mat-icon', template: '<span></span>' })
+export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() fontIcon: any; }
 
 describe('EditFormulaComponent', () => {
   let component: EditFormulaComponent;
@@ -95,7 +98,16 @@ describe('EditFormulaComponent', () => {
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {

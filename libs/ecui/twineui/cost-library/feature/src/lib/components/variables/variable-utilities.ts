@@ -1,6 +1,6 @@
 import { Variable } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoService } from '@ngneat/transloco';
-import { FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
 
 // TODO: need to move this to Formula
 // these are bit flags,
@@ -172,7 +172,7 @@ export class VariableUtilities {
         if (language & FormulaLanguage.VisualBasic) {
             const keys = [...this.keywordsVB, ...this.keywordsCSharpAndVB];
 
-            const keyMatch = keys.firstOrDefault(key => { const keyCap = key.charAt(0).toUpperCase() + key.slice(1); return variableName === keyCap; });
+            const keyMatch = keys.firstOrDefault(key => { const keyCap = FieldUtils.toLocaleUpperCase(key.charAt(0)) + key.slice(1); return variableName === keyCap; });
 
             if (keyMatch) {
                 return { errorCode: "formulaVariableNameIsKeyword", errorArgs: {} };

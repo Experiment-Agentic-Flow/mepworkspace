@@ -5,12 +5,13 @@ import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SimpleChanges, SimpleChange } from '@angular/core';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('DrawingScaleComponent', () => {
   let component: DrawingScaleComponent;
@@ -333,7 +334,7 @@ describe('DrawingScaleComponent', () => {
 
     component.ngOnChanges(changes);
 
-    expect(setSpy).toHaveBeenCalledWith(expected);
+    expect(setSpy).toHaveBeenCalledWith(expected as Scale);
   });
 
   describe('cancelScale()', () => {

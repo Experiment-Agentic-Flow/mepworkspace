@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';

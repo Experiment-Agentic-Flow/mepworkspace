@@ -311,7 +311,7 @@ describe('ProjectsComponent', () => {
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked('test');
 
-      expect(deleteSpy).toHaveBeenCalledWith('123456');
+      expect(deleteSpy).toHaveBeenCalledWith('123456' as string);
     });
   });
 

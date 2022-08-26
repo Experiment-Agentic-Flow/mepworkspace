@@ -185,7 +185,7 @@ describe('AddDistributorComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('distributorManagement.addDistributors.addConnectionDisabledTooltip')
-        .and.returnValue(<any>'To add a connection, select a row first');
+        .and.returnValue('To add a connection, select a row first' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -230,7 +230,7 @@ describe('AddDistributorComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('distributorManagement.addDistributors.addConnection')
-        .and.returnValue(<any>'Add Connection');
+        .and.returnValue('Add Connection' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);

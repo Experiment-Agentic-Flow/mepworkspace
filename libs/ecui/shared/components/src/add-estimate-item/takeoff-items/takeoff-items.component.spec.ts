@@ -37,6 +37,12 @@ describe('TakeoffItemsComponent', () => {
     item.descriptionLogic = new TextInputLogic();
     item.descriptionLogic.errorCode = '';
     component.items = [item];
+
+    const dummyElement = document.createElement("card");
+    dummyElement.id = "estimate-Takeoff-items-card";
+    dummyElement.scrollTop = 0;
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue({} as HTMLElement);
+
     fixture.detectChanges();
   });
 
@@ -78,10 +84,16 @@ describe('TakeoffItemsComponent', () => {
     expect(event.stopPropagation).not.toHaveBeenCalled();
     fixture.detectChanges();
 
+    component.item.descriptionLogic.focused = true;
+    component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeoffItem());
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(event.stopPropagation).not.toHaveBeenCalled();
+
+    component.item.descriptionLogic = new TextInputLogic();
     component.item.isRowSelected = true;
     component.onKeyupDeleteTakeoffItems(event, new AddEstimateTakeoffItem());
     expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();   
   });
 
   it('should check onkeypress3 expand or collapse', () => {
@@ -100,6 +112,9 @@ describe('TakeoffItemsComponent', () => {
 
     component.item = component.items[component.items.length-1];
     component.item.descriptionLogic.value = description;
+    document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
+    fixture.detectChanges();
+
     component.validateItemKey();
     expect(component.item.descriptionLogic.errorCode).toBeTruthy();
     expect(component.item.descriptionLogic.errorCode).toBe('fieldMustBeFewerChars');
@@ -128,7 +143,9 @@ describe('TakeoffItemsComponent', () => {
       nativeElement: {
         style: { width: '', minWidth: '' }
       }
-    } as ElementRef;
+    } as ElementRef;   
+    document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
+    fixture.detectChanges(); 
     component.onFocusDescription();
 
     const item = new AddEstimateTakeoffItem();
@@ -146,9 +163,7 @@ describe('TakeoffItemsComponent', () => {
     component.item = component.items[component.items.length - 1];
     component.item.onEditDesc = true;
     component.item.descriptionLogic.errorCode= 'fieldMustBeFewerChars';
-    const dummyElement = document.createElement("estimate-Takeoff-items-card");
-    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dummyElement as any);
-
+  
     component.onFocusDescription();
     expect(component.descriptionInput).toBeDefined();
 
@@ -200,12 +215,15 @@ describe('TakeoffItemsComponent', () => {
 
   it('should check descriptionInput with undefined', () => {
     component.descriptionInput = undefined;
+    document.body.append('<div id="estimate-Takeoff-items-card" class="card scroll-box"><div id="Takeoff-item-row" class="row takeoff-item-row cursor-pointer"></div></div>');
+    fixture.detectChanges();
     component.onFocusDescription();
     component.saveChanges();
     expect(component.descriptionInput).toBeUndefined();
   });
 
   it("focus Description on edit",()=>{
+    component.onEditIconClick(undefined, undefined);
     expect(component.item).toBeDefined();
     expect(component.item.onEditDesc).toBeFalsy();
 
@@ -215,6 +233,21 @@ describe('TakeoffItemsComponent', () => {
     component.item.onEditDesc = false;
     component.onEditIconClick(component.item, {key: KeyboardEventKey.Delete} as KeyboardEvent);
     expect(component.item.onEditDesc).toBeFalsy();
+  });
+
+  it("on selecting single Item",()=>{
+    let item = new AddEstimateTakeoffItem();
+    item.descriptionLogic = new TextInputLogic();
+    item.isRowSelected = true;
+    component.items = [item];
+
+    component.selectSingleItem(new AddEstimateTakeoffItem());
+    expect(item.isRowSelected).toBeFalsy();
+
+    component.descriptionInput = undefined;
+    component.onEditIconClick(component.item, {key: KeyboardEventKey.Enter} as KeyboardEvent);
+    expect(component.item.onEditDesc).toBeTruthy();
+
   })
 
   // Not used. So commenting it out for now

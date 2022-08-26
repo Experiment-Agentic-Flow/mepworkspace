@@ -13,16 +13,16 @@ module.exports = function(config) {
     outputDir: '../../../../testreports/ecui-shared-components',
     outputFile: 'ecui-shared-components.xml'
   },
-  coverageIstanbulReporter: {
-    ...baseConfig.coverageIstanbulReporter,
+  coverageReporter: {
+    ...baseConfig.coverageReporter,
     dir: join(__dirname, '../../../../testreports/ecui-shared-components/coverage'),
-    thresholds: {
+    check: {
       emitWarning: false,
       global: {
-        statements: 50,
-        branches: 50,
-        functions: 50,
-        lines: 50
+        statements: 94,
+        branches: 84,
+        functions: 95,
+        lines: 94
       }
     }
   }

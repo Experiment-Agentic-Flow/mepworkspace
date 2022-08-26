@@ -18,6 +18,9 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HomeManufacturerComponent } from 'apps/analytics-portal/src/app/home/components/home-manufacturer/home-manufacturer.component';
 import { ErrorService } from '../services/error.service';
 import { MockErrorService } from '../../testing/mocks/mock-error.service';
+import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-alert-view-model';
+import { AlertSearchFiltersViewModel } from 'apps/analytics-portal/src/app/models/alert-search-filters-view-model';
+import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
 
 describe('AlertsComponent', () => {
   let component: AlertsComponent;
@@ -62,14 +65,29 @@ describe('AlertsComponent', () => {
   });
 
   it('should call getAlerts and init alerts on init', fakeAsync(() => {
-    const response = new ResponseModel<AlertViewModel[]>();
-    response.data = [new AlertViewModel()];
+    const response = new ResponseModel<GetAlertViewModel[]>();
+    const alert = new GetAlertViewModel();
+    alert.searchFilters = new AlertSearchFiltersViewModel();
+    response.data = [alert];
     const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(new BehaviorSubject(response));
     const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
     component.ngOnInit();
     tick(10);
     expect(getAlertsSpy).toHaveBeenCalled();
-    expect(setAlertsSpy).toHaveBeenCalledWith(response.data);
+    expect(setAlertsSpy).toHaveBeenCalledWith([{
+      alertDefinitionId: undefined,
+      trigger: undefined,
+      count: undefined,
+      monitor: undefined,
+      ads: undefined,
+      companies: undefined,
+      commodities: undefined,
+      name: undefined,
+      dataStartDate: undefined,
+      dataEndDate: undefined,
+      notificationEndDate: undefined,
+      isNotifiedByEmail: undefined
+    }]);
   }));
 
   it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
@@ -112,5 +130,22 @@ describe('AlertsComponent', () => {
   it('should set isCreating to true when editAlert is called', () => {
     component.editAlert();
     expect(component.isCreating).toEqual(true);
+  });
+
+  it('should not redirect to home if customer role is manufacturer', () => {
+    component.stateService.currentUser.customerRole = CustomerRole.manufacturer;
+    const navigateByUrlSpy = spyOn(component.router, 'navigateByUrl');
+    component.ngOnInit();
+
+    expect(navigateByUrlSpy).not.toHaveBeenCalled();
+  });
+
+  it('should set alerts to an empty arry if the response to getalerts is null', () => {
+    component.stateService.currentUser.customerRole = CustomerRole.manufacturer;
+    const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(of(null));
+    const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
+    component.ngOnInit();
+
+    expect(setAlertsSpy).toHaveBeenCalledWith([]);
   });
 });

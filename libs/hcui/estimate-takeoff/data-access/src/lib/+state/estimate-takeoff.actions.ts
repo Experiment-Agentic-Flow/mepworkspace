@@ -180,8 +180,19 @@ export const updateAssemblyComponentItem = createAction(
 
 export const saveTakeoff = createAction(
   '[EstimateTakeoff] Save Takeoff',
-  props<{ estimateLineItem: EstimateLineItem; annotationGroup: AnnotationGroup }>()
+  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
 );
+
+export const saveLineItemsBySagaSuccess = createAction(
+  '[EstimateTakeoff] Save Line Item By Saga Success',
+  props<{ lineItems: EstimateLineItem[] }>()
+);
+
+export const saveTakeoffBySagaError = createAction('[EstimateTakeoff] Save Takeoff By Saga Error');
+
+export const initializeStateForSagaTakeoff = createAction('[EstimateTakeoff] Initialize State For Saga Takeoff');
+
+export const retryStateForSagaTakeoff = createAction('[EstimateTakeoff] Retry State For Saga Takeoff');
 
 const estimateTakeoffActions = union({
   calculateAssemblyPriceLaborSuccess,
@@ -223,6 +234,10 @@ const estimateTakeoffActions = union({
   deleteAssemblyComponentItem,
   updateAssemblyComponentItem,
   saveTakeoff,
+  saveLineItemsBySagaSuccess,
+  saveTakeoffBySagaError,
+  initializeStateForSagaTakeoff,
+  retryStateForSagaTakeoff,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

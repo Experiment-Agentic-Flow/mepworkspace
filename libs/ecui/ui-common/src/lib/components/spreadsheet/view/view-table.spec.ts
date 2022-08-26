@@ -400,6 +400,7 @@ describe('ViewTable', () => {
       '{{' + col.fieldName + '}}',
       'Unassigned',
       fieldNameTestUnassigned,
+      false,
       dataTypeMap
     );
 

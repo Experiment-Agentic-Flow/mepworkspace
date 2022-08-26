@@ -6,6 +6,7 @@ import { AnnotationsConstants } from './../config/annotation-constants';
 import { RuleResultFactory } from './../rule-result';
 import ObjectValidator from './../object.validator';
 import { ObjectUtils } from './../utilities.object';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('ClipboardRulesService', () => {
   let clipboardRulesService: ClipboardRulesService, ruleResultFactory: RuleResultFactory;
@@ -192,7 +193,7 @@ describe('ClipboardRulesService', () => {
             )
           );
 
-          expect(ObjectValidator.isValidScale).toHaveBeenCalledWith(scale);
+          expect(ObjectValidator.isValidScale).toHaveBeenCalledWith(scale as Scale);
         });
       });
     });

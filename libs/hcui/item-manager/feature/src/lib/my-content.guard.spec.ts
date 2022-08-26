@@ -1,195 +1,191 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { hot } from 'jasmine-marbles';
-import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { ItemManagerService } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable, of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { MyContentGuard } from './my-content.guard';
 
 describe('MyContentFeatureGuard', () => {
+  class RouterStub {
+    parseUrl(): Observable<UrlTree> {
+      return of(new UrlTree());
+    }
+  }
 
-    class RouterStub {
-        parseUrl(): Observable<UrlTree> {
-          return of(new UrlTree());
-        }
-      }
+  beforeEach(() => {
+    const mockItemManagerService: ItemManagerService = <any>{
+      checkUserPermission: function (id) {
+        return of(true);
+      },
+    };
 
-    beforeEach(() => {
-        const mockItemManagerService: ItemManagerService = <any>{
-            checkUserPermission: function (id) {
-                return of(true)
-            }
-        };
+    TestBed.configureTestingModule({
+      providers: [
+        MyContentGuard,
+        { provide: Router, useClass: RouterStub },
+        { provide: ItemManagerService, useFactory: () => mockItemManagerService },
+      ],
+    }).compileComponents();
+  });
 
-        TestBed.configureTestingModule({
-        providers: [
-            MyContentGuard,
-            { provide: Router, useClass: RouterStub },
-            { provide: ItemManagerService, useFactory: () => mockItemManagerService}
-          ]
-        }).compileComponents();
+  it('should inject the guard', inject([MyContentGuard], (myContentGuardd: MyContentGuard) => {
+    const subject = TestBed.inject(MyContentGuard);
 
-        
-    });
+    expect(subject).toBeTruthy();
+  }));
 
-    it('should inject the guard', inject([MyContentGuard], (myContentGuardd: MyContentGuard) => {
-        const subject = TestBed.inject(MyContentGuard);
+  it('should build a tree', async () => {
+    const subject = TestBed.inject(MyContentGuard);
 
-        expect(subject).toBeTruthy();
-    }));
+    const tree = await subject.buildTree('url').pipe(take(1)).toPromise();
+    expect(tree).toBeTruthy();
+  });
 
-    it('should build a tree', async () => {
-        const subject = TestBed.inject(MyContentGuard);
+  it('canActivate should activate if no data provided in route snapshot', async () => {
+    const subject = TestBed.inject(MyContentGuard);
 
-        const tree = await readFirst(subject.buildTree('url'));
-        expect(tree).toBeTruthy();
-    });
+    const next: ActivatedRouteSnapshot = <any>{};
 
-    it('canActivate should activate if no data provided in route snapshot', async () => {
-        const subject = TestBed.inject(MyContentGuard);
+    const expected$ = hot('d|', { d: 'TEST' });
+    spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    let emits = [];
 
-        const next: ActivatedRouteSnapshot = <any>{
-        };
+    subject.canActivate(next).subscribe((x) => emits.push(x));
 
-        const expected$ = hot('d|', { d: 'TEST' });
-        spyOn(subject, 'buildTree').and.callFake(() => expected$);
-        let emits = [];
+    expect(emits[0]).toEqual(true);
+    expect(subject.buildTree).not.toHaveBeenCalled();
+  });
 
-        subject.canActivate(next).subscribe(x => emits.push(x));
+  it('canActivate should activate if no id (base path)', () => {
+    const subject = TestBed.inject(MyContentGuard);
 
-        expect(emits[0]).toEqual(true);
-        expect(subject.buildTree).not.toHaveBeenCalled();
-    });
+    const next: ActivatedRouteSnapshot = <any>{
+      data: {
+        myContentGuard: {
+          redirectTo: 'redirect',
+        },
+      },
+    };
 
-    it('canActivate should activate if no id (base path)', () => {
-        const subject = TestBed.inject(MyContentGuard);
+    const emits = [];
+    const expected$ = hot('d|', { d: 'TEST' });
+    spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    subject.canActivate(next).subscribe((e) => emits.push(e));
 
-        const next: ActivatedRouteSnapshot = <any>{
-            data: {
-                myContentGuard: {
-                    redirectTo: 'redirect'
-                }
-            }
-        };
+    expect(emits[0]).toEqual(true);
+    expect(subject.buildTree).not.toHaveBeenCalled();
+  });
 
-        const emits = [];
-        const expected$ = hot('d|', { d: 'TEST' });
-        spyOn(subject, 'buildTree').and.callFake(() => expected$);
-        subject.canActivate(next).subscribe(e => emits.push(e));
+  it('canActivate should activate (emit true) if permission check succeeds', () => {
+    const subject = TestBed.inject(MyContentGuard);
 
-        expect(emits[0]).toEqual(true);
-        expect(subject.buildTree).not.toHaveBeenCalled();
-    });
+    const itemManagerService = TestBed.inject(ItemManagerService);
+    itemManagerService.checkUserPermission = function (id) {
+      return of(true);
+    };
 
-    it('canActivate should activate (emit true) if permission check succeeds', () => {
-        const subject = TestBed.inject(MyContentGuard);
-        
-        const itemManagerService = TestBed.inject(ItemManagerService);
-        itemManagerService.checkUserPermission = function (id) {
-            return of(true)
-        };
+    const next: ActivatedRouteSnapshot = <any>{
+      data: {
+        myContentGuard: {
+          redirectTo: 'redirect',
+        },
+      },
+      params: {
+        folderId: 'id',
+      },
+    };
 
-        const next: ActivatedRouteSnapshot = <any>{
-            data: {
-                myContentGuard: {
-                    redirectTo: 'redirect'
-                }
-            },
-            params: {
-                folderId: 'id'
-            }
-        };
+    const emits = [];
+    const expected$ = hot('d|', { d: 'TEST' });
+    spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
-        const emits = [];
-        const expected$ = hot('d|', { d: 'TEST' });
-        spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    subject.canActivate(next).subscribe((e) => emits.push(e));
 
-        subject.canActivate(next).subscribe(e => emits.push(e));
+    expect(emits[0]).toEqual(true);
+    expect(subject.buildTree).not.toHaveBeenCalled();
+  });
 
-        expect(emits[0]).toEqual(true);
-        expect(subject.buildTree).not.toHaveBeenCalled();
-    });
+  it('canActivate should redirect if permission check fails', () => {
+    const subject = TestBed.inject(MyContentGuard);
 
-    it('canActivate should redirect if permission check fails', () => {
-        const subject = TestBed.inject(MyContentGuard);
+    const itemManagerService = TestBed.inject(ItemManagerService);
+    itemManagerService.checkUserPermission = function (id) {
+      return of(false);
+    };
 
-        const itemManagerService = TestBed.inject(ItemManagerService);
-        itemManagerService.checkUserPermission = function (id) {
-            return of(false)
-        };
+    const next: ActivatedRouteSnapshot = <any>{
+      data: {
+        myContentGuard: {
+          redirectTo: 'redirect',
+        },
+      },
+      params: {
+        folderId: 'id',
+      },
+    };
 
-        const next: ActivatedRouteSnapshot = <any>{
-            data: {
-                myContentGuard: {
-                    redirectTo: 'redirect'
-                }
-            },
-            params: {
-                folderId: 'id'
-            }
-        };
+    const expected$ = hot('d|', { d: 'TEST' });
+    spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    expect(subject.canActivate(next)).toBeObservable(expected$);
+  });
 
-        const expected$ = hot('d|', { d: 'TEST' });
-        spyOn(subject, 'buildTree').and.callFake(() => expected$);
-        expect(subject.canActivate(next)).toBeObservable(expected$);
-    });
+  it('canActivateChild should activate (emit true) if permission check succeeds', () => {
+    const subject = TestBed.inject(MyContentGuard);
 
-    it('canActivateChild should activate (emit true) if permission check succeeds', () => {
-        const subject = TestBed.inject(MyContentGuard);
+    // NOTE: default behavior from mockItemManagerService is to pass permission check
 
-        // NOTE: default behavior from mockItemManagerService is to pass permission check
+    const itemManagerService = TestBed.inject(ItemManagerService);
+    itemManagerService.checkUserPermission = function (id) {
+      return of(true);
+    };
 
-        const itemManagerService = TestBed.inject(ItemManagerService);
-        itemManagerService.checkUserPermission = function (id) {
-            return of(true)
-        };
-        
-        const next: ActivatedRouteSnapshot = <any>{
-            data: {
-                myContentGuard: {
-                    redirectTo: 'redirect'
-                }
-            },
-            params: {
-                folderId: 'id'
-            }
-        };
+    const next: ActivatedRouteSnapshot = <any>{
+      data: {
+        myContentGuard: {
+          redirectTo: 'redirect',
+        },
+      },
+      params: {
+        folderId: 'id',
+      },
+    };
 
-        const emits = [];
-        const expected$ = hot('d|', { d: 'TEST' });
-        spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    const emits = [];
+    const expected$ = hot('d|', { d: 'TEST' });
+    spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
-        subject.canActivateChild(next).subscribe(e => emits.push(e));
+    subject.canActivateChild(next).subscribe((e) => emits.push(e));
 
-        expect(emits[0]).toEqual(true);
-        expect(subject.buildTree).not.toHaveBeenCalled();
-    });
+    expect(emits[0]).toEqual(true);
+    expect(subject.buildTree).not.toHaveBeenCalled();
+  });
 
-    it('canActivateChild should redirect if permission check fails', () => {
-        const subject = TestBed.inject(MyContentGuard);
+  it('canActivateChild should redirect if permission check fails', () => {
+    const subject = TestBed.inject(MyContentGuard);
 
-        const itemManagerService = TestBed.inject(ItemManagerService);
-        itemManagerService.checkUserPermission = function (id) {
-            return of(false)
-        };
+    const itemManagerService = TestBed.inject(ItemManagerService);
+    itemManagerService.checkUserPermission = function (id) {
+      return of(false);
+    };
 
-        const next: ActivatedRouteSnapshot = <any>{
-            data: {
-                myContentGuard: {
-                    redirectTo: 'redirect'
-                }
-            },
-            params: {
-                folderId: 'id'
-            }
-        };
+    const next: ActivatedRouteSnapshot = <any>{
+      data: {
+        myContentGuard: {
+          redirectTo: 'redirect',
+        },
+      },
+      params: {
+        folderId: 'id',
+      },
+    };
 
-        const emits = [];
-        const expected$ = hot('d|', { d: 'TEST' });
-        spyOn(subject, 'buildTree').and.callFake(() => expected$);
+    const emits = [];
+    const expected$ = hot('d|', { d: 'TEST' });
+    spyOn(subject, 'buildTree').and.callFake(() => expected$);
 
-        subject.canActivateChild(next).subscribe(e => emits.push(e));
+    subject.canActivateChild(next).subscribe((e) => emits.push(e));
 
-        expect(subject.buildTree).toHaveBeenCalledWith('redirect');
-    });
+    expect(subject.buildTree).toHaveBeenCalledWith('redirect');
+  });
 });

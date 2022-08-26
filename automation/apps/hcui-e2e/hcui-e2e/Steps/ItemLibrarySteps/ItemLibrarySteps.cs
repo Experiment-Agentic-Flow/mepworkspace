@@ -23,8 +23,8 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryPage = itemLibraryPage;
     }
 
-    [When(@"the user creates a folder")]
-    public void WhenTheUserCreatesAFolder()
+    [When(@"the estimator creates a folder")]
+    public void WhenTheEstimatorCreatesAFolder()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
@@ -39,8 +39,8 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-    [When(@"the user deletes all folders")]
-    public void WhenTheUserDeletesAllFolders()
+    [When(@"the estimator deletes all folders")]
+    public void WhenTheEstimatorDeletesAllFolders()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
@@ -55,8 +55,8 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryPage.NoItemsMessageValue().ShouldBe(_noItemFound);
     }
 
-    [When(@"the user edits a folder")]
-    public void WhenTheUserEditsAFolder()
+    [When(@"the estimator edits a folder")]
+    public void WhenTheEstimatorEditsAFolder()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
@@ -72,8 +72,8 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-    [When(@"the user creates an item list")]
-    public void WhenTheUserCreatesAnItemList()
+    [When(@"the estimator creates an item list")]
+    public void WhenTheEstimatorCreatesAnItemList()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
@@ -88,8 +88,8 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-    [When(@"the user deletes all item lists")]
-    public void WhenTheUserDeletesAllItemLists()
+    [When(@"the estimator deletes all item lists")]
+    public void WhenTheEstimatorDeletesAllItemLists()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
@@ -104,8 +104,8 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryPage.NoItemsMessageValue().ShouldBe(_noItemFound);
     }
 
-    [When(@"the user edits an item list")]
-    public void WhenTheUserEditsAnItemList()
+    [When(@"the estimator edits an item list")]
+    public void WhenTheEstimatorEditsAnItemList()
     {
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();

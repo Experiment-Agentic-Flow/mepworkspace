@@ -1,4 +1,4 @@
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ContextSetting } from './context-setting.model';
 

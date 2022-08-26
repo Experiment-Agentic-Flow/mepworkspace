@@ -30,9 +30,9 @@ import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/model';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { NotificationService } from '../../services/notification.service';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
@@ -48,7 +48,18 @@ describe('SummaryGridComponent', () => {
       scrolling: {},
       sorting: {},
       onOptionChanged: undefined,
-      columns: [<any>{}],
+      columns: [
+        <any>'itemId',
+        'catalogNumber',
+        'drawing',
+        'itemDescription',
+        'labor',
+        'priceLaborUnit',
+        'priceUnit',
+        'laborUnit',
+        'priceTotal',
+        'laborTotal',
+      ],
       paging: {},
       toolbarOptions: <MEPToolbarOptions>{},
       filterRow: {},
@@ -80,6 +91,7 @@ describe('SummaryGridComponent', () => {
         isPublishItemsForDistributorPricingSuccess$: EMPTY,
         isPublishItemsForDistributorPricingFailure$: EMPTY,
         isTrialCustomer$: EMPTY,
+        isSplitPriceLabourUnitEnabled$: EMPTY,
         getWorkBreakdownTreeIdColors() {
           return of([]);
         },
@@ -1561,6 +1573,42 @@ describe('SummaryGridComponent', () => {
       })
     );
 
+    it('should get grid columns when isSplitPriceLabourUnitEnabled is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSplitPriceLabourUnitEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+
+      contentViewTypeSubject.next(ContentViewType.NAMechanical);
+      fixture.detectChanges();
+
+      expect(component.isSplitPriceLabourUnitEnabled).toBeTruthy();
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(10);
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'priceUnit'
+      );
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'laborUnit'
+      );
+    });
+
+    it('should get grid columns when isSplitPriceLabourUnitEnabled is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSplitPriceLabourUnitEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+
+      contentViewTypeSubject.next(ContentViewType.NAMechanical);
+      fixture.detectChanges();
+
+      expect(component.isSplitPriceLabourUnitEnabled).toBeFalsy();
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'priceLaborUnit'
+      );
+    });
+
     it('should disable get prices button if no row selected from the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
@@ -2254,8 +2302,8 @@ describe('SummaryGridComponent', () => {
     });
     it('should set group keys on datasource request options', () => {
       spyOn(component.mepGrid.dxGrid.instance, 'option')
-      .withArgs('editing' as any)
-      .and.returnValue({ allowUpdating: false } as any);
+        .withArgs('editing' as any)
+        .and.returnValue({ allowUpdating: false } as any);
 
       spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[]);
 
@@ -2282,7 +2330,7 @@ describe('SummaryGridComponent', () => {
       expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
         'itemType',
         'cssClass',
-        'read-only-cell'
+        'read-only-cell',
       ]);
     });
 

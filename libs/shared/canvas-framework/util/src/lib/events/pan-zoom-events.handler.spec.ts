@@ -46,7 +46,7 @@ describe('PanZoomEventsHandler', () => {
 
       callback(fabricEvent);
 
-      expect(processor.onMouseDownBefore).toHaveBeenCalledWith(fabricEvent.e);
+      expect(processor.onMouseDownBefore).toHaveBeenCalledWith(fabricEvent.e as MouseEvent);
     });
 
     it('should call onMouseUpAfter after mouse:up event', fakeAsync(() => {

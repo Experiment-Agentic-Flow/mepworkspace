@@ -12,6 +12,5 @@ import { TextButton } from "../text-button/text-button";
     ]
 })
 export class SecondaryButtonComponent extends TextButton {
-    @Input() lightGreyBgColor = false;
     @Input() darkGreyBgColor = false;
 }

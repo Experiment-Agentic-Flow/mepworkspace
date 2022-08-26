@@ -6,10 +6,10 @@ import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/sha
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { combineLatest } from 'rxjs';
@@ -17,6 +17,7 @@ import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
+import { DetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 
 @Injectable({
   providedIn: 'root',
@@ -33,10 +34,14 @@ export class NotificationsHandler {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private stylesFacade: StylesFacade,
-    private toolsProvider: ToolsProvider
+    private toolsProvider: ToolsProvider,
+    private detachedWindowService: DetachedWindowService
   ) {}
 
   handle(message: ReceivedNotificationMessage) {
+    if (this.detachedWindowService.isThisWindowDetached()) {
+      return;
+    }
     switch (message.action) {
       case NOTIFICATION_COMMANDS.addTakeoff: {
         const { takeoffId, takeoffMode, drawingId, systemId, systemName } = message.actionParams;
@@ -377,6 +382,6 @@ export class NotificationsHandler {
 
   private updateLayerStyle(layer: LayerNode, style: Style): void {
     layer.metadata = { styleReferenceId: style.id };
-    this.layersFacade.editLayer(layer.nodeName, style.id);
+    this.layersFacade.editLayer(layer.id, layer.nodeName, style.id);
   }
 }

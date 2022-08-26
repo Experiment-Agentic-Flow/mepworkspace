@@ -10,7 +10,7 @@ import { takeUntil } from 'rxjs/operators';
 import { AttachPoint } from '../models/attach-point';
 import { AnnotationAddPointProcessor } from './annotation-add-point.processor';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
-import CallbackHandler from './callback-handler';
+import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
 import PendingSelectionManager from './pending-selection.manager';
@@ -56,7 +56,7 @@ export class AnnotationSplitProcessor implements OnDestroy {
       Boolean(selectedAnnotationGroup[0].takeoffId) &&
       selectedAnnotationGroup[0].groupType === CANVAS_OBJECT_GROUP_TYPE.connectedLine
     ) {
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.activateSplitModeCallback,
         type: 'notify',
       });

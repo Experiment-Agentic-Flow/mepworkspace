@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SystemlevelTablesComponent, LibraryType } from './systemlevel-tables.component';
+import { SystemlevelTablesComponent, LibraryType, LibraryElement } from './systemlevel-tables.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -221,17 +221,19 @@ describe('SystemlevelTablesComponent', () => {
     helper.mustHaveIds(['grid-icon-button']);
   });
 
-  it('showDeleteConfirmModalData', () => {
-    const modal = new BsConfirmModalComponent();
-    modal.show = showStub;
-    modal.init = initStub;
+  it('showDeleteConfirmModalData', () => { 
 
     component.wbsTypeDeleteConfirmModal = undefined;
     component.showDeleteConfirmModalData();
     expect(showCalled).toBe(false);
     expect(initCalled).toBe(false);
 
-    component.wbsTypeDeleteConfirmModal = modal;
+    component.wbsTypeDeleteConfirmModal = new BsConfirmModalComponent();
+    component.showDeleteConfirmModalData();
+    expect(component.wbsTypeDeleteConfirmModal.validatorBlur({value: 'new'})).toBeTruthy();
+    
+    component.wbsTypeDeleteConfirmModal.show = showStub;
+    component.wbsTypeDeleteConfirmModal.init = initStub;
     component.showDeleteConfirmModalData();
     expect(showCalled).toBe(true);
     expect(initCalled).toBe(true);
@@ -542,6 +544,11 @@ describe('SystemlevelTablesComponent', () => {
   it('showCantDeleteDefaultWbsTypeModal', () => {
     component.wbsTypeCantDeleteModal = undefined;
     component.showCantDeleteDefaultWbsTypeModal();
+    let libraryType = new LibraryType();
+    expect(libraryType.translationNeeded).toBeFalsy();
+
+    let vlbraryElement = new LibraryElement();
+    expect(vlbraryElement.translationNeeded).toBeFalsy();
     expect(component.wbsTypeCantDeleteModal).toBeUndefined();
   });
 

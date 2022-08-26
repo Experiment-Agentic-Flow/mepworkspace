@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
@@ -9,11 +9,14 @@ import { assembliesQuery } from './assemblies.selectors';
   providedIn: 'root',
 })
 export class AssembliesFacade {
-  constructor(protected store: Store<AssembliesPartialState>) { }
+  constructor(protected store: Store<AssembliesPartialState>) {}
 
   folders$ = this.store.select(assembliesQuery.getAllFolders);
   assemblyItems$ = this.store.select(assembliesQuery.getAssemblyItems);
   selectedFolder$ = this.store.select(assembliesQuery.getSelectedFolder);
+  selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
+  error$ = this.store.select(assembliesQuery.getError);
+  saveFolderStatus$ = this.store.select(assembliesQuery.getSaveFolderStatus);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
@@ -31,8 +34,12 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ item: assemblyItem }));
   }
 
-  loadAssemblyItems() {
-    this.store.dispatch(AssembliesActions.loadAssemblyItems());
+  deleteAssemblyItem(id: string) {
+    this.store.dispatch(AssembliesActions.deleteAssemblyItem({ id }));
+  }
+
+  loadAssemblyItems(selectedAssemblyId) {
+    this.store.dispatch(AssembliesActions.loadAssemblyItems({ selectedAssemblyId }));
   }
 
   getAssembly(name) {
@@ -45,5 +52,21 @@ export class AssembliesFacade {
 
   selectedFolderChanged(selectedFolder: AssemblyFolder) {
     this.store.dispatch(AssembliesActions.selectFolder({ folder: selectedFolder }));
+  }
+
+  resetError() {
+    this.store.dispatch(AssembliesActions.resetError());
+  }
+
+  createAssembly() {
+    this.store.dispatch(AssembliesActions.createAssembly());
+  }
+
+  saveAssembly(name: string) {
+    this.store.dispatch(AssembliesActions.saveAssembly({ folderName: name }));
+  }
+
+  selectAssembly(selectedAssembly: Assembly) {
+    this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
   }
 }

@@ -8,7 +8,7 @@ import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
-import CallbackHandler from './callback-handler';
+import CallbackInvoker from './callback-invoker';
 import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
@@ -48,9 +48,9 @@ describe('AnnotationDeleteProcessor', () => {
       },
     };
 
-    spyOn(CallbackHandler, 'invokeDeleteAnnotationCallBack');
-    spyOn(CallbackHandler, 'invokeDeletePrevented');
-    spyOn(CallbackHandler,"invoke");
+    spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
+    spyOn(CallbackInvoker, 'invokeDeletePrevented');
+    spyOn(CallbackInvoker,"invoke");
 
     // TODO: test without connection call through
     spyOn(Connection, 'disconnect').and.callThrough();
@@ -314,7 +314,7 @@ describe('AnnotationDeleteProcessor', () => {
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted).length).toBe(0);
         expect(annotationReverter.revert).toHaveBeenCalled();
-        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
           object: jasmine.objectContaining({ groupId: 'test-gid' }),
           reason: 'cannotDeleteAnyMoreIndividualPoints',
         });
@@ -327,7 +327,7 @@ describe('AnnotationDeleteProcessor', () => {
    
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
           object: jasmine.objectContaining({ groupId: 'test-gid' }),
           reason: 'cannotDeleteMultiDrawingLink',
         });
@@ -339,7 +339,7 @@ describe('AnnotationDeleteProcessor', () => {
       
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
           object: jasmine.objectContaining({ groupId: 'test-gid' }),
           reason: 'cannotDeleteMultiDrawingLink',
         });
@@ -356,7 +356,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
           object: jasmine.objectContaining({ groupId: 'test-gid' }),
           reason: 'cannotDeleteLastLinkedPoint',
         })
@@ -404,7 +404,7 @@ describe('AnnotationDeleteProcessor', () => {
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted)).toEqual([]);
         expect(annotationReverter.revert).toHaveBeenCalled();
-        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
           object: jasmine.objectContaining({ groupId: 'test-gid' }),
           reason: 'cannotDeleteAnyMoreIndividualPoints',
         });
@@ -428,7 +428,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         // ASSERT
         expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
-        expect(CallbackHandler.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
+        expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
         expect(annotationReverter.revert).not.toHaveBeenCalled();
         expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
       });
@@ -759,7 +759,7 @@ describe('AnnotationDeleteProcessor', () => {
      
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
         name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
         type: 'data',
         action: 'saveGroups',
@@ -800,7 +800,7 @@ describe('AnnotationDeleteProcessor', () => {
      
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
         name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
         type: 'data',
         action: 'saveGroups',
@@ -841,7 +841,7 @@ describe('AnnotationDeleteProcessor', () => {
      
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
         name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
         type: 'data',
         action: 'saveGroups',

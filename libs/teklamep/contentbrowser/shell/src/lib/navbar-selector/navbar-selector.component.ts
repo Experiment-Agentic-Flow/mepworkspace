@@ -3,7 +3,7 @@
  */
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';

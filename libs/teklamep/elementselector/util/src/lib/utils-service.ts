@@ -9,15 +9,11 @@ import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
 import {
-  RoundShape,
-  pipeCategories,
-  ductCategories,
-  shapesFittings,
   pipeFittingsProductClasses,
   pipeProductClasses,
 } from './util-data';
 import { ContentService, EType, Property } from '@hcworkspace/teklamep/shared/content-service';
-import { Discipline, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import {  OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { map } from 'rxjs/operators';
 
 @Injectable()

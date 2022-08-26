@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import Utilities from '../core/utilities';
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
@@ -16,10 +16,10 @@ describe('KeyboardEventsProcessor', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
-    CallbackHandler.invoke = () => {};
+    CallbackInvoker.invoke = () => {};
 
-    spyOn(CallbackHandler, 'invoke');
-    spyOn(CallbackHandler, 'invokeNotify');
+    spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeNotify');
     spyOn(Utilities, 'setCursors');
     spyOn(window, 'setTimeout');
 

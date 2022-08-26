@@ -6,16 +6,14 @@ import { Component, HostListener, Inject, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 
 import * as fromQCState from '../+state/quick-connector-shell.reducer';
-import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { NodeSolution } from '../util/element-model';
 import { UserConfig } from '../user-config/user-config';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { UNAUTHORIZED, FORBIDDEN, NOT_FOUND } from 'http-status-codes';
 import { HttpErrorResponse } from '@angular/common/http';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
-import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @Component({
   selector: 'hcworkspace-quick-connector-shell',
@@ -49,11 +47,9 @@ export class QuickConnectorShellComponent implements OnInit {
   constructor(
     private readonly storeSolutions: Store<fromQCState.SolutionsState>,
     private readonly storeError: Store<fromQCState.ErrorState>,
-    private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly aptrinsicService: AptrinsicService,
-    private readonly identifyService: IdentifyService,
-    private readonly dataSharingService: DataSharingService,
+    private readonly gainsightHelper: GainsightHelper,
     @Inject('gainsightKey') gainsightKey: string
   ) {
     this.gainsightKey = gainsightKey;
@@ -76,37 +72,16 @@ export class QuickConnectorShellComponent implements OnInit {
   }
 
   /**
-   * Sets the user details and
-   */
-  private setupGainsight() {
-    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
-    this.userInfoStore.pipe(select(fromSharedState.getUserDetails)).subscribe((user) => {
-      this.identifyService.setupAptrinsic(user, IdentifyService.defaultQCAccount, this.gainsightKey);
-    });
-  }
-
-  /**
    * Show the modal for collecting data and store the consent
    */
   private setupDataSharing() {
-    this.dataSharingService.consent.subscribe((userConsent) => {
-      this.consent = userConsent;
-      if (window[this.boundObjectName]) {
-        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent.toString());
-      }
-      if (userConsent) {
-        this.setupGainsight();
-        this.aptrinsicService.shouldTrackData(true);
-      } else {
-        this.aptrinsicService.shouldTrackData(false);
-      }
-    });
-    if (UserConfig.Consent === '') {
-      this.dataSharingService.showModal();
-    } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
-      this.setupGainsight();
-      this.consent = true;
-    }
+    this.gainsightHelper.consent.subscribe((userConsent) => (this.consent = userConsent));
+    this.gainsightHelper.setupDataSharing(
+      this.gainsightKey,
+      IdentifyService.defaultQCAccount,
+      UserConfig.Consent,
+      this.boundObjectName
+    );
   }
 
   /**

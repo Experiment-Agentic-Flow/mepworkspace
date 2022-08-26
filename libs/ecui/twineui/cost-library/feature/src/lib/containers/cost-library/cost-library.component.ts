@@ -8,6 +8,7 @@ import {
   AssemblyToggleItem,
   Assembly,
   CostCenterService,
+  WbsTypesSelected,
 } from '@hcworkspace/ecui/cost-library/data-access';
 import {
   CostLibraryService,
@@ -16,8 +17,11 @@ import {
   CostLibraryAssemblyService,
   Item as ItemVM,
   Cost as CostVM,
+  Item,
+  Cost,
+  CostCategory,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostType, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
   Wbs as WbsVM,
@@ -27,7 +31,8 @@ import {
   WbsTypeDto,
   WbsTypeClients,
   WbsDto,
-  WbsHierarchy
+  WbsHierarchy,
+  WbsType
 } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { ItemsContainerComponent } from '../../components/items/ItemsContainer/ItemsContainerComponent';
@@ -38,7 +43,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { DataType, DisplayCategory, FieldInfo, FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 //import { FormulaService } from 'libs/formulas/src/lib/services/formula.service';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 //import * as fc from '../../../../../../../ui-common/src/lib/components/filters/filter-conditions/filter-conditions';
@@ -66,11 +71,17 @@ import {
   SnackbarEntryMessageType,
   SnackbarService,
   TrackableChangeUpdate,
+  BsComponentModalComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UserAppSettingsCostLibraryItemsOrAssemblies, UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { EstimateFieldsLoader } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateFieldsLoader";
+import { EstimateFieldInfoTemplates } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateFieldInfoTemplates";
+import { ImportOptions, ImportPopupComponent } from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
+import { Key } from 'ts-key-enum';
+import { CostLibrary } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -87,6 +98,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   @ViewChild('panelCostCentersEditor') panelCostCentersEditor: TextInputComponent;
   @ViewChild('chipPanelRow') chipPanelRow: ElementRef;
   @ViewChild('panelWbsTypesEditor') panelWbsTypesEditor: SimpleTextInputWithAutoSuggestOptionsComponent;
+  @ViewChild('costLibraryItemsImportModal') costLibraryItemsImportModal: BsComponentModalComponent;
+  @ViewChild('costLibraryItemsImportPopup') costLibraryItemsImportPopup: ImportPopupComponent;
   @Input() id: string;
 
   library: LibraryDataVM;
@@ -135,6 +148,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   addingCostCenter: boolean;
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
   isLeftMenuExpand = false;
+
+  costLibraryItemsImportOptions: ImportOptions = new ImportOptions();
 
   private static filterByProp(
     item: { id: string }, // ItemVM aka Item
@@ -217,7 +232,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //private readonly formulaService: FormulaService
     public readonly formulaRepository: FormulaRepository,
     private navigationFacade: NavigationFacade,
-    private readonly _snackbarService: SnackbarService
+    private readonly _snackbarService: SnackbarService,
   ) {
     this.library = new LibraryDataVM();
 
@@ -230,6 +245,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     // Reset stale ones
     this.unitRepository.reset();
     this.formulaRepository.reset();
+
+    this.costLibraryItemsImportOptions = new ImportOptions();
+    this.costLibraryItemsImportOptions.title = this.translation.translate("costLibrary.importItems.importCostLibraryItems");
+    this.costLibraryItemsImportOptions.mapToListLabel = this.translation.translate("costLibrary.importItems.columnsFromYourData");
+    this.costLibraryItemsImportOptions.mappedLabel = this.translation.translate("costLibrary.importItems.importFieldLabels");
+    this.costLibraryItemsImportOptions.availableListLabel = this.translation.translate("costLibrary.importItems.fieldLabelOptions");
 
     this.sub = this.route.params.subscribe((params) => {
       this.costLibraryId = params['costLibraryId'];
@@ -308,7 +329,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           const systemWbses = wbsitems.map((wbsDto) => WbsVM.fromDto(wbsDto, systemWbsTypes));
           WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
           const costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
-          CostType.cleanupCostTypes(costTypes);
+          CostTypeVM.cleanupCostTypes(costTypes);
           const uom = units; //units.uom;
           const libraryItems = library.items.filter((item) => !item.isDeleted);
           library.items = libraryItems;
@@ -322,9 +343,117 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           }
           this._chipWbsHierarchies = undefined;
           this.busy = false;
+
+          const wbsTypesForImport: WbsTypeVM[] = [];
+          systemWbsTypes.forEach(syswt => {
+            if (this.library.wbsTypes.firstOrDefault(lwt => lwt.wbsHierarchyId == syswt.wbsHierarchyId))
+            wbsTypesForImport.push(syswt);
+          });
+
+          const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypesForImport);          
+          const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
+          const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(fieldInfos, costTypes, wbsTypesForImport, wbsLabel);
+          
+          // build a list in the order the DisplayCats are, but just a fieldInfos
+          let orderedFieldInfos: FieldInfo[] = [];
+          costItemDisplayCategories.forEach((dc, index) => {
+            dc.members.forEach(mem => {
+              let match = fieldInfos.firstOrDefault(fi => fi.fieldName == mem[dc.memberKeyProperty]);
+              if (match)
+                orderedFieldInfos.push(match);
+            });
+          });
+
+          const af = this.costLibraryItemsImportOptions.availableFieldDisplayNames = [];
+          const afi = this.costLibraryItemsImportOptions.availableFieldnames = [];
+
+          orderedFieldInfos.forEach(ofi => {
+            af.push(ofi.fieldDisplayName);
+            afi.push(ofi.fieldName);
+          });
         }
       );
   }
+
+  public categorizeEstimateItemFieldsForCostLibraryImport(
+    fields: FieldInfo[],
+    costTypes: CostTypeVM[],
+    wbsTypes: WbsType[],
+    wbsCategoryLabel: string
+): DisplayCategory[] {
+    const displayCategories: DisplayCategory[] = [];
+    let category: DisplayCategory;
+    let match: string;
+    let members: FieldInfo[];
+
+    members = fields.filter(f => (Item.importableFieldNames.indexOf(f.fieldName) >= 0));
+
+    members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
+    
+    members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+    // no category name will result in a flat list with no header
+        
+    category = new DisplayCategory("", "", members);         
+
+    displayCategories.push(category);
+
+    // the costType fields after the item fields, one section per type
+    const costItemFieldName = FieldPath.nameof<Item>("costItemsByCode");
+
+    costTypes.forEach(ct => {
+        let importableFieldNames: string[];
+        if (ct.costCategory === CostCategory.Material) {
+          importableFieldNames = Cost.importableFieldNamesForMaterial;
+        } else {
+          importableFieldNames = Cost.importableFieldNames;
+        }
+
+        members = [];
+        importableFieldNames.forEach(fn => {
+          match = FieldPath.makeObjectPath(costItemFieldName, ct.code, fn);
+          const matchField = fields.firstOrDefault(fi => fi.fieldName === match);
+          if (matchField) {
+              members.push(matchField);
+          }
+        });
+        
+        members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+
+        category = new DisplayCategory(ct.name, "ticons ticons-" + ct.iconName, members);
+
+        displayCategories.push(category);
+    });
+
+    // the wbsType fields (code and name only) after the costType fields
+    const wbsItemFieldName = FieldPath.nameof<Item>("wbsItemsByCode");
+
+    // just lowest wbsTypes (e.g. BNi Minor Section)
+    wbsTypes = wbsTypes.filter(wt => (wt.wbsHierarchy && wt.wbsHierarchy.wbsTypes.last() == wt));
+
+    members = [];
+    fields.forEach(fieldInfo => {
+      wbsTypes.forEach(wt => {
+        const codeField = FieldPath.makeObjectPath(wbsItemFieldName, wt.code, FieldPath.nameof<WbsType>("code"));
+        const nameField = FieldPath.makeObjectPath(wbsItemFieldName, wt.code, FieldPath.nameof<WbsType>("name"));
+        if (fieldInfo.fieldName === codeField || fieldInfo.fieldName === nameField) {
+          members.push(fieldInfo);
+        }
+      });
+    });
+
+    members.sort((f1: FieldInfo, f2: FieldInfo) => f1.fieldDisplayName.compareAlphaNumeric(f2.fieldDisplayName));
+
+    category = new DisplayCategory(wbsCategoryLabel, "ticons ticons-wbs_type", members);
+    displayCategories.push(category);
+
+
+    displayCategories.forEach(dc => {
+        dc.memberNameProperty = FieldPath.nameof<FieldInfo>("fieldDisplayName");
+        dc.memberKeyProperty = FieldPath.nameof<FieldInfo>("fieldName");
+    });
+
+    return displayCategories;
+  }   
 
   ngOnDestroy() {
     if (this.sub) {
@@ -492,19 +621,37 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   // TODO: Disable import btn when adding/importing add add btn when importing
-  fileBrowse() {
-    const elem = document.getElementById('fileImport') as HTMLInputElement;
-    elem.click();
-  }
+  // fileBrowse() {
+  //   const elem = document.getElementById('fileImport') as HTMLInputElement;
+  //   elem.click();
+  // }
 
-  setFile(event: any) {
+  importItems(options: ImportOptions) {
     const isItemsImport = true;
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
 
-    const file: File = event.target.files[0];
+    if (! options || ! options.file)
+      return;
+
+    const mappedFieldnames = [];
+    for (let ix = 0; ix < options.mappedFields.length; ix++) {
+      const mf = options.mappedFields[ix];
+      let ixdisplay = -1;
+      if (mf) {
+        ixdisplay = options.availableFieldDisplayNames.findIndex(fdn => fdn === mf);
+      }
+
+      if (ixdisplay >= 0) {
+        mappedFieldnames.push(options.availableFieldnames[ixdisplay]);
+      }
+      else {
+        mappedFieldnames.push(""); // to maintain column order - this means don't import this column
+      }
+    };
+
     const formData: FormData = new FormData();
-    formData.append('file', file, file.name);
+    formData.append('file', options.file, options.file.name);
+    formData.append('columns', mappedFieldnames.join('\t')); //tab separated list of field names. An empty column means don't import that column.
+    formData.append('hasHeaders', options.hasColumnHeadings.toString());
 
     this.busy = true;
     this.costLibraryService.importItems(this.library.id, formData).subscribe(
@@ -560,12 +707,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
    * @
    */
   getAddWbsHierarchySuggestions(value: string): WbsHierarchy[] {
-    value = value.toLowerCase();
+    value = FieldUtils.toLocaleLowerCase(value);
     let suggestions = this.library.allSelectableWbsHierarchies
       // Filter to those wbs types that have not already been added.
       .filter((swt) => this.library.wbsHierarchies.every((wt) => wt.id !== swt.id))
       // Filter to those wbs types that contain the string value (case insensitive).
-      .filter((swt) => swt.name.toLowerCase().includes(value))
+      .filter((swt) => FieldUtils.toLocaleLowerCase(swt.name).includes(value))
       // Filter out the job cost category types
       //.filter((swt) => swt.wbsTypes && swt.wbsTypes[0] && swt.wbsTypes[0].isJobCostCategory)
       // Filter out offline types
@@ -922,8 +1069,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   validateCostCenterInputBlur() {
     if (this.costCenterInput.dirty) {
-      const ln = this.costCenterInput.value.trim().toLowerCase();
-      if (this.library.costCenters.any((p) => p.name.toLowerCase() === ln)) {
+      const ln = FieldUtils.toLocaleLowerCase(this.costCenterInput.value.trim());
+      if (this.library.costCenters.any((p) => FieldUtils.toLocaleLowerCase(p.name) === ln)) {
         this.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
         return false;
       }
@@ -1299,7 +1446,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   get textInputPositionTop() {
     const topPosition = this.panelCostCentersEditor?.input?.nativeElement?.getBoundingClientRect().top - 156;
     return topPosition.toString() + 'px';
+  
   }
+
   itemsImportOk() {
     this._chipWbsHierarchies = undefined;
     this.itemsContainerComponent.collapseRow();
@@ -1307,7 +1456,54 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.loadLibrary();
     }, 500);
   }
+
+  onKeyUpCostLibraryItemsImport(event: KeyboardEvent) {
+    switch (event.key) {
+      case Key.Enter:
+        const ops = this.costLibraryItemsImportOptions = this.costLibraryItemsImportPopup.importOptions;
+        this.importItems(ops);
+        this.costLibraryItemsImportModal.hide();
+        break;
+      case Key.Escape:
+        this.costLibraryItemsImportModal.hide();
+        break;
+    }
+  }
+
+  showCostLibraryItemsImportModal() {
+    this.costLibraryItemsImportModal.show();
+  }
+
+  closeCostLibraryItemsImportModal(options: ImportOptions) {
+    if (options) {
+      this.costLibraryItemsImportOptions = options;
+      this.importItems(options);
+    }
+    this.costLibraryItemsImportModal.hide();
+  }
+
+  onCostLibraryKeyUp(event: KeyboardEvent) {
+    if (event.ctrlKey) {
+      switch (event.key) {
+        case "i":
+          //this.showCostLibraryImportModal();
+          break;
+      }
+    }
+  }
+
+  get costLibraryItemsImportModalStyle(): { [key: string]: string } {
+    let width = 990;
+    let height = 820;
+    return {
+      width: width + 'px',
+      left: 'calc(50% - ' + width / 2 + 'px)',
+      height: height + 'px',
+      top: 'calc(50% - ' + height / 2 + 'px)',
+    };
+  }
 }
+
 export enum importStatus {
   imported = 0,
   error = 1,

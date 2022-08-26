@@ -273,9 +273,9 @@ export class TableComponent implements OnInit {
 
       // propagating row click event when duplicating item from more menu
       // tslint:disable-next-line: deprecation
-      event?.stopPropagation();
+      // event?.stopPropagation();
       // tslint:disable-next-line: deprecation
-      event?.stopImmediatePropagation();
+      // event?.stopImmediatePropagation();
 
       // close more menu if focus shifted to duplicated new row
       const dropdownListElements = document.getElementsByClassName('dropdown-list show');

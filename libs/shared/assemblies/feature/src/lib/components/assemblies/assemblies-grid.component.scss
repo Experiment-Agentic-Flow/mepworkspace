@@ -5,6 +5,7 @@
   background: $col_white;
 }
 
+#noFoldersContainer,
 #noSelectedFolderContainer,
 #noAssembliesContainer {
   display: flex;
@@ -14,6 +15,7 @@
   width: 100%;
 }
 
+#noFoldersCard,
 #noSelectedFolderCard,
 #noAssembliesCard {
   display: flex;
@@ -37,14 +39,20 @@
   background-image: url('/assets/estimation/images/sad-faces.svg');
 }
 
+#noFoldersCard {
+  background-image: url('/assets/estimation/images/no-selected-folder.svg');
+}
+
 .no-assemblies-content {
   margin-top: 23%;
 }
 
+#noFoldersMessage,
 #noSelectedFolderMessage {
   margin-top: 23%;
 }
 
+#noFoldersMessage,
 #noSelectedFolderMessage,
 #noAssembliesMessage {
   display: inline-block;
@@ -56,6 +64,7 @@
   user-select: none;
 }
 
+#noFoldersDescription,
 #noSelectedFolderDescription,
 #noAssembliesDescription {
   width: 390px;

@@ -17,7 +17,7 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
 import Calculate from './calculate';
-import CallbackHandler from './callback-handler';
+import CallbackInvoker from './callback-invoker';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
@@ -161,7 +161,7 @@ export default class Utilities {
       object.selectable = false;
     }
 
-    if (object.type === 'circle' && object.groupType === AnnotationsConstants.GROUP_TYPE.arrow) {
+    if (object.type === 'circle' && (object.groupType === AnnotationsConstants.GROUP_TYPE.arrow || object.groupType === AnnotationsConstants.GROUP_TYPE.calibrationLine)) {
       object.lockRotation = true;
       object.lockScalingX = true;
       object.lockScalingY = true;
@@ -193,7 +193,7 @@ export default class Utilities {
     }
 
     ActiveTool.setDefaultTool();
-    CallbackHandler.invokeToggleForegroundCanvasCallback(false);
+    CallbackInvoker.invokeToggleForegroundCanvasCallback(false);
     ActiveRun.inProgress = false;
 
     Utilities.resetCursorForActiveMode();
@@ -204,7 +204,7 @@ export default class Utilities {
 
     this.enableAll();
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.toolChangedCallBack,
       type: 'notify',
       data: { tool: ActiveTool.tool, activeToolId: null },

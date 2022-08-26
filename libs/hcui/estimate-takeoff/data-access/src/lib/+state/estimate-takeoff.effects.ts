@@ -138,7 +138,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.deleteLineItem),
       concatMap((action) =>
-        this.estimateItemService.deleteEstimateLineItem(action.itemId).pipe(
+        this.estimateItemService.deleteEstimateLineItems([action.itemId], action.itemId).pipe(
           map((item) => {
             return EstimateTakeoffActions.deleteLineItemSuccess();
           }),
@@ -158,7 +158,9 @@ export class EstimateTakeoffEffects {
       concatMap(([action, estimateId]) =>
         this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
           map(() => {
-            return EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: action.annotationDetails });
+            return EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
+              annotationDetails: action.annotationDetails,
+            });
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
@@ -243,22 +245,14 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  saveTakeoff$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.saveTakeoff),
-      switchMap((action) =>
-        this.estimateItemService.saveTakeoff(action.estimateLineItem, action.annotationGroup).pipe(
-          map(() => {
-            return EstimateTakeoffActions.createLineItemSuccess({ item: action.estimateLineItem });
-          }),
-          catchError((err) => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-            return err.status === 409
-              ? of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
-              : of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
-      )
-    )
+  //the response from saveTakeoff is done using SignalR, so no action is dispatched as part of this effect
+  //the SignalR flow for saveTakeoff response is implemented in takeoff-orchestrator data-access library
+  saveTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.saveTakeoff),
+        switchMap((action) => this.estimateItemService.saveTakeoff(action.lineItems, action.annotationGroup))
+      ),
+    { dispatch: false }
   );
 }

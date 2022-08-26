@@ -7,11 +7,10 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 describe('BreakpanelComponent', () => {
-
   const closeoutFacade = <any>{
     breakdown$: of({ selectedBreakdown: BreakdownType.System }), // Defaults to System
     onshowDefineBreakdownDDL: of(),
@@ -66,7 +65,9 @@ describe('BreakpanelComponent', () => {
     it('estimate with version 2 should set the breakdowntype to an array of system, drawing and Work Breakdown', () => {
       const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
       spyOnProperty(closeoutStateService, 'hideSystems$').and.returnValue(of(false));
-      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of({ version: 2, workBreakdownTreeList: [{ name: 'Work Breakdown' }]  } as HcuiEstimate));
+      spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(
+        of({ version: 2, workBreakdownTreeList: [{ name: 'Work Breakdown' }] } as HcuiEstimate)
+      );
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
       translocoServiceStub.translateObject = () =>

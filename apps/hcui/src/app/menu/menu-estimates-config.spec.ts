@@ -9,7 +9,7 @@ import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 
 describe('MenuEstimatesConfig', () => {
