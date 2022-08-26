@@ -30,7 +30,7 @@ import {
   SnackbarService,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { ChangeType, FocusHelper, TrackableChange, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, FieldUtils, FocusHelper, TrackableChange, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from '@hcworkspace/ecui/estimates/feature';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { WbsItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem';
@@ -582,7 +582,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
       data.confirmText = this.translation.translate('delete');
       data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: data.confirmText.toLowerCase(),
+        value: FieldUtils.toLocaleLowerCase(data.confirmText),
       });
 
       data.cancelText = this.translation.translate('cancel');

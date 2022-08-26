@@ -59,9 +59,7 @@ export class SharedDrawingsStateService extends StateService {
     );
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = of(false);
-    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
-    );
+    this.enableDetachedWindows$ = of(false);
     this.drawingExportDisabled$ = of(true);
   }
 

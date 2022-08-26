@@ -1,4 +1,5 @@
 import { CommandExecuter, CommandState, FindCommandNames, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogic, ViewState } from "@hcworkspace/ecui/ui-common";
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from "@ngneat/transloco";
 
 export class FindCommandExecuter extends CommandExecuter {
@@ -131,7 +132,7 @@ export class FindCommandExecuter extends CommandExecuter {
  
     findTextIn(findIn: string, textToFind: string, findMatchCase: boolean, findMatchWholeWord: boolean) : boolean {
         if (!findMatchCase) {
-            findIn = findIn.toLowerCase();
+            findIn = FieldUtils.toLocaleLowerCase(findIn);
         }
     
         // for case-insensitive, textToFind must already have been converted to lower case when passed in (for efficiency)
@@ -160,7 +161,7 @@ export class FindCommandExecuter extends CommandExecuter {
   
       //if (!this.findState.findMatchCase)
       if (!findMatchCase)
-        textToFind = textToFind.toLowerCase();
+        textToFind = FieldUtils.toLocaleLowerCase(textToFind);
   
       const sel = this.findState.getFindStartAt();
       const nRows = this.findState.getRowCount();
@@ -259,7 +260,7 @@ export class FindCommandExecuter extends CommandExecuter {
   
       //if (!this.findState.findMatchCase)
       if (!findMatchCase)
-        textToFind = textToFind.toLowerCase();
+        textToFind = FieldUtils.toLocaleLowerCase(textToFind);
   
       const sel = this.findState.getFindStartAt();
       const nRows = this.findState.getRowCount();
