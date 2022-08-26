@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 @Component({
-  selector: 'hcworkspace-root',
+  selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
 })
