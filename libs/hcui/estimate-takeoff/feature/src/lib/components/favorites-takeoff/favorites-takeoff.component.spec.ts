@@ -732,7 +732,7 @@ describe('FavoritesTakeoffComponent', () => {
       expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
     });
 
-    it('should clear the selected search result after the item has been taken off', () => {
+    it('should clear the selected assembly search result after the item has been taken off', () => {
       const options = new ContentSearchOptions();
       options.api = <any>{
         clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
@@ -756,7 +756,7 @@ describe('FavoritesTakeoffComponent', () => {
       expect(options.api.clearSelectedResults).toHaveBeenCalled();
     });
 
-    it('should emit an event when the takeoff item is commited', () => {
+    it('should emit an event when the assembly item is commited', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -776,7 +776,7 @@ describe('FavoritesTakeoffComponent', () => {
       expect(component.takeoffCommitted.emit).toHaveBeenCalled();
     });
 
-    it('should emit an event when the takeoff item is cancelled', () => {
+    it('should emit an event when the takeoff assembly item is cancelled', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);

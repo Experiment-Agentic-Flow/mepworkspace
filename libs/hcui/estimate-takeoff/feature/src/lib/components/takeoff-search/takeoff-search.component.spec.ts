@@ -683,7 +683,7 @@ describe('TakeoffSearchComponent', () => {
       expect(isPanelOpen).toEqual(false);
     });
 
-    it('should clear the selected search result after the item has been taken off', () => {
+    it('should clear the selected assembly search result after the item has been taken off', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
@@ -706,7 +706,7 @@ describe('TakeoffSearchComponent', () => {
       expect(options.api.clearSelectedResults).toHaveBeenCalled();
     });
 
-    it('should emit an event when the takeoff item component open change', () => {
+    it('should emit an event when the assembly item component open change', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
@@ -725,7 +725,7 @@ describe('TakeoffSearchComponent', () => {
       expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
     });
 
-    it('should emit an event when the takeoff item is cancelled', () => {
+    it('should emit an event when the assembly item is cancelled', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
