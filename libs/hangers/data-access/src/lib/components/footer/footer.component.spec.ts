@@ -113,6 +113,7 @@ describe('FooterComponent', () => {
   });
 
   afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
     jasmine.clock().uninstall();
   });
 

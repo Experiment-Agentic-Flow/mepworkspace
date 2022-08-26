@@ -40,6 +40,7 @@ import {
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
@@ -343,7 +344,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
       map(([drawings, oldScales]) => {
         return drawings.map((drawing) => {
-          if (!drawing.scale && drawing.scaleId !== 'Not Set') {
+          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID) {
             const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
             return { ...drawing, scale: oldScale };
           }
@@ -388,23 +389,38 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         filter((drawing) => !!drawing)
       )
       .subscribe((drawing) => {
-        this.removeReviewAnnotations(this.selectedSearchId);
-
-        this.drawingChanged = this.activeDrawing?.id !== drawing.id;
-        const scaleChanged =
-          this.activeDrawing?.scale !== drawing.scale || this.activeDrawing?.scaleId !== drawing.scaleId;
-
+        const previousDrawing = this.activeDrawing;
         this.activeDrawing = drawing;
 
-        if (this.drawingChanged || scaleChanged) {
-          if (!this.activeCanvasService.isMultiPageRunInprogress) {
-            this.cancelRun();
+        this.removeReviewAnnotations(this.selectedSearchId);
+
+        // selectedDrawing$ emits also if one or more properties changed for the same drawing
+        this.drawingChanged = previousDrawing?.id !== this.activeDrawing.id;
+
+        let shouldCancelRun = false;
+
+        if (!this.activeCanvasService.isMultiPageRunInprogress) {
+          if (this.drawingChanged) {
+            shouldCancelRun = true;
+          } else if (previousDrawing) {
+            const isPreviousScaleSet = previousDrawing.scale || previousDrawing.scaleId !== NOT_SET_SCALE_ID;
+            const scaleChanged =
+              previousDrawing?.scale !== this.activeDrawing.scale ||
+              previousDrawing?.scaleId !== this.activeDrawing.scaleId;
+            shouldCancelRun = isPreviousScaleSet && scaleChanged;
           }
-          this.resetAnnotations(drawing.id, this.drawingChanged);
         }
 
-        this.isScaleSet = !!drawing.scaleId && drawing.scaleId !== 'Not Set';
-        this.isIsometric = !!drawing.scaleId && drawing.scale?.scaleType === ScaleType.NoScale;
+        if (shouldCancelRun) {
+          this.cancelRun();
+        }
+
+        if (this.drawingChanged) {
+          this.resetAnnotations(this.activeDrawing.id, this.drawingChanged);
+        }
+
+        this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
+        this.isIsometric = !!this.activeDrawing.scaleId && this.activeDrawing.scale?.scaleType === ScaleType.NoScale;
 
         if (this.adderElevationMode === 'Elevation') {
           this.adderOrElevationValue = null;
@@ -415,10 +431,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
 
         this.canvasDrawingChanged.emit({
-          drawingId: drawing.id,
+          drawingId: this.activeDrawing.id,
           isScaleSet: this.isScaleSet,
-          isDigitalDrawing: drawing.isDigitalDrawing,
-          drawingName: drawing.name,
+          isDigitalDrawing: this.activeDrawing.isDigitalDrawing,
+          drawingName: this.activeDrawing.name,
         });
       });
 
@@ -723,7 +739,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAnnotationPropertiesOpen.next(false);
 
     this.stateService.loadAllScales();
-    this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== 'Not Set';
+    this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== NOT_SET_SCALE_ID;
     this.isIsometric = !!selectedDrawing?.scaleId && selectedDrawing.scale?.scaleType === ScaleType.NoScale;
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
     if (!this.isScaleSet) {
@@ -848,7 +864,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.updateAnnotationsForScaleChange(this.activeDrawing?.id, scaleMultiplier);
     }
     this.isScaleSet = true;
-    this.cancelRun();
   };
 
   updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
@@ -1094,7 +1109,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.changeDrawing(event.data);
         break;
       case CANVAS_CALLBACK_NAME.drawingLoadedCallback:
-        this.continueMultiPageRun(this.activeDrawing);
+        this.tryContinueMultiPageRun(this.activeDrawing);
         break;
       default: {
         this.canvasCallbackHandler.handleNotifyCallback(event, {
@@ -1110,11 +1125,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  private continueMultiPageRun(selectedDrawing: Drawing) {
+  private tryContinueMultiPageRun(selectedDrawing: Drawing) {
     if (
       this.activeCanvasService.isMultiPageRunInprogress &&
-      selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId &&
-      !!selectedDrawing.scale
+      selectedDrawing?.id !== this.activeCanvasService.currentMultiPageRunInfo?.revisionId
     ) {
       this.processCommand(this.toolsProvider.connectedLine);
     }
