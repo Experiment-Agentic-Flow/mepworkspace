@@ -3,6 +3,7 @@
 import { UnitDto, UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { UnitRepository } from "@hcworkspace/ecui/units/data-access";
 import { RepositoryByKey } from "@hcworkspace/ecui/utils-common";
+import { Guid } from "guid-typescript";
 import { Formula, FormulaMetaData } from "./formula";
 import { Variable } from "./variable";
 
@@ -299,7 +300,9 @@ export class FormulaTools {
         } else if (unitWithCode.name) {
             formula.name = unitWithCode.name;
         }    
-            
+        
+        //no ID in variable List
+        formulaVariable.id = Guid.create().toString();
         formulaVariable.name = unitWithCode.unitTypeDisplayName;
         formulaVariable.unit = unitWithCode.code;
 
@@ -307,7 +310,7 @@ export class FormulaTools {
         formula.variables.push(formulaVariable);
         formula.formulaMetaData = new FormulaMetaData();
         formula.formulaMetaData.variablesUsed = [formulaVariable.name];
-
+        formula.formulaMetaData.isAutoFormula = true;
         return formula;
     }
 

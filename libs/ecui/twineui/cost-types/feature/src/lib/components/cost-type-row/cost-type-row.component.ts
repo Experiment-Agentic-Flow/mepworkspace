@@ -18,6 +18,7 @@ import {
   BsComboBoxComponent,
   MoreKeys
 } from '@hcworkspace/ecui/ui-common';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   selector: 'twineworkspace-cost-type-row',
@@ -150,7 +151,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     for (const costTypeTemplate of CostTypeTemplates.getTemplates()) {
       costTypeTemplates.push({
         ...costTypeTemplate,
-        name: this.translation.translate(translocoCostType[costTypeTemplate.name.toLowerCase()])
+        name: this.translation.translate(translocoCostType[FieldUtils.toLocaleLowerCase(costTypeTemplate.name)])
       });
     }
 
@@ -306,7 +307,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
           r =>
             !r.costType.isDeleted &&
             r.costType.id !== this.costType.costType.id &&
-            r.name.toLowerCase() === this.costType.name.toLowerCase()
+            FieldUtils.toLocaleLowerCase(r.name) === FieldUtils.toLocaleLowerCase(this.costType.name)
         );
       if (nameInUse) {
         this.costType.nameLogic.errorCode = nameInUse ? 'costTypeAlreadyExists' : '';

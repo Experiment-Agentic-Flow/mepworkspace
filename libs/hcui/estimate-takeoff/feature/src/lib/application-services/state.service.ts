@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 export abstract class StateService {
@@ -46,6 +46,7 @@ export abstract class StateService {
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
+  abstract userName$: Observable<string>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);

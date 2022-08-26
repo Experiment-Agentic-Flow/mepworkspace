@@ -4,10 +4,10 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { hot } from 'jasmine-marbles';
-import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { EstimatesGuard } from './estimates.guard';
 
 describe('Estimates Guard', () => {
@@ -38,7 +38,7 @@ describe('Estimates Guard', () => {
   }));
 
   it('should build a tree', async () => {
-    const tree = await readFirst(subject.buildTree('url'));
+    const tree = await subject.buildTree('url').pipe(take(1)).toPromise();
     expect(tree).toBeTruthy();
   });
 

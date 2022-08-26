@@ -5,7 +5,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { combineLatest } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';

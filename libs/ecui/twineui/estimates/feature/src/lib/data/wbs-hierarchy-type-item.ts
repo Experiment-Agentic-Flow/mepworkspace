@@ -477,8 +477,8 @@ export class WbsItemBase extends EstimatingEntity {
   wbsFlags: WbsItemFlags;
   quantity: number;
   unit: string;
-  unitCost: number;
-  total: number;
+  //unitCost: number;
+  //total: number;
   
   // alternate stuff does not go here, these are runtime and do not get updated to the service.  These are down in class WbsItem below
   //isAlternateActive: boolean;
@@ -501,6 +501,16 @@ export class WbsItem extends WbsItemBase {
   private _wbsType: WbsType | undefined;
   private _parentWbsItem: WbsItem | undefined;  // if this is a hierachical WBS
   public costTypeTotals: object; // used by JobCostCategory
+
+  total: number; // we do not save this to the backend
+  usedByCount: number;
+  
+  get isAssigned(): boolean {
+    return this.usedByCount > 0;
+  }
+  get unitCost(): number {
+    return this.quantity ? this.total / this.quantity : 0;
+  }
 
   isAlternateActive: boolean = true; // better default case
   isAlternateChildrenExclusive: boolean = false; // radio button children
@@ -530,6 +540,13 @@ export class WbsItem extends WbsItemBase {
 
           this.wbsType.wbsItems.add(this);
       }
+
+      this.initialize();
+  }
+
+  private initialize() {
+      this.total = 0;
+      this.usedByCount = 0;
   }
 
   get alternateActiveIcon(): string {
@@ -625,8 +642,8 @@ export class WbsItem extends WbsItemBase {
       defaultObject[WbsItem.nameof("wbsFlags")] = 0;
       defaultObject[WbsItem.nameof("quantity")] = 0;
       defaultObject[WbsItem.nameof("unit")] = "";
-      defaultObject[WbsItem.nameof("unitCost")] = 0;
-      defaultObject[WbsItem.nameof("total")] = 0;
+      //defaultObject[WbsItem.nameof("unitCost")] = 0;
+      //defaultObject[WbsItem.nameof("total")] = 0;
 
       Object.assign(defaultRec, defaultObject);
       WbsItem.defaultWbsItem = defaultRec;
@@ -786,7 +803,7 @@ export class WbsItem extends WbsItemBase {
 
       return unassignedItem;
   }
-
+/*
   public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): TrackableChangeUpdate {
       //const isGroupRow = this instanceof WbsItemGroupRow;
       const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.typeId, fieldNameChanged, oldValue, newValue);
@@ -830,6 +847,7 @@ export class WbsItem extends WbsItemBase {
 
       return trackableChangeUpdate;
   }
+*/
 
   public fieldChangeRequiresRecalc(fieldName: string): boolean {
       if (fieldName === FieldPath.nameof<WbsItem>("code") || fieldName === FieldPath.nameof<WbsItem>("name"))
@@ -979,7 +997,7 @@ export class WbsItem extends WbsItemBase {
 
   public clearWbsItemTotal() {
       this.total = 0;
-      this.unitCost = 0;
+      //this.unitCost = 0;
     // DVRBCB
       // if (this.costTypeTotals) {
       //     for (let prop in this.costTypeTotals) {

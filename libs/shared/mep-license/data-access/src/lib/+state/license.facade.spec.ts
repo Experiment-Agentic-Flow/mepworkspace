@@ -570,4 +570,49 @@ describe('LicenseFacade', () => {
 
     expect(emits).toEqual([true]);
   });
+
+  it('featureImproveIndustrySelection$ should return whether the current user has the TruEst_ImproveIndustrySelection feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_ImproveIndustrySelection: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureImproveIndustrySelection$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureDevNodeSolver$ should return whether the current user has the TruEst_Dev_NodeSolver feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_DEV_NodeSolver: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureDevNodeSolver$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureDevDigitalOrders$ should return whether the current user has the SX_DEV_Digital_Orders feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ SX_DEV_Digital_Orders: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureDevDigitalOrders$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
 });

@@ -22,6 +22,8 @@ export class FormulaMetaData {
     formulasUsed: string[];
     errors: string[];
 
+    isAutoFormula: boolean;
+
     constructor(initOpt?: string | FormulaMetaData) {
         this.isProcedure = false;
         this.hasDefinitionError = false;

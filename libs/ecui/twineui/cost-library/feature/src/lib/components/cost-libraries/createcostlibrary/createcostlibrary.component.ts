@@ -281,10 +281,10 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
     // let sampleCostLibraryString = 'sample cost library';
 
     if (this.costLibraries && this.name.dirty) {
-      const lower = value.toLowerCase();
+      const lower = FieldUtils.toLocaleLowerCase(value);
       if (
         // sampleCostLibraryString.trim().toLowerCase() === lower ||
-        this.costLibraries.any(p => p.name.trim().toLowerCase() === lower)
+        this.costLibraries.any(p => FieldUtils.toLocaleLowerCase(p.name.trim()) === lower)
       ) {
         this.name.errorCode = 'costLibraryAlreadyExists';
         return false;

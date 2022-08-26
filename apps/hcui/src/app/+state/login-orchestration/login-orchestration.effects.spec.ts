@@ -48,7 +48,7 @@ import {
   MepCredentialService,
   SessionAcquired,
   TokenParserService,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';

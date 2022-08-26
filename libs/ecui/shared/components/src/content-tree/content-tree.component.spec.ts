@@ -57,6 +57,13 @@ describe('ContentTreeComponent', () => {
     buildTree(ContentTreeState.Basic);
   });
 
+  it('should check item checked',()=>{
+    buildTree(ContentTreeState.Basic);
+    component.item.children[0].isChecked = undefined;
+    expect(component.item.children[0].checkChecked()).toBeTruthy();
+    expect(component.item.checkChecked()).toBeUndefined();
+  })
+
   function buildTree(state: ContentTreeState, useCheckbox?: boolean) {
     component.item = new ContentTreeItem('1', 'A');
     component.item.state = state;

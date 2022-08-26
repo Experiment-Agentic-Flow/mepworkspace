@@ -8,23 +8,44 @@ import { OrderItemsCellTemplateComponent } from './components/order-items/templa
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { OrderSelectionComponent } from './components/order-selection/order-selection.component';
-import { SharedCanDeactivateGuard, SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
+import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { DxCheckBoxModule, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { OrderListComponent } from './containers/order-list/order-list.component';
+import { MyOrdersComponent } from './containers/my-orders/my-orders.component';
+import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
 
 export const ordersFeatureRoutes: Route[] = [
   {
     path: '',
     component: OrdersComponent,
-    canDeactivate: [SharedCanDeactivateGuard]
+    canDeactivate: [CanDeactivateGuard]
   },
+  {
+    path: 'myorders',
+    component: MyOrdersComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuMyOrders']
+    }
+  },
+  {
+    path: 'orderlist',
+    component: OrderListComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuProjects'],
+    }
+  }
 ];
 
 @NgModule({
@@ -42,9 +63,10 @@ export const ordersFeatureRoutes: Route[] = [
     FlexLayoutModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
     SharedContactsUiModule,
-    SharedLegacyUtilsCommonModule
+    SharedLegacyUtilsCommonModule,
   ],
   declarations: [
     OrdersComponent,
@@ -52,6 +74,9 @@ export const ordersFeatureRoutes: Route[] = [
     OrderItemsComponent,
     OrderItemsCellTemplateComponent,
     OrderSelectionComponent,
+    OrderListComponent,
+    MyOrdersComponent,
+    OrderListGridComponent
   ],
   providers: [
     {

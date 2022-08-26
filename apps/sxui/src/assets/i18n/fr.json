@@ -23,6 +23,7 @@
   },
   "leftNavigation": {
     "projects": "Projets",
+    "myOrders": "Mes commandes",
     "mySuppliers": "Mes fournisseurs"
   },
   "yesDelete": "Oui, supprimer",

@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Breadcrumb } from '@hcworkspace/shared/legacy/ui';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService } from '@ngneat/transloco';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Observable, Subject } from 'rxjs';
@@ -15,14 +15,17 @@ export class BomListComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
 
-  constructor(private translocoService: TranslocoService, private projectsFacade: SxuiProjectsFacade, private router: Router) {
-
-  }
+  constructor(
+    private translocoService: TranslocoService,
+    private projectsFacade: SxuiProjectsFacade,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.breadCrumbs$ = this.projectsFacade.selectedProject$.pipe(
-      map(project => this.setupBreadCrumb(project)),
-      takeUntil(this.unsubscribe$));
+      map((project) => this.setupBreadCrumb(project)),
+      takeUntil(this.unsubscribe$)
+    );
   }
 
   private setupBreadCrumb(project) {

@@ -10,10 +10,6 @@ import {
   HcuiEstimatesFeatureModule,
   StateService as EstimatesStateServiceInterface,
 } from '@hcworkspace/hcui/estimates/feature';
-import {
-  LivecountGraphicalTakeoffDataAccessModule,
-  StateService as GraphicalTakeoffDataAccessStateServiceInterface,
-} from '@hcworkspace/livecount/graphical-takeoff/data-access';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/livecount/graphical-takeoff/feature';
 import { LivecountJobsDataAccessModule } from '@hcworkspace/livecount/jobs/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
@@ -37,7 +33,7 @@ import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/drawings/feature';
-import { EstimatesConfig } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
@@ -54,7 +50,7 @@ import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/lo
 import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
@@ -123,7 +119,6 @@ import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EstimatesStateService } from './module-services/estimates-state.service';
-import { LiveCountGraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { LiveCountGraphicalTakeoffStateService } from './module-services/livecount-graphical-takeoff-state.service';
 import { LivecountJobsFeatureStateService } from './module-services/livecount-jobs-feature-state.service';
@@ -153,7 +148,7 @@ import { SetJobComponent } from './set-job/set-job.component';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
-import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimates/data-access';
+import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { NothingComponent } from './nothing/nothing.component';
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent, NothingComponent],
@@ -183,8 +178,6 @@ import { NothingComponent } from './nothing/nothing.component';
     LivecountJobsDataAccessModule.forRoot(jobsConfig),
     HotkeyModule.forRoot(),
     HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
-    // LivecountGraphicalTakeoffFeatureModule,
-    LivecountGraphicalTakeoffDataAccessModule,
     SharedGainsightDataAccessModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     SharedLegacyLoggerModule.forRoot({} as any), //TODO: add config
@@ -241,10 +234,6 @@ import { NothingComponent } from './nothing/nothing.component';
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: LiveCountGraphicalTakeoffStateService },
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
-    {
-      provide: GraphicalTakeoffDataAccessStateServiceInterface,
-      useExisting: LiveCountGraphicalTakeoffDataAccessStateService,
-    },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },

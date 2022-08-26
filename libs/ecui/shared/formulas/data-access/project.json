@@ -23,7 +23,7 @@
       "outputs": ["testreports/ecui-shared-formulas-data-access"]
     }
   },
-  "schematics": {
+  "generators": {
     "@nrwl/angular:component": {
       "style": "scss"
     }

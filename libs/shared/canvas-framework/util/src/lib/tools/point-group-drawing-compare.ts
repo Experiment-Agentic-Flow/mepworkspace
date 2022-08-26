@@ -4,7 +4,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -49,7 +49,7 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
         point.name = ActiveCanvas.manualAlignStep;
         ActiveCanvas.canvas.add(point);
         pointsForThisStep.push({ name: point.name, top: point.top, left: point.left });
-        CallbackHandler.invoke({
+        CallbackInvoker.invoke({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
           data: { manualAlignStep: ActiveCanvas.manualAlignStep, currentRun: pointsForThisStep },

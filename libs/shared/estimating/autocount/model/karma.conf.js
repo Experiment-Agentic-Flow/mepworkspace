@@ -13,8 +13,8 @@ module.exports = function (config) {
       outputDir: '../../../../../testreports/shared-estimating-autocount-model',
       outputFile: 'shared-estimating-autocount-model.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../../testreports/shared-estimating-autocount-model/coverage'),
     },
   });

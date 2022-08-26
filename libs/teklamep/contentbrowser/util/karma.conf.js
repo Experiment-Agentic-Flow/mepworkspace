@@ -16,8 +16,8 @@ module.exports = function (config) {
       outputDir: join(__dirname, '../../../../testreports/teklamep-contentbrowser-util'),
       outputFile: 'teklamep-contentbrowser-util.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       reports: ['html', 'lcovonly', 'clover', 'text-summary'],
       'report-config': {
         html: {
@@ -25,7 +25,7 @@ module.exports = function (config) {
         },
       },
       dir: join(__dirname, '../../../../testreports/teklamep-contentbrowser-util/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,

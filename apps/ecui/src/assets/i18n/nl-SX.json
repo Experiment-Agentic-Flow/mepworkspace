@@ -14,6 +14,7 @@
   "createButton": "nl - Create",
   "cancel": "Annuleren",
   "cancelButton": "Annuleren",
+  "continueButton":"nl - Continue",
   "online": "nl - Active",
   "offline": "nl - Inactive",
   "ok": "OK",
@@ -32,7 +33,7 @@
   "add": "nl - ADD",
   "addButton": "nl - Add",
   "subtractButton": "nl - Subtract",
-  "takeOff": "nl - 2D Takeoff",
+  "takeoff2DButton": "nl - 2D Takeoff",
   "search": "nl -Search",
   "searchButton": "nl - Search",
   "apply": "nl - APPLY",
@@ -42,8 +43,14 @@
   "previousButton": "nl - Previous",
   "true": "nl - True",
   "false": "nl - False",
-  "emptyArray": "nl - (None)", 
+  "emptyArray": "nl - (None)",
+  "copyOf": "nl - Copy of [[name]]",
+  "copyCountOf": "nl - Copy [[count]] of [[name]]",  
   "loadingProgressText": "nl - Loading...",
+  "deleteButton": "nl - Delete",
+  "permanentlyDeleteItem": "nl - Permanently Delete Item?",
+  "yesDelete": "nl - Yes, Delete",
+  "browse": "nl - Browse",
   "app": {
     "signOutButton": "Afmelden",
     "help": "nl - Help",
@@ -59,6 +66,25 @@
     "Unauthorized": "nl - License - Something Went Wrong! Try Again",
     "default": "nl - License Not Found!"
   },
+  "listManager": {
+    "assign": "nl - Assign",
+    "remove": "nl - Remove",
+    "moveUp": "nl - Move Up",
+    "moveDown": "nl - Move Down"
+  },
+  "importOptions": {
+    "chooseFile": "nl - Browse",
+    "importFileName": "nl - Import File Name",
+    "importFileHasAColumnHeaderRow": "nl - Import File Has A Column Header Row",
+    "instructions": "nl - Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it."
+  },
+  "gridOptions": {
+    "gridOptions": "nl - Grid Options",
+    "rowHeight": "nl - Row Height",
+    "thin": "nl - Thin",
+    "medium": "nl - Medium",
+    "tall": "nl - Tall"
+  },
   "addCostCenters": "Nieuwe kostenplaats/locatie toevoegen",
   "productivityUnit": {
     "hourText": "nl - hour",
@@ -71,7 +97,7 @@
     "title-est": "nl - Estimate Wbs Table",
     "addButton": "Niveau Toevogen {{value}}",
     "numberOfLevelsInHierarchyTitle": "Aantal niveaus in hiërarchie",
-    "breadcrumbTitle": "WERKVERDELINGSSTRUCTUREN (WBS)",
+    "breadcrumbTitle": "nl - Work Breakdown Structures",
     "breadcrumbEstWbs": "WBS",
     "modalPopup": {
       "deleteConfirmationTitle": "WBS-hiërarchie verwijderen bevestigen",
@@ -113,6 +139,12 @@
     "settingLevel": {
       "settingLevelLabel": "Niveau {{value}}",
       "settingLevelValue": "Niveau {{value}}"
+    },
+    "import": {
+      "importWBS": "nl - Import WBS",
+      "columnsFromYourData": "nl - Columns From Your Data",
+      "importFieldLabels": "nl - Import Field Labels",
+      "fieldLabelOptions": "nl - Field Label Options"
     }
   },
   "createCostLibrary": {
@@ -208,8 +240,8 @@
   },
   "costTypes": {
     "title": "Kostentypen systeemniveautabel",
-    "breadcrumbTitle": "KOSTENTYPEN",
-    "breadcrumbTableName": "KOSTENTYPENTABEL",
+    "breadcrumbTitle": "nl - Cost Types",
+    "breadcrumbTableName": "nl - Cost Type Table",
     "addButton": "Toevoegen\t",
     "addSuccess": "Kostentype is toegevoegd.",
     "deleteSuccess": "Kostentype is verwijderd.",
@@ -238,13 +270,13 @@
   },
   "units": {
     "title": "Eenheden systeemniveautabel",
-    "breadcrumbTitle": "EENHEDEN",
-    "breadcrumbTableName": "EENHEDENTABEL",
+    "breadcrumbTitle": "nl - Units",
+    "breadcrumbTableName": "nl - Units Table",
     "addButton": "Toevoegen",
     "addSuccess": "Eenheid is toegevoegd",
     "deleteSuccess": "Eenheid is verwijderd",
     "codePlaceHolder": "nl - Enter a unit code",
-    "aliasesPlaceHolder": "nl - Separate multiple alias codes with commas (Optional)",
+    "aliasesPlaceHolder": "nl - Separate multiple alias codes with commas",
     "namePlaceHolder": "nl - Optional",
     "unitsTableHeader": {
       "code": "nl - Code",
@@ -294,13 +326,13 @@
 
   "formulas": {
     "title": "nl - Formulas System-Level Table",
-    "breadcrumbTitle": "nl - FORMULAS",
-    "breadcrumbTableName": "nl - FORMULAS TABLE",
+    "breadcrumbTitle": "nl - Formulas",
+    "breadcrumbTableName": "nl - Formulas Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
     "deleteSuccess": "nl - Formula successfully deleted",
     "formulaPlaceHolder": "nl - Enter an expression or procedure",
-    "namePlaceHolder": "nl - Enter a Formula Name",
+    "namePlaceHolder": "nl - Enter a formula name",
     "defaultNameFormat": "nl - Formula [[index]]",
     "formulasTableHeader": {
       "code": "nl - Code",
@@ -315,10 +347,10 @@
   },
   "editFormula": {
     "title": "nl - EDIT SYSTEM FORMULA",
-    "breadcrumb": "nl - FORMULAS TABLE",
-    "breadcrumbFormula": "nl - FORMULA",
+    "breadcrumb": "nl - Formulas Table",
+    "breadcrumbFormula": "nl - Formula",
     "formulaName": "nl - Formula Name",
-    "formulaNamePlaceHolder": "nl - Enter Formula Name",
+    "formulaNamePlaceHolder": "nl - Enter a unique formula name",
     "toggleCards": "nl - Toggle Cards:",
     "variables": "nl - Variables",
     "addVariable": "nl - Add Variable",
@@ -416,6 +448,12 @@
       "deletedNamePrefix": "nl - Deleted",
       "defaultNameFormat": "nl - Variable [[index]]"
     },
+    "importItems": {
+      "importCostLibraryItems": "nl - Import Cost Library Items",
+      "columnsFromYourData": "nl - Columns From Your Data",
+      "importFieldLabels": "nl - Import Field Labels",
+      "fieldLabelOptions": "nl - Field Label Options"
+    },
     "editAssembly": "nl - Edit Assembly",
     "createAssembly": {
       "assemblyMembersCheckboxLabel": "nl - Assembly Members",
@@ -442,7 +480,7 @@
       "maximumColumnLabel": "nl - Max",
       "addMemberButtonText": "nl - Add Member",
       "addVariableButtonText": "nl - Add Variable",
-      "assemblyNamePlaceholder": "nl - Name Your Assembly",
+      "assemblyNamePlaceholder": "nl - Name your assembly",
       "assemblyNameLabel": "nl - Assembly Name",
       "assemblyCodePlaceholder": "nl - Optional",
       "assemblyCodeLabel": "nl - Code",
@@ -592,9 +630,9 @@
       "imageUpoaded": "nl - Image successfully added"
     },
     "noItemsTitle": "nl - No Items To Display",
-    "noItemsText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>.",
+    "noItemsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
     "noAssembliesTitle": "nl - No Assemblies To Display",
-    "noAssembliesText": "nl - Click <span style='color: #007bff; font-weight: 600'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #007bff; font-weight: 600'>Import</span>."
+    "noAssembliesText": "nl - Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Kosten",
@@ -627,7 +665,7 @@
     "cancelButton": "Annuleren",
     "filterByConditions": "Filter op voorwaarden"
   },
-  "filter": {
+  "filterCriteria": {
     "FCT_None": "Geen",
     "FCT_Empty": "Is leeg",
     "FCT_NotEmpty": "Is niet leeg",
@@ -653,7 +691,7 @@
   "filterToText": {
     "FTT_AND": "nl - AND",
     "FTT_OR": "nl - OR",
-    "FTT_None": "nl - [[fieldName]] has values of [[value]]",    
+    "FTT_None": "nl - [[fieldName]] has values of [[value]]",
     "FTT_Empty": "nl - [[fieldName]] is empty",
     "FTT_NotEmpty": "nl - [[fieldName]] is not empty",
     "FTT_Contain": "nl - [[fieldName]] contains [[value]]",
@@ -679,9 +717,9 @@
   "changeHistory": {
     "estimate": "nl - Estimate",
     "item": "nl - Item",
-    "filterByField": "nl - Filter by Field",
+    "filterByField": "nl - Filter by field",
     "recalculatedChanges": "nl - Recalculated Changes",
-    "changes": "nl - Changes",    
+    "changes": "nl - Changes",
     "initialValues": "nl - Initial Values",
     "existingValues": "nl - Existing Values",
     "resultingChanges": "nl - Resulting Changes",
@@ -725,20 +763,53 @@
     "referencedItemDeactivated": "nl - Referenced item deactivated",
     "unknown": "nl - Unknown"
   },
-  "estimates": {
-    "estimate": {
       "takeoffCalculator": {
         "calculating": "nl - Calculating...",
         "loading": "nl - Loading...",
+    "definitionErrorLabel": "nl - Error",
+    "warningMessageLabel": "nl - Warning",
         "unitsNotConvertible": "nl - The calculated result unit '[[0]]' cannot be converted to the Takeoff Unit '[[1]]' because they have different types.",
         "memberUnitsNotConvertible": "nl - For one or more assembly members, the calculated result unit cannot be converted to the Takeoff Unit because they have different types.",
-        "failedToLoadFormulaSoLoadedAuto": "nl - Failed to find the formula for the selected item.  An auto-formula was loaded instead.",
-        "formulaNotFound": "nl - Failed to find the formula for the selected item '[[0]]'.",
+        "failedToLoadFormulaSoLoadedAuto": "nl - Failed to find the formula assigned to the selected item.  An auto-formula was loaded instead.",
+        "formulaNotFound": "nl - Failed to find the formula assigned to the selected item '[[0]]'.",
         "memberItemDeleted": "nl - Selected Member Item '[[0]]' is deleted",
         "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "nl - Quantity Result",
-        "okButton": "nl - Ok"
+        "okButton": "nl - Ok",
+        "2DTakeoff": "nl - 2D Takeoff"
       },
+  "insertColumns": {
+    "title": "nl - Select Fields to Insert",
+    "repriceEstimateItemTitle": "nl - Update Estimate Item Fields",
+    "repriceCostLibraryItemTitle": "nl - Update Cost Library Item Fields",
+    "searchTextPlaceholder": "nl - Search or explore available fields",
+    "applyButton": "nl - Apply",
+    "selectAllButton": "nl - Select All",
+    "clearAllButton": "nl - Clear All"
+  },
+  "groupSort": {
+    "manageGroup": "nl - Manage Group/Sort",
+    "addGroupSort": "nl - Add Group/Sort",
+    "noSortApplied": "nl - No Sort/Group Applied",
+    "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
+    "placeholderToSelectWbs": "nl - Select a field to sort on",
+    "groupBy": "nl - Group By",
+    "ascendingIcon": "nl - Ascending",
+    "descendingIcon": "nl - Descending",
+    "chipPanelTitle": "nl - Grouping and Sorting:"
+  },
+  "filters": {
+    "chipPanelTitle": "nl - Filters:"
+  },
+  "filter": {
+    "addFilter": "nl - Add Filter",
+    "placeholderToSelectWbs": "nl - Select a field to filter",
+    "and": "nl - AND",
+    "or": "nl - OR"
+  },
+
+  "estimates": {
+    "estimate": {
       "addEstimateItem": {
         "addItemToEstimate": "nl - Add to Estimate",
         "takeoffItems": "nl - Takeoff Items ({{count}})",
@@ -841,29 +912,6 @@
         "useThisFeatureTo": "nl - Use this feature to filter what estimate items this Markup is applied to",
         "filterBy": "nl - Filter by"
       },
-      "insertColumns": {
-        "title": "nl - Select Fields to Insert",
-        "repriceEstimateItemTitle": "nl - Update Estimate Item Fields",
-        "repriceCostLibraryItemTitle": "nl - Update Cost Library Item Fields",
-        "searchTextPlaceholder": "nl - Search or explore available fields",
-        "applyButton": "nl - Apply",
-        "selectAllButton": "nl - Select All",
-        "clearAllButton": "nl - Clear All"
-      },
-      "groupSort": {
-        "manageGroup": "nl - Manage Group/Sort",
-        "addGroupSort": "nl - Add Group/Sort",
-        "noSortApplied": "nl - No Sort/Group Applied",
-        "messageToAddSort": "nl - Click add Group/Sort to select the fields you want to sort/group your estimate by.",
-        "placeholderToSelectWbs": "nl - Select a field to sort on",
-        "groupBy": "nl - Group By",
-        "ascendingIcon": "nl - Ascending",
-        "descendingIcon": "nl - Descending",
-        "chipPanelTitle": "nl - Grouping and Sorting:"
-      },
-      "filters": {
-        "chipPanelTitle": "nl - Filters:"
-      },
       "estimateWbs": {
         "createPanelTitle": "nl - Define Work Breakdown Structure Hierarchy"
       },
@@ -902,9 +950,7 @@
         },
         "takeoffCalculator": {
           "itemCaption": "nl - Takeoff Calculator",
-          "panelTitle": "nl - Takeoff Calculator",
-          "definitionErrorLabel": "nl - Error",
-          "warningMessageLabel": "nl - Warning"
+          "panelTitle": "nl - Takeoff Calculator"
         },
         "changeHistory": {
           "itemCaption": "nl - Change History",
@@ -914,12 +960,6 @@
           "itemCaption": "nl - Alternate",
           "panelTitle": "nl - Alternates"
         }
-      },
-      "filter": {
-        "addFilter": "nl - Add Filter",
-        "placeholderToSelectWbs": "nl - Select a field to filter",
-        "and": "nl - AND",
-        "or": "nl - OR"
       },
       "deletedEstimate": {
         "title": "nl - Estimate Not Found",
@@ -934,7 +974,7 @@
       },
       "alternate": {
         "chooseWbs": "nl - Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
-        "baseEstimate": "nl - Base Estimate", 
+        "baseEstimate": "nl - Base Estimate",
         "wbsAlternate": "nl - WBS Alternate",
         "selectWbs": "nl - Select WBS Hierarchy",
         "noAlternate": "nl - No WBS Hierarchy Chosen As Alternate",
@@ -950,13 +990,34 @@
         "editTableButton": "nl - Edit Table"
       },
       "chooseCostCenterPopup":{
-        "chooseCostCenterTitle": "nl - Update Estimate Item Fields",
+        "title": "nl - Update Estimate Item Fields",
         "chooseCostCenterDescription": "nl - This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
         "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
         "costcenter": "nl - Cost Center",
+        "costCenterPlaceholder": "nl - Select Cost Center",
         "applyButton":"nl - Apply",
         "cancelButton":"nl - Cancel",
         "close":"nl - Close"
+      },
+      "deletedItemPopup":{
+       "deletedItemMessage":"nl - The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
+      },
+      "2DTakeoffPopup":{
+        "title": "nl - 2D Takeoff Variable & Tool",
+        "popupDescription": "nl - Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
+        "rememberCheckBoxDescription": "nl - Remember My Choice For This Item",
+        "dimensionVariables": "nl - Dimension Variables",
+        "dimensionVariablesPlaceholder": "nl - Select the variable you wish to takeoff",
+        "takeoffTool": "nl - Takeoff Tool",
+        "takeoffToolPlaceholder": "nl - Select the takeoff tool for this variable",
+        "applyButton":"nl - Continue",
+        "cancelButton":"nl - Cancel",
+        "close":"nl - Close",
+        "takeoffTools":{
+          "area": "nl - Area",
+          "length": "nl - Length",
+          "count": "nl - Count"
+        }
       }
     },
     "title": "nl - Estimates",
@@ -972,11 +1033,12 @@
       "projectPlaceholder": "nl - Choose the project you wish to import from",
       "estimateLabel": "nl - Estimate",
       "estimatePlaceholder": "nl - Choose the estimate you wish to import",
-      "choose": "nl - Choose what estimate information is retained:",
-      "items": "nl - Estimate Items and Assemblies",
-      "quantities": "nl - Takeoff Quantities",
-      "wbs": "nl - Estimate Level Work Breakdown Structures",
-      "nameLable": "nl - Name this New Estimate",
+      "optionsLabel": "nl - Options",
+      "importItemsAndAssemblies": "nl - Import Estimate Items and Assemblies",
+      "clearQuantities": "nl - Clear Takeoff Quantities",
+      "importEstWbs": "nl - Import Estimate-Level Work Breakdown Structures",
+      "importTotalsPageItems": "nl - Import Totals Page Items (Markups, etc.)",
+      "nameLabel": "nl - Name this New Estimate",
       "namePlaceholder": "nl - Give your imported estimate a new name",
       "titleMove": "nl - Move Estimate to Project",
       "projectMovePlaceholder": "nl - Choose the project you wish to move to",
@@ -996,7 +1058,7 @@
     },
     "createEstimate": {
       "title": "nl - Create New Estimate",
-      "estimateName": "nl - Estimate Name",
+      "estimateName": "nl - Estimate name",
       "projectSize": "nl - Project Size",
       "projectSizePlaceholder": "nl - Optional",
       "untitled": "nl - Estimate"
@@ -1009,6 +1071,8 @@
     },
     "views": {
       "twineViews": {
+        "itemTotalsByWbsNameTemplate": "nl - Item Totals by {{wbsName}}",
+        "wbsItem": "nl - WBS Table",
         "totalsPage": "nl - Totals",
         "takeoff": "nl - Takeoff",
         "allDetails": "nl - All Details",
@@ -1025,6 +1089,7 @@
     "viewManager": {
       "twineViews": "nl - Default Views",
       "userDefinedViews": "nl - User-Defined Views",
+      "itemTotalsByWbs": "nl - Item Totals By WBS",
       "numberOfEstimates": "nl - # of estimates in project:",
       "returnToEstimate": "nl - Return To Project Estimates Page",
       "changeEstimate": "nl - Change Estimate",
@@ -1035,7 +1100,7 @@
       "estimateItemDeletedSuccess": "nl - {{value}} Item(s) successfully deleted",
       "estimateItemAddedSuccess": "nl - {{value}} Item(s) successfully added",
       "estimateItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} items have been updated",
-      "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated"     
+      "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated"
 
     }
   },
@@ -1043,7 +1108,7 @@
   "fieldDisplayNames": {
     "displayCategory": {
       "wbsHeader": "nl - Work Breakdown Structures"
-    },    
+    },
     "wbsItem": {
       "wbsType.name": "nl - Level Name",
       "id": "nl  - Id",
@@ -1055,7 +1120,7 @@
       "unitCost": "nl  - Unit Cost",
       "total": "nl  - Total",
       "isAlternateActive": "nl  - TODO: Is Alternate Active"
-    },    
+    },
     "totalsPageRowItem": {
       "id": "nl - Id",
       "value": "nl - Value",
@@ -1268,13 +1333,13 @@
       "description": "nl - Description",
       "lastModifiedBy": "nl - Last Modified By",
       "modifiedDate": "nl - Modified Date",
-      "breadcrumbTitle": "nl - PROJECTS",
+      "breadcrumbTitle": "nl - Projects",
       "breadcrumbTableName": "nl - PROJECT INVENTORY",
       "unableToGetProject": "nl - Unable to get project"
     },
     "searchPerson": {
       "label": "nl - Search for Members",
-      "placeholder": "nl - Invite users to this project by entering their email (Optional)",
+      "placeholder": "nl - Invite users to this project by entering their email",
       "inviteBy": "nl - Invite {{value}} by email",
       "inviteUsing": "nl - Invite using a valid email address"
     },
@@ -1314,7 +1379,65 @@
       "hardDelete": "nl - Hard Delete"
     }
   },
-
+  "drawings": {
+    "title": "nl - Drawings",
+    "convertDrawing": "nl - Failed to process drawing",
+    "editDrawingName": "nl - Failed to update the drawing name to ",
+    "physicalDrawing": "nl - Physical Drawing",
+    "physicalDrawingPlaceholder": "nl- You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
+    "drawingExportError": "nl - The drawing could not be downloaded. Please try again."
+  },
+  "takeoff": {
+    "title": "nl - Takeoff",
+    "footer": {
+      "rectangle": "nl - Rectangle",
+      "circle": "nl - Circle",
+      "note": "nl - Note",
+      "pan": "nl - Pan",
+      "select": "nl - Select",
+      "zoomIn": "nl - Zoom In",
+      "zoomOut": "nl - Zoom Out",
+      "actualSize": "nl - Actual Size",
+      "fitToWindow": "nl - Fit to Window",
+      "polygon": "nl - Polygon",
+      "area": "nl - Area",
+      "dimension": "nl - Dimension",
+      "arrow": "nl - Arrow",
+      "rectangleWorkspace": "nl - Rectangular Workspace",
+      "polygonWorkspace": "nl - Polygon Workspace",
+      "highlighter": "nl - Highlighter",
+      "freeHandHighlighter": "nl - Freehand Highlighter",
+      "linkedView": "nl - Linked View",
+      "count": "nl - Count",
+      "length": "nl - Length",
+      "autoCount":"nl - Auto Count",
+      "activatePolarMode": "nl - Activate Polar Mode",
+      "deactivatePolarMode": "nl - Deactivate Polar Mode",
+      "searchResults": "nl - Search Results",
+      "activateCrosshair": "nl - Show Crosshairs",
+      "deactivateCrosshair": "nl - Hide Crosshairs",
+      "keyboardShortcuts": "nl - Keyboard Shortcuts:",
+      "showOrHideHelpMenu": "nl - Show / hide this help menu",
+      "autoCountSearch": "nl - New Auto Count Search",
+      "disconnect": "nl - Disconnected Length Measurement",
+      "uncount": "nl - Uncounted Points",
+      "undo": "nl - Undo",
+      "copy": "nl - Copy",
+      "paste": "nl - Paste",
+      "addToRun": "nl - Add to Run",
+      "previousDrawing": "nl - Previous Drawing",
+      "nextDrawing": "nl - Next Drawing",
+      "previouslySelectedDrawing": "nl - Previously Viewed Drawing",
+      "nextSelectedDrawing": "nl - Subsequently Viewed Drawing",
+      "setActiveStyle": "nl - Set Active Style",
+      "setActiveLayer": "nl - Set Active Layer"
+    },
+    "drawingScale": {
+      "noScale": "nl - No Scale",
+      "noScaleSet": "nl - No Scale Set",
+      "calibrateDrawing": "nl - Calibrate Drawing"
+    }
+  },
   "error": {
     "errorPageTitle": "nl - Oops! Something went wrong.",
     "errorPageCardMessage": "nl - There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!"
@@ -1354,7 +1477,7 @@
       "spreadsheetRowCell.PrintView": "nl - Print View",
       "spreadsheetRowCell.Undo": "nl - Undo",
       "spreadsheetRowCell.Redo": "nl - Redo" ,
-      "estimateItem.EstimateItemExplorer": "nl - Estimate Item Explorer",      
+      "estimateItem.EstimateItemExplorer": "nl - Estimate Item Explorer",
       "estimateItem.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library",
       "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
       "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
@@ -1373,7 +1496,7 @@
     },
     "placeholders": {
       "spreadsheetFind.FindTextInput": "nl - Find"
-    }    
+    }
   },
   "spreadsheet": {
     "columnPopup": {
@@ -1384,7 +1507,7 @@
       "formatLongDate": "nl - Long Date",
       "formatFulllDate": "nl - Full Date",
       "formatISODate": "nl - ISO 8601 Date",
- 
+
       "formatShortTime": "nl - Short Time",
       "formatMediumTime": "nl - Medium Time",
       "formatLongTime": "nl - Long Time",
@@ -1409,7 +1532,7 @@
       "boolean1And0": "nl - \"1\" and \"0\"",
       "alignLeft": "nl - Left",
       "alignCenter": "nl - Center",
-      "alignRight": "nl - Right"      
+      "alignRight": "nl - Right"
     },
 
     "footerText": {
@@ -1507,5 +1630,123 @@
     "chooseYourCompany": "nl - Choose Your Company",
     "company": "nl - Company",
     "continue": "nl - Continue"
+  },
+  "menu": {
+    "takeoff": "nl - Takeoff"
+  },
+  "ticksheet": {
+    "noDrawing": "nl - No drawing"
+  },
+  "status": {
+    "draft": "nl - Draft",
+    "lost": "nl - Lost",
+    "pending": "nl - Pending",
+    "won": "nl - Won"
+  },
+  "graphicalTakeoff": {
+    "drawingScale": {
+      "noScaleSet": "nl - No Scale Set",
+      "isometricScaleName": "nl - Not To Scale",
+      "meters": "nl - Meter",
+      "feet": "nl - Feet"
+    },
+    "annotationMergeToast": {
+      "toastContent": "nl - Select annotation to merge",
+      "cancelButton": "nl - Cancel"
+    },
+    "annotationSplitToast": {
+      "toastContent": "nl - Select section to keep linked to estimating",
+      "cancelButton": "nl - Cancel"
+    },
+    "split": {
+      "success": "nl - Annotation was successfully split",
+      "failure": "nl - Annotation was not successfully split"
+    }
+  },
+  "estimateTakeoff": {
+    "deleteItem": {
+      "successDeleteGeneric": "nl - Successfully deleted",
+      "failureDelete": "nl - Failed to delete from Estimate"
+    }
+  },
+  "canvas": {
+    "endRun": "nl - End Run",
+    "cancelRun": "nl - Cancel Run",
+    "perimeter": "nl - Perimeter",
+    "area": "nl - Area",
+    "rectangleWorkspaceLabel": "nl - Workspace",
+    "polygonWorkspaceLabel": "nl - Polygon Workspace",
+    "calibratedScaleName": "nl - Calibrated",
+    "stickyNoteText": "nl - Enter your note",
+    "drawingCompare": "Drawing Compare",
+    "selection": {
+      "onlyPoints": "nl - Only points can be selected",
+      "onlyPointsFromSameGroup": "nl - Only points from the same run or group can be selected"
+    },
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "nl - You should select minimum 2 points.",
+        "notSelectMultiPagePoints": "nl - You should not include in selection the multi-page run points.",
+        "copyNotSupportedForSelectedAnnotations": "nl - Copy is not supported for the selected annotation(s).",
+        "cannotPasteOnDrawingWithInvalidScale": "nl - Cannot paste on a drawing with an invalid scale.",
+        "cannotPasteOnDrawingWithIsometricScale": "nl - Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "nl - Cannot paste this annotation on a scaled drawing."
+      }
+    },
+    "legend": {
+      "show": "nl - Activate Drawing Legend",
+      "hide": "nl - Deactivate Drawing Legend",  
+      "header": {
+        "style": "nl - Style",
+        "quantity":"nl - Quantity",
+        "description":"nl - Description",
+        "type":"nl - Type",
+        "estimator":"nl - Estimator"
+      },
+      "itemCount" :"nl - Count",  
+      "itemLength":"nl - Length" 
+    }    
+  },
+  "leftNavigation": {
+    "drawings": "nl - Drawings",
+    "takeoff": "nl - Takeoff",
+    "settings": "nl - Settings"
+  },
+  "settingsMenu": {
+    "termsOfService": "nl - Terms of Service",
+    "signOut": "nl - Sign Out",
+    "signOutConfirm": "nl - Are you sure you want to sign out?",
+    "signOutCancel": "nl - Cancel",
+    "manageMyTrimbleAccount": "nl - Manage MyTrimble Account",
+    "tooltip": {
+      "mainMenu": "nl - Main menu",
+      "home": "nl - Home",
+      "help": "nl - Help",
+      "profile": "nl - Profile",
+      "mcaaTokenExpired": "nl - MCAA token expired"
+    },
+    "companySettings": "nl - Company Settings"
+  },
+  "sharedAnnotationsDataAccess":{
+    "split": {
+      "success": "nl - Annotation was successfully split",
+      "failure": "nl - Annotation was not successfully split"
+    },
+    "merge": {
+      "success": "nl - Annotations were successfully merged",
+      "failure": "nl - Annotations were not successfully merged"
+    },
+    "failedSoftDeleteAnnotations": "nl - Failed to delete the annotation(s)",
+    "drawingCompare": {
+      "drawingCompareFailed": "nl - The drawing compare process was not successful. Please try again."
+    }
+  },
+  "cannotDeleteTakeoffToast": "nl - Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
+  "linkedView": {
+    "nextStepToast": {
+      "content": "nl - Press Next button when ready to place second node and then place second node",
+      "nextButton": "nl - Next",
+      "cancelButton": "nl - Cancel"
+    }
   }
 }

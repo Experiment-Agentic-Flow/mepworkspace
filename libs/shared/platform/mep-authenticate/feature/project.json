@@ -1,0 +1,36 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/platform/mep-authenticate/feature",
+  "sourceRoot": "libs/shared/platform/mep-authenticate/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/platform/mep-authenticate/feature/**/*.ts",
+          "libs/shared/platform/mep-authenticate/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/platform/mep-authenticate/feature/src/test.ts",
+        "tsConfig": "libs/shared/platform/mep-authenticate/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/mep-authenticate/feature/karma.conf.js"
+      },
+      "codeCoverageExclude": [],
+      "stylePreprocessorOptions": {
+        "includePaths": ["trimbleThemes/hcui"]
+      },
+      "outputs": ["testreports/shared-platform-mep-authenticate-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

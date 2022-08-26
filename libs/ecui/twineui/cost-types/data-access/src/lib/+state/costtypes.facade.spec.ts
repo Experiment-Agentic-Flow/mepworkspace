@@ -119,8 +119,7 @@ describe('CosttypesFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    it('loadAll() should return empty list with loaded == true', async done => {
-      try {
+    it('loadAll() should return empty list with loaded == true', async () => {
         let list = await readFirst(facade.allCosttypes$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -136,18 +135,12 @@ describe('CosttypesFacade', () => {
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
     /**
      * Use `CosttypesLoaded` to manually submit list for state management
      */
-    it('allCosttypes$ should return the loaded list; and loaded flag == true', async done => {
-      try {
+    it('allCosttypes$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.allCosttypes$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -161,42 +154,26 @@ describe('CosttypesFacade', () => {
 
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('loadAllCosttype should dispatch appropriate action', async done => {
-      try {
+    it('loadAllCosttype should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.loadAllCostTypes();
         expect(dispatchSpy).toHaveBeenCalledWith(new LoadCosttypes());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('createCostType should dispatch appropriate action', async done => {
-      try {
+    it('createCostType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         const costtype = createCosttypes('Product-AAA');
         facade.createCostType(costtype);
         expect(dispatchSpy).toHaveBeenCalledWith(new CreateCostType(costtype));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('editCostType should dispatch appropriate action', async done => {
-      try {
+    it('editCostType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
@@ -204,141 +181,87 @@ describe('CosttypesFacade', () => {
         const patch = new JsonPatch();
         facade.editCostType(unit, patch);
         expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeEdit(unit, patch));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('duplicateCostType should dispatch appropriate action', async done => {
-      try {
+    it('duplicateCostType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         const unit = createCosttypes('Product-AAA');
         facade.duplicateCostType(unit);
         expect(dispatchSpy).toHaveBeenCalledWith(new DuplicateCostType(unit));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('deleteCostType should dispatch appropriate action', async done => {
-      try {
+    it('deleteCostType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.deleteCostType('2');
         expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeDelete('2'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('harddeleteCostType should dispatch appropriate action', async done => {
-      try {
+    it('harddeleteCostType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.hardDeleteCostType('2');
         expect(dispatchSpy).toHaveBeenCalledWith(new CostTypeHardDelete('2'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('restoreCostType should dispatch appropriate action', async done => {
-      try {
+    it('restoreCostType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.restoreCostType('2');
         expect(dispatchSpy).toHaveBeenCalledWith(new RestoreCostType('2'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearCostTypes should dispatch appropriate action', async done => {
-      try {
+    it('clearCostTypes should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearCostType();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearCostType());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearCreatedCostTypes should dispatch appropriate action', async done => {
-      try {
+    it('clearCreatedCostTypes should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearCreatedCostType();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedCostType());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearDuplicatedCostTypes should dispatch appropriate action', async done => {
-      try {
+    it('clearDuplicatedCostTypes should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearDuplicatedCostType();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearDuplicatedCostType());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearCostTypesError should dispatch appropriate action', async done => {
-      try {
+    it('clearCostTypesError should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearCostTypeEditError();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearCostTypeEditError());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearDeletedCostType should dispatch appropriate action', async done => {
-      try {
+    it('clearDeletedCostType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearDeletedCostType();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedCostType());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearRestoredCostType should dispatch appropriate action', async done => {
-      try {
+    it('clearRestoredCostType should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearRestoredCostType();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearRestoredCostType());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
   });

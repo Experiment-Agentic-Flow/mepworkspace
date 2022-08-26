@@ -13,10 +13,10 @@ module.exports = function(config) {
       outputDir: '../../../testreports/ecui-twine-persist',
       outputFile: 'ecui-twine-persist.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../testreports/ecui-twine-persist/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 60,

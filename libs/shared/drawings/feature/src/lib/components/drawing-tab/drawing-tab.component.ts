@@ -18,6 +18,7 @@ export class DrawingTabComponent {
   @Input() isDisabled = false;
   @Input() selectedDrawing: any;
   @Input() isMultiPageRunPanelOpen: boolean;
+  @Input() detachedMode: boolean = false;
   @Output() drawingSearchChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   drawingSearchText;
@@ -94,6 +95,8 @@ export class DrawingTabComponent {
         },
       })
     );
-    window.open(url, '_blank');
+
+    const detachedWindow = window.open(url, '_blank');
+    detachedWindow['stateOptions'] = { isDetached: true, activeDrawingId: drawingId };
   }
 }

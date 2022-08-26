@@ -4,7 +4,7 @@ import {
   Assembly,
   LibraryData as LibraryDataVM
 } from '@hcworkspace/ecui/cost-library/data-access';
-import { DataType, FieldPath, FormatParse } from '@hcworkspace/ecui/utils-common';
+import { DataType, FieldPath, FieldUtils, FormatParse } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
@@ -35,6 +35,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
   @Input() costLibraryId: string;
   @Input() library: LibraryDataVM;
 
+  isLoading = true;
   assemblies: AssemblyDto[] = [];
   columnHeadersLogic: SortingColumnHeadersLogic<AssemblyDto>;
   menuItems: DropdownItem[] = [];
@@ -60,6 +61,9 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
     this.assembliesFacade.assembliesByLibraryId$.subscribe(allAssemblies => {
       if (allAssemblies) {
         this.init(allAssemblies);
+        setTimeout(() => {
+          this.isLoading = false;
+        },1000);
       }
     });
 
@@ -234,7 +238,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
       data.confirmText = this.translation.translate('delete');
       data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: data.confirmText.toLowerCase()
+        value: FieldUtils.toLocaleLowerCase(data.confirmText)
       });
 
       data.cancelText = this.translation.translate('cancel');

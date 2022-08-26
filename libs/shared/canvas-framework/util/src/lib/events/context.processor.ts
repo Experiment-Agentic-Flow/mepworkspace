@@ -164,7 +164,7 @@ export class ContextProcessor {
   canToggleLockWorkspace(contextInfo: ContextInfo) {
     const { selectedObject } = contextInfo;
 
-    return AnnotationObjectInfo.isWorkspace(selectedObject);
+    return this.annotationObjectInfo.isWorkspace(selectedObject);
   }
 
   canAddToRun(contextInfo: ContextInfo) {
@@ -272,11 +272,11 @@ export class ContextProcessor {
       return false;
     }
 
-    if (!obj.selectable && !AnnotationObjectInfo.isWorkspace(obj)) {
+    if (!obj.selectable && !this.annotationObjectInfo.isWorkspace(obj)) {
       return false;
     }
 
-    if (obj.locked && !AnnotationObjectInfo.isWorkspace(obj)) {
+    if (obj.locked && !this.annotationObjectInfo.isWorkspace(obj)) {
       return false;
     }
 

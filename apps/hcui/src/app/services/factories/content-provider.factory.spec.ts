@@ -22,7 +22,7 @@ import {
   TopazCaElectricalContentProvider,
   TopazUsElectricalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 
 describe('ContentProviderFactory ', () => {
@@ -31,8 +31,8 @@ describe('ContentProviderFactory ', () => {
 
   beforeEach(() => {
     const licenseFacadeStub = {
-      featureItemManager$: of(true),     
-      featureCraftTableAssembly$: of(false)
+      featureItemManager$: of(true),
+      featureCraftTableAssembly$: of(false),
     };
     const appSettingsFacadeStub = {
       companySettings$: of(<any>{}),
@@ -346,7 +346,7 @@ describe('ContentProviderFactory ', () => {
 
     it(`should return the Topaz Electrical (CA) provider, Assembly provider, Assembly library provider and Item Library 
       Provider when the when the license is non-eu and the selected Favorite industry is Electrical`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade)
+      const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureTopazDiscovery$ = of(false);
@@ -374,8 +374,8 @@ describe('ContentProviderFactory ', () => {
       // Assert
       expect(provider).toEqual([
         topazElecContentProvider,
-        discoveryAssembliesContentProvider,  
-        assemblyLibraryContentProvider,   
+        discoveryAssembliesContentProvider,
+        assemblyLibraryContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
@@ -410,7 +410,7 @@ describe('ContentProviderFactory ', () => {
       expect(provider).toEqual([
         topazElecContentProvider,
         discoveryAssembliesContentProvider,
-        assemblyLibraryContentProvider,   
+        assemblyLibraryContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
@@ -445,7 +445,7 @@ describe('ContentProviderFactory ', () => {
       expect(provider).toEqual([
         discoveryNAElectricalProvider,
         discoveryAssembliesContentProvider,
-        assemblyLibraryContentProvider,           
+        assemblyLibraryContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
@@ -480,7 +480,7 @@ describe('ContentProviderFactory ', () => {
       // Assert
       expect(provider).toEqual([
         discoveryNAElectricalProvider,
-        discoveryAssembliesContentProvider,           
+        discoveryAssembliesContentProvider,
         mockItemLibraryContentProvider,
       ]);
     });
@@ -619,12 +619,11 @@ describe('ContentProviderFactory ', () => {
   describe('favoritesContentProviders$', () => {
     it('should unsubscribe', () => {
       const subject = TestBed.inject(ContentProviderFactory);
-      const unsubscribeSpy =  spyOn(subject.unsubscribe$, 'next');
+      const unsubscribeSpy = spyOn(subject.unsubscribe$, 'next');
 
       subject.ngOnDestroy();
 
       expect(unsubscribeSpy).toHaveBeenCalled();
     });
   });
-
 });

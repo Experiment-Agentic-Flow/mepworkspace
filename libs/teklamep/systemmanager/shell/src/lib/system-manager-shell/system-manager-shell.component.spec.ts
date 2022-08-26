@@ -25,9 +25,8 @@ import {
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { UserInfoState } from '@hcworkspace/teklamep/shared/state';
 import { Store } from '@ngrx/store';
-import { TeklamepSharedUserInfoModule, UserDetails } from '@hcworkspace/teklamep/shared/user-info';
+import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-info';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { BehaviorSubject } from 'rxjs';
 
 describe('SystemManagerShellComponent', () => {
@@ -52,9 +51,6 @@ describe('SystemManagerShellComponent', () => {
 
   let component: SystemManagerShellComponent;
   let fixture: ComponentFixture<SystemManagerShellComponent>;
-  let store: MockStore<{
-    userInfo: UserInfoState;
-  }>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -94,9 +90,6 @@ describe('SystemManagerShellComponent', () => {
         IdentifyService,
       ],
     }).compileComponents();
-    store = TestBed.inject<Store<{ userInfo: UserInfoState }>>(Store) as MockStore<{
-      userInfo: UserInfoState;
-    }>;
 
     fixture = TestBed.createComponent(SystemManagerShellComponent);
     TestBed.inject(AptrinsicService);
@@ -120,82 +113,27 @@ describe('SystemManagerShellComponent', () => {
       spyOn(JSON, 'parse');
       spyOn(component as any, 'populateLists');
       spyOn(component as any, 'getSelectedDiscipline');
+      spyOn(component as any, 'setupDataSharing');
       spyOn((component as any).dataManager, 'getAccessToken').and.returnValue(accessToken);
 
       component.ngOnInit();
 
       expect((component as any).dataManager.getAccessToken).toHaveBeenCalledTimes(1);
       expect((component as any).populateLists).toHaveBeenCalledTimes(1);
+      expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
       expect((component as any).getSelectedDiscipline).toHaveBeenCalledTimes(getDisciplineListCalledTime);
     });
 
-  using
-    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0])
-    .it('setupDataSharing', (consentValue, showModalCalls, gainsightCalls) => {
-      spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
-
-      spyOn((component as any).dataSharingService, 'showModal');
-
-      var spy = spyOn(component as any, 'setupGainsight');
-
-      (component as any).setupDataSharing();
-
-      expect(spy).toHaveBeenCalledTimes(gainsightCalls);
-      expect((component as any).dataSharingService.showModal).toHaveBeenCalledTimes(showModalCalls);
-    });
-
-  using.cases([true, 1], [false, 0]).it('setupDataSharing consent subscribe', (consentValue, gainsightCalls) => {
-    spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue('false');
-    (component as any).dataSharingService.consent = new BehaviorSubject(consentValue);
-
-    var setupSpy = spyOn(component as any, 'setupGainsight');
-    spyOn((component as any).aptrinsicService, 'shouldTrackData');
+  it('setupDataSharing', () => {
+    let emittedConsent = undefined;
+    (component as any).gainsightHelper.consent = new BehaviorSubject(true);
+    (component as any).gainsightHelper.consent.subscribe((consent: any) => (emittedConsent = consent));
+    const spy = spyOn((component as any).gainsightHelper, 'setupDataSharing');
 
     (component as any).setupDataSharing();
 
-    expect(setupSpy).toHaveBeenCalledTimes(gainsightCalls);
-    expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
-  });
-
-  it('setupDataSharing consent call bound object method', () => {
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setDataSharingConsent(param: string) {
-        return param;
-      },
-    };
-    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-    component.consent = false;
-    (component as any).dataSharingService.consent = new BehaviorSubject(false);
-
-    (component as any).setupDataSharing();
-
-    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
-  });
-
-  it('SetupGainsight', () => {
-    const testUserDetials: UserDetails = {
-      localization: 'en',
-      email: 'test@mock.com',
-      firstName: 'mockFirstName',
-      id: 'mockId',
-      lastName: 'mockLastName',
-    };
-    spyOn((component as any).identifyService, 'setupAptrinsic');
-
-    store.setState({
-      ...mockedState,
-      userInfo: { ...mockedState.userInfo, user: testUserDetials },
-    });
-    spyOn((component as any).userInfoStore, 'dispatch');
-    (component as any).setupGainsight();
-
-    expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
-      testUserDetials,
-      IdentifyService.defaultSMAccount,
-      'gainsightTestKey'
-    );
-    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalled();
+    expect(emittedConsent).toBeTruthy();
   });
 
   using
@@ -423,29 +361,30 @@ describe('SystemManagerShellComponent', () => {
       expect(window[component.boundObjectName].setContent).toHaveBeenCalledTimes(1);
     });
 
-    it('deleteWarningConfirmation - confirmation is true without bound object', () => {
+  it('deleteWarningConfirmation - confirmation is true without bound object', () => {
+    spyOn((component as any).dataManager, 'deleteSystemProperty');
+    spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue([
+      { name: 'testSystemName1', code: 'testSystemCode1' },
+    ]);
+    spyOn(component as any, 'onSelectSystemNameCode');
+    const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
 
-      spyOn((component as any).dataManager, 'deleteSystemProperty');
-      spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue([{ name: 'testSystemName1', code: 'testSystemCode1' }]);
-      spyOn(component as any, 'onSelectSystemNameCode');
-      const aptrinsicSpy = spyOn((component as any)?.aptrinsicService, 'aptrinsicTrack');
+    component.systemNameAndCodeList = systemNameCodeMock;
+    component.systemTypeList = systemTypeListMock;
+    component.disciplineList = disciplineListMock;
+    component.selectedSystemTypeIndex = 0;
+    component.selectedSystemNameCodeIndex = 0;
+    component.selectedDisciplineIndex = 0;
+    component.isDeleteWarningVisible = true;
 
-      component.systemNameAndCodeList = systemNameCodeMock;
-      component.systemTypeList = systemTypeListMock;
-      component.disciplineList = disciplineListMock;
-      component.selectedSystemTypeIndex = 0;
-      component.selectedSystemNameCodeIndex = 0;
-      component.selectedDisciplineIndex = 0;
-      component.isDeleteWarningVisible = true;
+    component.deleteWarningConfirmation(true);
 
-      component.deleteWarningConfirmation(true);
-
-      expect(aptrinsicSpy).toHaveBeenCalledTimes(1);
-      expect(component.isDeleteWarningVisible).toEqual(false);
-      expect((component as any).dataManager.deleteSystemProperty).toHaveBeenCalledTimes(1);
-      expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
-      expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(unselectIndex);
-    });
+    expect(aptrinsicSpy).toHaveBeenCalledTimes(1);
+    expect(component.isDeleteWarningVisible).toEqual(false);
+    expect((component as any).dataManager.deleteSystemProperty).toHaveBeenCalledTimes(1);
+    expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(1);
+    expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(unselectIndex);
+  });
 
   using
     .cases([false, 0, true], [true, 1, false])
@@ -545,7 +484,7 @@ describe('SystemManagerShellComponent', () => {
       spyOn((component as any).dataManager, 'updateSystemProperty');
       spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
       spyOn(window[component.boundObjectName], 'setContent');
-      spyOn((component as any).dataManager, 'getJSONDataAsString').and.returnValue("test");
+      spyOn((component as any).dataManager, 'getJSONDataAsString').and.returnValue('test');
 
       component.systemNameAndCodeList = expectedSystemNameCodeList;
       component.systemTypeList = systemTypeListMock;
@@ -870,8 +809,7 @@ describe('SystemManagerShellComponent - IT', () => {
   it('closeWindow', () => {
     component.boundObjectName = 'bndObjName';
     window[component.boundObjectName] = {
-      closeWindow() {
-      }
+      closeWindow() {},
     };
 
     const spyAptrinsic = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');

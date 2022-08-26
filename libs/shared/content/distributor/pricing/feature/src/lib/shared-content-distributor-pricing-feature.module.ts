@@ -6,6 +6,7 @@ import { PriceSettingsComponent } from './components/price-settings/price-settin
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { PricingResultsComponent } from './components/pricing-results/pricing-results.component';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -44,6 +45,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
     DxTooltipModule,
     SharedContentDistributorSharedLegacyUiModule,

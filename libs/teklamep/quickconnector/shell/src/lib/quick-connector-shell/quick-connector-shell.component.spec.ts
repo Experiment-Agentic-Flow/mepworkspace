@@ -16,9 +16,6 @@ import { using } from 'jasmine-test-cases';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
-import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
-import { UserInfoState } from '@hcworkspace/teklamep/shared/state';
-import { UserConfig } from '../user-config/user-config';
 import { BehaviorSubject } from 'rxjs';
 
 describe('QuickConnectorShellComponent', () => {
@@ -28,7 +25,6 @@ describe('QuickConnectorShellComponent', () => {
   let store: MockStore<{
     Solutions: SolutionsState;
     Error: ErrorState;
-    userInfo: UserInfoState;
   }>;
   const mockedState = {
     Error: {
@@ -41,9 +37,6 @@ describe('QuickConnectorShellComponent', () => {
     },
     ProductLines: {
       productLines: {},
-    },
-    userInfo: {
-      user: undefined,
     },
   };
 
@@ -97,7 +90,6 @@ describe('QuickConnectorShellComponent', () => {
       MockStore<{
         Solutions: SolutionsState;
         Error: ErrorState;
-        userInfo: UserInfoState;
       }>
     >(MockStore);
     fixture = TestBed.createComponent(QuickConnectorShellComponent);
@@ -123,50 +115,6 @@ describe('QuickConnectorShellComponent', () => {
     component.ngOnInit();
 
     expect(component.enablePrimaryButton).toEqual(false);
-  });
-
-  using
-    .cases(['true', 0, 1], ['false', 0, 0], ['', 1, 0])
-    .it('setupDataSharing', (consentValue, showModalCalls, gainsightCalls) => {
-      spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(consentValue);
-
-      spyOn((component as any).dataSharingService, 'showModal');
-
-      var spy = spyOn(component as any, 'setupGainsight');
-
-      (component as any).setupDataSharing();
-
-      expect(spy).toHaveBeenCalledTimes(gainsightCalls);
-      expect((component as any).dataSharingService.showModal).toHaveBeenCalledTimes(showModalCalls);
-    });
-
-  using.cases([true, 1], [false, 0]).it('setupDataSharing consent subscribe', (consentValue, gainsightCalls) => {
-    spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue('false');
-    (component as any).dataSharingService.consent = new BehaviorSubject(consentValue);
-
-    var setupSpy = spyOn(component as any, 'setupGainsight');
-    spyOn((component as any).aptrinsicService, 'shouldTrackData');
-
-    (component as any).setupDataSharing();
-
-    expect(setupSpy).toHaveBeenCalledTimes(gainsightCalls);
-    expect((component as any).aptrinsicService.shouldTrackData).toHaveBeenCalledWith(consentValue);
-  });
-
-  it('setupDataSharing consent call bound object method', () => {
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setDataSharingConsent(param: string) {
-        return param;
-      },
-    };
-    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-    component.consent = false;
-    (component as any).dataSharingService.consent = new BehaviorSubject(false);
-
-    (component as any).setupDataSharing();
-
-    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
   });
 
   using
@@ -213,47 +161,6 @@ describe('QuickConnectorShellComponent', () => {
       expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(handleErrorCalledTimes);
     });
 
-  it('SetupGainsight', () => {
-    const testUserDetials: UserDetails = {
-      localization: 'en',
-      email: 'test@mock.com',
-      firstName: 'mockFirstName',
-      id: 'mockId',
-      lastName: 'mockLastName',
-    };
-    spyOn((component as any).identifyService, 'setupAptrinsic');
-
-    store.setState({
-      ...mockedState,
-      userInfo: { ...mockedState.userInfo, user: testUserDetials },
-    });
-    spyOn((component as any).userInfoStore, 'dispatch');
-    (component as any).setupGainsight();
-
-    expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
-      testUserDetials,
-      IdentifyService.defaultQCAccount,
-      'gainsightTestKey'
-    );
-    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledTimes(1);
-  });
-
-  it('setupDataSharing consent call bound object method', () => {
-    component.boundObjectName = 'bndObjName';
-    window[component.boundObjectName] = {
-      setDataSharingConsent(param: string) {
-        return param;
-      },
-    };
-    spyOn(window[component.boundObjectName], 'setDataSharingConsent');
-    component.consent = false;
-    (component as any).dataSharingService.consent = new BehaviorSubject(false);
-
-    (component as any).setupDataSharing();
-
-    expect(window[component.boundObjectName].setDataSharingConsent).toHaveBeenCalledTimes(1);
-  });
-
   it('close window by place button', () => {
     const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
     component.alreadyClosed = false;
@@ -263,6 +170,18 @@ describe('QuickConnectorShellComponent', () => {
     expect(spy).toHaveBeenCalledTimes(1);
     expect(component.alreadyClosed).toBeTruthy();
   });
+
+  it('close window', () => {
+    const spy = spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
+    component.alreadyClosed = false;
+    component.consent = 'false';
+
+    component.closeWindow();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(component.alreadyClosed).toBeTruthy();
+  });
+
   [
     { alreadyClosedState: false, expectedCallTimes: 1 },
     { alreadyClosedState: true, expectedCallTimes: 0 },
@@ -275,5 +194,17 @@ describe('QuickConnectorShellComponent', () => {
 
       expect(spy).toHaveBeenCalledTimes(args.expectedCallTimes);
     });
+  });
+
+  it('setupDataSharing', () => {
+    let emittedConsent = undefined;
+    (component as any).gainsightHelper.consent = new BehaviorSubject(true);
+    (component as any).gainsightHelper.consent.subscribe((consent: any) => (emittedConsent = consent));
+    const spy = spyOn((component as any).gainsightHelper, 'setupDataSharing');
+
+    (component as any).setupDataSharing();
+
+    expect(spy).toHaveBeenCalled();
+    expect(emittedConsent).toBeTruthy();
   });
 });

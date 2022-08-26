@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ContactSelectComponent } from '@hcworkspace/shared/contacts/ui';
+import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { MantaEmailRequest, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { takeWhile } from 'rxjs/operators';
 

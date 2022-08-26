@@ -133,5 +133,120 @@ namespace MEP.automation.estimate.Helper.Estimates
       _estimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
       _estimatesPage.DoubleClickFirstEstimateDisplayed();
     }
+
+    public void CreateEstimateFromProjectPageNewProject(string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
+    {
+      _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
+
+      _estimatePopUpPage.EnterEstimateName(estimateName);
+
+      _estimatePopUpPage.EnterEstimateId(estimateId);
+
+      _estimatePopUpPage.SelectStatus(status);
+
+      submitDate = DateTime.Today.ToString("MM/dd/yyyy");
+      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
+
+      if (regionIndustry == "CHMech" || regionIndustry == "CHElec")
+      {
+        _estimatePopUpPage.SelectContentLanguage(contentLanguage);
+      }
+
+      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
+      {
+        _estimatePopUpPage.SelectLaborUnits(laborUnits);
+        _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
+      }
+
+      _estimatePopUpPage.SelectCreatNewProject();
+      _estimatePopUpPage.ClickCreateButton();
+    }
+
+    public void CancelEstimateFromProjectPageNewProject(string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
+    {
+      _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
+
+      _estimatePopUpPage.EnterEstimateName(estimateName);
+
+      _estimatePopUpPage.EnterEstimateId(estimateId);
+
+      _estimatePopUpPage.SelectStatus(status);
+
+      submitDate = DateTime.Today.ToString("MM/dd/yyyy");
+      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
+
+      if (regionIndustry == "CHMech" || regionIndustry == "CHElec")
+      {
+        _estimatePopUpPage.SelectContentLanguage(contentLanguage);
+      }
+
+      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
+      {
+        _estimatePopUpPage.SelectLaborUnits(laborUnits);
+        _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
+      }
+
+      _estimatePopUpPage.SelectCreatNewProject();
+
+      _estimatePopUpPage.ClickCancelButton();
+    }
+
+    public void CreateEstimateFromProjectPageSelectExistingProject(string projectName, string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
+    {
+      _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
+
+      _estimatePopUpPage.EnterEstimateName(estimateName);
+
+      _estimatePopUpPage.EnterEstimateId(estimateId);
+
+      _estimatePopUpPage.SelectStatus(status);
+
+      submitDate = DateTime.Today.ToString("MM/dd/yyyy");
+      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
+
+      if (regionIndustry == "CHMech" || regionIndustry == "CHElec")
+      {
+        _estimatePopUpPage.SelectContentLanguage(contentLanguage);
+      }
+
+      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
+      {
+        _estimatePopUpPage.SelectLaborUnits(laborUnits);
+        _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
+      }
+
+      _estimatePopUpPage.SelectProject(projectName);
+      _estimatePopUpPage.ClickCreateButton();
+    }
+
+    public void CancelEstimateFromProjectPageSelectExistingProject(string projectName, string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
+    {
+      
+      _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
+
+      _estimatePopUpPage.EnterEstimateName(estimateName);
+
+      _estimatePopUpPage.EnterEstimateId(estimateId);
+
+      _estimatePopUpPage.SelectStatus(status);
+
+      submitDate = DateTime.Today.ToString("MM/dd/yyyy");
+      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(submitDate);
+
+      if (regionIndustry == "CHMech" || regionIndustry == "CHElec")
+      {
+        _estimatePopUpPage.SelectContentLanguage(contentLanguage);
+      }
+
+      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
+      {
+        _estimatePopUpPage.SelectLaborUnits(laborUnits);
+        _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
+      }
+
+      _estimatePopUpPage.SelectProject(projectName);
+
+      _estimatePopUpPage.ClickCancelButton();
+    }
   }
 }
