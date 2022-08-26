@@ -17,7 +17,7 @@ const getAllEstimates = createSelector(
   getEstimatesState,
   getLoaded,
   (state: EstimatesState, isLoaded) => {
-    return isLoaded ? state.list : [];
+    return isLoaded ? state.estimateList : [];
   }
 );
 
