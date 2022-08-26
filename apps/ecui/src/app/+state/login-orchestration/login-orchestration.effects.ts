@@ -5,8 +5,12 @@ import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-plat
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import * as OrchestrationActions from '../orchestration.actions';
+import { ROUTE_PATHS } from '../../app.constants';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -16,7 +20,7 @@ export class LoginOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(LicenseActions.sameCustomerSelection),
-        tap(() => this.router.navigate(['libraries']))
+        tap(() => this.router.navigate([ROUTE_PATHS.LIBRARIES]))
       ),
     { dispatch: false }
   );
@@ -44,7 +48,7 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => LicenseActions.loadInitialFeatureFlags())
+      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), new RequestLoadUserSettings(), loadScales()])
     )
   );
 
@@ -62,7 +66,7 @@ export class LoginOrchestrationEffects {
         // ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
         LicenseActions.loadInitialFeatureFlagsSuccess
       ),
-      switchMap((action) => [LoginOrchestrationActions.sendGainsightInfo()])
+      mergeMap((action) => [LoginOrchestrationActions.sendGainsightInfo(), OrchestrationActions.doWorkBehindFeatureFlag()])
     )
   );
 

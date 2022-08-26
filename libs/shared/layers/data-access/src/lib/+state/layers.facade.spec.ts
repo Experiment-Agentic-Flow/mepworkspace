@@ -46,6 +46,10 @@ describe('LayersFacade', () => {
     store = TestBed.inject(Store) as MockStore<LayersPartialState>;
   });
 
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
   it('should be created', () => {
     const subject = TestBed.inject(LayersFacade);
     expect(subject).toBeTruthy();

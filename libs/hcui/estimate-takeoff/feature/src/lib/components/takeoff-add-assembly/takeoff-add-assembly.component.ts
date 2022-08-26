@@ -10,6 +10,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
@@ -37,7 +38,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
-  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCommitted = new EventEmitter<TakeoffCommittedEventArgs>();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() takeoffQuantitiesCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
 
@@ -63,6 +64,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   assemblyType$ = this.assemblyTypeChanges.asObservable();
   isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
+  userName: string;
+  shouldSaveAnnotation: boolean = false;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -179,7 +182,9 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     });
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+      .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
+
+    this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
   }
 
   ngAfterViewInit() {
@@ -257,12 +262,19 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
       if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+        if (!this.currentAnnotation.user) {
+          this.currentAnnotation.user = {
+            id: this.userId,
+            name: this.userName,
+          };
+        }
         this.estimateTakeoffFacade.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
       } else {
+        this.shouldSaveAnnotation = this.annotationGroupId != null ? true : false;
         this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
-      }      
+      }
 
-      this.takeoffCommitted.emit();
+      this.takeoffCommitted.emit({ shouldSaveAnnotation: this.shouldSaveAnnotation });
       this.startAssemblyCommitSuccessStream();
       this.startAssemblyCommitFailureStream();
     } catch (error) {

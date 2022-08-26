@@ -315,7 +315,8 @@
                           [isHorizontal]="false"
                           maxTextWidth="320px"
                           [title]="'No Estimate Item Selected'"
-                          [innerText]="'Select anywhere within an estimate item row to show its formula.'">
+                          [innerText]="'Select anywhere within an estimate item row to show its formula.'"
+                          [backgroundColor]="transparent">
                         </twineworkspace-empty-state>
                       </div>
                     </ng-template>
@@ -478,6 +479,13 @@
     [gridOptions]="gridOptions"
     (close)="closeGridOptionsModal($event)"
   ></grid-options-popup>
+</twineworkspace-bs-component-modal>
+
+<twineworkspace-bs-component-modal [id]="'table-modal'" #tableModal [style]="tableModalStyle">
+  <table-popup
+    #tablePopup
+    (close)="closeTableModal($event)"
+  ></table-popup>
 </twineworkspace-bs-component-modal>
 
 <twineworkspace-bs-component-modal [id]="'reprice-dialog'" [backgroundColor]="'#F3F3F7'"

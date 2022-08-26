@@ -1,6 +1,7 @@
 //import { UserDto } from "common/dto/User"
 import { UserDto } from './User';
 import { BaseInputLogic } from '@hcworkspace/ecui/ui-common';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 export enum EmailInputState {
   none,
@@ -32,7 +33,7 @@ export class SearchPersonLogic extends BaseInputLogic {
     input = input.trim();
     if (input === '' || this.lowerFullnames.length === 0) return;
 
-    const lp = input.toLowerCase();
+    const lp = FieldUtils.toLocaleLowerCase(input);
     for (let i = 0; i < this.members.length; i++) {
       if (this.lowerFullnames[i].indexOf(lp) > -1) found.push(this.members[i]);
     }
