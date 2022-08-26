@@ -110,13 +110,14 @@ export class RepriceCostLibraryItem {
             columnHeadersLogic: this.deletedItemColumnHeadersLogic,
             deletedItemMessage: this.translation.translate<string>("estimates.estimate.deletedItemPopup.deletedItemMessage"),
             titleText: this.translation.translate<string>("insertColumns.repriceCostLibraryItemTitle"),
-            confirmButton:"Continue",cancelButton:"Cancel"
+            confirmButton:this.translation.translate<string>("continueButton"),
+            cancelButton:this.translation.translate<string>("cancelButton")
           };
         modalAdapter.init(deletedData);
         modalAdapter.show();
         modalAdapter.confirmClicked = ()=>{
           modalAdapter.hide();
-          this.updateItems(data);
+          if (this.items) this.updateItems(data);
         }
         modalAdapter.cancelClicked=()=>{
           modalAdapter.hide();
@@ -143,7 +144,7 @@ export class RepriceCostLibraryItem {
     }
 
     if (wbsItemFieldNames.length > 0 || otherFieldNames.length > 0) {
-      if (this.items) {
+    //  if (this.items) {
         for (let ei = 0; ei < this.estimateItems.length; ei++) {
           this.itemPatches = new JsonPatch();
           this.itemRepriced = false;
@@ -174,7 +175,7 @@ export class RepriceCostLibraryItem {
           }
         
         }
-      }
+      //}
     }
     this.estimateItemIndexObservable$.subscribe((index) => {
       if (this.estimateItems && this.estimateItems[index]) {
