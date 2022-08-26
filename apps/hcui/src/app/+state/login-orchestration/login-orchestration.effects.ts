@@ -6,14 +6,16 @@ import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
-  AppSettingsActionTypes,
-  LoadCompanySettings,
-  CompanySettingsLoaded,
-  ClearCompanySettings,
-  CompanySettingsSaved,
-  UpdateCompanySettingsLoading,
-  SaveCompanyWbsForest,
-} from '@hcworkspace/application-settings';
+  loadApplicationSettings,
+  loadApplicationSettingsSuccess,
+  clearApplicationSettings,
+  saveApplicationSettingsSuccess,
+  updateApplicationSettingsLoading,
+  saveApplicationWbsForest,
+  saveApplicationWbsForestSuccess,
+  applicationSettingsFailure,
+  selectRegionForApplicationSettings,
+} from '@hcworkspace/shared/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import {
@@ -99,8 +101,8 @@ export class LoginOrchestrationEffects {
 
   applicationSettingsError$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.FeatureFlagError, AppSettingsActionTypes.ApplicationSettingsError),
-      switchMap(() => of(new UpdateCompanySettingsLoading(false))),
+      ofType(LicenseActionTypes.FeatureFlagError, applicationSettingsFailure),
+      switchMap(() => of(updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))),
       tap(() => this.router.navigate(['apiError']))
     )
   );
@@ -168,13 +170,13 @@ export class LoginOrchestrationEffects {
   clearCompanySettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActionTypes.LicenseCheckedOut),
-      map(() => new ClearCompanySettings())
+      map(() => clearApplicationSettings())
     )
   );
 
   checkSessionAcquired$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AppSettingsActionTypes.ClearCompanySettings),
+      ofType(clearApplicationSettings),
       map(() => new GetSession())
     )
   );
@@ -189,14 +191,14 @@ export class LoginOrchestrationEffects {
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-      map(() => new LoadCompanySettings())
+      map(() => loadApplicationSettings())
     )
   );
 
   selectRegion$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AppSettingsActionTypes.SelectRegionForCompanySettings),
+        ofType(selectRegionForApplicationSettings),
         tap(() => this.router.navigate(['region']))
       ),
     { dispatch: false }
@@ -204,14 +206,11 @@ export class LoginOrchestrationEffects {
 
   fetchFlagsByRegion$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<CompanySettingsLoaded | CompanySettingsSaved>(
-        AppSettingsActionTypes.CompanySettingsLoaded,
-        AppSettingsActionTypes.CompanySettingsSaved
-      ),
+      ofType(loadApplicationSettingsSuccess, saveApplicationSettingsSuccess),
       mergeMap((action) => [
         OrchestrationActions.sendGainsightInfo(),
-        new LoadFeatureFlagsByGroup(action.payload.region),
-        new UpdateCompanySettingsLoading(true),
+        new LoadFeatureFlagsByGroup(action.applicationSettings.region),
+        updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       ])
     )
   );
@@ -222,7 +221,7 @@ export class LoginOrchestrationEffects {
       tap(() => {
         this.router.navigate(['projects']);
       }),
-      switchMap(() => of(new UpdateCompanySettingsLoading(false)))
+      switchMap(() => of(updateApplicationSettingsLoading({ isApplicationSettingsPending: false })))
     )
   );
 
@@ -332,7 +331,7 @@ export class LoginOrchestrationEffects {
         companySettingsToUpdate.estimationSettings = {
           wbsForestId: action.wbsTreeResponse.forestId,
         };
-        return new SaveCompanyWbsForest(companySettingsToUpdate);
+        return saveApplicationWbsForest(companySettingsToUpdate);
       })
     )
   );
@@ -346,14 +345,14 @@ export class LoginOrchestrationEffects {
         companySettingsToUpdate.estimationSettings = {
           wbsForestId: action.forestId,
         };
-        return new SaveCompanyWbsForest(companySettingsToUpdate);
+        return saveApplicationWbsForest(companySettingsToUpdate);
       })
     )
   );
 
   saveCompanyWbsForestSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AppSettingsActionTypes.SaveCompanyWbsForestSuccess),
+      ofType(saveApplicationWbsForestSuccess),
       map(() => WbsActions.checkAdditionalTreesForForest())
     )
   );
