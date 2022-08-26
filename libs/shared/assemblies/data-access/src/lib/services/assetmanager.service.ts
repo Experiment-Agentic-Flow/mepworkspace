@@ -16,13 +16,18 @@ export class AssetManagerService {
   }
 
   addItem(topazItem: TopazItem, item: AssemblyItem, metadata?: Map<string, string> | undefined) {
-    const id = this.assetManager.addItem(topazItem, metadata);
+    this.assetManager.addItem(topazItem, metadata);
+    //get the item id from subscribing
+    const id = '';
     const assemblyItem = { ...item, id }; //workaround to have in assemblyItem the correct id. This part will be completely changed after npm update
     return of(assemblyItem);
   }
 
   deleteItem(id: string): Observable<boolean> {
-    return of(this.assetManager.deleteItem(id));
+    this.assetManager.deleteItem(id).then((value) => {
+      return of(value);
+    });
+    return of(false);
   }
 
   getItems() {
