@@ -214,7 +214,8 @@ export class AlertSetupComponent implements OnInit {
 
   submit(){
     this.stateService.showModalProgress('Submitting Alert...');
-    const editing = this.alert.name !== null;
+    const editing = this.alert.name !== undefined;
+
     const alert = this.processNewAlert();
     if(editing){
       this.alertsService.editAlert(alert).subscribe((response: ResponseModel<string>) => {
@@ -223,7 +224,6 @@ export class AlertSetupComponent implements OnInit {
         this.returnEvent.emit(alert);
       },
       (err) => this.errorService.navigateToErrorPage());
-
     }
     else{
       this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
