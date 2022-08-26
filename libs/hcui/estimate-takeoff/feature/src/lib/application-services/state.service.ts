@@ -46,6 +46,7 @@ export abstract class StateService {
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
+  abstract userName$: Observable<string>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);

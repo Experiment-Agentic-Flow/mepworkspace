@@ -85,7 +85,7 @@ test.describe('Element Selector edit tests', () => {
   });
 
   test('Test if fittings filter is set correctly', async () => {
-    const fittingFilterInput = await pageObject.getFittingFilterInput();
+    const fittingFilterInput = await pageObject.getFilterInput(pageObject.fittingId);
 
     expect(await fittingFilterInput.inputValue()).toBe('Tee');
   });

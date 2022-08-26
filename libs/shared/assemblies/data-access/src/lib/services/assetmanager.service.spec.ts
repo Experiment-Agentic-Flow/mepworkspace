@@ -1,30 +1,28 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { IAssetManager,Item, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { IAssetManager, Item, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssetManagerService } from './assetmanager.service';
-import { of } from 'rxjs';
-import { Web3DViewer } from '@technology/web3d';
 
 describe('AssetManagerService', () => {
   beforeEach(() => {
     const config: AssembliesConfig = {} as any;
     const assetManager: IAssetManager = {
-      createAssembly() { },
-      addItem(topazItem: TopazItem, metadata?: Map<string, string>) { },
-      updateItem(itemId: string, metadata: Map<string, string>) { },
-      deleteItem(itemId: string) { },
-      getItems() { },
-      getItem(id: string) { },
-      getCurrentAssemblyFromInMemoryDB(assemblyName: string, userName: string) { },
-      openAssembly(id: string, accessToken: string) { },
-      saveAssembly(name: string, folderPath: string, userName: string, accessToken: string) { },
-      clearInMemoryDatabase() { },
-      initWeb3d() { },
-      fitGridToView() { },
-      subscribeItemDeleted(callback: (id: string) => void){},
-      subscribeItemInserted(callback: (assemblyItem: Item) => void){}
+      createAssembly() {},
+      addItem(topazItem: TopazItem, metadata?: Map<string, string>) {},
+      updateItem(itemId: string, metadata: Map<string, string>) {},
+      deleteItem(itemId: string) {},
+      getItems() {},
+      getItem(id: string) {},
+      getCurrentAssemblyFromInMemoryDB(assemblyName: string, userName: string) {},
+      openAssembly(id: string, accessToken: string) {},
+      saveAssembly(name: string, folderPath: string, userName: string, accessToken: string) {},
+      clearInMemoryDatabase() {},
+      initWeb3d() {},
+      fitGridToView() {},
+      subscribeItemDeleted(callback: (id: string) => void) {},
+      subscribeItemInserted(callback: (assemblyItem: Item) => void) {},
     } as IAssetManager;
 
     TestBed.configureTestingModule({
@@ -66,35 +64,44 @@ describe('AssetManagerService', () => {
     expect(result.length > 0);
   });
 
-  // it('should add the item', () => {
-  //   const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
-  //   const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-  //   spyOn(assetManagerConfig, 'addItem').and.returnValue('id');
+  it('should add the item', () => {
+    const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+    const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+    spyOn(assetManagerConfig, 'addItem').and.returnValue('id');
 
-  //   const result = [];
-  //   const topazItem = { binaryUrl: 'binaryUrl', id: '121', name: 'name', owner: 'owner', creationDate: new Date().toDateString() };
-  //   const item = {
-  //     itemDescription: 'Item description 1',
-  //     id: '123',
-  //     size: '1/2',
-  //     base: 'Cnt',
-  //     quantity: 5,
-  //     price: 250,
-  //     labor: 12,
-  //     priceLaborUnit: 10,
-  //   };
-  //   const metadata: Map<string, any> = new Map();
-  //   metadata.set('itemDescription', 'Item description 1');
-  //   metadata.set('size', '1/2');
-  //   metadata.set('base', 'Cnt');
-  //   metadata.set('quantity', 5);
-  //   metadata.set('price', 250);
-  //   metadata.set('labor', 12);
-  //   metadata.set('priceLaborUnit', 10);
+    const result = [];
+    const topazItem = {
+      binaryUrl: 'binaryUrl',
+      id: '121',
+      name: 'name',
+      owner: 'owner',
+      creationDate: new Date().toDateString(),
+    };
+    const item = {
+      itemDescription: 'Item description 1',
+      id: '123',
+      size: '1/2',
+      base: 'Cnt',
+      quantity: 5,
+      price: 250,
+      labor: 12,
+      priceLaborUnit: 10,
+      topazId: '121',
+    };
+    const metadata: Map<string, any> = new Map();
+    metadata.set('itemDescription', 'Item description 1');
+    metadata.set('size', '1/2');
+    metadata.set('base', 'Cnt');
+    metadata.set('quantity', 5);
+    metadata.set('price', 250);
+    metadata.set('labor', 12);
+    metadata.set('priceLaborUnit', 10);
+    metadata.set('topazId', '121');
 
-  //   assembliesService.addItem(topazItem, item, metadata).subscribe((res) => result.push(res));
-  //   expect(result[0]).toEqual(item);
-  // });
+    assembliesService.addItem(topazItem, item, metadata).subscribe((res) => result.push(res));
+    const expectedResult = { ...item, id: 'id' };
+    expect(result[0]).toEqual(expectedResult);
+  });
 
   it('should return the assembly when getAssembly is called', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);

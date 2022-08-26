@@ -25,7 +25,7 @@ describe('SolutionDetailsComponent', () => {
   let component: SolutionDetailsComponent;
   let fixture: ComponentFixture<SolutionDetailsComponent>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach((() => {
     TestBed.configureTestingModule({
       declarations: [SolutionDetailsComponent],
       imports: [

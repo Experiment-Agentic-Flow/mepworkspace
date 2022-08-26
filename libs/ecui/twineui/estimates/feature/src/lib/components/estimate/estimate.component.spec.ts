@@ -371,7 +371,7 @@ describe('EstimateComponent', () => {
     const result: any = {};
     const eiSvc = TestBed.inject(EstimateItemService);
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
-    const spy = spyOn(eiSvc, 'batchadd').and.returnValue(of() as any);
+    const spy = spyOn(eiSvc, 'batchaddOldTakeoffService').and.returnValue(of() as any);
 
     component.gotEstimate('1');
 
