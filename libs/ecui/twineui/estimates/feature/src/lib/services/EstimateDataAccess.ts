@@ -92,7 +92,7 @@ export class EstimateDataAccess {
     if (this.estimateItemService && trackableChanges.length) {
       const tcPayloads = trackableChanges.map(tc => JSON.stringify(tc));
       
-      this.estimateItemService.addEstimateItem(tcPayloads).subscribe(dto => {
+      this.estimateItemService.addEstimateItems(tcPayloads).subscribe(dto => {
           console.log("updated history", dto);
       },
       error => {
@@ -288,7 +288,7 @@ export class EstimateDataAccess {
           });
 
           // update uses batchadd at the moment
-          this.estimateItemService.batchadd(dtos).subscribe(result => {
+          this.estimateItemService.batchaddOldTakeoffService(dtos).subscribe(result => {
             this.updateEstimateModifiedDate();
             this.writeToHistory(tcus);
             this.doneBatch(ChangeType.Update, dtos.length, completed, typeId);
@@ -571,7 +571,7 @@ export class EstimateDataAccess {
             dtos.push(dto);
           });
 
-          this.estimateItemService.batchadd(dtos).subscribe(result => {
+          this.estimateItemService.batchaddOldTakeoffService(dtos).subscribe(result => {
               if (result) {
                 this.updateEstimateModifiedDate();
 
