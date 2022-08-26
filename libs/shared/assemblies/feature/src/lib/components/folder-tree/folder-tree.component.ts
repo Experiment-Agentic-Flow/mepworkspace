@@ -13,8 +13,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+import { AssemblyBuilderService } from '../../services/assembly-builder.service';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -34,11 +35,13 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
   isSpinnerVisible = false;
   noDataText = '';
+  folderIdsToExpand: string[] = [];
 
   constructor(
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
-    private confirmationDialog: ConfirmationDialog
+    private confirmationDialog: ConfirmationDialog,
+    private assemblyBuilderService: AssemblyBuilderService
   ) {}
 
   ngOnInit() {
@@ -53,7 +56,20 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
         }),
       });
     });
+
     this.setToolbarItems();
+
+    combineLatest([
+      this.assemblyBuilderService.closeAssemblyBuilder$,
+      this.assembliesFacade.folders$,
+      this.assembliesFacade.selectedFolder$,
+    ])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([close, folders, selectedFolder]) => {
+        if (close) {
+          this.assemblyBuilderService.closeAssemblyBuilder(false);
+        }
+      });
   }
 
   onContentReady() {
@@ -155,22 +171,22 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
       : this.assembliesFacade.createFolder(newFolderData.folderName, this.selectedFolder.value.id, addToState);
   }
 
-  deleteSelectedFolder(assemblyFolderToDetele: AssemblyFolder) {
+  deleteSelectedFolder(assemblyFolderToDelete: AssemblyFolder) {
     const deleteDialog = this.confirmationDialog.deleteConfirmation(
       this.translocoService.translate('assemblies.assembliesFoldersTree.permanentlyDeleteFolder')
     );
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
-        this.deleteSelectedFolderAction(assemblyFolderToDetele);
+        this.deleteSelectedFolderAction(assemblyFolderToDelete);
       }
     });
   }
 
-  deleteSelectedFolderAction(assemblyFolderToDetele: AssemblyFolder) {
+  deleteSelectedFolderAction(assemblyFolderToDelete: AssemblyFolder) {
     this.treeList.instance.deselectAll();
     this.selectedFolder.next(null);
-    this.assembliesFacade.deleteFolder(assemblyFolderToDetele.id);
+    this.assembliesFacade.deleteFolder(assemblyFolderToDelete.id);
   }
 
   onClosePopup() {

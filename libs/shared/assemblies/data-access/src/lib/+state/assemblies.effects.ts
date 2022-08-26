@@ -14,6 +14,18 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 
 @Injectable()
 export class AssembliesEffects {
+
+  constructor(
+    private readonly actions$: Actions,
+    private assetManagerService: AssetManagerService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+    private assembliesService: AssembliesService,
+    private assembliesFacade: AssembliesFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private router: Router
+  ) {}
+
   loadFolders$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.loadFolders),
@@ -202,15 +214,4 @@ export class AssembliesEffects {
       })
     )
   );
-
-  constructor(
-    private readonly actions$: Actions,
-    private assetManagerService: AssetManagerService,
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private assembliesService: AssembliesService,
-    private assembliesFacade: AssembliesFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private router: Router
-  ) {}
 }
