@@ -2,8 +2,10 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ApplicationSettingsPartialState } from './application-settings.reducer';
 import * as ApplicationSettingsActions from './application-settings.actions';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, MeasurementUnits } from '@hcworkspace/shared/application-settings/model';
 import { applicationSettingsQuery } from './application-settings.selectors';
+import { SetDefaultMeasurementUnits } from '@hcworkspace/application-settings';
+
 @Injectable()
 export class ApplicationSettingsFacade {
   applicationSettings$ = this.store.select(applicationSettingsQuery.getApplicationSettings);
@@ -21,6 +23,10 @@ export class ApplicationSettingsFacade {
     this.store.dispatch(
       ApplicationSettingsActions.buildApplicationSettings({ applicationSettings: applicationSettings })
     );
+  }
+
+  setDefaultMeasurementUnits(measurementUnits: MeasurementUnits) {
+    this.store.dispatch(new SetDefaultMeasurementUnits(measurementUnits));
   }
 
   constructor(private store: Store<ApplicationSettingsPartialState>) {}
