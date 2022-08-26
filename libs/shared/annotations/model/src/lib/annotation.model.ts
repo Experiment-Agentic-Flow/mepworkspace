@@ -129,7 +129,7 @@ export interface AnnotationPropertiesToUpdate {
   baseVertexStroke?: string;
   baseFill?: string;
   baseStrokeDashArray?: string;
-  strokeWidth?: any;
+  strokeWidth?: number;
   styleId?: string;
   pointText?: string;
   circleStyle?: string;
