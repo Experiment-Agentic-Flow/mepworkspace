@@ -1,7 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.graphicalTakeoff.Pages;
 using System;
-using System.Threading;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -25,7 +24,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       RotationOption rotationOption, int customRotationEndValue, int customRotationStartValue, int intervalSliderValue)
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar(annotationType);
-      Thread.Sleep(1500);
 
       switch (sidePanelOption)
       {
@@ -59,7 +57,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
             {
             _graphicalTakeoffAutoCountPage.CustomRotationEndDegreesSlide(customRotationEndValue);
             _graphicalTakeoffAutoCountPage.CustomRotationStartDegreesSlide(customRotationStartValue);
-            Thread.Sleep(1000);
             _graphicalTakeoffAutoCountPage.IntervalDegreesSlide(intervalSliderValue);
             }
       _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();

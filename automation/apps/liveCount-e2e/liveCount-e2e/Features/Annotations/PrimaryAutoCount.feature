@@ -1,13 +1,12 @@
 @PrimarySearchAutoCount
 Feature: New Primary AutoCount search create and delete
 
-@basicPrimarySearchAutoCount
-Scenario: Create new Primary AutoCount search with default layer, style and using original rotation
+@basicPrimarySearchAutoCountOriginalRotationFiftyDegreesConfidence
+Scenario: Create new Primary AutoCount search with default layer, style and using original rotation with fifty degrees confidence
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator creates a new Primary AutoCount search with default layer and style
-  And the estimator draws search result
+  When the estimator creates a new Primary AutoCount search with default layer, style and using original rotation with fifty degrees confidence
   Then the estimator validates the search name and count 
 
       Examples: 
@@ -16,12 +15,11 @@ Scenario: Create new Primary AutoCount search with default layer, style and usin
     | LcSelenium     | Metric (centimeters, meters) |
 
 @ignore 
-Scenario: Create new Primary AutoCount search with default layer, style and using 90 degrees rotation
+Scenario: Create new Primary AutoCount search with default layer, style and using nine degrees rotation with fifty degrees confidence
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator creates a new Primary AutoCount search with default layer and style
-  And the estimator draws search result
+  When the estimator creates a new Primary AutoCount search with default layer, style and using nine degrees rotation with fifty degrees confidence
   Then the estimator validates the search name and count 
 
       Examples: 
@@ -31,11 +29,10 @@ Scenario: Create new Primary AutoCount search with default layer, style and usin
 
 @ignore 
 Scenario: Create new Primary AutoCount search with default layer, style and using custom rotation
-  Given the estimator user for <regionIndustry> has logged in
+  Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator creates a new Primary AutoCount search with default layer and style
-  And the estimator draws search result
   Then the estimator validates the search name and count
 
       Examples: 
@@ -49,7 +46,6 @@ Scenario: Create new Primary AutoCount search with custom layer, style and using
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator creates a new Primary AutoCount search with custom layer and style
-  And the estimator draws search result
   Then the estimator validates the search name and count
 
       Examples: 
@@ -63,7 +59,6 @@ Scenario: Create new Primary AutoCount search with custom layer, style and using
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator creates a new Primary AutoCount search with custom layer and style
-  And the estimator draws search result
   Then the estimator validates the search name and count
 
       Examples: 
@@ -77,7 +72,6 @@ Scenario: Create new Primary AutoCount search with custom layer, style and using
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator creates a new Primary AutoCount search with custom layer and style
-  And the estimator draws search result
   Then the estimator validates the search name and count
 
       Examples: 

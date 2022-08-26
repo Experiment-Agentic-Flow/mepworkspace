@@ -3,6 +3,7 @@ using MEP.automation.core.Pages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -35,6 +36,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _autoCountSidePanelPrimarySearchName = By.Id("searchItemNameContainer");
     private By _autoCountSidePanelPrimarySearchCount = By.Id("searchItemMatches");
 
+    // IReadOnlyCollection<IWebElement> elements
+    private IReadOnlyCollection<IWebElement> autoCountSidePanelPrimarySearchName => WebDriver.FindElements(_autoCountSidePanelPrimarySearchName);
+    private IReadOnlyCollection<IWebElement> autoCountSidePanelPrimarySearchCount => WebDriver.FindElements(_autoCountSidePanelPrimarySearchCount);
+
     // IWebElement elements
     private IWebElement newSearchAutoCountButton => WebDriver.FindElement(_newSearchAutoCountButton);
     private IWebElement repeatSearchAutoCountButton => WebDriver.FindElement(_repeatSearchAutoCountButton);
@@ -46,8 +51,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement customRotationStartSlide => WebDriver.FindElement(_customRotationStartSlide);
     private IWebElement intervalSlider => WebDriver.FindElement(_intervalSlider);
     private IWebElement createSearchButtonModalAutoCount => WebDriver.FindElement(_createSearchButtonModalAutoCount);
-    private IWebElement autoCountSidePanelPrimarySearchName => WebDriver.FindElements(_autoCountSidePanelPrimarySearchName)[1];
-    private IWebElement autoCountSidePanelPrimarySearchCount => WebDriver.FindElements(_autoCountSidePanelPrimarySearchCount)[1];
+    //private IWebElement autoCountSidePanelPrimarySearchName => WebDriver.FindElements(_autoCountSidePanelPrimarySearchName)[1];
+    //private IWebElement autoCountSidePanelPrimarySearchCount => WebDriver.FindElements(_autoCountSidePanelPrimarySearchCount)[1];
 
     // Methods
     public void ClickNewSearchAutoCountButton() => ActionsHelper.Click(newSearchAutoCountButton);
@@ -80,8 +85,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.ClickOnMatchingText(itemToSelectInRotationOptionDropdown, rotationOptionText, elementNames: new List<IWebElement>());
     }
     public void ClickCreateSearchButtonModalAutoCount() => ActionsHelper.Click(createSearchButtonModalAutoCount);
-    public string ReturnTextAutoCountSearchName() => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchName, _autoCountSidePanelPrimarySearchName);
-    public string ReturTextnAutoCountSearchCount() => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchCount, _autoCountSidePanelPrimarySearchCount);
+    //public string ReturnTextAutoCountSearchName(string autoCountPrimarySearchNameIndex) => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchName, _autoCountSidePanelPrimarySearchName);
+    //public string ReturTextAutoCountSearchCount(string autoCountPrimarySearchCountIndex) => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchCount, _autoCountSidePanelPrimarySearchCount);
+    public string ReturnTextAutoCountSearchName(int autoCountPrimarySearchNameIndex) => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchName.ElementAt(autoCountPrimarySearchNameIndex), _autoCountSidePanelPrimarySearchName);
+    public string ReturTextAutoCountSearchCount(int autoCountPrimarySearchCountIndex) => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchCount.ElementAt(autoCountPrimarySearchCountIndex), _autoCountSidePanelPrimarySearchCount);
+    public string WaitForReturnedAutoCountSearchResult(int index) => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchCount.ElementAt(index), _autoCountSidePanelPrimarySearchCount);
+
     public void SliderConfidencePercent(int confidenceSliderValue)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
