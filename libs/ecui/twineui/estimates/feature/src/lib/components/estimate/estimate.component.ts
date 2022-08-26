@@ -3054,7 +3054,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "repriceModal");
     if (modalAdapter) {
       if (event) {
+        this.estimateIsLoading = true;
         modalAdapter.confirmClicked(event);
+        setTimeout(() => {
+          this.estimateIsLoading = false;
+        }, 1);
+
       }
       else {
         modalAdapter.cancelClicked();
