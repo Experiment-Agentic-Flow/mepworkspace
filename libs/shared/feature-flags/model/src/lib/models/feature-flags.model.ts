@@ -64,6 +64,7 @@ export interface IFeatureToggle {
   Twine_2DTO: boolean;
   TruEst_LC_DetachedWindowSelect: boolean;
   TruEst_DEV_NodeSolver: boolean;
+  SX_DEV_Digital_Orders: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -141,6 +142,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DetachedWindowSelect: boolean;
   Twine_WBSQuantities: boolean;
   TruEst_DEV_NodeSolver: boolean;
+  SX_DEV_Digital_Orders: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -218,4 +220,5 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_WBSQuantities: false,
   TruEst_LC_DetachedWindowSelect: false,
   TruEst_DEV_NodeSolver: false,
+  SX_DEV_Digital_Orders: false,
 };
