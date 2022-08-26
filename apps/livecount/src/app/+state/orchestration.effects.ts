@@ -28,7 +28,7 @@ import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationFacade } from './orchestration.facade';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
 import { TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
@@ -224,7 +224,7 @@ export class OrchestrationEffects {
           this.mepAuthenticateFacade.sessionToken$,
           this.licenseFacade.license$,
           this.customerFacade.customer$,
-          this.appSettingsFacade.companySettings$
+          this.appSettingsFacade.applicationSettings$
         ),
         map(([_, sessionToken, license, customer, companySettings]) => {
           const userFields = new GainsightUser();

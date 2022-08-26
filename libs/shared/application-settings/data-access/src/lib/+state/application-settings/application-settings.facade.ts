@@ -4,7 +4,6 @@ import { ApplicationSettingsPartialState } from './application-settings.reducer'
 import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettings, MeasurementUnits } from '@hcworkspace/shared/application-settings/model';
 import { applicationSettingsQuery } from './application-settings.selectors';
-import { SetDefaultMeasurementUnits } from '@hcworkspace/application-settings';
 
 @Injectable()
 export class ApplicationSettingsFacade {
@@ -26,7 +25,7 @@ export class ApplicationSettingsFacade {
   }
 
   setDefaultMeasurementUnits(measurementUnits: MeasurementUnits) {
-    this.store.dispatch(new SetDefaultMeasurementUnits(measurementUnits));
+    this.store.dispatch(ApplicationSettingsActions.setDefaultMeasurementUnits({ measurementUnits: measurementUnits }));
   }
 
   constructor(private store: Store<ApplicationSettingsPartialState>) {}
