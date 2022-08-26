@@ -40,9 +40,9 @@ export class AutomaticFittingsSolverService {
     return annotationDetails;
   }
 
-  getAngleFromNodeSolverResult(node: any) {
+  getAngleFromNodeSolverResult(nsResult: any) {
     let angle = null;
-    node?.solution?.forEach((solution) => {
+    nsResult?.solution?.forEach((solution) => {
       solution.elements?.find((element) => {
         if (element?.propertySet?.isMainElement === true && element.propertySet.angle != null) {
           angle = element.propertySet.angle;

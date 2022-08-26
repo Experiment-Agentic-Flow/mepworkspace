@@ -175,6 +175,7 @@ import { Key } from 'ts-key-enum';
 
 import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from "../../views/DefaultTwineViews";
+import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component';
 // = Old TWINE's PageComponent
 @Component({
   // tslint:disable-next-line: component-selector
@@ -284,6 +285,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild('findTextInput') findTextInput: TextInputComponent;
   @ViewChild('gridOptionsModal') gridOptionsModal: BsComponentModalComponent;
   @ViewChild('gridOptionsPopup') gridOptionsPopup: GridOptionsPopupComponent;
+  @ViewChild('tableModal') tableModal: BsComponentModalComponent;
+  @ViewChild('tablePopup') tablePopup: TablePopupComponent;
+
 
   private destroying = false;
   //private entryOnBrowser: string;
@@ -774,6 +778,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     };
   }
 
+  get tableModalStyle(): { [key: string]: string } {
+    let width = 976;
+    let height = 396;
+    return {
+      width: width + 'px',
+      left: 'calc(50% - ' + width / 2 + 'px)',
+      height: height + 'px',
+      top: 'calc(50% - ' + height / 2 + 'px)',
+    };
+  }
   //nothing I tried, including this, works to set focus inside a modal dialog box
   // private tries = 0;
   // setFocusOnElement(id: string) {
@@ -1454,6 +1468,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(new ModalAdapter("repriceModal", this.repriceDialog, this.repriceComponent));
     this.modalAdapters.push(new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent));
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
+    this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
@@ -2042,6 +2057,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     this.gridOptionsModal.hide();
+  }
+
+  closeTableModal(event) {
+    if(event){
+      const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "tableModal");
+      if (modalAdapter) {
+            modalAdapter.confirmClicked();
+      }
+    }
+    this.tableModal.hide();
   }
 
   closeViewModal(data: ViewOperationData) {

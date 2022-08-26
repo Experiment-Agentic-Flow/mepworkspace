@@ -52,7 +52,7 @@ describe('CreateEstimateComponent', () => {
           return of(undefined);
         },
         loadAll() {},
-        clearEstimatesState() {},
+        clearCreatedEstimate() {},
         createEstimate() {},
       };
       const activatedRouteStub = <any>{

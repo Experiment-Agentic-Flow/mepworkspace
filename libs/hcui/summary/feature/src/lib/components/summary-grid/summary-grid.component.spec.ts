@@ -48,7 +48,18 @@ describe('SummaryGridComponent', () => {
       scrolling: {},
       sorting: {},
       onOptionChanged: undefined,
-      columns: [<any>{}],
+      columns: [
+        <any>'itemId',
+        'catalogNumber',
+        'drawing',
+        'itemDescription',
+        'labor',
+        'priceLaborUnit',
+        'priceUnit',
+        'laborUnit',
+        'priceTotal',
+        'laborTotal',
+      ],
       paging: {},
       toolbarOptions: <MEPToolbarOptions>{},
       filterRow: {},
@@ -1561,6 +1572,42 @@ describe('SummaryGridComponent', () => {
         expect(isGetPriceButtonHidden).toEqual(testCase.expected);
       })
     );
+
+    it('should get grid columns when isSplitPriceLabourUnitEnabled is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSplitPriceLabourUnitEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+
+      contentViewTypeSubject.next(ContentViewType.NAMechanical);
+      fixture.detectChanges();
+
+      expect(component.isSplitPriceLabourUnitEnabled).toBeTruthy();
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(10);
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'priceUnit'
+      );
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'laborUnit'
+      );
+    });
+
+    it('should get grid columns when isSplitPriceLabourUnitEnabled is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSplitPriceLabourUnitEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+
+      contentViewTypeSubject.next(ContentViewType.NAMechanical);
+      fixture.detectChanges();
+
+      expect(component.isSplitPriceLabourUnitEnabled).toBeFalsy();
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'priceLaborUnit'
+      );
+    });
 
     it('should disable get prices button if no row selected from the grid', () => {
       let emit: boolean;

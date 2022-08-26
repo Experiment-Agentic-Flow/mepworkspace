@@ -152,7 +152,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     const id = elm.id;
     const wbsTypeId = id.substr(3); //id is 'wbs' + wbstypeid
     const level = this._wbstypes.findIndex(wt => wt.id === wbsTypeId);
-    const key: string = e.key.toLowerCase();
+    const key: string = FieldUtils.toLocaleLowerCase(e.key);
     if(e.key === KeyboardEventKey.Escape) {
       const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
       if(this.isItemExplorer && this._wbses[level].code === '') {
@@ -602,8 +602,8 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
       if (this.list) {
         this.list.forEach(w => {
-          const code = w.code.toLowerCase();
-          const name = w.name.toLowerCase();
+          const code = FieldUtils.toLocaleLowerCase(w.code);
+          const name = FieldUtils.toLocaleLowerCase(w.name);
           if (code.includes(text) || (code + ' ' + name).includes(text) || name.indexOf(text) >= 0) {
             this.droplists[level].push(w.code + ' ' + w.name);
             this.droplistselectedindex = 1; //select the first match

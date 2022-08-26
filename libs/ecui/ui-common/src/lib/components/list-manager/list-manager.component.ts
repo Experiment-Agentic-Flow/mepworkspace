@@ -19,7 +19,8 @@ export class ListManagerComponent implements OnDestroy {
   @Input() mappedItems: string[]; //the available items the user mapped in the same index and order of mapToItems
   @Input() availableItems: string[]; //the items the user can choose from to assign to the mappedItems
 
-  @Input() mapToListLabel: string = "Map To"; //the label above the left list
+  @Input() mapToListLabel: string = "Map To"; //the label above the left side of the left list
+  @Input() mappedLabel: string = "Mapped"; //the label above the right side of the left list
   @Input() availableListLabel: string = "Assign From"; //the label above the right list
 
   @Output() close = new EventEmitter<string[]>();
@@ -206,7 +207,7 @@ export class ListManagerComponent implements OnDestroy {
     }
   }
 
-  onKeyUpList2(event: KeyboardEvent, index: number) {
+  onKeyUpList2(event: KeyboardEvent) {
     let processed = true;
     let select: number;
 
