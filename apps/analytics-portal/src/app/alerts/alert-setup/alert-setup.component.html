@@ -77,7 +77,7 @@
                         bsDaterangepicker
                         [bsConfig]="{ adaptivePosition: true, containerClass: 'theme-dark-blue' }"
                         (bsValueChange)="validateDateRange($event)" >
-                        <label *ngIf="!validDateRange" style="color: red;" for="start-date">Please select an end date that is in the future.</label>
+                        <label *ngIf="!validDateRange && dateRangeRequired" style="color: red;" for="start-date">Please select an end date that is in the future.</label>
                 </div>
 
                 <div class="form-group">
@@ -111,9 +111,11 @@
               <div class="ads-page" *ngIf="adSelection">
                 <div class="ad-container" *ngFor="let ad of adList">
                     <div class="form-group">
-                        <div style="display: flex;">
+                        <div style="display: flex; margin: 0px; width: 100%;">
                             <input class="form-control" type="checkbox" [value]="ad.id" [checked]="this.alertForm.value.selectedAds.indexOf(ad.id) > -1" (change)="onCheckChange($event)">
                             <p class="description-text">{{ad.description}}</p>
+                            <div style="flex-grow: 1;"></div>
+                            <p>{{ad.webPageName}}</p>
                         </div>
                         <img src="{{ad.adImageUri}}" (error)="ad.adImageUri = '../../../assets/images/Blocker-Image.png'" class="ad-image shadow-sm" alt="Ad-Image">
                     </div>
