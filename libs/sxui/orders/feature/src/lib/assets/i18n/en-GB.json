@@ -70,5 +70,20 @@
     "message": "There are unsaved changes to the purchase order. Proceeding will discard these changes.",
     "cancel": "Cancel",
     "continue": "Proceed"
-  }
+  },
+  "orderListGrid":{
+    "po#": "PO #",
+    "supplier": "Supplier",
+    "projectName": "Project Name",
+    "bomName": "BOM Name",
+    "needByDate": "Required By Date",
+    "lastModified": "Last Modified",
+    "totalOrderAmount": "Total Cost of Order",
+    "totalOfItems": "Total Quantity of Order",
+    "status": "Status",
+    "dateFormat": "dd/MM/yyyy",
+    "noData": "No data"
+  },
+  "projects": "Projects",
+  "orders": "Orders"
 }
