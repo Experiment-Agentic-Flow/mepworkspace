@@ -25,7 +25,7 @@
                     <div>
                       <input id="item-searches-count" type="radio" value="ItemSearches" name="monitorSelection"
                           formControlName="monitorSelection">
-                      <label for="item-searches" class="radio-label">Item Search Count</label>
+                      <label for="item-searches" class="radio-label item-search-count-label">Item Search Count</label>
                     </div>
                   </div>
                 </div>
@@ -76,7 +76,7 @@
                         bsDaterangepicker
                         [bsConfig]="{ adaptivePosition: true, containerClass: 'theme-dark-blue' }"
                         (bsValueChange)="validateDateRange($event)" >
-                        <label *ngIf="!validDateRange" style="color: red;" for="start-date">Please select an end date that is in the future.</label>
+                        <label *ngIf="!validDateRange && dateRangeRequired" style="color: red;" for="start-date">Please select an end date that is in the future.</label>
                 </div>
 
                 <div class="form-group">
@@ -110,9 +110,11 @@
               <div class="ads-page" *ngIf="adSelection">
                 <div class="ad-container" *ngFor="let ad of adList">
                     <div class="form-group">
-                        <div style="display: flex;">
+                        <div style="display: flex; margin: 0px; width: 100%;">
                             <input class="form-control" type="checkbox" [value]="ad.id" [checked]="this.alertForm.value.selectedAds.indexOf(ad.id) > -1" (change)="onCheckChange($event)">
                             <p class="description-text">{{ad.description}}</p>
+                            <div style="flex-grow: 1;"></div>
+                            <p>{{ad.webPageName}}</p>
                         </div>
                         <img src="{{ad.adImageUri}}" (error)="ad.adImageUri = '../../../assets/images/Blocker-Image.png'" class="ad-image shadow-sm" alt="Ad-Image">
                     </div>
@@ -249,16 +251,16 @@
                         <label for="ad-impressions-count" class="radio-label">Ad Impressions Count</label>
                     </div>
 
-                    <div>
+                    <div> 
                         <input id="ad-click-count" type="radio" value="AdClick" name="monitorSelection"
                             formControlName="monitorSelection">
                         <label for="ad-click-count" class="radio-label">Ad Click Count</label>
                     </div>
 
                     <div>
-                      <input id="item-search-count" type="radio" value="ItemSearches" name="monitorSelection"
+                      <input class="item-search-count" type="radio" value="ItemSearches" name="monitorSelection"
                           formControlName="monitorSelection">
-                      <label for="item-search-count" class="radio-label">Item Search Count</label>
+                      <label for="item-search-count" class="radio-label item-search-count-label">Item Search Count</label>
                   </div>
                 </div>
 

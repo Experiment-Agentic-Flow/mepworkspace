@@ -1,5 +1,6 @@
 import { CostTypeDto } from '../dto/costtype';
 import { CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 // this local class is just to increase readability of the utility static classes below
 class MinimalCostCenter {
@@ -133,9 +134,9 @@ export class CostType {
   // Return undefined if no matching defined entry is found
   // tslint:disable-next-line: member-ordering
   static displayNameFromFieldName(item: Object, fieldName: string): string | undefined {
-    const lookFor = (CostType.displayNamePrefix + fieldName).toLowerCase();
+    const lookFor = FieldUtils.toLocaleLowerCase(CostType.displayNamePrefix + fieldName);
 
-    const match = Object.keys(item).firstOrDefault(key => key.toLowerCase() === lookFor);
+    const match = Object.keys(item).firstOrDefault(key => FieldUtils.toLocaleLowerCase(key) === lookFor);
 
     if (match) {
       const displayName = item[match];
@@ -181,7 +182,7 @@ export class CostType {
     return key.split("@");
   }
 
-  hasHours(): boolean {
+  get hasHours(): boolean {
     return this.costCategory === CostCategory.Labor || this.costCategory === CostCategory.Equipment || this.costCategory === CostCategory.Subcontractor; 
   }
 

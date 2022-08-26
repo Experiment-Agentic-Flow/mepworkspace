@@ -19,6 +19,16 @@ export class MenuDefinition {
     };
   }
 
+  myOrders(): Menu {
+    return {
+      id: 'menuMyOrders',
+      text: this.translocoService.translate('leftNavigation.myOrders'),
+      link: 'orders/myorders',
+      icon: 'icon-shopping-cart.svg',
+      items: [],
+    };
+  }
+
   myDistributors(): Menu {
     return {
       id: 'menuMyDistributors',

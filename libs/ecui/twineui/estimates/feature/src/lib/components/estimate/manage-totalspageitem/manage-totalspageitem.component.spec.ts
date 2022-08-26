@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ManageTotalsPageItemComponent, PopupActionTypes, TotalsPageEditItem, BreadcrumbAction } from './manage-totalspageitem.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -15,6 +15,8 @@ import { BsConfirmModalComponent, MoreKeys, SnackbarEntryMessageType, SnackbarEn
 import { TotalsPageItem, TotalsPageItemType, MarkupCalcType } from '../../../data/totalspageitem';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { Component, Input } from '@angular/core';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe('ManageTotalsPageItemComponent', () => {
   let component: ManageTotalsPageItemComponent;
@@ -75,7 +77,16 @@ describe('ManageTotalsPageItemComponent', () => {
         },
         { provide: ProjectService, useFactory: () => projectServiceStub }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
