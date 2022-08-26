@@ -1,12 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError, withLatestFrom, exhaustMap } from 'rxjs/operators';
+import { switchMap, map, catchError, withLatestFrom, exhaustMap, takeUntil } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import {
@@ -25,11 +25,11 @@ import {
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
-import { UserSettingsService } from '../services/user-settings.service';
 import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable()
-export class ApplicationSettingsEffects {
+export class ApplicationSettingsEffects{
+ 
   loadCompanySettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AppSettingsActionTypes.LoadCompanySettings),
@@ -53,24 +53,31 @@ export class ApplicationSettingsEffects {
   );
 
   saveCompanySettings$ = createEffect(() =>
-    this.dataPersistence.fetch(AppSettingsActionTypes.SaveCompanySettings, {
-      run: (action: SaveCompanySettings) => {
-        return this.companySettingsService.saveCompanySettings(action.payload).pipe(
-          map((companySettings: CompanySettings) => {
-            if (action.payload.isEditMode) {
-              this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
+    this.actions$.pipe(
+      ofType(AppSettingsActionTypes.SaveCompanySettings),
+      withLatestFrom(this.appSettingsStateService.improveIndustrySelectionEnabled$),
+      switchMap(([action, improveIndustrySelectionEnabled]) => {
+        const a: SaveCompanySettings = <SaveCompanySettings>action;
+        return this.companySettingsService.saveCompanySettings(a.payload).pipe(
+          map((companySettings) => {
+            if (a.payload.isEditMode) {
+              if (improveIndustrySelectionEnabled) {
+                this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
+              } else {
+                this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
+              }
             }
             return new CompanySettingsSaved(companySettings);
+          }),
+          catchError((error) => {
+            if (a.payload.isEditMode) {
+              this.toastService.error(this.translocoService.translate('region.industryResetError'));
+            }
+            return of(new ApplicationSettingsError(error));
           })
         );
-      },
-      onError: (action: SaveCompanySettings, error) => {
-        if (action.payload.isEditMode) {
-          this.toastService.error(this.translocoService.translate('region.industryResetError'));
-        }
-        return new ApplicationSettingsError(error);
-      },
-    })
+      })
+    )
   );
 
   buildCompanySettings$ = createEffect(() =>
@@ -146,12 +153,12 @@ export class ApplicationSettingsEffects {
 
   constructor(
     private actions$: Actions,
-    private dataPersistence: DataPersistence<ApplicationSettingsState>,
     private companySettingsService: CompanySettingsService,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private appSettingsStateService: AppSettingsStateService
   ) {}
 }
