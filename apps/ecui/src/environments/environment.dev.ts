@@ -1,4 +1,4 @@
-import { LicenseType } from "../../../../libs/shared/mep-license-v3/model/src";
+import { Feature, LicenseType } from "@hcworkspace/shared/mep-license-v3/model";
 
 export const environment = {
   env: 'dev',
@@ -72,6 +72,7 @@ export const environment = {
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
+  autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
   logRocketProjectId: 'nrtgow/estimationconstructloc',
   // To enable logrocket in dev, uncomment the below line
@@ -84,7 +85,9 @@ export const environment = {
   storeInLocal: true,
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
-  licenseFeatures: [{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
+  licenseFeatures: [
+    <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
+  ],
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' },
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
@@ -102,28 +105,29 @@ export const environment = {
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
-    manualCountTool: false,
-    lengthTool: false,
+    manualCountTool: true,
+    lengthTool: true,
     styles: false,
     annotationProperties: false,
     drawingExport: false,
     layers: false,
     autoCountTool: false,
     createJobs: false,
-    areaTool: false,
+    areaTool: true,
     filters: false,
     mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
-    multiPageRuns: false,
+    multiPageRuns: true,
     detachedWindows: false,
     debugTools: false,
     selectionOutline: false,
     pinnedViews: false,
     linkedViews: false,
     craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
   },
 };
 ///log rocket account: vasistan account

@@ -3,6 +3,10 @@
     <span class="highlight-text">Version:&nbsp;</span>
     {{client?.Version}}
   </div>
+  <div *ngIf="developerVersion" class="centerVertical" style="justify-content: center;">
+    <span class="highlight-text">Developer Version:&nbsp;</span>
+    {{developerVersion}}
+  </div>
   <div class="centerVertical" style="justify-content: center;">
     <span class="highlight-text">Environment:&nbsp;</span>
     {{client?.Environment}}

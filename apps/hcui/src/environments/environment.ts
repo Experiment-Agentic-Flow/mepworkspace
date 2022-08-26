@@ -287,15 +287,22 @@ export const environment: IEnvironment = {
   },
   get takeoffOrchestratorURI() {
     return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
-    // return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+    //return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+  },
+  get takeoffSagaHubConfig() {
+    return {
+      hubName: 'CreateLineItemsAnnotation',
+      url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/createlineitemsannotation',
+    };
+    //return { hubName: 'CreateLineItemsAnnotation', url: 'http://localhost:57947/takeofforchestrators/createlineitemsannotation' };
   },
   get takeoffV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';
     //return 'http://localhost:49792/takeoffs/v2';
   },
   get termsURI() {
-    //return 'https://dev-services.trimbleplatform.ninja/termsofservices';
-    return "https://localhost:50010/termsofservices";
+    return 'https://dev-services.trimbleplatform.ninja/termsofservices';
+    //return "https://localhost:50010/termsofservices";
   },
   get toolsURI() {
     return '';

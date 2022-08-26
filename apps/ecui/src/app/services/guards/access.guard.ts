@@ -4,6 +4,7 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Observable, combineLatest, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
+import { ROUTE_PATHS } from '../../app.constants';
 
 @Injectable({
   providedIn: 'root',
@@ -27,12 +28,12 @@ export class AccessGuard implements CanActivate {
           return of(true);
         } else {
           if (!isSelectedCustomer) {
-            return this.buildTree('customers');
+            return this.buildTree(ROUTE_PATHS.CUSTOMERS);
           }
           if (isLicenseCheckedOut) {
-            return this.buildTree('libraries');
+            return this.buildTree(ROUTE_PATHS.LIBRARIES);
           }
-          return this.buildTree('apiError');
+          return this.buildTree(ROUTE_PATHS.API_ERROR);
         }
       })
     );
