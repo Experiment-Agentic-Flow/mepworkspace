@@ -126,12 +126,13 @@ describe(EstDataCloner.name, () => {
             // IF return undefined, UI MUST handle it properly
             batchaddOldTakeoffService(item: any) { return of(item); },
             getByEstimateId(id: string) { return of([item1, assmHeader, item2, assmFooter]) },
-            addEstimateItem(value: string[]) { return of([]) },
+            addEstimateItems(value: string[]) { return of([]) },
         };
         const totalsSvc = <any>{
           // IF return undefined, UI MUST handle it properly
           //batchaddOldTakeoffService(item: any) { return of(item); },
-          getEstimateTotalsByEstimateId(id: string) { return of([tpitem]) }
+          getEstimateTotalsByEstimateId(id: string) { return of([tpitem]) },
+          createEstimateTotals(item: any) { return of(item); },
       };
 
         let dirty = false;
