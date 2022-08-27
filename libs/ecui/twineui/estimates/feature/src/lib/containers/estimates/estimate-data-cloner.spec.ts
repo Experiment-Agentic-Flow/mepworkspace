@@ -125,7 +125,8 @@ describe(EstDataCloner.name, () => {
         const eiSvc = <any>{
             // IF return undefined, UI MUST handle it properly
             batchaddOldTakeoffService(item: any) { return of(item); },
-            getByEstimateId(id: string) { return of([item1, assmHeader, item2, assmFooter]) }
+            getByEstimateId(id: string) { return of([item1, assmHeader, item2, assmFooter]) },
+            addEstimateItem(value: string[]) { return of([]) },
         };
         const totalsSvc = <any>{
           // IF return undefined, UI MUST handle it properly

@@ -20,7 +20,6 @@
     "ecui-estimates-feature": "libs/ecui/twineui/estimates/feature",
     "ecui-formula-engine-data-access": "libs/ecui/twineui/formula-engine/data-access",
     "ecui-formula-engine-feature": "libs/ecui/twineui/formula-engine/feature",
-    "ecui-graphical-takeoff-data-access": "libs/ecui/graphical-takeoff/data-access",
     "ecui-graphical-takeoff-feature": "libs/ecui/graphical-takeoff/feature",
     "ecui-projects-data-access": "libs/ecui/twineui/projects/data-access",
     "ecui-projects-feature": "libs/ecui/twineui/projects/feature",
