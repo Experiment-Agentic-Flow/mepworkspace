@@ -1,0 +1,11 @@
+@import 'trimbleThemes/hcui/core/colors.scss';
+
+.my-orders-container {
+  height: 100%;
+  background-color: $col_white;
+}
+
+.order-list-grid-container {
+  height: calc(100vh - 40px);
+  padding: 16px 16px 0;
+}

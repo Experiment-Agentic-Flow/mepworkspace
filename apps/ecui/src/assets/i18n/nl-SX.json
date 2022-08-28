@@ -14,6 +14,7 @@
   "createButton": "nl - Create",
   "cancel": "Annuleren",
   "cancelButton": "Annuleren",
+  "continueButton":"nl - Continue",
   "online": "nl - Active",
   "offline": "nl - Inactive",
   "ok": "OK",
@@ -43,10 +44,13 @@
   "true": "nl - True",
   "false": "nl - False",
   "emptyArray": "nl - (None)",
+  "copyOf": "nl - Copy of [[name]]",
+  "copyCountOf": "nl - Copy [[count]] of [[name]]",  
   "loadingProgressText": "nl - Loading...",
   "deleteButton": "nl - Delete",
   "permanentlyDeleteItem": "nl - Permanently Delete Item?",
   "yesDelete": "nl - Yes, Delete",
+  "browse": "nl - Browse",
   "app": {
     "signOutButton": "Afmelden",
     "help": "nl - Help",
@@ -69,8 +73,10 @@
     "moveDown": "nl - Move Down"
   },
   "importOptions": {
-    "chooseFile": "nl - Choose File",
-    "myDataHasColumnHeaders": "nl - My Data Has Column Headers"
+    "chooseFile": "nl - Browse",
+    "importFileName": "nl - Import File Name",
+    "importFileHasAColumnHeaderRow": "nl - Import File Has A Column Header Row",
+    "instructions": "nl - Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it."
   },
   "gridOptions": {
     "gridOptions": "nl - Grid Options",
@@ -133,6 +139,12 @@
     "settingLevel": {
       "settingLevelLabel": "Niveau {{value}}",
       "settingLevelValue": "Niveau {{value}}"
+    },
+    "import": {
+      "importWBS": "nl - Import WBS",
+      "columnsFromYourData": "nl - Columns From Your Data",
+      "importFieldLabels": "nl - Import Field Labels",
+      "fieldLabelOptions": "nl - Field Label Options"
     }
   },
   "createCostLibrary": {
@@ -438,8 +450,9 @@
     },
     "importItems": {
       "importCostLibraryItems": "nl - Import Cost Library Items",
-      "importFileColumns": "nl - Import File Columns",
-      "costLibraryItemFields": "nl - Cost Library Item Fields"
+      "columnsFromYourData": "nl - Columns From Your Data",
+      "importFieldLabels": "nl - Import Field Labels",
+      "fieldLabelOptions": "nl - Field Label Options"
     },
     "editAssembly": "nl - Edit Assembly",
     "createAssembly": {
@@ -986,6 +999,9 @@
         "cancelButton":"nl - Cancel",
         "close":"nl - Close"
       },
+      "deletedItemPopup":{
+       "deletedItemMessage":"nl - The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
+      },
       "2DTakeoffPopup":{
         "title": "nl - 2D Takeoff Variable & Tool",
         "popupDescription": "nl - Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
@@ -1017,11 +1033,12 @@
       "projectPlaceholder": "nl - Choose the project you wish to import from",
       "estimateLabel": "nl - Estimate",
       "estimatePlaceholder": "nl - Choose the estimate you wish to import",
-      "choose": "nl - Choose what estimate information is retained:",
-      "items": "nl - Estimate Items and Assemblies",
-      "quantities": "nl - Takeoff Quantities",
-      "wbs": "nl - Estimate Level Work Breakdown Structures",
-      "nameLable": "nl - Name this New Estimate",
+      "optionsLabel": "nl - Options",
+      "importItemsAndAssemblies": "nl - Import Estimate Items and Assemblies",
+      "clearQuantities": "nl - Clear Takeoff Quantities",
+      "importEstWbs": "nl - Import Estimate-Level Work Breakdown Structures",
+      "importTotalsPageItems": "nl - Import Totals Page Items (Markups, etc.)",
+      "nameLabel": "nl - Name this New Estimate",
       "namePlaceholder": "nl - Give your imported estimate a new name",
       "titleMove": "nl - Move Estimate to Project",
       "projectMovePlaceholder": "nl - Choose the project you wish to move to",

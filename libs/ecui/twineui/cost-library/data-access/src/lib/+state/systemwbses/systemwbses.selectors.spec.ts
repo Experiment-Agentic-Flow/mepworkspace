@@ -23,22 +23,24 @@ describe('Systemwbses Selectors', () => {
       rootWorkBreakDownTypeId: string,
       lastModified: Date,
       createdBy: string,
+      createdById: string,
       created: Date,
       isOnline: boolean,
       wbses: WbsDto[],
       lastModifiedBy: string,
+      lastModifiedById: string,
       wbsHierarchyId: string,
       isDefault: boolean,
       wbsTypeClient: WbsTypeClients,
       clientId: string
     ): WbsTypeDto => ({
-      id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId, wbses, lastModified, createdBy, created, isOnline, lastModifiedBy, wbsHierarchyId,isDefault,
+      id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId, wbses, lastModified, createdBy, createdById, created, isOnline, lastModifiedBy, lastModifiedById, wbsHierarchyId,isDefault,
       wbsTypeClient, clientId
     });
 
     storeState = {
       systemwbses: {
-        wbsTypeList: [createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null, null, new Date(), 'x', new Date(), false, sampleWbses, 'y', '1',true, WbsTypeClients.system, undefined),
+        wbsTypeList: [createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null, null, new Date(), 'x', 'x', new Date(), false, sampleWbses, 'y', 'y', '1',true, WbsTypeClients.system, undefined),
         ], error: ERROR_MSG,
         loaded: true,
         updated: undefined,
