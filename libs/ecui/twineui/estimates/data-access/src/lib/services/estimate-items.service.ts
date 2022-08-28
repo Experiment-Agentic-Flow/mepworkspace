@@ -31,7 +31,7 @@ export class EstimateItemService {
     return this.client.put<MEPAuditViewEstimateItemDto>(`${this.apiUri}/records`, value, { headers: this.getHeaders });
   }
 
-  batchadd(values: MEPAuditViewEstimateItemDto[]): Observable<any> {
+  batchaddOldTakeoffService(values: MEPAuditViewEstimateItemDto[]): Observable<any> {
     values.forEach((value, index) => {
       console.log("BatchAdd Item " + index + ": " + JSON.stringify(value));
     });
@@ -52,12 +52,15 @@ export class EstimateItemService {
   batchdelete(request: EstimateItemBatchDeleteRequest): Observable<any> {
     return this.client.post<any>(`${this.apiUriBatch}/records/batchdelete/${request.estimateId}`, request.itemIds, { headers: this.getHeaders });
   }
-  addEstimateItem(value: string[]): Observable<any> {
+
+  addEstimateItems(value: string[]): Observable<any> {
     return this.client.post<string[]>(`${this.apiUriItem}/History`, value, { headers: this.getHeaders });
   }
+
   getByEstimateId(estimateId: string):Observable<any>{
     return this.client.get<any>(`${this.apiUriItem}/EstimateItem/EstimateItems/${estimateId}`, { headers: this.getHeaders })
   }
+
   private get getHeaders(): HttpHeaders {
     const languageId = localStorage.getItem('languageId');
     this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');

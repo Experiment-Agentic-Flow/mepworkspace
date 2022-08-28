@@ -15,11 +15,15 @@ export class WbsType {
   wbsHierarchyId: string;
   wbses: WbsVM[];
   isJobCostCategory: boolean;
+  
   createdBy: string;
-  lastModified: Date;
+  createdById: string;
   created: Date;
-  isOnline: boolean;
   lastModifiedBy: string;
+  lastModifiedById: string;
+  lastModified: Date;
+
+  isOnline: boolean;
   wbsTypeClient: WbsTypeClients;
   clientId: string;
 
@@ -57,11 +61,15 @@ export class WbsType {
     vm.parentId = dto.parentWorkBreakDownTypeId;
     vm.rootWorkBreakDownTypeId = dto.rootWorkBreakDownTypeId;
     vm.wbsHierarchyId = dto.wbsHierarchyId;
-    vm.created = dto.created;
     vm.isOnline = dto.isOnline;
-    vm.lastModified = dto.lastModified;
+
     vm.createdBy = dto.createdBy;
+    vm.createdById = dto.createdById;
+    vm.created = dto.created;
     vm.lastModifiedBy = dto.lastModifiedBy;
+    vm.lastModifiedById = dto.lastModifiedById;
+    vm.lastModified = dto.lastModified;
+    
     vm.wbsTypeClient = dto.wbsTypeClient
     vm.clientId = dto.clientId;
 
@@ -79,11 +87,15 @@ export class WbsType {
     dto.parentWorkBreakDownTypeId = this.parentWorkBreakDownTypeId;
     dto.rootWorkBreakDownTypeId = this.rootWorkBreakDownTypeId;
     dto.wbsHierarchyId = this.wbsHierarchyId;
-    dto.created = this.created;
     dto.isOnline = this.isOnline;
-    dto.lastModified = this.lastModified;
+
     dto.createdBy = this.createdBy;
+    dto.createdById = this.createdById;
+    dto.created = this.created;
     dto.lastModifiedBy = this.lastModifiedBy;
+    dto.lastModifiedById = this.lastModifiedById;
+    dto.lastModified = this.lastModified;
+
     dto.wbsTypeClient = this.wbsTypeClient
     dto.clientId = this.clientId;
 
