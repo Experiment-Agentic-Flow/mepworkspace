@@ -732,34 +732,6 @@ export class CanvasManager {
     fabric.textureSize = size;
   }
 
-  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
-    if (annotations) {
-      ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
-      this.updateAnnotationVersion();
-      ActiveCanvas.processEvent.select = true;
-      ActiveCanvas.activeSelectionGroupId = '';
-      this.bindConnectedObjects();
-      this.bindObjectDecorations();
-      this.toggleShadows(Config.renderShadows);
-
-      if (defaultSelectedId) {
-        var groupId = Selector.getObjectGroupIdById(defaultSelectedId);
-        this.selectObjectsByGroupId(groupId, false);
-      }
-
-      if (ActiveCanvas.detached) {
-        if (ActiveCanvas.detachedWindowSelect) {
-          this.disableAllTakeoff(false);
-          this.disableByGroupType('linkedView', false);
-        } else {
-          this.disableAll();
-        }
-      }
-    }
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.annotationsLoadedCallback);
-  }
-
   //Returns an annotation Id if a merge has just taken place
   getMergedAnnotationId() {
     return this.annotationMergeProcessor.getMergedAnnotationId();
@@ -769,7 +741,7 @@ export class CanvasManager {
     this.annotationMergeProcessor.clearMergedAnnotationId();
   }
 
-  loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
+  loadAnnotations(annotations, defaultSelectedId) {
     if (annotations) {
       const oldObjects = ActiveCanvas.canvas.getObjects();
       ActiveCanvas.canvas.remove(...oldObjects);
@@ -790,9 +762,12 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
-        //lock all takeoff if user is running in detached mode (no signaLR)
-        this.disableAllTakeoff(false);
-        this.disableByGroupType('linkedView', false);
+        if (ActiveCanvas.detachedWindowSelect) {
+          this.disableAllTakeoff(false);
+          this.disableByGroupType('linkedView', false);
+        } else {
+          this.disableAll();
+        }
       }
     }
   }
@@ -845,18 +820,6 @@ export class CanvasManager {
       }
     }
     ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  clearAnnotations() {
-    ActiveCanvas.processEvent.select = false;
-    ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects().concat());
-    this.forEachCanvas((canvas) => {
-      canvas.clear();
-      canvas.setDimensions({ width: 300, height: 150 });
-    });
-    this.resetZoom();
-    ActiveCanvas.processEvent.select = true;
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.unloadAnnotationsCallback);
   }
 
   cancelLinkToEstimatingStep() {
