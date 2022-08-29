@@ -190,6 +190,33 @@ describe('AlertSetupComponent', () => {
     expect(createSpy).toHaveBeenCalled();
   });
 
+  it('should call create on submit when the trigger is daily', () => {
+    component.alertForm.get('triggerSelection').patchValue('Daily');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call create on submit when the trigger is monthly', () => {
+    component.alertForm.get('triggerSelection').patchValue('Monthly');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call create on submit when the trigger is weekly', () => {
+    component.alertForm.get('triggerSelection').patchValue('Weekly');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
   it('should call navigateToErrorPage', () => {
     const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(throwError('error'));
     const errorSpy = spyOn(component.errorService, 'navigateToErrorPage');
