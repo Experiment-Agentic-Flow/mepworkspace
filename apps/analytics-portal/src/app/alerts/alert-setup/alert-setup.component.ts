@@ -90,7 +90,8 @@ export class AlertSetupComponent implements OnInit {
       triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
       triggerCount: new FormControl(this.alert.count, [Validators.min(1), Validators.max(9999)]),
       start: new FormControl(this.alert.dataStartDate !== undefined ?
-        [new Date(this.alert.dataStartDate),new Date(this.alert.dataEndDate)] :
+        [new Date(moment(this.alert.dataStartDate).format('YYYY-MM-DD z')),
+        new Date(moment(this.alert.dataEndDate).format('YYYY-MM-DD z'))] :
         [new Date(moment().format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]),
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail === undefined ? false : this.alert.isNotifiedByEmail),
@@ -286,8 +287,10 @@ export class AlertSetupComponent implements OnInit {
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
         this.minDate = new Date(moment().add(2, 'days').format('YYYY-MM-DD'));
         this.alertForm.controls['start'].enable();
-        this.alertForm.get('start').patchValue([new Date(moment()
-          .format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]);
+        if(this.alert.dataStartDate === undefined){
+          this.alertForm.get('start').patchValue([new Date(moment()
+            .format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]);
+        }
         this.dateRangeRequired = true;
         this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(1, 'days').format('YYYY-MM-DD z')));
         break;
