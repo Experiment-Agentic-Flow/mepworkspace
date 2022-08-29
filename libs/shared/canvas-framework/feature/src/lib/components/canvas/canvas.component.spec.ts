@@ -247,7 +247,7 @@ describe('CanvasComponent', () => {
       expect(canvasManager.loadDrawing).toHaveBeenCalled();
     });
 
-    it('should handle activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
+    it('should handle activeAnnotations changes (even if first change)', fakeAsync(() => {
       component.activeDrawing = { id: 'test-drawing' } as Drawing;
       component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
       component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue('');
@@ -255,7 +255,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }] };
       const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       component.ngOnChanges({
-        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false),
+        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
       });
       flush();
       fixture.detectChanges();
