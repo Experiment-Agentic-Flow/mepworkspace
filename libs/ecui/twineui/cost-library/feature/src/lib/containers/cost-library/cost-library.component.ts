@@ -114,6 +114,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   readonly costCenterChipConfig = new FilterChipConfig();
   readonly costCenterInput = new TextInputLogic();
 
+  findLogic = new TextInputLogic();
+  showFind = false;
+  findMatchCase = true;
+  findMatchWholeWord = false;
+
   showFilter = false;
   filterSource: FilterSource[];
   filterSourceComp = new Array<any>();
@@ -1502,6 +1507,78 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       top: 'calc(50% - ' + height / 2 + 'px)',
     };
   }
+  
+  
+  findTextIn(findIn: string, textToFind: string, findMatchCase: boolean, findMatchWholeWord: boolean): boolean {
+
+    if (!findMatchCase) {
+      findIn = findIn.toLowerCase();
+    }
+
+    // for case-insensitive, textToFind must already have been converted to lower case when passed in (for efficiency)
+    const ix = findIn.indexOf(textToFind);
+
+    if (!findMatchWholeWord) return ix >= 0;
+
+    if (ix < 0) return false;
+
+    //whole word
+    if(findMatchWholeWord) {
+      const lengthOfFind = textToFind.length;
+      const lengthOfFindIn = findIn.length;
+      const before = ix === 0 || !findIn[ix - 1].isAlphaNumeric();
+      const after = ix + lengthOfFind === lengthOfFindIn || !findIn[ix + lengthOfFind].isAlphaNumeric();
+      return before && after;
+    }
+  }
+
+  findTextOnKeyUp(event: KeyboardEvent) {
+    const key = event.key;
+    const shift = event.shiftKey;
+
+    switch (key) {
+      case KeyboardEventKey.F3:
+      case KeyboardEventKey.Enter:
+        if (shift) {
+          //TODO: FindPrevious
+        } else {
+          //TODO: FindNext
+          //     data = data.filter(
+          //       (item) =>
+          //         this.findTextIn(item.code, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+          //         this.findTextIn(item.description, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+          //         this.findTextIn(item.takeoffUnit, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord)
+          //     );
+          //     this.updateSearchResult(data);
+        }
+        event.stopPropagation();
+        event.preventDefault();
+        break;
+    }
+  }
+
+  toggleFind() {
+    this.showFind = !this.showFind;
+  }
+
+  onmatchcaseClick() {
+    this.findMatchCase = true;
+    this.findMatchWholeWord = false;
+  }
+
+  onmatchwholewordClick() {
+    this.findMatchWholeWord = true;
+    this.findMatchCase = false;
+  }  
+
+  onFindNext() {
+    //TODO:
+  }
+
+  onFindPrevious() {
+    //TODO:
+  }
+
 }
 
 export enum importStatus {
