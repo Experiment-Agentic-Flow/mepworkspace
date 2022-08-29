@@ -11,6 +11,7 @@ import { AnnotationAdderElevationComponent } from '../annotation-adder-elevation
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationDetailsComponent } from '../annotation-details/annotation-details.component';
 import { AnnotationPointTextComponent } from '../annotation-point-text/annotation-point-text.component';
+import { AnnotationStyleInputsComponent } from '../annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
 
@@ -24,7 +25,7 @@ describe('AnnotationPropertiesComponent', () => {
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
-    annotationsFacade.annotationType$ = EMPTY;
+    annotationsFacade.annotationGroupType$ = EMPTY;
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -37,6 +38,7 @@ describe('AnnotationPropertiesComponent', () => {
         MockComponent(AnnotationLayerComponent),
         MockComponent(AnnotationDetailsComponent),
         MockComponent(AnnotationAdderElevationComponent),
+        MockComponent(AnnotationStyleInputsComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -95,7 +97,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.dimensionLine, expected: false },
     ].forEach((testCase) => {
       it(`canApplyFillColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationType$ = hot('a', { a: testCase.groupType });
+        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
 
         createComponent();
 
@@ -130,7 +132,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.dimensionLine, expected: false },
     ].forEach((testCase) => {
       it(`canApplyOutlineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationType$ = hot('a', { a: testCase.groupType });
+        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
 
         createComponent();
 
@@ -165,7 +167,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.drawReviewResult, expected: false },
     ].forEach((testCase) => {
       it(`canApplyLineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationType$ = hot('a', { a: testCase.groupType });
+        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
 
         createComponent();
 
@@ -200,7 +202,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.sharedAnnotations.sidebar.line-label' },
     ].forEach((testCase) => {
       it(`getLineLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationType$ = hot('a', { a: testCase.groupType });
+        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
 
         createComponent();
 
