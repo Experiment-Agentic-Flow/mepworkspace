@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -14,7 +14,6 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 
 @Injectable()
 export class AssembliesEffects {
-
   constructor(
     private readonly actions$: Actions,
     private assetManagerService: AssetManagerService,
@@ -149,7 +148,11 @@ export class AssembliesEffects {
               this.toastService.success(
                 this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
               );
-              return AssembliesActions.saveAssemblySuccess();
+              // should be replace with the assembly returned by save assembly
+              const assembly = {
+                id: 'idAfterSave',
+              } as Assembly;
+              return AssembliesActions.saveAssemblySuccess({ assembly });
             }),
             catchError((error) => {
               this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));

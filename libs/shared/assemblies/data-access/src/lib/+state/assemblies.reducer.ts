@@ -39,7 +39,7 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       folders: [...uniqueFolders],
-    }
+    };
   }),
   on(AssembliesActions.createFolder, (state) => ({
     ...state,
@@ -133,7 +133,11 @@ const assembliesReducer = createReducer(
       ...state,
       assemblyItems: assemblyItemsWithoutDeleted,
     };
-  })
+  }),
+  on(AssembliesActions.saveAssemblySuccess, (state, action) => ({
+    ...state,
+    selectedAssembly: action.assembly,
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {
