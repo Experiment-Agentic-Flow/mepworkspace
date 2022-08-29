@@ -148,6 +148,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private dataDescription: FilterSource;
   // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
   private costTypesWithNone: CostTypeVM[] = [];
+  scrollTo: number;
+  findResultsIndex = [];
+  currentSelectionIndex: number;
+  highlightRow: ItemVM;
 
   // Cost center stuff
   addingCostCenter: boolean;
@@ -1540,16 +1544,20 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       case KeyboardEventKey.F3:
       case KeyboardEventKey.Enter:
         if (shift) {
-          //TODO: FindPrevious
         } else {
-          //TODO: FindNext
-          //     data = data.filter(
-          //       (item) =>
-          //         this.findTextIn(item.code, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
-          //         this.findTextIn(item.description, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
-          //         this.findTextIn(item.takeoffUnit, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord)
-          //     );
-          //     this.updateSearchResult(data);
+          let data: any[] = [];
+          Object.assign(data, this.existingItems);
+          this.findResultsIndex = [];
+          data.forEach((item,i) => {
+            if(this.findTextIn(item.code, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+            this.findTextIn(item.description, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+            this.findTextIn(item.takeoffUnit, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord)) {
+              this.findResultsIndex.push(i);
+            }
+            this.currentSelectionIndex = 0;
+            this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];   
+            this.highlightRow = this.existingItems[this.scrollTo];
+          });
         }
         event.stopPropagation();
         event.preventDefault();
@@ -1572,11 +1580,25 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }  
 
   onFindNext() {
-    //TODO:
+    if(this.findResultsIndex.length >= this.currentSelectionIndex) {
+      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex+1];
+      this.currentSelectionIndex = this.currentSelectionIndex+1;   
+    } else {
+      this.currentSelectionIndex = 0;  
+      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];
+    }
+    this.highlightRow = this.existingItems[this.scrollTo];
   }
 
   onFindPrevious() {
-    //TODO:
+    if(this.findResultsIndex.length >= this.currentSelectionIndex && this.currentSelectionIndex > 0) {      
+      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex-1];
+      this.currentSelectionIndex = this.currentSelectionIndex-1;   
+    } else {
+      this.currentSelectionIndex = this.findResultsIndex.length - 1;  
+      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];
+    }
+    this.highlightRow = this.existingItems[this.scrollTo];
   }
 
 }

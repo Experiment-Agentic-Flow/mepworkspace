@@ -17,6 +17,7 @@
                 [testItemUniqueItemCode]="testItemUniqueItemCode"
                 [updated$]="expanded.itemRow ? expanded.itemRow.itemUpdated$ : undefined"
                 [selectedChipCostCenter]="currentCostCentersSelected"
+                [highlightRow]="highlightRow"
                 (fieldChanged)="onItemFieldChanged($event)"
                 (itemAdded)="onItemAdded($event)"
                 (itemDeleted)="onItemDeleted($event)"
