@@ -528,7 +528,7 @@ describe('AlertSetupComponent', () => {
         commodity: 'com'
       }]);
     }
-    component.buffersize =  10;
+    component.initialBuffer =  10;
     component.fetchMore = 2;
     component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
 
@@ -544,7 +544,7 @@ describe('AlertSetupComponent', () => {
         commodity: 'com'
       }]);
     }
-    component.buffersize =  10;
+    component.initialBuffer =  10;
     component.fetchMore = 2;
     component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
 
@@ -560,7 +560,7 @@ describe('AlertSetupComponent', () => {
         commodity: 'com'
       }]);
     }
-    component.buffersize =  10;
+    component.initialBuffer =  10;
     component.fetchMore = 2;
     component.catalogNumberBuffer = component.catalogNumberSelect;
 
