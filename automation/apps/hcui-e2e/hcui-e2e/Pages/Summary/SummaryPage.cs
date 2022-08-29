@@ -59,7 +59,14 @@ namespace hcui_e2e.Pages.Summary
           break;
         case "USElec":
         case "CAElec":
-          ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, naElecSummaryColumns.EditedNetPrice + Keys.Enter);
+          if(column == SummaryGridColumns.discountMultiplier)
+          {
+            ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, naElecSummaryColumns.EditedDiscountMultiplier + Keys.Enter);
+          }
+          else if (column == SummaryGridColumns.netPrice)
+          {
+            ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, naElecSummaryColumns.EditedNetPrice + Keys.Enter);
+          }
           break;
         case "UKMech":
         case "UKElec":
@@ -74,6 +81,7 @@ namespace hcui_e2e.Pages.Summary
       }
       WaitHelper.WaitUntilElementStalenessOf(_gridCellInputBox);
     }
+
     public string GetGridCellValue(int rowNumber, SummaryGridColumns column)
     {
       WaitHelper.WaitUntilElementIsInvisible(_byCellEditor);
@@ -132,11 +140,30 @@ namespace hcui_e2e.Pages.Summary
           {
             expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceCI;
           }
-          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooterCI)
+          else if (column == SummaryGridColumns.UpdatedNPCI)
           {
-            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceOnFooterCI;
+            expectedColumnValue = naElecSummaryColumns.UpdatedNPCI;
           }
-
+          else if (column == SummaryGridColumns.UpdatedTotalPriceNPCI)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceNPCI;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooterNPCI)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceOnFooterNPCI;
+          }
+          else if (column == SummaryGridColumns.UpdatedNP)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedNP;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceNP)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceNP;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooterNP)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceOnFooterNP;
+          }         
           break;
         case "UKMech":
         case "UKElec":

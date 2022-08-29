@@ -26,6 +26,7 @@ namespace hcui_e2e.Steps.SummarySteps
 
     string contentSearchData = File.ReadAllText(@"TestData/ContentSearch.json");
     string summaryData = File.ReadAllText(@"TestData/Summary/SummaryGridData.json");
+    private string quantity = "10";
 
     public EditItemNetPriceSteps(ScenarioContext scenarioContext, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, SummaryPage summaryPage, NavigationMenuPage navigationMenuPage)
     {
@@ -64,7 +65,7 @@ namespace hcui_e2e.Steps.SummarySteps
     [Given(@"the estimator takes off the content")]
     public void GivenTheEstimatorTakesOffTheContent()
     {
-      _contentSearchHelper.TakeoffContent("10");
+      _contentSearchHelper.TakeoffContent(quantity);
     }
 
     [Given(@"the estimator searches for assembly")]
@@ -104,6 +105,20 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceCI), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
     }
+
+     [Then(@"the total price on the footer of the page is correct")]
+     public void ThenTheTotalPriceOnTheFooterOfThePageIsCorrect()
+     {
+       Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPrice), _summaryPage.GetGridCellValue(0, SummaryGridColumns.footerTotal));
+     }
+
+        [Then(@"the total price on the footer for the custom item of the summary page is correct")]
+    public void ThenTheTotalPriceOnTheFooterForTheCustomItemOfTheSummaryPageIsCorrect()
+    {
+      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceCI), _summaryPage.GetGridCellValue(0, SummaryGridColumns.footerTotal));
+    }
+
+
   }
 }
 
