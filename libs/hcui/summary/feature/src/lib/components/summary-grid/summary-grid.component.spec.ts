@@ -2007,6 +2007,7 @@ describe('SummaryGridComponent', () => {
             name: 'estimate-name-1',
             estimateid: 'estimate-id-id-1',
           });
+          stateService.isSplitPriceLabourUnitEnabled$ = of(true);
         });
         it('should reload grid after create and send quote is success', () => {
           const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
@@ -2014,6 +2015,7 @@ describe('SummaryGridComponent', () => {
             .withArgs(<QuoteCreateRequestModel>{
               attachments: [],
               customerName: 'Account Name',
+              isSplitPriceLabourUnitEnabled: true,
               dueDate: new Date(1970, 1, 1),
               estimateId: 'estimate-id-1',
               estimateLineItemIds: ['1', '2'],
@@ -2067,6 +2069,7 @@ describe('SummaryGridComponent', () => {
             .withArgs(<QuoteCreateRequestModel>{
               attachments: [],
               customerName: 'Account Name',
+              isSplitPriceLabourUnitEnabled: true,
               dueDate: new Date(1970, 1, 1),
               estimateId: 'estimate-id-1',
               estimateLineItemIds: ['1', '2'],
