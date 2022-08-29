@@ -468,11 +468,11 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('annotationType$', () => {
+  describe('annotationGroupType$', () => {
     it('should return current annotation Type', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getAnnotationType) {
+        if (selector === annotationsQuery.getAnnotationGroupType) {
           return of('test-type');
         }
         return EMPTY;
@@ -481,7 +481,7 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       const emits = [];
-      subject.annotationType$.subscribe((result) => emits.push(result));
+      subject.annotationGroupType$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual('test-type');
     });
   });
@@ -1159,6 +1159,20 @@ describe('AnnotationsFacade', () => {
 
       subject.selectedAnnotationColorChanged(annotationProperty, color);
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.annotationColorChanged(annotationProperty, color));
+    });
+  });
+
+  describe('updateAnnotationProperties', () => {
+    it('should dispatch updateAnnotationProperties', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.updateAnnotationProperties({ groupId: 'test-group-id', baseFill: 'pink' });
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.updateAnnotationProperties({ groupId: 'test-group-id', baseFill: 'pink' })
+      );
     });
   });
 });
