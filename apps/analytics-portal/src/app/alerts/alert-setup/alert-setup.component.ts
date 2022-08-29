@@ -65,6 +65,10 @@ export class AlertSetupComponent implements OnInit {
     return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ItemSearches];
   }
 
+  public get triggerIsCount(): boolean {
+    return this.alertForm.value.triggerSelection === AlertTrigger[AlertTrigger.Count];
+  }
+
   public get filterInfoText(): string {
     if(this.adSelection){
         return 'Which advertisement(s) do you want to include in each notification report?';
