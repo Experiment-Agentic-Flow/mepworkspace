@@ -38,6 +38,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
       this.assemblyItems = assemblyItems;
       this.gridOptions.dataSource = assemblyItems;
+      if (!this.selectedRow.value) {
+        //emit an undefined to force reevaluate the tooltip for disabled delete button
+        this.selectedRow.next(undefined);
+      }
     });
 
     window.onresize = () => {

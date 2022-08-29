@@ -36,6 +36,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   isSpinnerVisible = false;
   noDataText = '';
   folderIdsToExpand: string[] = [];
+  selectedFolderId: string;
 
   constructor(
     private translocoService: TranslocoService,
@@ -48,28 +49,38 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     this.isSpinnerVisible = true;
     this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
     this.assembliesFacade.loadFolders('');
-    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
-      this.assembliesFoldersDataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: folders,
-        }),
-      });
-    });
 
     this.setToolbarItems();
 
     combineLatest([
-      this.assemblyBuilderService.closeAssemblyBuilder$,
+      this.assemblyBuilderService.assemblyBuilderCloseStatus$,
       this.assembliesFacade.folders$,
       this.assembliesFacade.selectedFolder$,
     ])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([close, folders, selectedFolder]) => {
+        this.assembliesFoldersDataSource = new DataSource({
+          store: new ArrayStore({
+            key: 'id',
+            data: folders,
+          }),
+        });
         if (close) {
-          this.assemblyBuilderService.closeAssemblyBuilder(false);
+          this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
+          this.selectedFolderId = selectedFolder.id;
         }
       });
+  }
+
+  private getFolderIdsToExpand(folders: AssemblyFolder[], selectedFolder: AssemblyFolder): string[] {
+    const result: string[] = [];
+    result.push(selectedFolder.id);
+    let parentFolder = folders.find((folder) => folder.id === selectedFolder.parentId);
+    while (parentFolder) {
+      result.splice(0, 0, parentFolder.id);
+      parentFolder = folders.find((folder) => folder.id === parentFolder.parentId);
+    }
+    return result;
   }
 
   onContentReady() {

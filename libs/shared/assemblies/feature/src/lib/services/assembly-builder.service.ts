@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
-import { Subject } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyBuilderService {
-  private closeAssemblyBuilderSubject = new Subject<boolean>();
-  closeAssemblyBuilder$ = this.closeAssemblyBuilderSubject.asObservable();
+  private assemblyBuilderCloseStatusSubject = new BehaviorSubject<boolean>(false);
+  assemblyBuilderCloseStatus$ = this.assemblyBuilderCloseStatusSubject.asObservable();
 
-  closeAssemblyBuilder(state: boolean) {
-    this.closeAssemblyBuilderSubject.next(state);
+  closeAssemblyBuilder(status: boolean) {
+    this.assemblyBuilderCloseStatusSubject.next(status);
   }
 }
