@@ -109,6 +109,11 @@ namespace MEP.automation.core.Helper
       return elementName.Text;
     }
 
+    public void ClearAndSendKeys(By byGridCellInputBox, IWebElement gridCellInputBox, object p)
+    {
+      throw new NotImplementedException();
+    }
+
     public string ReturnAttributeValue(IWebElement elementName, By locator, string AttributeName, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
