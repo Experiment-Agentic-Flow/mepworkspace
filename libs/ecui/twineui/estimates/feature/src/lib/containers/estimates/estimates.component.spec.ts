@@ -85,6 +85,7 @@ describe('EstimatesComponent', () => {
         batchadd: (item: any) => of(item),
         batchdelete: () => of(),
         getByEstimateId: () => of({ estimateItem: [] }),
+        addEstimateItem(value: string[]) { return of([]) },
       };
       const projectServiceStub = <any>{
         getConfigAndProjects: () => of(undefined),
