@@ -1,0 +1,13 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.properties-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 15px;
+  align-content: center;
+
+  .form-group {
+    flex: auto;
+  }
+}
