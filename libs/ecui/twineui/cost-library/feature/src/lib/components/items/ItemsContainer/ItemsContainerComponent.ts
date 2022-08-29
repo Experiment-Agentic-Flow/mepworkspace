@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, AfterViewChecked } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, AfterViewChecked, ViewChild } from '@angular/core';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/cost-library/data-access';
 import {
@@ -35,6 +35,7 @@ import {
 } from '@hcworkspace/ecui/utils-common';
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 
 export class Expanded {
   itemRow: ItemRow = null;
@@ -89,15 +90,24 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   get library(): LibraryDataVM {
     return this._library;
   }
+  
   @Input() tabResize: boolean
   @Input() selectedChipWbsHierarchies: WbsHierarchy[];
+  @Input() highlightRow: Item;
+  @Input("scrollTo") set setScrollTo(index: number) {
+    if (index) {
+      this.scrollTo(index);
+    }
+  }
+
   @Output() fieldChanged = new EventEmitter<{
     itemRow: ItemRow;
     item: Item | CostItem | GrandCostItem;
     trackableChangeUpdate: TrackableChangeUpdate;
   }>();
   @Output() itemDeleted = new EventEmitter<Item>();
-
+  @ViewChild(CdkVirtualScrollViewport) viewPort: CdkVirtualScrollViewport;
+  
   public currentCostCentersSelected: CostCenter[] = [];
   public itemRows: ItemRow[] = [];
   public testItemUniqueItemCode: TestCollectionField<Item>;
@@ -808,6 +818,11 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         }
       }
     }
+  }
+
+  scrollTo(index: number) {
+    console.log("scrollTo",index);
+    this.viewPort.scrollToIndex(index, "smooth");
   }
 
   setLoaderValue(value: { showLoader: boolean; isImageUploaded: boolean }) {
