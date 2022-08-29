@@ -1551,7 +1551,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           data.forEach((item,i) => {
             if(this.findTextIn(item.code, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
             this.findTextIn(item.description, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
-            this.findTextIn(item.takeoffUnit, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord)) {
+            this.findTextIn(item.takeoffUnit, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+            this.findTextIn(this.getFormulaName(item.formulaId), this.findLogic.value, this.findMatchCase, this.findMatchWholeWord)) {
               this.findResultsIndex.push(i);
             }
             if(this.findResultsIndex.length > 0) {
@@ -1567,6 +1568,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
+  getFormulaName(formulaID): string {
+    let formula = this.library.formulas.find(f=> f.id === formulaID);
+    return formula.name;
+  }
+  
   toggleFind() {
     this.showFind = !this.showFind;
   }
