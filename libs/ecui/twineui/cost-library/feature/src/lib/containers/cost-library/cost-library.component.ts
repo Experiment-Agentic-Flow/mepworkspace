@@ -1554,9 +1554,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             this.findTextIn(item.takeoffUnit, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord)) {
               this.findResultsIndex.push(i);
             }
-            this.currentSelectionIndex = 0;
-            this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];   
-            this.highlightRow = this.existingItems[this.scrollTo];
+            if(this.findResultsIndex.length > 0) {
+              this.currentSelectionIndex = 0;
+              this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];   
+              this.highlightRow = this.existingItems[this.scrollTo];
+            }
           });
         }
         event.stopPropagation();
