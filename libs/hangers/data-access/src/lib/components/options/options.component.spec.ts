@@ -89,6 +89,7 @@ describe('OptionsComponent', () => {
   });
 
   afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
     jasmine.clock().uninstall();
   });
 

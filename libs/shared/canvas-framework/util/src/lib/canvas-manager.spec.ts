@@ -1595,26 +1595,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('clearAnnotations', () => {
-    it('it should clear annotations for each canvas', () => {
-      spyOn(canvasManager, 'resetZoom');
-
-      canvasManager.clearAnnotations();
-
-      expect(ActiveCanvas.canvas.clear).toHaveBeenCalled();
-      expect(ActiveCanvas.foregroundCanvas.clear).toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.setDimensions).toHaveBeenCalledWith({
-        width: 300,
-        height: 150,
-      });
-      expect(ActiveCanvas.foregroundCanvas.setDimensions).toHaveBeenCalledWith({
-        width: 300,
-        height: 150,
-      });
-      expect(canvasManager.resetZoom).toHaveBeenCalled();
-    });
-  });
-
   describe('cancelRun()', () => {
     [true, false].forEach((value) =>
       it(`it should fire cancel run for each canvas with isExternal ${value}`, () => {

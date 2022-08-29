@@ -1,0 +1,89 @@
+.dialog {
+    background-color: #F1F1F6;
+    padding: 16px;
+}
+
+.title-bar {
+    margin-top: 8px;
+    margin-bottom: 24px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.options {
+    font-size: 12px;
+    height: 32px;
+}
+
+.checkbox {
+    width: 14px;
+    height: 14px;
+    outline: 1px solid #999999;
+}
+
+input[type='checkbox'] {
+    accent-color: #337CBB;
+}
+
+/*
+.checkbox-wrapper {
+    width: 16px;
+    height: 16px;
+    border: 1px solid #AAAAAA;
+    border-radius: 2px;
+}
+*/
+
+.text {
+    border: 1px solid #DDDDDD;
+}
+.text:focus {
+    border: 1px solid #AAAAAA;
+}
+.text:hover {
+    border: 1px solid #AAAAAA;
+}
+
+.myicon {
+    width: 28px;
+    height: 28px;
+    padding: 0px;
+    overflow: hidden;
+    color: #464B52;
+ }
+.myicon:hover {
+    background-color: #D0D0DF;
+    border-radius: 3px;
+}
+.myicon:active {
+    background-color: #C0C0CF;
+    border-radius: 3px;
+}
+
+.browse-button {
+    display: inline-block;
+    background-color: #6A6E79;
+    color: white;
+    font-weight: 600;
+    width: 100px;
+    text-align: center;
+    margin-left: 19px;
+    padding-top: 7px;
+    border-radius: 2px;
+    outline: none;
+}
+.browse-button:focus {
+    background-color: #808090;
+}
+.browse-button:hover {
+    background-color: #808090;
+}
+.browse-button:active {
+    background-color: #505060;
+}
+
+.tiny {
+    font-size:10px;
+    font-weight:600;
+    color:#464B52;
+}

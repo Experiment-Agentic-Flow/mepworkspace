@@ -108,11 +108,6 @@ export const updateAnnotationGroupSuccess = createAction(
   (payload: AnnotationGroup) => ({payload})
 );
 
-export const toggleCanvasRefresh = createAction(
-  '[Annotations] Toggle Canvas Refresh',
-  (payload: boolean) => ({payload})
-)
-
 export const setActiveCanvasCommand = createAction(
   '[Annotations] Set Active Canvas Command',
   (payload: CanvasCommand) => ({payload})
@@ -379,6 +374,11 @@ export const updateDescriptionsByTakeoffIdsError = createAction(
   '[Annotations] Update Descriptions By TakeoffIds Error'
 );
 
+export const saveAnnotationGroupBySagaSuccess = createAction(
+  '[Annotations] Save Annotations Group By Saga Success',
+  (payload: AnnotationGroup) => ({payload})
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -401,7 +401,6 @@ const allAnnotationActions = union({
   saveNonTakeoffAnnotations,
   saveNonTakeoffAnnotationsSuccess,
   saveNonTakeoffAnnotationsError,
-  toggleCanvasRefresh,
   setActiveCanvasCommand,
   clearActiveCanvasCommand,
   updateAnnotationScale,
@@ -459,6 +458,7 @@ const allAnnotationActions = union({
   updateDescriptionsByTakeoffIds,
   updateDescriptionsByTakeoffIdsSuccess,
   updateDescriptionsByTakeoffIdsError,
+  saveAnnotationGroupBySagaSuccess
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
