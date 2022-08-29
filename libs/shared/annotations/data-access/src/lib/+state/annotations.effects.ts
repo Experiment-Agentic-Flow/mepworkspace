@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanvasCommandRequest, linePatternMap } from '@hcworkspace/data-models/estimate-models';
 import {
   AnnotationGroup,
+  AnnotationPropertiesToUpdate,
   MultiPageRunProperties,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId
@@ -15,7 +16,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -141,7 +142,7 @@ export class AnnotationsEffects {
 
   loadAnnotationsForDrawing$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.loadDrawingAnnotations),
-    concatMap(action => {
+    switchMap(action => {
       return this.annotationsService.loadAnnotationsForDrawing(action.payload).pipe(
         map((annotations: AnnotationGroup[]) => {
           return AnnotationActions.loadDrawingAnnotationsSuccess(annotations);
@@ -435,6 +436,15 @@ export class AnnotationsEffects {
     })
   ));
 
+  updateAnnotationProperties$ = createEffect(() =>  this.actions$.pipe(
+    ofType(AnnotationActions.updateAnnotationProperties),
+    concatMap((action) => {
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateAnnotationProperties, action.payload);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ))
+
   annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationStyleChanged),
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
@@ -447,18 +457,13 @@ export class AnnotationsEffects {
         pointStyle: circleStyle,
         pointColor: baseVertexStroke,
         pointSize: radius,
-        highlighterColor,
-        highlighterWidth,
-        transparency,
         pointText,
         opacity
       } = selectedStyle;
 
       const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
-      const commandArgs = {
+      const commandArgs: AnnotationPropertiesToUpdate = {
         groupId: selectedAnnotation.id,
-        highlighterColor,
-        highlighterWidth,
         strokeWidth,
         baseVertexStroke,
         baseFill,
@@ -468,13 +473,11 @@ export class AnnotationsEffects {
         circleStyle,
         radius,
         opacity,
-        transparency,
         pointText,
         symbolPointId: selectedStyle.symbolPointId
       };
-      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
-      command.executeImmediately = true;
-      return of(AnnotationActions.setActiveCanvasCommand(command));
+
+      return of(AnnotationActions.updateAnnotationProperties(commandArgs));
     })
   ));
 

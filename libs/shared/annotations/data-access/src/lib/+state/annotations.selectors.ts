@@ -38,10 +38,6 @@ export const getIsAnnotationScaleUpdated = createSelector(
   (state: AnnotationsState) => state.isAnnotationScaleUpdated
 );
 
-const getIsCanvasRefreshEnabled = createSelector(
-  getAnnotationsState,
-  (state: AnnotationsState) => state.isCanvasRefreshEnabled
-);
 const getActiveCanvasCommand = createSelector(getAnnotationsState, (state: AnnotationsState) => state.activeCommand);
 
 const getIsTakeoffActive = createSelector(
@@ -57,7 +53,7 @@ const getIsMultiPageRunAnnotationSelected = createSelector(getSelectedAnnotation
   return currentAnnotation?.multiPageId ? true : false;
 });
 
-const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
+const getAnnotationGroupType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
   return currentAnnotation?.annotations[0].groupType;
 });
 
@@ -232,11 +228,10 @@ export const annotationsQuery = {
   getIsAnnotationGroupUpdated,
   getIsAnnotationGroupDeleted,
   getIsAnnotationGroupError,
-  getIsCanvasRefreshEnabled,
   getActiveCanvasCommand,
   getIsTakeoffActive,
   getIsAnnotationScaleUpdated,
-  getAnnotationType,
+  getAnnotationGroupType,
   getSelectedAnnotationGroup,
   getSelectedAnnotationStyleId,
   getSelectedAnnotationLayerId,

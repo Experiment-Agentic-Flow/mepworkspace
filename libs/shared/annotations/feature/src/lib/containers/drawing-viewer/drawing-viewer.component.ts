@@ -6,6 +6,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -34,8 +35,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   activeCommand$: Observable<CanvasCommand>;
   annotations$: Observable<AnnotationGroup[]>;
   annotationGroups: AnnotationGroup[];
-  canvasRefreshEnabled = false;
-  currentRotation = 0;
   drawingChanged = false;
   drawings$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
@@ -136,14 +135,9 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
           }
         }
       });
-
-    this.annotationsFacade.isCanvasRefreshEnabled$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
   }
 
   private resetAnnotations(drawingId: string, refreshCanvas: boolean) {
-    this.annotationsFacade.toggleCanvasRefresh(refreshCanvas);
     if (refreshCanvas) {
       // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
       this.activeAnnotations = null;
@@ -156,9 +150,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     const objects = this.annotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))
       .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
-    // Change detection in canvas component will "batch" these together (canvasRefreshEnabled and activeAnnotations)
-    // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
-    this.canvasRefreshEnabled = this.drawingChanged;
+    
     this.activeAnnotations = { objects };
     this.drawingChanged = false;
   }
@@ -193,7 +185,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
       map(([drawings, oldScales]) => {
         return drawings.map((drawing) => {
-          if (!drawing.scale && drawing.scaleId !== 'Not Set') {
+          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID) {
             const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
             return { ...drawing, scale: oldScale };
           }
@@ -229,7 +221,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
 
   onRotationChangedEvent(event) {
     this.activeDrawing.rotation = event;
-    this.currentRotation = this.activeDrawing.rotation;
   }
 
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);

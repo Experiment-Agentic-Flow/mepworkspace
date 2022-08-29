@@ -1,0 +1,12 @@
+
+<div id="graphicalTakeoffContainer" [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre">
+  <ng-container>
+    <mep-drawings-canvas-base
+      [hasBottomPanel]="false"
+      (canvasCallback)="onCanvasCallback($event)"
+      (canvasLineItemAnnotationsUpdated)="onCanvasLineItemAnnotationsUpdated($event)"
+      (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
+    >
+    </mep-drawings-canvas-base>
+  </ng-container>
+</div>

@@ -245,13 +245,14 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  saveTakeoff$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.saveTakeoff),
-      switchMap((action) =>
-        this.estimateItemService.saveTakeoff(action.lineItems, action.annotationGroup)
-      )
-    ),
+  //the response from saveTakeoff is done using SignalR, so no action is dispatched as part of this effect
+  //the SignalR flow for saveTakeoff response is implemented in takeoff-orchestrator data-access library
+  saveTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.saveTakeoff),
+        switchMap((action) => this.estimateItemService.saveTakeoff(action.lineItems, action.annotationGroup))
+      ),
     { dispatch: false }
   );
 }

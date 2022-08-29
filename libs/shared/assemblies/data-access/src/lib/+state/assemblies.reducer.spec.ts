@@ -1,4 +1,4 @@
-import { AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
 
@@ -10,8 +10,9 @@ describe('Assemblies Reducer', () => {
       folders: [],
       assemblyItems: [],
       selectedFolder: {} as AssemblyFolder,
+      selectedAssembly: {} as Assembly,
       error: {},
-      saveFolderStatus: FolderStatusMode.None
+      saveFolderStatus: FolderStatusMode.None,
     };
   });
 
@@ -25,7 +26,7 @@ describe('Assemblies Reducer', () => {
     });
 
     const newState = reducer(initialState, loadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders});
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
   });
 
   it('loadFoldersSuccess - should remove duplicate folders', () => {
@@ -40,7 +41,7 @@ describe('Assemblies Reducer', () => {
     });
 
     const newState = reducer(initialState, loadFoldersAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders});
+    expect(newState).toEqual({ ...initialState, folders: expectedFolders });
   });
 
   it('createFolderSuccess - should add folder when addToState is true', () => {
@@ -56,7 +57,12 @@ describe('Assemblies Reducer', () => {
     initialState.folders = initialFolders;
 
     const newState = reducer(initialState, createFolderAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders, error: null, saveFolderStatus: FolderStatusMode.Done });
+    expect(newState).toEqual({
+      ...initialState,
+      folders: expectedFolders,
+      error: null,
+      saveFolderStatus: FolderStatusMode.Done,
+    });
   });
 
   it('createFolderSuccess - should not add folder when addToState is false', () => {
@@ -69,7 +75,12 @@ describe('Assemblies Reducer', () => {
     initialState.folders = initialFolders;
 
     const newState = reducer(initialState, createFolderAction);
-    expect(newState).toEqual({ ...initialState, folders: expectedFolders, error: null, saveFolderStatus: FolderStatusMode.Done });
+    expect(newState).toEqual({
+      ...initialState,
+      folders: expectedFolders,
+      error: null,
+      saveFolderStatus: FolderStatusMode.Done,
+    });
   });
 
   it('unloadFolders - should unload folders from state', () => {
@@ -130,6 +141,7 @@ describe('Assemblies Reducer', () => {
       labor: 12,
       priceLaborUnit: 10,
       id: '11',
+      topazId:'11topazId'
     };
 
     const addAssemblyItemAction = AssembliesActions.addAssemblyItemSuccess({
@@ -151,6 +163,7 @@ describe('Assemblies Reducer', () => {
         labor: 12,
         priceLaborUnit: 10,
         id: '11',
+        topazId:'11topazId'
       },
     ];
 
@@ -177,14 +190,18 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, selectedFolder: expectedItem });
   });
 
+  it('selectAssembly - should set selectAssembly', () => {
+    const expectedItem = { id: '1', path: 'path' } as Assembly;
+    const selectAssemblyAction = AssembliesActions.selectAssembly({ assembly: expectedItem });
+
+    const newState = reducer(initialState, selectAssemblyAction);
+    expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem });
+  });
 
   it('createFolderFailure - should  set error', () => {
-
-    const createFolderFailureAction = AssembliesActions.createFolderFailure(
-      {
-        error: { error: 'eror' },
-      }
-    );
+    const createFolderFailureAction = AssembliesActions.createFolderFailure({
+      error: { error: 'eror' },
+    });
     initialState.error = null;
 
     const newState = reducer(initialState, createFolderFailureAction);
@@ -192,22 +209,138 @@ describe('Assemblies Reducer', () => {
   });
 
   it('createFolder - should  set error null and saveFolderStatus : FolderStatusMode.None', () => {
-
     const createFolderAction = AssembliesActions.createFolder({
-      newFolderName : '', parentFolderId : '', addToState : false
+      newFolderName: '',
+      parentFolderId: '',
+      addToState: false,
     });
     initialState.error = null;
 
     const newState = reducer(initialState, createFolderAction);
-    expect(newState).toEqual({ ...initialState, error : null, saveFolderStatus: FolderStatusMode.None });
+    expect(newState).toEqual({ ...initialState, error: null, saveFolderStatus: FolderStatusMode.None });
   });
 
   it('resetError - should  set error on null', () => {
-
     const resetErrorAction = AssembliesActions.resetError();
-    initialState.error =  { error: 'eror' };
+    initialState.error = { error: 'eror' };
 
     const newState = reducer(initialState, resetErrorAction);
     expect(newState).toEqual({ ...initialState, error: null });
+  });
+
+  it('createAssembly - should  set selectedAssembly null and empty assemblyItems', () => {
+    const createAssemblyAction = AssembliesActions.createAssembly();
+    initialState.selectedAssembly = {
+      id: '1',
+      assemblyDescription: 'name',
+      createdDate: new Date(),
+      createdBy: 'somebody',
+      modifiedDate: new Date(),
+      modifiedBy: 'somebody',
+      path: 'path',
+    };
+    initialState.assemblyItems = [
+      {
+        id: '1',
+        itemDescription: 'name',
+        size: '',
+        base: '',
+        quantity: 4,
+        price: 11,
+        labor: 2,
+        priceLaborUnit: 3,
+        topazId:'1topazId'
+      },
+    ];
+
+    const newState = reducer(initialState, createAssemblyAction);
+    expect(newState).toEqual({ ...initialState, selectedAssembly: null, assemblyItems: [] });
+  });
+
+  describe('deleteAssemblyItemSuccess', () => {
+    it('should remove deleted assembly from state', () => {
+      const assemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          itemDescription: 'name',
+          size: '',
+          base: '',
+          quantity: 4,
+          price: 11,
+          labor: 2,
+          priceLaborUnit: 3,
+          topazId:'1topazId'
+        },
+        {
+          id: '2',
+          itemDescription: 'name2',
+          size: '',
+          base: '',
+          quantity: 4,
+          price: 11,
+          labor: 2,
+          priceLaborUnit: 3,
+          topazId:'2topazId'
+        },
+      ];
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.deleteAssemblyItemSuccess({ id: '2' });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: [
+          {
+            id: '1',
+            itemDescription: 'name',
+            size: '',
+            base: '',
+            quantity: 4,
+            price: 11,
+            labor: 2,
+            priceLaborUnit: 3,
+            topazId:'1topazId'
+          },
+        ],
+      });
+    });
+
+    it('should keep the assembly item list if deleted assembly was not found', () => {
+      const assemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          itemDescription: 'name',
+          size: '',
+          base: '',
+          quantity: 4,
+          price: 11,
+          labor: 2,
+          priceLaborUnit: 3,
+          topazId:'1topazId'
+        },
+        {
+          id: '2',
+          itemDescription: 'name2',
+          size: '',
+          base: '',
+          quantity: 4,
+          price: 11,
+          labor: 2,
+          priceLaborUnit: 3,
+          topazId:'2topazId'
+        },
+      ];
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.deleteAssemblyItemSuccess({ id: '3' });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: assemblyItems
+      });
+    });
+
   });
 });

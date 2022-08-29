@@ -52,6 +52,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -315,7 +316,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.annotationGroups$ = of([]);
     annotationsFacade.takeoffActive$ = of();
     annotationsFacade.currentAnnotation$ = of();
-    annotationsFacade.isCanvasRefreshEnabled$ = of();
     annotationsFacade.activeCanvasCommand$ = of();
     annotationsFacade.isAnnotationScaleUpdated$ = of();
 
@@ -415,49 +415,17 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.ngOnInit();
 
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('1234');
-      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
     });
 
-    it('should reset and refresh annotations if drawing id changed', () => {
+    it('should reset annotations if drawing id changed', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
 
       component.ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
-      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
-    });
-
-    it('should reset annotations if drawing scale changed', () => {
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>({
-        id: 'drawingId-1',
-        scale: { id: 'scale-1' },
-      } as Drawing);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
-
-      component.ngOnInit();
-      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
-
-      selectedDrawingSubject.next({ id: 'drawingId-1', scale: { id: 'scale-2' } } as Drawing);
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-1');
-      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(false);
-    });
-
-    it('should reset annotations if drawing scaleId changed', () => {
-      const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1', scaleId: 'scale-1' } as Drawing);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
-
-      component.ngOnInit();
-      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
-
-      selectedDrawingSubject.next({ id: 'drawingId-1', scaleId: 'scale-2' } as Drawing);
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-1');
-      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(false);
     });
 
     it('should not reset annotations if legend changed but drawing id or scale did not change', () => {
@@ -467,11 +435,53 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({ id: 'drawingId-1', scale, legend: { active: true } } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
-      expect(annotationsFacade.toggleCanvasRefresh).not.toHaveBeenCalled();
+    });
+
+    it('should cancel run when scale changed and a scale was previously set', () => {
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>({
+        id: 'drawingId-1',
+        scale: { id: 'existing-scale-id' },
+        scaleId: 'existing-scale-id',
+      } as Drawing);
+      stateService.selectedDrawing$ = selectedDrawingSubject;
+
+      component.ngOnInit();
+      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+      (canvasManager.cancelRun as jasmine.Spy).calls.reset();
+
+      selectedDrawingSubject.next({
+        id: 'drawingId-1',
+        scale: { id: 'test-scale-id' },
+        scaleId: 'test-scale-id',
+      } as Drawing);
+
+      expect(canvasManager.cancelRun).toHaveBeenCalled();
+    });
+
+    it('should not cancel run when scale changed, but no scale was previously set', () => {
+      spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
+      const selectedDrawingSubject = new BehaviorSubject<Drawing>({
+        id: 'drawingId-1',
+        scale: null,
+        scaleId: NOT_SET_SCALE_ID,
+      } as Drawing);
+      stateService.selectedDrawing$ = selectedDrawingSubject;
+
+      component.ngOnInit();
+      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+      (canvasManager.cancelRun as jasmine.Spy).calls.reset();
+
+      selectedDrawingSubject.next({
+        id: 'drawingId-1',
+        scale: { id: 'test-scale-id' },
+        scaleId: 'test-scale-id',
+      } as Drawing);
+
+      expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });
 
     it('should not cancel run when drawing is changed and multi-page run is in progress', () => {
@@ -482,12 +492,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
       (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
-      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
 
       expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });
@@ -1048,7 +1056,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should set isScaleSet to false if scaleId equals not set', () => {
-      stateService.selectedDrawing$ = of(<any>{ scaleId: 'Not Set' });
+      stateService.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
@@ -1431,17 +1439,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.activeScale).toEqual({ id: '123' });
     });
 
-    it('onScaleChanged() calls setScaleOnDrawing() on the state service', () => {
-      component.activeDrawing = <any>{ id: 'drawing1' };
-      component.onScaleChanged(<any>{ id: 'test-scale' });
-      expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
-    });
+    describe('onScaleChanged', () => {
+      it('should set scale on drawing', () => {
+        component.activeDrawing = <any>{ id: 'drawing1' };
+        (stateService.setScaleOnDrawing as jasmine.Spy).calls.reset();
 
-    it('should call cancel run command on onScaleChanged', () => {
-      component.activeDrawing = <any>{ id: 'drawing1' };
-      component.onScaleChanged(<any>{ id: 'test-scale' });
+        component.onScaleChanged(<any>{ id: 'test-scale' });
 
-      expect(canvasManager.cancelRun as jasmine.Spy).toHaveBeenCalledWith(null);
+        expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
+      });
     });
 
     it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
@@ -2754,27 +2760,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('isCanvasRefreshEnabled$ subscribe in ngOnInit', () => {
-    it('should set value for canvasRefreshEnabled when alive is true', () => {
-      annotationsFacade.isCanvasRefreshEnabled$ = of(true);
-      component.alive = true;
-
-      component.ngOnInit();
-
-      expect(component.canvasRefreshEnabled).toBe(true);
-    });
-
-    it('should not set value for canvasRefreshEnabled when alive is false', () => {
-      annotationsFacade.isCanvasRefreshEnabled$ = of(true);
-      component.canvasRefreshEnabled = false;
-      component.alive = false;
-
-      component.ngOnInit();
-
-      expect(component.canvasRefreshEnabled).toBe(false);
-    });
-  });
-
   describe('allLayers$ subscribe in ngOnInit', () => {
     it('should set value for layers when alive is true', () => {
       const layers = new Object() as LayerNode[];
@@ -3065,12 +3050,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  it('toggleCanvasRefresh() should invoke toggleCanvasRefresh(true) of annotationsFacade', () => {
-    fixture.detectChanges();
-    component.toggleCanvasRefresh();
-    expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
-  });
-
   describe('onFilterSelected', () => {
     it(`should set isFilterAndViewsPanelOpen to the value of the event arg
     and set the panel title to annotation filters and set showViews to False
@@ -3158,7 +3137,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
         scale: {
-          id: 'Not Set',
+          id: NOT_SET_SCALE_ID,
         },
         scaleId: null,
       };
@@ -3341,9 +3320,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.ngOnInit();
         fixture.detectChanges();
-    
+
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: false, name: 'physical-drawing' } as Drawing);
-    
+
         expect(component.closeFilterAndViewsPanel).toHaveBeenCalled();
       });
 
@@ -3355,9 +3334,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.ngOnInit();
         fixture.detectChanges();
-    
+
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'digital-drawing' } as Drawing);
-    
+
         expect(component.closeFilterAndViewsPanel).not.toHaveBeenCalled();
       });
 
@@ -3369,9 +3348,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.ngOnInit();
         fixture.detectChanges();
-    
+
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: false, name: 'physical-drawing' } as Drawing);
-    
+
         expect(component.closeFilterAndViewsPanel).not.toHaveBeenCalled();
       });
     });
@@ -4557,7 +4536,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it(`should display multiPageRun no scale snackbar when drawing has changed to one without a set scale`, () => {
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test' });
-      stateService.selectedDrawing$ = of(<any>{ scaleId: 'Not Set' });
+      stateService.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
 
       component.startSubscriptions();
 
@@ -4779,7 +4758,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       describe('event = "annotationsUpdated"', () => {
         it('should reload annotations if activeDrawing == activeDrawing from secondary window', () => {
           (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-          (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
 
           component.ngOnInit();
           detachedMessageSubject.next({
@@ -4788,12 +4766,10 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
 
           expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('mockDrawingId1');
-          expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(false);
         });
 
         it('should NOT reload annotations if activeDrawing != activeDrawing from secondary window', () => {
           (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-          (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
 
           component.ngOnInit();
           detachedMessageSubject.next({
@@ -4802,7 +4778,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
 
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
-          expect(annotationsFacade.toggleCanvasRefresh).not.toHaveBeenCalled();
         });
       });
     });
