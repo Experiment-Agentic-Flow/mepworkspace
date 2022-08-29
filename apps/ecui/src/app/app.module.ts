@@ -157,9 +157,7 @@ import { SharedCanvasFrameworkFeatureModule, StateService as SharedCanvasFramewo
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
-import { EcuiGraphicalTakeoffDataAccessModule, StateService as GraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/ecui/graphical-takeoff/data-access';
 import { EcuiGraphicalTakeoffFeatureModule, StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/ecui/graphical-takeoff/feature';
-import { EcuiGraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,
@@ -246,10 +244,6 @@ const env = browserWindow['__environment'] || {};
     {
       provide: SharedCanvasFrameworkUtilStateServiceInterface,
       useExisting: SharedCanvasFrameworkUtilStateService,
-    },
-    {
-      provide: GraphicalTakeoffDataAccessStateServiceInterface,
-      useExisting: EcuiGraphicalTakeoffDataAccessStateService,
     },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     {
@@ -351,7 +345,6 @@ const env = browserWindow['__environment'] || {};
     SharedFormulasDataAccessModule,
     SharedNavigationDataAccessModule,
     SharedNavigationFeatureModule,
-    EcuiGraphicalTakeoffDataAccessModule,
     SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),

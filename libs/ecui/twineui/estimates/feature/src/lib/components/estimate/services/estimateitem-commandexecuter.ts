@@ -222,7 +222,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
             event.repriceDetails.estimateItems = estimateItemsForRepricing;
             this.setUserAppData(event.repriceDetails.fieldNames);
 
-            const repriceEstimateItem = new RepriceEstimateItem(this._itemService);
+            const repriceEstimateItem = new RepriceEstimateItem(this._itemService,this._costLibraryFacade, this._modalAdapters, this.translation);
             repriceEstimateItem.applyRepicing(event.repriceDetails).subscribe((result) => {
               if (result) {
                 result.repricedItemIds.forEach((repricedItemId) => {
