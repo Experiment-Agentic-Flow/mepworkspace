@@ -53,5 +53,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextUnlinkedState() => ActionsHelper.ReturnText(unlinkedState, _unlinkedState);
     public string ReturnTextAdderValueField() => ActionsHelper.ReturnAttributeValue(AdderValueField, _byAdderValueField, "value");
     public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(IncludeInCheckBox, _byIncludeInCheckBox);
+    public void ClickIncludeInCheckBox() => ActionsHelper.Click(IncludeInCheckBox);
   }
 }
