@@ -1491,16 +1491,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryItemsImportModal.hide();
   }
 
-  onCostLibraryKeyUp(event: KeyboardEvent) {
-    if (event.ctrlKey) {
-      switch (event.key) {
-        case "i":
-          //this.showCostLibraryImportModal();
-          break;
-      }
-    }
-  }
-
   get costLibraryItemsImportModalStyle(): { [key: string]: string } {
     let width = 990;
     let height = 820;
