@@ -1,11 +1,12 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, DetachedMessage } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -34,8 +35,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
   activeCommand$: Observable<CanvasCommand>;
   annotations$: Observable<AnnotationGroup[]>;
   annotationGroups: AnnotationGroup[];
-  canvasRefreshEnabled = false;
-  currentRotation = 0;
   drawingChanged = false;
   drawings$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
@@ -61,7 +60,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private annotationSerializer: AnnotationSerializer,
     private canvasCallbackHandler: CanvasCallbackHandler,
-    private drawingViewerStore: DrawingViewerStore,    
+    private drawingViewerStore: DrawingViewerStore,
     private multiWindowService: MultiWindowService,
     private annotationsFacade: AnnotationsFacade,
     private stateService: StateService,
@@ -102,7 +101,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe),
         filter((drawing) => !!drawing)
       )
-      .subscribe((drawing) => {                        
+      .subscribe((drawing) => {
         this.drawingChanged = this.activeDrawing?.id !== drawing.id;
         this.activeDrawing = drawing;
 
@@ -121,22 +120,24 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
         this.loadAnnotations();
       });
 
-    combineLatest([this.multiWindowService.onMessage(), this.drawingViewerStore.selectedDrawingId$])
-      .pipe(
-        distinctUntilChanged(),
-        map(([_, id]) => id)
-      )
-      .subscribe((drawingId) => {
-        this.resetAnnotations(drawingId, this.drawingChanged);
-      });
+    (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
+      .pipe(distinctUntilChanged())
+      .subscribe((detachedMessage) => {
+        switch (detachedMessage.event) {
+          case 'annotationsUpdated': {
+            const activeDrawingId = this.activeDrawing?.id;
+            const drawingId = detachedMessage.data.drawingId;
 
-    this.annotationsFacade.isCanvasRefreshEnabled$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isCanvasRefreshEnabled) => (this.canvasRefreshEnabled = isCanvasRefreshEnabled));
+            if (drawingId === activeDrawingId) {
+              this.resetAnnotations(drawingId, this.drawingChanged);
+            }
+            break;
+          }
+        }
+      });
   }
 
   private resetAnnotations(drawingId: string, refreshCanvas: boolean) {
-    this.annotationsFacade.toggleCanvasRefresh(refreshCanvas);
     if (refreshCanvas) {
       // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
       this.activeAnnotations = null;
@@ -149,9 +150,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     const objects = this.annotationGroups
       .map((group) => this.annotationSerializer.ungroup(group))
       .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
-    // Change detection in canvas component will "batch" these together (canvasRefreshEnabled and activeAnnotations)
-    // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
-    this.canvasRefreshEnabled = this.drawingChanged;
+    
     this.activeAnnotations = { objects };
     this.drawingChanged = false;
   }
@@ -186,7 +185,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
       map(([drawings, oldScales]) => {
         return drawings.map((drawing) => {
-          if (!drawing.scale && drawing.scaleId !== 'Not Set') {
+          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID) {
             const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
             return { ...drawing, scale: oldScale };
           }
@@ -208,7 +207,7 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
     this.canvasComponent.processCommand(command);
   }
 
-  onNotifyUser(e) {
+  onNotifyUser(e: CanvasCallback) {
     this.canvasCallbackHandler.handleNotifyCallback(e, {
       cannotDeleteMultiDrawingLinkCallback: () => {
         this.showToastMultiRunDeleteWarning();
@@ -222,7 +221,6 @@ export class DrawingViewerComponent implements OnInit, OnDestroy {
 
   onRotationChangedEvent(event) {
     this.activeDrawing.rotation = event;
-    this.currentRotation = this.activeDrawing.rotation;
   }
 
   onToolSelected = (command: CanvasCommand) => this.processCommand(command);

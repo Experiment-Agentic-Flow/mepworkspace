@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
+import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { IAssetManager, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { from, of } from 'rxjs';
+import { from, Observable, of } from 'rxjs';
 
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 
@@ -10,16 +11,17 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
 export class AssetManagerService {
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
-  async createAssembly() {
-    await this.assetManager.createAssembly();
+  createAssembly() {
+    return from(this.assetManager.createAssembly());
   }
 
-  addItem(topazItem: TopazItem, item: any, metadata?: Map<string, string> | undefined) {
-    this.assetManager.addItem(topazItem, metadata);
-    return of(item);
+  addItem(topazItem: TopazItem, item: AssemblyItem, metadata?: Map<string, string> | undefined) {
+    const id = this.assetManager.addItem(topazItem, metadata);
+    const assemblyItem = { ...item, id }; //workaround to have in assemblyItem the correct id. This part will be completely changed after npm update
+    return of(assemblyItem);
   }
 
-  deleteItem(id: string) {
+  deleteItem(id: string): Observable<boolean> {
     return of(this.assetManager.deleteItem(id));
   }
 
@@ -31,8 +33,8 @@ export class AssetManagerService {
     return of(this.assetManager.getCurrentAssemblyFromInMemoryDB(name, 'userName'));
   }
 
-  async saveAssembly(name: string, folderPath: string, userName: string, accessToken: string) {
-    return await this.assetManager.saveAssembly(name, folderPath, userName, accessToken);
+  saveAssembly(name: string, folderPath: string, userName: string, accessToken: string) {
+    return from(this.assetManager.saveAssembly(name, folderPath, userName, accessToken));
   }
 
   openAssembly(id: string, accessToken: string) {

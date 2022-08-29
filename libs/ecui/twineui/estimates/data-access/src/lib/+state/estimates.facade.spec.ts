@@ -9,12 +9,16 @@ import { NxModule } from '@nrwl/angular';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
 
-import { LoadEstimates, EstimatesLoaded, CreateEstimate, UpdateEstimate, DeleteEstimate, SelectEstimate, ClearDeletedEstimate, ClearEstimatesState } from './estimates.actions';
+import { LoadEstimates, EstimatesLoaded, CreateEstimate, UpdateEstimate, DeleteEstimate, SelectEstimate, ClearDeletedEstimate, ClearEstimatesState, ClearCreatedEstimate } from './estimates.actions';
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
 import { EstimatesConfig } from '../config/estimate.config';
 import { HttpClientModule } from '@angular/common/http';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
+import { LaborUnits, PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, EstimateStatus, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Currency } from '@hcworkspace/ecui/utils-common';
+import { estimatesQuery } from './estimates.selectors';
 
 interface TestSchema {
   estimates: EstimatesState;
@@ -35,7 +39,26 @@ describe('EstimatesFacade', () => {
     modifiedDate: Date = undefined,
     customPayload: string = '',
     isDeleted: boolean = true,
-    projectId: string
+    projectId: string,
+    // shared estimate models
+    estimateid: string, // the end user creates this value, it's for their use only and it's not to be confused with an identifier
+    dueDate: Date,
+    measurementSystem: MeasurementSystem,
+    laborUnits: LaborUnits,
+    priceUpdateAvailable: Boolean,
+    datePriceUpdateAvailable: Date,
+    physicalDrawings: PhysicalDrawing[],
+    currency: Currency,
+    mcaaLaborChosen: boolean,
+    region: Region,
+    industry: DiscriminatorIndustry,
+    status: EstimateStatus,
+    contentLanguage: string,
+    isModelBased: boolean,
+    firstDrawingRotation?: number,
+    firstDrawingThumbUri?: string,
+    version?: number,
+    subJobs?: SubJob[],
   ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
@@ -44,7 +67,25 @@ describe('EstimatesFacade', () => {
     modifiedDate,
     customPayload,
     isDeleted,
-    projectId
+    projectId,
+    estimateid,
+    dueDate,
+    measurementSystem,
+    laborUnits,
+    priceUpdateAvailable,
+    datePriceUpdateAvailable,
+    physicalDrawings,
+    currency,
+    mcaaLaborChosen,
+    region,
+    industry,
+    status,
+    contentLanguage,
+    isModelBased,
+    firstDrawingRotation,
+    firstDrawingThumbUri,
+    version,
+    subJobs,
   });
 
   beforeEach(() => {
@@ -76,18 +117,36 @@ describe('EstimatesFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(new LoadEstimates());
 
   });
+  describe('selectedEstimateId$', () => {
+    it('should provide the selected estimate id from state', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === estimatesQuery.getSelectedId) {
+          return of('selected-id');
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+
+      const emits = [];
+      subject.selectedEstimateId$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toBe('selected-id');
+    });
+  });
 
   it('createEstimate should dispatch appropriate action', () => {
       const estimate = new CreateMEPEstimateDto('user', 'test');
       facade.createEstimate(estimate);
       expect(dispatchSpy).toHaveBeenCalledWith(new CreateEstimate(estimate));
-  
   });
 
   // FIX this:
   // TypeError: Cannot read property 'length' of null
   xit('updateEstimate should dispatch appropriate action', () => {
-      const estimate = createEstimate('1', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2');
+      const estimate = createEstimate('1', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
       facade.updateEstimate(estimate);
       expect(dispatchSpy).toHaveBeenCalledWith(new UpdateEstimate(estimate));
   });
@@ -111,12 +170,18 @@ describe('EstimatesFacade', () => {
       facade.clearEstimatesState();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearEstimatesState());
   });
+
+  it('clearCreatedEstimate should dispatch appropriate action', () => {
+    facade.clearCreatedEstimate();
+    expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedEstimate());
+});
 });
 
 // TODO: Finish
 export class EstimatesFacadeStub {
   static provide() { return { provide: EstimatesFacade, useFactory: () => new EstimatesFacadeStub() } }
-  
+
+  get loaded$() { return of([]); }
   get allEstimates$() { return of([]); }
   get seletedEstimate$() { return of(undefined); }
   get deletedEstimate$() { return of(undefined); }
@@ -130,5 +195,6 @@ export class EstimatesFacadeStub {
   clearEstimatesState() {}
   clearDeletedEstimate() {}
   createEstimate() {}
-  selectEstimate: () => {}
+  selectEstimate () {}
+  clearCreatedEstimate() {}
 }

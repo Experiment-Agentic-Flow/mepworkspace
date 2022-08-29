@@ -10,6 +10,8 @@ import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 export class Cost {
   static readonly updatableFieldNames = ["conversionByUnit","rate","unitCost","conversionUnit"];  
   static readonly updatableFieldNamesForMaterial = ["conversion","rate","unitCost","unit","quantityAdjustment"];  
+  static readonly importableFieldNames = ["conversionByUnit","rate","unitCost","conversionUnit"];  
+  static readonly importableFieldNamesForMaterial = ["conversion","rate","unitCost","unit","quantityAdjustment"];  
 
   code: string;
   conversion: number;

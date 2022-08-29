@@ -73,6 +73,21 @@
     "cancel": "Annuler",
     "continue": "Poursuivre"
   },
+  "orderListGrid": {
+    "po#": "N° de bon de commande",
+    "supplier": "Fournisseur",
+    "projectName": "Nom du projet",
+    "bomName": "Nom de la liste BOM",
+    "needByDate": "Requis(e) d'ici",
+    "lastModified": "Dernières modifications",
+    "totalOrderAmount": "Coût total de la commande",
+    "totalOfItems": "Quantité totale de la commande",
+    "status": "Statut",
+    "dateFormat": "dd/MM/yyyy",
+    "noData": "Pas de données"
+  },
+  "projects": "Projets",
+  "orders": "Commandes",
   "zeroQtyItemsDialog": {
     "title": "Articles ne contenant aucune quantité",
     "message": "Le bon de commande ne peut pas être enregistré avec certains articles ne contenant aucune quantité. Veuillez les supprimer ou les modifier",

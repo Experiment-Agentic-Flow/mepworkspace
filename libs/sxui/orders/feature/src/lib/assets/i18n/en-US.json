@@ -73,6 +73,21 @@
     "cancel": "Cancel",
     "continue": "Proceed"
   },
+  "orderListGrid":{
+    "po#": "PO #",
+    "supplier": "Supplier",
+    "projectName": "Project Name",
+    "bomName": "BOM Name",
+    "needByDate": "Required By Date",
+    "lastModified": "Last Modified",
+    "totalOrderAmount": "Total Cost of Order",
+    "totalOfItems": "Total Quantity of Order",
+    "status": "Status",
+    "dateFormat": "dd/MM/yyyy",
+    "noData": "No data"
+  },
+  "projects": "Projects",
+  "orders": "Orders",
   "zeroQtyItemsDialog": {
     "title": "Zero Quantity Items",
     "message": "The purchase order can not be saved with zero quantity items included, please remove or amend them",

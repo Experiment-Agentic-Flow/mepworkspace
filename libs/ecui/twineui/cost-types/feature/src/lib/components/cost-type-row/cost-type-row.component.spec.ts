@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CostTypeRowComponent } from './cost-type-row.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { CosttypesFacade } from '@hcworkspace/ecui/cost-types/data-access';
@@ -18,9 +18,12 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
 import { MoreMenuComponent, DropdownItem, MoreKeys, TextInputComponent, TextInputLogic, BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { ElementRef } from '@angular/core';
+import { Component, ElementRef, Input } from '@angular/core';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent } from 'ng-mocks';
+
+@Component({    selector: 'mat-icon',    template: '<span></span>'})
+export class MockMatIconComponent {    @Input() svgIcon: any;    @Input() fontSet: any;    @Input() fontIcon: any;}
 
 describe('CostTypeRowComponent', () => {
   let component: CostTypeRowComponent;
@@ -82,7 +85,17 @@ describe('CostTypeRowComponent', () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },
         { provide: CosttypeService, useFactory: () => costTypeServiceStub }
       ]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     })
+    .compileComponents();
   }));
 
   beforeEach(() => {

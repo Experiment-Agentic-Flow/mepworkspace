@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { EstimatesPartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate, ClearUpdatedEstimate } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate, ClearUpdatedEstimate, ClearCreatedEstimate } from './estimates.actions';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 
 // DEV: Please sync up with EstimatesFacadeStub (in spec) whenever you change EstimatesFacade
@@ -14,6 +14,7 @@ export class EstimatesFacade {
   allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
   error$ = this.store.pipe(select(estimatesQuery.getError));
   seletedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
+  selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
   deletedEstimate$ = this.store.pipe(select(estimatesQuery.getDeletedEstimateId));
   createdEstimate$ = this.store.pipe(select(estimatesQuery.getCreatedEstimateId));
   getUpdated$ = this.store.pipe(select(estimatesQuery.getUpdated));
@@ -50,5 +51,9 @@ export class EstimatesFacade {
 
   clearEstimatesState(){
     this.store.dispatch(new ClearEstimatesState());
+  }
+
+  clearCreatedEstimate() {
+    this.store.dispatch(new ClearCreatedEstimate());
   }
 }

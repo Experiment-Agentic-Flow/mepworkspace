@@ -14,6 +14,7 @@
   "createButton": "Create",
   "cancel": "Cancel",
   "cancelButton": "Cancel",
+  "continueButton":"Continue",
   "online": "Active",
   "offline": "Inactive",
   "ok": "OK",
@@ -42,8 +43,14 @@
   "previousButton": "Previous",
   "true": "True",
   "false": "False",
-  "emptyArray": "(None)", 
+  "emptyArray": "(None)",
+  "copyOf": "Copy of [[name]]",
+  "copyCountOf": "Copy [[count]] of [[name]]",
   "loadingProgressText": "Loading...",
+  "deleteButton": "Delete",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "yesDelete": "Yes, Delete",
+  "browse": "Browse",
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
@@ -58,6 +65,18 @@
     "serviceUnavailable": "License - Service Unavailable",
     "Unauthorized": "License - Something Went Wrong! Try Again",
     "default": "License Not Found!"
+  },
+  "listManager": {
+    "assign": "Assign",
+    "remove": "Remove",
+    "moveUp": "Move Up",
+    "moveDown": "Move Down"
+  },
+  "importOptions": {
+    "chooseFile": "Browse",
+    "importFileName": "Import File Name",
+    "importFileHasAColumnHeaderRow": "Import File Has A Column Header Row",
+    "instructions": "Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it."
   },
   "gridOptions": {
     "gridOptions": "Grid Options",
@@ -122,6 +141,12 @@
     "settingLevel": {
       "settingLevelLabel": "Level {{value}}",
       "settingLevelValue": "Level {{value}}"
+    },
+    "import": {
+      "importWBS": "Import WBS",
+      "columnsFromYourData": "Columns From Your Data",
+      "importFieldLabels": "Import Field Labels",
+      "fieldLabelOptions": "Field Label Options"
     }
   },
   "createCostLibrary": {
@@ -253,7 +278,7 @@
     "addSuccess": "Unit successfully added",
     "deleteSuccess": "Unit successfully deleted",
     "codePlaceHolder": "Enter a unit code",
-    "aliasesPlaceHolder": "Separate multiple alias codes with commas (Optional)",
+    "aliasesPlaceHolder": "Separate multiple alias codes with commas",
     "namePlaceHolder": "Optional",
     "unitsTableHeader": {
       "code": "Code",
@@ -417,12 +442,22 @@
     "filterItemCode": "Item Code",
     "filterCostType": "Cost Type",
     "memoPlaceholder": "Optional",
-    "memo": "Memo",
+    "find": "Find",
+    "findNext": "Find Next",
+    "findPrevious": "Find Previous",
+    "matchCase": "Match Case",
+    "matchWholeWord": "Match Whole Word",
     "items": "Items",
     "assemblies": "Assemblies",
     "variables": {
       "deletedNamePrefix": "Deleted",
       "defaultNameFormat": "Variable [[index]]"
+    },
+    "importItems": {
+      "importCostLibraryItems": "Import Cost Library Items",
+      "columnsFromYourData": "Columns From Your Data",
+      "importFieldLabels": "Import Field Labels",
+      "fieldLabelOptions": "Field Label Options"
     },
     "editAssembly": "Edit Assembly",
     "createAssembly": {
@@ -695,7 +730,7 @@
     "resultingChanges": "Resulting Changes",
     "variableValues": "Takeoff Calculator Variable Values",
     "deletedItem": "Deleted item",
-    "rowNumberPrefix": "Row [[value]] - ",    
+    "rowNumberPrefix": "Row [[value]] - ",
     "to": "to",
     "missingWBS": "Missing WBS"
   },
@@ -828,7 +863,7 @@
           "value": "Value",
           "tag": "Tag",
           "restrictTo": "Restrict to Cost Types"
-        }, 
+        },
         "typeLabels": {
           "percent": "Percent",
           "perHour": "Per Hour",
@@ -846,7 +881,7 @@
         },
         "modalPopup": {
           "deleteConfirmationTitle": "Confirm Delete",
-          "deleteConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), deleting this item will remove references to it and that may affect totals page calculations.",          
+          "deleteConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), deleting this item will remove references to it and that may affect totals page calculations.",
           "deleteConfirmationDescriptionInUseMultiple": "One or more of the items to delete are being used to calculate other items (Markups or Subtotals), deleting these items will remove references to them and that may affect totals page calculations.",
           "cutConfirmationTitle": "Confirm Cut",
           "cutConfirmationDescriptionInUse": "This item is being used to calculate other items (Markups or Subtotals), cutting this item will remove references to it and that may affect totals page calculations.",
@@ -944,7 +979,7 @@
       },
       "alternate": {
         "chooseWbs": "Choose an existing WBS Hierarchy that you would like to use as your Alternates, or click Create New.",
-        "baseEstimate": "Base Estimate", 
+        "baseEstimate": "Base Estimate",
         "wbsAlternate": "WBS Alternates",
         "selectWbs": "Select WBS Hierarchy",
         "noAlternate": "No WBS Hierarchy Chosen As Alternate",
@@ -968,6 +1003,9 @@
         "applyButton":"Apply",
         "cancelButton":"Cancel",
         "close":"Close"
+      },
+      "deletedItemPopup":{
+       "deletedItemMessage":"The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
       },
       "2DTakeoffPopup":{
         "title": "2D Takeoff Variable & Tool",
@@ -1000,11 +1038,12 @@
       "projectPlaceholder": "Choose the project you wish to import from",
       "estimateLabel": "Estimate",
       "estimatePlaceholder": "Choose the estimate you wish to import",
-      "choose": "Choose what estimate information is retained:",
-      "items": "Estimate Items and Assemblies",
-      "quantities": "Takeoff Quantities",
-      "wbs": "Estimate Level Work Breakdown Structures",
-      "nameLable": "Name this New Estimate",
+      "optionsLabel": "Option:",
+      "importItemsAndAssemblies": "Import Estimate Items and Assemblies",
+      "clearQuantities": "Clear Takeoff Quantities",
+      "importEstWbs": "Import Estimate-Level Work Breakdown Structures",
+      "importTotalsPageItems": "Import Totals Page Items (Markups, etc.)",
+      "nameLabel": "Name this New Estimate",
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
       "projectMovePlaceholder": "Choose the project you wish to move to",
@@ -1076,8 +1115,8 @@
     "snackbar": {
       "estimateItemDeletedSuccess": "{{value}} Item(s) successfully deleted",
       "estimateItemAddedSuccess": "{{value}} Item(s) successfully added",
-      "estimateItemsUpdated": "{{changedCount}} of {{selectedCount}} items have been updated",    
-      "costLibraryItemsUpdated": "{{changedCount}} of {{selectedCount}} costlibrary items have been updated"    
+      "estimateItemsUpdated": "{{changedCount}} of {{selectedCount}} items have been updated",
+      "costLibraryItemsUpdated": "{{changedCount}} of {{selectedCount}} costlibrary items have been updated"
     }
   },
 
@@ -1171,7 +1210,7 @@
       "costItem_material_conversionAdjusted": "[[costTypeName]] [[displayNameConversionAdjusted]]",
       "costItem_conversionAdjusted": "[[costTypeName]] [[displayNameConversionAdjusted]] (Time/Qty)",
       "costItem_conversionAdjustedInverted": "[[costTypeName]] [[displayNameConversionAdjusted]] (Qty/Time)",
-      "costItem_conversionAdjustedByUnit": "[[costTypeName]] [[displayNameConversionAdjusted]]",      
+      "costItem_conversionAdjustedByUnit": "[[costTypeName]] [[displayNameConversionAdjusted]]",
       "costItem_quantityAdjusted": "[[costTypeName]] [[displayNameQuantityAdjusted]]",
       "costItem_rateAdjusted": "[[costTypeName]] [[displayNameRateAdjusted]]",
       "costItem_unitCostAdjusted": "[[costTypeName]] [[displayNameUnitCostAdjusted]]",
@@ -1320,7 +1359,7 @@
     },
     "searchPerson": {
       "label": "Search for Members",
-      "placeholder": "Invite users to this project by entering their email (Optional)",
+      "placeholder": "Invite users to this project by entering their email",
       "inviteBy": "Invite {{value}} by email",
       "inviteUsing": "Invite using a valid email address"
     },
@@ -1358,6 +1397,65 @@
       "address": "Address",
       "softDeletedProjects": "Recently Deleted Projects",
       "hardDelete": "Hard Delete"
+    }
+  },
+  "drawings": {
+    "title": "Drawings",
+    "convertDrawing": "Failed to process drawing",
+    "editDrawingName": "Failed to update the drawing name to ",
+    "physicalDrawing": "Physical Drawing",
+    "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
+    "drawingExportError": "The drawing could not be downloaded. Please try again."
+  },
+  "takeoff": {
+    "title": "Takeoff",
+    "footer": {
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "note": "Note",
+      "pan": "Pan",
+      "select": "Select",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "actualSize": "Actual Size",
+      "fitToWindow": "Fit to Window",
+      "polygon": "Polygon",
+      "area": "Area",
+      "dimension": "Dimension",
+      "arrow": "Arrow",
+      "rectangleWorkspace": "Rectangular Workspace",
+      "polygonWorkspace": "Polygon Workspace",
+      "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
+      "linkedView": "Linked View",
+      "count": "Count",
+      "length": "Length",
+      "autoCount":"Auto Count",
+      "activatePolarMode": "Activate Polar Mode",
+      "deactivatePolarMode": "Deactivate Polar Mode",
+      "searchResults": "Search Results",
+      "activateCrosshair": "Show Crosshairs",
+      "deactivateCrosshair": "Hide Crosshairs",
+      "keyboardShortcuts": "Keyboard Shortcuts:",
+      "showOrHideHelpMenu": "Show / hide this help menu",
+      "autoCountSearch": "New Auto Count Search",
+      "disconnect": "Disconnected Length Measurement",
+      "uncount": "Uncounted Points",
+      "undo": "Undo",
+      "copy": "Copy",
+      "paste": "Paste",
+      "addToRun": "Add to Run",
+      "previousDrawing": "Previous Drawing",
+      "nextDrawing": "Next Drawing",
+      "previouslySelectedDrawing": "Previously Viewed Drawing",
+      "nextSelectedDrawing": "Subsequently Viewed Drawing",
+      "setActiveStyle": "Set Active Style",
+      "setActiveLayer": "Set Active Layer"
+    },
+    "drawingScale": {
+      "noScale": "No Scale",
+      "noScaleSet": "No Scale Set",
+      "calibrateDrawing": "Calibrate Drawing"
     }
   },
   "error": {
@@ -1462,7 +1560,7 @@
       "boolean1And0": "\"1\" and \"0\"",
       "alignLeft": "Left",
       "alignCenter": "Center",
-      "alignRight": "Right"      
+      "alignRight": "Right"
     },
 
     "footerText": {
@@ -1562,5 +1660,123 @@
     "chooseYourCompany": "Choose Your Company",
     "company": "Company",
     "continue": "Continue"
+  },
+  "menu": {
+    "takeoff": "Takeoff"
+  },
+  "ticksheet": {
+    "noDrawing": "No drawing"
+  },
+  "status": {
+    "draft": "Draft",
+    "lost": "Lost",
+    "pending": "Pending",
+    "won": "Won"
+  },
+  "graphicalTakeoff": {
+    "drawingScale": {
+      "noScaleSet": "No Scale Set",
+      "isometricScaleName": "Not To Scale",
+      "meters": "Meter",
+      "feet": "Feet"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Select annotation to merge",
+      "cancelButton": "Cancel"
+    },
+    "annotationSplitToast": {
+      "toastContent": "Select section to keep linked to estimating",
+      "cancelButton": "Cancel"
+    },
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
+    }
+  },
+  "estimateTakeoff": {
+    "deleteItem": {
+      "successDeleteGeneric": "Successfully deleted",
+      "failureDelete": "Failed to delete from Estimate"
+    }
+  },
+  "canvas": {
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
+    "polygonWorkspaceLabel": "Polygon Workspace",
+    "calibratedScaleName": "Calibrated",
+    "stickyNoteText": "Enter your note",
+    "drawingCompare": "Drawing Compare",
+    "selection": {
+      "onlyPoints": "Only points can be selected",
+      "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
+    },
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "You should select minimum 2 points.",
+        "notSelectMultiPagePoints": "You should not include in selection the multi-page run points.",
+        "copyNotSupportedForSelectedAnnotations": "Copy is not supported for the selected annotation(s).",
+        "cannotPasteOnDrawingWithInvalidScale": "Cannot paste on a drawing with an invalid scale.",
+        "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
+      }
+    },
+    "legend": {
+      "show": "Activate Drawing Legend",
+      "hide": "Deactivate Drawing Legend",  
+      "header": {
+        "style": "Style",
+        "quantity":"Quantity",
+        "description":"Description",
+        "type":"Type",
+        "estimator":"Estimator"
+      },
+      "itemCount" :"Count",  
+      "itemLength":"Length" 
+    }    
+  },
+  "leftNavigation": {
+    "drawings": "Drawings",
+    "takeoff": "Takeoff",
+    "settings": "Settings"
+  },
+  "settingsMenu": {
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
+    "manageMyTrimbleAccount": "Manage MyTrimble Account",
+    "tooltip": {
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile",
+      "mcaaTokenExpired": "MCAA token expired"
+    },
+    "companySettings": "Company Settings"
+  },
+  "sharedAnnotationsDataAccess":{
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
+    },
+    "merge": {
+      "success": "Annotations were successfully merged",
+      "failure": "Annotations were not successfully merged"
+    },
+    "failedSoftDeleteAnnotations": "Failed to delete the annotation(s)",
+    "drawingCompare": {
+      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    }
+  },
+  "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
+  "linkedView": {
+    "nextStepToast": {
+      "content": "Press Next button when ready to place second node and then place second node",
+      "nextButton": "Next",
+      "cancelButton": "Cancel"
+    }
   }
 }

@@ -18,8 +18,8 @@ export class EstimateItemService {
     // estimateURL may be https://dev-services.trimbleplatform.ninja/estimates/estimate
     this.apiUri = env.takeoffURI;
       // MEP folks request that this be a separte controller, so instead of "takeoff", it is "batchtakeoff"
-    this.apiUriBatch = env.batchTakeoffURI;      
-    this.apiUriItem = env.estimateItemURI; 
+    this.apiUriBatch = env.batchTakeoffURI;
+    this.apiUriItem = env.estimateItemURI;
   }
 
   getById(id: string): Observable<any> {
@@ -27,10 +27,15 @@ export class EstimateItemService {
   }
 
   add(value: MEPAuditViewEstimateItemDto): Observable<any> {
+    console.log("Add Item: " + JSON.stringify(value));
     return this.client.put<MEPAuditViewEstimateItemDto>(`${this.apiUri}/records`, value, { headers: this.getHeaders });
   }
 
-  batchadd(values: MEPAuditViewEstimateItemDto[]): Observable<any> {
+  batchaddOldTakeoffService(values: MEPAuditViewEstimateItemDto[]): Observable<any> {
+    values.forEach((value, index) => {
+      console.log("BatchAdd Item " + index + ": " + JSON.stringify(value));
+    });
+
     return this.client.post<MEPAuditViewEstimateItemDto[]>(`${this.apiUriBatch}/records/batchsave`, values, { headers: this.getHeaders });
   }
 
@@ -47,12 +52,15 @@ export class EstimateItemService {
   batchdelete(request: EstimateItemBatchDeleteRequest): Observable<any> {
     return this.client.post<any>(`${this.apiUriBatch}/records/batchdelete/${request.estimateId}`, request.itemIds, { headers: this.getHeaders });
   }
-  addEstimateItem(value: string[]): Observable<any> {
+
+  addEstimateItems(value: string[]): Observable<any> {
     return this.client.post<string[]>(`${this.apiUriItem}/History`, value, { headers: this.getHeaders });
   }
+
   getByEstimateId(estimateId: string):Observable<any>{
     return this.client.get<any>(`${this.apiUriItem}/EstimateItem/EstimateItems/${estimateId}`, { headers: this.getHeaders })
   }
+
   private get getHeaders(): HttpHeaders {
     const languageId = localStorage.getItem('languageId');
     this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');

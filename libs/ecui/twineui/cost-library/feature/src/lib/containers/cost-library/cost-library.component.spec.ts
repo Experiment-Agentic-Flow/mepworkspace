@@ -247,7 +247,7 @@ describe(CostLibraryComponent.name, () => {
       get() {
         return of([]);
       },
-      importItems(id: string, formData: FormData) {},
+      importItems(id: string, formData: FormData) {return of({ items: libraryDto });},
 
       removeWbs(id: string, wbsIds: string[]){return of({ items: libraryDto });}
     };
@@ -644,45 +644,7 @@ describe(CostLibraryComponent.name, () => {
     component.addItem();
     expect(component.library.items.length).toBe(2);
   });
-
-  it('should import items', () => {
-    expect(component.itemSelected).toBeTruthy();
-    component.fileBrowse();
-
-    const stub = TestBed.inject(CostLibraryService);
-    const spy = spyOn(stub, 'importItems').and.returnValue(of(new LibraryDataDto()) as any);
-
-    const file: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
-    component.setFile({ target: { files: file } });
-    expect(spy).toHaveBeenCalled();
-  });
-  it('should not import items', () => {
-    expect(component.itemSelected).toBeTruthy();
-    component.fileBrowse();
-
-    const stub = TestBed.inject(CostLibraryService);
-    let spy = spyOn(stub, 'importItems').and.returnValue(of(null) as any);
-
-    const file: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
-    component.setFile({ target: { files: file } });
-    expect(spy).toHaveBeenCalled();
-  });
-  it('should throw error on import items', () => {
-    expect(component.itemSelected).toBeTruthy();
-    component.fileBrowse();
-    const error = 'Invalid File';
-    const stub = TestBed.inject(CostLibraryService);
-    let spy = spyOn(stub, 'importItems').and.returnValue(throwError(error) as any);
-
-    const file: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
-    component.setFile({ target: { files: file } });
-    expect(spy).toHaveBeenCalled();
-  });
-  it('should confirm imported items', () => {
-    const spy = spyOn(component.itemsContainerComponent, 'libraryLoaded');
-    component.itemsImportOk();
-    expect(component.selectedChipWbsHierarchies).toBeDefined();
-  });
+  
   it('it should return wbs type suggestion on add', () => {
     component.library.wbsTypes = new Array<WbsTypeVM>();
     component.library.wbsHierarchies = new Array<WbsHierarchy>();
@@ -1482,5 +1444,35 @@ describe(CostLibraryComponent.name, () => {
     expect(component.textInputPositionLeft.length).toBeGreaterThan(0);
     expect(component.textInputPositionTop).toEqual('-156px');
     
-  })
+  });
+
+  it('should import items', () => {
+    const filelist: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
+    const file: File = filelist[0];
+    component.costLibraryItemsImportOptions.file = file;
+    component.importItems(component.costLibraryItemsImportOptions);
+    expect(component.busy).toBeFalsy();
+  });
+
+  it('on match case button Clicked', ()=> {
+    component.onmatchcaseClick();
+    expect(component.findMatchCase).toBeTruthy();
+    expect(component.findMatchWholeWord).toBeFalsy();
+  });
+
+  it('on match wholeword button Clicked', ()=> {
+    component.onmatchwholewordClick();
+    expect(component.findMatchWholeWord).toBeTruthy();
+    expect(component.findMatchCase).toBeFalsy();    
+  });
+  
+  xit('should find the TextIn', ()=> {
+    component.library = new LibraryDataVM();
+    component.library.items = [item];
+    component.findLogic.value = "1"
+    component.findTextOnKeyUp( { key: KeyboardEventKey.Enter } as KeyboardEvent );
+    expect(component.findResultsIndex.length).toBe(1);
+    expect(component.currentSelectionIndex).toBe(0);
+  });
+
 });
