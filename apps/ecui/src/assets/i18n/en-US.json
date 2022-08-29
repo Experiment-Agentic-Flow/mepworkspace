@@ -442,6 +442,7 @@
     "filterItemCode": "Item Code",
     "filterCostType": "Cost Type",
     "memoPlaceholder": "Optional",
+    "memo": "Memo",
     "find": "Find",
     "findNext": "Find Next",
     "findPrevious": "Find Previous",
