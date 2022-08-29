@@ -625,6 +625,25 @@ describe('FavoritesTakeoffComponent', () => {
       expect(takeoffAddItemComponent).toBeDefined();
     });
 
+    it('should not display takeoff add item or takeoff add assembly component when isAssembly is not defined', () => {
+      const selectedLineItem: EstimateLineItem = <any>{};
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.componentInstance.showAddTakeoffPanel$.next(true);
+      fixture.detectChanges();
+
+      const takeoffAddItemComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddItemComponent));
+
+      const takeoffAddAssemblyComponent = fixture.debugElement
+        .query(By.directive(TakeoffAddAssemblyComponent));
+
+      expect(takeoffAddItemComponent).toBeNull();
+      expect(takeoffAddAssemblyComponent).toBeNull();
+    });
+
     it('should display takeoff add assembly component when selected line item is assembly', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
 

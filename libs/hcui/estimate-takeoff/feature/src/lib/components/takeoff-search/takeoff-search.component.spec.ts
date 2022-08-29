@@ -55,7 +55,7 @@ describe('TakeoffSearchComponent', () => {
 
   beforeEach(() => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    estimateTakeoffFacade.selectedLineItem$ = of(<any>{});
+    estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: false });
   });
 
   it('should create', () => {
@@ -132,11 +132,7 @@ describe('TakeoffSearchComponent', () => {
   });
 
   describe('Add takeoff', () => {
-    it('should set the top position of add takeoff item slider panel to adjust for the application top menu', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-      
+    it('should set the top position of add takeoff item slider panel to adjust for the application top menu', () => {      
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.componentInstance.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
@@ -149,10 +145,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should open the panel when a search result is selected', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const selectedItemSubject = new Subject();
       const addItemSubject = new Subject();
@@ -179,10 +171,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should show the spinner for takeoff item panel when a search result is selected', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const selectedItemSubject = new Subject();
       const addItemSubject = new Subject();
@@ -209,10 +197,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should emit panel open event when a search result is selected', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;
       const selectedItemSubject = new Subject();
@@ -238,10 +222,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should prepare the selected content for takeoff when a search result is selected', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
       const takeoffContentService = TestBed.inject(TakeoffContentService);
       takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
 
@@ -399,10 +379,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should update the panel open status when the panel closes', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       fixture.componentInstance.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
@@ -420,10 +396,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should clear the selected search result after the item has been taken off', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
       const options = new ContentSearchOptions();
       options.api = <any>{
         clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
@@ -443,10 +415,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should emit an event when the takeoff item component open change', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
@@ -462,10 +430,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should emit an event when the takeoff item component is ready', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
@@ -488,11 +452,7 @@ describe('TakeoffSearchComponent', () => {
       expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
     });
 
-    it('should emit an event when the takeoff item measure type is changed', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-      
+    it('should emit an event when the takeoff item measure type is changed', () => {      
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
@@ -512,10 +472,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should emit an event when the takeoff item quantity is cleared', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
@@ -534,10 +490,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should emit an event when the takeoff item is commited', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
       let takeoffCommittedEventArgs: TakeoffCommittedEventArgs = {
         shouldSaveAnnotation: false
       };
@@ -556,10 +508,6 @@ describe('TakeoffSearchComponent', () => {
     });
 
     it('should emit an event when the takeoff item is cancelled', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: false };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
