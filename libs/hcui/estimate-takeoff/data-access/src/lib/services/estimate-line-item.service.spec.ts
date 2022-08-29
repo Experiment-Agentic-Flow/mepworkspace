@@ -187,7 +187,7 @@ describe('EstimateLineItemService', () => {
   it('createAssembly() should post the AssemblyLineItem', () => {
     const config = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'https://estimatelineitemservice';
-
+    const isPriceLaborSplitEnabled = false;
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
@@ -219,7 +219,7 @@ describe('EstimateLineItemService', () => {
         },
       ],
     };
-    subject.createAssembly(assembly).subscribe();
+    subject.createAssembly(assembly, isPriceLaborSplitEnabled).subscribe();
 
     const request = httpTestingController.expectOne(`${config.estimateLineItemURI}/assemblylineitem`);
     expect(request.request.method).toEqual('POST');
@@ -1204,7 +1204,7 @@ describe('EstimateLineItemService', () => {
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       annotations: [],
-    } as AnnotationGroup; 
+    } as AnnotationGroup;
 
     const config = TestBed.inject(EstimateTakeoffConfig);
     config.takeoffOrchestratorURI = 'http://estimatelineitem.service';
