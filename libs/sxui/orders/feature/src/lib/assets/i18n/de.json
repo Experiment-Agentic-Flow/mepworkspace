@@ -73,6 +73,21 @@
     "cancel": "Abbrechen",
     "continue": "Fortfahren"
   },
+  "orderListGrid": {
+    "po#": "Bestellnummer",
+    "supplier": "Lieferant",
+    "projectName": "Name des Projekts",
+    "bomName": "Stücklistenname",
+    "needByDate": "Erforderlich-bis-Datum",
+    "lastModified": "Zuletzt geändert",
+    "totalOrderAmount": "Gesamtkosten der Bestellung",
+    "totalOfItems": "Gesamtmenge der Bestellung",
+    "status": "Status",
+    "dateFormat": "dd/MM/yyyy",
+    "noData": "Keine Daten"
+  },
+  "projects": "Projekte",
+  "orders": "Bestellungen",
   "zeroQtyItemsDialog": {
     "title": "Nullmengen-Positionen",
     "message": "Die Bestellung kann nicht gespeichert werden, wenn sie Positionen mit Nullmengen enthält. Bitte entfernen oder ändern Sie diese",

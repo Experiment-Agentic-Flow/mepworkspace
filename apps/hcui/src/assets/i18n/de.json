@@ -899,6 +899,7 @@
     "regionSelectBoxTitle": "Region auswählen",
     "regionSelectBoxText": "Ihr Land wählen",
     "industrySelectBoxTitle": "Branche wählen",
+    "industriesSelectBoxTitle": "Branchen wählen",
     "industrySelectBoxText": "Ihre Branche wählen",
     "selectBoxTextReadOnly": "Region bereits ausgewählt als ",
     "title": "Unternehmenseinstellungen",
@@ -907,6 +908,7 @@
     "cancel": "Abbrechen",
     "save": "Speichern",
     "industryResetSuccessfully": "Branche erfolgreich zurückgesetzt",
+    "industriesResetSuccessfully": "Ausgewählte Branchen erfolgreich aktualisiert",
     "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "itemManager": {
@@ -1062,13 +1064,13 @@
       "hide": "Zeichnungslegende deaktivieren",
       "header": {
         "style": "Stil",
-        "quantity":"Menge",
-        "description":"Bezeichnung",
-        "type":"Typ",
-        "estimator":"Kalkulator"
+        "quantity": "Menge",
+        "description": "Bezeichnung",
+        "type": "Typ",
+        "estimator": "Kalkulator"
       },
-      "itemCount" :"Anzahl",
-      "itemLength":"Länge"
+      "itemCount": "Anzahl",
+      "itemLength": "Länge"
     }
   },
   "contacts": {
@@ -1279,12 +1281,13 @@
       "requestWorkBreakdownDataFailed": "Fehler beim Laden der Arbeitsaufschlüsselungsdaten",
       "customerWorkBreakdownDataFailed": "Fehler beim Einrichten der Gliederungen",
       "referenceData": "Referenzdaten für Region {{region}} und Branche {{industry}} nicht gefunden",
-      "requestWorkBreakdownValueFailed": "Gliederungswert konnte nicht erstellt werden {{statusNumber}}, {{statusText}}",
       "requestListWorkBreakdownCategoriesFailed": "Fehler beim Auflisten der Gliederungskategorien",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Zusätzliche Gliederungskategorien konnten nicht erstellt werden",
       "referenceDataCategory": "Referenzkategorie für Gliederungsdaten nicht definiert",
       "requestAuthenticateWithWorkBreakdownFailed": "Gliederungsarchiv konnte nicht authentifiziert werden",
-      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
+      "addTagFail":"Tag kann nicht hinzugefügt werden",
+      "deleteTagFail":"Tag konnte konnte nicht gelöscht werden"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Kennzeichnung-Name ist erforderlich",
@@ -1615,6 +1618,8 @@
       "discountMultiplier": "Rabattfaktor",
       "netPrice": "Nettopreis",
       "priceLaborUnit": "Preis / Arbeitseinheit",
+      "priceUnit": "Preis Einheit",
+      "laborUnit": "Arbeit Einheit",
       "labor": "Arbeit",
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",

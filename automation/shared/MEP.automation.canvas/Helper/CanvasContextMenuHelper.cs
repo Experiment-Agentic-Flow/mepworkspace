@@ -22,14 +22,32 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
       switch (menuOption)
       {
+        case "adders":
+          _canvasContextMenuPage.ClickAddersContextMenu();
+          break;
         case "addPoint":
-          _canvasContextMenuPage.ClickAddPointContext();
+          _canvasContextMenuPage.ClickAddPointContextMenu();
           break;
         case "addToRun":
-         _canvasContextMenuPage.ClickAddToRunContext();
+         _canvasContextMenuPage.ClickAddToRunContextMenu();
+          break;
+        case "copy":
+          _canvasContextMenuPage.ClickCopyContextMenu();
+          break;
+        case "elevation":
+          _canvasContextMenuPage.ClickElevationContextMenu();
+          break;
+        case "merge":
+          _canvasContextMenuPage.ClickMergeContextMenu();
+          break;
+        case "paste":
+          _canvasContextMenuPage.ClickPasteContextMenu();
+          break;
+        case "split":
+          _canvasContextMenuPage.ClickSplitContextMenu();
           break;
         case "undo":
-          _canvasContextMenuPage.ClickUndoContext();
+          _canvasContextMenuPage.ClickUndoContextMenu();
           break;
         default:
           break;
