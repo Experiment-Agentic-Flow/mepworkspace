@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -16,16 +15,12 @@ describe('HttpInterceptService', () => {
     const mepAuthenticateFacade: MepAuthenticateFacade = <any>{
       token$: of(),
     };
-    const licenseFacade: LicenseFacade = <any>{
-      license$: of(),
-    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         HttpInterceptService,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: LogsFacade, useFactory: () => logsFacade },
       ],
@@ -40,9 +35,6 @@ describe('HttpInterceptService', () => {
   it('should set skipIntercept based on header values and handle the case of skipIntercept', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('auth-token');
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.license$ = of(null);
 
     const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
@@ -79,9 +71,6 @@ describe('HttpInterceptService', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('auth-token');
 
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.license$ = of(null);
-
     const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
@@ -115,9 +104,6 @@ describe('HttpInterceptService', () => {
   it('should include Bearer in the authentication credentials for all http requests', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.token$ = of('test-token');
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.license$ = of(null);
 
     const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
@@ -154,9 +140,6 @@ describe('HttpInterceptService', () => {
   // xit('should include license credentials for all http requests when present', () => {
   //   const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
   //   mepAuthenticateFacade.token$ = of('auth-token');
-
-  //   const licenseFacade = TestBed.inject(LicenseFacade);
-  //   licenseFacade.license$ = of(<any>{ id: 'license-id' });
 
   //   const nextHandlerStub = { handle: () => { } };
   //   nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
