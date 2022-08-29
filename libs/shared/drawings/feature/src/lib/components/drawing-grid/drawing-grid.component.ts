@@ -4,7 +4,8 @@ import { distinctUntilChanged, map, take, takeWhile, tap } from 'rxjs/operators'
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing,  } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -123,13 +124,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
           if (!drawing.imagePath && !drawing.pngPath) {
             drawing.createdDate = null;
           }
-          if (!drawing.scaleId || drawing.scaleId === 'Not Set') {
+          if (!drawing.scaleId || drawing.scaleId === NOT_SET_SCALE_ID) {
             return {
               ...drawing,
               scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected'),
             };
           }
-          if (!drawing.scale && drawing.scaleId !== 'Not Set' && !orphanedScale && oldScale && !scale) {
+          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID && !orphanedScale && oldScale && !scale) {
             this.oldScales.push(oldScale);
           }
           return drawing;
@@ -334,7 +335,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         (!row.data?.imagePath && !row.data?.pngPath)
       ) {
         editorOptions.disabled = true;
-      } else if (row.data?.scale && row.data?.scaleId !== 'Not Set' && !orphanedScale) {
+      } else if (row.data?.scale && row.data?.scaleId !== NOT_SET_SCALE_ID && !orphanedScale) {
         editorOptions.dataSource = [row.data?.scale, ...scalesData];
       } else {
         editorOptions.dataSource = scalesData;

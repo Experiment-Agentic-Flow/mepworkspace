@@ -19,6 +19,7 @@ import {
   MoreKeys,
   KeyboardEventKey,
 } from '@hcworkspace/ecui/ui-common';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
@@ -572,7 +573,7 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
 
       data.confirmText = this.translation.translate('delete');
       data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: data.confirmText.toLowerCase(),
+        value: FieldUtils.toLocaleLowerCase(data.confirmText),
       });
 
       data.cancelText = this.translation.translate('cancel');

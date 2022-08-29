@@ -42,8 +42,8 @@ export class PersonToInvite {
   id = 0;
 
   matches(lowerEmail: string): boolean {
-    if (this.person) return this.person.email.toLowerCase() === lowerEmail;
-    if (this.email) return this.email.toLowerCase() === lowerEmail;
+    if (this.person) return FieldUtils.sameLocaleLowerCase(this.person.email, lowerEmail);
+    if (this.email) return FieldUtils.sameLocaleLowerCase(this.email, lowerEmail);
 
     return false;
   }
@@ -99,12 +99,12 @@ export class InvitePersonsLogic {
     let lower: string;
     if (!isEmail) {
       let lower = '';
-      if (personOrEmail.email && typeof personOrEmail.email === 'string') lower = personOrEmail.email.toLowerCase();
+      if (personOrEmail.email && typeof personOrEmail.email === 'string') FieldUtils.sameLocaleLowerCase(lower, personOrEmail.email);
 
       return this.listedPersons.firstOrDefault(lp => lp.matches(lower)) !== null;
     }
 
-    lower = personOrEmail.toLowerCase();
+    lower = FieldUtils.toLocaleLowerCase(personOrEmail);
     for (let i = 0; i < this.listedPersons.length; i++) {
       if (this.listedPersons[i].matches(lower)) return true;
     }

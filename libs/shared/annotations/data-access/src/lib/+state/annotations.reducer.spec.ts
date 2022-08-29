@@ -174,7 +174,6 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
       expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
   });
 
@@ -222,7 +221,6 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups[0].estimateId).toEqual('456');
       expect(result.annotationGroups[1].estimateId).toEqual('678');
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should replace the annotation Group in annotationGroups if already exists', () => {
@@ -254,7 +252,6 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups).toEqual(expected);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
   });
 
@@ -317,7 +314,6 @@ describe('Annotations Reducer', () => {
           measureType: 'count',
         },
       ]);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
       expect(result.isAnnotationGroupDeleted).toBe(true);
     });
   });
@@ -382,7 +378,6 @@ describe('Annotations Reducer', () => {
           measureType: 'count',
         },
       ]);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
       expect(result.isAnnotationGroupDeleted).toBe(true);
     });
 
@@ -424,7 +419,6 @@ describe('Annotations Reducer', () => {
           measureType: 'count',
         },
       ]);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
       expect(result.isAnnotationGroupDeleted).toBe(true);
     });
   });
@@ -446,7 +440,6 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
       expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should find and replace an existing non-takeoff annotation group in annotationGroups', () => {
@@ -483,7 +476,6 @@ describe('Annotations Reducer', () => {
       const found = result.annotationGroups.find((a) => a.id === 'g1');
       expect(found.annotations.length).toEqual(3);
       expect(found.annotations[1].height).toEqual(4242);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should update annotationsSaved', () => {
@@ -707,7 +699,6 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroups);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should find and replace any existing annotation groups in annotationGroups', () => {
@@ -779,7 +770,6 @@ describe('Annotations Reducer', () => {
       const found1 = result.annotationGroups.find((a) => a.id === 'g2');
       expect(found1.annotations.length).toEqual(3);
       expect(found1.annotations[0].id).toEqual('a12');
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should remove groups that are marked as delete from annotationGroups', () => {
@@ -835,7 +825,6 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroups);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should update annotationsSaved', () => {
@@ -928,7 +917,6 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroups);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should find and replace any existing annotation groups in annotationGroups', () => {
@@ -1000,7 +988,6 @@ describe('Annotations Reducer', () => {
       const found1 = result.annotationGroups.find((a) => a.id === 'g2');
       expect(found1.annotations.length).toEqual(3);
       expect(found1.annotations[0].id).toEqual('a12');
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should remove groups that are marked as delete from annotationGroups', () => {
@@ -1056,7 +1043,6 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroups);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should update annotationsSaved', () => {
@@ -1149,7 +1135,6 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroups);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should find and replace any existing annotation groups in annotationGroups', () => {
@@ -1221,7 +1206,6 @@ describe('Annotations Reducer', () => {
       const found1 = result.annotationGroups.find((a) => a.id === 'g2');
       expect(found1.annotations.length).toEqual(3);
       expect(found1.annotations[0].id).toEqual('a12');
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should remove groups that are marked as delete from annotationGroups', () => {
@@ -1277,7 +1261,6 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroups);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should update annotationsSaved', () => {
@@ -1349,7 +1332,6 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups.length).toEqual(2);
       expect(result.annotationGroups[1]).toEqual(mockNewAnnotationGroup);
       expect(result.isAnnotationGroupUpdated).toBe(true);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
 
     it('should update annotationsSaved', () => {
@@ -1539,16 +1521,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('toggleCanvasRefresh', () => {
-    it('should set isCanvasRefreshEnabled using the payload value', () => {
-      const state = <any>{ ...initialState, isCanvasRefreshEnabled: false };
-      const action = annotationsActions.toggleCanvasRefresh(false);
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result).toBeDefined();
-      expect(result.isCanvasRefreshEnabled).toBe(false);
-    });
-  });
-
   describe('canvas active command actions', () => {
     it('should set activeCommand when setActiveCanvasCommand action is executed.', () => {
       const newCommand: CanvasCommand = {
@@ -1693,7 +1665,6 @@ describe('Annotations Reducer', () => {
             ],
           },
         ],
-        isCanvasRefreshEnabled: true,
       } as AnnotationsState;
     });
 
@@ -1717,7 +1688,6 @@ describe('Annotations Reducer', () => {
         expect(annotation.hidden).toBe(true);
       });
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
-      expect(result.isCanvasRefreshEnabled).toEqual(false);
     });
 
     it('should change visibility for updated annotations which are in the same multipage', () => {
@@ -1740,7 +1710,6 @@ describe('Annotations Reducer', () => {
         expect(annotation.hidden).toBe(true);
       });
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
-      expect(result.isCanvasRefreshEnabled).toEqual(false);
     });
 
     it('should not change visibility for annotations which are in the current drawing if updated annotations are in other drawing', () => {
@@ -1757,7 +1726,6 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
-      expect(result.isCanvasRefreshEnabled).toEqual(state.isCanvasRefreshEnabled);
     });
 
     it('should not change visibility for annotations which are in the current drawing if updated annotations have different takeoff', () => {
@@ -1774,7 +1742,6 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
       expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
-      expect(result.isCanvasRefreshEnabled).toEqual(state.isCanvasRefreshEnabled);
     });
   });
 
@@ -2049,7 +2016,6 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(1);
       expect(result.annotationGroups).toEqual(<any>[{ id: '113' }]);
-      expect(result.isCanvasRefreshEnabled).toBe(false);
     });
   });
 
@@ -2098,5 +2064,38 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[1].description).toEqual('description-2');
       expect(result.annotationGroups[2].description).toEqual(null);
     });
+  });
+
+  it('should set the saved annotation in annotationGroups and currentAnnotation to null on saveAnnotationGroupBySagaSuccess', () => {
+    const newAnnotationGroup: AnnotationGroup = {
+      id: '111',
+      annotations: [],
+      drawingId: '222',
+      estimateId: '333',
+      estimateLineItemId: '999',
+      measureType: 'count',
+    };
+    const currentState = {
+      annotationGroups: [
+        {
+          id: 'groupId1',
+          estimateLineItemId: 'takeoffId_1',
+          annotations: [],
+          description: null,
+        },
+      ],
+      currentAnnotation: {
+        id: '112',
+      },
+    } as AnnotationsState;
+
+    const action = annotationsActions.saveAnnotationGroupBySagaSuccess(newAnnotationGroup);
+
+    const result: AnnotationsState = annotationsReducer(currentState, action);
+
+    expect(result).toBeDefined();
+    expect(result.annotationGroups.length).toEqual(2);
+    expect(result.annotationGroups[1]).toEqual(newAnnotationGroup);
+    expect(result.currentAnnotation).toBeNull();
   });
 });

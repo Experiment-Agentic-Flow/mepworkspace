@@ -17,6 +17,7 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '../../components/takeoff-add-item/takeoff-add-item-event-args.model';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
@@ -37,7 +38,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
   @Output() takeoffMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() takeoffQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
-  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCommitted = new EventEmitter<TakeoffCommittedEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
 
   @ViewChild(CustomItemGridComponent) customItemGrid: CustomItemGridComponent;
@@ -100,9 +101,9 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.takeoffMeasureTypeChanged.emit(eventArgs);
   }
 
-  onCreateTakeoffCommitted() {
+  onCreateTakeoffCommitted(eventArgs: TakeoffCommittedEventArgs) {
     this.itemsDataSource.reload();
-    this.takeoffCommitted.emit();
+    this.takeoffCommitted.emit(eventArgs);
   }
 
   onCreateTakeoffCancelled() {
@@ -150,8 +151,8 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.takeoffMeasureTypeChanged.emit(eventArgs);
   }
 
-  onTakeoffCommitted() {
-    this.takeoffCommitted.emit();
+  onTakeoffCommitted(eventArgs: TakeoffCommittedEventArgs) {
+    this.takeoffCommitted.emit(eventArgs);
   }
 
   onTakeoffCancelled() {
