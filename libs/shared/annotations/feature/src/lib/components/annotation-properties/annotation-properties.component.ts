@@ -26,7 +26,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
 
   constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
 
-  canApplyFillColor$ = this.annotationsFacade.annotationType$.pipe(
+  canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
     map((groupType) => {
       return [
@@ -44,7 +44,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     })
   );
 
-  canApplyOutlineColor$ = this.annotationsFacade.annotationType$.pipe(
+  canApplyOutlineColor$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
     map((groupType) => {
       return [
@@ -57,7 +57,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     })
   );
 
-  canApplyLineColor$ = this.annotationsFacade.annotationType$.pipe(
+  canApplyLineColor$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
     map((groupType: string) => {
       return [
@@ -73,7 +73,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     })
   );
 
-  getLineLabel$ = this.annotationsFacade.annotationType$.pipe(
+  getLineLabel$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
     map((groupType: string) => {
       let label = this.translocoService.translate('sharedAnnotations.sidebar.line-label');
