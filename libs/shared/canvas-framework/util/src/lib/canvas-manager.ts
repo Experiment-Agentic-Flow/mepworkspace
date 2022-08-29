@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import {
   ActionType,
   Annotation,
+  AnnotationPropertiesToUpdate,
   CalibrationKnownLength,
   CrudOperation,
   DrawingCompareConfig,
@@ -392,7 +394,7 @@ export class CanvasManager {
     ]);
 
     this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [new CalibrateScaleTool(this.connection)]);
-    
+
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
     this.setPolarMode(false);
@@ -644,10 +646,7 @@ export class CanvasManager {
     this.setManualAlignStep(null);
   }
 
-  async loadDrawingsForCompare(
-    drawingCompareConfig: DrawingCompareConfig, 
-    transformMatrix: TransformMatrix
-    ) {
+  async loadDrawingsForCompare(drawingCompareConfig: DrawingCompareConfig, transformMatrix: TransformMatrix) {
     //Remove any existing images or annotations before loading the drawing compare images
     this.resetDrawingCompare();
 
@@ -676,20 +675,29 @@ export class CanvasManager {
     } else {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
-      
+
       // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
       if (this.isTransformationOnlyTranslations(revisedImageConfig.transformMatrix)) {
-        if (originalImageConfig.transformMatrix){
-          originalImageConfig.image.left = this.getLeftOffsetFromOrigin(originalImageConfig.image.left,originalImageConfig.transformMatrix.tx);
-          originalImageConfig.image.top = this.getTopOffsetFromOrigin(originalImageConfig.image.top,originalImageConfig.transformMatrix.ty);
+        if (originalImageConfig.transformMatrix) {
+          originalImageConfig.image.left = this.getLeftOffsetFromOrigin(
+            originalImageConfig.image.left,
+            originalImageConfig.transformMatrix.tx
+          );
+          originalImageConfig.image.top = this.getTopOffsetFromOrigin(
+            originalImageConfig.image.top,
+            originalImageConfig.transformMatrix.ty
+          );
         }
-        
-        revisedImageConfig.image.left = this.getLeftOffsetFromOrigin(revisedImageConfig.image.left,revisedImageConfig.transformMatrix.tx);
-        revisedImageConfig.image.top = this.getTopOffsetFromOrigin(revisedImageConfig.image.top,revisedImageConfig.transformMatrix.ty);
-        
+
+        revisedImageConfig.image.left = this.getLeftOffsetFromOrigin(
+          revisedImageConfig.image.left,
+          revisedImageConfig.transformMatrix.tx
+        );
+        revisedImageConfig.image.top = this.getTopOffsetFromOrigin(
+          revisedImageConfig.image.top,
+          revisedImageConfig.transformMatrix.ty
+        );
       }
-      
-      
 
       this.fitImageToViewport(originalImageConfig.image);
 
@@ -718,46 +726,18 @@ export class CanvasManager {
     const { a, b, c, d, tx, ty } = matrix;
 
     return (
-      a.toFixed(1) === "1.0" || "-1.0" && 
-      d.toFixed(1) === "1.0" || "-1.0" && 
-      b.toFixed(1) === "0.0" &&
-      c.toFixed(1) === "0.0" &&
-      Math.abs(tx).toFixed(1) !== "0.0" && 
-      Math.abs(ty).toFixed(1) !== "0.0"
+      a.toFixed(1) === '1.0' ||
+      ('-1.0' && d.toFixed(1) === '1.0') ||
+      ('-1.0' &&
+        b.toFixed(1) === '0.0' &&
+        c.toFixed(1) === '0.0' &&
+        Math.abs(tx).toFixed(1) !== '0.0' &&
+        Math.abs(ty).toFixed(1) !== '0.0')
     );
   }
 
-
   setTextureSize(size: number) {
     fabric.textureSize = size;
-  }
-
-  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
-    if (annotations) {
-      ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
-      this.updateAnnotationVersion();
-      ActiveCanvas.processEvent.select = true;
-      ActiveCanvas.activeSelectionGroupId = '';
-      this.bindConnectedObjects();
-      this.bindObjectDecorations();
-      this.toggleShadows(Config.renderShadows);
-
-      if (defaultSelectedId) {
-        var groupId = Selector.getObjectGroupIdById(defaultSelectedId);
-        this.selectObjectsByGroupId(groupId, false);
-      }
-
-      if (ActiveCanvas.detached) {
-        if (ActiveCanvas.detachedWindowSelect) {
-          this.disableAllTakeoff(false);
-          this.disableByGroupType('linkedView', false);
-        } else {
-          this.disableAll();
-        }
-      }
-    }
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.annotationsLoadedCallback);
   }
 
   //Returns an annotation Id if a merge has just taken place
@@ -769,7 +749,7 @@ export class CanvasManager {
     this.annotationMergeProcessor.clearMergedAnnotationId();
   }
 
-  loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
+  loadAnnotations(annotations, defaultSelectedId) {
     if (annotations) {
       const oldObjects = ActiveCanvas.canvas.getObjects();
       ActiveCanvas.canvas.remove(...oldObjects);
@@ -790,9 +770,12 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
-        //lock all takeoff if user is running in detached mode (no signaLR)
-        this.disableAllTakeoff(false);
-        this.disableByGroupType('linkedView', false);
+        if (ActiveCanvas.detachedWindowSelect) {
+          this.disableAllTakeoff(false);
+          this.disableByGroupType('linkedView', false);
+        } else {
+          this.disableAll();
+        }
       }
     }
   }
@@ -845,18 +828,6 @@ export class CanvasManager {
       }
     }
     ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  clearAnnotations() {
-    ActiveCanvas.processEvent.select = false;
-    ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects().concat());
-    this.forEachCanvas((canvas) => {
-      canvas.clear();
-      canvas.setDimensions({ width: 300, height: 150 });
-    });
-    this.resetZoom();
-    ActiveCanvas.processEvent.select = true;
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.unloadAnnotationsCallback);
   }
 
   cancelLinkToEstimatingStep() {
@@ -1117,41 +1088,47 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectStyle(properties: any) {
-    let objectGroup: any[];
-    const objectsToSave = [];
+  updateAnnotationProperties(properties: AnnotationPropertiesToUpdate) {
+    const group = Selector.getObjectGroup(properties.groupId);
+    group.forEach((obj) => {
+      if (properties.selectedAnnotationIds && !properties.selectedAnnotationIds.includes(obj.id)) {
+        return;
+      }
 
-    if (properties.groupId) {
-      objectGroup = Selector.getObjectGroup(properties.groupId);
-    }
+      const objectsToUpdate = [obj];
+      if (properties.selectedAnnotationIds?.length > 1) {
+        const previousLine = obj.connections?.find((connection) => connection.attach === 'end')?.line;
+        if (previousLine) {
+          objectsToUpdate.push(previousLine);
+        }
+      }
 
-    objectGroup.forEach((annotation) => {
-      annotation.set({
-        baseStroke: annotation.groupType === 'stickyNote' ? annotation.baseStroke : properties.baseStroke,
-        baseVertexStroke: properties.baseVertexStroke,
-        baseFill: properties.baseFill,
-        strokeDashArray: properties.baseStrokeDashArray,
-        baseStrokeDashArray: properties.baseStrokeDashArray,
-        strokeWidth: annotation.groupType === 'stickyNote' ? annotation.strokeWidth : properties.strokeWidth,
-        styleId: properties.styleId,
-        pointText: properties.pointText,
-        circleStyle: annotation.groupType !== 'circle' ? properties.circleStyle : annotation.circleStyle,
-        radius: annotation.groupType !== 'circle' ? properties.radius : annotation.radius,
-        opacity: properties.opacity,
-        symbolPointId: properties.symbolPointId,
+      objectsToUpdate.forEach((objToUpdate) => {
+        Object.keys(properties).forEach((propKey) => {
+          if (this.canUpdateProperty(objToUpdate, propKey)) {
+            objToUpdate[propKey] = properties[propKey];
+          }
+        });
+
+        this.utilities.setObjectSpecialStyle(objToUpdate);
+
+        objToUpdate.dirty = true;
       });
-
-      this.utilities.setObjectSpecialStyle(annotation);
-
-      annotation.dirty = true;
-
-      objectsToSave.push(annotation);
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(group, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
-    objectsToSave.length = 0;
+  }
+
+  private canUpdateProperty(obj, propKey: string) {
+    if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote) {
+      return !['baseStroke', 'strokeWidth'].includes(propKey);
+    }
+    if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.circle) {
+      return !['circleStyle', 'radius', 'pointText'].includes(propKey);
+    }
+    return true;
   }
 
   updateObjectText(properties: any) {
@@ -1260,34 +1237,11 @@ export class CanvasManager {
     annotationProperty: string;
     selectedAnnotationIds: string[];
   }) {
-    if (!properties.groupId) {
-      return;
-    }
-
-    const objectGroup = Selector.getObjectGroup(properties.groupId);
-
-    objectGroup.forEach((annotation: any) => {
-      if (properties.selectedAnnotationIds.includes(annotation.id)) {
-        annotation[properties.annotationProperty] = properties.color;
-        this.utilities.setObjectSpecialStyle(annotation);
-        annotation.dirty = true;
-
-        // selected more points for connected-line
-        if (properties.selectedAnnotationIds.length > 1) {
-          const previousLine = annotation.connections?.find((connection) => connection.attach === 'end')?.line;
-
-          if (previousLine) {
-            previousLine[properties.annotationProperty] = properties.color;
-            this.utilities.setObjectSpecialStyle(previousLine);
-            previousLine.dirty = true;
-          }
-        }
-      }
+    this.updateAnnotationProperties({
+      groupId: properties.groupId,
+      selectedAnnotationIds: properties.selectedAnnotationIds,
+      [properties.annotationProperty]: properties.color,
     });
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
-    this.bindObjectDecorations();
   }
 
   updateObjectTakeoff(properties: any) {
@@ -1683,7 +1637,7 @@ export class CanvasManager {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (this.annotationObjectInfo.isLinked(objects[obj])) {          
+        if (this.annotationObjectInfo.isLinked(objects[obj])) {
           objects[obj].set({
             selectable: false,
             hasControls: false,
@@ -1965,12 +1919,12 @@ export class CanvasManager {
   setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
     const center = ActiveCanvas.backgroundCanvas.getCenter();
 
-    let adjustedTop = center.top
-    let adjustedLeft = center.left
+    let adjustedTop = center.top;
+    let adjustedLeft = center.left;
 
-    if (transformMatrix && this.isTransformationOnlyTranslations(transformMatrix)){
-      adjustedTop = this.getTopOffsetFromOrigin(adjustedTop,transformMatrix.ty);
-      adjustedLeft = this.getLeftOffsetFromOrigin(adjustedLeft,transformMatrix.tx);
+    if (transformMatrix && this.isTransformationOnlyTranslations(transformMatrix)) {
+      adjustedTop = this.getTopOffsetFromOrigin(adjustedTop, transformMatrix.ty);
+      adjustedLeft = this.getLeftOffsetFromOrigin(adjustedLeft, transformMatrix.tx);
     }
 
     const imageOptions = {
@@ -2000,40 +1954,36 @@ export class CanvasManager {
     );
   }
 
-   /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
-   getLeftOffsetFromOrigin(currentLeft, tx) {
-      
+  /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
+  getLeftOffsetFromOrigin(currentLeft, tx) {
     // move image right from the origin
-    if (tx < 0){
-     return currentLeft + Math.abs(tx);
+    if (tx < 0) {
+      return currentLeft + Math.abs(tx);
     }
     // move image left from the origin
-    else if (tx > 0){
+    else if (tx > 0) {
       return currentLeft - Math.abs(tx);
     }
     //No move from origin
-    else{
+    else {
       return currentLeft;
     }
-  
   }
 
-   /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
-   getTopOffsetFromOrigin(currentTop, ty) {
-      
+  /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
+  getTopOffsetFromOrigin(currentTop, ty) {
     // move image up from the origin
-    if (ty < 0){
-     return currentTop - Math.abs(ty);
+    if (ty < 0) {
+      return currentTop - Math.abs(ty);
     }
     // move image down from the origin
-    else if (ty > 0){
+    else if (ty > 0) {
       return currentTop + Math.abs(ty);
     }
     //No move from origin
-    else{
+    else {
       return currentTop;
     }
-  
   }
 
   drawPaths(paths: any) {
