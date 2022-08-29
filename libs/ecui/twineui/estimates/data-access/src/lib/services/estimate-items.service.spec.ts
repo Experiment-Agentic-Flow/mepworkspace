@@ -11,7 +11,7 @@ import { JsonPatch } from "@hcworkspace/ecui/twine-persist"
 import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { CurdServiceStub } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
-const config: EstimatesConfig = <any>{ 
+const config: EstimatesConfig = <any>{
   takeoffURI: 'https://dev-takeoffTest',
   batchTakeoffURI: 'https://dev-takeoffTest'
  };
@@ -146,7 +146,7 @@ describe(EstimateItemService.name, () => {
 
     const results = [];
     const estimateItems = [estimateItem('1'), estimateItem('2', 1, '1')];
-    service.batchadd(estimateItems).subscribe(result => {
+    service.batchaddOldTakeoffService(estimateItems).subscribe(result => {
       results.push(result);
     })
 
@@ -221,9 +221,9 @@ export class EstimateItemServiceStub extends CurdServiceStub {
   // add is also for update
   static spyAdd(stub: EstimateItemService, returnValue: any = {auditList: {}}) { return spyOn(stub, 'add').and.returnValue(of(returnValue) as any) }
   static spyDelete(stub: EstimateItemService, returnValue: boolean) { return spyOn(stub, 'delete').and.returnValue(of(returnValue) as any) }
-  
-  batchadd(values: MEPAuditViewEstimateItemDto[]) { return of() }
+
+  batchaddOldTakeoffService(values: MEPAuditViewEstimateItemDto[]) { return of() }
   batchdelete(request: EstimateItemBatchDeleteRequest) { return of(true) }
-  addEstimateItem(value: string[]) { return of([]) }
+  addEstimateItems(value: string[]) { return of([]) }
   getByEstimateId(estimateId: string) { return of([]) }
 }

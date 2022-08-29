@@ -1,8 +1,9 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -18,10 +19,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   viewer: Web3DViewer;
   @ViewChild('viewerParent') viewerParent: ElementRef;
 
-  isAssemblyValid = true;
+  isAssemblyValid = false;
   breadCrumbs: Breadcrumb[];
   selectedFolderPath: string;
   currentCustomerId: string;
+  assemblyName: string;
+  assemblyItems: AssemblyItem[];
 
   constructor(
     private assetManager: AssetManagerService,
@@ -45,10 +48,26 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         this.viewerParent.nativeElement.appendChild(this.viewer);
       }
     });
+    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([items, assembly]) => {
+        this.assemblyItems = items;
+        this.assemblyName = this.assemblyName || assembly?.assemblyDescription;
+        this.isAssemblyValid = this.isValidAssembly();
+      });
   }
 
   onValidateAssembly(e) {
     this.isAssemblyValid = e;
+  }
+
+  onChangeAssemblyName(e) {
+    this.assemblyName = e;
+    this.isAssemblyValid = this.isValidAssembly();
+  }
+
+  private isValidAssembly(): boolean {
+    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim());
   }
 
   setupBreadCrumb() {
@@ -70,6 +89,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     const indexToRemoveFrom = this.selectedFolderPath.indexOf(pathToFilterOut) + pathToFilterOut.length;
 
     return this.selectedFolderPath.slice(indexToRemoveFrom + 1);
+  }
+
+  onSaveAssembly() {
+    this.assembliesFacade.saveAssembly(this.assemblyName);
   }
 
   ngOnDestroy(): void {

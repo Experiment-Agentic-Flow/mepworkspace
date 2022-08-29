@@ -24,7 +24,9 @@ export class TermsOfServiceEffects {
           map(result => {
             return TermsActions.loadTermsSuccess(result);
           }),
-          catchError(error => of(TermsActions.termsError({ message: 'Failed to load terms', error })))
+          catchError(error => {
+            return of(TermsActions.termsError({ message: 'Failed to load terms', error }))
+          })
         )
       )
     )
@@ -35,7 +37,8 @@ export class TermsOfServiceEffects {
       this.actions$.pipe(
         ofType(TermsActions.termsError),
         tap((error) => {
-          this.toastService.error(`${error.payload.message}: ${error.payload.error.message}`);
+          console.error(error);
+          this.toastService.error(`${error.payload.message}`);
           this.router.navigate(['apiError']);})
       ),
     { dispatch: false }
@@ -49,7 +52,9 @@ export class TermsOfServiceEffects {
           map(() => {
             return TermsActions.acceptedTermsSuccess();
           }),
-          catchError(error => of(TermsActions.termsError({ message: 'Failed to accept terms of service', error })))
+          catchError(error => {
+            return of(TermsActions.termsError({ message: 'Failed to accept terms of service', error }))
+          })
         )
       )
     )
@@ -66,7 +71,9 @@ export class TermsOfServiceEffects {
             }
             return TermsActions.userNeedsToAcceptTerms();
           }),
-          catchError(error => of(TermsActions.termsError({ message: 'Failed to load accepted terms status', error })))
+          catchError(error => {
+            return of(TermsActions.termsError({ message: 'Failed to load accepted terms status', error }))
+          })
         )
       )
     )

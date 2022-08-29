@@ -53,7 +53,6 @@ export class AnnotationsFacade {
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
   isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
-  isCanvasRefreshEnabled$ = this.store.select(annotationsQuery.getIsCanvasRefreshEnabled);
   activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
@@ -182,10 +181,6 @@ export class AnnotationsFacade {
 
   mergeSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
     this.store.dispatch(AnnotationActions.mergeSaveAnnotationGroups(annotationGroups));
-  }
-
-  toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
-    this.store.dispatch(AnnotationActions.toggleCanvasRefresh(isCanvasRefreshEnabled));
   }
 
   setActiveCanvasCommand(command: CanvasCommand) {

@@ -30,6 +30,9 @@ export class AutomaticFittingsSolverService {
           } else {
             jsonNode = jsonNode90;
           }
+
+          jsonNode.Elements[0].PropertySet.pipeLength = annotationLines[0].rawLength;
+          jsonNode.Elements[1].PropertySet.pipeLength = annotationLines[1].rawLength;   
         }
       }
     });
@@ -37,9 +40,9 @@ export class AutomaticFittingsSolverService {
     return annotationDetails;
   }
 
-  getAngleFromNodeSolverResult(node: any) {
+  getAngleFromNodeSolverResult(nsResult: any) {
     let angle = null;
-    node?.solution?.forEach((solution) => {
+    nsResult?.solution?.forEach((solution) => {
       solution.elements?.find((element) => {
         if (element?.propertySet?.isMainElement === true && element.propertySet.angle != null) {
           angle = element.propertySet.angle;

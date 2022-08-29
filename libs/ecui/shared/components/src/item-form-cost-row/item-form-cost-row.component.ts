@@ -561,7 +561,7 @@ class ItemFormCostRowColumns {
             if ( ! fieldDisplayName) {
                 const costTypeDisplaysThisField = !!CostType.displayNameFromFieldName(costType, fieldName);
                 if (costTypeDisplaysThisField) {
-                    const capitalizeFieldName = fieldName.substr(0, 1).toUpperCase() + fieldName.substr(1);
+                    const capitalizeFieldName = FieldUtils.toLocaleUpperCase(fieldName.substr(0, 1)) + fieldName.substr(1);
                     const transLocoKey = "fieldDisplayNames.costType." + costType.costCategory + capitalizeFieldName;
 
                     fieldDisplayName = translation.translate(transLocoKey);

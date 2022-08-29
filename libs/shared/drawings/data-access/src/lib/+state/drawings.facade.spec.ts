@@ -65,6 +65,10 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
   describe('loaded$', () => {
     it('should provide the loaded flag from state', () => {
       const store = TestBed.inject(MockStore);

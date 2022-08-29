@@ -103,36 +103,6 @@ export class AssemblyLibrarySearchService {
   }
 
   getAssembly(assemblyId): Observable<any>{
-    return of({
-      assemblyId: "01020002-0200-0500-0001-000404070507",
-      assemblyType: "C",
-      group: "Single Supports & Drop Hangers",
-      subGroup: "Strut Clamp - Strut / Anchor (Count)",
-      name: "1\" EMT Strut Clamp to Strut on Concrete",
-      continent: "NA",
-      countryCodes: [
-          "US"
-      ],
-      tradeDisciplines: [
-          "Electrical"
-      ],
-      components: [
-        {
-          componentId: "503a3d7a-ca50-4218-b2fb-6962ff7154ec",
-          quantity: 1,
-          frequency: 1,
-        },
-        {
-          componentId: "c562041d-7894-4996-bba7-8d31b3f23459",
-          quantity: 0.2,
-          frequency: 1,
-        },
-        {
-          componentId: "ec3b6a65-903c-4461-9c46-a9989d802429",
-          quantity: 1,
-          frequency: 1,
-        }
-      ]
-    })
+    return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/assembly/${assemblyId}`);
   }
 }

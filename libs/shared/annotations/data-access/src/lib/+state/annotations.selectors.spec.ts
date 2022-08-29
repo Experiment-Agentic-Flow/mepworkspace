@@ -12,7 +12,6 @@ describe('Annotations Selectors', () => {
         isAnnotationGroupError: true,
         isAnnotationGroupUpdated: true,
         isAnnotationGroupDeleted: true,
-        isCanvasRefreshEnabled: true,
         activeCommand: <any>{},
         isAnnotationScaleUpdated: false,
         annotationsSaved: {
@@ -108,11 +107,6 @@ describe('Annotations Selectors', () => {
       const result = annotationsQuery.getIsCloneAndUnlinkAnnotationsError(storeState);
       expect(result).toBe(false);
     });
-  });
-
-  it('getIsCanvasRefreshEnabled() should return isCanvasRefreshEnabled value', () => {
-    const result = annotationsQuery.getIsCanvasRefreshEnabled(storeState);
-    expect(result).toBe(true);
   });
 
   it('getActiveCanvasCommand() should return activeCommand', () => {

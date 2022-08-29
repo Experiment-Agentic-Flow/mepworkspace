@@ -116,7 +116,6 @@ Scenario: Update Layer and Style for placed length annotation
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |  
 
-
 @ignore @movePoint
 Scenario: Move placed unlinked length annotation with default style and layer by point
   Given the estimator for <regionIndustry> has logged in
@@ -155,42 +154,30 @@ Scenario: Move placed unlinked length annotation with custom style and custom la
     | LcSelenium     | Metric (centimeters, meters) | interior |
     | LcSelenium     | Metric (centimeters, meters) | end      |
 
-@ignore @unlinkedLengthAddersModeContextMenu
+@unlinkedLengthAddersModeContextMenu
 Scenario: Draw unlinked length annotation with adder vertical length by context menu
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws three segment unlinked length annotation on default layer with default style
-  And the estimator activates adders mode by context menu when in run 
-  And the estimator applies <adderValue>
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>  
+  When the estimator draws three segment unlinked length annotation on default layer with default style with <adderValue> by context menu
+  Then the estimator validates the unlinked length with adders via Annotation Properties Side Panel for <unitOfMeasure> 
 
         Examples: 
     | regionIndustry | unitOfMeasure                | adderValue |
-    | LcSelenium     | Imperial (feet, inches)      | 0.5        |
     | LcSelenium     | Imperial (feet, inches)      | 10.5       |
-    | LcSelenium     | Imperial (feet, inches)      | 50.55      |
-    | LcSelenium     | Metric (centimeters, meters) | 5          |
-    | LcSelenium     | Metric (centimeters, meters) | 50.55      |
     | LcSelenium     | Metric (centimeters, meters) | 33.33      |
 
-@ignore @unlinkedLengthAddersModeShortcutKey
+@unlinkedLengthAddersModeShortcutKey
 Scenario: Draw unlinked length annotation with adder vertical length by shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws three segment unlinked length annotation on default layer with default style
-  And the estimator activates adders mode by shortcut key when in run 
-  And the estimator applies <adderValue>
-  Then the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure> 
+  When the estimator draws three segment unlinked length annotation on default layer with default style with <adderValue> by shortcut key
+  Then the estimator validates the unlinked length with adders via Annotation Properties Side Panel for <unitOfMeasure>
 
         Examples: 
     | regionIndustry | unitOfMeasure                | adderValue |
-    | LcSelenium     | Imperial (feet, inches)      | 0.5        |
     | LcSelenium     | Imperial (feet, inches)      | 10.5       |
-    | LcSelenium     | Imperial (feet, inches)      | 50.55      |
-    | LcSelenium     | Metric (centimeters, meters) | 5          |
-    | LcSelenium     | Metric (centimeters, meters) | 50.55      |
     | LcSelenium     | Metric (centimeters, meters) | 33.33      |
 
 @ignore @updateVerticalAdderUnlinkedLength
@@ -206,6 +193,48 @@ Scenario: Update vertical adder length value for placed unlinked length annotati
 
         Examples: 
     | regionIndustry | unitOfMeasure                | adderValue |
+    | LcSelenium     | Imperial (feet, inches)      | 10.5       |
+    | LcSelenium     | Metric (centimeters, meters) | 50.55      |
+
+ @unlinkedLengthElevationModeContextMenu
+Scenario: Draw unlinked length annotation with elevation vertical length by context menu
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws three segment unlinked length annotation on default layer with default style with <elevationValue> by the context menu
+  Then the estimator validates the unlinked length with elevation via Annotation Properties Side Panel for <unitOfMeasure> 
+
+        Examples: 
+    | regionIndustry | unitOfMeasure                | elevationValue |
+    | LcSelenium     | Imperial (feet, inches)      | 20.05          |
+    | LcSelenium     | Metric (centimeters, meters) | -30.33         |
+
+ @unlinkedLengthElevationModeContextShortCutKey
+Scenario: Draw unlinked length annotation with elevation vertical length by shortcut key
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws three segment unlinked length annotation on default layer with default style with <elevationValue> by the shortcut key
+  Then the estimator validates the unlinked length with elevation via Annotation Properties Side Panel for <unitOfMeasure> 
+
+        Examples: 
+    | regionIndustry | unitOfMeasure                | elevationValue |
+    | LcSelenium     | Imperial (feet, inches)      | 20.05          |
+    | LcSelenium     | Metric (centimeters, meters) | -30.33         |
+
+ @ignore @updateVerticalAdderUnlinkedLength
+Scenario: Update vertical elevation length value for placed unlinked length annotation
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws three segment unlinked length annotation on default layer with default style
+  And the estimator activates elevation mode by shortcut key when in run 
+  And the estimator applies <elevationValue>
+  Then the estimator applies a new vertical adder value in the Annotation Properties Side Panel 
+  And the estimator validates the unlinked length Annotation Properties Side Panel for <unitOfMeasure>
+
+        Examples: 
+    | regionIndustry | unitOfMeasure                | elevationValue |
     | LcSelenium     | Imperial (feet, inches)      | 10.5       |
     | LcSelenium     | Metric (centimeters, meters) | 50.55      |
 
@@ -267,7 +296,6 @@ Scenario: Uncount points in placed unlinked length run by shortcut key
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-
 @ignore @recountPoints
 Scenario: Re-count uncounted points in placed unlinked length run by annotation properties
   Given the estimator for <regionIndustry> has logged in
@@ -298,7 +326,6 @@ Scenario: Re-count uncounted points in placed unlinked length run by shortcut ke
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-
 @ignore @uncountSegments
 Scenario: Uncount segments in placed unlinked length run by annotation properties
   Given the estimator for <regionIndustry> has logged in
@@ -312,7 +339,6 @@ Scenario: Uncount segments in placed unlinked length run by annotation propertie
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
-
 
 @ignore @uncountSegments
 Scenario: Uncount segments in placed unlinked length run by shortcut key
@@ -449,7 +475,6 @@ Scenario: Insert points to an existing unlinked length run
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
-
 
 @splitLength
 Scenario: Split an existing unlinked length run on point
@@ -610,7 +635,6 @@ Scenario: Delete points in unlinked length run by shortcut key
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-
 @ignore @deleteAnnotationGroup
 Scenario: Delete unlinked length annotation group
   Given the estimator for <regionIndustry> has logged in
@@ -625,7 +649,7 @@ Scenario: Delete unlinked length annotation group
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @deleteAnnotationGroup
+@ignore @linkUnlinkedAnnotation
 Scenario: Link an unlinked length annotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
