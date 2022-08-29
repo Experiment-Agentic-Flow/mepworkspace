@@ -77,7 +77,6 @@ export enum COMMAND {
   endRun = 'endRun',
   endCurrentPageRun = 'endCurrentPageRun',
   cancelRun = 'cancelRun',
-  updateObjectStyle = 'updateObjectStyle',
   updateObjectNoteText = 'updateObjectNoteText',
   updateObjectPointText = 'updateObjectPointText',
   updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
@@ -123,4 +122,5 @@ export enum COMMAND {
   nextSelectedDrawing = 'nextSelectedDrawing',
   openStyleSelector = 'openStyleSelector',
   openLayerSelector = 'openLayerSelector',
+  updateAnnotationProperties = "updateAnnotationProperties"
 }

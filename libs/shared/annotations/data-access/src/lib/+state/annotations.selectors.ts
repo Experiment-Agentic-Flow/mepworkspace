@@ -57,7 +57,7 @@ const getIsMultiPageRunAnnotationSelected = createSelector(getSelectedAnnotation
   return currentAnnotation?.multiPageId ? true : false;
 });
 
-const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
+const getAnnotationGroupType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
   return currentAnnotation?.annotations[0].groupType;
 });
 
@@ -236,7 +236,7 @@ export const annotationsQuery = {
   getActiveCanvasCommand,
   getIsTakeoffActive,
   getIsAnnotationScaleUpdated,
-  getAnnotationType,
+  getAnnotationGroupType,
   getSelectedAnnotationGroup,
   getSelectedAnnotationStyleId,
   getSelectedAnnotationLayerId,
