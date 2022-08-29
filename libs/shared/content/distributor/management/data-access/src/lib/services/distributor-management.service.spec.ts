@@ -2,7 +2,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { fakeAsync, getTestBed, TestBed, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
 
-import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 import {
   Distributor,

@@ -7,7 +7,6 @@ import {
     LoadCompanySettings,
     UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
     DrawingsActionTypes,
@@ -21,7 +20,8 @@ import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/m
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import {
     LicenseActions,
-    LicenseFacade
+    LicenseFacade,
+    CustomerFacade
 } from '@hcworkspace/shared/mep-license/data-access';
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
