@@ -6,13 +6,13 @@ import {
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { of, EMPTY, Subject, BehaviorSubject } from 'rxjs';
+import { of, EMPTY, BehaviorSubject } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
 import { DiscoveryNAElectricalContentProvider } from './discovery-na-electrical-content-provider';
 import { MockService } from 'ng-mocks';
-import { DiscoveryItem } from 'libs/shared/content/provider/topaz/discovery/data-access/src/lib/models/discovery-item.model';
-import { DiscoveryItemResponse } from 'libs/shared/content/provider/topaz/discovery/data-access/src/lib/models/discovery-responses.model';
 import { filter } from 'rxjs/operators';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 describe('Discovery NA Electrical Content Provider', () => {
   let isSplitPriceLaborEnabledSubject: BehaviorSubject<boolean>;
@@ -65,11 +65,7 @@ describe('Discovery NA Electrical Content Provider', () => {
       isSplitPriceLaborEnabled$: isSplitPriceLaborEnabledSubject.asObservable(),
     });
 
-    const discoverySearchAdapterStub = MockService(DiscoverySearchAdapter, {
-      mapToDiscoveryItem() {
-        return <DiscoveryItem>{};
-      },
-    });
+    const discoverySearchAdapterStub = MockService(DiscoverySearchAdapter);
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       getItemDetails() {
         return EMPTY;
@@ -123,6 +119,25 @@ describe('Discovery NA Electrical Content Provider', () => {
       const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
       expect(subject.contentSearchConfig.searchAdapter).toBe(searchAdapter);
+    });
+
+    it('should configure the content search adapter with price labor unit enabled', () => {
+      isSplitPriceLaborEnabledSubject.next(true);
+      translationLoaded = true;
+      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(
+        (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).isSplitPriceLaborEnabled
+      ).toBeTruthy();
+    });
+
+    it('should configure the content search adapter without price labor unit enabled', () => {
+      translationLoaded = true;
+      const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
+
+      expect(
+        (subject.contentSearchConfig.searchAdapter as DiscoverySearchAdapter).isSplitPriceLaborEnabled
+      ).toBeFalsy();
     });
 
     describe('Results Component Configuration', () => {
@@ -197,7 +212,6 @@ describe('Discovery NA Electrical Content Provider', () => {
       });
 
       it('should display price labor unit column when split price labor unit ff is not enabled', () => {
-        isSplitPriceLaborEnabledSubject.next(false);
         translationLoaded = true;
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
@@ -269,9 +283,8 @@ describe('Discovery NA Electrical Content Provider', () => {
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
-        const searchAdapter = TestBed.inject(DiscoverySearchAdapter);
-        spyOn(searchAdapter, 'mapToDiscoveryItem')
-          .withArgs(<DiscoveryItemResponse>{})
+        spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
+          .withArgs(<DiscoveryItemResponse>{}, false)
           .and.returnValue(<DiscoveryItem>{
             catalogNumber: 'catalog-number-1',
             id: 'id-1',
@@ -286,7 +299,6 @@ describe('Discovery NA Electrical Content Provider', () => {
             size: 'size-1',
             unitPrice: 1000,
           });
-
         const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
         let item: ContentItem;

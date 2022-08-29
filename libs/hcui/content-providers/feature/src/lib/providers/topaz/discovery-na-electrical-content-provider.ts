@@ -12,6 +12,7 @@ import {
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
@@ -52,6 +53,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
         })
       )
       .subscribe((translation) => {
+        this.discoverySearchAdapter.isSplitPriceLaborEnabled = this.isSplitPriceLaborEnabled;
         this.contentSearchConfig = {
           providerName: translation.providerName,
           providerKey: this.providerKey,
@@ -70,7 +72,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
       map((response) => {
-        const discoveryItem = this.discoverySearchAdapter.mapToDiscoveryItem(response);
+        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response, this.isSplitPriceLaborEnabled);
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,
