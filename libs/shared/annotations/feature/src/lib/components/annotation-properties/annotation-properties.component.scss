@@ -42,5 +42,11 @@
       background-color: $col_white;
       border-left: 1px solid $col_gray_2;
     }
+
+    .style-inputs-container {
+      .row {
+        margin: 0;
+      }
+    }
   }
 }
