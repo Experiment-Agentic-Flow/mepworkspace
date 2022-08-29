@@ -2,14 +2,15 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
-import { DiscoveryItemViewModel } from '../models/discovery-item-view.model';
 import { HttpClient } from '@angular/common/http';
 import {
   AccubidData,
   DiscoveryItemResponse,
   TopazMultipleItemResponse,
   TraserData,
-} from '../models/discovery-responses.model';
+  DiscoveryItemViewModel,
+  DiscoverySearchFilter,
+} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 
 @Injectable({
@@ -18,26 +19,14 @@ import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 export class DiscoverySearchService {
   constructor(private config: DiscoveryDataAccessConfig, private httpClient: HttpClient) {}
 
-  search(pageNumber: number, pageSize: number, searchWord: string): Observable<SearchResponse<DiscoveryItemResponse>> {
+  search(
+    pageNumber: number,
+    pageSize: number,
+    searchOptions: DiscoverySearchFilter
+  ): Observable<SearchResponse<DiscoveryItemResponse>> {
     pageSize = pageSize > 100 ? 100 : pageSize;
     const url = `${this.config.topazDiscoveryURI}/componentSearches?pageNumber=${pageNumber}&pageSize=${pageSize}`;
-    const assemblySearch = {
-      filters: [
-        {
-          property: 'ContinentCode',
-          values: ['NA'],
-        },
-        {
-          property: 'TradeDisciplines',
-          values: ['electrical'],
-        },
-      ],
-      search: {
-        mode: 'end',
-        text: searchWord,
-      },
-    };
-    return this.httpClient.post<SearchResponse<DiscoveryItemResponse>>(url, assemblySearch);
+    return this.httpClient.post<SearchResponse<DiscoveryItemResponse>>(url, searchOptions);
   }
 
   getItemDetails(itemId: string): Observable<DiscoveryItemResponse> {

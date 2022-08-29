@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscoverySearchService } from './discovery-search.service';
-import { DiscoveryItemViewModel } from '../models/discovery-item-view.model';
+import {
+  DiscoveryItemViewModel,
+  DiscoveryItemResponse,
+  DiscoverySearchFilter,
+} from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
-import { DiscoveryItemResponse } from '../models/discovery-responses.model';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 
 describe('DiscoverySearchService', () => {
@@ -91,11 +94,27 @@ describe('DiscoverySearchService', () => {
 
   describe('search()', () => {
     it('should send request to search for discovery items', () => {
+      const searchOptions = <DiscoverySearchFilter>{
+        filters: [
+          {
+            property: 'ContinentCode',
+            values: ['NA'],
+          },
+          {
+            property: 'TradeDisciplines',
+            values: ['electrical'],
+          },
+        ],
+        search: {
+          mode: 'end',
+          text: 'steel',
+        },
+      };
       const config = TestBed.inject(DiscoveryDataAccessConfig);
       config.topazDiscoveryURI = 'https://discoveryURI';
       const subject = TestBed.inject(DiscoverySearchService);
       const emits = [];
-      subject.search(1, 60, 'steel').subscribe((items) => emits.push(items));
+      subject.search(1, 60, searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const expectedURL = `${config.topazDiscoveryURI}/componentSearches?pageNumber=1&pageSize=60`;
@@ -106,7 +125,11 @@ describe('DiscoverySearchService', () => {
       expect(emits[0]).toEqual(expectedResult);
       expect(testRequest.request.url).toEqual(expectedURL);
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.body).toEqual({
+      expect(testRequest.request.body).toEqual(searchOptions);
+    });
+
+    it('should send request to search for discovery items with maximum 100 pagesize', () => {
+      const searchOptions = <DiscoverySearchFilter>{
         filters: [
           {
             property: 'ContinentCode',
@@ -121,15 +144,12 @@ describe('DiscoverySearchService', () => {
           mode: 'end',
           text: 'steel',
         },
-      });
-    });
-
-    it('should send request to search for discovery items with maximum 100 pagesize', () => {
+      };
       const config = TestBed.inject(DiscoveryDataAccessConfig);
       config.topazDiscoveryURI = 'https://discoveryURI';
       const subject = TestBed.inject(DiscoverySearchService);
       const emits = [];
-      subject.search(1, 105, 'steel').subscribe((items) => emits.push(items));
+      subject.search(1, 105, searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const expectedURL = `${config.topazDiscoveryURI}/componentSearches?pageNumber=1&pageSize=100`;
@@ -140,22 +160,7 @@ describe('DiscoverySearchService', () => {
       expect(emits[0]).toEqual(expectedResult);
       expect(testRequest.request.url).toEqual(expectedURL);
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.body).toEqual({
-        filters: [
-          {
-            property: 'ContinentCode',
-            values: ['NA'],
-          },
-          {
-            property: 'TradeDisciplines',
-            values: ['electrical'],
-          },
-        ],
-        search: {
-          mode: 'end',
-          text: 'steel',
-        },
-      });
+      expect(testRequest.request.body).toEqual(searchOptions);
     });
   });
 
