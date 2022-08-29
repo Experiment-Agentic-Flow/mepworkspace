@@ -86,8 +86,7 @@ export const environment = {
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
   licenseFeatures: [
-    <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed },
-    <Feature>{ coreFeature: 'FEA-CANVAS-BASE', licenseType: LicenseType.EmsNamed },
+    <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
   ],
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' },
