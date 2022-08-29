@@ -47,23 +47,6 @@ describe('ProjectsComponent', () => {
   });
 
   describe('onChildGridRowDblClick', () => {
-    it('should call selectProject on the projectsFacade and navigate to projects/{projectId}', () => {
-      const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-      projectsFacade.selectProject = jasmine.createSpy('selectProject');
-
-      const fixture = TestBed.createComponent(ProjectsComponent);
-      const component = fixture.componentInstance;
-      const routerStub = <Router>TestBed.inject(Router);
-      const routeSpy = spyOn(routerStub, 'navigateByUrl');
-
-      const expected = 'test';
-      const fakeEvent = { data: { id: expected } };
-
-      component.onChildGridRowDblClick(fakeEvent);
-
-      expect(projectsFacade.selectProject).toHaveBeenCalledWith(expected);
-      expect(routeSpy).toHaveBeenCalledWith(`/projects/${expected}`);
-    });
   });
 
   describe('onCloseManageProjectPopup', () => {
