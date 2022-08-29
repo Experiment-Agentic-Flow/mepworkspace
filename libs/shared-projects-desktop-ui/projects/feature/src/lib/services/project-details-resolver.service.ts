@@ -4,7 +4,7 @@ import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-proje
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
-import { mapTo, switchMapTo, take } from 'rxjs/operators';
+import { mapTo, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',

@@ -44,10 +44,10 @@ describe('ProjectDetailsResolverService', () => {
       },
     };
 
-    const SharedProjectsDesktopUiProjectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-    SharedProjectsDesktopUiProjectsFacade.selectedProject$ = of(<any>{});
+    const sharedProjectsDesktopUiProjectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+    sharedProjectsDesktopUiProjectsFacade.selectedProject$ = of(<any>{});
 
-    const getProjectSpy = spyOn(SharedProjectsDesktopUiProjectsFacade, 'getProject');
+    const getProjectSpy = spyOn(sharedProjectsDesktopUiProjectsFacade, 'getProject');
 
     let emit = {};
     const service = TestBed.inject(ProjectDetailsResolverService);
@@ -66,10 +66,10 @@ describe('ProjectDetailsResolverService', () => {
       },
     };
 
-    const SharedProjectsDesktopUiProjectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-    SharedProjectsDesktopUiProjectsFacade.selectedProject$ = of(<any>{});
+    const sharedProjectsDesktopUiProjectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+    sharedProjectsDesktopUiProjectsFacade.selectedProject$ = of(<any>{});
 
-    const getProjectSpy = spyOn(SharedProjectsDesktopUiProjectsFacade, 'getProject');
+    const getProjectSpy = spyOn(sharedProjectsDesktopUiProjectsFacade, 'getProject');
 
     let emit = {};
     const service = TestBed.inject(ProjectDetailsResolverService);

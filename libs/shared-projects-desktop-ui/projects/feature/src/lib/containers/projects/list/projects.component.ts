@@ -1,5 +1,4 @@
 import { Component, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
 
@@ -11,11 +10,10 @@ import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/share
 export class ProjectsComponent  {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
 
-  constructor(private projectsFacade: SharedProjectsDesktopUiProjectsFacade, private router: Router) {}
+  constructor(private projectsFacade: SharedProjectsDesktopUiProjectsFacade) {}
 
   onChildGridRowDblClick = (e) => {
     this.projectsFacade.selectProject(e.data.id);
-    this.router.navigateByUrl(`/projects/${e.data.id}`);
   };
 
   onCloseManageProjectPopup() {

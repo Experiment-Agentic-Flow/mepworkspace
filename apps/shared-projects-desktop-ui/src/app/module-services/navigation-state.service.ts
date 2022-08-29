@@ -34,6 +34,6 @@ export class NavigationStateService implements StateService {
   }
 
   getHeaderIcon() {
-    return '../assets/images/sxuiLogo.svg';
+    return null;
   }
 }

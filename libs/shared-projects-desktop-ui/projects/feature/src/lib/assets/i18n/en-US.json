@@ -1,81 +1,17 @@
 ﻿{
   "dateFormat": "MM/dd/yyyy",
-  "boms": "BOMs",
-  "bom": "BOM",
   "projectDetails": {
     "startDate": "Start Date",
     "completionDate": "Completion Date",
     "createdOn": "Created On",
     "createdBy": "Created By",
     "address": "Address",
-    "suppliers": "Suppliers",
-    "distributorsGrid": {
-      "name": "Supplier",
-      "accountId": "Account ID",
-      "deleteEnabledTooltip": "Delete Supplier",
-      "deleteDisabledTooltip": "To delete a supplier, select a row first",
-      "deleteDialogTitleText": "Delete Supplier?",
-      "deleteDialogMessageText": "This will remove this supplier from this project.",
-      "deleteCancelButton": "Cancel",
-      "deleteYesButton": "Yes, Delete"
-    },
-    "bomListGrid": {
-      "bomName": "BOM Name",
-      "bomDescription": "BOM Description",
-      "sourceType": "Source Type",
-      "createDate": "Created On",
-      "createdBy": "Created By",
-      "lastUpdatedDate": "Last Updated",
-      "noData": "No data",
-      "dateFormat": "MM/dd/yyyy"
-    },
-    "bomGrid": {
-      "manufacturer": "Manufacturer",
-      "catalogNumber": "Catalog Number",
-      "itemDescription": "Item Description",
-      "commodity": "Commodity",
-      "estimatePrice": "Estimate Price",
-      "uom": "UOM",
-      "supplier": "Supplier",
-      "supplierPrice": "Supplier Price",
-      "lastUpdated": "Last Updated",
-      "requiredQuantity": "Required Quantity",
-      "orderedQuantity": "Ordered Quantity",
-      "outstandingQuantity": "Outstanding Quantity",
-      "Order#": "Order #",
-      "orderButton": {
-        "tooltip": "To create an order, select an item(s) first",
-        "text": "Order"
-      },
-      "pricing": {
-        "getPrice": "Get Prices",
-        "selectToGetPrice": "To get prices, select an item(s) first",
-        "getPriceRequestFailedMessage": "Failed to send items for pricing",
-        "priceUpdateSuccessMessage": "Prices have been updated",
-        "priceUpdateFailedMessage": "Failed to apply pricing updates, please try again",
-        "userDefinedPriceTooltip": "Supplier Price set by user"
-      },
-      "createOrdersFailure": "An error occurred creating the order(s), please try again",
-      "orderDialog": {
-        "continue": "Continue",
-        "cancel": "Cancel",
-        "title": {
-          "noSupplierSet": "No Suppliers Set",
-          "someSupplierNotSet": "Item Without Supplier"
-        },
-        "message": {
-          "noSupplierSet": "All selected items have no supplier. An order can not be created.",
-          "someSupplierNotSet": "You've selected items that have no supplier. They will not be part of an order."
-        }
-      }
-    }
+    "suppliers": "Suppliers"
   },
   "projects": "Projects",
-  "bomList": "BOM List",
   "estimator": "Estimator",
   "projectManager": "Project Manager",
   "internalProjectId": "Internal Project ID",
   "accountProjectId": "Account Project ID",
-  "editProjectTooltip": "Edit Project",
-  "orders":"Orders"
+  "editProjectTooltip": "Edit Project"
 }

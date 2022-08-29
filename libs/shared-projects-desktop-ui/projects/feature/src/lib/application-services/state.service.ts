@@ -1,7 +1,5 @@
-import { Observable } from 'rxjs';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
-import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract applicationName: string;
@@ -9,12 +7,4 @@ export abstract class StateService {
   abstract license$: Observable<any>;
   abstract userId$: Observable<string>;
   abstract sessionToken$: Observable<SessionToken>;
-  abstract myDistributors$: Observable<MyDistributor[]>;
-  abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
-  abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
-  abstract isCreateOrdersSuccess$: Observable<any>;
-  abstract isCreateOrdersFailure$: Observable<any>;
-
-  abstract loadMyDistributors();
-  abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
-}
+};

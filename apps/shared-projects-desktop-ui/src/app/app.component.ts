@@ -1,10 +1,8 @@
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 @Component({
   selector: 'mep-root',
@@ -18,9 +16,7 @@ export class AppComponent implements OnInit, OnDestroy {
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private logRocketService: LogRocketService,
-    private aptrinsicService: AptrinsicService,
-    private translocoService: TranslocoService,
-    private navigationFacade: NavigationFacade
+    private aptrinsicService: AptrinsicService
   ) {}
 
   ngOnInit(): void {
@@ -37,22 +33,6 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.logRocketService.initLogRocket();
-
-    this.translocoService.events$
-      .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe(() => {
-        this.navigationFacade.setUserSettings([
-          {
-            id: 'companySettingsMenuLink',
-            link: '/companysettings',
-            description: this.translocoService.translate('settingsMenu.companySettings'),
-            isVisible: true,
-          },
-        ]);
-      });
   }
 
   logout() {
