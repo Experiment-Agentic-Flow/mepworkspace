@@ -1,7 +1,7 @@
 using ecui_e2e.Helper.Common;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
-using ecui_e2e.Pages.SystemLevelTables;
+using MEP.automation.core.Helper;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,12 +15,22 @@ namespace ecui_e2e.Helper.CostLibraries
     private CostLibrariesPage _costLibrariesPage;
     private CostLibraryCreationWizardPage _costLibraryCreationWizardPage;
     private SpinnerContainerPage _spinnerContainerPage;
+    private ItemsPage _itemsPage;
+    private ActionsHelper _actionsHelper;
+    private SnackbarPage _snackbarPage;
+    private MemoImageTab _memoImageTab;
+    private RandomGeneratorHelper _randomGeneratorHelper;
 
-    public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage, CostLibrariesPage costLibrariesPage)
+    public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage, CostLibrariesPage costLibrariesPage, ItemsPage itemsPage, ActionsHelper actionsHelper, SnackbarPage snackbarPage, MemoImageTab memoImageTab, RandomGeneratorHelper randomGeneratorHelper)
     {
       _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
       _spinnerContainerPage = spinnerContainerPage;
       _costLibrariesPage = costLibrariesPage;
+      _itemsPage = itemsPage;
+      _actionsHelper = actionsHelper;
+      _snackbarPage = snackbarPage;
+      _memoImageTab = memoImageTab;
+      _randomGeneratorHelper = randomGeneratorHelper;
     }
 
     public void ClickCreateButtonInTheCLCreationWizard()
@@ -40,6 +50,7 @@ namespace ecui_e2e.Helper.CostLibraries
     public void CreateNewCostLibrary()
     {
       _costLibrariesPage.ClickAddCostLibraryButton();
+      _costLibraryCreationWizardPage.EditCostLibraryName(_randomGeneratorHelper.RandomString(5));
       this.ClickCreateButtonInTheCLCreationWizard();
     }
 
@@ -49,13 +60,46 @@ namespace ecui_e2e.Helper.CostLibraries
       List<string> libraries = _costLibrariesPage.GetListOfCostLibraries();
       if (libraries.Count > 1)
       {
-        int index = libraries.FindIndex(library => library != "BNI Cost Library");
-        ClickCostLibraryCardByIndex(index);
+        ClickCostLibraryCardByIndex(1);
       }
       else
       {
         this.CreateNewCostLibrary();
       }
+    }
+
+    public void AddAnItem(string itemCode)
+    {
+      _itemsPage.ClickAddButton();
+      _itemsPage.EnterItemCodeForUndefinedRow(itemCode);
+      _actionsHelper.HitTabKey();
+      _snackbarPage.WaitForSnackbarToBeVisible();
+      _snackbarPage.WaitForSnackbarToBeInvisible();
+    }
+
+    public void AddAnItemIfThereIsNotOne(string itemCode)
+    {
+      int count = _itemsPage.GetCountOfItemRows();
+      if (count < 1)
+      {
+        AddAnItem(itemCode);
+      }
+    }
+
+    public void ClickMemoImageTab()
+    {
+      _memoImageTab.ClickMemoImageTab();
+      if(_spinnerContainerPage.IsSpinnerVisible())
+      {
+        _spinnerContainerPage.WaitForSpinnerToBeInvisible();
+      }
+    }
+
+    public void AddItemImage(string filePath)
+    {
+      _memoImageTab.AddImage(filePath);
+      _snackbarPage.WaitForSnackbarToBeVisible();
+      _snackbarPage.WaitForSnackbarToBeInvisible();
     }
   }
 }
