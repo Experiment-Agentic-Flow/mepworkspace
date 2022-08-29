@@ -523,9 +523,16 @@ describe('AlertSetupComponent', () => {
 
   it('should add more values to catalogNumberBuffer onScroll if end is nearing fetchMore', () => {
     for(let i = 0; i < 100; i++){
+      let commodityName = 'com';
+      if(i > 10 && i < 30) {
+        commodityName = 'com2';
+      }
+      else if(i >= 30){
+        commodityName = 'com3';
+      }
       component.catalogNumberSelect = component.catalogNumberSelect.concat([{
         catalogCode: 'abc' + i.toString,
-        commodity: 'com'
+        commodity: commodityName
       }]);
     }
     component.initialBuffer =  10;
@@ -534,7 +541,7 @@ describe('AlertSetupComponent', () => {
 
     component.onScroll({end: 9});
 
-    expect(component.catalogNumberBuffer.length).toEqual(20);
+    expect(component.catalogNumberBuffer.length).toEqual(29);
   });
 
   it('should not add more values to catalogNumberBuffer onScroll if end is not nearing fetchMore', () => {
