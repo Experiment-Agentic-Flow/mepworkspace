@@ -1,5 +1,5 @@
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale, Style } from '@hcworkspace/data-models/estimate-models';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
@@ -15,6 +15,7 @@ import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationPropertiesToUpdate,
   CrudOperation,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
@@ -1674,42 +1675,80 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('updateAnnotationProperties$', () => {
+    it('should dispatch setActiveCanvasCommand to updateAnnotationProperties', () => {
+      spyOn(toolsService, 'buildSimpleCommand').and.callFake((commandName, commandArgs) => ({
+        category: TOOL_CATEGORY.commands,
+        type: TOOL_TYPE.custom,
+        name: commandName,
+        commandArgs,
+      }));
+
+      actions$ = hot('a', {
+        a: AnnotationsActions.updateAnnotationProperties({
+          groupId: 'test-group-id',
+          radius: 7,
+        }),
+      });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.updateAnnotationProperties$).toBeObservable(
+        hot('a', {
+          a: AnnotationsActions.setActiveCanvasCommand({
+            category: TOOL_CATEGORY.commands,
+            type: TOOL_TYPE.custom,
+            name: COMMAND.updateAnnotationProperties,
+            commandArgs: {
+              groupId: 'test-group-id',
+              radius: 7,
+            },
+            executeImmediately: true,
+          }),
+        })
+      );
+    });
+  });
+
   describe('annotationStyleChanged$', () => {
-    it('should dispatch setActiveCanvasCommand action', () => {
+    it('should dispatch updateAnnotationProperties', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       const stylesFacade = TestBed.inject(StylesFacade);
-      const mockStyle = <any>{
+      const mockStyle = {
         id: 'style1',
-        lineColor: 'lineColor',
-        fillColor: 'fillColor',
-        strokeWidth: 1,
+        fillColor: 'test-fill-color',
+        lineColor: 'test-line-color',
         linePattern: 0,
+        opacity: 0.5,
+        pointColor: 'test-point-color',
+        pointSize: 7,
+        pointStyle: 'test-point-style',
+        pointText: 'this is point text',
+        strokeWidth: 3,
+        symbolPointId: 'test-symbol-point-id',
         transparency: 50,
-      };
-      const mockCommand = <any>{
-        command: 'updateObjectStyle',
-        commandArgs: {
-          groupId: 'group1',
-          baseVertexStroke: 'lineColor',
-          baseFill: 'fillColor',
-          baseStrokeDashArray: null,
-          baseStroke: 'lineColor',
-          stroke: 'lineColor',
-          strokeWidth: 1,
-          vertexStroke: 'lineColor',
-          styleId: 'style1',
-          opacity: 0.5,
-          symbolPointId: 'symbolPointId1',
-        },
-        executeImmediately: true,
-      };
-      stylesFacade.styles$ = of(<any>[mockStyle]);
-      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
-      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockCommand);
+      } as Style;
+      stylesFacade.styles$ = of([mockStyle]);
+      annotationFacade.selectedAnnotationGroup$ = of({ id: 'test-group-id' } as AnnotationGroup);
+
       actions$ = hot('a', { a: AnnotationsActions.annotationStyleChanged('style1') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      const expectedPropertiesToUpdate: AnnotationPropertiesToUpdate = {
+        baseFill: 'test-fill-color',
+        baseStroke: 'test-line-color',
+        baseStrokeDashArray: null,
+        baseVertexStroke: 'test-point-color',
+        circleStyle: 'test-point-style',
+        groupId: 'test-group-id',
+        opacity: 0.5,
+        pointText: 'this is point text',
+        radius: 7,
+        strokeWidth: 3,
+        styleId: 'style1',
+        symbolPointId: 'test-symbol-point-id',
+      };
       expect(annotationsEffects.annotationStyleChanged$).toBeObservable(
-        hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) })
+        hot('a', { a: AnnotationsActions.updateAnnotationProperties(expectedPropertiesToUpdate) })
       );
     });
   });
