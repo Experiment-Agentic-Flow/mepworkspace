@@ -73,13 +73,6 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _costTypeTablePage.SelectACostCategory();
     }
 
-    [Then(@"""([^""]*)"" notification should appear on the snackbar")]
-    public void ThenNotificationShouldAppearOnTheSnackbar(string notification)
-    {
-      Assert.Equal(notification, _snackbarPage.GetSnackbarText());
-      _snackbarPage.WaitForSnackbarToBeInvisible();
-    }
-
     [Given(@"the cost library admin clicked the cost type more button")]
     public void GivenTheCostLibraryAdminClickedTheCostTypeMoreButton()
     {

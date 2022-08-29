@@ -14,6 +14,7 @@
   "createButton": "Create",
   "cancel": "Cancel",
   "cancelButton": "Cancel",
+  "continueButton":"Continue",
   "online": "Active",
   "offline": "Inactive",
   "ok": "OK",
@@ -43,10 +44,13 @@
   "true": "True",
   "false": "False",
   "emptyArray": "(None)",
+  "copyOf": "Copy of [[name]]",
+  "copyCountOf": "Copy [[count]] of [[name]]",
   "loadingProgressText": "Loading...",
   "deleteButton": "Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
+  "browse": "Browse",
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
@@ -69,8 +73,10 @@
     "moveDown": "Move Down"
   },
   "importOptions": {
-    "chooseFile": "Choose File",
-    "myDataHasColumnHeaders": "My Data Has Column Headers"
+    "chooseFile": "Browse",
+    "importFileName": "Import File Name",
+    "importFileHasAColumnHeaderRow": "Import File Has A Column Header Row",
+    "instructions": "Below on the left is a list of fields we detected from your import file. Select a <i>Column From Your Data</i> then double-click a <i>Field Label Option</i> from the list on the right, or select it and click the <i>Assign</i> '&lt;&lt;' button. This will be used while importing to map your data to the correct fields. Double-click an <i>Import Field Label</i> or select it and click the <i>Remove</i> '&gt;&gt;' button to unassign it."
   },
   "gridOptions": {
     "gridOptions": "Grid Options",
@@ -135,6 +141,12 @@
     "settingLevel": {
       "settingLevelLabel": "Level {{value}}",
       "settingLevelValue": "Level {{value}}"
+    },
+    "import": {
+      "importWBS": "Import WBS",
+      "columnsFromYourData": "Columns From Your Data",
+      "importFieldLabels": "Import Field Labels",
+      "fieldLabelOptions": "Field Label Options"
     }
   },
   "createCostLibrary": {
@@ -430,7 +442,11 @@
     "filterItemCode": "Item Code",
     "filterCostType": "Cost Type",
     "memoPlaceholder": "Optional",
-    "memo": "Memo",
+    "find": "Find",
+    "findNext": "Find Next",
+    "findPrevious": "Find Previous",
+    "matchCase": "Match Case",
+    "matchWholeWord": "Match Whole Word",
     "items": "Items",
     "assemblies": "Assemblies",
     "variables": {
@@ -439,8 +455,9 @@
     },
     "importItems": {
       "importCostLibraryItems": "Import Cost Library Items",
-      "importFileColumns": "Import File Columns",
-      "costLibraryItemFields": "Cost Library Item Fields"
+      "columnsFromYourData": "Columns From Your Data",
+      "importFieldLabels": "Import Field Labels",
+      "fieldLabelOptions": "Field Label Options"
     },
     "editAssembly": "Edit Assembly",
     "createAssembly": {
@@ -987,6 +1004,9 @@
         "cancelButton":"Cancel",
         "close":"Close"
       },
+      "deletedItemPopup":{
+       "deletedItemMessage":"The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
+      },
       "2DTakeoffPopup":{
         "title": "2D Takeoff Variable & Tool",
         "popupDescription": "Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
@@ -1018,11 +1038,12 @@
       "projectPlaceholder": "Choose the project you wish to import from",
       "estimateLabel": "Estimate",
       "estimatePlaceholder": "Choose the estimate you wish to import",
-      "choose": "Choose what estimate information is retained:",
-      "items": "Estimate Items and Assemblies",
-      "quantities": "Takeoff Quantities",
-      "wbs": "Estimate Level Work Breakdown Structures",
-      "nameLable": "Name this New Estimate",
+      "optionsLabel": "Option:",
+      "importItemsAndAssemblies": "Import Estimate Items and Assemblies",
+      "clearQuantities": "Clear Takeoff Quantities",
+      "importEstWbs": "Import Estimate-Level Work Breakdown Structures",
+      "importTotalsPageItems": "Import Totals Page Items (Markups, etc.)",
+      "nameLabel": "Name this New Estimate",
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
       "projectMovePlaceholder": "Choose the project you wish to move to",

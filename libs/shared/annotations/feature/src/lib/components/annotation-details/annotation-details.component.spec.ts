@@ -22,7 +22,7 @@ describe('AnnotationDetailsComponent', () => {
   };
 
   const annotationsFacadeStub: AnnotationsFacade = <any>{
-    annotationType$: of(),
+    annotationGroupType$: of(),
     selectedAnnotationGroup$: of(),
     annotationCount$: of(),
     selectedAnnotationSegmentsCount$: of(),
@@ -297,13 +297,13 @@ describe('AnnotationDetailsComponent', () => {
 
   it('annotationType$ should return type of the annotation', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationType$ = of('rectangleWorkspace');
+    annotationsFacade.annotationGroupType$ = of('rectangleWorkspace');
 
     const fixture = TestBed.createComponent(AnnotationDetailsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    annotationsFacade.annotationType$.subscribe((data) => {
+    annotationsFacade.annotationGroupType$.subscribe((data) => {
       expect(component.annotationType).toEqual(data);
     });
   });
