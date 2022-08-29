@@ -88,5 +88,19 @@ namespace hcui_e2e.Steps.SummarySteps
     {
       Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceOnFooterNPCI), _summaryPage.TotalPriceOnFooter());
     }
+
+    [Then(@"the total price for the assembly item is correct")]
+    public void ThenTheTotalPriceForTheAssemblyItemIsCorrect()
+    {
+      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceANP), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
+    }
+
+    [Then(@"the total price on the assembly footer of the page is correct")]
+    public void ThenTheTotalPriceOnTheAssemblyFooterOfThePageIsCorrect()
+    {
+      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceOnFooterANP), _summaryPage.TotalPriceOnFooter());
+    }
+
+
   }
 }

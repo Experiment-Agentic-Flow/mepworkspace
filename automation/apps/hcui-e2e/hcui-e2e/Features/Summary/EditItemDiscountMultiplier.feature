@@ -40,12 +40,12 @@ Scenario: Edit discount multiplier - Assembly
 	And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
 	And the estimator searches for assembly
-	And the estimator takes off the content
+	And the estimator takes off the assembly content
 	And the estimator navigates to Summary
 	When the estimator edits discount multiplier for the item
 	Then the net price for the assembly item is correct
-	#And the total price for the item is correct
-	#And the total price on the footer of the page is correct
+	And the total price for the assembly item is correct
+	And the total price on the assembly footer of the page is correct
 
 	Examples:
 		| regionIndustry |

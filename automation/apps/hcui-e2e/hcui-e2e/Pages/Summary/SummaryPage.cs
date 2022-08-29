@@ -163,7 +163,19 @@ namespace hcui_e2e.Pages.Summary
           else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooterNP)
           {
             expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceOnFooterNP;
-          }         
+          }
+          else if (column == SummaryGridColumns.UpdatedANP)
+          {
+            expectedColumnValue = naElecAssembliesSummaryColumns.UpdatedANP;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceANP)
+          {
+            expectedColumnValue = naElecAssembliesSummaryColumns.UpdatedTotalPriceANP;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooterANP)
+          {
+            expectedColumnValue = naElecAssembliesSummaryColumns.UpdatedTotalPriceOnFooterANP;
+          }
           break;
         case "UKMech":
         case "UKElec":
