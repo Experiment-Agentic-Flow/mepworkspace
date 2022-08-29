@@ -8,7 +8,6 @@ import {
     UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
     RefreshDrawings,
@@ -19,7 +18,7 @@ import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseActions, LicenseFacade, CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import * as StylesActions from '@hcworkspace/shared/styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import { getBrowserCultureLang, TranslocoTestingModule } from '@ngneat/transloco';

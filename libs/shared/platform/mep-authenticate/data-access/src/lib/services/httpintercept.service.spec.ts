@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
