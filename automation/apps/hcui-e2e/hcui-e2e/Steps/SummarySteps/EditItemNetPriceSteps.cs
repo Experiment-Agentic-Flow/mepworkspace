@@ -62,10 +62,16 @@ namespace hcui_e2e.Steps.SummarySteps
        _contentSearchHelper.SearchContent(_scenarioRegionIndustry, contentSearchData);
     }
 
+    [Given(@"the estimator takes off the assembly content")]
+    public void GivenTheEstimatorTakesOffTheAssemblyContent()
+    {
+      _contentSearchHelper.TakeoffContent(quantity, true);
+    }
+
     [Given(@"the estimator takes off the content")]
     public void GivenTheEstimatorTakesOffTheContent()
     {
-      _contentSearchHelper.TakeoffContent(quantity);
+      _contentSearchHelper.TakeoffContent(quantity, false);
     }
 
     [Given(@"the estimator searches for assembly")]
