@@ -35,6 +35,16 @@ export const addAssemblyItemSuccess = createAction(
 );
 export const addAssemblyItemFailure = createAction('[Assemblies] AddAssemblyItemFailure', props<{ error: any }>());
 
+export const deleteAssemblyItem = createAction('[Assemblies] DeleteAssemblyItem', props<{ id: string }>());
+export const deleteAssemblyItemSuccess = createAction(
+  '[Assemblies] DeleteAssemblyItemSuccess',
+  props<{ id: string }>()
+);
+export const deleteAssemblyItemFailure = createAction(
+  '[Assemblies] DeleteAssemblyItemFailure',
+  props<{ error: any }>()
+);
+
 export const loadAssemblyItems = createAction(
   '[Assemblies] LoadAssemblyItems',
   props<{ selectedAssemblyId: string }>()

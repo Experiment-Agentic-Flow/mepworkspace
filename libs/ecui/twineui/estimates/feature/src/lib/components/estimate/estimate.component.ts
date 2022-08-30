@@ -225,6 +225,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   
   featureEnable2DTakeOff: boolean;
   featureEnableWbsQuantities: boolean = false;
+  featureEnableKeyQuantities: boolean = false;
   
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
@@ -577,6 +578,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates;
             this.featureEnable2DTakeOff = data.Twine_2DTO;
             this.featureEnableWbsQuantities = data.Twine_WBSQuantities;
+            this.featureEnableKeyQuantities = data.Twine_KeyQuantities;
             this.includeWbsTableInViewManager = false;//this.featureEnableWbsQuantities;
             this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
 
@@ -3054,7 +3056,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "repriceModal");
     if (modalAdapter) {
       if (event) {
+        this.estimateIsLoading = true;
         modalAdapter.confirmClicked(event);
+        setTimeout(() => {
+          this.estimateIsLoading = false;
+        }, 1);
+
       }
       else {
         modalAdapter.cancelClicked();

@@ -62,7 +62,6 @@ describe('DrawingViewerComponent', () => {
       spyOnAllFunctions(canvasCallbackHandler);
 
       annotationsFacade = MockService(AnnotationsFacade);
-      annotationsFacade.isCanvasRefreshEnabled$ = NEVER;
       spyOnAllFunctions(annotationsFacade);
 
       toastService = MockService(ToastService);
@@ -145,9 +144,7 @@ describe('DrawingViewerComponent', () => {
       createComponent();
       component.startSubscriptions();
 
-      expect(component.canvasRefreshEnabled).toEqual(component.drawingChanged);
       expect(component.activeDrawing).toEqual({ id: 'drawing1' } as Drawing);
-      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
       expect(component.activeAnnotations).toBeNull();
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
     });
@@ -163,12 +160,10 @@ describe('DrawingViewerComponent', () => {
           createComponent();
 
           (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-          (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
 
           component.startSubscriptions();
 
           expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawing1');
-          expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(component.drawingChanged);
         });
 
         it('should not reload annotations if the message is not for current drawing', () => {
@@ -180,12 +175,10 @@ describe('DrawingViewerComponent', () => {
           createComponent();
 
           (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-          (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
 
           component.startSubscriptions();
 
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
-          expect(annotationsFacade.toggleCanvasRefresh).not.toHaveBeenCalled();
         });
       });
     });
@@ -461,29 +454,6 @@ describe('DrawingViewerComponent', () => {
 
       expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, {}, 'drawingId');
     });
-  });
-
-  describe('isCanvasRefreshEnabled$ subscribe in ngOnInit', () => {
-    it('should set value for canvasRefreshEnabled', () => {
-      annotationsFacade.isCanvasRefreshEnabled$ = of(true);
-
-      createComponent();
-      component.ngOnInit();
-
-      expect(component.canvasRefreshEnabled).toBe(true);
-    });
-  });
-
-  it('onRotationChanged sets the current rotation', () => {
-    createComponent();
-    component.currentRotation = -1;
-    component.activeDrawing = {
-      rotation: 3,
-    } as Drawing;
-
-    component.onRotationChangedEvent(<any>{ id: 'test-command' });
-
-    expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
   });
 
   describe('annotationGroups$ subscribe in ngOnInit', () => {

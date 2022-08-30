@@ -1,8 +1,8 @@
 /* tslint:disable:no-unused-variable */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { AssemblyDetailsComponent } from './assembly-details.component';
 
@@ -15,8 +15,11 @@ describe('AssemblyDetailsComponent', () => {
       const formBuilder: FormBuilder = new FormBuilder();
       TestBed.configureTestingModule({
         declarations: [AssemblyDetailsComponent],
-        providers: [{ provide: FormBuilder, useFactory: () => formBuilder }],
-        imports: [TranslocoTestingModule],
+        providers: [
+          { provide: FormBuilder, useFactory: () => formBuilder },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+        imports: [TranslocoTestingModule, ReactiveFormsModule],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       }).compileComponents();
     })
@@ -32,41 +35,23 @@ describe('AssemblyDetailsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit a validateAssembly event if details in the assembly grid have changed', () => {
-    spyOn(component.validateAssembly, 'emit');
+  describe('onValidateAssembly', () => {
+    it('should emit a validateAssembly event if details in the assembly grid have changed', () => {
+      const spy = spyOn(component.validateAssembly, 'emit');
 
-    component.onValidateAssembly(true);
+      component.onValidateAssembly(true);
 
-    expect(component.validateAssembly.emit).toHaveBeenCalled();
-  });
-
-  it('should emit a validateAssembly event onClearButtonClicked()', () => {
-    spyOn(component.validateAssembly, 'emit');
-
-    component.onClearButtonClicked();
-
-    expect(component.validateAssembly.emit).toHaveBeenCalledWith(false);
-  });
-
-  describe('onAddAssemblyName', () => {
-    it("should emit a addAssemblyName but shouldn't emit validateAssembly when assembly name is not empty", () => {
-      spyOn(component.addAssemblyName, 'emit');
-      spyOn(component.validateAssembly, 'emit');
-
-      component.onAddAssemblyName('test assembly name');
-
-      expect(component.addAssemblyName.emit).toHaveBeenCalledWith('test assembly name');
-      expect(component.validateAssembly.emit).not.toHaveBeenCalled();
+      expect(spy).toHaveBeenCalledWith(true);
     });
+  });
 
-    it('should emit a addAssemblyName and validateAssembly when assembly name is empty', () => {
-      spyOn(component.addAssemblyName, 'emit');
-      spyOn(component.validateAssembly, 'emit');
+  describe('onChangeAssemblyName', () => {
+    it('should emit changeAssemblyName', () => {
+      const spy = spyOn(component.changeAssemblyName, 'emit');
 
-      component.onAddAssemblyName('');
+      component.onChangeAssemblyName('test');
 
-      expect(component.addAssemblyName.emit).toHaveBeenCalledWith('');
-      expect(component.validateAssembly.emit).toHaveBeenCalledWith(false);
+      expect(spy).toHaveBeenCalledWith('test');
     });
   });
 });

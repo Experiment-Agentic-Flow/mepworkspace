@@ -1,0 +1,70 @@
+<form [formGroup]="updateAnnotationStyleForm" *transloco="let t; read: 'stylesFeature.style'">
+  <div class="properties-container" *ngIf="canApplyPointSize$ | async">
+    <div class="form-group">
+      <label class="theme-input-label theme-input-required-asterisk">{{ t('pointSize') }}</label>
+      <input
+        id="point-size-input"
+        type="number"
+        class="theme-input"
+        formControlName="pointSize"
+        placeholder=""
+        min="1"
+        max="200"
+        onkeydown="return event.keyCode !== 190"
+      />
+      <label class="theme-input-error-message" *ngIf="this.formControls.pointSize.errors?.required">
+        {{ t('pointSizeRequired') }}
+      </label>
+      <label
+        class="theme-input-error-message"
+        *ngIf="this.formControls.pointSize.errors?.min || this.formControls.pointSize.errors?.max"
+      >
+        {{ t('pointSizeValidation') }}
+      </label>
+    </div>
+  </div>
+  <div class="properties-container" *ngIf="canApplyPointLabel$ | async">
+    <div class="form-group">
+      <label class="theme-input-label">{{ t('pointText') }}</label>
+      <input type="text" class="theme-input" placeholder="" formControlName="pointLabel" maxlength="26" />
+    </div>
+  </div>
+  <div class="properties-container" *ngIf="canApplyStrokeWidth$ | async">
+    <div class="form-group">
+      <label class="theme-input-label theme-input-required-asterisk">{{ t('strokeWidth') }}</label>
+      <input
+        type="number"
+        class="theme-input"
+        placeholder=""
+        formControlName="strokeWidth"
+        min="1"
+        max="50"
+        onkeydown="return event.keyCode !== 190"
+      />
+      <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.strokeWidth.errors?.required">
+        {{ t('strokeWidthRequired') }}
+      </label>
+      <label
+        class="theme-input-error-message"
+        *ngIf="
+          (this.submitted && this.formControls.strokeWidth.errors?.min) || this.formControls.strokeWidth.errors?.max
+        "
+      >
+        {{ t('strokeWidthValidation') }}
+      </label>
+    </div>
+  </div>
+  <div class="properties-container" *ngIf="canApplyTransparency$ | async">
+    <div class="form-group">
+      <label class="theme-input-label">{{ t('transparency') }}</label>
+      <input
+        type="range"
+        class="theme-input p-0"
+        formControlName="transparency"
+        min="0"
+        max="80"
+      />
+    </div>
+    <div class="label-font">{{ this.formControls.transparency.value }}%</div>
+  </div>
+</form>
