@@ -5,7 +5,7 @@ using MEP.automation.project.Helper;
 using Shouldly;
 using TechTalk.SpecFlow;
 using Xunit;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 
 [assembly: CollectionBehavior(MaxParallelThreads = 1)]

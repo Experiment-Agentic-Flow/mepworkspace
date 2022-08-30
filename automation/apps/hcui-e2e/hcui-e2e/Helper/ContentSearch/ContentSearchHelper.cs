@@ -1,6 +1,6 @@
 using hcui_e2e.Pages.ContentSearch;
 using MEP.automation.core;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
