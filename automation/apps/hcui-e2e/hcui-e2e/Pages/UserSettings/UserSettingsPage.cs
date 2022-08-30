@@ -1,11 +1,10 @@
-using MEP.automation.core.Helper;
-using MEP.automation.core.Pages;
+using MEP.automation.core.Helpers;
 using MEP.automation.core;
 using OpenQA.Selenium;
 using System.Linq;
 using TechTalk.SpecFlow;
 
-namespace hcui_e2e.Pages
+namespace hcui_e2e.Pages.UserSettings
 {
   [Binding]
   public class UserSettingsPage : BasePageModel

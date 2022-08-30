@@ -24,6 +24,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _totalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _unlinkedState = By.CssSelector(".annotation-badge");
     private By _byAdderValueField = By.Id("editAdderElevation");
+    private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
 
     // IWebElement elements
     private IWebElement styleDropdown => WebDriver.FindElement(_styleDropdown);
@@ -37,6 +38,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement totalSegments => WebDriver.FindElement(_totalSegments);
     private IWebElement unlinkedState => WebDriver.FindElement(_unlinkedState);
     private IWebElement AdderValueField => WebDriver.FindElement(_byAdderValueField);
+    private IWebElement IncludeInCheckBox => WebDriver.FindElement(_byIncludeInCheckBox);
 
     // Methods
     public string ReturnTextStyleDropdown() => ActionsHelper.ReturnText(styleDropdown, _styleDropdown);
@@ -50,5 +52,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextTotalSegments() => ActionsHelper.ReturnText(totalSegments, _totalSegments);
     public string ReturnTextUnlinkedState() => ActionsHelper.ReturnText(unlinkedState, _unlinkedState);
     public string ReturnTextAdderValueField() => ActionsHelper.ReturnAttributeValue(AdderValueField, _byAdderValueField, "value");
+    public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(IncludeInCheckBox, _byIncludeInCheckBox);
+    public void ClickIncludeInCheckBox() => ActionsHelper.Click(IncludeInCheckBox);
   }
 }

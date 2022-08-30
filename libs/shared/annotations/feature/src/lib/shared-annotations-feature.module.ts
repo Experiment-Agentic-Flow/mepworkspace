@@ -10,6 +10,7 @@ import {
   DxNumberBoxModule,
   DxDataGridModule,
   DxSelectBoxModule,
+  DxTextBoxModule,
 } from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
@@ -47,6 +48,7 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
 import { DrawingViewerComponent } from './containers/drawing-viewer/drawing-viewer.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { AnnotationColorComponent } from './components/annotation-color/annotation-color.component';
+import { AnnotationStyleInputsComponent } from './components/annotation-style-inputs/annotation-style-inputs.component';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 
@@ -75,6 +77,7 @@ import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-can
     DxNumberBoxModule,
     DxDataGridModule,
     DxSelectBoxModule,
+    DxTextBoxModule,
     SharedUserInterfaceMepInfographicModule,
   ],
   declarations: [
@@ -102,6 +105,7 @@ import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-can
     AnnotationColorComponent,
     FiltersAndViewsPanelComponent,
     DrawingViewCanvasToolbarComponent,
+    AnnotationStyleInputsComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
@@ -109,7 +113,7 @@ import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-can
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     DrawingViewerComponent,
-    FiltersAndViewsPanelComponent
+    FiltersAndViewsPanelComponent,
   ],
   providers: [
     {
