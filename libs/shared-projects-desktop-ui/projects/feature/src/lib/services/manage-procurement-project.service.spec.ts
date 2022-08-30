@@ -92,6 +92,46 @@ describe('ManageProcurementProjectService', () => {
     expect(project).toEqual(expectedProject);
   });
 
+  it('should get the projectForm if it was already created with a null address', () => {
+    const expectedProject = {
+      id: '123456',
+      name: 'Test Project',
+      description: 'Test Description',
+      endDate: '12/02/2021',
+      startDate: '1/02/2021',
+      licenseId: 'licenseId',
+      address: {text: null, geometry: null},
+      procurement: {
+        estimator: 'estimator',
+        projectManager: 'projectManager',
+        internalProjectId: 'internalProjectId',
+        accountProjectId: 'accountProjectId',
+        suppliers: [],
+      },
+    } as any;
+
+    const service = TestBed.inject(ManageProcurementProjectService);
+
+    const project = service.getProjectFromForm('licenseId', {
+      reset: () => {},
+      value: {
+        id: '123456',
+        projectName: 'Test Project',
+        projectDescription: 'Test Description',
+        endDate: '12/02/2021',
+        startDate: '1/02/2021',
+        projectUsers: [],
+        projectAddress: null,
+        estimator: 'estimator',
+        projectManager: 'projectManager',
+        internalProjectId: 'internalProjectId',
+        accountProjectId: 'accountProjectId',
+      },
+    } as any);
+
+    expect(project).toEqual(expectedProject);
+  });
+
   it('should get the projectForm if it was already created but procurement is empty if form values do not exist', () => {
     const expectedProject = {
       id: '123456',

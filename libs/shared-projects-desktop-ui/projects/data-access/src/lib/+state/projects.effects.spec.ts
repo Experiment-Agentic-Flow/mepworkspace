@@ -3,9 +3,7 @@ import { ProjectsService } from '@hcworkspace/shared/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { of, ReplaySubject, throwError } from 'rxjs';
-import { BomService } from '../services/bom.service';
-import * as SharedProjectsDesktopUiProjectsActions from './projects.actions';
+import { of, ReplaySubject } from 'rxjs';
 import { SharedProjectsDesktopUiProjectsEffects } from './projects.effects';
 import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
 
@@ -32,7 +30,6 @@ describe('ProjectsEffects', () => {
       providers: [
         SharedProjectsDesktopUiProjectsEffects,
         { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
-        { provide: BomService, useFactory: () => MockService(BomService) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SharedProjectsDesktopUiProjectsFacade, useFactory: () => SharedProjectsDesktopUiProjectsFacadeStub },
         provideMockActions(() => actions$),
