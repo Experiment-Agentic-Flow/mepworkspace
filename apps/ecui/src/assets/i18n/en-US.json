@@ -443,6 +443,11 @@
     "filterCostType": "Cost Type",
     "memoPlaceholder": "Optional",
     "memo": "Memo",
+    "find": "Find",
+    "findNext": "Find Next",
+    "findPrevious": "Find Previous",
+    "matchCase": "Match Case",
+    "matchWholeWord": "Match Whole Word",
     "items": "Items",
     "assemblies": "Assemblies",
     "variables": {
