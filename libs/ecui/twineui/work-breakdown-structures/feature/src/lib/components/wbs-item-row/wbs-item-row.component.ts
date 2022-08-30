@@ -80,7 +80,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.wbsRow.codeInput = value;
     }
   }
-  @ViewChild('textDescription')
+  @ViewChild('textDescription') textDescription;
+
   set setTextDescription(value: TextInputComponent) {
     if (this.wbsRow) {
       this.wbsRow.nameInput = value;
@@ -165,6 +166,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
         }, 0);
 
         this.showSnackbar(this.translation.translate('wbs.itemRowHeader.addSuccess'));
+        this.focusDescription();
       }
 
       this.wbsItemsFacade.clearCreatedWbsItem();
@@ -205,6 +207,14 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   ngAfterViewChecked() {
     this.focusHelper.setFocus();
+  }
+
+  focusDescription() {
+    setTimeout(() => {
+      if (this.textDescription && this.textDescription.input) {
+        this.textDescription.input.nativeElement.focus();
+      }
+    }, 0);
   }
 
   loadMoreMenu() {
