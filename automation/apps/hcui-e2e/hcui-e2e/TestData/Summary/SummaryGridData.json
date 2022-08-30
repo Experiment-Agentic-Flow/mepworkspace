@@ -18,13 +18,20 @@
     "TotalPrice": "10.34",
     "TotalLaborHrs": "0.600",
     "EditedNetPrice": "6.66",
+    "EditedDiscountMultiplier": "2",
     "UpdatedDM": "0.064",
     "UpdatedTotalPrice": "0.67",
     "UpdatedTotalPriceOnFooter": "0.67",
     "UpdatedDMCI": "0.667",
     "UpdatedTotalPriceCI": "22.18",
-    "UpdatedTotalPriceOnFooterCI": "466.18"
-  },
+    "UpdatedTotalPriceOnFooterCI": "466.18",
+    "UpdatedNPCI": "19.98",
+    "UpdatedTotalPriceNPCI": "66.53",
+    "UpdatedTotalPriceOnFooterNPCI": "510.53",
+    "UpdatedNP": "206.80",
+    "UpdatedTotalPriceNP": "20.68",
+    "UpdatedTotalPriceOnFooterNP": "20.68"
+   },
   {
     // CAMech Trade Service
     // USMech Trade Service
@@ -45,9 +52,17 @@
     "TotalLaborHrs": "0.000",
     "EditedNetPrice": "6.66",
     "UpdatedDM": "",
+    "EditedDiscountMultiplier": "2",
     "UpdatedTotalPrice": "66.60",
-    "UpdatedTotalPriceOnFooter": "66.60"
-  },
+    "UpdatedTotalPriceOnFooter": "66.60",
+    "UpdatedNPCI": "19.98",
+    "UpdatedTotalPriceNPCI": "66.53",
+    "UpdatedTotalPriceOnFooterNPCI": "510.53",
+    "UpdatedNP": "206.80",
+    "UpdatedTotalPriceNP": "20.68",
+    "UpdatedTotalPriceOnFooterNP": "20.68"
+ 
+    },
   {
     //CHElec IGH
     //CHMech IGH
@@ -110,6 +125,9 @@
     "Source": "Trimble Assemblies",
     "TotalLaborHrs": "13.600",
     "TotalPrice": "772.87",
-    "WorkBreakdown": ""
+    "WorkBreakdown": "",
+    "UpdatedANP": "65.01",
+    "UpdatedTotalPriceANP": "26.00",
+    "UpdatedTotalPriceOnFooterANP": "5,212.10"
   }
 ]
