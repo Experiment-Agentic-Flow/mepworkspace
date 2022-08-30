@@ -162,8 +162,8 @@ describe('OrderItemsComponent', () => {
   });
 
   describe('Datasource', () => {
-    it('should show order lines', () => {
-      const orderLineViews: OrderLineViewModel[] = [
+    it('should show order lines which are not deleted', () => {
+      const orderLineViews = [
         {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
@@ -179,7 +179,23 @@ describe('OrderItemsComponent', () => {
           unitPrice: 10,
           uom: 1,
         },
-      ];
+        {
+          bomLineId: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          currency: 'USD',
+          description: 'description-2',
+          id: 'id-2',
+          manufacturer: 'manufacturer-2',
+          orderId: 'order-id-2',
+          quantity: 10,
+          size: 'size-2',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+          isDeleted: true,
+        },
+      ] as OrderLineViewModel[];
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.orderLines$ = of(orderLineViews);
 
@@ -187,7 +203,7 @@ describe('OrderItemsComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.dataSource).toEqual(orderLineViews);
+      expect(mepGrid.gridOptions.dataSource).toEqual([orderLineViews[0]]);
     });
   });
 

@@ -5,7 +5,6 @@ import {
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
-  SaveOrderRequest,
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
@@ -35,13 +34,13 @@ describe('OrderService', () => {
 
       const results = [];
       subject
-        .createOrders(<CreateOrdersRequest>{
+        .createOrders({
           bomId: 'bom-id-1',
           bomName: 'bom-name-1',
           projectId: 'project-id-1',
           projectName: 'project-name-1',
           items: [{ bomLineId: '1' }],
-        })
+        } as CreateOrdersRequest)
         .subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne('http://procurementorderuri/order/createorders');
@@ -51,13 +50,13 @@ describe('OrderService', () => {
 
       expect(request.request.method).toEqual('POST');
       expect(request.request.url).toEqual('http://procurementorderuri/order/createorders');
-      expect(request.request.body).toEqual(<CreateOrdersRequest>{
+      expect(request.request.body).toEqual({
         bomId: 'bom-id-1',
         bomName: 'bom-name-1',
         projectId: 'project-id-1',
         projectName: 'project-name-1',
         items: [{ bomLineId: '1' }],
-      });
+      } as CreateOrdersRequest);
     });
   });
 
@@ -81,7 +80,7 @@ describe('OrderService', () => {
     });
   });
 
-  describe('saveOrder', () => {
+  describe('Save Order', () => {
     it('should save order', () => {
       const config = TestBed.inject(OrdersDataAccessConfig);
       config.procurementOrderURI = 'http://procurementorderuri';
@@ -90,14 +89,16 @@ describe('OrderService', () => {
       const subject = TestBed.inject(OrderService);
 
       const results = [];
-      subject.saveOrder({ id: '1' } as SaveOrderRequest).subscribe((result) => results.push(result));
+      subject
+        .saveOrder({ id: '1' } as OrderViewModel, [{ id: '1' }] as OrderLineViewModel[])
+        .subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://procurementorderuri/order/SaveOrder');
+      const request = httpTestingController.expectOne('http://procurementorderuri/order/saveorder');
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual('http://procurementorderuri/order/SaveOrder');
+      expect(request.request.url).toEqual('http://procurementorderuri/order/saveorder');
     });
   });
 
@@ -140,7 +141,7 @@ describe('OrderService', () => {
 
   describe('getOrderLinesByOrderId', () => {
     it('should get order lines by order id', () => {
-      const orderLineViews: OrderLineViewModel[] = [
+      const orderLineViews = [
         {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
@@ -156,7 +157,7 @@ describe('OrderService', () => {
           unitPrice: 10,
           uom: 1,
         },
-      ];
+      ] as OrderLineViewModel[];
       const config = TestBed.inject(OrdersDataAccessConfig);
       config.procurementOrderURI = 'http://procurementorderuri';
 
@@ -186,13 +187,13 @@ describe('OrderService', () => {
       const results = [];
       subject.calculateOrderLineTotalPrice(100, 1, 2).subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://procurementorderuri/orderline/calculateTotalPrice');
+      const request = httpTestingController.expectOne('http://procurementorderuri/orderline/calculatetotalprice');
       request.flush(123);
 
       expect(results[0]).toEqual(123);
 
       expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual('http://procurementorderuri/orderline/calculateTotalPrice');
+      expect(request.request.url).toEqual('http://procurementorderuri/orderline/calculatetotalprice');
       expect(request.request.body).toEqual({ unitPrice: 100, uom: 1, quantity: 2 });
     });
   });

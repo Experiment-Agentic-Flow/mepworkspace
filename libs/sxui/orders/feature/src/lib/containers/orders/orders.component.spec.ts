@@ -448,8 +448,6 @@ describe('OrdersComponent', () => {
         });
 
         it('should display a warning dialog when there are zero quantity items AND status is NOT Draft', async () => {
-          ordersFacade.orderLines$ = of([]);
-
           component.areExistingOrderLinesValid = false;
           component.onOrderStatusChanged(OrderStatusEnum.Submitted);
 

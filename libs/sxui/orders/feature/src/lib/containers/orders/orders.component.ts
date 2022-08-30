@@ -36,8 +36,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   saveOrderButtonStatus$: Observable<any>;
   sendOrderButtonStatus$: Observable<any>;
-  isEmailToSupplierCheckValid$ = new BehaviorSubject<boolean>(false);
-  areRequiredOrderDetailsValid$ = new BehaviorSubject<boolean>(false);
+  isEmailToSupplierCheckValid$ = new BehaviorSubject<boolean>(true);
+  areRequiredOrderDetailsValid$ = new BehaviorSubject<boolean>(true);
   isUserModifiedOrderLineQuantityValid$ = new BehaviorSubject<boolean>(true);
   areExistingOrderLinesValid = false;
 
@@ -85,8 +85,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isUserModifiedOrderLineQuantityValid$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([_, areRequiredOrderDetailsValid, isExistingOrderLinesWithZeroQty]) =>
-        this.calculateSaveOrderButtonStatus(areRequiredOrderDetailsValid, isExistingOrderLinesWithZeroQty)
+      map(([_, areRequiredOrderDetailsValid, isUserModifiedOrderLineQuantityValid]) =>
+        this.calculateSaveOrderButtonStatus(areRequiredOrderDetailsValid, isUserModifiedOrderLineQuantityValid)
       )
     );
 
@@ -334,6 +334,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private saveOrder() {
+    if (!this.areExistingOrderLinesValid && this.order.status !== OrderStatusEnum.Draft) {
+      this.showZeroQuantityItemsErrorDialog();
+      return;
+    }
+
+    this.isBusy = true;
+    this.ordersFacade.saveOrder(this.order);
+
     this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.hasUnsavedChanges$.next(false);
@@ -344,16 +352,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
-    });
-
-    this.ordersFacade.orderLines$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe((orderLines) => {
-      if (!this.areExistingOrderLinesValid && this.order.status !== OrderStatusEnum.Draft) {
-        this.showZeroQuantityItemsErrorDialog();
-        return;
-      }
-
-      this.isBusy = true;
-      this.ordersFacade.saveOrder(this.order, cloneDeep(orderLines));
     });
   }
 
