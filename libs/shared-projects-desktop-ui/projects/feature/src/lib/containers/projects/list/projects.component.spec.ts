@@ -47,6 +47,18 @@ describe('ProjectsComponent', () => {
   });
 
   describe('onChildGridRowDblClick', () => {
+    it('should call selectProject on the projectsFacade with the passed in data', () => {
+      const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      const selectSpy = spyOn(projectsFacade, 'selectProject');
+      const testObject = {data: {id: "test"}};
+
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+
+      component.onChildGridRowDblClick(testObject);
+
+      expect(selectSpy).toHaveBeenCalledWith(testObject.data.id);
+    })
   });
 
   describe('onCloseManageProjectPopup', () => {
