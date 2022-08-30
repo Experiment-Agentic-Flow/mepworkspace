@@ -100,6 +100,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(EstimateTakeoffActions.createAssemblySuccess({ assembly }));
 
       expect(serviceSpy).toHaveBeenCalledWith(assembly, true);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
