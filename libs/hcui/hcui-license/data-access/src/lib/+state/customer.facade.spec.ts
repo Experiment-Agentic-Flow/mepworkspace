@@ -13,7 +13,7 @@ describe('CustomerFacade', () => {
     accountId: '123',
     accountName: 'foo',
     expiration: null,
-    featureOrSku: 'SUB-TRIMMET-BR-12M',
+    sku: 'SUB-TRIMMET-BR-12M',
     uuid: 'uuid',
   };
 
@@ -35,7 +35,7 @@ describe('CustomerFacade', () => {
       accountId,
       accountName: accountName || `name-${accountId}`,
       expiration: '',
-      featureOrSku: '',
+      sku: '',
       uuid: '',
     });
 
@@ -87,7 +87,7 @@ describe('CustomerFacade', () => {
   it('sku$ should return the sku provided by selector from store', () => {
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === customerQuery.getSku) {
-        return of(customer.featureOrSku);
+        return of(customer.sku);
       }
       return EMPTY;
     });
@@ -100,7 +100,7 @@ describe('CustomerFacade', () => {
     });
 
     expect(emits[0]).not.toBeNull();
-    expect(emits[0]).toEqual(customer.featureOrSku);
+    expect(emits[0]).toEqual(customer.sku);
   });
 
   it('selectCustomer() should dispatch a CustomerSelected action', () => {

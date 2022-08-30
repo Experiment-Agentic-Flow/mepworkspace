@@ -21,14 +21,7 @@ export class RestLicenseService {
   }
 
   getCustomers(): Observable<Customer[]> {
-    return this.httpClient.get<Customer[]>(this.env.licenseURIv2 + `/customer/activations?${this.queryString}`).pipe(
-      map((customers) => {
-        if (customers) {
-          const newCustomers = customers.map((customer) => this.mapCustomerResponseToCustomerModel(customer));
-          return newCustomers;
-        }
-      })
-    );
+    return this.httpClient.get<Customer[]>(this.env.licenseURIv2 + `/customer/activations?${this.queryString}`);
   }
 
   saveCustomer(customer: Customer): Observable<Customer> {
@@ -80,15 +73,5 @@ export class RestLicenseService {
     });
 
     return parameters.join('&');
-  }
-
-  mapCustomerResponseToCustomerModel(customer): Customer {
-    return {
-      accountId: customer.accountId,
-      accountName: customer.accountName,
-      featureOrSku: customer.sku,
-      expiration: customer.expiration,
-      uuid: customer.uuid,
-    };
   }
 }

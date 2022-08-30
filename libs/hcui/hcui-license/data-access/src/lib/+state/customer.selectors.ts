@@ -27,7 +27,7 @@ const customerSelected = createSelector(getCustomerState, (state: CustomerState)
 const getCustomer = createSelector(getCustomerState, (state: CustomerState) => state.customer);
 
 const getSku = createSelector(getSelectedCustomer, (currentCustomer: Customer) =>
-  currentCustomer ? currentCustomer.featureOrSku : null
+  currentCustomer ? currentCustomer.sku : null
 );
 
 const getShowCustomerSelection = createSelector(

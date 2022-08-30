@@ -33,7 +33,7 @@ const getShowCustomerSelection = createSelector(
   (customerState: CustomerState) => customerState.showCustomerSelection
 );
 const getSku = createSelector(getSelectedCustomer, (currentCustomer: Customer) =>
-  currentCustomer ? currentCustomer.featureOrSku : null
+  currentCustomer ? currentCustomer.sku : null
 );
 
 export const customerQuery = {

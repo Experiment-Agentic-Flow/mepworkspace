@@ -48,7 +48,7 @@ describe('CustomerEffects', () => {
     const customer: Customer = <any>{
       accountId: '123',
       accountName: 'foo',
-      featureOrSku: 'sku',
+      sku: 'sku',
       uuid: 'uuid',
     };
     const restLicenseServiceStub = TestBed.inject(RestLicenseService);
@@ -73,13 +73,13 @@ describe('CustomerEffects', () => {
     const customer: Customer = <any>{
       accountId: '123',
       accountName: 'foo',
-      featureOrSku: 'sku',
+      sku: 'sku',
       uuid: 'uuid',
     };
 
     actions$ = hot('a', { a: new CustomerSelected(customer) });
 
-    expect(customerEffects.customerSelected$).toBeObservable(hot('a', { a: new CustomerClaimAdded(customer.featureOrSku) }));
+    expect(customerEffects.customerSelected$).toBeObservable(hot('a', { a: new CustomerClaimAdded(customer.sku) }));
   });
 
   it('should return CustomerLoadError on CustomerSelected when service throws an error', () => {

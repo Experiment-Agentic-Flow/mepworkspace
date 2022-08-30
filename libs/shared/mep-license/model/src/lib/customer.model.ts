@@ -4,8 +4,9 @@ export interface Customer {
   accountId: string;
   accountName: string;
   expiration: string;
-  featureOrSku: string;
+  sku: string;
   uuid: string;
   ebsAccountNumber?: string;
   licenseType?: LicenseType;
+  feature?: string;
 }

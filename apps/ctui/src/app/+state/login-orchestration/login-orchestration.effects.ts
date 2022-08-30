@@ -113,7 +113,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(LicenseActions.loadLicenseSuccess),
       withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.featureOrSku, true))
+      map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
     )
   );
 
