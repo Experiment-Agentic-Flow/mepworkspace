@@ -9,7 +9,7 @@ using MEP.automation.core.Values;
 using hcui_e2e.Pages.UserSettings;
 
 [assembly: CollectionBehavior(MaxParallelThreads = 1)]
-namespace hcui_e2e.Steps.Login
+namespace hcui_e2e.Steps.LoginSteps
 {
   [Binding]
   public class LoginFeatureSteps
