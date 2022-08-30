@@ -222,48 +222,52 @@ describe('AutomaticFittingsEffects', () => {
     expect(afSolverServiceStub.getAnnotationDetails).toHaveBeenCalled();
   });
 
-  it('should return getCurrentAnnotationSolution action when annotationDetailsList is empty and featureDevNodeSolver$ is true', () => {
-    const annotationDetailsList = [];
-    const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
-    spyOn(afSolverServiceStub, 'getAnnotationDetails').and.returnValues(
-      <any>{ jsonNode: null, connectorId: '123', bendAngle: 0 },
-      <any>{ jsonNode: null, connectorId: '456', bendAngle: 0 },
-    );
+  [
+    { featureDevNodeSolver: of(true) }, { featureDevNodeSolver: of(false) }
+  ].forEach((testcase) => {
+    it('should return getCurrentAnnotationSolution action when annotationDetailsList is empty', () => {
+      const annotationDetailsList = [];
+      const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
+      spyOn(afSolverServiceStub, 'getAnnotationDetails').and.returnValues(
+        <any>{ jsonNode: null, connectorId: '123', bendAngle: 0 },
+        <any>{ jsonNode: null, connectorId: '456', bendAngle: 0 }
+      );
 
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.featureDevNodeSolver$ = of(false);
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.featureDevNodeSolver$ = testcase.featureDevNodeSolver;
 
-    const currentAnnotation = <AnnotationGroup>{
-      id: '1',
-      annotations: [<Annotation>{ id: '123', type: 'circle' }],
-      drawingId: 'drawingId',
-      estimateId: 'estimateId',
-      estimateLineItemId: 'lineItemId',
-    };
-    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-    annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
+      const currentAnnotation = <AnnotationGroup>{
+        id: '1',
+        annotations: [<Annotation>{ id: '123', type: 'circle' }],
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'lineItemId',
+      };
+      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+      annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
 
-    const connectorPoints = <Annotation[]>[
-      <Annotation>{ id: '123', type: 'circle' },
-      <Annotation>{ id: '456', type: 'circle' },
-    ];
-    actions$ = hot('a', {
-      a: AutomaticFittingsActions.getAnnotationDetails({
-        connectorPoints: connectorPoints,
-        estimateLineItem: <any>{ id: 'lineItemId' },
-      }),
-    });
-
-    const effects = TestBed.inject(AutomaticFittingsEffects);
-    expect(effects.getAnnotationDetails$).toBeObservable(
-      hot('(a)', {
-        a: AutomaticFittingsActions.getCurrentAnnotationSolution({
-          annotationDetails: annotationDetailsList,
+      const connectorPoints = <Annotation[]>[
+        <Annotation>{ id: '123', type: 'circle' },
+        <Annotation>{ id: '456', type: 'circle' },
+      ];
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.getAnnotationDetails({
+          connectorPoints: connectorPoints,
           estimateLineItem: <any>{ id: 'lineItemId' },
         }),
-      })
-    );
-    expect(afSolverServiceStub.getAnnotationDetails).toHaveBeenCalled();
+      });
+
+      const effects = TestBed.inject(AutomaticFittingsEffects);
+      expect(effects.getAnnotationDetails$).toBeObservable(
+        hot('(a)', {
+          a: AutomaticFittingsActions.getCurrentAnnotationSolution({
+            annotationDetails: annotationDetailsList,
+            estimateLineItem: <any>{ id: 'lineItemId' },
+          }),
+        })
+      );
+      expect(afSolverServiceStub.getAnnotationDetails).toHaveBeenCalled();
+    });
   });
 
   [{ angle: null }, { angle: 90 }].forEach((testcase) => {
