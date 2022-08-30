@@ -12,7 +12,6 @@ export enum DrawingsActionTypes {
   BeginConversionSuccess = '[Drawings] Begin Conversion Success',
   SaveDocumentToConvert = '[Drawings] Save Document To Convert',
   SaveDocumentToConvertError = '[Drawings] Save Document To Convert Error',
-  ConvertDrawing = '[Drawings] Convert Drawing',
   ConvertDrawingError = '[Drawings] Convert Drawing Error',
   ConvertDrawingSuccess = '[Drawings] Convert Drawing Success',
   DrawingCreated = '[Drawings] Convert Page Success',
@@ -147,11 +146,6 @@ export class SaveDocumentToConvert implements Action {
 export class SaveDocumentToConvertError implements Action {
   readonly type = DrawingsActionTypes.SaveDocumentToConvertError;
   constructor(public error, public fileName: string, public estimateId: string, public drawingId: string) { }
-}
-
-export class ConvertDrawing implements Action {
-  readonly type = DrawingsActionTypes.ConvertDrawing;
-  constructor(public convertId: string, public filename: string, public estimateId: string, public userId: string) { }
 }
 
 export class ConvertDrawingError implements Action {
@@ -544,7 +538,7 @@ export class SortDrawings implements Action {
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | BeginConversion | BeginConversionError | SaveDocumentToConvert | SaveDocumentToConvertError
-  | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess | DrawingCreated
+  | ConvertDrawingError | ConvertDrawingSuccess | DrawingCreated
   | SelectDrawing | ClearSelectedDrawing | ClearDrawings
   | DeleteDrawing | DeleteDrawingSuccess
   | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
@@ -575,7 +569,6 @@ export type DrawingsAction =
 export const fromDrawingsActions = {
   LoadDrawings,
 
-  ConvertDrawing,
   ConvertDrawingError,
   ConvertDrawingSuccess,
 
