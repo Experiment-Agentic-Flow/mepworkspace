@@ -1,5 +1,10 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { linePatternMap, LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import {
+  CANVAS_OBJECT_GROUP_TYPE,
+  CANVAS_OBJECT_TYPE,
+  CIRCLE_STYLES, LinePatternType,
+  ScaleType
+} from '@hcworkspace/data-models/estimate-models';
 import {
   ActionType,
   CalibrationKnownLength,
@@ -8,13 +13,13 @@ import {
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/annotations/util';
 import {
   CanvasCommand,
@@ -22,7 +27,7 @@ import {
   CANVAS_CALLBACK_NAME,
   COMMAND,
   ISO_METRIC_SCALE_ID,
-  MultiPageRunInfo,
+  MultiPageRunInfo
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
@@ -31,7 +36,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
-import { off } from 'process';
 import { of } from 'rxjs';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
@@ -113,7 +117,7 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let patternUtils: PatternUtils
+  let patternUtils: PatternUtils;
 
   let spyResults;
   let spies;
@@ -211,7 +215,6 @@ describe('CanvasManager', () => {
       activeToolSpy.and.returnValue(tool);
     });
 
-
     CallbackInvoker.invoke = () => {};
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'setCallbackHandler');
@@ -286,7 +289,7 @@ describe('CanvasManager', () => {
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
-        { provide: PatternUtils, useValue: patternUtils }
+        { provide: PatternUtils, useValue: patternUtils },
       ],
     }).inject(CanvasManager);
   });
@@ -640,7 +643,7 @@ describe('CanvasManager', () => {
       ActiveCanvas.drawingId = 'drawing-id-1';
 
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
-        revisionId: 'drawing-id-2'
+        revisionId: 'drawing-id-2',
       } as MultiPageRunInfo);
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(true);
 
@@ -657,7 +660,7 @@ describe('CanvasManager', () => {
       ActiveCanvas.drawingId = 'drawing-id-1';
 
       spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({
-        revisionId: 'drawing-id-2'
+        revisionId: 'drawing-id-2',
       } as MultiPageRunInfo);
       spyOnProperty(activeCanvasService, 'isMultiPageRunInprogress', 'get').and.returnValue(false);
 
@@ -830,7 +833,9 @@ describe('CanvasManager', () => {
       const coords = { x: 10, y: 20 };
       spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
 
-      const crateSecondarySearchAreaSpy = spyOn(patternUtils, 'createSecondarySearchAreaRectangle').and.returnValue(rectangle);
+      const crateSecondarySearchAreaSpy = spyOn(patternUtils, 'createSecondarySearchAreaRectangle').and.returnValue(
+        rectangle
+      );
       canvasManager.changeTool(command as CanvasCommand);
 
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
@@ -885,7 +890,9 @@ describe('CanvasManager', () => {
       (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
       (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
 
-      const crateSecondarySearchAreaSpy = spyOn(patternUtils, 'createSecondarySearchAreaRectangle').and.returnValue(rectangle);
+      const crateSecondarySearchAreaSpy = spyOn(patternUtils, 'createSecondarySearchAreaRectangle').and.returnValue(
+        rectangle
+      );
 
       canvasManager.changeTool(command as CanvasCommand);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
@@ -1406,9 +1413,9 @@ describe('CanvasManager', () => {
 
       const optionsSpy = spyOn(mockImage, 'setOptions');
       const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
-      spyOn(canvasManager,"getTopOffsetFromOrigin");
-      spyOn(canvasManager,"getLeftOffsetFromOrigin");
-      spyOn(canvasManager,"isTransformationOnlyTranslations");
+      spyOn(canvasManager, 'getTopOffsetFromOrigin');
+      spyOn(canvasManager, 'getLeftOffsetFromOrigin');
+      spyOn(canvasManager, 'isTransformationOnlyTranslations');
 
       ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
 
@@ -1426,7 +1433,7 @@ describe('CanvasManager', () => {
 
         expect(canvasManager.getLeftOffsetFromOrigin).not.toHaveBeenCalled();
         expect(canvasManager.getTopOffsetFromOrigin).not.toHaveBeenCalled();
-        expect(canvasManager.isTransformationOnlyTranslations({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }))
+        expect(canvasManager.isTransformationOnlyTranslations({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }));
 
         done();
 
@@ -1448,9 +1455,9 @@ describe('CanvasManager', () => {
 
       const optionsSpy = spyOn(mockImage, 'setOptions');
       const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
-      spyOn(canvasManager,"getTopOffsetFromOrigin").and.returnValue(10);
-      spyOn(canvasManager,"getLeftOffsetFromOrigin").and.returnValue(200);
-      spyOn(canvasManager,"isTransformationOnlyTranslations").and.returnValue(true);
+      spyOn(canvasManager, 'getTopOffsetFromOrigin').and.returnValue(10);
+      spyOn(canvasManager, 'getLeftOffsetFromOrigin').and.returnValue(200);
+      spyOn(canvasManager, 'isTransformationOnlyTranslations').and.returnValue(true);
 
       ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
 
@@ -1466,9 +1473,16 @@ describe('CanvasManager', () => {
           originY: 'center',
         });
 
-        expect(canvasManager.getLeftOffsetFromOrigin).toHaveBeenCalledWith(150,-50);
-        expect(canvasManager.getTopOffsetFromOrigin).toHaveBeenCalledWith(75,-65);
-        expect(canvasManager.isTransformationOnlyTranslations).toHaveBeenCalledWith({ a: 1, b: 0, c: 0, d: 1, tx: -50, ty: -65 });
+        expect(canvasManager.getLeftOffsetFromOrigin).toHaveBeenCalledWith(150, -50);
+        expect(canvasManager.getTopOffsetFromOrigin).toHaveBeenCalledWith(75, -65);
+        expect(canvasManager.isTransformationOnlyTranslations).toHaveBeenCalledWith({
+          a: 1,
+          b: 0,
+          c: 0,
+          d: 1,
+          tx: -50,
+          ty: -65,
+        });
 
         done();
 
@@ -1543,27 +1557,27 @@ describe('CanvasManager', () => {
       canvasManager.setBackgroundImage('image-url', 0, undefined);
     });
   });
-  
+
   describe('getLeftOffsetFromOrigin', () => {
     it('it should return the original current left value if tx is null', () => {
-      const offset = canvasManager.getLeftOffsetFromOrigin(150,null);
+      const offset = canvasManager.getLeftOffsetFromOrigin(150, null);
 
       expect(offset).toEqual(150);
     });
     it('it should return the original current left value if tx is 0', () => {
-      const offset = canvasManager.getLeftOffsetFromOrigin(150,0);
+      const offset = canvasManager.getLeftOffsetFromOrigin(150, 0);
 
       expect(offset).toEqual(150);
     });
 
     it('it should return the current left value plus the positive of teh tx value if tx is less than 0', () => {
-      const offset = canvasManager.getLeftOffsetFromOrigin(150,-50);
+      const offset = canvasManager.getLeftOffsetFromOrigin(150, -50);
 
       expect(offset).toEqual(200);
     });
 
     it('it should return the current left value minus the positive of the tx value if tx is greater than 0', () => {
-      const offset = canvasManager.getLeftOffsetFromOrigin(150,50);
+      const offset = canvasManager.getLeftOffsetFromOrigin(150, 50);
 
       expect(offset).toEqual(100);
     });
@@ -1571,25 +1585,25 @@ describe('CanvasManager', () => {
 
   describe('getTopOffsetFromOrigin', () => {
     it('it should return the original current top value if ty is null', () => {
-      const offset = canvasManager.getTopOffsetFromOrigin(75,null);
+      const offset = canvasManager.getTopOffsetFromOrigin(75, null);
 
       expect(offset).toEqual(75);
     });
 
     it('it should return the original current top value if ty is 0', () => {
-      const offset = canvasManager.getTopOffsetFromOrigin(75,0);
+      const offset = canvasManager.getTopOffsetFromOrigin(75, 0);
 
       expect(offset).toEqual(75);
     });
 
     it('it should return the current top value plus the positive of the ty value if ty is greater than 0', () => {
-      const offset = canvasManager.getTopOffsetFromOrigin(75,90);
+      const offset = canvasManager.getTopOffsetFromOrigin(75, 90);
 
       expect(offset).toEqual(165);
     });
 
     it('it should return the current top value minus the positive of the ty value if ty is less than 0', () => {
-      const offset = canvasManager.getTopOffsetFromOrigin(75,-50);
+      const offset = canvasManager.getTopOffsetFromOrigin(75, -50);
 
       expect(offset).toEqual(25);
     });
@@ -1817,7 +1831,7 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawing(drawing);
       expect(canvasManager.setBackgroundImage).toHaveBeenCalledWith(drawing.pngPath, drawing.rotation, {
         a: 123.45,
-      } as TransformMatrix );
+      } as TransformMatrix);
       expect(canvasManager.setDrawingDPI).toHaveBeenCalledWith(Config.PNG_IMAGE_DPI);
     });
   });
@@ -2723,16 +2737,7 @@ describe('CanvasManager', () => {
 
   describe('updateObjectStyle', () => {
     it('should update styles with given opacity', () => {
-      let groupObj1: {
-        groupId: string;
-        id: string;
-        text: string;
-        set: any;
-        dirty: boolean;
-        type: string;
-        opacity: number;
-      };
-      groupObj1 = {
+      const groupObj1 = {
         groupId: 'gid1',
         id: 'go1',
         text: 'text',
@@ -2742,17 +2747,138 @@ describe('CanvasManager', () => {
         opacity: 0,
       };
       spyResults.Selector.getObjectGroup = [groupObj1];
+
       const properties = { groupId: 'gid1', text: 'text', opacity: 0.5 };
-      spyOn(canvasManager, 'saveObjects');
-
-      canvasManager.updateObjectStyle(properties);
-
-      const callArgs = (groupObj1.set as jasmine.Spy).calls.first().args[0];
+      canvasManager.updateAnnotationProperties(properties);
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(Selector.getObjectGroup).toHaveBeenCalled();
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
-      expect(callArgs.opacity).toEqual(0.5);
+
+      const objectsToSave = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+      expect(objectsToSave).toEqual([groupObj1]);
+      expect(groupObj1.opacity).toBe(0.5);
+    });
+
+    it('should update properties for line between selected circles', () => {
+      const firstCircle = {
+        groupId: 'groupId1',
+        id: 'test-Id1',
+        type: 'circle',
+        radius: 17,
+        strokeWidth: 13,
+      };
+      const line = {
+        groupId: 'groupId1',
+        id: 'test-Id2',
+        type: 'line',
+        strokeWidth: 2,
+      };
+      const secondCircle = {
+        groupId: 'groupId1',
+        id: 'test-Id3',
+        type: 'circle',
+        baseFill: 'unknown',
+        radius: 17,
+        strokeWidth: 13,
+        connections: [
+          {
+            attach: 'end',
+            line: line,
+          },
+        ],
+      };
+      spyResults.Selector.getObjectGroup = [firstCircle, line, secondCircle];
+
+      canvasManager.updateAnnotationProperties({
+        groupId: 'groupId',
+        radius: 7,
+        strokeWidth: 3,
+        selectedAnnotationIds: ['test-Id1', 'test-Id3'],
+      });
+
+      expect(Selector.getObjectGroup).toHaveBeenCalledWith('groupId');
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(firstCircle);
+      expect(firstCircle.radius).toEqual(7);
+      expect(firstCircle.strokeWidth).toEqual(3);
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(line);
+      expect(line.strokeWidth).toEqual(3);
+
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(secondCircle);
+      expect(secondCircle.radius).toEqual(7);
+      expect(secondCircle.strokeWidth).toEqual(3);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith([firstCircle, line, secondCircle], {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+      });
+    });
+
+    it('should not update circleStyle or radius of a circle group', () => {
+      const circleObj = {
+        groupId: 'test-group-id',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.circle,
+        type: CANVAS_OBJECT_TYPE.circle,
+        circleStyle: CIRCLE_STYLES.circle,
+        radius: 123,
+        styleId: 'old-style-id',
+        dirty: false,
+      };
+      spyResults.Selector.getObjectGroup = [circleObj];
+
+      const properties = {
+        groupId: 'test-group-id',
+        circleStyle: CIRCLE_STYLES.square,
+        radius: 7,
+        styleId: 'new-style-id',
+      };
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(circleObj).toEqual({
+        groupId: 'test-group-id',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.circle,
+        type: CANVAS_OBJECT_TYPE.circle,
+        circleStyle: CIRCLE_STYLES.circle,
+        radius: 123,
+        styleId: 'new-style-id',
+        dirty: true,
+      });
+    });
+
+    it('should not update baseStroke or strokeWidth of a sticky note', () => {
+      const circleObj = {
+        groupId: 'test-group-id',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        type: 'stickyNote',
+        baseStroke: 'black',
+        strokeWidth: 1,
+        styleId: 'old-style-id',
+        dirty: false,
+      };
+      spyResults.Selector.getObjectGroup = [circleObj];
+
+      const properties = {
+        groupId: 'test-group-id',
+        baseStroke: 'pink',
+        strokeWidth: 5,
+        styleId: 'new-style-id',
+      };
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(circleObj).toEqual({
+        groupId: 'test-group-id',
+        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        type: 'stickyNote',
+        baseStroke: 'black',
+        strokeWidth: 1,
+        styleId: 'new-style-id',
+        dirty: true,
+      });
     });
   });
 
@@ -3406,9 +3532,9 @@ describe('CanvasManager', () => {
       const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
       const textureSpy = spyOn(canvasManager, 'setTextureSize');
       const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
-      spyOn(canvasManager,"getLeftOffsetFromOrigin");
-      spyOn(canvasManager,"getTopOffsetFromOrigin");
-      spyOn(canvasManager,"isTransformationOnlyTranslations").and.returnValue(false);
+      spyOn(canvasManager, 'getLeftOffsetFromOrigin');
+      spyOn(canvasManager, 'getTopOffsetFromOrigin');
+      spyOn(canvasManager, 'isTransformationOnlyTranslations').and.returnValue(false);
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
 
@@ -3416,7 +3542,7 @@ describe('CanvasManager', () => {
       configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
 
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
-      loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));      
+      loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));
 
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
@@ -3427,7 +3553,14 @@ describe('CanvasManager', () => {
       expect(resetSpy).toHaveBeenCalled();
       expect(canvasManager.getLeftOffsetFromOrigin).not.toHaveBeenCalled();
       expect(canvasManager.getTopOffsetFromOrigin).not.toHaveBeenCalled();
-      expect(canvasManager.isTransformationOnlyTranslations).toHaveBeenCalledWith({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      expect(canvasManager.isTransformationOnlyTranslations).toHaveBeenCalledWith({
+        a: 1,
+        b: 2,
+        c: 3,
+        d: 4,
+        tx: 5,
+        ty: 6,
+      });
 
       expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
       expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
@@ -3447,7 +3580,7 @@ describe('CanvasManager', () => {
     }));
 
     it('should adjust the images position if revised image transformation is only an x and y change ', fakeAsync(() => {
-      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };     
+      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const drawingsConfig = <any>{
         originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
@@ -3492,14 +3625,14 @@ describe('CanvasManager', () => {
       const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
       const textureSpy = spyOn(canvasManager, 'setTextureSize');
       const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
-      const getLeftOffsetSpy = spyOn(canvasManager,"getLeftOffsetFromOrigin");
-      const getTopOffsetSpy = spyOn(canvasManager,"getTopOffsetFromOrigin");
-      spyOn(canvasManager,"isTransformationOnlyTranslations").and.returnValue(true);
+      const getLeftOffsetSpy = spyOn(canvasManager, 'getLeftOffsetFromOrigin');
+      const getTopOffsetSpy = spyOn(canvasManager, 'getTopOffsetFromOrigin');
+      spyOn(canvasManager, 'isTransformationOnlyTranslations').and.returnValue(true);
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
 
       const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
-      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);     
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
 
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
       loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));
@@ -3507,14 +3640,13 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
-
       expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
       expect(textureSpy).toHaveBeenCalledWith(2300);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
       expect(resetSpy).toHaveBeenCalled();
-      expect(getLeftOffsetSpy).toHaveBeenCalledWith(100,5);
+      expect(getLeftOffsetSpy).toHaveBeenCalledWith(100, 5);
       expect(getLeftOffsetSpy).toHaveBeenCalledTimes(1);
-      expect(getTopOffsetSpy).toHaveBeenCalledWith(50,6);   
+      expect(getTopOffsetSpy).toHaveBeenCalledWith(50, 6);
       expect(getTopOffsetSpy).toHaveBeenCalledTimes(1);
 
       expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
@@ -3535,8 +3667,8 @@ describe('CanvasManager', () => {
     }));
 
     it('should adjust the image position for original image if revised image transformation is only an x and y change and original image has a matrix', fakeAsync(() => {
-      const originalMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };     
-      const transformMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };     
+      const originalMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const transformMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
       const drawingsConfig = <any>{
         originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
@@ -3581,15 +3713,15 @@ describe('CanvasManager', () => {
       const fitImageSpy = spyOn(canvasManager, 'fitImageToViewport');
       const textureSpy = spyOn(canvasManager, 'setTextureSize');
       const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
-      const getLeftOffsetSpy = spyOn(canvasManager,"getLeftOffsetFromOrigin");
-      const getTopOffsetSpy = spyOn(canvasManager,"getTopOffsetFromOrigin");
-     
-      spyOn(canvasManager,"isTransformationOnlyTranslations").and.returnValue(true);
+      const getLeftOffsetSpy = spyOn(canvasManager, 'getLeftOffsetFromOrigin');
+      const getTopOffsetSpy = spyOn(canvasManager, 'getTopOffsetFromOrigin');
+
+      spyOn(canvasManager, 'isTransformationOnlyTranslations').and.returnValue(true);
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
 
       const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
-      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);     
+      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
 
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
       loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.resolve(<any>revisedImg));
@@ -3597,16 +3729,15 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
-
       expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
       expect(textureSpy).toHaveBeenCalledWith(2300);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
       expect(resetSpy).toHaveBeenCalled();
-    
-      expect(getTopOffsetSpy.calls.all()[0].args).toEqual([75,6]);
-      expect(getTopOffsetSpy.calls.all()[1].args).toEqual([50,12]);  
-      expect(getLeftOffsetSpy.calls.all()[0].args).toEqual([150,5]);
-      expect(getLeftOffsetSpy.calls.all()[1].args).toEqual([100,11]);          
+
+      expect(getTopOffsetSpy.calls.all()[0].args).toEqual([75, 6]);
+      expect(getTopOffsetSpy.calls.all()[1].args).toEqual([50, 12]);
+      expect(getLeftOffsetSpy.calls.all()[0].args).toEqual([150, 5]);
+      expect(getLeftOffsetSpy.calls.all()[1].args).toEqual([100, 11]);
 
       expect(loadImageSpy.calls.all()[0].args[0].url).toEqual('blah://location/of/image1.svg');
       expect(loadImageSpy.calls.all()[0].args[0].options.name).toEqual('original');
@@ -3624,7 +3755,6 @@ describe('CanvasManager', () => {
 
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }));
-
 
     it('should call the confirmation dialog if the originalImage is undefind', fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
@@ -3868,56 +3998,114 @@ describe('CanvasManager', () => {
 
     [
       {
-        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
-        result: true, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+        matrix: { a: 1.0005, b: 0.00009, c: 0.00008, d: 1.000009, tx: 45.12, ty: 37.87 },
+        result: true,
+        aParameter: '1.0',
+        bParameter: '0.0',
+        cParameter: '1.0',
+        dParameter: '0.0',
+        txParameter: 'not 0.0',
+        tyParameter: 'not 0.0',
       },
       {
-        matrix: {a: -1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
-        result: true, aParameter: "-1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+        matrix: { a: -1.0005, b: 0.00009, c: 0.00008, d: 1.000009, tx: 45.12, ty: 37.87 },
+        result: true,
+        aParameter: '-1.0',
+        bParameter: '0.0',
+        cParameter: '1.0',
+        dParameter: '0.0',
+        txParameter: 'not 0.0',
+        tyParameter: 'not 0.0',
       },
       {
-        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87,},
-        result: true, aParameter: "1.0", bParameter: "0.0",cParameter: "-1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+        matrix: { a: 1.0005, b: 0.00009, c: 0.00008, d: -1.000009, tx: 45.12, ty: 37.87 },
+        result: true,
+        aParameter: '1.0',
+        bParameter: '0.0',
+        cParameter: '-1.0',
+        dParameter: '0.0',
+        txParameter: 'not 0.0',
+        tyParameter: 'not 0.0',
       },
       {
-        matrix: {a: 15.1 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87},
-        result: false, aParameter: "not equal to 1.0 or -1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "0.0", tyParameter: "0.0"
+        matrix: { a: 15.1, b: 0.00009, c: 0.00008, d: -1.000009, tx: 45.12, ty: 37.87 },
+        result: false,
+        aParameter: 'not equal to 1.0 or -1.0',
+        bParameter: '0.0',
+        cParameter: '1.0',
+        dParameter: '0.0',
+        txParameter: '0.0',
+        tyParameter: '0.0',
       },
       {
-        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -15.000009, tx: 45.12, ty: 37.87,},
-        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "not equal to 1.0 or -1.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+        matrix: { a: 1.0005, b: 0.00009, c: 0.00008, d: -15.000009, tx: 45.12, ty: 37.87 },
+        result: false,
+        aParameter: '1.0',
+        bParameter: '0.0',
+        cParameter: '1.0',
+        dParameter: 'not equal to 1.0 or -1.0',
+        txParameter: 'not 0.0',
+        tyParameter: 'not 0.0',
       },
       {
-        matrix: {a: 1.0005 , b: 1.00009, c: 0.00008 ,d: 1.0, tx: 45.12, ty: 37.87,},
-        result: false, aParameter: "1.0", bParameter: "not equal to 0.0",cParameter: "1.0", dParameter: "1.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+        matrix: { a: 1.0005, b: 1.00009, c: 0.00008, d: 1.0, tx: 45.12, ty: 37.87 },
+        result: false,
+        aParameter: '1.0',
+        bParameter: 'not equal to 0.0',
+        cParameter: '1.0',
+        dParameter: '1.0',
+        txParameter: 'not 0.0',
+        tyParameter: 'not 0.0',
       },
       {
-        matrix: {a: 1.0005 , b: 0.00009, c: 1.00008 ,d: 1.000009, tx: 45.12, ty: 37.87,},
-        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "not equal to 0.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "not 0.0"
+        matrix: { a: 1.0005, b: 0.00009, c: 1.00008, d: 1.000009, tx: 45.12, ty: 37.87 },
+        result: false,
+        aParameter: '1.0',
+        bParameter: '0.0',
+        cParameter: 'not equal to 0.0',
+        dParameter: '0.0',
+        txParameter: 'not 0.0',
+        tyParameter: 'not 0.0',
       },
       {
-        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 0.000012, ty: 37.87,},
-        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "0.0", tyParameter: "not 0.0"
+        matrix: { a: 1.0005, b: 0.00009, c: 0.00008, d: 1.000009, tx: 0.000012, ty: 37.87 },
+        result: false,
+        aParameter: '1.0',
+        bParameter: '0.0',
+        cParameter: '1.0',
+        dParameter: '0.0',
+        txParameter: '0.0',
+        tyParameter: 'not 0.0',
       },
       {
-        matrix: {a: 1.0005 , b: 0.00009, c: 0.00008 ,d: 1.000009, tx: 45.12, ty: 0.000008,},
-        result: false, aParameter: "1.0", bParameter: "0.0",cParameter: "1.0", dParameter: "0.0", txParameter: "not 0.0", tyParameter: "0.0"
+        matrix: { a: 1.0005, b: 0.00009, c: 0.00008, d: 1.000009, tx: 45.12, ty: 0.000008 },
+        result: false,
+        aParameter: '1.0',
+        bParameter: '0.0',
+        cParameter: '1.0',
+        dParameter: '0.0',
+        txParameter: 'not 0.0',
+        tyParameter: '0.0',
       },
-    ].forEach(value => {
+    ].forEach((value) => {
       it(`should return ${value.result} if matrix property a to one decimal place is ${value.aParameter} and
           property b to one decimal place is ${value.bParameter} and
           property c to one decimal place is ${value.cParameter} and
           property d to one decimal place is ${value.dParameter} and
           tx to one decimal place is ${value.txParameter} and
           tx to one decimal place is ${value.tyParameter}`, () => {
+        const result = canvasManager.isTransformationOnlyTranslations({
+          a: 1.0005,
+          b: 0.00009,
+          c: 0.00008,
+          d: -1.000009,
+          tx: 45.12,
+          ty: 37.87,
+        });
 
-          const result = canvasManager.isTransformationOnlyTranslations({a: 1.0005 , b: 0.00009, c: 0.00008 ,d: -1.000009, tx: 45.12, ty: 37.87,});
-
-          expect(result).toBe(true);
+        expect(result).toBe(true);
       });
     });
-
-   
   });
 
   describe('activateManualAlignmentMode()', () => {
@@ -4052,7 +4240,7 @@ describe('CanvasManager', () => {
 
       expect(Selector.getObjectsByTakeoffId).toHaveBeenCalledWith(takeoffId);
       expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(takeoff  as any, { isExternal: true }  as any);
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(takeoff as any, { isExternal: true } as any);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
@@ -4142,23 +4330,7 @@ describe('CanvasManager', () => {
     expect(canvasManager.getViewportTransform()).toEqual([1, 2, 4, 5]);
   });
 
-  
-
   describe('updateObjectColor()', () => {
-    it('should do nothing if groupId is not set', () => {
-      canvasManager.updateObjectColor({
-        groupId: undefined,
-        color: 'test',
-        annotationProperty: 'baseFill',
-        selectedAnnotationIds: ['test-Id1'],
-      });
-
-      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
-      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
-    });
-
     it('should update color on selected annotations', () => {
       const annotations = [
         {
