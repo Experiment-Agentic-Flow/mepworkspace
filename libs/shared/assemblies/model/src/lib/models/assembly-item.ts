@@ -7,4 +7,5 @@ export interface AssemblyItem {
   labor: number;
   priceLaborUnit: number;
   id: string;
+  topazId: string;
 }

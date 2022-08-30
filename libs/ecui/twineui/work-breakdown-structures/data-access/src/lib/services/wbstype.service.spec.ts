@@ -27,6 +27,8 @@ describe(WbsTypeService.name, () => {
     wbses: WbsDto[] = [],
     created: Date = undefined,
     createdBy: string = '',
+    createdById: string = '',
+    lastModifiedById: string = '',
     isDefault: boolean = true,
     wbsTypeClient: WbsTypeClients = undefined,
     clientId: string = ''
@@ -45,6 +47,8 @@ describe(WbsTypeService.name, () => {
     wbses,
     created,
     createdBy,
+    createdById,
+    lastModifiedById,
     isDefault,
     wbsTypeClient,
     clientId

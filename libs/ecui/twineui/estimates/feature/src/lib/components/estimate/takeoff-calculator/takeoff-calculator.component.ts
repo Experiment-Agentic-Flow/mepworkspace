@@ -189,7 +189,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
           x.textInputLogic.hasError &&
           x.textInputLogic.errorCode !== "valueBelowMinError" &&
           x.textInputLogic.errorCode !== "valueAboveMaxError"
-      )
+      ) || this.errorMessage
     )
       isDisabled = true;
 

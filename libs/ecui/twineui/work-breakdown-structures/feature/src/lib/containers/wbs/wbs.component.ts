@@ -21,10 +21,14 @@ import {
   SidePanelComponent,
   SnackbarService,
   SnackbarEntryMessageType,
-  SnackbarEntryActionType
+  SnackbarEntryActionType,
+  ImportOptions,
+  ImportPopupComponent,
+  BsComponentModalComponent
 } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils, FileHelper } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, FileHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from "@hcworkspace/ecui/estimates/feature";
+import { Key } from 'ts-key-enum';
 
 @Component({
   selector: 'twineworkspace-wbs',
@@ -48,6 +52,10 @@ export class WbsComponent implements OnInit, OnDestroy {
   @ViewChild('settingsPanel') settingsPanel: SidePanelComponent;
   @ViewChild('wbsSettingsPanel') wbsSettingsPanel: WbsSettingsComponent;
 
+  wbsImportOptions = new ImportOptions();
+  @ViewChild('wbsImportModal') wbsImportModal: BsComponentModalComponent;
+  @ViewChild('wbsImportPopup') wbsImportPopup: ImportPopupComponent;
+
   private _wbsTypeId: string;
   @Input() 
   set wbsTypeId(id: string) {
@@ -68,7 +76,24 @@ export class WbsComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private wbsItemsFacade: WbsItemsFacade
-  ) {}
+  ) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.loadTranslations();
+  }
+
+  private translationLanguageChanged: TranslationLanguageChanged;
+
+  loadTranslations() {
+    this.wbsImportOptions = new ImportOptions();
+    this.wbsImportOptions.title = this.translation.translate("wbs.import.importWBS");
+    this.wbsImportOptions.mapToListLabel = this.translation.translate("wbs.import.columnsFromYourData");
+    this.wbsImportOptions.mappedLabel = this.translation.translate("wbs.import.importFieldLabels");
+    this.wbsImportOptions.availableListLabel = this.translation.translate("wbs.import.fieldLabelOptions");
+  }
+
+  languageChanged() {
+    this.loadTranslations();
+  }
 
   private initWbsItems() {
     EditingWbsRow.errorId = '';
@@ -232,6 +257,20 @@ export class WbsComponent implements OnInit, OnDestroy {
           this.addLevel();
         }
 
+        this.wbsImportOptions.availableFieldDisplayNames = [];
+        this.wbsImportOptions.availableFieldnames = [];
+        this.wbsImportOptions.mappedFields = [];
+        const hierName = this.wbsHierarchy.name;
+        for (let ix = 0; ix < this.wbsTypes.length; ix++) {
+          const wt = this.wbsTypes[ix];
+          this.wbsImportOptions.availableFieldDisplayNames.push(hierName + " " + wt.name + " Code");
+          this.wbsImportOptions.availableFieldDisplayNames.push(hierName + " " + wt.name + " Name");
+          this.wbsImportOptions.availableFieldnames.push(wt.code + ".code");
+          this.wbsImportOptions.availableFieldnames.push(wt.code + ".name");
+          this.wbsImportOptions.mappedFields.push(hierName + " " + wt.name + " Code");
+          this.wbsImportOptions.mappedFields.push(hierName + " " + wt.name + " Name");
+        }
+
         // there is a better way to do this, see clickTitle
         // if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchyDto.clientId) {
         //   this.estimatesService
@@ -286,18 +325,66 @@ export class WbsComponent implements OnInit, OnDestroy {
     return this.translation.translate('importButton');
   }
 
-  fileBrowse() {
-    const elem = document.getElementById('fileImport') as HTMLInputElement;
-    elem.click();
+  get wbsImportModalStyle(): { [key: string]: string } {
+    let width = 990;
+    let height = 820;
+    return {
+      width: width + 'px',
+      left: 'calc(50% - ' + width / 2 + 'px)',
+      height: height + 'px',
+      top: 'calc(50% - ' + height / 2 + 'px)',
+    };
   }
 
-  setFile(event: any) {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
+  onKeyUpWbsImport(event: KeyboardEvent) {
+    switch (event.key) {
+      case Key.Enter:
+        const ops = this.wbsImportOptions = this.wbsImportPopup.importOptions;
+        this.importWbs(ops);
+        this.wbsImportModal.hide();
+        break;
+      case Key.Escape:
+        this.wbsImportModal.hide();
+        break;
+    }
+  }
 
-    const file: File = event.target.files[0];
+  showWbsImportModal() {
+    this.wbsImportModal.show();
+  }
+
+  closeWbsImportModal(options: ImportOptions) {
+    if (options) {
+      this.wbsImportOptions = options;
+      this.importWbs(options);
+    }
+    this.wbsImportModal.hide();
+  }
+
+  importWbs(options: ImportOptions) {
+    if (!options || ! options.file)
+      return;
+
+    const mappedFieldnames = [];
+    for (let ix = 0; ix < options.mappedFields.length; ix++) {
+      const mf = options.mappedFields[ix];
+      let ixdisplay = -1;
+      if (mf) {
+        ixdisplay = options.availableFieldDisplayNames.findIndex(fdn => fdn === mf);
+      }
+
+      if (ixdisplay >= 0) {
+        mappedFieldnames.push(options.availableFieldnames[ixdisplay]);
+      }
+      else {
+        mappedFieldnames.push(""); // to maintain column order - this means don't import this column
+      }
+    };
+
     const formData: FormData = new FormData();
-    formData.append('file', file, file.name);
+    formData.append('file', options.file, options.file.name);
+    formData.append('columns', mappedFieldnames.join('\t')); //tab separated list of field names. An empty column means don't import that column.
+    formData.append('hasHeaders', options.hasColumnHeadings.toString());
 
     this.busy = true;
     this.systemWbsesFacade.importItems(this.wbsTypeId, formData);
