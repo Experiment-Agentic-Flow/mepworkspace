@@ -28,7 +28,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _createSearchNameAutoCount = By.Id("createSearchNameInput");
     private By _confidenceSlider = By.Id("createSearchConfidence");
     private By _rotationOptions = By.Id("createSearchRotationSelect");
-    private By _itemToSelectInRotationOptionDropdown = By.ClassName("ng-option-label");
+    private By _itemToSelectInRotationOptionDropdown = By.ClassName("createSearchSelect");
     private By _customRotationEndSlide = By.CssSelector("div[aria-label='Till']");
     private By _customRotationStartSlide = By.CssSelector(".dx-rangeslider");
     private By _intervalSlider = By.Id("createSearchCustomRotationInterval");
@@ -95,7 +95,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
       actions.MoveToElement(confidenceSlider, 0,0).ClickAndHold()
-        .MoveToElement(confidenceSlider, confidenceSliderValue, 0).Perform();
+        .MoveToElement(confidenceSlider, confidenceSliderValue, 0).Release().Perform();
     }
     public void CustomRotationStartDegreesSlide(int customRotationStartValue)
     {
