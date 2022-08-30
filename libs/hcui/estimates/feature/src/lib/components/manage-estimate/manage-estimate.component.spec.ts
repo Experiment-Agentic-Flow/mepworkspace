@@ -306,6 +306,33 @@ describe('ManageEstimateComponent', () => {
         name: 'en.mepEstimates.industry.electrical',
       });
     });
+
+    it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is false`, () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+      });
+      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_ImproveIndustrySelection: false });
+      stateServiceStub.isUkLicense$ = of(false);
+      stateServiceStub.isCHLicense$ = of(false);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      spyOn(component, 'setAvailableIndustries').and.callFake(() => {
+        component.availableIndustries = [
+          { type: DiscriminatorIndustry.Electrical, name: 'en.mepEstimates.industry.electrical' },
+          { type: DiscriminatorIndustry.Mechanical, name: 'en.mepEstimates.industry.mechanical' },
+        ];
+      });
+
+      fixture.detectChanges();
+      expect(component.currentIndustry).toEqual({
+        type: DiscriminatorIndustry.Electrical,
+        name: 'en.mepEstimates.industry.electrical',
+      });
+    });
   });
 
   it('should set default isOnSubmit = false', () => {
