@@ -242,6 +242,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         }
 
         if (propName === 'activeAnnotations') {
+          this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
             const selectedId = this.canvasManager.getMergedAnnotationId();
             const clearSelection = !selectedId;
 
@@ -254,6 +255,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
             //Make sure that only selected after a merge
             this.canvasManager.clearMergedAnnotationId();
+          });
         }
 
         if (propName === 'runValid') {

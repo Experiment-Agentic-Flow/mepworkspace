@@ -1358,7 +1358,6 @@ describe('CanvasManager', () => {
     });
 
     it('should set image given by url as centered canvas background', (done) => {
-      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
       const mockImage = <any>{
         width: 4032,
         height: 2880,
@@ -1391,7 +1390,6 @@ describe('CanvasManager', () => {
     });
 
     it('should include the crossOrigin option to ensure a CORS request is made', (done) => {
-      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
       (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
         expect(_options).toEqual({ crossOrigin: 'anonymous' });
         done();
@@ -1402,7 +1400,6 @@ describe('CanvasManager', () => {
     });
 
     it('should apply the transform matrix to the image if one has been set but not the translations if matrix has rotation or skew', (done) => {
-      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
       const mockImage = {
         width: 4032,
         height: 2880,
@@ -1444,7 +1441,6 @@ describe('CanvasManager', () => {
     });
 
     it('should apply the transform matrix to the image if one has been set including the translations if matrix has no rotation and no skew', (done) => {
-      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
       const mockImage = {
         width: 4032,
         height: 2880,
@@ -1493,7 +1489,6 @@ describe('CanvasManager', () => {
     });
 
     it('should not apply a transform matrix to the image if one has not been set', (done) => {
-      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
       const mockImage = {
         width: 4032,
         height: 2880,
@@ -1529,7 +1524,6 @@ describe('CanvasManager', () => {
     });
 
     it('should notify drawing loaded after background is set and fit to viewport', (done) => {
-      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
       const mockImage = <any>{
         width: 4032,
         height: 2880,
