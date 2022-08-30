@@ -110,7 +110,7 @@ export class NotificationsSender implements OnDestroy {
                 segmentCount: qty.countedSegments,
                 length: qty.countedLength,
                 uom: uom,
-                area: 0,
+                area: qty.totalArea,
               };
             });
 
