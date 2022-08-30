@@ -1,4 +1,3 @@
-using hcui_e2e.Pages;
 using MEP.automation.core.Configuration;
 using MEP.automation.core;
 using MEP.automation.project.Helper;
@@ -7,6 +6,7 @@ using TechTalk.SpecFlow;
 using Xunit;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
+using hcui_e2e.Pages.UserSettings;
 
 [assembly: CollectionBehavior(MaxParallelThreads = 1)]
 namespace hcui_e2e.Steps.Login
