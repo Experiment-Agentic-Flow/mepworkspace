@@ -4,6 +4,7 @@ import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
@@ -56,7 +57,7 @@ export class AnnotationsFacade {
   activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
-  annotationType$ = this.store.select(annotationsQuery.getAnnotationType);
+  annotationGroupType$ = this.store.select(annotationsQuery.getAnnotationGroupType);
   annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroupWithProperties).pipe(
     map((detail) => {
       const group = detail.group;
@@ -248,6 +249,10 @@ export class AnnotationsFacade {
 
   selectedAnnotationColorChanged(annotationProperty: string, color: string) {
     this.store.dispatch(AnnotationActions.annotationColorChanged(annotationProperty, color));
+  }
+
+  updateAnnotationProperties(annotationPropertiesToUpdate: AnnotationPropertiesToUpdate) {
+    this.store.dispatch(AnnotationActions.updateAnnotationProperties(annotationPropertiesToUpdate));
   }
 
   setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingId: TakeOffIdsByDrawingId[], isVisible: boolean) {

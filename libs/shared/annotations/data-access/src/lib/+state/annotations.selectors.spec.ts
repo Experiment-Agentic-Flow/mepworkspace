@@ -178,7 +178,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getAnnotationType(storeState);
+      const result = annotationsQuery.getAnnotationGroupType(storeState);
       expect(result).toEqual('circle');
     });
 
@@ -196,7 +196,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getAnnotationType(storeState);
+      const result = annotationsQuery.getAnnotationGroupType(storeState);
 
       expect(result).toBeUndefined();
     });
@@ -210,7 +210,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getAnnotationType(storeState);
+      const result = annotationsQuery.getAnnotationGroupType(storeState);
 
       expect(result).toBeUndefined();
     });
