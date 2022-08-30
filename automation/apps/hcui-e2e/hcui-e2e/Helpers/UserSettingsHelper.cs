@@ -2,7 +2,7 @@ using TechTalk.SpecFlow;
 using hcui_e2e.Pages;
 using MEP.automation.core;
 
-namespace hcui_e2e.Helper
+namespace hcui_e2e.Helpers
 {
   [Binding]
   public class UserSettingsHelper

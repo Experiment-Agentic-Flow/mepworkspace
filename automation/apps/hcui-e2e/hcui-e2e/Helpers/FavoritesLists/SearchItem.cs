@@ -1,4 +1,4 @@
-namespace hcui_e2e.Helper.Takeoff
+namespace hcui_e2e.Helpers.Takeoff
 {
   class SearchItem
   {
@@ -7,6 +7,6 @@ namespace hcui_e2e.Helper.Takeoff
     public string Size { get; set; }
     public string ItemType { get; set; }
     public string Manufacturer { get; set; }
-    public string ItemSource { get; set; }    
+    public string ItemSource { get; set; }
   }
 }

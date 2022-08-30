@@ -1,5 +1,5 @@
-using hcui_e2e.Helper.Content;
-using hcui_e2e.Helper.CustomItemHelper;
+using hcui_e2e.Helpers.Content;
+using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;

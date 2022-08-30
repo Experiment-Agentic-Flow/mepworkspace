@@ -1,4 +1,4 @@
-namespace hcui_e2e.Helper.ItemLibrary
+namespace hcui_e2e.Helpers.ItemLibrary
 {
   class ItemLibrary
   {
