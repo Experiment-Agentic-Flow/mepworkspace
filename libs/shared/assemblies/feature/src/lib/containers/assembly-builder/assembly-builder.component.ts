@@ -101,7 +101,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
 
   onCloseAssembly() {
     this.router.navigate([ASSEMBLIES_HIDDEN_ROOT_FOLDER]);
-    this.assemblyBuilderService.closeAssemblyBuilder(true);
+    this.assemblyBuilderService.needToRestoreFolderTreeSelection(true);
+    this.assemblyBuilderService.needToRestoreAssembliesSelection(true);
   }
 
   ngOnDestroy(): void {

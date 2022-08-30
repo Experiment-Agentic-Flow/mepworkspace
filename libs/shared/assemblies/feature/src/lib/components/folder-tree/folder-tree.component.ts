@@ -53,7 +53,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     this.setToolbarItems();
 
     combineLatest([
-      this.assemblyBuilderService.assemblyBuilderCloseStatus$,
+      this.assemblyBuilderService.restoreFolderTreeSelection$,
       this.assembliesFacade.folders$,
       this.assembliesFacade.selectedFolder$,
     ])
@@ -68,13 +68,13 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
         if (close) {
           this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
           this.selectedFolderId = selectedFolder.id;
+          this.assemblyBuilderService.needToRestoreFolderTreeSelection(false);
         }
       });
   }
 
   private getFolderIdsToExpand(folders: AssemblyFolder[], selectedFolder: AssemblyFolder): string[] {
-    const result: string[] = [];
-    result.push(selectedFolder.id);
+    const result: string[] = [];    
     let parentFolder = folders.find((folder) => folder.id === selectedFolder.parentId);
     while (parentFolder) {
       result.splice(0, 0, parentFolder.id);
