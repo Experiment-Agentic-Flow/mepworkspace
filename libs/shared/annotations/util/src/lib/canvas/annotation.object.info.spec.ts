@@ -167,6 +167,15 @@ describe('AnnotationObjectInfo', () => {
         expect(result).toBe(true);
       });
 
+      it('should return true if object is "areaAnnotation" and next takeoff is "Area"', () => {
+        nextTakeoffToolName = GROUP_TYPE.areaAnnotation;
+        obj.groupType = GROUP_TYPE.areaAnnotation;
+
+        const result = annotationObjectInfo.canBeLinkedWithEstimating(obj, nextTakeoffToolName);
+
+        expect(result).toBe(true);
+      });
+
       it('should return false if next takeoff type is not supported', () => {
         nextTakeoffToolName = GROUP_TYPE.stickyNote;
         obj.groupType = GROUP_TYPE.stickyNote;
