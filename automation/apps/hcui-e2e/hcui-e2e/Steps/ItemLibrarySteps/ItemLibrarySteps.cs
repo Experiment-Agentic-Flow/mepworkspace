@@ -1,4 +1,4 @@
-using hcui_e2e.Helper.ItemLibrary;
+using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.ItemLibrary;
 using Newtonsoft.Json;
 using Shouldly;

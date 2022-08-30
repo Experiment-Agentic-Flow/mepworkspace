@@ -59,8 +59,6 @@
                 </section-header>
                 <div id="wbs-hierarchy-levels-applied" class="hierarchy-levels-label pl-1">
                   {{ tl('numberOfLevelsInHierarchyTitle') }}<span class="levels-applied">: {{ wbsTypes?.length }}</span>
-                  <!-- Can't put file right after import -->
-                  <input type="file" id="fileImport" [accept]="accept" hidden="hidden" (change)="setFile($event)" (click)="$event.target.value=null"/>
                 </div>
               </div>
             </div>
