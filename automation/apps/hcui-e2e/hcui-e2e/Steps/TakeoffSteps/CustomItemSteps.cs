@@ -5,6 +5,9 @@ using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.TestData;
 using System.Collections;
 using System.Linq;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Assist;
@@ -37,16 +40,22 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
     }
 
-    [When(@"the estimator creates and commits custom items with following data:")]
-    public void WhenTheEstimatorCreatesAndCommitsACustomItemWithFollowingData(Table table)
+    [When(@"the estimator creates and commits a count custom item")]
+    public void WhenTheEstimatorCreatesAndCommitsACountCustomItem()
     {
       ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _auditTrailPage.ClickCustomItemsLink();
-      var customItems = table.CreateSet<CustomItems>();
-      foreach (var customItem in customItems)
-      {
-        _customItemHelper.CreateAndCommitCustomItem(ScenarioRegionIndustry, customItem.itemDescription, customItem.catalogueNumber, customItem.itemIs, customItem.quantity,  customItem.sizeOne, customItem.sizeTwo, customItem.sizeThree, customItem.itemType, customItem.manufacturer, customItem.price, customItem.labor);
-      }
+      CustomItemHelper customItem = JsonConvert.DeserializeObject<List<CustomItemHelper>>(File.ReadAllText(@"TestData/CustomItems.json"))[1];
+      _customItemHelper.CreateAndCommitCustomItem(ScenarioRegionIndustry);
+    }
+
+    [When(@"the estimator creates and commits a length custom item")]
+    public void WhenTheEstimatorCreatesAndCommitsALengthCustomItem()
+    {
+      ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _auditTrailPage.ClickCustomItemsLink();
+      CustomItemHelper customItem = JsonConvert.DeserializeObject<List<CustomItemHelper>>(File.ReadAllText(@"TestData/CustomItems.json"))[0];
+      _customItemHelper.CreateAndCommitCustomItem(ScenarioRegionIndustry, customItem.itemDescription, customItem.catalogueNumber, customItem.itemIs, customItem.quantity, customItem.sizeOne, customItem.sizeTwo, customItem.sizeThree, customItem.itemType, customItem.manufacturer, customItem.price, customItem.labor);
     }
 
     [Then(@"the custom item is created")]
