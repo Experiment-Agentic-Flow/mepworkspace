@@ -7,5 +7,5 @@ export const applicationSettingsConfig: ApplicationSettingsConfig = {
   regionLocales: environment.regionLocales,
   productSkus: environment.productSKUs,
   trialProductSkus: environment.trialproductSKUs,
-  applicationHome: '', //!MW! : Add to env files
+  applicationHome: environment.applicationHome,
 };

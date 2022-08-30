@@ -4,8 +4,8 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
+  ApplicationSettingsFacade,
   loadApplicationSettings,
   loadApplicationSettingsSuccess,
   clearApplicationSettings,
@@ -331,6 +331,10 @@ export class LoginOrchestrationEffects {
         companySettingsToUpdate.estimationSettings = {
           wbsForestId: action.wbsTreeResponse.forestId,
         };
+
+        console.log('updateSettingsWithCustomerWbsForest$ companySettingsToUpdate = ...'); //!MW!
+        console.log(companySettingsToUpdate); //!MW!
+
         return saveApplicationWbsForest(companySettingsToUpdate);
       })
     )
