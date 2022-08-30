@@ -312,7 +312,7 @@ export const environment: IEnvironment = {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
   },
   get topazDiscoveryURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3';
+    return 'https://dev-topaz.mepdevelopment.net/discovery/v3';
   },
   get topazURI() {
     return 'https://dev-topaz.mepdevelopment.net/consumer/v3';

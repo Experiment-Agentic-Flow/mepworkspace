@@ -21,6 +21,18 @@ https://sites.google.com/trimble.com/twine-styleguide/components/buttons
     border-radius: 50%;
 }
 
+.hover-square-greybg {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+}
+/* TODO*/
+.hover-square-whitebg {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+}
+
 .icon-div {
     width: 28px;
     height: 28px;
