@@ -19,7 +19,7 @@ describe('MepCustomerComponent', () => {
     accountId: id,
     accountName: undefined,
     ebsAccountNumber: '',
-    featureOrSku: `sku-product-${id}`,
+    sku: `sku-product-${id}`,
   } as Customer);
 
   const licenseFacade = {

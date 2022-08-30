@@ -66,7 +66,7 @@ describe('ApplicationSettings Effects', () => {
           accountName: 'customerName',
           expiration: undefined,
           licenseState: 1,
-          featureOrSku: 'sku',
+          sku: 'sku',
           uuid: '1234uuid',
         },
       },

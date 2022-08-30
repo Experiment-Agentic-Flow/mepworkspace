@@ -13,7 +13,7 @@ describe('Customer Selectors', () => {
       accountId,
       accountName: accountName || `name-${accountId}`,
       expiration: '',
-      featureOrSku: `SUB-TRUEST-12M-${accountId}`,
+      sku: `SUB-TRUEST-12M-${accountId}`,
       uuid: '',
     });
 

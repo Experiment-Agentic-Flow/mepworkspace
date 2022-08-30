@@ -81,7 +81,7 @@ describe('RestLicenseService', () => {
         accountId: 'testId',
         accountName: 'CustomerName',
         licenseState: 1,
-        featureOrSku: 'sku',
+        sku: 'sku',
         uuid: 'uuid',
         expiration: null,
       } as Customer;
@@ -214,30 +214,5 @@ describe('RestLicenseService', () => {
 
       expect(testRequest.request.body).toEqual({ oldAccessToken: 'old-token' });
     });
-  });
-
-  it('mapCustomerResponseToCustomerModel should map corectly to the model', () => {
-    const restService: RestLicenseService = TestBed.inject(RestLicenseService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-    const coreFeature: any = { coreFeature: 'feature' };
-    const customerResponse: any = {
-      accountId: '123456',
-      accountName: 'test',
-      uuid: '222',
-      sku: 'feature',
-      expiration: null,
-    };
-    const expectedCustomer: Customer = {
-      accountId: '123456',
-      accountName: 'test',
-      featureOrSku: 'feature',
-      expiration: null,
-      uuid: '222',
-    };
-
-    const result = restService.mapCustomerResponseToCustomerModel(customerResponse);
-
-    expect(result).toEqual(expectedCustomer);
   });
 });

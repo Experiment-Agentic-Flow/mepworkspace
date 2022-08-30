@@ -13,7 +13,7 @@ describe('Customer Reducer', () => {
       accountId,
       accountName: accountName || `name-${accountId}`,
       expiration: '',
-      featureOrSku: '',
+      sku: '',
       uuid: '',
     });
   });

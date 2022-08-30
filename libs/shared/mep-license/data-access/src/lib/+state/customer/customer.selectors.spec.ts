@@ -12,7 +12,7 @@ describe('Customer Selectors', () => {
     accountName: name || `name-${id}`,
     licenseType: licenseType,
     ebsAccountNumber: '',
-    featureOrSku: sku,
+    sku: sku,
     expiration: null,
     uuid: ''
   });

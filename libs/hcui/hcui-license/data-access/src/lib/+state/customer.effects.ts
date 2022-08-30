@@ -36,9 +36,9 @@ export class CustomerEffects {
       ofType(CustomerActionTypes.CustomerSelected),
       map((action: CustomerSelected) => action.payload),
       switchMap((payload) =>
-        this.restlicenseService.addCustomerClaim(payload.accountId, payload.featureOrSku).pipe(
+        this.restlicenseService.addCustomerClaim(payload.accountId, payload.sku).pipe(
           map(() => {
-            return new CustomerClaimAdded(payload.featureOrSku);
+            return new CustomerClaimAdded(payload.sku);
           }),
           catchError((error) => of(new CustomerLoadError(error)))
         )

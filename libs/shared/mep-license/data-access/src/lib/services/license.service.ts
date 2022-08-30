@@ -64,7 +64,8 @@ export class LicenseService {
       accountName: customer.name,
       ebsAccountNumber: customer.ebsAccountNumber,
       licenseType: customer.licenseType,
-      featureOrSku: feature.coreFeature,
+      sku: customer.sku,
+      feature: feature.coreFeature,
       expiration: null,
       uuid: null
     }

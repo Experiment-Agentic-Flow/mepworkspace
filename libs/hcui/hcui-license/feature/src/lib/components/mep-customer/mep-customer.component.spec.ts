@@ -19,7 +19,7 @@ describe('MepCustomerComponent', () => {
     accountName: undefined,
     expiration: undefined,
     licenseState: 0,
-    featureOrSku: undefined,
+    sku: undefined,
     uuid: undefined,
   } as Customer);
 
