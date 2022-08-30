@@ -1,5 +1,5 @@
 using MEP.automation.core;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;

@@ -1,5 +1,5 @@
 using hcui_e2e.Pages.CustomItem;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
