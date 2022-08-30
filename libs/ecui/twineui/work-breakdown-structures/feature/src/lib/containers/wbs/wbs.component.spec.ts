@@ -516,8 +516,6 @@ describe('WbsComponent', () => {
   });
 
   it('should import items', () => {
-    component.fileBrowse();
-
     const filelist: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
     const file: File = filelist[0];
     component.wbsImportOptions.file = file;

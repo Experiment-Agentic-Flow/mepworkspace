@@ -2,7 +2,7 @@ using MEP.automation.project.Pages;
 using TechTalk.SpecFlow;
 using MEP.automation.project.Helper;
 
-namespace hcui_e2e.Steps
+namespace hcui_e2e.Steps.ProjectsSteps
 {
   [Binding]
   public class CreateProjectFeatureSteps
