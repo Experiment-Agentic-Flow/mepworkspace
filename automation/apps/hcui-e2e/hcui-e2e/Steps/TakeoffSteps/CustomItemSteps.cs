@@ -25,6 +25,9 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
     private CustomItemPage _customItemPage;
     public string ScenarioRegionIndustry;
+    CustomItemHelper _customLengthItem = JsonConvert.DeserializeObject<List<CustomItemHelper>>(File.ReadAllText(@"TestData/CustomItems.json"))[0];
+    CustomItemHelper _customCountItem = JsonConvert.DeserializeObject<List<CustomItemHelper>>(File.ReadAllText(@"TestData/CustomItems.json"))[1];
+
     public CustomItemSteps(ScenarioContext scenarioContext, TakeoffOptionsPage takeoffOptionsPage, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, CustomItemPage customItemPage)
     {
       _scenarioContext = scenarioContext;
@@ -45,8 +48,8 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _auditTrailPage.ClickCustomItemsLink();
-      CustomItemHelper customItem = JsonConvert.DeserializeObject<List<CustomItemHelper>>(File.ReadAllText(@"TestData/CustomItems.json"))[1];
-      _customItemHelper.CreateAndCommitCustomItem(ScenarioRegionIndustry);
+      
+      _customItemHelper.CreateAndCommitCustomItem(ScenarioRegionIndustry, _customCountItem.itemDescription, _customCountItem.catalogueNumber, _customCountItem.itemIs, _customCountItem.quantity, _customCountItem.sizeOne, _customCountItem.sizeTwo, _customCountItem.sizeThree, _customCountItem.itemType, _customCountItem.manufacturer, _customCountItem.price, _customCountItem.labor);
     }
 
     [When(@"the estimator creates and commits a length custom item")]
@@ -54,8 +57,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       ScenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _auditTrailPage.ClickCustomItemsLink();
-      CustomItemHelper customItem = JsonConvert.DeserializeObject<List<CustomItemHelper>>(File.ReadAllText(@"TestData/CustomItems.json"))[0];
-      _customItemHelper.CreateAndCommitCustomItem(ScenarioRegionIndustry, customItem.itemDescription, customItem.catalogueNumber, customItem.itemIs, customItem.quantity, customItem.sizeOne, customItem.sizeTwo, customItem.sizeThree, customItem.itemType, customItem.manufacturer, customItem.price, customItem.labor);
+      _customItemHelper.CreateAndCommitCustomItem(ScenarioRegionIndustry, _customLengthItem.itemDescription, _customLengthItem.catalogueNumber, _customLengthItem.itemIs, _customLengthItem.quantity, _customLengthItem.sizeOne, _customLengthItem.sizeTwo, _customLengthItem.sizeThree, _customLengthItem.itemType, _customLengthItem.manufacturer, _customLengthItem.price, _customLengthItem.labor);
     }
 
     [Then(@"the custom item is created")]
