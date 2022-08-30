@@ -177,8 +177,8 @@ export class NameSearchProvider<T> extends SearchProvider {
     }
 
     findItem(name: string): NameSearchType<T> {
-        const lower = name.toLowerCase();
-        return this.items.firstOrDefault(i => i.toString().toLowerCase() === lower);
+        const lower = FieldUtils.toLocaleLowerCase(name);
+        return this.items.firstOrDefault(i => FieldUtils.sameLocaleLowerCase(i.toString(), lower));
     }
 
     // Reload suggestions for showing them all
@@ -201,9 +201,9 @@ export class NameSearchProvider<T> extends SearchProvider {
         if (!this.hasItems)
             return;
 
-        const lowerInput = input.toLowerCase();
+        const lowerInput = FieldUtils.toLocaleLowerCase(input);
         for (let i = 0; i < this.items.length; i++) {
-            const lowerName = this.items[i].toString().toLowerCase();
+            const lowerName = FieldUtils.toLocaleLowerCase(this.items[i].toString());
             // TODO: Hilite matching chars
             if (!lowerInput || lowerName.indexOf(lowerInput) > -1) {
                 this.suggestions.push(this.items[i]);

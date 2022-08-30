@@ -53,14 +53,12 @@
                     [text]="importText"
                     borderRadius="2px"
                     isColorChanged="true"
-                    (onButton)="fileBrowse()"
+                    (onButton)="showWbsImportModal()"
                   >
                   </primary-button>
                 </section-header>
                 <div id="wbs-hierarchy-levels-applied" class="hierarchy-levels-label pl-1">
                   {{ tl('numberOfLevelsInHierarchyTitle') }}<span class="levels-applied">: {{ wbsTypes?.length }}</span>
-                  <!-- Can't put file right after import -->
-                  <input type="file" id="fileImport" [accept]="accept" hidden="hidden" (change)="setFile($event)" (click)="$event.target.value=null"/>
                 </div>
               </div>
             </div>
@@ -140,3 +138,15 @@
     <twineworkspace-spinner [loading]="busy"></twineworkspace-spinner>
   </div>
 </div>
+<twineworkspace-bs-component-modal 
+  [id]="'wbs-import-modal'" 
+  #wbsImportModal 
+  [style]="wbsImportModalStyle" 
+  (onKeyUp)="onKeyUpWbsImport($event)">
+  <import-popup
+    #wbsImportPopup
+    [id]="'wbs-import-popup'"
+    [importOptions]="wbsImportOptions"
+    (close)="closeWbsImportModal($event)"
+  ></import-popup>
+</twineworkspace-bs-component-modal>

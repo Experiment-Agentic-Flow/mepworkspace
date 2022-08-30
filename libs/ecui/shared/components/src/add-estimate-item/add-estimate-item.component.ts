@@ -1538,8 +1538,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   searchInWbs(searchText: string) {
     const searchList: BrowserListWbsItem[] = this.flatWbses.filter(
       (x) =>
-        x.name.toLowerCase().includes(searchText.toLowerCase()) ||
-        x.code.toLowerCase().includes(searchText.toLowerCase())
+        FieldUtils.toLocaleLowerCase(x.name).includes(FieldUtils.toLocaleLowerCase(searchText)) ||
+        FieldUtils.toLocaleLowerCase(x.code).includes(FieldUtils.toLocaleLowerCase(searchText))
     );
 
     const searchResult: { id: string; name: string; iconName: string }[] = [];
@@ -1560,11 +1560,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     const searchData = this.costLibraryItems.filter((item) => {
       if (item.description && item.code)
         return (
-          item.description.toLowerCase().includes(searchText.toLowerCase()) ||
-          item.code.toLowerCase().includes(searchText.toLowerCase())
+          FieldUtils.toLocaleLowerCase(item.description).includes(FieldUtils.toLocaleLowerCase(searchText)) ||
+          FieldUtils.toLocaleLowerCase(item.code).includes(FieldUtils.toLocaleLowerCase(searchText))
         );
       else {
-        return item.code.toLowerCase().includes(searchText.toLowerCase());
+        return FieldUtils.toLocaleLowerCase(item.code).includes(FieldUtils.toLocaleLowerCase(searchText));
       }
     });
     const wbsLeafNodes: { id: string; name: string; iconName: string }[] = [];
@@ -1626,14 +1626,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     const searchData: AssemblyDto[] = assemblies.filter((x) => {
       if (x.description && x.code)
         return (
-          x.description.toLowerCase().includes(searchText.toLowerCase()) ||
-          x.code.toLowerCase().includes(searchText.toLowerCase())
+          FieldUtils.toLocaleLowerCase(x.description).includes(FieldUtils.toLocaleLowerCase(searchText)) ||
+          FieldUtils.toLocaleLowerCase(x.code).includes(FieldUtils.toLocaleLowerCase(searchText))
         );
       else {
         return x.description
-          ? x.description.toLowerCase().includes(searchText.toLowerCase())
+          ? FieldUtils.toLocaleLowerCase(x.description).includes(FieldUtils.toLocaleLowerCase(searchText))
           : x.code
-          ? x.code.toLowerCase().includes(searchText.toLowerCase())
+          ? FieldUtils.toLocaleLowerCase(x.code).includes(FieldUtils.toLocaleLowerCase(searchText))
           : '';
       }
     });

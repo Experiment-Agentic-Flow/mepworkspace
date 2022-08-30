@@ -125,7 +125,15 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
-  }))
+  })),
+  on(AssembliesActions.deleteAssemblyItemSuccess, (state, action) => {
+    const assemblyItemsWithoutDeleted: AssemblyItem[] = state.assemblyItems.filter((item) => item.id !== action.id);
+
+    return {
+      ...state,
+      assemblyItems: assemblyItemsWithoutDeleted,
+    };
+  })
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

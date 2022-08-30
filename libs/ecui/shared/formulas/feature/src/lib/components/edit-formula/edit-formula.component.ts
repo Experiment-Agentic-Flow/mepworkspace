@@ -4,7 +4,7 @@ import { Variable, JsonPatch, Formula, FormulaDto, FormulaMetaData, FormulaTools
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
-import { ColumnInfo, DataType, TranslationLanguageChanged, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo, DataType, FieldUtils, TranslationLanguageChanged, ValueToText } from "@hcworkspace/ecui/utils-common";
 import { Guid } from 'guid-typescript';
 import { VariableUtilities } from '@hcworkspace/ecui/cost-library/feature';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
@@ -482,7 +482,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
       data.confirmText = this.translation.translate('delete');
       data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: data.confirmText.toLowerCase()
+        value: FieldUtils.toLocaleLowerCase(data.confirmText)
       });
 
       data.cancelText = this.translation.translate('cancel');
