@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="Helper\Contacts\Contacts.json" />
+    <None Remove="Helpers\Contacts\Contacts.json" />
   </ItemGroup>
 
   <ItemGroup>

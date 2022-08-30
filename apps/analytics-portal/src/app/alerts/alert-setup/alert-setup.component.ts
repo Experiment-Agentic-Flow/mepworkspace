@@ -40,7 +40,7 @@ export class AlertSetupComponent implements OnInit {
   public companySelect: CompanyViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
-  public buffersize = 500;
+  public initialBuffer = 500;
   public fetchMore = 50;
   public catalogSearching = false;
   public allCatalogsSelected = false;
@@ -63,6 +63,10 @@ export class AlertSetupComponent implements OnInit {
 
   public get searchSelection(): boolean {
     return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ItemSearches];
+  }
+
+  public get triggerIsCount(): boolean {
+    return this.alertForm.value.triggerSelection === AlertTrigger[AlertTrigger.Count];
   }
 
   public get filterInfoText(): string {
@@ -189,7 +193,8 @@ export class AlertSetupComponent implements OnInit {
             }
           });
           this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
-          this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
+          this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
+          this.loadMore();
           this.stateService.hideModalProgress();
         },
         (err) => {
@@ -207,6 +212,22 @@ export class AlertSetupComponent implements OnInit {
     this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
       alert.alertDefinitionId = response.data;
       this.stateService.hideModalProgress();
+      switch (alert.trigger) {
+        case AlertTrigger.Daily:
+          alert.dataStartDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
+          alert.dataEndDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
+          break;
+        case AlertTrigger.Weekly:
+          alert.dataStartDate = new Date(moment().add(-1, 'weeks').startOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
+          alert.dataEndDate = new Date(moment().add(-1, 'weeks').endOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
+          break;
+        case AlertTrigger.Monthly:
+          alert.dataStartDate = new Date(moment().add(-1, 'months').startOf('month').format('YYYY-MM-DD z')).toDateString();
+          alert.dataEndDate = new Date(moment().add(-1, 'months').endOf('month').format('YYYY-MM-DD z')).toDateString();
+          break;
+        default:
+          break;
+      }
       this.returnEvent.emit(alert);
     },
     (err) => this.errorService.navigateToErrorPage());
@@ -346,7 +367,7 @@ export class AlertSetupComponent implements OnInit {
     // To return to the buffered scroll
     if(searchTerm === ''){
       this.catalogSearching = false;
-      this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.buffersize);
+      this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
       return;
     }
     this.catalogSearching = true;
@@ -445,8 +466,8 @@ export class AlertSetupComponent implements OnInit {
     if(this.catalogSearching) {
       return;
     }
-    const len = this.catalogNumberBuffer.length;
-    const more = this.catalogNumberSelect.slice(len, this.buffersize + len);
+    const next = this.catalogNumberSelect[this.catalogNumberBuffer.length];
+    const more = this.catalogNumberSelect.filter((x) => x.commodity === next.commodity);
     this.catalogNumberBuffer = this.catalogNumberBuffer.concat(more);
   }
 }
