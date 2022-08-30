@@ -1453,4 +1453,26 @@ describe(CostLibraryComponent.name, () => {
     component.importItems(component.costLibraryItemsImportOptions);
     expect(component.busy).toBeFalsy();
   });
+
+  it('on match case button Clicked', ()=> {
+    component.onmatchcaseClick();
+    expect(component.findMatchCase).toBeTruthy();
+    expect(component.findMatchWholeWord).toBeFalsy();
+  });
+
+  it('on match wholeword button Clicked', ()=> {
+    component.onmatchwholewordClick();
+    expect(component.findMatchWholeWord).toBeTruthy();
+    expect(component.findMatchCase).toBeFalsy();    
+  });
+  
+  xit('should find the TextIn', ()=> {
+    component.library = new LibraryDataVM();
+    component.library.items = [item];
+    component.findLogic.value = "1"
+    component.findTextOnKeyUp( { key: KeyboardEventKey.Enter } as KeyboardEvent );
+    expect(component.findResultsIndex.length).toBe(1);
+    expect(component.currentSelectionIndex).toBe(0);
+  });
+
 });

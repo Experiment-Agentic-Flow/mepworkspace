@@ -26,7 +26,6 @@
       "@hcworkspace/ecui/estimates/feature": ["libs/ecui/twineui/estimates/feature/src/index.ts"],
       "@hcworkspace/ecui/formula-engine/data-access": ["libs/ecui/twineui/formula-engine/data-access/src/index.ts"],
       "@hcworkspace/ecui/formula-engine/feature": ["libs/ecui/twineui/formula-engine/feature/src/index.ts"],
-      "@hcworkspace/ecui/graphical-takeoff/data-access": ["libs/ecui/graphical-takeoff/data-access/src/index.ts"],
       "@hcworkspace/ecui/graphical-takeoff/feature": ["libs/ecui/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/ecui/projects/data-access": ["libs/ecui/twineui/projects/data-access/src/index.ts"],
       "@hcworkspace/ecui/projects/feature": ["libs/ecui/twineui/projects/feature/src/index.ts"],
@@ -179,6 +178,12 @@
       ],
       "@hcworkspace/shared/content/provider/topaz/discovery/data-access": [
         "libs/shared/content/provider/topaz/discovery/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/provider/topaz/discovery/model": [
+        "libs/shared/content/provider/topaz/discovery/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/provider/topaz/discovery/util": [
+        "libs/shared/content/provider/topaz/discovery/util/src/index.ts"
       ],
       "@hcworkspace/shared/data-sharing/util": ["libs/shared/data-sharing/util/src/index.ts"],
       "@hcworkspace/shared/drawings/data-access": ["libs/shared/drawings/data-access/src/index.ts"],
