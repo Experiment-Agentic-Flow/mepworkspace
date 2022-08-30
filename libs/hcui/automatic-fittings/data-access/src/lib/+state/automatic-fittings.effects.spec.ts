@@ -9,6 +9,7 @@ import { NxModule } from '@nrwl/angular';
 import { cold, hot } from '@nrwl/angular/testing';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
 import { jsonNode90 } from '../services/nodesolver-template-nodes';
 import { NodeSolverService } from '../services/nodesolver.service';
@@ -35,6 +36,11 @@ describe('AutomaticFittingsEffects', () => {
       getSolution: () => of([]),
     };
 
+    const stateServiceStub = <any> {
+      featureDevNodeSolver$: of(),
+      splitPriceAndLaborUnitEnabled$: of(false)
+    };
+
     const automaticFittingsSolverServiceStub = MockService(AutomaticFittingsSolverService);
 
     TestBed.configureTestingModule({
@@ -47,6 +53,7 @@ describe('AutomaticFittingsEffects', () => {
         { provide: NodeSolverService, useFactory: () => nodeSolverServiceStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -57,13 +64,17 @@ describe('AutomaticFittingsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  it('should return getAnnotationDetails action with connectorPoints', () => {
+  it('should return getAnnotationDetails action if connectorPoints are not empty', () => {
+    const connectorPoints = <Annotation[]>[
+      <Annotation>{ id: '123', type: 'circle' },
+      <Annotation>{ id: '456', type: 'circle' },
+    ];
     const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
-    spyOn(afSolverServiceStub, 'getConnectorPoints').and.returnValue(<any>{});
+    spyOn(afSolverServiceStub, 'getConnectorPoints').and.returnValue(connectorPoints);
 
     const currentAnnotation = <AnnotationGroup>{
       id: '1',
-      annotations: [<Annotation>{ id: '123', type: 'circle' }],
+      annotations: [<Annotation>{ id: '123', type: 'circle' }, { id: '456', type: 'circle' }],
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       estimateLineItemId: 'lineItemId',
@@ -79,7 +90,7 @@ describe('AutomaticFittingsEffects', () => {
     expect(effects.getConnectorPoints$).toBeObservable(
       hot('(a)', {
         a: AutomaticFittingsActions.getAnnotationDetails({
-          connectorPoints: <any>{},
+          connectorPoints: connectorPoints,
           estimateLineItem: <any>{ id: 'lineItemId' },
         }),
       })
@@ -87,7 +98,37 @@ describe('AutomaticFittingsEffects', () => {
     expect(afSolverServiceStub.getConnectorPoints).toHaveBeenCalled();
   });
 
-  it('should return getNodeSolverSolution action when annotationDetailsList is not empty', () => {
+  it('should return generateLineItemFittings action if connectorPoints are empty', () => {
+    const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
+    spyOn(afSolverServiceStub, 'getConnectorPoints').and.returnValue([]);
+
+    const currentAnnotation = <AnnotationGroup>{
+      id: '1',
+      annotations: [<Annotation>{ id: '123', type: 'line' }],
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      estimateLineItemId: 'lineItemId',
+    };
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+    annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
+
+    actions$ = hot('a', {
+      a: AutomaticFittingsActions.getConnectorPoints({ estimateLineItem: <any>{ id: 'lineItemId' } }),
+    });
+
+    const effects = TestBed.inject(AutomaticFittingsEffects);
+    expect(effects.getConnectorPoints$).toBeObservable(
+      hot('(a)', {
+        a: AutomaticFittingsActions.generateLineItemFittings({
+          estimateLineItem: <any>{ id: 'lineItemId' },
+          automaticFittings: []
+        }),
+      })
+    );
+    expect(afSolverServiceStub.getConnectorPoints).toHaveBeenCalled();
+  });
+
+  it('should return getNodeSolverSolution action when annotationDetailsList is not empty and featureDevNodeSolver$ is true', () => {
     const annotationDetailsList = [
       <any>{ jsonNode: jsonNode90, connectorId: '123', bendAngle: 90 },
       <any>{ jsonNode: jsonNode90, connectorId: '456', bendAngle: 90 },
@@ -97,6 +138,9 @@ describe('AutomaticFittingsEffects', () => {
       annotationDetailsList[0],
       annotationDetailsList[1]
     );
+
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.featureDevNodeSolver$ = of(true);
 
     const currentAnnotation = <AnnotationGroup>{
       id: '1',
@@ -131,6 +175,53 @@ describe('AutomaticFittingsEffects', () => {
     expect(afSolverServiceStub.getAnnotationDetails).toHaveBeenCalled();
   });
 
+  it('should return getCurrentAnnotationSolution action when annotationDetailsList is not empty and featureDevNodeSolver$ is false', () => {
+    const annotationDetailsList = [
+      <any>{ jsonNode: jsonNode90, connectorId: '123', bendAngle: 90 },
+      <any>{ jsonNode: jsonNode90, connectorId: '456', bendAngle: 90 },
+    ];
+    const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
+    spyOn(afSolverServiceStub, 'getAnnotationDetails').and.returnValues(
+      annotationDetailsList[0],
+      annotationDetailsList[1]
+    );
+
+    const stateServiceStub = TestBed.inject(StateService);
+    stateServiceStub.featureDevNodeSolver$ = of(false);
+
+    const currentAnnotation = <AnnotationGroup>{
+      id: '1',
+      annotations: [<Annotation>{ id: '123', type: 'circle' }],
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      estimateLineItemId: 'lineItemId',
+    };
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+    annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
+
+    const connectorPoints = <Annotation[]>[
+      <Annotation>{ id: '123', type: 'circle' },
+      <Annotation>{ id: '456', type: 'circle' },
+    ];
+    actions$ = hot('a', {
+      a: AutomaticFittingsActions.getAnnotationDetails({
+        connectorPoints: connectorPoints,
+        estimateLineItem: <any>{ id: 'lineItemId' },
+      }),
+    });
+
+    const effects = TestBed.inject(AutomaticFittingsEffects);
+    expect(effects.getAnnotationDetails$).toBeObservable(
+      hot('(a)', {
+        a: AutomaticFittingsActions.getCurrentAnnotationSolution({
+          annotationDetails: annotationDetailsList,
+          estimateLineItem: <any>{ id: 'lineItemId' },
+        }),
+      })
+    );
+    expect(afSolverServiceStub.getAnnotationDetails).toHaveBeenCalled();
+  });
+
   [{ angle: null }, { angle: 90 }].forEach((testcase) => {
     it('should return generateAutomaticFittings action when there is a nodeResponse from node solver ', () => {
       const annotationDetailsList = [
@@ -152,6 +243,7 @@ describe('AutomaticFittingsEffects', () => {
         annotationId: '123',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
+        isSplitPriceAndLaborUnitEnabled: false
       };
       spyOn(afSolverServiceStub, 'getLineItemBendSolution').and.returnValue(lineItemBendSolution);
 
@@ -175,7 +267,7 @@ describe('AutomaticFittingsEffects', () => {
       const effects = TestBed.inject(AutomaticFittingsEffects);
       expect(effects.getNodeSolverSolution$).toBeObservable(
         hot('(a)', {
-          a: AutomaticFittingsActions.generateAutomaticFittings({
+          a: AutomaticFittingsActions.generateLineItemFittings({
             automaticFittings: [lineItemBendSolution],
             estimateLineItem: <any>{ id: 'lineItemId' },
           }),
@@ -184,6 +276,52 @@ describe('AutomaticFittingsEffects', () => {
       expect(afSolverServiceStub.getAngleFromNodeSolverResult).toHaveBeenCalled();
       expect(afSolverServiceStub.getLineItemBendSolution).toHaveBeenCalled();
       expect(nodeSolverServiceStub.getSolution).toHaveBeenCalled();
+    });
+
+    it('should return generateAutomaticFittings action and get the current annotation solution when NS is not called', () => {
+      const annotationDetailsList = [
+        <any>{ jsonNode: jsonNode90, connectorId: '204d5866-910b-40f7-b71c-912d2797a77c', bendAngle: 90 },
+      ];
+
+      const lineItemBendSolution: any = {
+        id: '2',
+        annotationGroupId: '1',
+        annotationId: '123',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        bendAngle: 90,
+        isSplitPriceAndLaborUnitEnabled: false
+      };
+      const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
+      spyOn(afSolverServiceStub, 'getLineItemBendSolution').and.returnValue(lineItemBendSolution);
+
+      const currentAnnotation = <AnnotationGroup>{
+        id: '1',
+        annotations: [<Annotation>{ id: '123', type: 'circle' }],
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'lineItemId',
+      };
+      const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+      annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
+
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.getCurrentAnnotationSolution({
+          annotationDetails: annotationDetailsList,
+          estimateLineItem: <any>{ id: 'lineItemId' },
+        }),
+      });
+
+      const effects = TestBed.inject(AutomaticFittingsEffects);
+      expect(effects.getCurrentAnnotationSolution$).toBeObservable(
+        hot('(a)', {
+          a: AutomaticFittingsActions.generateLineItemFittings({
+            automaticFittings: [lineItemBendSolution],
+            estimateLineItem: <any>{ id: 'lineItemId' },
+          }),
+        })
+      );
+      expect(afSolverServiceStub.getLineItemBendSolution).toHaveBeenCalled();
     });
 
     it('should show a toast error if NodeSolverService throwError', () => {
@@ -220,7 +358,7 @@ describe('AutomaticFittingsEffects', () => {
 
       expect(effects.getNodeSolverSolution$).toBeObservable(
         hot('a', {
-          a: AutomaticFittingsActions.generateAutomaticFittingsFailure({
+          a: AutomaticFittingsActions.generateLineItemFittingsFailure({
             error: error,
           }),
         })
@@ -252,7 +390,7 @@ describe('AutomaticFittingsEffects', () => {
 
     const estimateLineItem = <EstimateLineItem>{ id: '112' };
     actions$ = hot('a', {
-      a: AutomaticFittingsActions.generateAutomaticFittings({
+      a: AutomaticFittingsActions.generateLineItemFittings({
         automaticFittings: automaticFittings,
         estimateLineItem: estimateLineItem,
       }),
@@ -260,7 +398,7 @@ describe('AutomaticFittingsEffects', () => {
 
     expect(effects.updateAnnotationGroupAndCreateFittings$).toBeObservable(
       hot('(a)', {
-        a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
+        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
           estimateLineItem: estimateLineItem,
           automaticFittings: automaticFittings,
         }),
@@ -296,7 +434,7 @@ describe('AutomaticFittingsEffects', () => {
 
     const estimateLineItem = <EstimateLineItem>{ id: '112' };
     actions$ = hot('a', {
-      a: AutomaticFittingsActions.generateAutomaticFittings({
+      a: AutomaticFittingsActions.generateLineItemFittings({
         automaticFittings: automaticFittings,
         estimateLineItem: estimateLineItem,
       }),
@@ -304,7 +442,7 @@ describe('AutomaticFittingsEffects', () => {
 
     expect(effects.updateAnnotationGroupAndCreateFittings$).toBeObservable(
       hot('(a)', {
-        a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
+        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
           estimateLineItem: estimateLineItem,
           automaticFittings: automaticFittings,
         }),

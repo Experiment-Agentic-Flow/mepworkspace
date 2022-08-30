@@ -2,11 +2,8 @@ using hcui_e2e.Pages.ContentSearch;
 using MEP.automation.core;
 using MEP.automation.core.Helper;
 using Newtonsoft.Json;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Threading;
 using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Helper.Content
@@ -87,18 +84,43 @@ namespace hcui_e2e.Helper.Content
       _contentSearchPage.WaitForSpinnerIconToBeInvisible();
     }
 
-    public void TakeoffContent(string quantity)
+    public void TakeoffContent(string quantity, bool takeoffAssembly = false)
     {
-      Thread.Sleep(2000);                       //HON-16959
-      CommonStepsForTakeoffContent(quantity);
+      CommonStepsForTakeoffContent(quantity, takeoffAssembly);
       _contentSearchPage.ClickCommitButton();
       _contentSearchPage.ClickAuditTrailLink();
       _waitHelper.WaitUntilUrlContains("audit-trail");
+      _contentSearchPage.ClickColumnPicker();
+      _contentSearchPage.ClickColumnPicker();
+      _contentSearchPage.WaitForSpinnerIconToBeInvisible();
     }
 
-    public void CancelTakeoffContent(string quantity)
+    public bool WaitForRowToBeVisible()
     {
-      CommonStepsForTakeoffContent(quantity);
+            
+      bool rowFound = false;
+
+      do
+      {  
+        try
+        {
+          _contentSearchPage.WaitFortoprow();
+          rowFound = true;
+           break;
+        }
+        catch (System.Exception)
+        {
+          break;
+        }
+      }
+      while (rowFound == false);
+
+      return rowFound;    
+    }
+
+    public void CancelTakeoffContent(string quantity, bool takeoffAssembly = false)
+    {
+      CommonStepsForTakeoffContent(quantity, takeoffAssembly);
       _contentSearchPage.ClickCancelButton();
       _contentSearchPage.WaitForSpinnerIconToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
@@ -106,16 +128,45 @@ namespace hcui_e2e.Helper.Content
       _contentSearchPage.WaitForSpinnerIconToBeInvisible();
     }
 
-    private void CommonStepsForTakeoffContent(string quantity)
+    private void CommonStepsForTakeoffContent(string quantity, bool takeoffAssembly = false)
     {
+      Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+
       _contentSearchPage.WaitForSpinnerIconToBeInvisible();
-      Thread.Sleep(2000);                                       //HON-16959
       _contentSearchPage.ClickFirstDataRow();
-      Thread.Sleep(2000);                                       //HON-16959
       _contentSearchPage.ClickTakeoffButton();
       _contentSearchPage.WaitForSpinnerIconToBeInvisible();
-      Thread.Sleep(2000);                                      //HON-16959
-      _contentSearchPage.EnterDataInQuantityTextbox(quantity);
+      
+      if (takeoffAssembly == false)
+      {
+       
+        _contentSearchPage.EnterDataInQuantityTextbox("0");
+        _contentSearchPage.WaitForPriceFieldToBeVisible();
+        _contentSearchPage.EnterDataInQuantityTextbox(quantity);
+        _contentSearchPage.WaitForPriceFieldToBeVisible();
+   //     _contentSearchPage.ClickMeasureTypeSelect();
+   //     _contentSearchPage.ClickMeasureTypeSelect();
+      }
+
+      else
+      {
+        
+        _contentSearchPage.WaitForPriceFieldToBeVisible();
+        
+        switch (naElecAssembliesContent.Measure)
+        {
+          case "C":
+            _contentSearchPage.EnterDataInCountTextbox(quantity);
+            break;
+          case "L":
+            _contentSearchPage.EnterDataInLengthTextbox(quantity);
+            break;
+          default:
+            _contentSearchPage.EnterDataInCountTextbox(quantity);
+            _contentSearchPage.EnterDataInLengthTextbox(quantity);
+            break;
+        }
+      }
     }
   }
 }

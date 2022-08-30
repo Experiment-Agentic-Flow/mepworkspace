@@ -30,7 +30,7 @@ import {
   SnackbarService,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { ChangeType, FocusHelper, TrackableChange, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, FieldUtils, FocusHelper, TrackableChange, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from '@hcworkspace/ecui/estimates/feature';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { WbsItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem';
@@ -80,7 +80,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.wbsRow.codeInput = value;
     }
   }
-  @ViewChild('textDescription')
+  @ViewChild('textDescription') textDescription;
+
   set setTextDescription(value: TextInputComponent) {
     if (this.wbsRow) {
       this.wbsRow.nameInput = value;
@@ -165,6 +166,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
         }, 0);
 
         this.showSnackbar(this.translation.translate('wbs.itemRowHeader.addSuccess'));
+        this.focusDescription();
       }
 
       this.wbsItemsFacade.clearCreatedWbsItem();
@@ -205,6 +207,14 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   ngAfterViewChecked() {
     this.focusHelper.setFocus();
+  }
+
+  focusDescription() {
+    setTimeout(() => {
+      if (this.textDescription && this.textDescription.input) {
+        this.textDescription.input.nativeElement.focus();
+      }
+    }, 0);
   }
 
   loadMoreMenu() {
@@ -582,7 +592,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
       data.confirmText = this.translation.translate('delete');
       data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {
-        value: data.confirmText.toLowerCase(),
+        value: FieldUtils.toLocaleLowerCase(data.confirmText),
       });
 
       data.cancelText = this.translation.translate('cancel');
