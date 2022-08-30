@@ -821,7 +821,6 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   scrollTo(index: number) {
-    console.log("scrollTo",index);
     this.viewPort.scrollToIndex(index, "smooth");
   }
 
