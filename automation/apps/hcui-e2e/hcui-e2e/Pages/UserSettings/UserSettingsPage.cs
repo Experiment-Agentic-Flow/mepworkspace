@@ -4,7 +4,7 @@ using OpenQA.Selenium;
 using System.Linq;
 using TechTalk.SpecFlow;
 
-namespace hcui_e2e.Pages
+namespace hcui_e2e.Pages.UserSettings
 {
   [Binding]
   public class UserSettingsPage : BasePageModel

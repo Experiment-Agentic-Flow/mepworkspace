@@ -1,6 +1,6 @@
 using TechTalk.SpecFlow;
-using hcui_e2e.Pages;
 using MEP.automation.core;
+using hcui_e2e.Pages.UserSettings;
 
 namespace hcui_e2e.Helpers
 {
