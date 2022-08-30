@@ -8,7 +8,7 @@ using System.IO;
 using TechTalk.SpecFlow;
 using OpenQA.Selenium;
 
-namespace hcui_e2e.Helper.Contacts
+namespace hcui_e2e.Helpers.Contacts
 {
   [Binding]
   public class ContactHelper

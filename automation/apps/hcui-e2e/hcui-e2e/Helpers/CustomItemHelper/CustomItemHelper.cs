@@ -6,7 +6,7 @@ using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using static hcui_e2e.Hooks.RegionHooks;
 
-namespace hcui_e2e.Helper.CustomItemHelper
+namespace hcui_e2e.Helpers.CustomItemHelper
 {
   public class CustomItemHelper
   {
@@ -45,7 +45,7 @@ namespace hcui_e2e.Helper.CustomItemHelper
       _createAndTakeoffItemSliderPage.EnterLabor(labor);
       _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
       _waitHelper.WaitUntilElementIsVisible(By.CssSelector("div[title='" + itemDescription + "']"), Times.THIRTY_SECONDS);
-      
+
     }
     public void OpenCreateAndCommitCustomItemSlider()
     {

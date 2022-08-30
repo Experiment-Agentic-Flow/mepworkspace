@@ -6,7 +6,7 @@ using MEP.automation.project.Pages;
 using System.Threading;
 using TechTalk.SpecFlow;
 
-namespace hcui_e2e.Helper.ItemLibrary
+namespace hcui_e2e.Helpers.ItemLibrary
 {
   [Binding]
   public class ItemLibraryHelper
