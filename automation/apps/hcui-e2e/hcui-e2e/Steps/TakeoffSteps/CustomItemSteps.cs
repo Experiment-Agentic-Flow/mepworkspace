@@ -1,4 +1,4 @@
-using hcui_e2e.Helper.CustomItemHelper;
+using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.Pages.TakeoffOptions;
