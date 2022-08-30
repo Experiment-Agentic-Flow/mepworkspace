@@ -60,7 +60,7 @@ describe('AssemblyBuilderComponent', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DevextremeTestDoublesModule, AngularSplitModule],
+      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
       declarations: [
         AssemblyBuilderComponent,
         MockComponent(MepBreadcrumbComponent),
