@@ -2,53 +2,62 @@
 Feature: Cost Library Items
 
 Background:
-    Given the user has navigated to the cost library items page
+    Given the cost library admin has created a cost library
 
 @Smoke
 Scenario: Add new cost library item
-	When the user clicks the +Add button
-    And types in the item code
-    And hits the tab key
-    Then the snackbar should appear with a success message on it
+	Given the cost library admin clicked the +Add button
+    * entered the code as "001" for new item
+    When the admin hits the tab key
+    Then "Item successfully added" notification should appear on the snackbar
 
 @Smoke
-Scenario: User should have the ability to modify item attributes
-    Given at least one cost library item exists
-    And that item's row is in expanded state
-    When the user types in the item description
-    And selects a unit
-    * selects a formula
-    * ticks the taxable box
-    * selects a cost type
-    * enters the cost information
-    * assigns a WBS
-    * puts a memo in
-    * adds a new item image
-    * refreshes the page
-    Then the modifications must be saved
+Scenario: The cost library admin can modify the item's attributes
+    Given the cost library admin has added a new item to the cost library
+    And entered the item description as "Carpet"
+    * selected a unit of "sqft"
+    * a formula was selected from the formula combo box
+    * checked the taxable box
+    * a cost type was selected from the cost types combo box
+    * the following cost information were entered in the costs tab of the item row
+    | Productivity | Rate |
+    | 5            | 4    |
+    * "BNi" WBS was added to the cost library
+    * the item has been assigned to the following WBS
+    | WBS Hierarchy Name | No of Levels |
+    | BNi                | 3            |
+    * a memo was added
+    * an item image "TestData/Images/apple.jpg" was uploaded
+    When refreshes the page
+    Then the item must be saved with the changes made
 
 @Smoke
-Scenario: It should be possible for a user to duplicate an item row
-    Given at least one cost library item exists
-    When the user clicks the more button
-    And selects duplicate option from the more menu
-    * types in the item code
-    * hits the tab key
+Scenario: It should be possible for the cost library admin to duplicate an item row
+    Given The cost library administrator added an item with the following details
+    | Item Description | Unit | Productivity | Rate | WBS Hierarchy Name | No of Levels | File Path                 |
+    | Carpet           | sqft | 5            | 4    | BNi                | 3            | TestData/Images/apple.jpg |
+    And clicked the item more button
+    And selected the duplicate option from the item more menu
+    * entered the code as "001" for new item
+    When the admin hits the tab key
     Then the item should be duplicated
 
 @Smoke
 Scenario: Delete a cost library item
-    Given at least one cost library item exists
-    When the user clicks the more button
-    And selects delete option from the more menu
-    Then the item should be deleted
-    And a snackbar with an undo button should appear
+    Given the cost library admin has added a new item to the cost library
+    And clicked the item more button
+    When selected the delete option from the item more menu
+    Then "Item successfully deleted" notification should appear on the snackbar
+    And the item should be deleted
 
 @Smoke
 Scenario: Deleted library item can be undone
-    Given at least one cost library item exists
-    When the user deletes a cost library item
-    And hits the undo button on the snackbar
+    Given The cost library administrator added an item with the following details
+    | Item Description | Unit | Productivity | Rate | WBS Hierarchy Name | No of Levels | File Path                 |
+    | Carpet           | sqft | 5            | 4    | BNi                | 3            | TestData/Images/apple.jpg |
+    And clicked the item more button
+    And selected the delete option from the item more menu
+    When hits the undo button on the snackbar
     Then the item should be restored
 
     
