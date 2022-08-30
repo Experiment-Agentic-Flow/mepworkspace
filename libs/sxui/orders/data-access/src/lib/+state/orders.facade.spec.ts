@@ -85,7 +85,7 @@ describe('OrdersFacade', () => {
 
   describe('orderLines$', () => {
     it('should return order lines', () => {
-      const orderLineViews: OrderLineViewModel[] = [
+      const orderLineViews = <OrderLineViewModel[]>[
         {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
@@ -225,9 +225,9 @@ describe('OrdersFacade', () => {
 
       const subject = TestBed.inject(OrdersFacade);
       const order = { id: '1' } as OrderViewModel;
-      subject.saveOrder(order, []);
+      subject.saveOrder(order);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.saveOrder({ order: order, bomOrderLines: [] }));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.saveOrder({ order }));
     });
   });
 
@@ -237,9 +237,9 @@ describe('OrdersFacade', () => {
       const emits = [];
       subject.isSaveOrderSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(OrdersActions.saveOrderSuccess({ id: '1' }));
+      actions$.next(OrdersActions.saveOrderSuccess());
 
-      expect(emits[0]).toEqual(OrdersActions.saveOrderSuccess({ id: '1' }));
+      expect(emits[0]).toEqual(OrdersActions.saveOrderSuccess());
     });
   });
 

@@ -41,8 +41,8 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.orderSelected({ id }));
   }
 
-  saveOrder(order: OrderViewModel, bomOrderLines: OrderLineViewModel[]) {
-    this.store.dispatch(OrdersActions.saveOrder({ order, bomOrderLines }));
+  saveOrder(order: OrderViewModel) {
+    this.store.dispatch(OrdersActions.saveOrder({ order }));
   }
 
   orderLineQuantityUpdated(lineId: string, newQuantity: number) {

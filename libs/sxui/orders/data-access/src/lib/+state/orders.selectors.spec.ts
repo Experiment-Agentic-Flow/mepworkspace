@@ -33,7 +33,7 @@ describe('Orders Selectors', () => {
 
   describe('getOrder', () => {
     it('should return the order', () => {
-      const orderView: OrderViewModel = {
+      const orderView = {
         accountNo: 'account-no-1',
         billingAddress: 'billing-address-1',
         bomName: 'bom-name-1',
@@ -49,7 +49,7 @@ describe('Orders Selectors', () => {
         supplierName: 'supplier-name-1',
         totalOrderCost: 1000,
         totalOrderQuantity: 10,
-      };
+      } as OrderViewModel;
       
       storeState = {
         orders: {
@@ -65,7 +65,7 @@ describe('Orders Selectors', () => {
 
   describe('getOrderLines', () => {
     it('should return the order lines', () => {
-      const orderLineViews: OrderLineViewModel[] = [
+      const orderLineViews = [
         {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
@@ -81,7 +81,7 @@ describe('Orders Selectors', () => {
           unitPrice: 10,
           uom: 1,
         },
-      ];
+      ] as OrderLineViewModel[];
       
       storeState = {
         orders: {

@@ -28,9 +28,9 @@ export const loadOrderSuccess = createAction(
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
 
-export const saveOrder = createAction('[Orders] Save Order', props<{ order: OrderViewModel, bomOrderLines: OrderLineViewModel[] }>());
+export const saveOrder = createAction('[Orders] Save Order', props<{ order: OrderViewModel }>());
 
-export const saveOrderSuccess = createAction('[Orders] Save Order Success', props<{ id: string }>());
+export const saveOrderSuccess = createAction('[Orders] Save Order Success');
 
 export const saveOrderFailure = createAction('[Orders] Save Order Failure');
 

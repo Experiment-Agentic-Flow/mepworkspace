@@ -79,29 +79,25 @@ export class OrdersEffects {
   saveOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.saveOrder),
-      switchMap((action) => {
-        const orderToSave: SaveOrderRequest = {
-          id: action.order.id,
-          isEmailToSupplier: action.order.isEmailToSupplier,
-          requiredByDate: action.order.requiredByDate,
-          shippingAddress: action.order.shippingAddress,
-          status: action.order.status,
-          contactEmails: action.order.contactEmails,
-          internalNotes: action.order.internalNotes,
-          bomOrderLines: action.bomOrderLines,
-        };
-        return this.orderService.saveOrder(orderToSave).pipe(
-          map((isSaved) => {
-            if (isSaved) {
-              return OrdersActions.saveOrderSuccess({ id: action.order.id });
-            } else {
-              return OrdersActions.saveOrderFailure();
-            }
-          }),
-          catchError(() => {
-            return of(OrdersActions.saveOrderFailure());
-          })
-        );
+      withLatestFrom(this.ordersFacade.orderLines$),
+      switchMap(([action, orderLines]) => {
+        return this.orderService
+          .saveOrder(
+            action.order,
+            orderLines
+          )
+          .pipe(
+            map((isSaved) => {
+              if (isSaved) {
+                return OrdersActions.saveOrderSuccess();
+              } else {
+                return OrdersActions.saveOrderFailure();
+              }
+            }),
+            catchError(() => {
+              return of(OrdersActions.saveOrderFailure());
+            })
+          );
       })
     )
   );
