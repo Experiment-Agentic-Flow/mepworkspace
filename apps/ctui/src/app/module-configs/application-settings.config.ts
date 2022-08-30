@@ -6,9 +6,7 @@ export const applicationSettingsConfig: ApplicationSettingsConfig = {
   applicationSettingsURI: environment.applicationSettingsURI,
   regionLocales: environment.regionLocales,
   applicationHome: environment.applicationHome,
-
-  //!MW! : Add to env files...
-  symbolPointsURI: '',
-  productSkus: [],
-  trialProductSkus: [],
+  symbolPointsURI: null,
+  productSkus: null,
+  trialProductSkus: null,
 };

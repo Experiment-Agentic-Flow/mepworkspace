@@ -3,6 +3,7 @@ import { IEnvironment } from './ienvironment';
 
 // Note: Kept applicationId as 'mep' for compatibility as this is how it used in APIs for honeycomb
 export const environment: IEnvironment = {
+  applicationHome: 'projects',
   applicationId: 'mep',
   production: false,
   type: 'dev',
