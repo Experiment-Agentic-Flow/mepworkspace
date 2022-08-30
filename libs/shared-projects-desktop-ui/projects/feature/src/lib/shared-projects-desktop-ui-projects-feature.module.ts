@@ -19,6 +19,7 @@ import { ProjectsComponent } from './containers/projects/list/projects.component
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 export const projectRoutes: Route[] = [
   {
@@ -40,6 +41,8 @@ export const projectRoutes: Route[] = [
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
     SharedLegacyUtilsCommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     DxTooltipModule,
     SharedContactsUiModule,
   ],
