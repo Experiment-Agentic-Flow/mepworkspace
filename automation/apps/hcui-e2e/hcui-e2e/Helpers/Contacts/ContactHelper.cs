@@ -1,6 +1,6 @@
 using hcui_e2e.Pages.Contacts;
 using MEP.automation.core;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.IO;
 using TechTalk.SpecFlow;
 using OpenQA.Selenium;
 
-namespace hcui_e2e.Helper.Contacts
+namespace hcui_e2e.Helpers.Contacts
 {
   [Binding]
   public class ContactHelper

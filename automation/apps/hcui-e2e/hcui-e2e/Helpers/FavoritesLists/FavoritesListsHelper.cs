@@ -1,7 +1,7 @@
 using hcui_e2e.Pages.FavoritesLists;
 using MEP.automation.project.Pages;
 using MEP.automation.core;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -13,10 +13,10 @@ using OpenQA.Selenium.Interactions;
 using System.Linq;
 using System.Collections;
 using hcui_e2e.Pages.Takeoff;
-using hcui_e2e.Helper.Takeoff;
 using MEP.automation.core.Values;
+using hcui_e2e.Helpers.Takeoff;
 
-namespace hcui_e2e.Helper.FavoritesLists
+namespace hcui_e2e.Helpers.FavoritesLists
 {
   [Binding]
   public class FavoritesListsHelper
@@ -39,7 +39,7 @@ namespace hcui_e2e.Helper.FavoritesLists
     }
     public void CreateFavoritesList(string regionIndustry, string FavoritesListName)
     {
-     
+
       NavigateToFavoritesHelper();
 
       favoritesListsPage.ClickCreateListButton();
@@ -48,11 +48,11 @@ namespace hcui_e2e.Helper.FavoritesLists
       favoritesListsPage.ClickIndustySelect();
       if (regionIndustry == "CHMech" || regionIndustry == "CAMech" || regionIndustry == "USMech" || regionIndustry == "UKMech ")
       {
-          favoritesListsPage.SelectIndustry("Mechanical");
+        favoritesListsPage.SelectIndustry("Mechanical");
       }
       else
       {
-          favoritesListsPage.SelectIndustry("Electrical"); 
+        favoritesListsPage.SelectIndustry("Electrical");
       }
       if (regionIndustry == "CHMech" || regionIndustry == "CHElec")
       {
@@ -61,7 +61,7 @@ namespace hcui_e2e.Helper.FavoritesLists
       favoritesListsPage.ClickCreateButton();
     }
 
-    public bool  CheckFavoritesListCreated(string regionIndustry, string favoritesListName)
+    public bool CheckFavoritesListCreated(string regionIndustry, string favoritesListName)
     {
       NavigateToFavoritesHelper();
 
@@ -70,10 +70,10 @@ namespace hcui_e2e.Helper.FavoritesLists
 
       Actions actions = new Actions(_webDriverManager.WebDriver);
 
-     
+
       if (regionIndustry == "CHMech" || regionIndustry == "CAMech" || regionIndustry == "USMech" || regionIndustry == "UKMech ")
       {
-        industry ="Mechanical";
+        industry = "Mechanical";
       }
       else
       {
@@ -288,7 +288,7 @@ namespace hcui_e2e.Helper.FavoritesLists
         }
         catch (System.Exception)
         {
-          listEdited=false;
+          listEdited = false;
           continue;
         }
       }
@@ -337,8 +337,8 @@ namespace hcui_e2e.Helper.FavoritesLists
       {
         addItemsPage.ClickListAt(0);
       }
-          
-      
+
+
       addItemsPage.ClickAddToListButton();
       addItemsPage.clickCloseIcon();
     }
@@ -351,7 +351,7 @@ namespace hcui_e2e.Helper.FavoritesLists
       favoritesListsPage.ClickFavoriteItemAt(0);
       Thread.Sleep(100);
       favoritesListsPage.ClickDeleteButton();
-    
+
     }
 
 
@@ -377,7 +377,7 @@ namespace hcui_e2e.Helper.FavoritesLists
         default:
           return 7;
       }
-      
+
     }
     public void SelectAFavoritesList(string favoritesListName)
     {
@@ -400,7 +400,7 @@ namespace hcui_e2e.Helper.FavoritesLists
           favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesListName);
           listFound = true;
           favoritesListsPage.DoubleClickListAt(i);
-          
+
           break;
         }
         catch (System.Exception)
@@ -408,7 +408,7 @@ namespace hcui_e2e.Helper.FavoritesLists
           continue;
         }
       }
- 
+
       if (listFound == true)
       {
       }

@@ -1,9 +1,9 @@
 using hcui_e2e.Pages.CustomItem;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
-namespace hcui_e2e.Helper
+namespace hcui_e2e.Helpers
 {
   public class WBSHelper
   {
@@ -37,7 +37,7 @@ namespace hcui_e2e.Helper
         }
         else
         {
-          this.SelectWBSTag(wbsTagName);
+          SelectWBSTag(wbsTagName);
         }
       }
     }

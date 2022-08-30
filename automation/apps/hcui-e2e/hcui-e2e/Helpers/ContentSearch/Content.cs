@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace hcui_e2e.Helper.Content
+namespace hcui_e2e.Helpers.Content
 {
   class Content
   {
