@@ -214,7 +214,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="notification-end-date">When did you want to stop receiving notifications?</label>
+                    <label for="notification-end-date">When did you want to stop receiving email notifications?</label>
                     <input type="text"
                         id="notification-end-date"
                         placeholder="Datepicker"
@@ -289,7 +289,7 @@
                             formControlName="triggerSelection">
                         <label for="specific-count" class="radio-label">Only when a specific count is reached</label>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" *ngIf="triggerIsCount">
                         <label for="trigger-count">What count should trigger a notification?</label>
                         <div><input class="form-control  summary-input" id="trigger-count" type="number" placeholder="e.g. 20"
                                 name="triggerCount" formControlName="triggerCount">
@@ -298,7 +298,7 @@
                 </div>
 
 
-                <div class="form-group">
+                <div class="form-group" *ngIf="triggerIsCount">
                     <label for="start-date">What date range should be included in the notification?</label>
                     <input type="text"
                         placeholder="Daterange picker"
@@ -346,7 +346,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="notification-end-date">When did you want to stop receiving notifications?</label>
+                    <label for="notification-end-date">When did you want to stop receiving email notifications?</label>
                     <input type="text"
                         id="notification-end-date"
                         placeholder="Datepicker"
@@ -361,9 +361,9 @@
                </div>
               </div>
             </div>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="button">Back</button>
-            <button class="btn btn-primary next-button" type="submit">Submit</button>
             <button class="btn btn-outline-dark next-button" (click)="cancel()" type="button">Cancel</button>
+            <button class="btn btn-primary next-button" type="submit">Submit</button>
+            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="button">Back</button>
         </form>
     </div>
 </div>
