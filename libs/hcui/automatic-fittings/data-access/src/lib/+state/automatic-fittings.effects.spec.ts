@@ -38,6 +38,7 @@ describe('AutomaticFittingsEffects', () => {
 
     const stateServiceStub = <any> {
       featureDevNodeSolver$: of(),
+      splitPriceAndLaborUnitEnabled$: of(false)
     };
 
     const automaticFittingsSolverServiceStub = MockService(AutomaticFittingsSolverService);
@@ -242,6 +243,7 @@ describe('AutomaticFittingsEffects', () => {
         annotationId: '123',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
+        isSplitPriceAndLaborUnitEnabled: false
       };
       spyOn(afSolverServiceStub, 'getLineItemBendSolution').and.returnValue(lineItemBendSolution);
 
@@ -280,18 +282,19 @@ describe('AutomaticFittingsEffects', () => {
       const annotationDetailsList = [
         <any>{ jsonNode: jsonNode90, connectorId: '204d5866-910b-40f7-b71c-912d2797a77c', bendAngle: 90 },
       ];
-  
+
       const lineItemBendSolution: any = {
         id: '2',
         annotationGroupId: '1',
         annotationId: '123',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
-        bendAngle: 90
+        bendAngle: 90,
+        isSplitPriceAndLaborUnitEnabled: false
       };
       const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
       spyOn(afSolverServiceStub, 'getLineItemBendSolution').and.returnValue(lineItemBendSolution);
-  
+
       const currentAnnotation = <AnnotationGroup>{
         id: '1',
         annotations: [<Annotation>{ id: '123', type: 'circle' }],
@@ -301,14 +304,14 @@ describe('AutomaticFittingsEffects', () => {
       };
       const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
       annotationsFacadeStub.currentAnnotation$ = of(currentAnnotation);
-  
+
       actions$ = hot('a', {
         a: AutomaticFittingsActions.getCurrentAnnotationSolution({
           annotationDetails: annotationDetailsList,
           estimateLineItem: <any>{ id: 'lineItemId' },
         }),
       });
-  
+
       const effects = TestBed.inject(AutomaticFittingsEffects);
       expect(effects.getCurrentAnnotationSolution$).toBeObservable(
         hot('(a)', {

@@ -165,7 +165,7 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
-    // this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
+    this.selectedSubJob$ = of(<any>{});
 
     this.enableDetachedWindows$ = of(false);
     //end of constructor
