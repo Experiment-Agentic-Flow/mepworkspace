@@ -13,7 +13,6 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
-import { AngularSplitModule } from 'angular-split';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
