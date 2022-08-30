@@ -331,10 +331,10 @@ describe('FavoritesService', () => {
       const searchItem = {
         providerKey: 'discovery-na-electrical',
         data: {
-          fittingEntryID: 'fit_45684',
-          longDescription: 'Test long description',
+          id: 'fit_45684',
+          itemDescription: 'Test long description',
           manufacturerName: 'test manufacturer name',
-          usCatalogueNumber: 'cat_78932',
+          catalogNumber: 'cat_78932',
           size: 'test size',
           itemType: 'test itemType',
         },

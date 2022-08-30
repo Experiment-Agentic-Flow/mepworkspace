@@ -2,12 +2,12 @@ using MEP.automation.project.Pages;
 using Shouldly;
 using TechTalk.SpecFlow;
 
-namespace hcui_e2e.Steps.Projects
+namespace hcui_e2e.Steps.ProjectsSteps
 {
   [Binding]
   public class CreateProjectPopUpFeatureSteps
   {
-   private ProjectsPage _projectsPage;
+    private ProjectsPage _projectsPage;
     private CreateProjectPopUpPage _createProjectsPopUpPage;
 
     public CreateProjectPopUpFeatureSteps(ProjectsPage projectsPage,
@@ -20,7 +20,7 @@ namespace hcui_e2e.Steps.Projects
     [When(@"the estimator clicks on Create Project button")]
     public void WhenTheEstimatorClicksOnCreateProjectButton()
     {
-       _projectsPage.ClickCreateProjectButton();
+      _projectsPage.ClickCreateProjectButton();
     }
 
     [Then(@"a pop up dialogue is displayed")]
