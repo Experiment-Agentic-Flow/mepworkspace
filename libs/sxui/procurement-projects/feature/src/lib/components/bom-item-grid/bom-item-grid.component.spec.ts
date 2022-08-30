@@ -1176,7 +1176,7 @@ describe('BomGridComponent', () => {
   });
 
   describe('getIsDigitalOrder', () => {
-    it('should return true when supplierName is Trimble Dev Testing - Distributor 4 and isDigitalOrdersEnabled FF is true', () => {
+    it('should return true when supplierName is Trimble Dev Testing - Distributor 4 or Trimble Dev Testing - Distributor 5 and isDigitalOrdersEnabled FF is true', () => {
       const fixture = TestBed.createComponent(BomItemGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
