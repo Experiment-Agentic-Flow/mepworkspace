@@ -26,5 +26,16 @@ namespace ecui_e2e.Pages.CostLibraries
     {
       return ActionsHelper.ReturnAttributeValue(_costLibraryName, _byCostLibraryName, "title");
     }
+
+    public void EditCostLibraryName(string name)
+    {
+      WaitUntilCostLibraryNameIsNotBlank();
+      ActionsHelper.ClearAndSendKeys(_costLibraryName, name);
+    }
+
+    public void WaitUntilCostLibraryNameIsNotBlank()
+    {
+      WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byCostLibraryName, "title", "");
+    }
   }
 }

@@ -13,6 +13,7 @@ export class OrderListComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
+  readonly translationBaseSelector = 'orders';
 
   constructor(
     private translocoService: TranslocoService,
@@ -29,7 +30,7 @@ export class OrderListComponent implements OnInit, OnDestroy {
   private setupBreadCrumb(project) {
     return [
       {
-        name: this.translocoService.translateObject('procurementProjects.projects'),
+        name: this.translocoService.translateObject(`${this.translationBaseSelector}.projects`),
         path: '/projects',
       },
       {
@@ -37,7 +38,7 @@ export class OrderListComponent implements OnInit, OnDestroy {
         path: '/projects/' + project?.id,
       },
       {
-        name: this.translocoService.translate('procurementProjects.orders'),
+        name: this.translocoService.translate(`${this.translationBaseSelector}.orders`),
         path: '/orderlist',
       },
     ];
