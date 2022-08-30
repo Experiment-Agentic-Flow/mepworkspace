@@ -7,7 +7,7 @@ using MEP.automation.project.Helper;
 using Shouldly;
 using TechTalk.SpecFlow;
 
-namespace hcui_e2e.Steps.ContinueWithoutDrawing
+namespace hcui_e2e.Steps.DrawingSteps
 {
   [Binding]
   public class ContinueWithoutDrawingStep
