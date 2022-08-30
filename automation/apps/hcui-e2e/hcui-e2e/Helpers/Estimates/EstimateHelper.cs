@@ -1,4 +1,3 @@
-using hcui_e2e.Pages;
 using hcui_e2e.Pages.Estimates;
 using MEP.automation.core;
 using Newtonsoft.Json;
@@ -8,7 +7,7 @@ using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
 
-namespace MEP.automation.estimate.Helper.Estimates
+namespace hcui_e2e.Helpers.Estimates
 {
   public class EstimateHelper
   {
@@ -57,7 +56,7 @@ namespace MEP.automation.estimate.Helper.Estimates
         _estimatePopUpPage.SelectLaborUnits(laborUnits);
         _estimatePopUpPage.SelectMeasurementUnits(measurementUnits);
       }
-     
+
       _estimatePopUpPage.ClickCreateButton();
     }
 
@@ -221,7 +220,7 @@ namespace MEP.automation.estimate.Helper.Estimates
 
     public void CancelEstimateFromProjectPageSelectExistingProject(string projectName, string regionIndustry, string estimateName, string estimateId, string status, string submitDate, string contentLanguage, string laborUnits, string measurementUnits)
     {
-      
+
       _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
 
       _estimatePopUpPage.EnterEstimateName(estimateName);

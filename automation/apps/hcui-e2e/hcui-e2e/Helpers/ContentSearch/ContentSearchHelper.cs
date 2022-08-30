@@ -1,12 +1,12 @@
 using hcui_e2e.Pages.ContentSearch;
 using MEP.automation.core;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 
-namespace hcui_e2e.Helper.Content
+namespace hcui_e2e.Helpers.Content
 {
   public class ContentSearchHelper
   {
@@ -97,16 +97,16 @@ namespace hcui_e2e.Helper.Content
 
     public bool WaitForRowToBeVisible()
     {
-            
+
       bool rowFound = false;
 
       do
-      {  
+      {
         try
         {
           _contentSearchPage.WaitFortoprow();
           rowFound = true;
-           break;
+          break;
         }
         catch (System.Exception)
         {
@@ -115,7 +115,7 @@ namespace hcui_e2e.Helper.Content
       }
       while (rowFound == false);
 
-      return rowFound;    
+      return rowFound;
     }
 
     public void CancelTakeoffContent(string quantity, bool takeoffAssembly = false)
@@ -136,23 +136,23 @@ namespace hcui_e2e.Helper.Content
       _contentSearchPage.ClickFirstDataRow();
       _contentSearchPage.ClickTakeoffButton();
       _contentSearchPage.WaitForSpinnerIconToBeInvisible();
-      
+
       if (takeoffAssembly == false)
       {
-       
+
         _contentSearchPage.EnterDataInQuantityTextbox("0");
         _contentSearchPage.WaitForPriceFieldToBeVisible();
         _contentSearchPage.EnterDataInQuantityTextbox(quantity);
         _contentSearchPage.WaitForPriceFieldToBeVisible();
-   //     _contentSearchPage.ClickMeasureTypeSelect();
-   //     _contentSearchPage.ClickMeasureTypeSelect();
+        //     _contentSearchPage.ClickMeasureTypeSelect();
+        //     _contentSearchPage.ClickMeasureTypeSelect();
       }
 
       else
       {
-        
+
         _contentSearchPage.WaitForPriceFieldToBeVisible();
-        
+
         switch (naElecAssembliesContent.Measure)
         {
           case "C":

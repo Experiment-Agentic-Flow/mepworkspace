@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace hcui_e2e.Helper.Contacts
+namespace hcui_e2e.Helpers.Contacts
 {
   class Contacts
   {
-    public string FirstName { get; set;}
+    public string FirstName { get; set; }
     public string LastName { get; set; }
     public string Email { get; set; }
     public string TelephoneNumber { get; set; }
