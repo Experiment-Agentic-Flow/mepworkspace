@@ -57,7 +57,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
     this.mepGrids.changes.pipe(take(1)).subscribe((comps: QueryList<MEPGridComponent>) => {
       this.mepGrid = comps.first;
       this.mepGrid.dxGrid.selectedRowKeys = [this.selectedAssemblyId];
-      //this.mepGrid.dxGrid.instance.selectRowsByIndexes([0]);
     });
   }
 
@@ -78,11 +77,12 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
       }
     });
 
-    combineLatest([this.assemblyBuilderService.assemblyBuilderCloseStatus$, this.assembliesFacade.selectedAssembly$])
+    combineLatest([this.assemblyBuilderService.restoreAssembliesSelection$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([close, assembly]) => {
         if (close) {
           this.selectedAssemblyId = assembly.id;
+          this.assemblyBuilderService.needToRestoreAssembliesSelection(false);
         }
       });
   }
@@ -122,6 +122,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
       .subscribe((data) => {
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
+        this.gridOptions.keyExpr = 'id';
         this.isSpinnerVisible = false;
       });
   }
