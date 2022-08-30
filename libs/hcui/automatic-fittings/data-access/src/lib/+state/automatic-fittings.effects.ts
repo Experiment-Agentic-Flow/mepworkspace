@@ -50,10 +50,14 @@ export class AutomaticFittingsEffects {
             connectorPoint,
             currentAnnotation
           );
-          annotationDetailsList.push(annotationDetails);
+
+          // get a bend only for angles greater than 0 (45 or 90)
+          if(annotationDetails.bendAngle > 0) {
+            annotationDetailsList.push(annotationDetails);
+          }
         });
 
-        if(featureDevNodeSolver) {
+        if(featureDevNodeSolver && annotationDetailsList.length > 0) {
           return AutomaticFittingsActions.getNodeSolverSolution({
             annotationDetails: annotationDetailsList,
             estimateLineItem: action.estimateLineItem,
