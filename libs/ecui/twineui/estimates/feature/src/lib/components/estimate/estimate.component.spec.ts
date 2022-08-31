@@ -78,6 +78,7 @@ import { CostLibraryAssemblyServiceStub } from 'libs/ecui/shared/cost-library/da
 import { CostLibraryItemServiceStub } from 'libs/ecui/shared/cost-library/data-access/src/lib/services/costlibraryitem.service.spec';
 import { CostLibrariesFacadeStub } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.facade.spec';
 import { CostTypeServiceStub } from 'libs/ecui/shared/cost-types/data-access/src/lib/services/costtypes.service.spec';
+import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
 import { EstimatesFacadeStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItemServiceStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimate-items.service.spec';
 import { EstimateItemHistoryServiceStub } from 'libs/ecui/twineui/estimates/data-access/src/lib/services/estimate-item-history.service.spec';
@@ -181,6 +182,7 @@ export function estCompBeforeEachAsync() {
       CostLibraryAssemblyServiceStub.provide(),
       CostLibraryItemServiceStub.provide(),
       CostTypeServiceStub.provide(),
+      KeyQuantityTypeServiceStub.provide(),
       EstimatesFacadeStub.provide(),
       EstimateItemHistoryServiceStub.provide(),
       EstimateItemServiceStub.provide(),
