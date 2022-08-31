@@ -72,6 +72,7 @@
           [isBubbleErrorToolTip]="true"
           (editingComplete)="codeEditComplete($event)"
           (focus)="onFocus($event)"
+          (initialized)="textCode.autoFocus(false)"
         >
         </text-input>
         <ng-template #nonSelectedRowCode>
