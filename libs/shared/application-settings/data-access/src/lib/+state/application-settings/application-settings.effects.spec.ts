@@ -96,7 +96,7 @@ describe('ApplicationSettingsEffects', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
 
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const toReturnData: ApplicationSettings = {
+      const toReturnData: ApplicationSettings = <any>{
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: '',
@@ -119,7 +119,7 @@ describe('ApplicationSettingsEffects', () => {
     it('should return SelectRegionForApplicationSettings action when the result from service has no region', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const toReturnData: ApplicationSettings = {
+      const toReturnData: ApplicationSettings = <any>{
         region: null,
         industry: DiscriminatorIndustry.Mechanical,
         tenant: '',
@@ -140,7 +140,7 @@ describe('ApplicationSettingsEffects', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
 
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const toReturnData: ApplicationSettings = {
+      const toReturnData: ApplicationSettings = <any>{
         region: 'US',
         industry: undefined,
         tenant: '',
@@ -176,7 +176,7 @@ describe('ApplicationSettingsEffects', () => {
   describe('saveApplicationSettings$', () => {
     it('should return saveApplicationSettingsSuccess action', () => {
       const euSettings: RegionalSettings = {};
-      const settings: ApplicationSettings = {
+      const settings: ApplicationSettings = <any>{
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
@@ -203,7 +203,7 @@ describe('ApplicationSettingsEffects', () => {
 
     it('should call toast service when Industry is updated successfully', () => {
       const euSettings: RegionalSettings = {};
-      const settings: ApplicationSettings = {
+      const settings: ApplicationSettings = <any>{
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
@@ -226,7 +226,7 @@ describe('ApplicationSettingsEffects', () => {
     });
 
     it('should emit ApplicationSettingsError when an error happens', () => {
-      const settings: ApplicationSettings = {
+      const settings: ApplicationSettings = <any>{
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
@@ -246,7 +246,7 @@ describe('ApplicationSettingsEffects', () => {
     });
 
     it('should emit ApplicationSettingsError and call toast service when setting is in edit mode and an error happens', () => {
-      const settings: ApplicationSettings = {
+      const settings: ApplicationSettings = <any>{
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
@@ -275,7 +275,7 @@ describe('ApplicationSettingsEffects', () => {
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const regionalSettings: RegionalSettings = {};
-      const applicationSettings: ApplicationSettings = {
+      const applicationSettings: ApplicationSettings = <any>{
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
@@ -305,7 +305,7 @@ describe('ApplicationSettingsEffects', () => {
     });
 
     it('should emit ApplicationSettingsError when an error happens', () => {
-      const settings: ApplicationSettings = {
+      const settings: ApplicationSettings = <any>{
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
@@ -334,7 +334,7 @@ describe('ApplicationSettingsEffects', () => {
 
   describe('updateIndustrySettings$', () => {
     it('should return SaveApplicationSettings action with industry default to Mechanical', () => {
-      const settings: ApplicationSettings = {
+      const settings: ApplicationSettings = <any>{
         region: 'UK',
         industry: undefined,
         tenant: 'customer accountId',
@@ -347,7 +347,7 @@ describe('ApplicationSettingsEffects', () => {
       const resultActions = [];
       subject.updateIndustrySettings$.subscribe((d) => resultActions.push(d));
 
-      const expectedSettings: ApplicationSettings = {
+      const expectedSettings: ApplicationSettings = <any>{
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
