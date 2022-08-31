@@ -6,7 +6,21 @@ const puppeteer = require('puppeteer');
 
 process.env.CHROME_BIN = puppeteer.executablePath();
 
-module.exports = () => {
+module.exports = (libPath) => {
+  const path = libPath || 'scope/name/type';
+
+  const dirCount = [...path].reduce((acc,x) => (x === '/' ? acc + 1 : acc), 0);
+  let dirPrefix = '../../';
+  for(let i=0;i< dirCount; i++){
+    dirPrefix += '../';
+  }
+
+  const name = path.replaceAll('/','-');
+  const outputDir = `${dirPrefix}/testreports/${name}`;
+  const outputFile = `${name}.xml`;
+  const coverageDir = `${outputDir}/coverage`;
+
+
   return {
     basePath: '',
     frameworks: ['jasmine', '@angular-devkit/build-angular'],
@@ -24,8 +38,8 @@ module.exports = () => {
     },
 
     junitReporter: {
-      outputDir: 'testreports',
-      outputFile: 'appname.xml',
+      outputDir,
+      outputFile,
       suite: '',
       useBrowserName: false,
       nameFormatter: undefined,
@@ -35,7 +49,7 @@ module.exports = () => {
     },
 
     coverageReporter: {
-      dir: 'testreports/appname/coverage',
+      dir: coverageDir,
       subdir: '.',
       reporters: [{ type: 'html' }, { type: 'lcovonly' }, { type: 'clover' }, { type: 'text-summary' }],
       'report-config': {
