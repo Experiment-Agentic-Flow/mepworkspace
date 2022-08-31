@@ -19,22 +19,17 @@
         "tsConfig": "apps/quickconnector/tsconfig.app.json",
         "aot": false,
         "assets": [
-          "apps/quickconnector/src/favicon.ico",  
+          "apps/quickconnector/src/favicon.ico",
           "apps/quickconnector/src/assets",
           "apps/quickconnector/src/index",
           {
             "glob": "**/*",
-            "input": "webgl-viewer/images/",
-            "output": "/images/"
+            "input": "node_modules/@technology/web3d/images/",
+            "output": "/web3d/images/"
           },
           {
             "glob": "**/*",
-            "input": "webgl-viewer/fonts/",
-            "output": "/fonts/"
-          },
-          {
-            "glob": "**/*",
-            "input": "webgl-viewer-plugin-trimbim/dist/workers/",
+            "input": "node_modules/@technology/web3d-plugin-trimbim/dist/workers/",
             "output": "/dist/workers/"
           }
         ],
