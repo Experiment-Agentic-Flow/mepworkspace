@@ -537,7 +537,7 @@ describe('AlertSetupComponent', () => {
     }
     component.initialBuffer =  10;
     component.fetchMore = 2;
-    component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
+    component.catalogNumberBuffer = component.catalogNumberSelect.slice(0, 10);
 
     component.onScroll({end: 9});
 
