@@ -106,7 +106,6 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '',
-  drawingConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   drawingCompareSettings: {

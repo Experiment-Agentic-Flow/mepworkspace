@@ -29,6 +29,7 @@ export class ProcurementProjectsStateService extends StateService {
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
   isCreateOrdersSuccess$: Observable<any>;
   isCreateOrdersFailure$: Observable<any>;
+  isDigitalOrdersEnabled$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -48,6 +49,7 @@ export class ProcurementProjectsStateService extends StateService {
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
     this.isCreateOrdersSuccess$ = this.ordersFacade.isCreateOrdersSuccess$;
     this.isCreateOrdersFailure$ = this.ordersFacade.isCreateOrdersFailure$;
+    this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
   }
 
   loadMyDistributors() {
