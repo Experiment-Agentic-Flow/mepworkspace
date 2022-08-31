@@ -1,0 +1,17 @@
+﻿{
+  "dateFormat": "dd/MM/yyyy",
+  "projectDetails": {
+    "startDate": "Start Date",
+    "completionDate": "Completion Date",
+    "createdOn": "Created On",
+    "createdBy": "Created By",
+    "address": "Address",
+    "suppliers": "Suppliers"
+  },
+  "projects": "Projects",
+  "estimator": "Estimator",
+  "projectManager": "Project Manager",
+  "internalProjectId": "Internal Project ID",
+  "accountProjectId": "Account Project ID",
+  "editProjectTooltip": "Edit Project"
+}
