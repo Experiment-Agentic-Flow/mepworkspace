@@ -181,6 +181,8 @@ describe('WbsSettingsComponent', () => {
       id: '1',
       name: 'new',
       code: '001',
+      unit: '',
+      keyQuantityType: '',
       libraryId: 'Library 1',
       lastModified: new Date(),
       parentWorkBreakDownId: '1',

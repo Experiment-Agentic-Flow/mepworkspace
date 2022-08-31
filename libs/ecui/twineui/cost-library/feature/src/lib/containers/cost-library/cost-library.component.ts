@@ -374,7 +374,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           });
 
           const af = this.costLibraryItemsImportOptions.availableFieldDisplayNames = [];
-          const afi = this.costLibraryItemsImportOptions.availableFieldnames = [];
+          const afi = this.costLibraryItemsImportOptions.availableFieldNames = [];
 
           orderedFieldInfos.forEach(ofi => {
             af.push(ofi.fieldDisplayName);
@@ -642,15 +642,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       return;
 
     const mappedFieldnames = [];
-    for (let ix = 0; ix < options.mappedFields.length; ix++) {
-      const mf = options.mappedFields[ix];
+    for (let ix = 0; ix < options.mappedFieldNames.length; ix++) {
+      const mf = options.mappedFieldNames[ix];
       let ixdisplay = -1;
       if (mf) {
         ixdisplay = options.availableFieldDisplayNames.findIndex(fdn => fdn === mf);
       }
 
       if (ixdisplay >= 0) {
-        mappedFieldnames.push(options.availableFieldnames[ixdisplay]);
+        mappedFieldnames.push(options.availableFieldNames[ixdisplay]);
       }
       else {
         mappedFieldnames.push(""); // to maintain column order - this means don't import this column
