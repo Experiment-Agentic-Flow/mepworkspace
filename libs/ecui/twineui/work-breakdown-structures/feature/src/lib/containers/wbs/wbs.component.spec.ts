@@ -740,6 +740,18 @@ describe('WbsComponent', () => {
     component.breadcrumbClicked();
   });
 
+  it('should showWbsImportModal', () => {
+    component.showWbsImportModal();
+    expect(component.wbsImportModal.show).toBeTruthy()
+  });
+
+  it('should closeWbsImportModal', () => {
+    component.closeWbsImportModal(component.wbsImportOptions)
+    expect(component.wbsImportOptions).toBeDefined();
+    component.closeWbsImportModal(undefined)
+    expect(component.wbsImportModal.hide).toBeTruthy();
+  });
+
   afterAll(() => {
     TestBed.resetTestingModule();
   });

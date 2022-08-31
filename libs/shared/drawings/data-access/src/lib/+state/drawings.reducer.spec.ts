@@ -8,7 +8,6 @@ import {
   CalibratedScaleSaved,
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
-  ConvertDrawing,
   ConvertDrawingError,
   ConvertDrawingSuccess,
   DeleteDrawingsSuccess,
@@ -143,20 +142,6 @@ describe('Drawings Reducer', () => {
       expect(result.convertingList).toEqual([
         <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
       ]);
-    });
-
-    it('ConvertDrawing - should add a drawing flagged as converting to the drawing conversion list', () => {
-      const state = { convertingList: [] };
-      const result = drawingsReducer(
-        <any>state,
-        new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id', 'user-id')
-      );
-
-      expect(result.convertingList).toEqual(
-        jasmine.arrayContaining(<Drawing[]>[
-          { id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
-        ])
-      );
     });
 
     describe('ConvertDrawingSuccess', () => {
