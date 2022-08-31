@@ -30,8 +30,6 @@ export * from './lib/models/quantity-is';
 
 export * from './lib/models/favorites/favorite.model';
 
-export * from './lib/models/estimate-takeoff/estimate-line-item-creation-config';
-
 export * from './lib/models/graphical-takeoff/takeoff-mode';
 
 export * from './lib/models/wbs/wbs-metadata';
@@ -40,7 +38,6 @@ export * from './lib/models/content/content-item.model';
 export * from './lib/models/content/content-item-size.model';
 export * from './lib/models/content/item-measure-type.enum';
 export * from './lib/models/content/assembly-type.enum';
-export * from './lib/models/estimate-takeoff/assembly-component';
 export * from './lib/models/wbs/wbs-node';
 export * from './lib/models/wbs/workbreakdown-tree';
 
