@@ -223,7 +223,7 @@
     "protractor-firefox-support": "1.5.0",
     "protractor-html-reporter-2": "1.0.4",
     "protractor-jasmine2-html-reporter": "0.0.7",
-    "puppeteer": "17.0.0",
+    "puppeteer": "12.0.1",
     "request": "2.88.0",
     "request-promise-native": "1.0.7",
     "rollup": "2.22.0",
