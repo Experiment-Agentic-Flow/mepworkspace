@@ -33,12 +33,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _customRotationStartSlide = By.CssSelector(".dx-rangeslider");
     private By _intervalSlider = By.Id("createSearchCustomRotationInterval");
     private By _createSearchButtonModalAutoCount = By.Id("createSearchButton");
-    private By _autoCountSidePanelPrimarySearchName = By.Id("searchItemNameContainer");
-    private By _autoCountSidePanelPrimarySearchCount = By.Id("searchItemMatches");
+    private By _autoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
+    private By _autoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
 
     // IReadOnlyCollection<IWebElement> elements
     private IReadOnlyCollection<IWebElement> autoCountSidePanelPrimarySearchName => WebDriver.FindElements(_autoCountSidePanelPrimarySearchName);
     private IReadOnlyCollection<IWebElement> autoCountSidePanelPrimarySearchCount => WebDriver.FindElements(_autoCountSidePanelPrimarySearchCount);
+    private IReadOnlyCollection<IWebElement> itemToSelectInRotationOptionDropdown => WebDriver.FindElements(_itemToSelectInRotationOptionDropdown);
 
     // IWebElement elements
     private IWebElement newSearchAutoCountButton => WebDriver.FindElement(_newSearchAutoCountButton);
@@ -46,7 +47,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement createSearchNameAutoCount => WebDriver.FindElement(_createSearchNameAutoCount);
     private IWebElement confidenceSlider => WebDriver.FindElement(_confidenceSlider);
     private IWebElement rotationOptions => WebDriver.FindElement(_rotationOptions);
-    private IWebElement itemToSelectInRotationOptionDropdown => WebDriver.FindElement(_itemToSelectInRotationOptionDropdown);
+    //private IWebElement itemToSelectInRotationOptionDropdown => WebDriver.FindElement(_itemToSelectInRotationOptionDropdown);
     private IWebElement customRotationEndSlide => WebDriver.FindElement(_customRotationEndSlide);
     private IWebElement customRotationStartSlide => WebDriver.FindElement(_customRotationStartSlide);
     private IWebElement intervalSlider => WebDriver.FindElement(_intervalSlider);
@@ -82,7 +83,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
           break;
       }
 
-      ActionsHelper.ClickOnMatchingText(itemToSelectInRotationOptionDropdown, rotationOptionText, elementNames: new List<IWebElement>());
+      ActionsHelper.ClickOnMatchingText(itemToSelectInRotationOptionDropdown.FirstOrDefault(), rotationOptionText, elementNames: itemToSelectInRotationOptionDropdown);
     }
     public void ClickCreateSearchButtonModalAutoCount() => ActionsHelper.Click(createSearchButtonModalAutoCount);
     //public string ReturnTextAutoCountSearchName(string autoCountPrimarySearchNameIndex) => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchName, _autoCountSidePanelPrimarySearchName);

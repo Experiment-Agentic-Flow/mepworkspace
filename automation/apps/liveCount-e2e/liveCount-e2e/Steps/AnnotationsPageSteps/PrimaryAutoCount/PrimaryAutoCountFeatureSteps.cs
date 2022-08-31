@@ -27,7 +27,6 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private WaitHelper _waitHelper;
 
     public PrimaryAutoCountFeatureSteps
@@ -36,7 +35,6 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
       GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
       WaitHelper waitHelper
       )
     {
@@ -44,7 +42,6 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
       _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _waitHelper = waitHelper;
     }
 
@@ -67,11 +64,10 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
                                        xyCoords, "A1 Original 50%", 160, RotationOption.OriginalRotation,
                                        0, 0, 0 );
       _graphicalTakeoffAutoCountPage.WaitForReturnedAutoCountSearchResult(0);
-      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
     }
 
-    [Then(@"the estimator validates the search name and count")]
-    public void ThenTheEstimatorValidatesTheSearchNameAndCount(string unitOfMeasure)
+    [Then(@"the estimator validates the search AutoCount Properties Side Panel for (.*)")]
+    public void ThenTheEstimatorValidatesTheSearchAutoCountPropertiesSidePanelFor(string unitOfMeasure)
     {
       switch (unitOfMeasure)
       {
@@ -92,5 +88,6 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
     }
   }
 }
+
 
 
