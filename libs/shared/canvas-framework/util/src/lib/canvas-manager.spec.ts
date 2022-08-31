@@ -222,7 +222,6 @@ describe('CanvasManager', () => {
     spyOn(CallbackInvoker, 'invokeNotify');
 
     spyOn(PaintBrushTool, 'bindToolBrush');
-    spyOn(StickyNoteTool, 'bindToolStickyNote');
 
     spyOn(Utilities, 'enableAll');
     spyOn(Utilities, 'resetCursorForActiveMode');
@@ -386,6 +385,7 @@ describe('CanvasManager', () => {
         jasmine.any(RectangleTool),
         jasmine.any(SearchResultsTool),
         jasmine.any(CircleTool),
+        jasmine.any(StickyNoteTool),
       ]);
       expect(annotationToolsHandler.bindTools).toHaveBeenCalledWith(ActiveCanvas.canvas, [
         jasmine.any(CalibrateScaleTool),
