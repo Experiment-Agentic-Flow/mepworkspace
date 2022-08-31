@@ -12,7 +12,6 @@ describe('Annotations Selectors', () => {
         isAnnotationGroupError: true,
         isAnnotationGroupUpdated: true,
         isAnnotationGroupDeleted: true,
-        isCanvasRefreshEnabled: true,
         activeCommand: <any>{},
         isAnnotationScaleUpdated: false,
         annotationsSaved: {
@@ -110,11 +109,6 @@ describe('Annotations Selectors', () => {
     });
   });
 
-  it('getIsCanvasRefreshEnabled() should return isCanvasRefreshEnabled value', () => {
-    const result = annotationsQuery.getIsCanvasRefreshEnabled(storeState);
-    expect(result).toBe(true);
-  });
-
   it('getActiveCanvasCommand() should return activeCommand', () => {
     const updatedState = storeState;
     const activeCommand = <CanvasCommand>{
@@ -184,7 +178,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getAnnotationType(storeState);
+      const result = annotationsQuery.getAnnotationGroupType(storeState);
       expect(result).toEqual('circle');
     });
 
@@ -202,7 +196,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getAnnotationType(storeState);
+      const result = annotationsQuery.getAnnotationGroupType(storeState);
 
       expect(result).toBeUndefined();
     });
@@ -216,7 +210,7 @@ describe('Annotations Selectors', () => {
         },
       };
 
-      const result = annotationsQuery.getAnnotationType(storeState);
+      const result = annotationsQuery.getAnnotationGroupType(storeState);
 
       expect(result).toBeUndefined();
     });

@@ -168,12 +168,12 @@ export class FavoritesService {
 
   private createDiscoveryNAElectricalFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-      sourceId: searchItemData.fittingEntryID,
+      sourceId: searchItemData.id,
       source: Catalog.TopazNaElectrical,
       sortOrder: sortOrder,
-      description: searchItemData.longDescription,
+      description: searchItemData.itemDescription,
       manufacturer: searchItemData.manufacturerName,
-      catalogNumber: searchItemData.usCatalogueNumber,
+      catalogNumber: searchItemData.catalogNumber,
       itemType: searchItemData.itemType,
       size: searchItemData.size,
     };

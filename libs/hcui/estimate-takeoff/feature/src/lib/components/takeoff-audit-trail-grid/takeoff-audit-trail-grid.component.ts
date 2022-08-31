@@ -336,8 +336,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
 
-    if (this.isDevAutomaticFittings) {
-      const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
+    const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
+    if (this.isDevAutomaticFittings && selectedLineItem) {
       this.selectedItemId.emit(selectedLineItem.id);
     }
   }
