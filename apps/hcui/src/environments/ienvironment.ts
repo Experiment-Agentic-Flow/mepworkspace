@@ -40,7 +40,6 @@ export interface IEnvironment {
   readonly distributorManagementURI: string;
   readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
-  readonly drawingConvertURI: string;
   readonly trimbleConversionURI: string;
   readonly trimbleNotificationsURI: string;
   readonly drawingScalesURI: string;
@@ -175,7 +174,6 @@ export class IEnvironmentTest implements IEnvironment {
   distributorManagementURI = null;
   distributorPricingURI = null;
   drawingConvertServerlessURI = null;
-  drawingConvertURI = null;
   trimbleConversionURI = null;
   trimbleNotificationsURI = null;
   drawingScalesURI = null;
