@@ -1,5 +1,5 @@
-using hcui_e2e.Helper.FavoritesLists;
-using hcui_e2e.Helper.Takeoff;
+using hcui_e2e.Helpers.FavoritesLists;
+using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.FavoritesLists;
 using MEP.automation.core;
 using Newtonsoft.Json;

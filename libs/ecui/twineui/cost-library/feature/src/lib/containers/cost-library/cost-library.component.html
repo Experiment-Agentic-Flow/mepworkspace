@@ -1,4 +1,4 @@
-<div class="row h-100" *transloco="let tl" (keyup)="onCostLibraryKeyUp($event)">
+<div class="row h-100" *transloco="let tl">
   <div class="col d-flex flex-column">
     <!-- Due to MEPTW-3566 removing CL header -->
     <!-- <div id="library-title" class="row">
@@ -17,6 +17,60 @@
               </div>
               <!-- Buttons -->
               <div class="col-auto centerVertical" style="margin-left: 10px;">
+
+                  <!-- Find logic starts-->
+                  <ng-container *ngIf="showFind">
+                    <div class="mr-5">
+                      <text-input #findTextInput [id]="'find-text-input'" [textInput]="findLogic" [placeHolder]="tl('costLibrary.find')"
+                        [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [dontCompleteWhenLoseFocus]="true"
+                        [leftIcon]="'search'" (onKey)="findTextOnKeyUp($event)" [isBubbleErrorToolTip]="true" [maxLength]="undefined"
+                        [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [escapeKeyReverts]="false"
+                        [backgroundColor]="'white'" [divWidth]="'300px'"></text-input>
+                    </div>
+                    <icon-button shouldShowCircle="false" [fontIcon]="true" [icon]="'chevron_down'" [id]="'findNext'"
+                      [title]="tl('costLibrary.findNext')" (onButton)="onFindNext()" [fontColor]="'#0063A3'" [pressed]="true"
+                      [pressedColor]="'#0063A3'">
+                    </icon-button>
+                    <icon-button shouldShowCircle="false" [fontIcon]="true" [icon]="'chevron_up'" [id]="'findPrevious'"
+                      [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious()" [fontColor]="'#0063A3'" [pressed]="true"
+                      [pressedColor]="'#0063A3'">
+                    </icon-button>
+                    <icon-button shouldShowCircle="false" [fontIcon]="false" [icon]="'common:matchcase'" [id]="'matchcase'"
+                      [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [fontColor]="'#0063A3'" [pressed]="findMatchCase"
+                      [pressedColor]="'#0063A3'">
+                    </icon-button>
+                    <div class="mr-5">
+                      <icon-button shouldShowCircle="false" [fontIcon]="false" [icon]="'common:matchwholeword'" [id]="'matchwholeword'"
+                        [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [fontColor]="'#0063A3'"
+                        [pressed]="findMatchWholeWord" [pressedColor]="'#0063A3'">
+                      </icon-button>
+                    </div>
+                  </ng-container>
+                  
+                  <icon-button id="find" fontIcon="true" shouldShowCircle="false" icon="search" class="library-icon"
+                    title="{{ 'Find' | transloco }}" pressedColor="#217CBB" [pressed]="showFind" (onButton)="toggleFind()">
+                  </icon-button>
+                  <!-- Find logic ends-->
+                  
+                  <icon-button id="settings" fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon"
+                    title="{{ 'settings' | transloco }}" [disabled]="settingsPanel?.isVisible" (onButton)="settingsPanel.show()">
+                  </icon-button>
+
+                  <!-- TODO: Uncomment when needed
+                                  <icon-button
+                                    id="gridon"
+                                    fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon"
+                                    title="View Grid"
+                                    (onButton)="importTestData()">
+                                  </icon-button>
+                                  -->
+                  <!-- #filter is required for ViewChild -->
+                  <icon-button id="filter" #filter fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon"
+                    pressedColor="#009AD9" [pressed]="showFilter" title="{{ 'filterIcon' | transloco }}" (onButton)="toggleFilter()"
+                    [disabled]="!itemSelected">
+                  </icon-button>
+
+
                 <div class="row radioButton">
                   <div class="col-auto">
                     <div class="row">
@@ -64,41 +118,7 @@
                       </div>
                     </div>
                   </div>
-                </div>
-                <icon-button
-                  id="settings"
-                  fontIcon="true"
-                  shouldShowCircle="false"
-                  icon="settings"
-                  class="library-icon"
-                  title="{{ 'settings' | transloco }}"
-                  [disabled]="settingsPanel?.isVisible"
-                  (onButton)="settingsPanel.show()"
-                >
-                </icon-button>
-                <!-- TODO: Uncomment when needed
-                <icon-button
-                  id="gridon"
-                  fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon"
-                  title="View Grid"
-                  (onButton)="importTestData()">
-                </icon-button>
-                -->
-                <!-- #filter is required for ViewChild -->
-                <icon-button
-                  id="filter"
-                  #filter
-                  fontIcon="true"
-                  shouldShowCircle="false"
-                  icon="filter"
-                  class="library-icon"
-                  pressedColor="#009AD9"
-                  [pressed]="showFilter"
-                  title="{{ 'filterIcon' | transloco }}"
-                  (onButton)="toggleFilter()"
-                  [disabled]="!itemSelected"
-                >
-                </icon-button>
+                </div>                
                 <primary-button
                   id="add-item"
                   class="section-action"
@@ -243,6 +263,8 @@
               (fieldChanged)="onItemFieldChanged($event)"
               (itemDeleted)="onItemDeleted($event)"
               [tabResize]="tabResize"
+              [highlightRow]="highlightRow"
+              [scrollTo]="scrollTo"
             >
             </items-container>
 
