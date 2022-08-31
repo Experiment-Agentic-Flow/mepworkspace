@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { hot } from 'jasmine-marbles/es6';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
@@ -19,6 +21,7 @@ describe('Service: ProjectsSharedStateService', () => {
         sku: 'TEST_SKU',
         uuid: '111',
       }),
+      featureFlagData$: EMPTY
     };
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
       loadMyDistributors() {},
@@ -195,6 +198,7 @@ describe('Service: ProjectsSharedStateService', () => {
             totalPrice: 100,
             unitPrice: 10,
             uom: 1,
+            isDigital: false
           },
         ],
       };
@@ -202,5 +206,16 @@ describe('Service: ProjectsSharedStateService', () => {
 
       expect(ordersFacade.createOrders).toHaveBeenCalledWith(request);
     });
+  });
+
+  describe('isDigitalOrdersEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_Digital_Orders: value } });
+        const subject = TestBed.inject(ProcurementProjectsStateService);
+        expect(subject.isDigitalOrdersEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

@@ -36,9 +36,6 @@ export const environment = {
   get drawingConvertServerlessURI() {
     return '';
   },
-  get drawingConvertURI() {
-    return 'https://stg-services.trimbleplatform.ninja/conversions';
-  },
   get drawingScalesURI() {
     return 'https://stg-services.trimbleplatform.ninja/canvasutilities';
   },

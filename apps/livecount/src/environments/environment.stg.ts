@@ -30,7 +30,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  drawingConvertURI: '',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
@@ -95,5 +94,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
-  viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
+  viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view'
 };
