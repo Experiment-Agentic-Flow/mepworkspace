@@ -331,10 +331,6 @@ export class LoginOrchestrationEffects {
         companySettingsToUpdate.estimationSettings = {
           wbsForestId: action.wbsTreeResponse.forestId,
         };
-
-        console.log('updateSettingsWithCustomerWbsForest$ companySettingsToUpdate = ...'); //!MW!
-        console.log(companySettingsToUpdate); //!MW!
-
         return saveApplicationWbsForest(companySettingsToUpdate);
       })
     )

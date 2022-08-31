@@ -321,7 +321,8 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     const payload = 'UK';
-    actions$ = hot('a', { a: saveApplicationSettingsSuccess(<any>{ region: payload }) });
+    // actions$ = hot('a', { a: saveApplicationSettingsSuccess(<any>{ region: payload }) });
+    actions$ = hot('a', { a: saveApplicationSettingsSuccess(<any>{ applicationSettings: { region: payload } }) });
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(abc)', {
@@ -374,7 +375,7 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.loadSettings$).toBeObservable(hot('a', { a: loadApplicationSettings() }));
   });
 
-  fdescribe('updateSettingsWithCustomerWbsForest$', () => {
+  describe('updateSettingsWithCustomerWbsForest$', () => {
     it('should dispatch SaveCompanyWbsForest', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{ estimationSettings: null });
@@ -396,7 +397,8 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.updateSettingsWithCustomerWbsForest$).toBeObservable(
         hot('a', {
-          a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
+          // a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
+          a: saveApplicationWbsForest(<any>{ estimationSettings }),
         })
       );
     });
@@ -429,7 +431,8 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.updateWbsForestAndAdditionalTrees$).toBeObservable(
         hot('a', {
-          a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
+          // a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
+          a: saveApplicationWbsForest(<any>{ estimationSettings }),
         })
       );
     });

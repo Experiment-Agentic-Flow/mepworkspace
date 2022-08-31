@@ -95,15 +95,9 @@ export class ApplicationSettingsEffects {
       exhaustMap((action) => {
         return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
           map((applicationSettings) => {
-
-            console.log('updateWbsForest$ applicationSettings = ...'); //!MW!
-            console.log(applicationSettings); //!MW!
-    
             return ApplicationActions.saveApplicationWbsForestSuccess({ applicationSettings: applicationSettings });
           }),
           catchError((error) => {
-            console.log('Error:', error); //!MW!
-
             this.handleError('Set Wbs Forest Success', error);
             return of(ApplicationActions.applicationSettingsFailure({ error }));
           })
