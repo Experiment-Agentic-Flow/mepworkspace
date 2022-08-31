@@ -36,9 +36,6 @@ export const environment = {
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
   },
-  get drawingConvertURI() {
-    return 'https://dev-services.trimbleplatform.ninja/conversions';
-  },
   get drawingScalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/canvasutilities';
   },

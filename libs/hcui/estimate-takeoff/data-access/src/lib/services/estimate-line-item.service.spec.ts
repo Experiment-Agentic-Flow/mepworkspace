@@ -184,10 +184,10 @@ describe('EstimateLineItemService', () => {
     expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
   });
 
-  it('createAssembly() should post the AssemblyLineItem', () => {
+  it('createAssembly() should post the AssemblyLineItem with a valid children PriceLaborUnit when isPriceLaborSplitEnabled is false', () => {
     const config = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'https://estimatelineitemservice';
-
+    const isPriceLaborSplitEnabled = false;
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
@@ -219,11 +219,55 @@ describe('EstimateLineItemService', () => {
         },
       ],
     };
-    subject.createAssembly(assembly).subscribe();
+    subject.createAssembly(assembly, isPriceLaborSplitEnabled).subscribe();
 
     const request = httpTestingController.expectOne(`${config.estimateLineItemURI}/assemblylineitem`);
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(assembly);
+    expect(assembly.children[0].priceLaborUnit).toEqual(4);
+  });
+
+  it('createAssembly() should post the AssemblyLineItem with children PriceLaborUnit 0 when isPriceLaborSplitEnabled is true', () => {
+    const config = TestBed.inject(EstimateTakeoffConfig);
+    config.estimateLineItemURI = 'https://estimatelineitemservice';
+    const isPriceLaborSplitEnabled = true;
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    const assembly: EstimateLineItem = <EstimateLineItem>{
+      id: '55',
+      isAssembly: true,
+      assemblyCount: 1,
+      assemblyLength: 10,
+      children: [
+        {
+          discountMultiplier: 1,
+          quantity: 2,
+          unitPrice: 3,
+          priceLaborUnit: 4,
+          laborTotal: 5,
+          measureType: ItemMeasureType.Count,
+          assemblyLength: 0,
+          assemblyCount: 1,
+        },
+        {
+          discountMultiplier: 6,
+          quantity: 7,
+          unitPrice: 8,
+          priceLaborUnit: 9,
+          laborTotal: 10,
+          measureType: ItemMeasureType.Length,
+          assemblyLength: 10,
+          assemblyCount: 0,
+        },
+      ],
+    };
+    subject.createAssembly(assembly, isPriceLaborSplitEnabled).subscribe();
+
+    const request = httpTestingController.expectOne(`${config.estimateLineItemURI}/assemblylineitem`);
+    expect(request.request.method).toEqual('POST');
+    expect(request.request.body).toEqual(assembly);
+    expect(assembly.children[0].priceLaborUnit).toEqual(0);
   });
 
   it('duplicateAssembly() should duplicate the AssemblyLineItem', () => {
@@ -1204,7 +1248,7 @@ describe('EstimateLineItemService', () => {
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       annotations: [],
-    } as AnnotationGroup; 
+    } as AnnotationGroup;
 
     const config = TestBed.inject(EstimateTakeoffConfig);
     config.takeoffOrchestratorURI = 'http://estimatelineitem.service';

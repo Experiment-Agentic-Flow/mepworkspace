@@ -42,10 +42,9 @@ export class EstimateLineItemService {
     private assemblyCalculationService: AssemblyCalculationService
   ) {}
 
-  createAssembly(assembly: EstimateLineItem) {
+  createAssembly(assembly: EstimateLineItem, isPriceLaborSplitEnabled: boolean) {
     const assemblyLength = assembly.assemblyLength;
     const assemblyCount = assembly.assemblyCount;
-
     assembly.children = <any>assembly.children.map(
       (child) =>
         <any>{
@@ -53,7 +52,7 @@ export class EstimateLineItemService {
           discountMultiplier: child.discountMultiplier,
           quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
           unitPrice: child.unitPrice,
-          priceLaborUnit: child.priceLaborUnit,
+          priceLaborUnit: isPriceLaborSplitEnabled ? 0 : child.priceLaborUnit,
           labor: child.labor,
         }
     );

@@ -364,7 +364,6 @@ export class CanvasManager {
     this.panZoomEventsHandler.bindPanZoomEvents();
 
     //tools
-    StickyNoteTool.bindToolStickyNote();
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
     this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
@@ -391,6 +390,7 @@ export class CanvasManager {
       new RectangleTool(this.utilities, this.workspaceUtil),
       new SearchResultsTool(this.dataSerializer, this.utilities, this.decoration),
       new CircleTool(this.utilities, this.workspaceUtil),
+      new StickyNoteTool(),
     ]);
 
     this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [new CalibrateScaleTool(this.connection)]);
@@ -1917,11 +1917,14 @@ export class CanvasManager {
   }
 
   setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
-    const center = ActiveCanvas.backgroundCanvas.getCenter();
+    // The drawing used to load at the center of the canvas with the size 300 with 150,
+    // see https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/7857/diff#libs/shared/canvas-framework/util/src/lib/canvas-manager.ts?f=855. 
+    // We need to keep this center 150 by 75, otherwise the annotations would not be aligned with the drawing.
+    const DEFAULT_CENTER_TOP = 75;
+    const DEFAULT_CENTER_LEFT = 150;
 
-    let adjustedTop = center.top;
-    let adjustedLeft = center.left;
-
+    let adjustedTop = DEFAULT_CENTER_TOP;
+    let adjustedLeft = DEFAULT_CENTER_LEFT;
     if (transformMatrix && this.isTransformationOnlyTranslations(transformMatrix)) {
       adjustedTop = this.getTopOffsetFromOrigin(adjustedTop, transformMatrix.ty);
       adjustedLeft = this.getLeftOffsetFromOrigin(adjustedLeft, transformMatrix.tx);

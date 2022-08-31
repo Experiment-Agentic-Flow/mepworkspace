@@ -31,7 +31,6 @@ import {
   BeginConversionError,
   BeginConversionSuccess,
   CalibratedScaleSaved,
-  ConvertDrawing,
   ConvertDrawingError,
   ConvertDrawingSuccess,
   DeleteDrawings,
@@ -248,27 +247,6 @@ export class DrawingsEffects implements OnInitEffects {
       })
     )
   );
-
-  convertDrawing$ = createEffect(() => this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
-    run: (action: ConvertDrawing, state: DrawingsState) => {
-      return this.drawingService
-        .convertDrawing(action.convertId, action.filename, action.estimateId, action.userId)
-        .pipe(
-          withLatestFrom(this.stateService.selectedEstimateId$),
-          mergeMap(([convertResult, estimateId]) => {
-            if (estimateId === action.estimateId) {
-              // only reload drawings if we are still on the same estimate
-              return [new RefreshDrawings(action.estimateId), new ConvertDrawingSuccess(action.convertId)];
-            } else {
-              return [new ConvertDrawingSuccess(action.convertId)];
-            }
-          })
-        );
-    },
-    onError: (action: ConvertDrawing, error) => {
-      return new ConvertDrawingError(error, action.convertId, action.filename);
-    },
-  }));
 
   convertDrawingError$ = createEffect(() =>
     this.actions$.pipe(
