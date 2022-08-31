@@ -7,7 +7,7 @@ Scenario: Create new Primary AutoCount search with default layer, style and usin
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator creates a new Primary AutoCount search with default layer, style and using original rotation with fifty degrees confidence
-  Then the estimator validates the search name and count 
+  Then the estimator validates the search AutoCount Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -20,7 +20,7 @@ Scenario: Create new Primary AutoCount search with default layer, style and usin
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator creates a new Primary AutoCount search with default layer, style and using nine degrees rotation with fifty degrees confidence
-  Then the estimator validates the search name and count 
+  Then the estimator validates the search AutoCount Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -33,7 +33,7 @@ Scenario: Create new Primary AutoCount search with default layer, style and usin
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator creates a new Primary AutoCount search with default layer and style
-  Then the estimator validates the search name and count
+  Then the estimator validates the search AutoCount Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -46,7 +46,7 @@ Scenario: Create new Primary AutoCount search with custom layer, style and using
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator creates a new Primary AutoCount search with custom layer and style
-  Then the estimator validates the search name and count
+  Then the estimator validates the search AutoCount Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -72,7 +72,7 @@ Scenario: Create new Primary AutoCount search with custom layer, style and using
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator creates a new Primary AutoCount search with custom layer and style
-  Then the estimator validates the search name and count
+  Then the estimator validates the search AutoCount Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
