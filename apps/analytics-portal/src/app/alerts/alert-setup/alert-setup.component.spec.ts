@@ -537,11 +537,11 @@ describe('AlertSetupComponent', () => {
     }
     component.initialBuffer =  10;
     component.fetchMore = 2;
-    component.catalogNumberBuffer = component.catalogNumberSelect.slice(0, 10);
+    component.catalogNumberBuffer = component.catalogNumberSelect.slice(0, 11);
 
-    component.onScroll({end: 9});
+    component.onScroll({end: 10});
 
-    expect(component.catalogNumberBuffer.length).toEqual(29);
+    expect(component.catalogNumberBuffer.length).toEqual(30);
   });
 
   it('should not add more values to catalogNumberBuffer onScroll if end is not nearing fetchMore', () => {
