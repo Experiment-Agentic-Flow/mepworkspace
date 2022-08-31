@@ -112,7 +112,7 @@ describe('ApplicationSettingsFacade', () => {
     const store = TestBed.inject(Store);
 
     spyOn(store, 'dispatch');
-    const applicationSettings: ApplicationSettings = {
+    const applicationSettings: ApplicationSettings = <any>{
       region: 'UK',
       industry: DiscriminatorIndustry.Mechanical,
       tenant: '9999',

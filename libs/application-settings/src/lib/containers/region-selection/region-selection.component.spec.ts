@@ -46,8 +46,8 @@ describe('RegionSelectionComponent', () => {
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
       applicationSettings$: of(<any>{ region: null, selectedIndustries: [] }),
-      buildCompanySettingsByRegion: () => {},
-      isCompanySettingsPending$: of(false),
+      buildApplicationSettingsByRegion: () => {},
+      isApplicationSettingsPending$: of(false),
     };
 
     const appSettingsStateServiceStub: AppSettingsStateService = <any>{
@@ -288,9 +288,9 @@ describe('RegionSelectionComponent', () => {
       expect(eventSpy).not.toHaveBeenCalled();
     });
 
-    it('onRegionSelectionFormSubmit should call facade.buildCompanySettingsByRegion() ', () => {
+    it('onRegionSelectionFormSubmit should call facade.buildApplicationSettingsByRegion() ', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      const facadeSpy = spyOn(appSettingsFacade, 'buildCompanySettingsByRegion');
+      const facadeSpy = spyOn(appSettingsFacade, 'buildApplicationSettingsByRegion');
 
       component.companySettingsModel.region = 'UK';
       component.companySettingsModel.industry = DiscriminatorIndustry.Mechanical;
@@ -336,7 +336,7 @@ describe('RegionSelectionComponent', () => {
     beforeEach(() => {
       const appSettingsFacadeStub = {
         applicationSettings$: of(<any>{ region: 'US', industry: 'Mechanical', selectedIndustries: [] }),
-        isCompanySettingsPending$: of(false),
+        isApplicationSettingsPending$: of(false),
       };
       const configStub: ApplicationSettingsConfig = <any>{
         get productSkus() {
@@ -429,7 +429,7 @@ describe('RegionSelectionComponent', () => {
   describe('In Progress', () => {
     it('should show progress indicator when company settings having any pending actions', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
-      appSettingsFacade.isCompanySettingsPending$ = of(true);
+      appSettingsFacade.isApplicationSettingsPending$ = of(true);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       fixture.detectChanges();
@@ -441,7 +441,7 @@ describe('RegionSelectionComponent', () => {
     it('should stop subscription of company settings pending after component destroyed', () => {
       const companySettingsPending = new BehaviorSubject(false);
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
-      appSettingsFacade.isCompanySettingsPending$ = companySettingsPending.asObservable();
+      appSettingsFacade.isApplicationSettingsPending$ = companySettingsPending.asObservable();
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
