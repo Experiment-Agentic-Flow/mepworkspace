@@ -89,21 +89,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.ConvertDrawing: {
-      state = {
-        ...state,
-        convertingList: [
-          ...state.convertingList,
-          {
-            id: action.convertId,
-            name: action.filename,
-            estimateId: action.estimateId,
-            isConverting: true,
-          },
-        ],
-      };
-      break;
-    }
     case DrawingsActionTypes.ConvertDrawingSuccess: {
       if (action.convertId === null) {
         // don't know which file was converted so just remove the first one

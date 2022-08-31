@@ -126,6 +126,7 @@ describe('NotificationsSender', () => {
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
+          totalArea: 32.45
         });
         annotationsFacade.annotationGroups$ = of([
           {
@@ -157,7 +158,7 @@ describe('NotificationsSender', () => {
                   segmentCount: 1,
                   length: 12.34,
                   uom: 'ft',
-                  area: 0,
+                  area: 32.45,
                 },
               ],
             },
@@ -179,6 +180,7 @@ describe('NotificationsSender', () => {
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
+          totalArea: 32.45,
         });
         annotationsFacade.annotationGroups$ = of([
           {
@@ -223,7 +225,7 @@ describe('NotificationsSender', () => {
                   segmentCount: 1,
                   length: 12.34,
                   uom: 'ft',
-                  area: 0,
+                  area: 32.45,
                 },
               ],
             },
@@ -358,6 +360,7 @@ describe('NotificationsSender', () => {
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
+          totalArea: 32.45,
         });
         annotationsFacade.annotationGroups$ = of([
           {
@@ -400,7 +403,7 @@ describe('NotificationsSender', () => {
                   segmentCount: 1,
                   length: 12.34,
                   uom: 'ft',
-                  area: 0,
+                  area: 32.45,
                 },
               ],
             },
@@ -422,6 +425,7 @@ describe('NotificationsSender', () => {
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
+          totalArea: 32.45,
         });
         annotationsFacade.annotationGroups$ = of([
           {
@@ -460,7 +464,7 @@ describe('NotificationsSender', () => {
                   segmentCount: 1,
                   length: 12.34,
                   uom: 'ft',
-                  area: 0,
+                  area: 32.45,
                 },
               ],
             },

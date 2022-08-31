@@ -8,7 +8,6 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract accessToken$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
-  abstract drawingsConvertURI: string;
   abstract featureFlags$: Observable<any>;
   abstract featureServerlessConversion$: Observable<boolean>;
   abstract selectedEstimateLoaded$: Observable<boolean>;

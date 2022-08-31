@@ -19,7 +19,6 @@ export class SharedDrawingsStateService extends StateService {
   userId$: Observable<string>;
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
-  drawingsConvertURI = this.config.drawingsConvertURI;
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
   featureServerlessConversion$: Observable<boolean>;
