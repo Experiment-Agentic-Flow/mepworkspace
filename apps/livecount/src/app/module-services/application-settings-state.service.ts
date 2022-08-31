@@ -36,7 +36,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.isEUContent$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense)
     );
-    this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
+    this.companyIndustry$ = this.applicationSettingsFacade.industry$;
     this.applicationId$ = of(environment.applicationId);
     this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_ImproveIndustrySelection)
