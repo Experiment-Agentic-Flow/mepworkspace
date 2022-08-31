@@ -1,6 +1,5 @@
 using MEP.automation.core;
-using MEP.automation.core.Helper;
-using MEP.automation.core.Pages;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Collections.Generic;
@@ -20,10 +19,12 @@ namespace hcui_e2e.Pages.AuditTrail
     // By elements
     private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");
     private By _byCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
+    private By _byCount = By.CssSelector("[data-test-field=\"count\"]");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field=\"discountMultiplier\"]");
     private By _byDrawing = By.CssSelector("[data-test-field=\"drawingId\"]");
     private By _byItemDescription = By.CssSelector("[data-test-field=\"itemDescription\"]");
     private By _byLaborHrs = By.CssSelector("[data-test-field=\"labor\"]");
+    private By _byLength = By.CssSelector("[data-test-field=\"length\"]");
     private By _byNetPrice = By.CssSelector("[data-test-field=\"netPrice\"]");
     private By _byNoData = By.Id("noDataSpan");
     private By _byOrigin = By.CssSelector("[data-test-field=\"origin\"]");
@@ -38,10 +39,12 @@ namespace hcui_e2e.Pages.AuditTrail
 
     // IReadOnlyCollection<IWebElement elements
     private IReadOnlyCollection<IWebElement> _allCatalogNumbers => WebDriver.FindElements(_byCatalogNumber);
+    private IReadOnlyCollection<IWebElement> _allCounts => WebDriver.FindElements(_byCount);
     private IReadOnlyCollection<IWebElement> _allDiscountMultipliers => WebDriver.FindElements(_byDiscountMultiplier);
     private IReadOnlyCollection<IWebElement> _allDrawings => WebDriver.FindElements(_byDrawing);
     private IReadOnlyCollection<IWebElement> _allItemDescriptions => WebDriver.FindElements(_byItemDescription);
     private IReadOnlyCollection<IWebElement> _allLaborHrs => WebDriver.FindElements(_byLaborHrs);
+    private IReadOnlyCollection<IWebElement> _allLengths => WebDriver.FindElements(_byLength);
     private IReadOnlyCollection<IWebElement> _allNetPrices => WebDriver.FindElements(_byNetPrice);
     private IReadOnlyCollection<IWebElement> _allOrigins => WebDriver.FindElements(_byOrigin);
     private IReadOnlyCollection<IWebElement> _allPrices => WebDriver.FindElements(_byPrice);
@@ -63,6 +66,7 @@ namespace hcui_e2e.Pages.AuditTrail
     }
     
     public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_allCatalogNumbers.ElementAt(index), _byCatalogNumber);
+    public string ReturnTextForCount(int index) => ActionsHelper.ReturnText(_allCounts.ElementAt(index), _byCount);
 
     public string ReturnTextForDiscountMultiplier(int index) => ActionsHelper.ReturnText(_allDiscountMultipliers.ElementAt(index), _byDiscountMultiplier);
 
@@ -71,6 +75,7 @@ namespace hcui_e2e.Pages.AuditTrail
     public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_allItemDescriptions.ElementAt(index), _byItemDescription);
 
     public string ReturnTextForLaborHrs(int index) => ActionsHelper.ReturnText(_allLaborHrs.ElementAt(index), _byLaborHrs);
+    public string ReturnTextForLength(int index) => ActionsHelper.ReturnText(_allLengths.ElementAt(index), _byLength);
 
     public string ReturnTextForNetPrice(int index) => ActionsHelper.ReturnText(_allNetPrices.ElementAt(index), _byNetPrice);
 
