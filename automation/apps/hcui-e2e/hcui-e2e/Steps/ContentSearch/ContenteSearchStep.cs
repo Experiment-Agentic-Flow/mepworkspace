@@ -1,4 +1,4 @@
-using hcui_e2e.Helper.Content;
+using hcui_e2e.Helpers.Content;
 using hcui_e2e.Pages.AuditTrail;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;

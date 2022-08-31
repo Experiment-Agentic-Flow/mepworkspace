@@ -166,7 +166,6 @@
         <div class="control-section-title">{{ t('currentDrawing') }}</div>
         <mep-drawing-select
           [manageDrawings]="false"
-          [showUploadDrawing]="true"
           [isDisabled]="isEditingTicksheet || (runActive$ | async)"
           (drawingSelectedEvent)="onDrawingSelected($event)"
         >
