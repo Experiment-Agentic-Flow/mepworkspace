@@ -20,6 +20,7 @@ import DataSource from 'devextreme/data/data_source';
 import { TakeoffCreateCustomItemComponent } from '../../components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { TakeoffCommittedEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 describe('CustomItemsOverviewComponent', () => {
   beforeEach(
@@ -345,6 +346,9 @@ describe('CustomItemsOverviewComponent', () => {
 
     describe('onTakeoffCommitted', () => {
       it('should emit an event while takeoff custom item is committed', () => {
+        let takeoffCommittedEventArgs: TakeoffCommittedEventArgs = {
+          shouldSaveAnnotation: false
+        };
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         component.isTakeoffItemSliderOpened = true;
@@ -354,9 +358,9 @@ describe('CustomItemsOverviewComponent', () => {
         const takeoffAddItemComponent = fixture.debugElement
           .query(By.directive(TakeoffAddItemComponent))
           .injector.get(TakeoffAddItemComponent);
-        takeoffAddItemComponent.takeoffCommitted.emit();
+        takeoffAddItemComponent.takeoffCommitted.emit(takeoffCommittedEventArgs);
 
-        expect(component.takeoffCommitted.emit).toHaveBeenCalled();
+        expect(component.takeoffCommitted.emit).toHaveBeenCalledWith(takeoffCommittedEventArgs);
       });
     });
 

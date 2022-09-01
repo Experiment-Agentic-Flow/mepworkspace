@@ -1,8 +1,7 @@
-using MEP.automation.core.Helper;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 
-namespace MEP.automation.core.Pages
+namespace MEP.automation.core
 {
   public abstract class BasePageModel
   {
@@ -12,7 +11,7 @@ namespace MEP.automation.core.Pages
     protected NavigationHelper NavigationHelper { get; private set; }
     public BasePageModel(WebDriverManager webDriverManager)
     {
-      this.WebDriver = webDriverManager.WebDriver;
+      WebDriver = webDriverManager.WebDriver;
       ActionsHelper = new ActionsHelper(webDriverManager);
       WaitHelper = new WaitHelper(webDriverManager);
       NavigationHelper = new NavigationHelper(webDriverManager);

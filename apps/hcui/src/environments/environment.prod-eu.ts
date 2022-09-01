@@ -91,7 +91,6 @@ export const environment: IEnvironment = {
     drawingCompareFeaturePercent: 40,
   },
   drawingConvertServerlessURI: '', // no prod-eu url yet
-  drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://euservices.trimbleplatform.com/signalr',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
@@ -124,6 +123,10 @@ export const environment: IEnvironment = {
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffOrchestratorURI: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
+  takeoffSagaHubConfig: {
+    hubName: 'CreateLineItemsAnnotation',
+    url: 'https://euservices.trimbleplatform.com/takeofforchestrators/createlineitemsannotation',
+  },
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',

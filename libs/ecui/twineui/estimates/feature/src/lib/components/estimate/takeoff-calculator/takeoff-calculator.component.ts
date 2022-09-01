@@ -106,7 +106,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   @Input() formulaNotFound = false;
   @Input() isAHeaderRow = false;
   @Input() isAnEmptyRow = false;
-  @Input() enable2DTakeOff: boolean;
+  @Input() enableTakeoff2D: boolean;
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onAdd = new EventEmitter();
   // tslint:disable-next-line: no-output-on-prefix
@@ -189,7 +189,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
           x.textInputLogic.hasError &&
           x.textInputLogic.errorCode !== "valueBelowMinError" &&
           x.textInputLogic.errorCode !== "valueAboveMaxError"
-      )
+      ) || this.errorMessage
     )
       isDisabled = true;
 

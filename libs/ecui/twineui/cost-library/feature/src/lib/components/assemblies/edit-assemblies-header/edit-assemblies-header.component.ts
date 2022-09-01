@@ -4,7 +4,7 @@ import { take, takeUntil } from 'rxjs/operators';
 import { KeyboardEventKey, TextInputLogic, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { TranslocoService } from '@ngneat/transloco';
 // TODO: Import FileHelper form projects feature lib index.ts
-import { FileHelper } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, FileHelper } from '@hcworkspace/ecui/utils-common';
 import { LibraryData, AssembliesFacade, Assembly, AssemblyToggleItem } from '@hcworkspace/ecui/cost-library/data-access';
 import { Subject } from 'rxjs';
 import { AssemblyDto, CostLibraryAssemblyService } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -441,13 +441,13 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
 
       if (this.assemblies && this.assemblyNameLogic.dirty) {
         const name = this.assemblyNameLogic.value.trim();
-        const lower = name.toLowerCase();
+        const lower = FieldUtils.toLocaleLowerCase(name);
         let newName = true;
-        if (this.assembly && this.assembly.description && this.assembly.description.trim().toLowerCase() === lower) {
+        if (this.assembly && this.assembly.description && FieldUtils.sameLocaleLowerCase(this.assembly.description.trim(), lower)) {
           newName = false;
         }
         if (
-          this.assemblies.any(p => p.description.trim().toLowerCase() === lower && newName)
+          this.assemblies.any(p => FieldUtils.sameLocaleLowerCase(p.description.trim(), lower) && newName)
         ) {
           this.assemblyNameLogic.errorCode = "assemblyAlreadyExists";
           this.assemblyNameError.emit(true);

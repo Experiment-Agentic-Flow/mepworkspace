@@ -491,7 +491,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
     const hierarchyLevel = this.createNewHierarchyLevel();
     const hierarchyLevelInUse = this.hierarchyLevels.any(
-      p => p.nameLogic.value.toLowerCase() === hierarchyLevel.nameLogic.value.toLowerCase()
+      p => FieldUtils.sameLocaleLowerCase(p.nameLogic.value, hierarchyLevel.nameLogic.value)
     );
     hierarchyLevel.nameLogic.errorCode = hierarchyLevelInUse ? 'wbsHierarchyLevelAlreadyExists' : '';
 
@@ -533,7 +533,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       for (const ip = 1; ip <= this.numberOfLevelsLogic.integerValue - this.hierarchyLevels.length; ip + length) {
         const hierarchyLevel = this.createNewHierarchyLevel();
         const hierarchyLevelInUse = this.hierarchyLevels.any(
-          p => p.nameLogic.value.toLowerCase() === hierarchyLevel.nameLogic.value.toLowerCase()
+          p => FieldUtils.sameLocaleLowerCase(p.nameLogic.value, hierarchyLevel.nameLogic.value)
         );
         hierarchyLevel.nameLogic.errorCode = hierarchyLevelInUse ? 'wbsHierarchyLevelAlreadyExists' : '';
         this.hierarchyLevels.push(hierarchyLevel);
@@ -625,13 +625,13 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
 
     if (this.allEstimateHierarchyNames && this.nameLogic.dirty) {
-      const estimateNameInUse = this.allEstimateHierarchyNames.any(name => name.toLowerCase() === this.nameLogic.value.toLowerCase());
-      const systemNameInUse = this.allSystemHierarchyNames.any(name => name.toLowerCase() === this.nameLogic.value.toLowerCase());
+      const estimateNameInUse = this.allEstimateHierarchyNames.any(name => FieldUtils.sameLocaleLowerCase(name, this.nameLogic.value));
+      const systemNameInUse = this.allSystemHierarchyNames.any(name => FieldUtils.sameLocaleLowerCase(name, this.nameLogic.value));
       
       this.nameLogic.errorCode = estimateNameInUse || systemNameInUse ? "wbsAlreadyExists" : "";
 
     } else if (this.allWbsHierarchyNames && this.nameLogic.dirty) {
-      const nameInUse = this.allWbsHierarchyNames.any(name => name.toLowerCase() === this.nameLogic.value.toLowerCase());
+      const nameInUse = this.allWbsHierarchyNames.any(name => FieldUtils.sameLocaleLowerCase(name, this.nameLogic.value));
       this.nameLogic.errorCode = nameInUse ? "wbsAlreadyExists" : "";
     }
 

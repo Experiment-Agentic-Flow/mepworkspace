@@ -10,7 +10,6 @@ import { TrimbleConversionService } from '../services/trimble-conversion.service
 import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
-  ConvertDrawing,
   DeleteDrawing,
   DeleteDrawings,
   DownloadDrawings,
@@ -63,6 +62,10 @@ describe('DrawingsFacade', () => {
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
       ],
     });
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
 
   describe('loaded$', () => {
@@ -269,19 +272,6 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         new SaveDocumentToConvert('file-name', 'estimate-id', 'drawing-id')
-      );
-    });
-  });
-
-  describe('convertDrawing', () => {
-    it('should dispatch a ConvertDrawing action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-      subject.convertDrawing('convert-id', 'filename.pdf', 'estimate-id-', 'user-id');
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id-', 'user-id')
       );
     });
   });

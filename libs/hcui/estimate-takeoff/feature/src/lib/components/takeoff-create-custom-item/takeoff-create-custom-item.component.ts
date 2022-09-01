@@ -24,13 +24,14 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { filter, map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 @Component({
@@ -48,7 +49,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   @Output() descriptionChanged = new EventEmitter();
   @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() isOpenChange = new EventEmitter<boolean>();
-  @Output() takeoffCommitSuccess = new EventEmitter();
+  @Output() takeoffCommitSuccess = new EventEmitter<TakeoffCommittedEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
 
   @Input() alwaysShowClearButtonOnQuantity = false;
@@ -95,6 +96,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   generateAutomaticFittings = false;
   isDevAddTakeoffSagaEnabled: boolean;
   currentAnnotation: AnnotationGroup;
+  userId: string;
+  userName: string;
+  shouldSaveAnnotation: boolean = false;
 
   //For graphical takeoff need to create id for annotation mapping
   private estimateLineItemId = Guid.create().toString();
@@ -168,9 +172,13 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
       this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
     });
+
     this.stateService.currentAnnotation$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
+
+    this.stateService.userId$.pipe(take(1)).subscribe((result) => (this.userId = result));
+    this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
   }
 
   ngAfterViewInit() {
@@ -236,6 +244,12 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     this.takeoffWbsService.setWbsPropertiesForLineItem(customLineItem, wbsNodes);
 
     if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+      if (!this.currentAnnotation.user) {
+        this.currentAnnotation.user = {
+          id: this.userId,
+          name: this.userName,
+        };
+      }
       if (this.generateAutomaticFittings) {
         this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
       } else {
@@ -253,6 +267,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
     } else {
+      this.shouldSaveAnnotation = this.annotationGroupId != null ? true : false;
       this.estimateTakeoffFacade.createLineItem(customLineItem);
     }
   }
@@ -390,7 +405,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
-        this.takeoffCommitSuccess.emit();
+        this.takeoffCommitSuccess.emit({ shouldSaveAnnotation: this.shouldSaveAnnotation });
         this.resetPanel();
         this.closePanel();
       });
@@ -399,13 +414,18 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   private startTakeoffCommitFailureStream() {
     this.estimateTakeoffFacade.isLineItemError$
       .pipe(
-        filter((failed) => failed),
-        take(1),
+        withLatestFrom(this.stateService.isDevAddTakeoffSagaEnabled$),
+        filter(([error, _]) => this.isOpen && !!error),
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
         this.showBusy = false;
         this.isSubmitted = false;
+
+        if (this.isDevAddTakeoffSagaEnabled) {
+          //retry the current takeoff in case of an error
+          this.estimateTakeoffFacade.retryStateForSagaTakeoff();
+        }
       });
   }
 }
