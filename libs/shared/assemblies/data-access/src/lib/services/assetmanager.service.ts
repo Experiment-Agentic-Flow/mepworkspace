@@ -12,7 +12,18 @@ export class AssetManagerService {
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
   createAssembly() {
+    this.assetManager.createAssembly();
     return from(this.assetManager.createAssembly());
+  }
+
+  subscribeToEventsAfterCreateAssembly() {
+    this.assetManager.subscribeItemInserted((item) => {
+      console.log(item);
+    });
+
+    this.assetManager.subscribeItemDeleted((id) => {
+      console.log(id);
+    });
   }
 
   addItem(topazItem: TopazItem, item: AssemblyItem, metadata?: Map<string, string> | undefined) {
@@ -52,5 +63,10 @@ export class AssetManagerService {
 
   async fitGridToView() {
     await this.assetManager.fitGridToView();
+  }
+
+  //clears the database and stops the notifications
+  clearInMemoryDatabase() {
+    this.assetManager.clearInMemoryDatabase();
   }
 }
