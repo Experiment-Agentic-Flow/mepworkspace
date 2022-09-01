@@ -40,7 +40,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       LICENSE_FEATURE_KEY,
       APPLICATION_SETTINGS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
-      //ASSEMBLIES_FEATURE_KEY
+      ASSEMBLIES_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
