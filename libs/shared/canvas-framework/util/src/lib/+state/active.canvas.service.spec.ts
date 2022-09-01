@@ -1,15 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { MockService } from 'ng-mocks';
 import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { CanvasManager } from '../..';
 import { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import { ActiveCanvasService } from './active.canvas.service';
 
 describe('ActiveCanvasService', () => {
   let activeCanvasService: ActiveCanvasService;
   beforeEach(() => {
-    spyOn(CallbackHandler, 'invokeDeleteAnnotationCallBack');
+    spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
 
     activeCanvasService = TestBed.inject(ActiveCanvasService);
   });
@@ -198,7 +200,7 @@ describe('ActiveCanvasService', () => {
 
       activeCanvasService.cancelRun(false);
 
-      expect(CallbackHandler.invokeDeleteAnnotationCallBack).toHaveBeenCalledWith({ groupId: 'multi-page-group-id' });
+      expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalledWith({ groupId: 'multi-page-group-id' });
     });
 
     it('should NOT invoke delete annotation callback if a multi-page run in progress is NOT new', () => {
@@ -209,7 +211,7 @@ describe('ActiveCanvasService', () => {
 
       activeCanvasService.cancelRun(false);
 
-      expect(CallbackHandler.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
     });
 
     it('should NOT invoke delete annotation callback if a multi-page run is NOT in progress', () => {
@@ -217,7 +219,7 @@ describe('ActiveCanvasService', () => {
 
       activeCanvasService.cancelRun(false);
 
-      expect(CallbackHandler.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
+      expect(CallbackInvoker.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
     });
   });
 
@@ -252,4 +254,27 @@ describe('ActiveCanvasService', () => {
       });
     });
   });
+
+  describe('whenCanvasManagerIsInitialized', () => {
+    it('should only call the given callback when canvas manager is initialized', () => {
+      activeCanvasService.resetInitializedCanvasManager();
+
+      const callback = jasmine.createSpy('callback');
+      activeCanvasService.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).not.toHaveBeenCalled();
+
+      activeCanvasService.setInitializedCanvasManager();
+      expect(callback).toHaveBeenCalled();
+    });
+
+    it('should only call the given callback immediately if canvas manager is already initialized', () => {
+      activeCanvasService.setInitializedCanvasManager();
+
+      const callback = jasmine.createSpy('callback');
+      activeCanvasService.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).toHaveBeenCalled();
+    });
+  })
 });

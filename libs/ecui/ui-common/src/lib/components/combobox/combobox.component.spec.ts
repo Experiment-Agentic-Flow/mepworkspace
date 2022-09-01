@@ -1,12 +1,12 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule } from "@angular/material/icon";
+import { MatIcon, MatIconModule } from "@angular/material/icon";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
 import { ComboBoxComponent, BaseComboComponent } from "./combobox.component";
 import { EventEmitter, SimpleChange } from "@angular/core";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ComboHelper } from "./base-combo.component";
 import { KeyboardEventKey } from '../common/keyboard';
 
@@ -18,7 +18,16 @@ describe(ComboBoxComponent.name, () => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule],
       declarations: [ComboBoxComponent]
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -94,6 +103,10 @@ describe(ComboBoxComponent.name, () => {
     component.disabled = false;
     component.onClick();
     expect(component.visible).toBeTruthy();
+
+    component.visible = true;
+    component.disabled = false;
+    component.onClick();
   });
 
   it('onFocusOut', () => {
@@ -171,9 +184,14 @@ describe(ComboBoxComponent.name, () => {
     expect(component.source).toBeDefined();
     expect(component.selectedItem).toBe(component.source[3]);
 
-    component.keyIndex = 2;
+    component.keyIndex = 1;
     component.topIndex = 1;
     component.scrollHeight = 1;
+    component.onItemKeyDown(event);
+    component.keyIndex = undefined;
+    component.onItemKeyDown(event);
+    component.keyIndex = 2;
+    component.topIndex = 1;
     component.onItemKeyDown(event);
     expect(component.source).toBeDefined()
   });
@@ -181,9 +199,13 @@ describe(ComboBoxComponent.name, () => {
   it('should work with onItemKeyDown using Up key with defined keyIndex', () => {
     component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
     component.keyIndex = 1;
-    component.topIndex = undefined;
+    component.topIndex = 1;
     const event = { key: KeyboardEventKey.ArrowUp, preventDefault: () => { } } as KeyboardEvent;
     component.onItemKeyDown(event);
+    component.keyIndex = 2;
+    component.topIndex = 1;
+    component.onItemKeyDown(event);
+    component.onClickIcon();
     expect(component.source).toBeDefined();
   });
 

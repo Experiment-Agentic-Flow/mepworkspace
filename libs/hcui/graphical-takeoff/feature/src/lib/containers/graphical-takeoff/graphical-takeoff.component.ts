@@ -14,11 +14,13 @@ import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -53,15 +55,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAutomaticFittings: boolean;
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
-  isDevAddTakeoffSagaEnabled: boolean;
+  isDevAddTakeoffSagaEnabled: boolean = false;
   isAutoFittingsToggled: boolean;
   estimateLineItem: EstimateLineItem;
+  userId: string;
 
   constructor(
     private stateService: StateService,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private navigationFacade: NavigationFacade,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     this.stateService.selectedDrawing$
       .pipe(
@@ -123,9 +127,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.setupSaveAnnotations();
-    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
-      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
-    });
 
     this.stateService.isAutoFittingsToggled$.pipe(takeWhile(() => this.alive)).subscribe((isAutoFittingsToggled) => {
       this.isAutoFittingsToggled = isAutoFittingsToggled;
@@ -138,6 +139,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe((lineItem) => {
         this.estimateLineItem = cloneDeep(lineItem);
+      });
+
+    combineLatest([this.stateService.isDevAddTakeoffSagaEnabled$, this.stateService.selectedEstimateId$, this.stateService.userId$])
+      .pipe(
+        take(1),
+        filter(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => isDevAddTakeoffSagaEnabled)
+      )
+      .subscribe(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => {
+        this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSagaEnabled;
+        this.userId = userId;
+        this.takeoffOrchestratorFacade.createTakeoffHubConnection(selectedEstimateId, userId);
       });
   }
 
@@ -321,11 +333,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isTakeoffPanelOpen$.next(isOpen);
   }
 
-  onTakeoffCommitted() {
-    if (
-      !this.isDevAddTakeoffSagaEnabled ||
-      (this.isAutoFittingsToggled && this.estimateLineItem.measureType === ItemMeasureType.Length)
-    ) {
+  onTakeoffCommitted(eventArgs: TakeoffCommittedEventArgs) {
+    if (eventArgs.shouldSaveAnnotation) {
       this.graphicalTakeoffFacade.saveAnnotations();
     }
     this.setQuantityFieldAsReadOnly(false);
@@ -472,6 +481,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.isDevAddTakeoffSagaEnabled) {
+      this.takeoffOrchestratorFacade.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+    }
+
     this.alive = false;
     /*
         -- When you on mid of canvas changes and refresh page

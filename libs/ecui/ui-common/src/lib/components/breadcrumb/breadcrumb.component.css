@@ -11,3 +11,9 @@
 .crumb-width {
     max-width: 600px;
 }
+
+.crumb-color {
+    cursor: pointer;
+    font-weight: 400;
+    color: #217cbb
+}

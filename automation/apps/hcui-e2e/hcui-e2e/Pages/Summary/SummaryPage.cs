@@ -1,11 +1,9 @@
 using hcui_e2e.TestData.Summary;
 using MEP.automation.core;
-using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 
 namespace hcui_e2e.Pages.Summary
 {
@@ -19,6 +17,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byAllRowsInSummaryGrid = By.TagName("tr");
     private By _byGridCellInputBox = By.CssSelector("div.dx-texteditor-input-container > input");
     private By _byFooterRow = By.CssSelector("#mepGrid > div > div.dx-datagrid-total-footer > div > table > tbody > tr");
+    private By _byCellEditor = By.XPath("div[@class^='dx-editor-cell']");
 
     private IWebElement _summaryGrid => WebDriver.FindElement(By.Id("summaryGrid"));
     private IWebElement _summaryDataTable => _summaryGrid.FindElement(_bySummaryDataTable);
@@ -48,7 +47,7 @@ namespace hcui_e2e.Pages.Summary
       SummaryGridData ukSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[2];
       SummaryGridData chSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[3];
       SummaryGridData naElecAssembliesSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[4];
-      Thread.Sleep(3000);             //HON-16962
+   
       ActionsHelper.Click(_getByForRequiredColumn(column), this._getRequiredField(rowNumber, column));
 
       switch (scenarioRegionIndustry)
@@ -59,7 +58,14 @@ namespace hcui_e2e.Pages.Summary
           break;
         case "USElec":
         case "CAElec":
-          ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, naElecSummaryColumns.EditedNetPrice + Keys.Enter);
+          if(column == SummaryGridColumns.discountMultiplier)
+          {
+            ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, naElecSummaryColumns.EditedDiscountMultiplier + Keys.Enter);
+          }
+          else if (column == SummaryGridColumns.netPrice)
+          {
+            ActionsHelper.ClearAndSendKeys(_byGridCellInputBox, _gridCellInputBox, naElecSummaryColumns.EditedNetPrice + Keys.Enter);
+          }
           break;
         case "UKMech":
         case "UKElec":
@@ -72,10 +78,12 @@ namespace hcui_e2e.Pages.Summary
         default:
           break;
       }
+      WaitHelper.WaitUntilElementStalenessOf(_gridCellInputBox);
     }
+
     public string GetGridCellValue(int rowNumber, SummaryGridColumns column)
     {
-      Thread.Sleep(2000);                                     ////HON-16962
+      WaitHelper.WaitUntilElementIsInvisible(_byCellEditor);
       return this._getRequiredField(rowNumber, column).Text;
     }
     public string TotalPriceOnFooter()
@@ -91,7 +99,6 @@ namespace hcui_e2e.Pages.Summary
       SummaryGridData chSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[2];
       SummaryGridData ukSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[3];
       SummaryGridData naElecAssembliesSummaryColumns = JsonConvert.DeserializeObject<List<SummaryGridData>>(summaryData)[4];
-      Thread.Sleep(2000);
 
       switch (scenarioRegionIndustry)
       {
@@ -112,7 +119,7 @@ namespace hcui_e2e.Pages.Summary
           break;
         case "USElec":
         case "CAElec":
-          if (column == SummaryGridColumns.UpdatedDM)
+          if (column == SummaryGridColumns.UpdatedDM )
           {
             expectedColumnValue = naElecSummaryColumns.UpdatedDM;
           }
@@ -123,6 +130,50 @@ namespace hcui_e2e.Pages.Summary
           else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooter)
           {
             expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceOnFooter;
+          }
+          else if (column == SummaryGridColumns.UpdatedDMCI)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedDMCI;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceCI)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceCI;
+          }
+          else if (column == SummaryGridColumns.UpdatedNPCI)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedNPCI;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceNPCI)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceNPCI;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooterNPCI)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceOnFooterNPCI;
+          }
+          else if (column == SummaryGridColumns.UpdatedNP)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedNP;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceNP)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceNP;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooterNP)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceOnFooterNP;
+          }
+          else if (column == SummaryGridColumns.UpdatedANP)
+          {
+            expectedColumnValue = naElecAssembliesSummaryColumns.UpdatedANP;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceANP)
+          {
+            expectedColumnValue = naElecAssembliesSummaryColumns.UpdatedTotalPriceANP;
+          }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooterANP)
+          {
+            expectedColumnValue = naElecAssembliesSummaryColumns.UpdatedTotalPriceOnFooterANP;
           }
           break;
         case "UKMech":

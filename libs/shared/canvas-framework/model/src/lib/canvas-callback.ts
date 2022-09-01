@@ -9,7 +9,6 @@ export enum CANVAS_CALLBACK_NAME {
   activateSplitModeCallback = 'activateSplitModeCallback',
   addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
   annotationsExtracted = 'annotationsExtracted',
-  annotationsLoadedCallback = 'annotationsLoadedCallback',
   AutoCountAreaCallBack = 'AutoCountAreaCallBack',
   calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
   calibrationCompleteCallBack = 'calibrationCompleteCallBack',
@@ -49,7 +48,6 @@ export enum CANVAS_CALLBACK_NAME {
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
   toggleDebugToolsCallback = 'toggleDebugToolsCallback',
   toolChangedCallBack = 'toolChangedCallBack',
-  unloadAnnotationsCallback = 'unloadAnnotationsCallback',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
   updateCountCallback = 'updateCountCallback',
 }

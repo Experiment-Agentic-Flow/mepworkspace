@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  ActionType,
   Annotation,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   DescriptionByTakeoffIds,
   MultiPageRunProperties,
   TakeOffIdsByDrawingId,
@@ -224,15 +226,50 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('toggleCanvasRefresh', () => {
-    it('should dispatch an action to change the canvas refresh behavior', () => {
+  describe('saveAnnotationGroupsByAction', () => {
+    it('should dispatch an action to save a split annotation group if action type is split', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroups = [
+        { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: ActionType.split },
+      ] as AnnotationGroupSaveObject[];
 
-      subject.toggleCanvasRefresh(true);
+      subject.saveAnnotationGroupsByAction(annotationGroups);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleCanvasRefresh(true));
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.splitSaveAnnotationGroups(annotationGroups));
+    });
+
+    it('should dispatch an action to save a merge annotation group if action type is merge', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const annotationGroups = [
+        { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: ActionType.merge },
+      ] as AnnotationGroupSaveObject[];
+
+      subject.saveAnnotationGroupsByAction(annotationGroups);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.mergeSaveAnnotationGroups(annotationGroups));
+    });
+
+    [
+      { actionType: ActionType.addPoint },
+      { actionType: ActionType.linkedViewDelete },
+      { actionType: ActionType.linkedViewUpdate },
+    ].forEach((testCase) => {
+      it(`should dispatch an action to save annotation group if action type is ${testCase.actionType}`, () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const subject = TestBed.inject(AnnotationsFacade);
+        const annotationGroups = [
+          { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: testCase.actionType },
+        ] as AnnotationGroupSaveObject[];
+
+        subject.saveAnnotationGroupsByAction(annotationGroups);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroups(annotationGroups));
+      });
     });
   });
 
@@ -431,11 +468,11 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('annotationType$', () => {
+  describe('annotationGroupType$', () => {
     it('should return current annotation Type', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getAnnotationType) {
+        if (selector === annotationsQuery.getAnnotationGroupType) {
           return of('test-type');
         }
         return EMPTY;
@@ -444,7 +481,7 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       const emits = [];
-      subject.annotationType$.subscribe((result) => emits.push(result));
+      subject.annotationGroupType$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual('test-type');
     });
   });
@@ -1122,6 +1159,20 @@ describe('AnnotationsFacade', () => {
 
       subject.selectedAnnotationColorChanged(annotationProperty, color);
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.annotationColorChanged(annotationProperty, color));
+    });
+  });
+
+  describe('updateAnnotationProperties', () => {
+    it('should dispatch updateAnnotationProperties', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.updateAnnotationProperties({ groupId: 'test-group-id', baseFill: 'pink' });
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.updateAnnotationProperties({ groupId: 'test-group-id', baseFill: 'pink' })
+      );
     });
   });
 });

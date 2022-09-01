@@ -1,4 +1,4 @@
-import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadFolders = createAction('[Assemblies] Load Folders', props<{ parentFolderId: string }>());
@@ -35,6 +35,16 @@ export const addAssemblyItemSuccess = createAction(
 );
 export const addAssemblyItemFailure = createAction('[Assemblies] AddAssemblyItemFailure', props<{ error: any }>());
 
+export const deleteAssemblyItem = createAction('[Assemblies] DeleteAssemblyItem', props<{ id: string }>());
+export const deleteAssemblyItemSuccess = createAction(
+  '[Assemblies] DeleteAssemblyItemSuccess',
+  props<{ id: string }>()
+);
+export const deleteAssemblyItemFailure = createAction(
+  '[Assemblies] DeleteAssemblyItemFailure',
+  props<{ error: any }>()
+);
+
 export const loadAssemblyItems = createAction(
   '[Assemblies] LoadAssemblyItems',
   props<{ selectedAssemblyId: string }>()
@@ -56,3 +66,13 @@ export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Succ
 export const deleteFolderFailure = createAction('[Assemblies] Delete Folder Failure', props<{ error: any }>());
 
 export const selectFolder = createAction('[Assemblies] Select Folder', props<{ folder: AssemblyFolder }>());
+
+export const resetError = createAction('[Assemblies] Reset error');
+
+export const selectAssembly = createAction('[Assemblies] Select Assembly', props<{ assembly: Assembly }>());
+
+export const createAssembly = createAction('[Assemblies] Create Assembly');
+
+export const saveAssembly = createAction('[Assemblies] Save Assembly', props<{ folderName: string }>());
+export const saveAssemblySuccess = createAction('[Assemblies] Save Assembly Success');
+export const saveAssemblyFailure = createAction('[Assemblies] Save Assembly Failure', props<{ error: any }>());

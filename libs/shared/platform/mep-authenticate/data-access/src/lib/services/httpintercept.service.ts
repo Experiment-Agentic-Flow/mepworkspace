@@ -41,7 +41,7 @@ export class HttpInterceptService implements HttpInterceptor {
 
     return next.handle(finalRequest).pipe(
       catchError((err) => {
-        if (!(err instanceof HttpErrorResponse && err.status === 401)) {
+        if (!(err instanceof HttpErrorResponse && (err.status === 401  || err.status === 400))) {
           this.logsFacade.saveLog(err.message, 'error');
         }
         return throwError(err);

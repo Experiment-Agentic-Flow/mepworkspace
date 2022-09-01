@@ -2,9 +2,9 @@ Feature: Navigate to Closeout
 	Happy path workflow to Closeout
 
 Scenario: Navigate to Closeout
-	Given the user for <regionIndustry> has logged in
-	And the user has created an estimate in a project
-	When the user clicks on Closeout link
+	Given the estimator for <regionIndustry> has logged in
+	And the estimator has created an estimate in a project
+	When the estimator clicks on Closeout link
 	Then closeout page is displayed
 
 	Examples:

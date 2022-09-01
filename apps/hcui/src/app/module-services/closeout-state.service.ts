@@ -6,7 +6,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';

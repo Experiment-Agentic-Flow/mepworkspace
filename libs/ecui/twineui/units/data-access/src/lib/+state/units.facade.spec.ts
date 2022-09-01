@@ -143,35 +143,24 @@ describe('UnitsFacade', () => {
       facade = TestBed.inject(UnitsFacade);
     });
 
-    it('loadAllUnitOfMeasureAndMetadata should dispatch appropriate action', async done => {
-      try {
+    it('loadAllUnitOfMeasureAndMetadata should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.loadAllUnitOfMeasureAndMetadata();
         expect(dispatchSpy).toHaveBeenCalledWith(new LoadUnitOfMeasureAndMetadata());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('createUnit should dispatch appropriate action', async done => {
-      try {
+    it('createUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         const unit = createUnits('Product-AAA');
         facade.createUnit(unit);
         expect(dispatchSpy).toHaveBeenCalledWith(new CreateUnit(unit));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('editUnit should dispatch appropriate action', async done => {
-      try {
+    it('editUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
@@ -179,114 +168,70 @@ describe('UnitsFacade', () => {
         const patch = new JsonPatch();
         facade.editUnit(unit, patch);
         expect(dispatchSpy).toHaveBeenCalledWith(new UnitEdit(unit, patch));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('deleteUnit should dispatch appropriate action', async done => {
-      try {
+    it('deleteUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.deleteUnit('2');
         expect(dispatchSpy).toHaveBeenCalledWith(new DeleteUnit('2'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearCreatedUnit should dispatch appropriate action', async done => {
-      try {
+    it('clearCreatedUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearCreatedUnit();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedUnit());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearUpdatedUnit should dispatch appropriate action', async done => {
-      try {
+    it('clearUpdatedUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearUpdatedUnit();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedUnit());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('restoreUnit should dispatch appropriate action', async done => {
-      try {
+    it('restoreUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.restoreUnit('2');
         expect(dispatchSpy).toHaveBeenCalledWith(new RestoreUnit('2'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearUnits should dispatch appropriate action', async done => {
-      try {
+    it('clearUnits should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearUnits();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearUnits());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearUnitsError should dispatch appropriate action', async done => {
-      try {
+    it('clearUnitsError should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearUnitsError();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearUnitsError());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearDeletedUnit should dispatch appropriate action', async done => {
-      try {
+    it('clearDeletedUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearDeletedUnit();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearDeletedUnit());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
-    it('clearRestoredUnit should dispatch appropriate action', async done => {
-      try {
+    it('clearRestoredUnit should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearRestoredUnit();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearRestoredUnit());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
   });
 });

@@ -3,8 +3,8 @@ Feature: DeleteSubContractors
 
 @Ignore
 Scenario: Ensure the final pricing sub-total and total are correct after quote is deleted
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote
@@ -26,8 +26,8 @@ Scenario: Ensure the final pricing sub-total and total are correct after quote i
 
 @Ignore
 Scenario: Ensure the final pricing sub-total and total are correct after sub-contractor group is deleted
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote
@@ -49,8 +49,8 @@ Scenario: Ensure the final pricing sub-total and total are correct after sub-con
 
 @Ignore
 Scenario: Ensure sub-contractor subtotal and total are correct in final pricing when deleting tax, overhead and markup
-  Given the user for <regionIndustry> has logged in
-  And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate in a project
 	And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote

@@ -51,12 +51,16 @@ export class AnnotationObjectInfo {
     }
 
     const { groupType } = obj;
+
     switch (estimatingGroupType) {
       case GROUP_TYPE.connectedLine: {
         return groupType === GROUP_TYPE.connectedLine;
       }
       case GROUP_TYPE.pointGroup: {
         return groupType === GROUP_TYPE.pointGroup || groupType === GROUP_TYPE.searchResults;
+      }
+      case GROUP_TYPE.areaAnnotation: {
+        return groupType === GROUP_TYPE.areaAnnotation;
       }
       default: {
         return false;
@@ -77,15 +81,15 @@ export class AnnotationObjectInfo {
   }
 
   private getCountableAnnotationsByGroupTypes(annotations: Annotation[]): Annotation[] {
-    const potentialCountedAnnoations = [];
+    const potentialCountedAnnotations = [];
 
-    annotations.forEach((annoation) => {
-      if (annoation.type !== AnnotationsConstants.TYPE.circleReview && this.isPotentialCount(annoation)) {
-        potentialCountedAnnoations.push(annoation);
+    annotations.forEach((annotation) => {
+      if (annotation.type !== AnnotationsConstants.TYPE.circleReview && this.isPotentialCount(annotation)) {
+        potentialCountedAnnotations.push(annotation);
       }
     });
 
-    return potentialCountedAnnoations;
+    return potentialCountedAnnotations;
   }
 
   public getCountableAnnotationsForGroups(annotationGroups: AnnotationGroup[]) {

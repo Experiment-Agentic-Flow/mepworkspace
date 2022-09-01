@@ -3,8 +3,8 @@ Feature: EditSubContractors
 
 @Ignore
 Scenario: Edit values for existing quote
-  Given the user for <regionIndustry> has logged in 
-	And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in 
+	And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote
@@ -26,8 +26,8 @@ Scenario: Edit values for existing quote
 
 @Ignore
 Scenario: Edit by adding a new quote without using it
-  Given the user for <regionIndustry> has logged in 
-	And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in 
+	And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote
@@ -49,8 +49,8 @@ Scenario: Edit by adding a new quote without using it
 
 @Ignore
 Scenario: Edit by switching between two quotes
-  Given the user for <regionIndustry> has logged in 
-	And the user has created an estimate in a project
+  Given the estimator for <regionIndustry> has logged in 
+	And the estimator has created an estimate in a project
   And the estimator has selected to continue without drawing
   And the estimator adds a new sub-contractor group
   And the estimator adds values for a new quote

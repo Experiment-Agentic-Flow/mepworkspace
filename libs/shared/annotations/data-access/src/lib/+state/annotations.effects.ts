@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanvasCommandRequest, linePatternMap } from '@hcworkspace/data-models/estimate-models';
 import {
   AnnotationGroup,
+  AnnotationPropertiesToUpdate,
   MultiPageRunProperties,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId
@@ -15,7 +16,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -141,7 +142,7 @@ export class AnnotationsEffects {
 
   loadAnnotationsForDrawing$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.loadDrawingAnnotations),
-    concatMap(action => {
+    switchMap(action => {
       return this.annotationsService.loadAnnotationsForDrawing(action.payload).pipe(
         map((annotations: AnnotationGroup[]) => {
           return AnnotationActions.loadDrawingAnnotationsSuccess(annotations);
@@ -176,6 +177,7 @@ export class AnnotationsEffects {
     concatMap(action => {
       return this.annotationsService.deleteAnnotationGroupById(action.payload).pipe(
         map(() => {
+          this.stateService.notifyActiveAnnotationsUpdated();
           this.toastService.success(this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric'), 'success');
           return AnnotationActions.deleteAnnotationGroupByIdSuccess(action.payload);
         }),
@@ -186,13 +188,7 @@ export class AnnotationsEffects {
           );
         })
       )
-    }),
-    tap(() => {
-      if (this.enableDetachedWindow) {
-        this.stateService.notifyDetachedWindows();
-      }
-    }),
-    
+    })
   ));
 
   updateAnnotationGroup$ = createEffect(() => this.actions$.pipe(
@@ -208,6 +204,7 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
         map(() => {
+          this.stateService.notifyActiveAnnotationsUpdated();
           return AnnotationActions.updateAnnotationGroupSuccess(action.payload);
         }),
         catchError(_ => {
@@ -234,6 +231,7 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
+          this.stateService.notifyActiveAnnotationsUpdated();
           return AnnotationActions.saveLinkedViewAnnotationsSuccess(action.payload);
         }),
         catchError(_ => {
@@ -248,6 +246,7 @@ export class AnnotationsEffects {
     concatMap((action) => {
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
+          this.stateService.notifyActiveAnnotationsUpdated();
           return AnnotationActions.deleteLinkedViewAnnotationsSuccess(action.payload);
         }),
         catchError(_ => {
@@ -270,6 +269,7 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
         map(_ => {
+          this.stateService.notifyActiveAnnotationsUpdated();
           return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);
         }),
         catchError(_ => {
@@ -294,6 +294,7 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
+          this.stateService.notifyActiveAnnotationsUpdated();
           return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
         }),
         catchError(_ => {
@@ -318,6 +319,8 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
+          this.stateService.notifyActiveAnnotationsUpdated();
+
           if (action.payload.length > 0) {
             this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.split.success'));
           }
@@ -348,6 +351,8 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
+          this.stateService.notifyActiveAnnotationsUpdated();
+
           if (action.payload.length > 0) {
             this.toastService.success(this.translocoService.translate('sharedAnnotationsDataAccess.merge.success'));
           }
@@ -431,6 +436,15 @@ export class AnnotationsEffects {
     })
   ));
 
+  updateAnnotationProperties$ = createEffect(() =>  this.actions$.pipe(
+    ofType(AnnotationActions.updateAnnotationProperties),
+    concatMap((action) => {
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateAnnotationProperties, action.payload);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ))
+
   annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationStyleChanged),
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
@@ -443,18 +457,13 @@ export class AnnotationsEffects {
         pointStyle: circleStyle,
         pointColor: baseVertexStroke,
         pointSize: radius,
-        highlighterColor,
-        highlighterWidth,
-        transparency,
         pointText,
         opacity
       } = selectedStyle;
 
       const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
-      const commandArgs = {
+      const commandArgs: AnnotationPropertiesToUpdate = {
         groupId: selectedAnnotation.id,
-        highlighterColor,
-        highlighterWidth,
         strokeWidth,
         baseVertexStroke,
         baseFill,
@@ -464,13 +473,11 @@ export class AnnotationsEffects {
         circleStyle,
         radius,
         opacity,
-        transparency,
         pointText,
         symbolPointId: selectedStyle.symbolPointId
       };
-      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
-      command.executeImmediately = true;
-      return of(AnnotationActions.setActiveCanvasCommand(command));
+
+      return of(AnnotationActions.updateAnnotationProperties(commandArgs));
     })
   ));
 
@@ -601,6 +608,7 @@ export class AnnotationsEffects {
         .setAnnotationsVisibilityByTakeoffId(action.takeOffIdsByDrawingIds, action.isVisible)
         .pipe(
           map((takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[]) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.setAnnotationsVisibilityByTakeoffIdSuccess({
               takeOffIdsByDrawingIds,
               isVisible,
@@ -625,6 +633,7 @@ export class AnnotationsEffects {
         .setAnnotationsVisibilityByGroupIds(action.groupIds, action.isVisible)
         .pipe(
           map((groupIds: string[]) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.setAnnotationsVisibilityByGroupIdsSuccess({
               groupIds,
               isVisible,
@@ -692,6 +701,7 @@ export class AnnotationsEffects {
             const oldDrawingId = action.revisedDrawingId;
             return this.annotationsService.cloneAndUnlinkAnnotations(newDrawingId, oldDrawingId).pipe(
               map(() => {
+                this.stateService.notifyActiveAnnotationsUpdated();
                 return AnnotationActions.cloneAndUnlinkAnnotationsSuccess();
               }),
               catchError(_ => {
@@ -735,6 +745,7 @@ export class AnnotationsEffects {
         .unlinkTakeoffs(action.unlinkTakeoffIds)
         .pipe(
           map((unlinkTakeoffIds: UnlinkTakeoffId[]) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds });
           }),
           catchError((_) => {
@@ -751,6 +762,7 @@ export class AnnotationsEffects {
         return this.annotationsService.updateDescriptionByTakeoffIds(action.payload).pipe(
           map((success: Boolean) => {
             if (success) {
+              this.stateService.notifyActiveAnnotationsUpdated();
               return AnnotationActions.updateDescriptionsByTakeoffIdsSuccess(action.payload);
             } else {
               return AnnotationActions.updateDescriptionsByTakeoffIdsError();

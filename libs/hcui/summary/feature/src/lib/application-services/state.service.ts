@@ -4,7 +4,7 @@ import { Contact, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-m
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/model';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 

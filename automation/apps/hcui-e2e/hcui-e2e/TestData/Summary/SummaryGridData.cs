@@ -21,5 +21,20 @@ namespace hcui_e2e.TestData.Summary
     public string UpdatedDM { get; set; }
     public string UpdatedTotalPrice { get; set; }
     public string UpdatedTotalPriceOnFooter { get; set; }
+    public string UpdatedDMCI { get; set; }
+    public string UpdatedTotalPriceCI { get; set; }
+    public string UpdatedTotalPriceOnFooterCI { get; set; }
+    public string EditedDiscountMultiplier { get; set; }
+    public string UpdatedNPCI { get; set; }
+    public string UpdatedTotalPriceNPCI { get; set; }
+    public string UpdatedTotalPriceOnFooterNPCI { get; set; }
+    public string UpdatedNP { get; set; }
+    public string UpdatedTotalPriceNP { get; set; }
+    public string UpdatedTotalPriceOnFooterNP { get; set; }
+    public string UpdatedANP { get; set; }
+    public string UpdatedTotalPriceANP { get; set; }
+    public string UpdatedTotalPriceOnFooterANP { get; set; }
+    public string discountMultiplierNegative { get; set; }
+
   }
 }

@@ -2,7 +2,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM, Item as CLItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -16,7 +16,6 @@ import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { LibraryData as LibraryDataVM, CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
 import {
   Item as ItemVM,
-  MockCostLibraryItemService,
   CostLibraryItemService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ElementRef, SimpleChange } from '@angular/core';
@@ -32,7 +31,7 @@ import {
   TrackableChangeUpdate,
   UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { RowHelperColors, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
@@ -45,6 +44,25 @@ describe(ItemRowContainerComponent.name, () => {
   let fixture: ComponentFixture<ItemRowContainerComponent>;
   const descriptionText = 'Concrete Slab';
   
+  const costLibraryItemServiceStub = <any>{
+    delete: () => {},
+    update(id, patch) {
+      return of([]);
+    },
+    restore(id) {
+      return of(`${id}/restore`);
+    },
+    downloadImage(id) {
+      return of('');
+    },
+    uploadImageAndUpdateDomain(){
+      return of('1');
+    },
+    deleteImage(){
+      return of(true);
+    }
+  };
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [
@@ -59,10 +77,19 @@ describe(ItemRowContainerComponent.name, () => {
       ],
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }
       ]
-    })
-    .compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -256,12 +283,17 @@ describe(ItemRowContainerComponent.name, () => {
     comp.memoFieldChange();
 
     comp.itemRow.memo = 'test note';
-    spyOn(comp.fieldChanged, 'emit');
-    comp.itemService = (new MockCostLibraryItemService() as unknown) as CostLibraryItemService;
-    const itemservice = TestBed.inject(CostLibraryItemService);
-    const spy = spyOn(itemservice, 'update').and.returnValue(throwError('error') as any);
+    const spy1 = spyOn(comp.fieldChanged, 'emit');
     comp.memoFieldChange();
-    expect(comp.fieldChanged.emit).toHaveBeenCalled();
+
+    comp.itemService = costLibraryItemServiceStub;
+    const itemservice = TestBed.inject(CostLibraryItemService);
+    let updatespy = spyOn(itemservice, 'update').and.returnValue(throwError(undefined));
+    comp.memoFieldChange();
+
+    updatespy.and.returnValue(throwError('error'));
+    comp.memoFieldChange();
+    expect(spy1).not.toHaveBeenCalled();
     expect(comp.showSnackbar).toBeTruthy();
   });
 
@@ -390,6 +422,9 @@ describe(ItemRowContainerComponent.name, () => {
     comp.onMouseEnter();
     expect(comp.bgColor).toBe(RowHelperColors.hover);
 
+    expect(comp.itemRow.isNewRow).toBeFalsy();
+    comp.expanded = new Expanded();
+    comp.expanded.itemRow = undefined;
     comp.onExpandCollapseClick();
     expect(comp.bgColor).toBe(RowHelperColors.default);
   });
@@ -412,8 +447,29 @@ describe(ItemRowContainerComponent.name, () => {
     // Expand
     comp.onExpandCollapseClick();
     expect(comp.expanded.itemRow).toBeDefined();
+    expect(comp.bgColor).toBe(RowHelperColors.default);
 
     // Collapse
+    comp.onExpandCollapseClick();
+    expect(comp.expanded.itemRow).toBeNull();
+
+    document.querySelector = jasmine.createSpy("spy").and.returnValue(document.createElement('file'));
+    comp.file = new File(new Array('hi'), 'NewFile.doc');
+    comp.onExpandCollapseClick();
+    expect(comp.expanded.itemRow).toBeDefined();
+
+    comp.tabsComp = new TabsComponent();
+    let tab = new TabComponent(new TabsComponent);
+    comp.tabsComp.tabs = [tab, new TabComponent(new TabsComponent)];
+    comp.onExpandCollapseClick();
+    expect(comp.expanded.itemRow).toBeNull();
+
+    comp.file = undefined;
+    comp.onExpandCollapseClick();
+    expect(comp.expanded.itemRow).toBeDefined();
+
+    comp.tabsComp.tabs[0].active = true;
+    comp.tabsComp.tabs = [tab, new TabComponent(new TabsComponent)];
     comp.onExpandCollapseClick();
     expect(comp.expanded.itemRow).toBeNull();
   });
@@ -488,11 +544,25 @@ describe(ItemRowContainerComponent.name, () => {
     comp.tabsComp.selectTab(comp.tabsComp.tabs[1]);
     comp.onResize();
     expect(comp.expanded.isExpanded).toBe(true);
+    
+    comp.tabsComp = undefined;
+    comp.onResize();
+    expect(comp.expanded.isExpanded).toBe(true);
+
+    comp.tabsComp = new TabsComponent();
+    comp.onResize();
 
     // Else part
     comp.expanded.itemRow = undefined;
     comp.onResize();
     expect(comp.expanded.isExpanded).toBe(false);
+
+    comp.tabsComp = undefined;
+    comp.onResize();
+    expect(comp.expanded.isExpanded).toBe(false);
+
+    comp.tabsComp = new TabsComponent();
+    comp.onResize();
   });
 
   it('on Resize tab', () => {
@@ -525,11 +595,19 @@ describe(ItemRowContainerComponent.name, () => {
     costCenter.order = 1;
     costCenter.id = '1';
     costCenter.libraryId = '1';
+    expect(comp.allCostsCentersAreUnselected).toBe(false);
+
     comp.itemRow.collections.costCenters.push(costCenter);
 
     expect(comp.itemRow.collections.costCenters.length).toBeGreaterThan(0);
     expect(comp.allCostsCentersAreUnselected).toBe(false);
 
+    
+    comp.itemRow.item = undefined;
+    expect(comp.allCostsCentersAreUnselected).toBe(false);
+
+    comp.itemRow.item = item;
+    expect(comp.allCostsCentersAreUnselected).toBe(false);
     comp.itemRow.loadItemRowCostItems([]);
 
     comp.itemRow.collections.costCenters = [];
@@ -554,6 +632,9 @@ describe(ItemRowContainerComponent.name, () => {
 
     expect(comp.menuItems[0].visible).toBe(true);
     // expect(comp.item.isNewlyAdded).toBe(true);
+
+    comp.updated$ = throwError("error");
+    comp.initFromUpdated();
 
     // Else part
     update.item = new ItemVM();
@@ -641,6 +722,14 @@ describe(ItemRowContainerComponent.name, () => {
     fieldItem = { itemRow: comp.itemRow, item: item, trackableChangeUpdate: trackableChangeUpdate };
     comp.itemFieldChanged(fieldItem);
     expect(comp.fieldChanged.emit).toHaveBeenCalled();
+
+    trackableChangeUpdate = new TrackableChangeUpdate("", TypeId.CostLibraryItem, "costTypes", "1");
+    fieldItem = { itemRow: comp.itemRow, item: item, trackableChangeUpdate: trackableChangeUpdate };
+    comp.expanded = new Expanded();
+    comp.expanded.itemRow = comp.itemRow;
+    comp.itemFieldChanged(fieldItem);
+    expect(comp.fieldChanged.emit).toHaveBeenCalled();
+
   });
 
   it('should expand on mouse enter', () => {
@@ -877,9 +966,12 @@ describe(ItemRowContainerComponent.name, () => {
   });
 
   it('Browse File on Tab key', () => {
+    document.querySelector = jasmine.createSpy('spy1').and.returnValue(document.createElement('file'));
+    const event = { stopImmediatePropagation: () => { } } as MouseEvent;
+    comp.onAddImageDivClick(event);
+
     comp.file = undefined;
     comp.imgSrc = 'test';
-    const event = { stopImmediatePropagation: () => { } } as MouseEvent;
     comp.onAddImageDivClick(event);
 
     //document.createElement('');
@@ -913,8 +1005,8 @@ describe(ItemRowContainerComponent.name, () => {
     comp.library.items = [itemVM];
     comp.file = 'file';
     const itemservice = TestBed.inject(CostLibraryItemService);
-    const spy = spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1') as any);
-    const spy1 = spyOn(itemservice, 'deleteImage').and.returnValue(of(true) as any);
+    spyOn(itemservice, 'uploadImageAndUpdateDomain').and.returnValue(of('1') as any);
+    spyOn(itemservice, 'deleteImage').and.returnValue(of(true) as any);
 
     // const fileInput = spyOn(comp.myFileInput.nativeElement, 'contains');
     // fileInput.and.returnValue(true);
@@ -930,11 +1022,16 @@ describe(ItemRowContainerComponent.name, () => {
     comp.setFile({ target: { files: file1 } });
     expect(comp.file).toBe(null);
     expect(comp.showSnackbar).toBeTruthy();
+  });
 
-    spy1.and.returnValue(throwError('error') as any);
+  it("on set File -error",()=>{
+    const event = { stopImmediatePropagation: () => { } } as MouseEvent;
+    const itemservice = TestBed.inject(CostLibraryItemService);
+    spyOn(itemservice, 'deleteImage').and.returnValue(throwError('error'));
+    document.querySelector = jasmine.createSpy('spy1').and.returnValue(document.createElement('file'));
+
     comp.fileRemove(event);
     expect(comp.showSnackbar).toBeTruthy();
-
   });
 
   it('should validate error on set File', () => {
@@ -974,18 +1071,50 @@ describe(ItemRowContainerComponent.name, () => {
     expect(comp.imageTabClick.emit).toHaveBeenCalled();
   });
 
-  afterAll(() => {
-    comp.ngOnDestroy();
-    TestBed.resetTestingModule();
-  });
+  it("should allow file Browse",()=>{
+    
+    document.querySelector = jasmine.createSpy("spy").and.returnValue(document.createElement('file'));
+    const event = { stopImmediatePropagation: () => { } } as MouseEvent;
+    let spy = spyOn(event, "stopImmediatePropagation");
+
+    comp.file = new File(new Array('hi'), 'NewFile.doc');
+    comp.fileBrowse(event);
+    expect(spy).not.toHaveBeenCalled();
+
+    comp.file = undefined;
+    comp.fileBrowse(event);
+    expect(spy).toHaveBeenCalled();
+
+  })
 
   it('should change text field', () => {
     const code = { newValue: "a", fieldName: "code" };
     comp.textFieldChanged(code);
     expect(comp.item.code).toBeDefined();
 
+    const name = { newValue: "a", fieldName: "name" };
+    comp.textFieldChanged(name);
+
     const description = { newValue: "a", fieldName: "description" };
     comp.textFieldChanged(description);
     expect(comp.item.description).toBeDefined();
+
   });
+
+  it("after Item created",()=>{
+    comp.imgSrc = 'NewFile.doc';
+    comp.itemWasCreated();
+
+    comp.imgSrc = 'NewFile.doc';
+    document.querySelector = jasmine.createSpy("spy").and.returnValue(document.createElement('file'));
+    comp.itemWasCreated();
+    expect(comp.file).toBeNull();
+    expect(comp.imgSrc).toEqual('');
+  });
+
+  afterAll(() => {
+    comp.ngOnDestroy();
+    TestBed.resetTestingModule();
+  });
+
 });

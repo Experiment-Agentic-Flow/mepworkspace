@@ -15,11 +15,11 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { EstimateGridComponent } from './estimate-grid.component';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 describe('EstimateGridComponent', () => {
-  const estimates : HcuiEstimate[] = [
+  const estimates: HcuiEstimate[] = [
     {
       id: 'abc',
       name: 'ekp',
@@ -30,7 +30,7 @@ describe('EstimateGridComponent', () => {
       dueDate: null,
       createdDate: null,
       firstDrawingThumbUri: 'string',
-      firstDrawingRotation:1,
+      firstDrawingRotation: 1,
       measurementSystem: null,
       laborUnits: null,
       priceUpdateAvailable: false,
@@ -43,8 +43,8 @@ describe('EstimateGridComponent', () => {
       status: 'Draft',
       contentLanguage: 'en',
       isModelBased: false,
-      subJobs:[],
-      version:1
+      subJobs: [],
+      version: 1,
     },
     {
       id: 'abcd',
@@ -56,7 +56,7 @@ describe('EstimateGridComponent', () => {
       dueDate: null,
       createdDate: null,
       firstDrawingThumbUri: 'string',
-      firstDrawingRotation:1,
+      firstDrawingRotation: 1,
       measurementSystem: null,
       laborUnits: null,
       priceUpdateAvailable: false,
@@ -69,9 +69,8 @@ describe('EstimateGridComponent', () => {
       status: 'Draft',
       contentLanguage: 'en',
       isModelBased: false,
-      subJobs:[]
-    }
-
+      subJobs: [],
+    },
   ];
 
   beforeEach(() => {
@@ -136,7 +135,10 @@ describe('EstimateGridComponent', () => {
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: MepConfirmationDialogService, useFactory: () => MockService(MepConfirmationDialogService, { deleteConfirmation() {} }) },
+        {
+          provide: MepConfirmationDialogService,
+          useFactory: () => MockService(MepConfirmationDialogService, { deleteConfirmation() {} }),
+        },
       ],
     }).compileComponents();
   });

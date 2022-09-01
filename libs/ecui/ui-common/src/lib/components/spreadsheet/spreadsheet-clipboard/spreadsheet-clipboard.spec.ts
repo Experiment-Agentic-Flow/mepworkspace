@@ -54,6 +54,12 @@ describe(SpreadsheetClipboard.name, () => {
     subject.addColumn(entryCol);
     subject.addCell(entryCell);
     subject.endClipboardChange();
+
+    
+    subject.addRow(entry, 'a');
+    subject.clipboardAsText = 'hello'
+    subject.addColumn(entryCol,'a');
+    subject.addCell(entryCell,'a');
   });
 
   it('should write to browser clipboard', (done) => {

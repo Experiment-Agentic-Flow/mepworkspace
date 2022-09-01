@@ -5,8 +5,8 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ToolsProvider, StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -18,6 +18,7 @@ import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
 import { NotificationsHandler } from './notifications.handler';
+import { DetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 
 describe('NotificationsHandler', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -32,6 +33,7 @@ describe('NotificationsHandler', () => {
   let router: Router;
   let stylesFacade: StylesFacade;
   let stateService: StateService;
+  let detachedWindowService: DetachedWindowService;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
@@ -75,6 +77,10 @@ describe('NotificationsHandler', () => {
     spyOnAllFunctions(router);
 
     stateService = MockService(StateService);
+
+    detachedWindowService = MockService(DetachedWindowService);
+    spyOnAllFunctions(detachedWindowService);
+    (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(false);
 
     notificationsHandler = TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -123,6 +129,7 @@ describe('NotificationsHandler', () => {
           provide: StateService,
           useValue: stateService,
         },
+        { provide: DetachedWindowService, useValue: detachedWindowService },
       ],
     }).inject(NotificationsHandler);
   });
@@ -387,7 +394,7 @@ describe('NotificationsHandler', () => {
             });
 
             expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
-            expect(layersFacade.editLayer).toHaveBeenCalledWith(layerName, 'styleId2');
+            expect(layersFacade.editLayer).toHaveBeenCalledWith(layerId, layerName, 'styleId2');
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
           });
 
@@ -421,6 +428,23 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(true, layerId, layerName);
           });
         });
+      });
+
+      it('should do nothing if window is detached', () => {
+        (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(true);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.addTakeoff,
+          actionParams: {
+            takeoffId: 'test-takeoffId',
+            takeoffMode: 'Count',
+            drawingId: 'test-drawingId',
+            systemId: 'test-layerId',
+            systemName: 'Test Layer Name',
+          },
+        });
+
+        expect(canvasManager.setTakeoffTool).not.toHaveBeenCalled();
       });
     });
 

@@ -19,7 +19,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
@@ -60,6 +60,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isAssembliesTakeoffEnabled$: Observable<boolean>;
   isDevAddTakeoffSagaEnabled$: Observable<boolean>;
   currentAnnotation$: Observable<AnnotationGroup>;
+  userName$: Observable<string>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -140,6 +141,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
+    this.userName$ = this.mepAuthenticateFacade.userName$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

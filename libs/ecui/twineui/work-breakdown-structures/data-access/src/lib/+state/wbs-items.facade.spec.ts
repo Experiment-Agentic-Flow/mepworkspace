@@ -90,8 +90,7 @@ describe('WbsItemsFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    xit('loadAll() should return empty list with loaded == true', async done => {
-      try {
+    xit('loadAll() should return empty list with loaded == true', async () => {
         let list = await readFirst(facade.allWbsItems$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -108,18 +107,12 @@ describe('WbsItemsFacade', () => {
         if (list) {
           expect(list.length).toBe(0);
         }
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
 
     /**
      * Use `WbsItemsLoaded` to manually submit list for state management
      */
-    xit('allWbsItems$ should return the loaded list; and loaded flag == true', async done => {
-      try {
+    xit('allWbsItems$ should return the loaded list; and loaded flag == true', async () => {
         let list = await readFirst(facade.allWbsItems$);
         let isLoaded = await readFirst(facade.loaded$);
 
@@ -137,51 +130,30 @@ describe('WbsItemsFacade', () => {
           expect(list.length).toBe(2);
         }
         expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('ClearCreatedWbsItem should dispatch appropriate action', async done => {
-      try {
+    it('ClearCreatedWbsItem should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearCreatedWbsItem();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedWbsItem());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('clearUpdatedWbsItem should dispatch appropriate action', async done => {
-      try {
+    it('clearUpdatedWbsItem should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.clearUpdatedWbsItem();
         expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedWbsItem());
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('CreateWbsItem should dispatch appropriate action', async done => {
-      try {
+    it('CreateWbsItem should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         const wbsItem = createWbsItems('Product-AAA');
         facade.createWbsItem(wbsItem);
         expect(dispatchSpy).toHaveBeenCalledWith(new CreateWbsItem(wbsItem));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('editWbsItem should dispatch appropriate action', async done => {
-      try {
+    it('editWbsItem should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
@@ -189,22 +161,13 @@ describe('WbsItemsFacade', () => {
         const patch = new JsonPatch();
         facade.editWbsItem(wbsItem, patch);
         expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemEdit(wbsItem, patch));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
-    it('deleteWbsItem should dispatch appropriate action', async done => {
-      try {
+    it('deleteWbsItem should dispatch appropriate action', () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = spyOn(storeStub, 'dispatch');
 
         facade.deleteWbsItem('2');
         expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemDelete('2'));
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
     });
   });
 });

@@ -3,7 +3,7 @@ import { StateService } from '@hcworkspace/hcui/attachments/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 @Injectable({

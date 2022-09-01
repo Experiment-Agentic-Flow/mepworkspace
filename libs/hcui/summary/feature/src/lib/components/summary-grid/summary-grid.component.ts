@@ -58,7 +58,7 @@ import { NotificationService } from '../../services/notification.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
@@ -98,6 +98,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   newQuoteModel: MantaEmailRequestModel;
   isQuotePanelVisible = false;
   selectedRows$ = new BehaviorSubject<any[]>([]);
+  isSplitPriceLabourUnitEnabled: boolean;
 
   hideNotifications$: Observable<boolean>;
   hideGetPriceButton$: Observable<boolean>;
@@ -159,6 +160,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   ngOnInit() {
+    this.stateService.isSplitPriceLabourUnitEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
+      this.isSplitPriceLabourUnitEnabled = enabled;
+    });
+
     this.hideNotifications$ = this.notificationService.notifications$.pipe(
       startWith([]),
       map((notifications) => notifications.length === 0)
@@ -166,6 +171,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.setupGetPriceButtonOptions();
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
+      
+      if (this.isSplitPriceLabourUnitEnabled) {
+        this.gridOptions.columns = this.gridOptions.columns.filter(
+          (obj) => obj.dataField !== 'priceLaborUnitDisplayValue'
+        );
+      } else {
+        this.gridOptions.columns = this.gridOptions.columns.filter(
+          (obj) => obj.dataField !== 'priceQuantity' && obj.dataField !== 'laborQuantity'
+        );
+      }
       this.setupGridOptions();
       this.setupToolbarOptions();
     });
@@ -702,13 +717,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     const itemIds: string[] = [];
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
 
-    combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
+    combineLatest([this.stateService.isSplitPriceLabourUnitEnabled$, this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
       .pipe(
         take(1),
-        map(([customer, estimate]) => {
+        map(([isSplitPriceLabourUnitEnabledFlag, customer, estimate]) => {
           const createQuoteModel: QuoteCreateRequestModel = {
             attachments: sendQuoteModel.attachments,
             customerName: customer.accountName,
+            isSplitPriceLabourUnitEnabled: isSplitPriceLabourUnitEnabledFlag,
             dueDate: estimate.dueDate,
             estimateId: estimate.id,
             estimateLineItemIds: itemIds,

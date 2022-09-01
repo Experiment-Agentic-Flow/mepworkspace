@@ -1,3 +1,6 @@
+using ecui_e2e.Helper.Common;
+using ecui_e2e.Helper.NavigationMenu;
+using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
 using ecui_e2e.Pages.NavigationMenu;
 using MEP.automation.authentication.Helper;
@@ -5,6 +8,7 @@ using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
 using MEP.automation.core.Pages;
+using Newtonsoft.Json;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
 
@@ -18,7 +22,8 @@ namespace ecui_e2e.Hooks
     public enum UserAccount
     {
       ECQAPoovin,
-      ECQAVenkat
+      ECQAVenkat,
+      ECQABharath
     }
 
     [BeforeFeature]
@@ -49,13 +54,22 @@ namespace ecui_e2e.Hooks
     }
 
     [BeforeFeature("Estimates")]
-    public static void BeforeEstimatesFeature(WebDriverManager webDriverManager)
+    public static void BeforeEstimatesFeature(WebDriverManager webDriverManager, NavigationMenuHelper navigationMenuHelper)
     {
       ActionsHelper actionsHelper = new(webDriverManager);
       if (actionsHelper.GetUrl() != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates")
       {
-        NavigationMenuPage navigationMenuPage = new(webDriverManager);
-        navigationMenuPage.ClickEstimatesLink();
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates");
+      }
+    }
+
+    [BeforeFeature("CostLibraries")]
+    public static void BeforeCostLibrariesFeature(WebDriverManager webDriverManager)
+    {
+      ActionsHelper actionsHelper = new(webDriverManager);
+      if (actionsHelper.GetUrl() != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries")
+      {
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries");
       }
     }
 

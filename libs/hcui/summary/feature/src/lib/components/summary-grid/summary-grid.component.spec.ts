@@ -32,7 +32,7 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/model';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { NotificationService } from '../../services/notification.service';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
@@ -48,7 +48,18 @@ describe('SummaryGridComponent', () => {
       scrolling: {},
       sorting: {},
       onOptionChanged: undefined,
-      columns: [<any>{}],
+      columns: [
+        <any>'itemId',
+        'catalogNumber',
+        'drawing',
+        'itemDescription',
+        'labor',
+        'priceLaborUnit',
+        'priceUnit',
+        'laborUnit',
+        'priceTotal',
+        'laborTotal',
+      ],
       paging: {},
       toolbarOptions: <MEPToolbarOptions>{},
       filterRow: {},
@@ -80,6 +91,7 @@ describe('SummaryGridComponent', () => {
         isPublishItemsForDistributorPricingSuccess$: EMPTY,
         isPublishItemsForDistributorPricingFailure$: EMPTY,
         isTrialCustomer$: EMPTY,
+        isSplitPriceLabourUnitEnabled$: EMPTY,
         getWorkBreakdownTreeIdColors() {
           return of([]);
         },
@@ -1561,6 +1573,42 @@ describe('SummaryGridComponent', () => {
       })
     );
 
+    it('should get grid columns when isSplitPriceLabourUnitEnabled is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSplitPriceLabourUnitEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+
+      contentViewTypeSubject.next(ContentViewType.NAMechanical);
+      fixture.detectChanges();
+
+      expect(component.isSplitPriceLabourUnitEnabled).toBeTruthy();
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(10);
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'priceUnit'
+      );
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'laborUnit'
+      );
+    });
+
+    it('should get grid columns when isSplitPriceLabourUnitEnabled is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSplitPriceLabourUnitEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+
+      contentViewTypeSubject.next(ContentViewType.NAMechanical);
+      fixture.detectChanges();
+
+      expect(component.isSplitPriceLabourUnitEnabled).toBeFalsy();
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'priceLaborUnit'
+      );
+    });
+
     it('should disable get prices button if no row selected from the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
@@ -1959,6 +2007,7 @@ describe('SummaryGridComponent', () => {
             name: 'estimate-name-1',
             estimateid: 'estimate-id-id-1',
           });
+          stateService.isSplitPriceLabourUnitEnabled$ = of(true);
         });
         it('should reload grid after create and send quote is success', () => {
           const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
@@ -1966,6 +2015,7 @@ describe('SummaryGridComponent', () => {
             .withArgs(<QuoteCreateRequestModel>{
               attachments: [],
               customerName: 'Account Name',
+              isSplitPriceLabourUnitEnabled: true,
               dueDate: new Date(1970, 1, 1),
               estimateId: 'estimate-id-1',
               estimateLineItemIds: ['1', '2'],
@@ -2019,6 +2069,7 @@ describe('SummaryGridComponent', () => {
             .withArgs(<QuoteCreateRequestModel>{
               attachments: [],
               customerName: 'Account Name',
+              isSplitPriceLabourUnitEnabled: true,
               dueDate: new Date(1970, 1, 1),
               estimateId: 'estimate-id-1',
               estimateLineItemIds: ['1', '2'],

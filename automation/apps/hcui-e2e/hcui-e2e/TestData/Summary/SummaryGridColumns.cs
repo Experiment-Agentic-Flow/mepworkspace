@@ -16,7 +16,20 @@ public enum SummaryGridColumns
   laborQuantity,
   priceTotal,
   laborTotal,
+  footerTotal,
   UpdatedDM,
   UpdatedTotalPrice,
-  UpdatedTotalPriceOnFooter
+  UpdatedTotalPriceOnFooter,
+  UpdatedDMCI,
+  UpdatedTotalPriceCI,
+  UpdatedTotalPriceOnFooterCI,
+  UpdatedNP,
+  UpdatedNPCI,
+  UpdatedTotalPriceNPCI,
+  UpdatedTotalPriceNP,
+  UpdatedTotalPriceOnFooterNPCI,
+  UpdatedTotalPriceOnFooterNP,
+  UpdatedANP,
+  UpdatedTotalPriceANP,
+  UpdatedTotalPriceOnFooterANP
 }

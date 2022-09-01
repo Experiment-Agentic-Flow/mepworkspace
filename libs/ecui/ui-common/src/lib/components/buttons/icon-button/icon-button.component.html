@@ -1,6 +1,6 @@
 <div class="icon-button centerVertical" id="{{id}}Button" [title]="title" [tabindex]="disabled ? -1 : 0" [style.cursor]="disabled? 'default': 'pointer'"
     (focus)="onFocus()" (focusout)="onFocusOut()" (mouseover)="onMouseOver()" (mouseleave)="onMouseLeave()" (click)="buttonClicked()" (keyup)="onKeyUp($event)">
-    <div *ngIf="showCircle" class="hover-circle" [style.background-color]="circleColor" [style.opacity]="circleOpacity"></div>
+    <div *ngIf="showCircle" [ngClass]="squareBackground ? 'hover-square-greybg' : 'hover-circle'" [ngStyle]="{'background-color': squareBackground ? squareColorGreyBg : circleColor}" [style.opacity]="circleOpacity"></div>
     <div class="icon-div" [style.color]="showColor" id="{{id}}Svg" [ngStyle]="{'height': showIcon === 'reprice' ? '38px':''}">
         <!--<img *ngIf="!fontIcon" [src]="showIcon" />-->
         <mat-icon *ngIf="!fontIcon" [svgIcon]="showIcon" inline="true" style="position:relative; top:-7px; height: 26px; width: 26px"></mat-icon>

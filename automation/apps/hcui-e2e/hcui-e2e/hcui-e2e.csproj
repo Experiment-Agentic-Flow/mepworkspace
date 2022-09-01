@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="Helper\Contacts\Contacts.json" />
+    <None Remove="Helpers\Contacts\Contacts.json" />
   </ItemGroup>
 
   <ItemGroup>
@@ -66,6 +66,9 @@
 
   <ItemGroup>
     <None Update="AppExecutionEnv.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\ItemLibrary.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TestData\Takeoff.json">

@@ -44,12 +44,19 @@ describe('FieldListComponent', () => {
     component.selectAll = true;
     component.clearAll = false;
     const spy = spyOn(component.selectedIds, 'emit');
+    component.selectedFields = ['a']
+    component.ngOnChanges({ displayCategories: new SimpleChange(null, cats, true) });
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+
+    component.selectedFields = ['a',undefined]
     component.ngOnChanges({ displayCategories: new SimpleChange(null, cats, true) });
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
 
     component.selectAll = false;
     component.clearAll = true;
+    component.selectedFields = ['a', undefined]
     component.ngOnChanges({ displayCategories: new SimpleChange(null, cats, true) });
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
@@ -64,6 +71,11 @@ describe('FieldListComponent', () => {
 
   it('should select item', () => {
     let fieldInfo = new FieldChooserFieldInfo('key', 'display');
+    component.onSelectedItem({ preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent, fieldInfo);
+    expect(fieldInfo.isChecked).toBeTruthy();
+    component.selectionMode = 0;
+    component.onSelectedItem({ preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent, fieldInfo);
+    fieldInfo.isDisabled = true;
     component.onSelectedItem({ preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent, fieldInfo);
     expect(fieldInfo.isChecked).toBeTruthy();
   });
@@ -83,6 +95,8 @@ describe('FieldListComponent', () => {
 
     component.onKeyDownItem({ target: elm, key: KeyboardEventKey.ArrowDown, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
     component.onKeyDownItem({ target: elm, key: KeyboardEventKey.ArrowUp, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent);
+    component.onKeyDownItem({ target: elm, key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, 'header', header);
+    component.onKeyDownItem({ target: undefined, key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent, 'header', header);
   });
 
   it('should onToggleHeaderSection', () => {

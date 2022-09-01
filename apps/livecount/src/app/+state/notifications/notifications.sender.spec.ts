@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { DetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
 import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
@@ -17,6 +18,7 @@ describe('NotificationsSender', () => {
   let annotationsFacade: AnnotationsFacade;
   let drawingsFacade: DrawingsFacade;
   let notificationsSender: NotificationsSender;
+  let detachedWindowService: DetachedWindowService;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
@@ -34,6 +36,10 @@ describe('NotificationsSender', () => {
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.selectedId$ = NEVER;
     spyOnAllFunctions(drawingsFacade);
+
+    detachedWindowService = MockService(DetachedWindowService);
+    spyOnAllFunctions(detachedWindowService);
+    (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(false);
 
     notificationsSender = TestBed.configureTestingModule({
       providers: [
@@ -53,6 +59,7 @@ describe('NotificationsSender', () => {
           provide: DrawingsFacade,
           useValue: drawingsFacade,
         },
+        { provide: DetachedWindowService, useValue: detachedWindowService },
       ],
     }).inject(NotificationsSender);
   });
@@ -119,6 +126,7 @@ describe('NotificationsSender', () => {
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
+          totalArea: 32.45
         });
         annotationsFacade.annotationGroups$ = of([
           {
@@ -150,7 +158,7 @@ describe('NotificationsSender', () => {
                   segmentCount: 1,
                   length: 12.34,
                   uom: 'ft',
-                  area: 0,
+                  area: 32.45,
                 },
               ],
             },
@@ -172,6 +180,7 @@ describe('NotificationsSender', () => {
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
+          totalArea: 32.45,
         });
         annotationsFacade.annotationGroups$ = of([
           {
@@ -216,7 +225,7 @@ describe('NotificationsSender', () => {
                   segmentCount: 1,
                   length: 12.34,
                   uom: 'ft',
-                  area: 0,
+                  area: 32.45,
                 },
               ],
             },
@@ -351,6 +360,7 @@ describe('NotificationsSender', () => {
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
+          totalArea: 32.45,
         });
         annotationsFacade.annotationGroups$ = of([
           {
@@ -393,7 +403,7 @@ describe('NotificationsSender', () => {
                   segmentCount: 1,
                   length: 12.34,
                   uom: 'ft',
-                  area: 0,
+                  area: 32.45,
                 },
               ],
             },
@@ -415,6 +425,7 @@ describe('NotificationsSender', () => {
           countedSegments: 1,
           countedCount: 2,
           countedLength: 12.34,
+          totalArea: 32.45,
         });
         annotationsFacade.annotationGroups$ = of([
           {
@@ -453,7 +464,7 @@ describe('NotificationsSender', () => {
                   segmentCount: 1,
                   length: 12.34,
                   uom: 'ft',
-                  area: 0,
+                  area: 32.45,
                 },
               ],
             },
@@ -489,6 +500,23 @@ describe('NotificationsSender', () => {
 
         selectedAnnotationGroupSubject.next(annotationGroup);
         expect(sendMessage).not.toHaveBeenCalled();
+      });
+
+      it('should do nothing if window is detached', () => {        
+        (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(true);
+
+        const takeoffId = 'takeoffId';
+        const annotationGroup: AnnotationGroup = { estimateLineItemId: takeoffId } as AnnotationGroup;
+        const selectedAnnotationGroupSubject = new Subject<AnnotationGroup>();
+        annotationsFacade.selectedAnnotationGroup$ = selectedAnnotationGroupSubject;
+
+        notificationsSender.initialize(sendMessage);
+        expect(sendMessage).not.toHaveBeenCalled();
+
+        selectedAnnotationGroupSubject.next(annotationGroup);
+        //annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+        expect(sendMessage).not.toHaveBeenCalled();
+
       });
     });
   });

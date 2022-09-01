@@ -73,7 +73,7 @@ export class EstimateChangeHelper extends ChangeHelper {
 
       this.noneText = this.translation.translate("emptyArray");
       this.defaultText = this.translation.translate("default");
-      this.resultText = this.translation.translate("estimates.estimate.takeoffCalculator.quantityResult");
+      this.resultText = this.translation.translate("takeoffCalculator.quantityResult");
       this.unassignedWbsText = this.translation.translate("wbsRow.Unassigned_Wbs");
       this.toText = this.translation.translate("changeHistory.to");
       this.deletedItemText = this.translation.translate("changeHistory.deletedItem");
@@ -125,13 +125,13 @@ export class EstimateChangeHelper extends ChangeHelper {
 
     private formatChangeType(cm: ChangeModel): string {
       const type = cm.changeType.toString();
-      const key = type[0].toLowerCase() + type.substring(1);
+      const key = FieldUtils.toLocaleLowerCase(type[0]) + type.substring(1);
       return this.translation.translate("changeHistoryChangeType." + key);
     }
 
     formatChangeMethod(cm: ChangeModel): string {
       const method = cm.changeMethod.toString();
-      const key = method[0].toLowerCase() + method.substring(1);
+      const key = FieldUtils.toLocaleLowerCase(method[0]) + method.substring(1);
       return this.translation.translate("changeHistoryChangeMethod." + key);
     }
 

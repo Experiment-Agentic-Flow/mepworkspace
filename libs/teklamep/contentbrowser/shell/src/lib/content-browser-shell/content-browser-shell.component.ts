@@ -10,12 +10,10 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { combineLatest } from 'rxjs';
-import { first } from 'rxjs/operators';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Router } from '@angular/router';
-import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
-import { DataSharingService } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -35,7 +33,6 @@ export class ContentBrowserShellComponent implements OnInit {
   parsedValue: string;
   trimbleIdForEdit: string;
   boundMethodNamePrimaryButton = 'getSelectionResult';
-  boundMethodDataSharingConsent = 'setDataSharingConsent';
   boundMethodNameSecondaryButton = 'closeWindow';
   isPrimaryButtonEnabled = false;
   navbarDisabled = false;
@@ -49,12 +46,10 @@ export class ContentBrowserShellComponent implements OnInit {
 
   constructor(
     private contentBrowserFacade: ContentBrowserFacade,
-    private readonly userInfoStore: Store<fromSharedState.UserInfoState>,
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private readonly handlerService: ErrorHandlerService,
-    private readonly identifyService: IdentifyService,
     private readonly aptrinsicService: AptrinsicService,
-    private readonly dataSharingService: DataSharingService,
+    private readonly gainsightHelper: GainsightHelper,
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
@@ -85,40 +80,16 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   /**
-   * Sets the user details and
-   */
-  private setupGainsight() {
-    this.userInfoStore.dispatch(fromSharedState.getUserInfo());
-    this.userInfoStore
-      .pipe(select(fromSharedState.getUserDetails))
-      .pipe(first((data) => !!data))
-      .subscribe((user) => {
-        this.identifyService.setupAptrinsic(user, IdentifyService.defaultCBAccount, this.gainsightKey);
-      });
-  }
-
-  /**
    * Show the modal for collecting data and store the consent
    */
   private setupDataSharing() {
-    this.dataSharingService.consent.subscribe((userConsent) => {
-      this.consent = userConsent;
-      if (window[this.boundObjectName]) {
-        window[this.boundObjectName][this.boundMethodDataSharingConsent](this.consent.toString());
-      }
-      if (userConsent) {
-        this.setupGainsight();
-        this.aptrinsicService.shouldTrackData(true);
-      } else {
-        this.aptrinsicService.shouldTrackData(false);
-      }
-    });
-    if (UserConfig.Consent === '') {
-      this.dataSharingService.showModal();
-    } else if (UserConfig.Consent?.toLocaleLowerCase() === 'true') {
-      this.setupGainsight();
-      this.consent = true;
-    }
+    this.gainsightHelper.consent.subscribe((userConsent) => (this.consent = userConsent));
+    this.gainsightHelper.setupDataSharing(
+      this.gainsightKey,
+      IdentifyService.defaultCBAccount,
+      UserConfig.Consent,
+      this.boundObjectName
+    );
   }
 
   /**

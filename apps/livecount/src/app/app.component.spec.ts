@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import {
   LogRocketService,
@@ -164,40 +164,4 @@ describe('AppComponent', () => {
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
 
-  it('should disable gainsight tracking when logging is disabled', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
-
-    const aptrinsicService = TestBed.inject(AptrinsicService);
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
-
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-
-    expect(initializeGainsightSpy).not.toHaveBeenCalled();
-  });
-
-  it('should enable gainsight tracking when logging is enabled and send user and account details to aptrinsicIdentify ', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
-    mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
-      name: 'Test-Name',
-      email: 'Test-Email',
-    });
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
-
-    const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
-
-    const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
-    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
-
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-
-    expect(initializeGainsightSpy).toHaveBeenCalled();
-  });
 });
