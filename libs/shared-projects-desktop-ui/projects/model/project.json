@@ -1,0 +1,37 @@
+{
+  "projectType": "library",
+  "root": "libs/shared-projects-desktop-ui/projects/model",
+  "sourceRoot": "libs/shared-projects-desktop-ui/projects/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared-projects-desktop-ui/projects/model/**/*.ts",
+          "libs/shared-projects-desktop-ui/projects/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared-projects-desktop-ui/projects/model/src/test.ts",
+        "tsConfig": "libs/shared-projects-desktop-ui/projects/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared-projects-desktop-ui/projects/model/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/shared-projects-desktop-ui-projects-model"
+      ]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": [
+    "scope:shared-projects-desktop-ui",
+    "type:model"
+  ]
+}

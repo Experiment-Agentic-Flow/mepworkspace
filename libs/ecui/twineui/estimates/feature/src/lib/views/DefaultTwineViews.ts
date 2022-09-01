@@ -929,13 +929,14 @@ export class DefaultTwineViews {
     return view;
   }
 
-  public createTotalsByWbsView(wbsHierarchy: WbsHierarchy, wbsTypeSingle?: WbsType): ViewInfo {
+  public createTotalsByWbsView(includeKeyQuantityType: boolean, wbsHierarchy: WbsHierarchy, wbsTypeSingle?: WbsType): ViewInfo {
     const viewName = this.translation.translate('estimates.views.twineViews.itemTotalsByWbsNameTemplate', { wbsName: (wbsTypeSingle ? (wbsHierarchy.name + ": " + wbsTypeSingle.name) : wbsHierarchy.name)});
     const columnFieldNames = [
       FieldPath.nameof<EstimateItem>("code"),
       FieldPath.nameof<EstimateItem>("description"),
       FieldPath.nameof<EstimateItem>("takeoffQuantity"),
       FieldPath.nameof<EstimateItem>("takeoffUnit"),
+      FieldPath.nameof<EstimateItem>("keyQuantityType"),
       FieldPath.nameof<EstimateItem>("totalUnitCost"),
       FieldPath.nameof<EstimateItem>("total")
     ];
@@ -945,9 +946,11 @@ export class DefaultTwineViews {
       FieldPath.nameof<EstimateItem>("code")
     ];
 
-    //let conditionNonZeroFieldNames = [
-    //    FieldPath.nameof<EstimateItem>("takeoffQuantity")
-    //];
+    if ( ! includeKeyQuantityType) {
+      const index = columnFieldNames.indexOf(FieldPath.nameof<EstimateItem>("keyQuantityType"));
+      if (index >= 0)
+        columnFieldNames.removeAtIndex(index);
+    }
 
     const columns = this.createColumns(columnFieldNames, viewName);
 

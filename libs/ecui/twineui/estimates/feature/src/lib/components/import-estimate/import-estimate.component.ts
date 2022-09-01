@@ -20,7 +20,7 @@ export class ImportEstimateData {
 
   // h0=197px, h1=284px, h2=484px
   get height() {
-    return (!this.isImport)? 197 : (!this.sourceEstimate ? 284 : 484);
+    return (!this.isImport)? 197 : (!this.sourceEstimate ? 284 : 500);
   }
 
   init(pid: string) {
