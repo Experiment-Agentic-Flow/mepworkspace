@@ -221,19 +221,86 @@ describe('WbsExtendedSelectionComponent', () => {
         open() {},
       },
     };
+
     const contentElement = {
       style: { padding: undefined },
       parentElement: {
         style: { padding: undefined },
       },
+      parentNode: {
+        style: { width: '100px', minWidth: undefined, maxWidth: undefined },
+      },
     };
-    const event = { component: { content: () => contentElement } };
+    const event = {
+      component: {
+        content: () => contentElement,
+        getDataSource() {
+          return {
+               _items: []
+          };
+        },
+      },
+    };
     spyOn(component.openDropDown, 'next');
 
     component.onDropDownBoxOpened(event);
 
     expect(component.openDropDown.next).toHaveBeenCalledWith(true);
   });
+
+    [
+      {
+        isSimpleMode: false,
+        expectedWidth: undefined,
+        width: undefined,
+      },
+      {
+        isSimpleMode: false,
+        expectedWidth: '100px',
+        width: '100px',
+      },
+      {
+        isSimpleMode: true,
+        expectedWidth: '300px',
+        width: undefined,
+      },
+      {
+        isSimpleMode: true,
+        expectedWidth: '300px',
+        width: '100px',
+      },
+    ].forEach((testCase) => {
+      it('onDropDownBoxOpened() should set width based on the provided list of items mane', () => {
+        component.dxDropdownBox = <any>{
+          instance: {
+            close() {},
+            open() {},
+          },
+        };
+
+        const contentElement = {
+          style: { padding: undefined, width: testCase.width },
+          parentElement: {
+            style: { padding: undefined },
+          },
+          parentNode: {
+            style: { width: testCase.width, minWidth: undefined, maxWidth: undefined },
+          },
+        };
+        const event = {
+          component: {
+            content: () => contentElement,
+          },
+        };
+        spyOn(component.openDropDown, 'next');
+        component.isSimpleMode = testCase.isSimpleMode;
+
+        component.onDropDownBoxOpened(event);
+
+        expect(event.component.content().parentNode.style.width).toEqual(testCase.expectedWidth);
+        expect(event.component.content().style.width).toEqual(testCase.expectedWidth);
+      });
+    });
 
   it('should display the dropdown wbsDropdownBox when some tags are present for any wbs categories', () => {
     fixture.detectChanges();

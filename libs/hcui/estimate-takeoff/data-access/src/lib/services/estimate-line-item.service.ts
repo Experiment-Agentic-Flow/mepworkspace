@@ -42,10 +42,9 @@ export class EstimateLineItemService {
     private assemblyCalculationService: AssemblyCalculationService
   ) {}
 
-  createAssembly(assembly: EstimateLineItem) {
+  createAssembly(assembly: EstimateLineItem, isPriceLaborSplitEnabled: boolean) {
     const assemblyLength = assembly.assemblyLength;
     const assemblyCount = assembly.assemblyCount;
-
     assembly.children = <any>assembly.children.map(
       (child) =>
         <any>{
@@ -53,7 +52,7 @@ export class EstimateLineItemService {
           discountMultiplier: child.discountMultiplier,
           quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
           unitPrice: child.unitPrice,
-          priceLaborUnit: child.priceLaborUnit,
+          priceLaborUnit: isPriceLaborSplitEnabled ? 0 : child.priceLaborUnit,
           labor: child.labor,
         }
     );
@@ -168,16 +167,6 @@ export class EstimateLineItemService {
     return this.httpClient.get<number>(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
     );
-  }
-
-  deleteEstimateLineItem(estimateLineItemId: string) {
-    const formData = new FormData();
-    formData.append('key', estimateLineItemId);
-    const httpOptions = {
-      body: formData,
-    };
-
-    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, httpOptions);
   }
 
   getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
@@ -309,10 +298,10 @@ export class EstimateLineItemService {
     return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`, httpOptions);
   }
 
-  saveTakeoff(estimateLineItem: EstimateLineItem, annotationGroup: AnnotationGroup) {
+  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
     const request = {
       correlationId: Guid.create().toString(),
-      estimateLineItemView: estimateLineItem,
+      estimateLineItemViews: lineItems,
       annotationDomain: annotationGroup,
     };
 

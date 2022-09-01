@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/content-search/data-access';
 import { catchError, map, tap } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '../shared-content-provider-assembly-library-assemblies-data-access.module';
 

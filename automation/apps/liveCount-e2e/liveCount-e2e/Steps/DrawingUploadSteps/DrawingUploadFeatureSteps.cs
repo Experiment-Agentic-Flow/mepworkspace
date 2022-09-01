@@ -34,6 +34,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     [Given(@"the estimator creates a new (.*) job")]
     public void GivenTheUserCreatesANewJob(string unitOfMeasure)
     {
+      _jobsHelper.DeleteAllJobs();
       _jobsHelper.CreateJob(unitOfMeasure);
       _jobsPage.DoubleClickFirstJobDisplayed();
     }

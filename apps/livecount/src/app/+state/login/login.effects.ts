@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { AppSettingsActionTypes, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
@@ -62,9 +62,9 @@ export class LoginEffects {
     { dispatch: false }
   );
 
-  customerSelected$ = createEffect(() =>
+  getAcceptanceTermsStatus$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomerActions.CustomerSelected),
+      ofType(LicenseActions.loadLicenseSuccess),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
         return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
@@ -72,9 +72,9 @@ export class LoginEffects {
     )
   );
 
-  userHasAcceptedTerms$ = createEffect(() =>
+  loadLicense$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+      ofType(CustomerActions.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
         return LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType });
@@ -82,9 +82,9 @@ export class LoginEffects {
     )
   );
 
-  loadLicenseSuccess$ = createEffect(() =>
+  getSession$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActions.loadLicenseSuccess),
+      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       map(() => new GetSession())
     )
   );

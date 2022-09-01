@@ -2,9 +2,9 @@ import { ComponentFixture, TestBed, async, inject } from '@angular/core/testing'
 
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MockMatIconComponent, TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ChipWbsBoxComponent } from './chip-wbsbox.component';
 import { ChangeDetectorRef, Input, ElementRef, QueryList, SimpleChange } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -33,7 +33,16 @@ describe(ChipWbsBoxComponent.name, () => {
       ],
       imports: [FormsModule, HttpClientModule, MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: []
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {

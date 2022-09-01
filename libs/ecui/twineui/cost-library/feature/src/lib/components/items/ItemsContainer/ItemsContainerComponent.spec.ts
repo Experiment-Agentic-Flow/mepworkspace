@@ -712,6 +712,8 @@ describe(ItemsContainerComponent.name, () => {
     const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
     comp.itemRows.push(itemr);
     const oldName = 'cc1';
+    comp.costCenterSwitched(undefined, oldName);
+
     comp.costCenterSwitched(costCenter, oldName);
     expect(item.costs).toBeDefined();
   });
@@ -845,7 +847,7 @@ describe(ItemsContainerComponent.name, () => {
 
   it('Should item row collection be empty if we pass undefined to build item rows', () => {
     comp.buildItemRows(undefined);
-
+    comp.testItemUniqueItemCode.allThatMatch('');
     expect(comp.itemRows.length).toBe(0);
   });
 
@@ -876,9 +878,58 @@ describe(ItemsContainerComponent.name, () => {
     comp.onImageTabClick({ itemRow: itemRow, isExpanded: true });
     expect(comp.imgSrc).toEqual('data:image/png;base64,');
 
+    comp.imageLoaded = false;
+    item.imageId = '1';
     const service = TestBed.inject(CostLibraryItemService);
-    spyOn(service, 'downloadImage').and.returnValue(throwError('error') as any);
+    spyOn(service, 'downloadImage').and.returnValue(throwError('error'));
     comp.onImageTabClick({ itemRow: itemRow, isExpanded: true });
     expect(comp.showSnackbar).toBeTruthy();
   });
+
+  it("should set Loader Value",()=>{
+    const snackBar = TestBed.inject(SnackbarService);
+    const spy = spyOn(snackBar, 'show');
+    comp.setLoaderValue({ showLoader: true, isImageUploaded: true });
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  xit("on scroll",()=>{
+    let elem = document.createElement('div');
+    elem.appendChild(document.createElement('a'));
+    document.getElementsByClassName = jasmine.createSpy('dspy').and.returnValue([elem.childNodes]);
+    comp.onScroll();
+  });
+
+  it("should wait for Formulas",()=>{
+    const library = new LibraryDataVM();
+    library.items = new Array<Item>();
+    library.id = 'L1';
+    library.name = 'Library 1';
+    library.formulas = [];
+    library.wbsTypes = [];
+    const f = new Formula();
+    f.id = '1';
+    f.name = 'test';
+    library.formulas.push(f);
+
+    comp.library = library;
+    comp.isLoading = true;
+    comp.waitFormulas();
+    expect(comp.isLoading ).toBeFalsy();
+  });
+
+  it("should collapse Row",()=>{
+    let elem = document.createElement('div');
+    elem.appendChild(document.createElement('a'));
+    // spyOnProperty(elem, 'parentElement').and.returnValue(elem);
+    document.getElementsByClassName = jasmine.createSpy('spy').and.returnValue([elem.childNodes]);
+    comp.ngOnInit();
+    comp.collapseRow();
+
+    comp.expanded = new Expanded();
+    comp.expanded.itemRow = comp.itemRows[0];
+    comp.collapseRow();
+    expect(comp.expanded.itemRow).toBeUndefined();
+  })
 });

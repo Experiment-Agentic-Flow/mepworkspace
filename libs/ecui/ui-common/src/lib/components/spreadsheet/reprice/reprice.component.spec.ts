@@ -6,6 +6,8 @@ import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
 
 import { RepriceComponent } from './reprice.component';
 import { RepriceMode } from './helpers/reprice-mode';
+import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 describe('RepriceComponent', () => {
   let component: RepriceComponent;
@@ -25,9 +27,19 @@ describe('RepriceComponent', () => {
       },
     };
     await TestBed.configureTestingModule({
+      imports: [MatIconModule],
       declarations: [RepriceComponent],
       providers: [{ provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }],
-    }).compileComponents();
+    }).overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   });
 
   beforeEach(() => {
@@ -36,6 +48,10 @@ describe('RepriceComponent', () => {
     fixture.detectChanges();
     component.ngOnChanges();
     expect(component.costLibraries).toBeDefined();
+
+    component.costLibraries[0].id = '1';
+    component.originalCLId = '1';
+    component.ngOnChanges();
   });
 
   it('should create', () => {
@@ -102,5 +118,10 @@ describe('RepriceComponent', () => {
     const spyEmit = spyOn(component.close, 'emit');
     component.onApply();
     expect(spyEmit).toHaveBeenCalled();
+  });
+  it('should focusout', () => {
+    component.init({repriceMode:RepriceMode[0],selectedFields:['a']})
+    component.focusout()
+    expect(component.searchTextLogic.errorCode).toBe('');
   });
 });

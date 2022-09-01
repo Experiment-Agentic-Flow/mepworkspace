@@ -4,8 +4,7 @@ import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { ActiveCanvasService, NextTakeoff } from '../+state/active.canvas.service';
 import Constants from '../config/constants';
-import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
-import Utilities from '../core/utilities';
+import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
 import { AnnotationTool } from './tool.annotation';
 import { AnnotationToolsHandler } from './tools.handler';
 
@@ -24,9 +23,7 @@ describe('AnnotationToolsHandler', () => {
     currentMultiPageRunInfo = undefined;
     spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.callFake(() => currentMultiPageRunInfo);
 
-    spyOn(CallbackHandler, 'invokeCancelRunCallback');
-
-    spyOn(Utilities, 'resetActiveTool');
+    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     TestBed.configureTestingModule({
       imports: [],
@@ -67,6 +64,8 @@ describe('AnnotationToolsHandler', () => {
         ['object:modified', 'onObjectModified'],
         [Constants.EVENTS.setElevation, 'setElevation'],
         ['path:created', 'onPathCreated'],
+        [Constants.EVENTS.calculateCalibration, 'calculateCalibration'],
+        [Constants.EVENTS.cleanupCalibration, 'cleanupCalibration'],
       ] as [string, string][]
     ).forEach(([eventName, handlerName]) => {
       it(`if tool defines the ${handlerName} method, it should register it on canvas "${eventName}"`, () => {
@@ -120,11 +119,10 @@ describe('AnnotationToolsHandler', () => {
             handler({ isExternal: true });
 
             expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(false);
-            expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+            expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
               isExternal: false,
               groupId: 'tool-group-id',
             });
-            expect(Utilities.resetActiveTool).toHaveBeenCalled();
           });
         });
 
@@ -154,11 +152,10 @@ describe('AnnotationToolsHandler', () => {
             handler({ isExternal: true });
 
             expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-            expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+            expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
               isExternal: true,
               groupId: undefined,
             });
-            expect(Utilities.resetActiveTool).toHaveBeenCalled();
           });
 
           it('if multi-page run is in progress, should cancel with that data', () => {
@@ -176,14 +173,13 @@ describe('AnnotationToolsHandler', () => {
             handler({ isExternal: true });
 
             expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-            expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+            expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
               isExternal: true,
               groupId: 'multi-page-group-id',
             });
-            expect(Utilities.resetActiveTool).toHaveBeenCalled();
           });
 
-          it('if there is no takeoff or multi-page in progress, should rest tool, but not invoke cancel', () => {
+          it('if there is no takeoff or multi-page in progress, should NOT invoke cancel', () => {
             nextTakeoff = undefined;
             currentMultiPageRunInfo = undefined;
 
@@ -197,8 +193,7 @@ describe('AnnotationToolsHandler', () => {
             handler({ isExternal: true });
 
             expect(activeCanvasService.cancelRun).not.toHaveBeenCalled();
-            expect(CallbackHandler.invokeCancelRunCallback).not.toHaveBeenCalled();
-            expect(Utilities.resetActiveTool).toHaveBeenCalled();
+            expect(CallbackInvoker.invokeCancelRunCallback).not.toHaveBeenCalled();
           });
         });
       });
@@ -231,11 +226,10 @@ describe('AnnotationToolsHandler', () => {
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
           expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-          expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+          expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
             isExternal: true,
             groupId: undefined,
           });
-          expect(Utilities.resetActiveTool).toHaveBeenCalled();
         });
 
         it('if multi-page run is in progress, should cancel with that data', () => {
@@ -254,14 +248,13 @@ describe('AnnotationToolsHandler', () => {
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
           expect(activeCanvasService.cancelRun).toHaveBeenCalledWith(true);
-          expect(CallbackHandler.invokeCancelRunCallback).toHaveBeenCalledWith({
+          expect(CallbackInvoker.invokeCancelRunCallback).toHaveBeenCalledWith({
             isExternal: true,
             groupId: 'multi-page-group-id',
           });
-          expect(Utilities.resetActiveTool).toHaveBeenCalled();
         });
 
-        it('if there is no takeoff or multi-page in progress, should rest tool, but not invoke cancel', () => {
+        it('if there is no takeoff or multi-page in progress, should NOT invoke cancel', () => {
           nextTakeoff = undefined;
           currentMultiPageRunInfo = undefined;
 
@@ -276,8 +269,7 @@ describe('AnnotationToolsHandler', () => {
 
           expect(tool.cancelRun).not.toHaveBeenCalled();
           expect(activeCanvasService.cancelRun).not.toHaveBeenCalled();
-          expect(CallbackHandler.invokeCancelRunCallback).not.toHaveBeenCalled();
-          expect(Utilities.resetActiveTool).toHaveBeenCalled();
+          expect(CallbackInvoker.invokeCancelRunCallback).not.toHaveBeenCalled();
         });
       });
     });

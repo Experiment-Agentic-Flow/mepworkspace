@@ -8,14 +8,14 @@ import { MatIconModule, MatIcon } from '@angular/material/icon';
 //TODO: Import should start with @hcworkspace/ecui/
 
 import { Store, StoreModule } from '@ngrx/store';
-import { Router } from '@angular/router';
+import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router';
 import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/ecui/cost-library/data-access';
 import { CostLibrariesComponent } from './costlibraries.component';
 import { ViewCostLibrariesComponent } from '../viewcostlibraries/viewcostlibraries.component';
 import { ItemsContainerComponent } from '../../items/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from '../../items/ItemRowContainer/ItemRowContainerComponent';
 //TODO: Import should start with @hcworkspace/ecui/
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { costLibrariesFacadeStub, systemWbsesFacadeStub } from '../viewcostlibraries/viewcostlibraries.component.spec';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
@@ -44,7 +44,7 @@ describe(CostLibrariesComponent.name, () => {
         ItemFormCostRowComponent,
       ],
       imports: [
-        RouterTestingModule,
+        RouterTestingModule.withRoutes([{ path: 'libraries/costs/create', component: CostLibrariesComponent }]),
         MatIconModule,
         UiCommonModule,
         FormsModule,
@@ -103,11 +103,12 @@ describe(CostLibrariesComponent.name, () => {
 
   it('should emit loader status for deletion', () => {
     spyOn(component.loaderStatus, 'emit');
-    component.setLoaderStatus({ showLoader: true , showAlert : false });
+    component.setLoaderStatus({ showLoader: true, showAlert: false });
     expect(component.loaderStatus.emit).toHaveBeenCalled();
     expect(component.showAlert).toBeFalsy();
   });
-  xit('should do action on newCostLibraryFromScratch', () => {
+
+  it('should do action on newCostLibraryFromScratch', () => {
     const buttonclick = `/libraries/costs/create`;
     fixture.detectChanges();
     const router = TestBed.inject(Router);
@@ -117,10 +118,18 @@ describe(CostLibrariesComponent.name, () => {
   });
 
   it('should do action on closebuttonClick', () => {
+    const translate = TestBed.inject(TranslocoService);
+    let comp = new CostLibrariesComponent(undefined, translate, undefined);
     const buttonclick = `/libraries`;
     fixture.detectChanges();
     const router = TestBed.inject(Router);
     const spy = spyOn(router, 'navigate');
+    
+    let route = new ActivatedRoute();
+    route.snapshot = new ActivatedRouteSnapshot();
+    route.snapshot.queryParams = {isNotFound : 'true', isTimeOut : 'true'};
+    comp = new CostLibrariesComponent(router, translate, route);
+
     component.closeAlert();
     expect(spy).toHaveBeenCalledWith([buttonclick]);
     expect(component.isNotFound).toBeFalsy();

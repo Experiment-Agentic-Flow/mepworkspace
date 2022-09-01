@@ -294,7 +294,7 @@ describe('WbsComponent', () => {
         return of([]);
       },
 
-      importItems(formData: FormData) {},
+      importItems(id: string, formData: FormData) {},
       get itemsImported$() {
         return of(true);
       },
@@ -516,10 +516,10 @@ describe('WbsComponent', () => {
   });
 
   it('should import items', () => {
-    component.fileBrowse();
-
-    const file: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
-    component.setFile({ target: { files: file } });
+    const filelist: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
+    const file: File = filelist[0];
+    component.wbsImportOptions.file = file;
+    component.importWbs(component.wbsImportOptions);
     expect(component.busy).toBeTruthy();
   });
 
@@ -738,6 +738,18 @@ describe('WbsComponent', () => {
 
     component.wbsCreateCaller = undefined;
     component.breadcrumbClicked();
+  });
+
+  it('should showWbsImportModal', () => {
+    component.showWbsImportModal();
+    expect(component.wbsImportModal.show).toBeTruthy()
+  });
+
+  it('should closeWbsImportModal', () => {
+    component.closeWbsImportModal(component.wbsImportOptions)
+    expect(component.wbsImportOptions).toBeDefined();
+    component.closeWbsImportModal(undefined)
+    expect(component.wbsImportModal.hide).toBeTruthy();
   });
 
   afterAll(() => {

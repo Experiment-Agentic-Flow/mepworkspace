@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   Catalog,
   DiscriminatorIndustry,
@@ -66,7 +66,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const estimateLineItemService = {
       createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
-      deleteEstimateLineItem(lineItemId) {},
+      deleteEstimateLineItems(lineItemIds, estimateLineItemId) {},
       reloadItems() {},
       updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) {},
       updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
@@ -84,6 +84,10 @@ describe('GraphicalTakeoffStateService', () => {
       customerWbsNodes$: of(),
     };
 
+    const mepAuthenticateFacade = <any>{
+      userId$: of(),
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -97,7 +101,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemService },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: MepAuthenticateFacade, useValue: {} },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
       ],
@@ -274,5 +278,18 @@ describe('GraphicalTakeoffStateService', () => {
     service.selectedLineItem$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(estimateLineItem);
+  });
+
+  it('should set userId$ with the userId$ from EstimateTakeoffFacade', () => {
+    const userId = 'userId1';
+
+    const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.userId$ = of(userId);
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.userId$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(userId);
   });
 });

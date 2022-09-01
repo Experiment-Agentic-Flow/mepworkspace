@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { EstimateWithCustomerId } from '@hcworkspace/shared/estimates/model';
+import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';

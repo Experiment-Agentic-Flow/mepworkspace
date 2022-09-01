@@ -2,7 +2,7 @@ using MEP.automation.project.Pages;
 using TechTalk.SpecFlow;
 using MEP.automation.project.Helper;
 
-namespace hcui_e2e.Steps
+namespace hcui_e2e.Steps.ProjectsSteps
 {
   [Binding]
   public class CreateProjectFeatureSteps
@@ -21,8 +21,8 @@ namespace hcui_e2e.Steps
       _createProjectsPopUpPage.EnterProjectName(projectName);
     }
 
-    [When(@"the user clicks on Create button")]
-    public void WhenTheUserClicksOnCreateButton()
+    [When(@"the estimator clicks on Create button")]
+    public void WhenTheEstimatorClicksOnCreateButton()
     {
       _createProjectsPopUpPage.ClickCreateButton();
     }

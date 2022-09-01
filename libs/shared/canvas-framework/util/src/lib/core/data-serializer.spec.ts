@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
-import CallbackHandler from './callback-handler';
+import CallbackInvoker from './callback-invoker';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 
@@ -33,8 +33,8 @@ describe('DataSerializer', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
-    CallbackHandler.invoke = () => {};
-    spyOn(CallbackHandler, 'invoke');
+    CallbackInvoker.invoke = () => {};
+    spyOn(CallbackInvoker, 'invoke');
 
     spyOn(ObjectUtils, 'generateGuid');
 
@@ -83,8 +83,8 @@ describe('DataSerializer', () => {
     it('should set default options', () => {
       dataSerializer.saveObjects([{}], {});
 
-      expect(CallbackHandler.invoke).toHaveBeenCalled();
-      const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const callbackArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
       expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack);
       expect(callbackArgs.data).toBeDefined();
       expect(callbackArgs.data.options).toBeDefined();
@@ -99,8 +99,8 @@ describe('DataSerializer', () => {
     it('should set default values for unspecified options', () => {
       dataSerializer.saveObjects([{}], { notify: true });
 
-      expect(CallbackHandler.invoke).toHaveBeenCalled();
-      const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const callbackArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
       expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack);
       expect(callbackArgs.data).toBeDefined();
       expect(callbackArgs.data.options).toBeDefined();
@@ -117,8 +117,8 @@ describe('DataSerializer', () => {
         notify: true,
       });
 
-      expect(CallbackHandler.invoke).toHaveBeenCalled();
-      const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const callbackArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
       expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveLegendPositionCallBack);
       expect(callbackArgs.data).toEqual({ top: -180, left: -50, angle: 0, scaleX: 2, scaleY: 1.5 });
     });
@@ -349,8 +349,8 @@ describe('DataSerializer', () => {
 
       dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
 
-      expect(CallbackHandler.invoke).toHaveBeenCalled();
-      const callbackArgs = (CallbackHandler.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const callbackArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
       expect(callbackArgs.name).toBe(CANVAS_CALLBACK_NAME.saveAnnotationsCallBack);
       expect(callbackArgs.data.objects).toEqual([
         {

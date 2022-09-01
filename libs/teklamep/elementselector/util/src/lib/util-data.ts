@@ -27,7 +27,6 @@ import {
   width3,
   width3Description,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { Discipline } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 /**
  *  translation key for placeholder labels
@@ -179,6 +178,14 @@ export const disciplines: FilterItem[] = [
     name: 'Ventilation',
   },
 ];
+
+// disciplines enum 
+export enum Discipline {
+  /// Piping
+  Piping = 'Piping',
+  /// Ventilation
+  Ventilation = 'Ventilation',
+}
 
 /**
  *  categories map

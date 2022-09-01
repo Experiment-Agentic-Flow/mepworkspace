@@ -68,35 +68,6 @@ export class DrawingCompareProcessor {
     return result;
   }
 
-  /* If we have a "translation-only" alignment modify position of revised image and annotations */
-  adjustImagePositionIfNoOtherTransforms(imageConfig: ImageConfig) {
-    const { tx, ty } = imageConfig.transformMatrix;
-    
-    // move revised image down and right
-    if (tx < 0 && ty > 0) {
-      imageConfig.image.top = imageConfig.image.top + Math.abs(ty);
-      imageConfig.image.left = imageConfig.image.left + Math.abs(tx);
-    }
-
-    // move revised image down and left
-    if (tx > 0 && ty > 0) {
-      imageConfig.image.top = imageConfig.image.top + Math.abs(ty);
-      imageConfig.image.left = imageConfig.image.left - Math.abs(tx);
-    }
-
-    // move revised image up and right
-    if (tx < 0 && ty < 0) {
-      imageConfig.image.top = imageConfig.image.top - Math.abs(ty);
-      imageConfig.image.left = imageConfig.image.left + Math.abs(tx);
-    }
-
-    // move revised image up and left
-    if (tx > 0 && ty < 0) {
-      imageConfig.image.top = imageConfig.image.top - Math.abs(ty);
-      imageConfig.image.left = imageConfig.image.left - Math.abs(tx);
-    }
-  }
-
   applyColorToImage(image: fabric.Image, color: string) {
     const f = fabric.Image.filters;
     const blend = new f.BlendColor({

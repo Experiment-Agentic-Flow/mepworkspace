@@ -16,7 +16,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, map, withLatestFrom, switchMap, take, filter } from 'rxjs/operators';
 import { combineLatest, Observable, of, EMPTY, merge } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ContentDataService, ContentDataFacade, DataFilter } from '@hcworkspace/hcui/legacy/content-data';
 import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys';
 import { watch } from 'rxjs-watcher';
@@ -32,7 +32,7 @@ import {
   Discriminator,
   Scale,
 } from '@hcworkspace/data-models/estimate-models';
-import { LaborUnits } from '@hcworkspace/shared/estimates/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   StateService,
   TakeoffFacade,
@@ -175,7 +175,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   autoAssignedSize: string;
   currentSizeOnEdit = null;
   currentRowIndexOnEdit = 0;
-  showUploadDrawing$: Observable<boolean>;
   searchItemStatus = false;
   isUKLicense = false;
   currentTarget = null;
@@ -242,23 +241,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       .subscribe((size) => {
         this.autoAssignedSize = size;
       });
-
-    //devnote: this could probably be a straight boolean per
-    //activeAuditTrail input var is streaming in from smart container
-    // if the user is doing on screen takeoff always show the upload drawings.  if the user has
-    // chosen to do drawing-less takeoff show upload drawing ONLY if they have not done any takeoff
-    this.showUploadDrawing$ = this.takeoffFacade.auditTrail$.pipe(
-      takeWhile(() => this.alive),
-      switchMap((auditTrail) => {
-        if (this.enableOST) {
-          return of(true);
-        }
-        if (auditTrail && auditTrail.length > 0) {
-          return of(false);
-        }
-        return of(true);
-      })
-    );
 
     this.bindHotkeys();
 

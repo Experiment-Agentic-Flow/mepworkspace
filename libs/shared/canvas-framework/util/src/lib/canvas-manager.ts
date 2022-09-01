@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import {
   ActionType,
   Annotation,
+  AnnotationPropertiesToUpdate,
   CalibrationKnownLength,
   CrudOperation,
   DrawingCompareConfig,
@@ -48,7 +50,7 @@ import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
-import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
+import CallbackInvoker, { SaveWorkspaceCallbackData } from './core/callback-invoker';
 import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
@@ -124,7 +126,7 @@ export class CanvasManager {
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private patternUtils: PatternUtils 
+    private patternUtils: PatternUtils
   ) {
     fabricExtensionsService.initialize();
 
@@ -343,8 +345,8 @@ export class CanvasManager {
     ActiveCanvas.stickyNoteText = options.stickyNoteText;
 
     //callbacks
-    CallbackHandler.deleteRemoteAnnotationById = options.deleteAnnotationById;
-    CallbackHandler.invoke = options.callback;
+    CallbackInvoker.deleteRemoteAnnotationById = options.deleteAnnotationById;
+    CallbackInvoker.invoke = options.callback;
 
     Config.loadScreen = options.loadScreen;
     Config.completeLoad = options.completeLoad;
@@ -362,8 +364,6 @@ export class CanvasManager {
     this.panZoomEventsHandler.bindPanZoomEvents();
 
     //tools
-    CalibrateScaleTool.bindToolCalibrateScale(this.connection);
-    StickyNoteTool.bindToolStickyNote();
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
     this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
@@ -390,7 +390,10 @@ export class CanvasManager {
       new RectangleTool(this.utilities, this.workspaceUtil),
       new SearchResultsTool(this.dataSerializer, this.utilities, this.decoration),
       new CircleTool(this.utilities, this.workspaceUtil),
+      new StickyNoteTool(),
     ]);
+
+    this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [new CalibrateScaleTool(this.connection)]);
 
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
@@ -471,7 +474,7 @@ export class CanvasManager {
   }
 
   toggleAddersAndElevationsMode() {
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback,
       type: 'notify',
     });
@@ -479,7 +482,7 @@ export class CanvasManager {
 
   activateMergeMode(contextInfo) {
     // Show the merge toast message, etc
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.activateMergeModeCallback,
       type: 'notify',
     });
@@ -505,7 +508,7 @@ export class CanvasManager {
       },
     });
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.annotationsExtracted,
       type: 'notify',
       data: { canvasData: canvasData },
@@ -519,7 +522,7 @@ export class CanvasManager {
       this.loadedDrawingUrl$.pipe(take(1)).subscribe(() => {
         this.setView(viewport);
       });
-      CallbackHandler.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
+      CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.drawingChangedCallBack, type: 'notify', data: drawingId });
     } else {
       this.setView(viewport);
     }
@@ -643,11 +646,7 @@ export class CanvasManager {
     this.setManualAlignStep(null);
   }
 
-  async loadDrawingsForCompare(
-    drawingCompareConfig: DrawingCompareConfig, 
-    transformMatrix: TransformMatrix,     
-    transformationIsOnlyXandY: boolean
-    ) {
+  async loadDrawingsForCompare(drawingCompareConfig: DrawingCompareConfig, transformMatrix: TransformMatrix) {
     //Remove any existing images or annotations before loading the drawing compare images
     this.resetDrawingCompare();
 
@@ -670,7 +669,7 @@ export class CanvasManager {
       );
       confirmDialog.afterClosed$.subscribe((confirmed) => {
         if (confirmed) {
-          CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
+          CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
         }
       });
     } else {
@@ -678,8 +677,26 @@ export class CanvasManager {
       revisedImageConfig.image = revisedImage as fabric.Image;
 
       // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
-      if (transformationIsOnlyXandY) {
-        this.drawingCompareProcessor.adjustImagePositionIfNoOtherTransforms(revisedImageConfig);
+      if (this.isTransformationOnlyTranslations(revisedImageConfig.transformMatrix)) {
+        if (originalImageConfig.transformMatrix) {
+          originalImageConfig.image.left = this.getLeftOffsetFromOrigin(
+            originalImageConfig.image.left,
+            originalImageConfig.transformMatrix.tx
+          );
+          originalImageConfig.image.top = this.getTopOffsetFromOrigin(
+            originalImageConfig.image.top,
+            originalImageConfig.transformMatrix.ty
+          );
+        }
+
+        revisedImageConfig.image.left = this.getLeftOffsetFromOrigin(
+          revisedImageConfig.image.left,
+          revisedImageConfig.transformMatrix.tx
+        );
+        revisedImageConfig.image.top = this.getTopOffsetFromOrigin(
+          revisedImageConfig.image.top,
+          revisedImageConfig.transformMatrix.ty
+        );
       }
 
       this.fitImageToViewport(originalImageConfig.image);
@@ -698,41 +715,29 @@ export class CanvasManager {
         this.drawingCompareProcessor.addImageToCanvas(config.image);
       });
 
-      CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
-
+      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }
+  }
+
+  isTransformationOnlyTranslations(matrix: TransformMatrix): boolean {
+    if (!matrix) {
+      return false;
+    }
+    const { a, b, c, d, tx, ty } = matrix;
+
+    return (
+      a.toFixed(1) === '1.0' ||
+      ('-1.0' && d.toFixed(1) === '1.0') ||
+      ('-1.0' &&
+        b.toFixed(1) === '0.0' &&
+        c.toFixed(1) === '0.0' &&
+        Math.abs(tx).toFixed(1) !== '0.0' &&
+        Math.abs(ty).toFixed(1) !== '0.0')
+    );
   }
 
   setTextureSize(size: number) {
     fabric.textureSize = size;
-  }
-
-  loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
-    if (annotations) {
-      ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
-      this.updateAnnotationVersion();
-      ActiveCanvas.processEvent.select = true;
-      ActiveCanvas.activeSelectionGroupId = '';
-      this.bindConnectedObjects();
-      this.bindObjectDecorations();
-      this.toggleShadows(Config.renderShadows);
-
-      if (defaultSelectedId) {
-        var groupId = Selector.getObjectGroupIdById(defaultSelectedId);
-        this.selectObjectsByGroupId(groupId, false);
-      }
-
-      if (ActiveCanvas.detached) {
-        if (ActiveCanvas.detachedWindowSelect) {
-          this.disableAllTakeoff(false);
-          this.disableByGroupType('linkedView', false);
-        } else {
-          this.disableAll();
-        }
-      }
-    }
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.annotationsLoadedCallback);
   }
 
   //Returns an annotation Id if a merge has just taken place
@@ -744,7 +749,7 @@ export class CanvasManager {
     this.annotationMergeProcessor.clearMergedAnnotationId();
   }
 
-  loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
+  loadAnnotations(annotations, defaultSelectedId) {
     if (annotations) {
       const oldObjects = ActiveCanvas.canvas.getObjects();
       ActiveCanvas.canvas.remove(...oldObjects);
@@ -765,9 +770,12 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
-        //lock all takeoff if user is running in detached mode (no signaLR)
-        this.disableAllTakeoff(false);
-        this.disableByGroupType('linkedView', false);
+        if (ActiveCanvas.detachedWindowSelect) {
+          this.disableAllTakeoff(false);
+          this.disableByGroupType('linkedView', false);
+        } else {
+          this.disableAll();
+        }
       }
     }
   }
@@ -820,18 +828,6 @@ export class CanvasManager {
       }
     }
     ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  clearAnnotations() {
-    ActiveCanvas.processEvent.select = false;
-    ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects().concat());
-    this.forEachCanvas((canvas) => {
-      canvas.clear();
-      canvas.setDimensions({ width: 300, height: 150 });
-    });
-    this.resetZoom();
-    ActiveCanvas.processEvent.select = true;
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.unloadAnnotationsCallback);
   }
 
   cancelLinkToEstimatingStep() {
@@ -906,7 +902,7 @@ export class CanvasManager {
 
       const shouldEnableForegroundCanvas = command.command === COMMAND.drawAnnotation;
 
-      CallbackHandler.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
+      CallbackInvoker.invokeToggleForegroundCanvasCallback(shouldEnableForegroundCanvas);
     }
 
     if (ActiveTool.tool.name !== '') {
@@ -944,7 +940,7 @@ export class CanvasManager {
   }
 
   private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
-    const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({...secondarySearchArea});
+    const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({ ...secondarySearchArea });
     ActiveCanvas.canvas.add(rectangle);
     ActiveCanvas.canvas.requestRenderAll();
 
@@ -1092,41 +1088,47 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectStyle(properties: any) {
-    let objectGroup: any[];
-    const objectsToSave = [];
+  updateAnnotationProperties(properties: AnnotationPropertiesToUpdate) {
+    const group = Selector.getObjectGroup(properties.groupId);
+    group.forEach((obj) => {
+      if (properties.selectedAnnotationIds && !properties.selectedAnnotationIds.includes(obj.id)) {
+        return;
+      }
 
-    if (properties.groupId) {
-      objectGroup = Selector.getObjectGroup(properties.groupId);
-    }
+      const objectsToUpdate = [obj];
+      if (properties.selectedAnnotationIds?.length > 1) {
+        const previousLine = obj.connections?.find((connection) => connection.attach === 'end')?.line;
+        if (previousLine) {
+          objectsToUpdate.push(previousLine);
+        }
+      }
 
-    objectGroup.forEach((annotation) => {
-      annotation.set({
-        baseStroke: annotation.groupType === 'stickyNote' ? annotation.baseStroke : properties.baseStroke,
-        baseVertexStroke: properties.baseVertexStroke,
-        baseFill: properties.baseFill,
-        strokeDashArray: properties.baseStrokeDashArray,
-        baseStrokeDashArray: properties.baseStrokeDashArray,
-        strokeWidth: annotation.groupType === 'stickyNote' ? annotation.strokeWidth : properties.strokeWidth,
-        styleId: properties.styleId,
-        pointText: properties.pointText,
-        circleStyle: annotation.groupType !== 'circle' ? properties.circleStyle : annotation.circleStyle,
-        radius: annotation.groupType !== 'circle' ? properties.radius : annotation.radius,
-        opacity: properties.opacity,
-        symbolPointId: properties.symbolPointId,
+      objectsToUpdate.forEach((objToUpdate) => {
+        Object.keys(properties).forEach((propKey) => {
+          if (this.canUpdateProperty(objToUpdate, propKey)) {
+            objToUpdate[propKey] = properties[propKey];
+          }
+        });
+
+        this.utilities.setObjectSpecialStyle(objToUpdate);
+
+        objToUpdate.dirty = true;
       });
-
-      this.utilities.setObjectSpecialStyle(annotation);
-
-      annotation.dirty = true;
-
-      objectsToSave.push(annotation);
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(group, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
-    objectsToSave.length = 0;
+  }
+
+  private canUpdateProperty(obj, propKey: string) {
+    if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote) {
+      return !['baseStroke', 'strokeWidth'].includes(propKey);
+    }
+    if (obj.groupType === CANVAS_OBJECT_GROUP_TYPE.circle) {
+      return !['circleStyle', 'radius', 'pointText'].includes(propKey);
+    }
+    return true;
   }
 
   updateObjectText(properties: any) {
@@ -1235,34 +1237,11 @@ export class CanvasManager {
     annotationProperty: string;
     selectedAnnotationIds: string[];
   }) {
-    if (!properties.groupId) {
-      return;
-    }
-
-    const objectGroup = Selector.getObjectGroup(properties.groupId);
-
-    objectGroup.forEach((annotation: any) => {
-      if (properties.selectedAnnotationIds.includes(annotation.id)) {
-        annotation[properties.annotationProperty] = properties.color;
-        this.utilities.setObjectSpecialStyle(annotation);
-        annotation.dirty = true;
-
-        // selected more points for connected-line
-        if (properties.selectedAnnotationIds.length > 1) {
-          const previousLine = annotation.connections?.find((connection) => connection.attach === 'end')?.line;
-
-          if (previousLine) {
-            previousLine[properties.annotationProperty] = properties.color;
-            this.utilities.setObjectSpecialStyle(previousLine);
-            previousLine.dirty = true;
-          }
-        }
-      }
+    this.updateAnnotationProperties({
+      groupId: properties.groupId,
+      selectedAnnotationIds: properties.selectedAnnotationIds,
+      [properties.annotationProperty]: properties.color,
     });
-
-    ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
-    this.bindObjectDecorations();
   }
 
   updateObjectTakeoff(properties: any) {
@@ -1470,7 +1449,7 @@ export class CanvasManager {
             },
             cancelCallback: () => {},
           };
-          CallbackHandler.invokeCalibrateWorkspaceCallback(workspace);
+          CallbackInvoker.invokeCalibrateWorkspaceCallback(workspace);
         } else {
           canSave = true;
           objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
@@ -1654,11 +1633,11 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  disableAllTakeoff(renderCanvas: any) {
+  private disableAllTakeoff(renderCanvas: any) {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId !== '' && objects[obj].takeoffId !== null) {
+        if (this.annotationObjectInfo.isLinked(objects[obj])) {
           objects[obj].set({
             selectable: false,
             hasControls: false,
@@ -1671,11 +1650,11 @@ export class CanvasManager {
     if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
   }
 
-  enableAllTakeoff() {
+  private enableAllTakeoff() {
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].takeoffId !== '' && objects[obj].takeoffId !== null) {
+        if (this.annotationObjectInfo.isLinked(objects[obj])) {
           objects[obj].set({
             locked: false,
           });
@@ -1832,22 +1811,18 @@ export class CanvasManager {
   }
 
   cancelRun(isExternal: boolean) {
-    CallbackHandler.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
+    CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack, type: 'notify', data: {} });
     ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
 
   cancelGroup(groupId: string, isExternal: boolean) {
     this.removeAnnotationGroupById(groupId);
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
       type: 'notify',
       data: { isExternal, groupId },
     });
-  }
-
-  setUoMList(uomList: any) {
-    ActiveCanvas.uomList = uomList;
   }
 
   calibrateScaleMode(knownLength?: CalibrationKnownLength) {
@@ -1942,11 +1917,22 @@ export class CanvasManager {
   }
 
   setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
-    const center = ActiveCanvas.backgroundCanvas.getCenter();
+    // The drawing used to load at the center of the canvas with the size 300 with 150,
+    // see https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/7857/diff#libs/shared/canvas-framework/util/src/lib/canvas-manager.ts?f=855. 
+    // We need to keep this center 150 by 75, otherwise the annotations would not be aligned with the drawing.
+    const DEFAULT_CENTER_TOP = 75;
+    const DEFAULT_CENTER_LEFT = 150;
+
+    let adjustedTop = DEFAULT_CENTER_TOP;
+    let adjustedLeft = DEFAULT_CENTER_LEFT;
+    if (transformMatrix && this.isTransformationOnlyTranslations(transformMatrix)) {
+      adjustedTop = this.getTopOffsetFromOrigin(adjustedTop, transformMatrix.ty);
+      adjustedLeft = this.getLeftOffsetFromOrigin(adjustedLeft, transformMatrix.tx);
+    }
 
     const imageOptions = {
-      top: center.top,
-      left: center.left,
+      top: adjustedTop,
+      left: adjustedLeft,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
@@ -1963,12 +1949,44 @@ export class CanvasManager {
           delete imageOptions.angle;
         }
         image.setOptions(imageOptions);
-        CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
         this.fitToViewport();
         this.loadedDrawingUrl.next(imageUrl);
       },
       { crossOrigin: 'anonymous' }
     );
+  }
+
+  /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
+  getLeftOffsetFromOrigin(currentLeft, tx) {
+    // move image right from the origin
+    if (tx < 0) {
+      return currentLeft + Math.abs(tx);
+    }
+    // move image left from the origin
+    else if (tx > 0) {
+      return currentLeft - Math.abs(tx);
+    }
+    //No move from origin
+    else {
+      return currentLeft;
+    }
+  }
+
+  /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
+  getTopOffsetFromOrigin(currentTop, ty) {
+    // move image up from the origin
+    if (ty < 0) {
+      return currentTop - Math.abs(ty);
+    }
+    // move image down from the origin
+    else if (ty > 0) {
+      return currentTop + Math.abs(ty);
+    }
+    //No move from origin
+    else {
+      return currentTop;
+    }
   }
 
   drawPaths(paths: any) {
@@ -2136,7 +2154,7 @@ export class CanvasManager {
       const group = new fabric.Group(clones);
       const svg = group.toSVG();
 
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.svgExportedCallback,
         type: 'notify',
         data: { svg },
@@ -2169,11 +2187,11 @@ export class CanvasManager {
   }
 
   toggleAutoCountResults() {
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
   }
 
   toggleDebugTools() {
-    CallbackHandler.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
   }
 
   copy() {
@@ -2183,7 +2201,7 @@ export class CanvasManager {
 
     this.copyInProgress = true;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
       type: 'keyboard',
       data: {},
@@ -2201,7 +2219,7 @@ export class CanvasManager {
 
     this.pasteInProgress = true;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
       type: 'keyboard',
       data: {},
@@ -2233,7 +2251,7 @@ export class CanvasManager {
   }
 
   filterAnnotationsByTakeoffIds(filterTakeoffIds: string[]) {
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
       type: 'notify',
       data: { filterTakeoffIds },

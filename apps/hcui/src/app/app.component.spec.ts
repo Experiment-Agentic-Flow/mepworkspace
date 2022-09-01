@@ -30,8 +30,8 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 import { AppComponent } from './app.component';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { menuType } from './menu/menu-type';
 
 @Component({ selector: 'mep-layout', template: '' })

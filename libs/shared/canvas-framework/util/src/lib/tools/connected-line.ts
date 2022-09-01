@@ -10,7 +10,7 @@ import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackHandler, { CancelRunCallBackData } from '../core/callback-handler';
+import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -206,7 +206,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     ActiveRun.run = this.objectsToSave;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
@@ -268,7 +268,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     ActiveRun.run = this.objectsToSave;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
@@ -341,7 +341,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         //if more than one drawing in the continued run group we need the counts
         //if not continuing the run further consume the continued run localstorage info.
         if (!args.continueRun) {
-          CallbackHandler.invoke({ name: 'runContinuedSuccessfullyCallBack', type: 'notify', data: {} });
+          CallbackInvoker.invoke({ name: 'runContinuedSuccessfullyCallBack', type: 'notify', data: {} });
         }
       }
 
@@ -388,7 +388,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           multiPageId,
         };
 
-        CallbackHandler.invoke({
+        CallbackInvoker.invoke({
           name: CANVAS_CALLBACK_NAME.continueRunCallBack,
           type: 'notify',
           data: { runInfo },
@@ -466,7 +466,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     ActiveRun.run = this.objectsToSave;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
       type: 'notify',
       data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
@@ -489,7 +489,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     ActiveTool.properties.elevation = 0;
 
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.displayVerticalInputCallback,
       type: 'notify',
       data: { displayState: false },

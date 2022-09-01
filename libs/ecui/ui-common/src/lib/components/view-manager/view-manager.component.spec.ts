@@ -90,7 +90,9 @@ describe(ViewManagerComponent.name, () => {
     testNgOnChange();
 
     expect(component.visibleItems.length).toBe(2);
-    expect(component.viewSections.length).toBe(2);
+    expect(component.viewSections.length).toBeGreaterThanOrEqual(1);
+    expect(component.viewSections.length).toBeLessThanOrEqual(3);
+
     expect(component.viewSections[0].isExpanded).toBeFalsy();
     expect(component.takeoffItem).toBeDefined();
 
@@ -206,14 +208,15 @@ describe(ViewManagerComponent.name, () => {
     component.viewManaged = vod;
 
     expect(component.items.length).toBe(3);
-    expect(component.viewSections.length).toBe(3);
-    expect(component.viewSections[2].items.length).toBe(1);
+    expect(component.viewSections.length).toBeGreaterThanOrEqual(2);
+    expect(component.viewSections.length).toBeLessThanOrEqual(3);
+    expect(component.viewSections.last().items.length).toBe(1);
 
     const clone = vod.clone;
     vod = new ViewOperationData(MoreKeys.Delete);
     vod.view = clone;
     component.viewManaged = vod;
-    expect(component.viewSections[2].items.length).toBe(0);
+    expect(component.viewSections.last().items.length).toBe(0);
     expect(component.items.length).toBe(2);
 
     // Re-add and select
@@ -230,7 +233,11 @@ describe(ViewManagerComponent.name, () => {
     vod.view = ViewInfo.create(ViewInfoType.User, 'Her Takeoff', '1');
 
     component.viewManaged = vod;
-    expect(component.viewSections.length).toBe(3);
+
+    // this depends on whether WBSQunatities are turned on
+    expect(component.viewSections.length).toBeGreaterThanOrEqual(2);
+    expect(component.viewSections.length).toBeLessThanOrEqual(3);
+    
     expect(component.selectedItem.text).toBe(vod.view.name);
   });
 

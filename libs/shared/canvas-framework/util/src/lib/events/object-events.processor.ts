@@ -14,7 +14,7 @@ import Constants, { MODES } from '../config/constants';
 import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import AnnotationOutlineManager from '../core/annotation-outline.manager';
 import Calculate from '../core/calculate';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import PendingSelectionManager from '../core/pending-selection.manager';
 import Selector from '../core/selector';
@@ -262,13 +262,13 @@ export class ObjectEventsProcessor {
 
     if (group) {
       this.annotationOutlineManager.create([group]);
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
         type: 'notify',
         data: { group, targetObject: selObject, isExternal: isExternal, clickPoint },
       });
     } else {
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
         type: 'notify',
         data: { group: [selObject], targetObject: selObject, isExternal: isExternal, clickPoint },
@@ -293,7 +293,7 @@ export class ObjectEventsProcessor {
 
     this.annotationOutlineManager.clear();
 
-    CallbackHandler.invoke({ name: CANVAS_CALLBACK_NAME.selectionClearedCallBack, type: 'notify', data: {} });
+    CallbackInvoker.invoke({ name: CANVAS_CALLBACK_NAME.selectionClearedCallBack, type: 'notify', data: {} });
   }
 
   onObjectsMoving(e: any) {
@@ -485,7 +485,7 @@ export class ObjectEventsProcessor {
     if (e.subTargets && e.subTargets.length > 0) {
       const target = e.subTargets[0];
 
-      CallbackHandler.invoke({
+      CallbackInvoker.invoke({
         name: CANVAS_CALLBACK_NAME.sortLegendCallBack,
         type: 'legend',
         data: { columnHeaderId: target.id },
