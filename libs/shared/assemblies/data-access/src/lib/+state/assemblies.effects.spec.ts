@@ -4,7 +4,7 @@ import { fakeAsync, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -304,7 +304,7 @@ describe('AssembliesEffects', () => {
       metadata.set('price', 250);
       metadata.set('labor', 12);
       metadata.set('priceLaborUnit', 10);
-      
+
       const item = { id: '123', topazId: '123topazId', metadata };
 
       const folderServiceResponse = cold('a', { a: [item] });
@@ -482,7 +482,12 @@ describe('AssembliesEffects', () => {
         resultData.push(result);
       });
 
-      expect(resultData[0]).toEqual(AssembliesActions.saveAssemblySuccess());
+      // should be replace with the assembly returned by save assembly
+      const assembly = {
+        id: 'idAfterSave',
+      } as Assembly;
+
+      expect(resultData[0]).toEqual(AssembliesActions.saveAssemblySuccess({assembly}));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     }));

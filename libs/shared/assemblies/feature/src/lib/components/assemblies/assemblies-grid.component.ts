@@ -36,7 +36,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
   private selectedAssemblyId: string;
-  private mepGrid: MEPGridComponent;
+  mepGrid: MEPGridComponent; //TODo: can be private
 
   @ViewChildren(MEPGridComponent) mepGrids: QueryList<MEPGridComponent>;
   constructor(
@@ -56,7 +56,11 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
     //https://thewebdev.info/2022/04/13/how-to-fix-viewchild-annotation-returns-undefined-with-angular/
     this.mepGrids.changes.pipe(take(1)).subscribe((comps: QueryList<MEPGridComponent>) => {
       this.mepGrid = comps.first;
-      this.mepGrid.dxGrid.selectedRowKeys = [this.selectedAssemblyId];
+      if (this.mepGrid.dxGrid) {
+        this.mepGrid.dxGrid.selectedRowKeys = [this.selectedAssemblyId];
+      } else {
+        console.log('not dxGrid');
+      }
     });
   }
 
@@ -79,9 +83,9 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
 
     combineLatest([this.assemblyBuilderService.restoreAssembliesSelection$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([close, assembly]) => {
+      .subscribe(([close, selectedAssembly]) => {
         if (close) {
-          this.selectedAssemblyId = assembly.id;
+          this.selectedAssemblyId = selectedAssembly.id;
           this.assemblyBuilderService.needToRestoreAssembliesSelection(false);
         }
       });

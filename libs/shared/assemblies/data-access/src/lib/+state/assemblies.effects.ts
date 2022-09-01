@@ -31,7 +31,7 @@ export class AssembliesEffects {
       switchMap((action) =>
         this.assembliesService.getFoldersByParentId(action.parentFolderId).pipe(
           map((folders) => {
-            return AssembliesActions.loadFoldersSuccess({ folders: folders });
+            return AssembliesActions.loadFoldersSuccess({ folders });
           }),
           catchError((error) => {
             this.toastService.error(error.message);

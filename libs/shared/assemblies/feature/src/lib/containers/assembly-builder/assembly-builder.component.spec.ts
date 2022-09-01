@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   AssembliesFacade,
   AssembliesService,
@@ -17,9 +17,22 @@ import { AngularSplitModule } from 'angular-split';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { AssemblyBuilderService } from '../../services/assembly-builder.service';
+import { Router } from '@angular/router';
 
 describe('AssemblyBuilderComponent', () => {
+  let component: AssemblyBuilderComponent;
+  let fixture: ComponentFixture<AssemblyBuilderComponent>;
+  let assemblyBuilderService: AssemblyBuilderService;
+
+  const router: Router = <any>{
+    navigate() {},
+  };
+
   beforeEach(() => {
+    assemblyBuilderService = MockService(AssemblyBuilderService);
+    spyOnAllFunctions(assemblyBuilderService);
+  
     const assembliesFacadeStub = {
       selectedFolder$: of({ id: '', path: '' } as AssemblyFolder),
       selectedAssembly$: of({ id: '', path: '' } as Assembly),
@@ -73,9 +86,20 @@ describe('AssemblyBuilderComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: AssetManagerConfig, useFactory: () => assetManager },
+        {
+          provide: AssemblyBuilderService,
+          useValue: assemblyBuilderService,
+        },
+        { provide: Router, useFactory: () => router },
       ],
     }).compileComponents();
   });
+
+  function initializeComponent() {
+    fixture = TestBed.createComponent(AssemblyBuilderComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AssemblyBuilderComponent);
@@ -310,7 +334,7 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('onSaveAssembly', () => {
-    it('should call  saveAssembly on assembliesFacade when assembly is saved', () => {
+    it('should call saveAssembly on assembliesFacade when assembly is saved', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const spyAssemblyFacade = spyOn(assembliesFacade, 'saveAssembly');
       const fixture = TestBed.createComponent(AssemblyBuilderComponent);
@@ -319,6 +343,28 @@ describe('AssemblyBuilderComponent', () => {
       component.onSaveAssembly();
 
       expect(spyAssemblyFacade).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCloseAssembly', () => {
+    it('should navigate to assemblies', () => {
+      initializeComponent();
+
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      component.onCloseAssembly();
+
+      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+    });
+
+    it('should restore selection for folders and assemblies', () => {
+      initializeComponent();
+
+      component.onCloseAssembly();
+
+      expect(assemblyBuilderService.needToRestoreFolderTreeSelection).toHaveBeenCalledWith(true);
+      expect(assemblyBuilderService.needToRestoreAssembliesSelection).toHaveBeenCalledWith(true);
     });
   });
 });

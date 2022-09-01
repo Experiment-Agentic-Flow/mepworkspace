@@ -58,14 +58,14 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
       this.assembliesFacade.selectedFolder$,
     ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([close, folders, selectedFolder]) => {
+      .subscribe(([restoreFolderTreeSelection, folders, selectedFolder]) => {
         this.assembliesFoldersDataSource = new DataSource({
           store: new ArrayStore({
             key: 'id',
             data: folders,
           }),
         });
-        if (close) {
+        if (restoreFolderTreeSelection) {
           this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
           this.selectedFolderId = selectedFolder.id;
           this.assemblyBuilderService.needToRestoreFolderTreeSelection(false);
@@ -74,7 +74,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   }
 
   private getFolderIdsToExpand(folders: AssemblyFolder[], selectedFolder: AssemblyFolder): string[] {
-    const result: string[] = [];    
+    const result: string[] = [];
     let parentFolder = folders.find((folder) => folder.id === selectedFolder.parentId);
     while (parentFolder) {
       result.splice(0, 0, parentFolder.id);

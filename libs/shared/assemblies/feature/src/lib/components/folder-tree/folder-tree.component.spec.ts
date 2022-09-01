@@ -7,7 +7,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
+import { AssemblyBuilderService } from '../../services/assembly-builder.service';
 
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
@@ -15,20 +16,20 @@ import { FolderTreeComponent } from './folder-tree.component';
 describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
+  let assemblyBuilderService: AssemblyBuilderService;
+  let assembliesFacade: AssembliesFacade;
 
   beforeEach(() => {
+    assemblyBuilderService = MockService(AssemblyBuilderService);
+    spyOnAllFunctions(assemblyBuilderService);
+    assemblyBuilderService.restoreFolderTreeSelection$ = new Subject<boolean>();
+
     const config: AssembliesConfig = <any>{};
 
-    const assembliesFacadeStub = {
-      get folders$() {
-        return of();
-      },
-      loadFolders() {},
-      createFolder() {},
-      unloadFolders() {},
-      deleteFolder() {},
-      selectedFolderChanged() {},
-    };
+    assembliesFacade = MockService(AssembliesFacade);
+    spyOnAllFunctions(assembliesFacade);
+    assembliesFacade.folders$ = new Subject<AssemblyFolder[]>();
+    assembliesFacade.selectedFolder$ = new Subject<AssemblyFolder>();
 
     TestBed.configureTestingModule({
       declarations: [
@@ -40,43 +41,52 @@ describe('FolderTreeComponent', () => {
       imports: [HttpClientTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
       providers: [
         { provide: AssembliesConfig, useFactory: () => config },
-        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+        {
+          provide: AssembliesFacade,
+          useValue: assembliesFacade,
+        },
         {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
         },
         { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+        {
+          provide: AssemblyBuilderService,
+          useValue: assemblyBuilderService,
+        },
       ],
     }).compileComponents();
   });
 
+  function initializeComponent() {
+    fixture = TestBed.createComponent(FolderTreeComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
   describe('onSelectionChanged', () => {
     it('should call assembliesFacade selectedFolderChanged if is only one row selected', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
-      const spyOnSelectedFolderChanged = spyOn(assembliesFacade, 'selectedFolderChanged');
 
       const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
       component.onSelectionChanged(<any>{ selectedRowsData: [assembliesFolders] });
       fixture.detectChanges();
 
-      expect(spyOnSelectedFolderChanged).toHaveBeenCalledTimes(1);
+      expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledTimes(1);
     });
 
     it('should not call assembliesFacade selectedFolderChanged if is more than one row selected', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
-      const spyOnSelectedFolderChanged = spyOn(assembliesFacade, 'selectedFolderChanged');
 
       const assembliesFolders: AssemblyFolder[] = [<any>{ folderName: 'Folder 1' }, <any>{ folderName: 'Folder 2' }];
 
       component.onSelectionChanged(<any>{ selectedRowsData: assembliesFolders });
       fixture.detectChanges();
 
-      expect(spyOnSelectedFolderChanged).toHaveBeenCalledTimes(0);
+      expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -341,7 +351,6 @@ describe('FolderTreeComponent', () => {
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      const spyUnloadFolders = spyOn(assembliesFacade, 'unloadFolders');
 
       component.treeList = <any>{
         instance: <any>{
@@ -371,8 +380,8 @@ describe('FolderTreeComponent', () => {
 
       fixture.detectChanges();
       flush();
-      expect(spyUnloadFolders).toHaveBeenCalled();
-      expect(spyUnloadFolders).toHaveBeenCalledWith('id123');
+
+      expect(assembliesFacade.unloadFolders).toHaveBeenCalledWith('id123');
     }));
   });
 
@@ -391,12 +400,10 @@ describe('FolderTreeComponent', () => {
     const fixture = TestBed.createComponent(FolderTreeComponent);
     component = fixture.componentInstance;
     const testFolderStructure = { id: '567', key: '123' };
-    const spyLoadFolders = spyOn(assembliesFacade, 'loadFolders');
 
     component.onRowExpanding(testFolderStructure);
 
-    expect(spyLoadFolders).toHaveBeenCalled();
-    expect(spyLoadFolders).toHaveBeenCalledWith('123');
+    expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('123');
   });
 
   describe('onFolderAdded', () => {
@@ -415,7 +422,7 @@ describe('FolderTreeComponent', () => {
         folderName: 'Folder',
         hasItems: true,
       };
-      const spyCreateFolder = spyOn(assembliesFacade, 'createFolder');
+
       component.selectedFolder.next(selectedFolderDataMock);
       component.treeList = <any>{
         instance: <any>{
@@ -427,8 +434,7 @@ describe('FolderTreeComponent', () => {
 
       component.onFolderAdded(newFolderDataMock);
 
-      expect(spyCreateFolder).toHaveBeenCalled();
-      expect(spyCreateFolder).toHaveBeenCalledWith('New', '123', true);
+      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '123', true);
     });
 
     it('should set addToState to false if a folder is selected and closed', () => {
@@ -446,7 +452,7 @@ describe('FolderTreeComponent', () => {
         folderName: 'Folder',
         hasItems: true,
       };
-      const spyCreateFolder = spyOn(assembliesFacade, 'createFolder');
+
       component.selectedFolder.next(selectedFolderDataMock);
       component.treeList = <any>{
         instance: <any>{
@@ -458,8 +464,7 @@ describe('FolderTreeComponent', () => {
 
       component.onFolderAdded(newFolderDataMock);
 
-      expect(spyCreateFolder).toHaveBeenCalled();
-      expect(spyCreateFolder).toHaveBeenCalledWith('New', '123', false);
+      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '123', false);
     });
 
     it('should let addToState to undefined if a folder is not selected', () => {
@@ -470,13 +475,12 @@ describe('FolderTreeComponent', () => {
         topLevelFolder: true,
         folderName: 'New',
       };
-      const spyCreateFolder = spyOn(assembliesFacade, 'createFolder');
+
       component.selectedFolder.next(undefined);
 
       component.onFolderAdded(newFolderDataMock);
 
-      expect(spyCreateFolder).toHaveBeenCalled();
-      expect(spyCreateFolder).toHaveBeenCalledWith('New', '');
+      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '');
     });
 
     it('should call createFolder with folder name and empty when creating folder at root level', () => {
@@ -487,13 +491,12 @@ describe('FolderTreeComponent', () => {
         topLevelFolder: true,
         folderName: 'New',
       };
-      const spyCreateFolder = spyOn(assembliesFacade, 'createFolder');
+
       component.selectedFolder.next(null);
 
       component.onFolderAdded(newFolderDataMock);
 
-      expect(spyCreateFolder).toHaveBeenCalled();
-      expect(spyCreateFolder).toHaveBeenCalledWith('New', '');
+      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '');
     });
 
     it('should call createFolder with folder name and selected folder id when creating subfolder', () => {
@@ -511,7 +514,7 @@ describe('FolderTreeComponent', () => {
         folderName: 'Folder',
         hasItems: true,
       };
-      const spyCreateFolder = spyOn(assembliesFacade, 'createFolder');
+
       component.selectedFolder.next(selectedFolderDataMock);
       component.treeList = <any>{
         instance: <any>{
@@ -523,8 +526,7 @@ describe('FolderTreeComponent', () => {
 
       component.onFolderAdded(newFolderDataMock);
 
-      expect(spyCreateFolder).toHaveBeenCalled();
-      expect(spyCreateFolder).toHaveBeenCalledWith('New', '123', true);
+      expect(assembliesFacade.createFolder).toHaveBeenCalledWith('New', '123', true);
     });
   });
 
@@ -640,12 +642,12 @@ describe('FolderTreeComponent', () => {
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      const spyAssembliDelete = spyOn(component, 'deleteSelectedFolder');
+      const spyAssemblyDelete = spyOn(component, 'deleteSelectedFolder');
 
       component.setToolbarItems();
       component.toolbarItems[0].itemClicked();
 
-      expect(spyAssembliDelete).toHaveBeenCalled();
+      expect(spyAssemblyDelete).toHaveBeenCalled();
     });
   });
 
@@ -665,28 +667,68 @@ describe('FolderTreeComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
-      const spyLoadFolders = spyOn(assembliesFacade, 'loadFolders');
 
       fixture.detectChanges();
 
-      expect(spyLoadFolders).toHaveBeenCalled();
-      expect(spyLoadFolders).toHaveBeenCalledWith('');
+      expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('');
     });
 
     it('should load folders', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const mockFolders = [
-        { id: '123', name: 'Folder1', path: '/folder' },
-        { id: '1234', name: 'Folder2', path: '/folder/drag' },
-        { id: '12', name: 'Folder13', path: 'root/folder' },
-      ];
-      spyOnProperty(assembliesFacade, 'folders$').and.returnValue(of(mockFolders));
+        { id: '123', folderName: 'Folder1', path: '/folder' },
+        { id: '1234', folderName: 'Folder2', path: '/folder/drag' },
+        { id: '12', folderName: 'Folder13', path: 'root/folder' },
+      ] as AssemblyFolder[];
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(mockFolders);
 
       const fixture = TestBed.createComponent(FolderTreeComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
       expect(component.assembliesFoldersDataSource).not.toBeNull();
+    });
+
+    it('should call assemblyBuilderService.needToRestoreFolderTreeSelection with false after was set on true', () => {
+      initializeComponent();
+
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({ id: '10' } as AssemblyFolder);
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next([{ id: '10' } as AssemblyFolder]);
+      (assemblyBuilderService.restoreFolderTreeSelection$ as Subject<boolean>).next(true);
+
+      expect(assemblyBuilderService.needToRestoreFolderTreeSelection).toHaveBeenCalledWith(false);
+    });
+
+    it('should not call assemblyBuilderService.needToRestoreFolderTreeSelection when needToRestoreAssembliesSelection was set on false', () => {
+      initializeComponent();
+
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({ id: '10' } as AssemblyFolder);
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next([{ id: '10' } as AssemblyFolder]);
+      (assemblyBuilderService.restoreFolderTreeSelection$ as Subject<boolean>).next(false);
+
+      expect(assemblyBuilderService.needToRestoreFolderTreeSelection).not.toHaveBeenCalled();
+    });
+
+    it('should set folderIdsToExpand and selectedFolderId when restoreFolderTreeSelection was set on true', () => {
+      initializeComponent();
+
+      const folders = [
+        { id: '1', parentId: 'null' },
+        { id: '2', parentId: '1' },
+        { id: '3', parentId: '2' },
+        { id: '4', parentId: 'null' },
+        { id: '5', parentId: '4' },
+      ] as AssemblyFolder[];
+
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({
+        id: '3',
+        parentId: '2',
+      } as AssemblyFolder);
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
+      (assemblyBuilderService.restoreFolderTreeSelection$ as Subject<boolean>).next(true);
+
+      expect(component.folderIdsToExpand).toEqual(['1', '2']);
+      expect(component.selectedFolderId).toEqual('3');
     });
   });
 
@@ -699,7 +741,7 @@ describe('FolderTreeComponent', () => {
       hasItems: true,
     };
     const assembliesFacade = TestBed.inject(AssembliesFacade);
-    const deleteSpy = spyOn(assembliesFacade, 'deleteFolder');
+
     const fixture = TestBed.createComponent(FolderTreeComponent);
     component = fixture.componentInstance;
     component.treeList = <any>{
@@ -712,7 +754,7 @@ describe('FolderTreeComponent', () => {
 
     component.deleteSelectedFolderAction(mockFolder);
 
-    expect(deleteSpy).toHaveBeenCalledWith('123');
+    expect(assembliesFacade.deleteFolder).toHaveBeenCalledWith('123');
   });
 
   describe('deleteSelectedFolder', () => {
@@ -780,7 +822,7 @@ describe('FolderTreeComponent', () => {
       hasItems: true,
     };
     const assembliesFacade = TestBed.inject(AssembliesFacade);
-    const deleteSpy = spyOn(assembliesFacade, 'deleteFolder');
+
     const fixture = TestBed.createComponent(FolderTreeComponent);
     component = fixture.componentInstance;
     component.treeList = <any>{
@@ -793,7 +835,7 @@ describe('FolderTreeComponent', () => {
 
     component.deleteSelectedFolderAction(mockFolder);
 
-    expect(deleteSpy).toHaveBeenCalledWith('123');
+    expect(assembliesFacade.deleteFolder).toHaveBeenCalledWith('123');
   });
 
   describe('onContentReady', () => {
