@@ -477,6 +477,7 @@ export class WbsItemBase extends EstimatingEntity {
   wbsFlags: WbsItemFlags;
   quantity: number;
   unit: string;
+  keyQuantityType: string;
   //unitCost: number;
   //total: number;
   
@@ -642,8 +643,7 @@ export class WbsItem extends WbsItemBase {
       defaultObject[WbsItem.nameof("wbsFlags")] = 0;
       defaultObject[WbsItem.nameof("quantity")] = 0;
       defaultObject[WbsItem.nameof("unit")] = "";
-      //defaultObject[WbsItem.nameof("unitCost")] = 0;
-      //defaultObject[WbsItem.nameof("total")] = 0;
+      defaultObject[WbsItem.nameof("keyQuantityType")] = "";
 
       Object.assign(defaultRec, defaultObject);
       WbsItem.defaultWbsItem = defaultRec;
@@ -690,14 +690,16 @@ export class WbsItem extends WbsItemBase {
     dto.wbsTypeId = this.wbsTypeId;
     dto.wbsId = this.isUnassignedWbsItem ? "" : this.id; // special case, unassigned wbs items don't exist in services, id is a temp dummy id
     dto.quantity = this.quantity ?? 0;
-    dto.unit = this.unit ? this.unit : "";
+    dto.unit = this.unit ?? "";
+    dto.keyQuantityType = this.keyQuantityType ?? "";
     dto.isAlternateActive = this.isAlternateActive;
     dto.isAlternateChildrenExclusive = this.isAlternateChildrenExclusive;
   }
 
   copyFromWbsEstimateIntersectDto(dto: WbsEstimateIntersectDto) {
-    this.quantity = dto.quantity;
-    this.unit = dto.unit ? dto.unit : "";
+    this.quantity = dto.quantity ?? 0;
+    this.unit = dto.unit ?? "";
+    this.keyQuantityType = dto.keyQuantityType ?? "";
     this.isAlternateActive = dto.isAlternateActive;
     this.isAlternateChildrenExclusive = dto.isAlternateChildrenExclusive;
   }    
@@ -757,7 +759,7 @@ export class WbsItem extends WbsItemBase {
       return FlagField.testFlag(this.wbsItemFlags, WbsItemFlags.IsUnassignedWbs);
   }
 
-  get hasKeyQtyType(): boolean {
+  get hasKeyQuantityType(): boolean {
       //TODO: implement when we add keyqtyytypes
       return false;
   }
@@ -900,7 +902,7 @@ export class WbsItem extends WbsItemBase {
               case FieldPath.nameof<WbsItem>("total"):
               case FieldPath.nameof<WbsItem>("unitCost"):
               {
-                  allowed = !this.hasKeyQtyType;
+                  allowed = !this.hasKeyQuantityType;
                   break;
               }
 

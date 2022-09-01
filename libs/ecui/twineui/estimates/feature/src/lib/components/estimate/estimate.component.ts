@@ -176,6 +176,10 @@ import { Key } from 'ts-key-enum';
 import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from "../../views/DefaultTwineViews";
 import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
+import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
+
 // = Old TWINE's PageComponent
 @Component({
   // tslint:disable-next-line: component-selector
@@ -223,9 +227,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   showAddItemScreen: boolean;
   
-  featureEnable2DTakeOff: boolean;
+  featureEnableTakeoff2D: boolean = false;
   featureEnableWbsQuantities: boolean = false;
-  featureEnableKeyQuantities: boolean = false;
+  featureEnableKeyQuantityTypes: boolean = false;
   
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
@@ -251,6 +255,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private translationLanguageChanged: TranslationLanguageChanged;
   private rowNumberPrefix: string;
 
+  keyQuantityTypesExist = true;
+  keyQuantityTypes: KeyQuantityType[] = [];
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   // Deleted estimate
   deleted = false;
@@ -392,6 +398,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimatesService: EstimateService,
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
+    private readonly keyQuantityTypeService: KeyQuantityTypeService,
     private readonly systemWbsService: WbsTypeService,
     private readonly wbsItemsService: WbsService,
     private changeDetectionRef: ChangeDetectorRef,
@@ -416,6 +423,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private costLibraryFacade: CostLibrariesFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
+    // do this first
+    if (this.licenseFacade) {
+      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+          if (flagLoaded && data != undefined) {
+            this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates ?? false;
+            this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;
+            this.featureEnableWbsQuantities = data.Twine_WBSQuantities ?? false;
+            this.featureEnableKeyQuantityTypes = data.Twine_KeyQuantities ?? false;
+            this.includeWbsTableInViewManager = false;//this.featureEnableWbsQuantities;
+            this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
+
+            if (this.estimate) {
+              this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
+              this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
+            }
+          }
+        });
+      });
+    }
 
     this.findState = new FindState(this.viewState);
 
@@ -570,25 +597,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this._itemFieldChangedSubscription = this.viewState.itemFieldChanged$.subscribe(change => this.itemFieldChanged(change.id, change.fieldName, change.method));
-
-    if (this.licenseFacade) {
-      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
-        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-          if (flagLoaded && data != undefined) {
-            this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates;
-            this.featureEnable2DTakeOff = data.Twine_2DTO;
-            this.featureEnableWbsQuantities = data.Twine_WBSQuantities;
-            this.featureEnableKeyQuantities = data.Twine_KeyQuantities;
-            this.includeWbsTableInViewManager = false;//this.featureEnableWbsQuantities;
-            this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
-
-            if (this.estimate)
-              this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
-          }
-        });
-      });
-    }
-
+    
     this.customEditors[DataEntryMode.UnitComboBox] = unitEditor;
 
     const autoComplete = new AutoCompleteComponent();
@@ -934,7 +943,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.views = this.views.filter(vi => vi.key != ViewInfoKeys.ItemTotalsByWbs);
     if (this.estimate) {
       this.estimate.wbsHierarchies.forEach(wbsHierarchy => {
-        const viewInfo = this.transition.defaultTwineViews.createTotalsByWbsView(wbsHierarchy);
+        const viewInfo = this.transition.defaultTwineViews.createTotalsByWbsView(this.estimate.enableKeyQuantityTypes, wbsHierarchy);
         this.views.push(viewInfo);
       });
     }
@@ -1052,6 +1061,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
     forkJoin([
       this.costTypeService.getAllCostTypes(),
+      this.keyQuantityTypeService.getAllKeyQuantityTypes(),
       this.systemWbsService.get<WbsTypeDto[]>(),
       this.wbsItemsService.get<WbsDto[]>(),
       this.wbsItemsService.getAllWbsEstimateIntersects(estimateId),
@@ -1061,14 +1071,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
     ])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([ct, wt, wi, wei, es, ei, et]) => {
+      .subscribe(([ct, kqt, wt, wi, wei, es, ei, et]) => {
        // this.estimateIsLoading = false;
         // es is null for deleted one
         this.deleted = (es == undefined);
 
         if (!this.deleted) {
           CostType.cleanupCostTypes(ct);
-          this.gotEstimateData(ct, wt, wi, wei, es, ei, et);
+          this.gotEstimateData(ct, kqt, wt, wi, wei, es, ei, et);
         }
         setTimeout(() => {
           this.estimateIsLoading = false;
@@ -1110,6 +1120,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   private gotEstimateData(
     costTypes: CostTypeDto[],
+    keyQuantityTypes: KeyQuantityTypeDto[],
     wbsTypes: WbsTypeDto[],
     wbsItems: WbsDto[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
@@ -1117,6 +1128,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     takeoffServiceResults: any,
     totalsPageItemDtos: TotalsPageItemDto[]
   ) {
+    this.keyQuantityTypes = keyQuantityTypes.map(dto => KeyQuantityType.fromDto(dto));
     this.mepEst = mepEstDto;
     if (this.mepEst.modifiedDate == undefined) {
       // New ones have null modifiedDate, so copy createdDate
@@ -1135,6 +1147,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimate = new Estimate(this.mepEst.id, this.mepEst.name);
 
     this.estimate.enableWbsQuantities = this.featureEnableWbsQuantities;
+    this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
 
     this.estimateStatusBar.estimate = this.estimate;
     this.estimateStatusBar.costTypes = costTypes;

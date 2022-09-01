@@ -12,6 +12,7 @@ export class WbsEstimateIntersectDto {
   
   quantity: number;
   unit: string;
+  keyQuantityType: string;
 
   isAlternateActive: boolean = false;
   isAlternateChildrenExclusive: boolean = false; // radio button children

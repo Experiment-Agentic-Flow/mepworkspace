@@ -39,9 +39,9 @@ describe(ImportPopupComponent.name, () => {
     //ok button is disabled unless there is at least one mapped field and the filename is not blank
     const ops = new ImportOptions();
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldnames = ["code", "description", "unit"];
+    ops.availableFieldNames = ["code", "description", "unit"];
     ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFields = ["", "Description"];
+    ops.mappedFieldNames = ["", "Description"];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
@@ -71,9 +71,9 @@ describe(ImportPopupComponent.name, () => {
   it('clickHasColumnHeadings with tab sep data', () => {
     const ops = new ImportOptions();
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldnames = ["code", "description", "unit"];
+    ops.availableFieldNames = ["code", "description", "unit"];
     ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFields = ["", "Description"];
+    ops.mappedFieldNames = ["", "Description"];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
@@ -99,9 +99,9 @@ describe(ImportPopupComponent.name, () => {
   it('clickHasColumnHeadings with comma sep data', () => {
     const ops = new ImportOptions();
     ops.textData = "Code,Descrip,Unit\r\n0010,Test item,sqft";
-    ops.availableFieldnames = ["code", "description", "unit"];
+    ops.availableFieldNames = ["code", "description", "unit"];
     ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFields = ["", "Description"];
+    ops.mappedFieldNames = ["", "Description"];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
@@ -127,9 +127,9 @@ describe(ImportPopupComponent.name, () => {
   it('keydown Enter', () => {
     const ops = new ImportOptions();
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldnames = ["code", "description", "unit"];
+    ops.availableFieldNames = ["code", "description", "unit"];
     ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFields = ["", "Description"];
+    ops.mappedFieldNames = ["", "Description"];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
@@ -143,9 +143,9 @@ describe(ImportPopupComponent.name, () => {
   it('keydown Escape', () => {
     const ops = new ImportOptions();
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldnames = ["code", "description", "unit"];
+    ops.availableFieldNames = ["code", "description", "unit"];
     ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFields = ["", "Description"];
+    ops.mappedFieldNames = ["", "Description"];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
@@ -159,9 +159,9 @@ describe(ImportPopupComponent.name, () => {
   it('keydown 1', () => {
     const ops = new ImportOptions();
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldnames = ["code", "description", "unit"];
+    ops.availableFieldNames = ["code", "description", "unit"];
     ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFields = ["", "Description"];
+    ops.mappedFieldNames = ["", "Description"];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
@@ -178,9 +178,9 @@ describe(ImportPopupComponent.name, () => {
   it('keydown 2', () => {
     const ops = new ImportOptions();
     ops.textData = "Code\tDescrip\tUnit\r\n0010\tTest item\tsqft";
-    ops.availableFieldnames = ["code", "description", "unit"];
+    ops.availableFieldNames = ["code", "description", "unit"];
     ops.availableFieldDisplayNames = ["Code", "Description", "Unit"];
-    ops.mappedFields = ["", "Description"];
+    ops.mappedFieldNames = ["", "Description"];
     ops.filename = "somefile.txt";
     component.importOptions = ops;
     fixture.detectChanges();
