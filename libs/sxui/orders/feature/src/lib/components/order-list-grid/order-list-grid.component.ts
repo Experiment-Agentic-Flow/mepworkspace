@@ -42,25 +42,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-    }
-  }
-
-  private addNoDataText(event: any) {
-    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
-
-    if (noDataSpan.length > 0) {
-      const replaceNoDataSpan = document.createElement('span');
-      replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(
-        `${this.translocoService.translate('orders.orderListGrid.noData')}`
-      );
-
-      setTimeout(() => {
-        noDataSpan.html(replaceNoDataSpan);
-      }, 100);
-    }
+    this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`
   }
 
   ngOnDestroy(): void {
