@@ -600,19 +600,4 @@ describe('LicenseFacade', () => {
 
     expect(emits).toEqual([true]);
   });
-
-  it('featureDevDigitalOrders$ should return whether the current user has the SX_DEV_Digital_Orders feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.featureFlagData) {
-        return of(<FeatureToggleData>{ SX_DEV_Digital_Orders: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureDevDigitalOrders$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
 });

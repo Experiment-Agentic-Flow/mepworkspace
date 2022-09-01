@@ -105,7 +105,6 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '',
-  drawingConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   drawingCompareSettings: {
@@ -152,7 +151,7 @@ export const environment: IEnvironment = {
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
-  topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3',
+  topazDiscoveryURI: 'https://stg-topaz.mepdevelopment.net/discovery/v3',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',

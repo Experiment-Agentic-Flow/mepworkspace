@@ -54,6 +54,12 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Input() selectedChipCostCenter: CostCenter[];
   @Input() imgSrc: string | ArrayBuffer;
 
+  @Input("highlightRow") set setHighlightRow(item: Item) {
+    if (item) {
+      this.onHighlightRow(item);
+    }
+  }
+
   @Output() fieldChanged = new EventEmitter<{
     itemRow: ItemRow;
     item: Item | CostItem | GrandCostItem;
@@ -628,6 +634,14 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
 
   onMouseLeave() {
     if (!this.isExpanded) this.rowHelper.hoveringRow = undefined;
+  }
+
+  onHighlightRow(row: Item) {
+    if(row) {
+      this.rowHelper.hoveringRow = row;
+    } else {
+      this.rowHelper.hoveringRow = undefined;
+    }
   }
 
   get bgColor() {

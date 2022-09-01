@@ -241,9 +241,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           });
         }
 
-        if (propName === 'activeAnnotations' && !changedProp.isFirstChange() && changedProp.currentValue !== null) {
-          if (JSON.stringify(changedProp.previousValue) !== JSON.stringify(changedProp.currentValue)) {
-            // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
+        if (propName === 'activeAnnotations') {
+          this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
             const selectedId = this.canvasManager.getMergedAnnotationId();
             const clearSelection = !selectedId;
 
@@ -256,7 +255,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
             //Make sure that only selected after a merge
             this.canvasManager.clearMergedAnnotationId();
-          }
+          });
         }
 
         if (propName === 'runValid') {

@@ -60,7 +60,7 @@ describe(ImportEstimateComponent.name, () => {
         expect(component.name.hasValue).toBeTruthy();
         expect(component.toolTipName).toBeTruthy();
         expect(component.okDisabled).toBeFalsy();
-        expect(data.height).toBe(484);
+        expect(data.height).toBe(500);
 
         component.checkBoxClicked('quant');
         component.checkBoxClicked('item');
