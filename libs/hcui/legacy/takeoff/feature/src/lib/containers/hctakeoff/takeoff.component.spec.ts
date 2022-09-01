@@ -6,7 +6,6 @@ import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ContentDataService } from '@hcworkspace/hcui/legacy/content-data';
-import { CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 import {
   initialTakeoffState,
   StateService,
@@ -23,6 +22,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
+  CanvasCommandRequest,
   CANVAS_CALLBACK_NAME,
   COMMAND,
   LinkType,

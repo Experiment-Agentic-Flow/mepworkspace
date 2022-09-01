@@ -19,10 +19,6 @@ export * from './lib/models/takeoff/takeoffObjects';
 
 export * from './lib/models/discriminator.model';
 
-export * from './lib/models/canvas/canvasCommand';
-export * from './lib/models/canvas/canvasObjects';
-export * from './lib/models/canvas/LinePatternMap';
-
 export * from './lib/models/product.model';
 export * from './lib/models/regionLocale.model';
 

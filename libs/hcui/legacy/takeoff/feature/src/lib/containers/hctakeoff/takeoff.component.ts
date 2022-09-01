@@ -3,8 +3,6 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/
 import { Router } from '@angular/router';
 import {
   AuditTrailRecord,
-  CanvasCommandRequest,
-  CanvasObject,
   Scale,
   ScaleType,
   TakeoffViewModel,
@@ -14,6 +12,8 @@ import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
+  CanvasCommandRequest,
+  CanvasObject,
   CANVAS_CALLBACK_NAME,
   COMMAND,
   LinkType,
