@@ -14,6 +14,7 @@ import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import {
   ApplicationSettings,
   DiscriminatorIndustry,
+  EUSettings,
   RegionalSettings,
 } from '@hcworkspace/shared/application-settings/model';
 
@@ -359,6 +360,109 @@ describe('ApplicationSettingsEffects', () => {
       expect(resultActions[0]).toEqual(
         ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: expectedSettings })
       );
+    });
+  });
+
+  describe('updateWbsForest$', () => {
+    it('should return SaveCompanyWbsForestSuccess action', () => {
+      const euSettings: EUSettings = {
+        luckinsIdentifier: '1222222222222',
+      };
+      const settings: ApplicationSettings = <any>{
+        region: 'UK',
+        industry: 'Mechanical',
+        tenant: 'customer accountId',
+        regionSettings: euSettings,
+        isEditMode: false,
+      };
+
+      actions$ = of(ApplicationSettingsActions.saveApplicationWbsForest({ applicationSettings: settings }));
+
+      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
+      const serviceSpy = spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(of(settings));
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+
+      const resultActions = [];
+      subject.updateWbsForest$.subscribe((res) => {
+        resultActions.push(res);
+        expect(res).toEqual(
+          ApplicationSettingsActions.saveApplicationWbsForestSuccess({ applicationSettings: settings })
+        );
+      });
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should catchError when an error happens', () => {
+      const euSettings: EUSettings = {
+        luckinsIdentifier: '1222222222222',
+      };
+      const settings: ApplicationSettings = <any>{
+        region: 'UK',
+        industry: 'Mechanical',
+        tenant: 'customer accountId',
+        regionSettings: euSettings,
+        isEditMode: false,
+      };
+
+      actions$ = hot('a', {
+        a: ApplicationSettingsActions.saveApplicationWbsForest({ applicationSettings: settings }),
+      });
+
+      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
+      const error = 'error!';
+      spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(cold('#', {}, error));
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+
+      expect(subject.updateWbsForest$).toBeObservable(
+        hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error: error }) })
+      );
+    });
+  });
+
+  describe('UpdateDefaultMeasurementUnits$', () => {
+    const euSettings: EUSettings = {
+      luckinsIdentifier: '1222222222222',
+    };
+    const settings: ApplicationSettings = <any>{
+      estimationSettings: { defaultMeasurementUnits: '' },
+      region: 'UK',
+      industry: 'Mechanical',
+      tenant: 'customer accountId',
+      regionSettings: euSettings,
+      isEditMode: false,
+    };
+    it('should return SaveDefaultMeasurementUnitsSuccess action', () => {
+      actions$ = of(ApplicationSettingsActions.setDefaultMeasurementUnits({ measurementUnits: 'UsScale' }));
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(settings);
+
+      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
+      spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(of(settings));
+
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+
+      const resultData: any = [];
+      subject.setDefaultMeasurementUnits$.subscribe((result) => resultData.push(result));
+      expect(resultData.length).toEqual(1);
+      expect(resultData[0]).toEqual(
+        ApplicationSettingsActions.saveDefaultMeasurementUnitsSuccess({ applicationSettings: settings })
+      );
+    });
+
+    it('should catchError when an error happens', () => {
+      actions$ = of(ApplicationSettingsActions.setDefaultMeasurementUnits({ measurementUnits: 'UsScale' }));
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.applicationSettings$ = of(settings);
+
+      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
+      const error = 'error happened!';
+      spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(throwError(error));
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+
+      const resultData: any = [];
+      subject.setDefaultMeasurementUnits$.subscribe((result) => resultData.push(result));
+      expect(resultData[0]).toEqual(ApplicationSettingsActions.applicationSettingsFailure({ error: error }));
     });
   });
 });
