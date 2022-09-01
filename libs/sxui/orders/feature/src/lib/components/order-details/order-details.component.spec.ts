@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { EMPTY, of, Subject } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -20,19 +20,6 @@ describe('OrderDetailsComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
-      const mockedOrderStatuses = { draft: 'Draft', submitted: 'Submitted' };
-
-      const translocoServiceStub = {
-        translateObject() {
-          return mockedOrderStatuses;
-        },
-        config: {
-          availableLangs: ['en-GB', 'en-US'],
-          defaultLang: 'en-US',
-          reRenderOnLangChange: false,
-        },
-        langChanges$: of(),
-      };
 
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
         isTranslationLoaded$: of(true),
@@ -55,7 +42,6 @@ describe('OrderDetailsComponent', () => {
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         ],
@@ -235,15 +221,14 @@ describe('OrderDetailsComponent', () => {
     });
   });
 
-  fdescribe(' - Non Digital order - ', () => {
+  describe(' - Non Digital order - ', () => {
     [{ isDigital: false }, { isDigital: undefined }, { isDigital: null }].forEach((data) => {
-      it('#email-order-to-supplier-checkbox should be available', () => {
+      it('Email order supplier checkbox details should be available', async () => {
         const orderSubject = new Subject<OrderViewModel>();
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = orderSubject.asObservable();
         fixture = TestBed.createComponent(OrderDetailsComponent);
         fixture.detectChanges();
-        spyOn(fixture.componentInstance.orderForm, 'reset');
 
         const requiredByDate = new Date();
         orderSubject.next({
@@ -264,13 +249,15 @@ describe('OrderDetailsComponent', () => {
           totalOrderCost: 1000,
           totalOrderQuantity: 10,
         });
+        fixture.detectChanges();
 
-        expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeUndefined();
+        expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeDefined();
+        expect(fixture.debugElement.query(By.css('#email-order-to-supplier-text'))).toBeDefined();
       });
     });
 
     [{ isDigital: false }, { isDigital: undefined }, { isDigital: null }].forEach((data) => {
-      it('.contacts-selector should be available', () => {
+      it('Contacts selector should be available', () => {
         const orderSubject = new Subject<OrderViewModel>();
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = orderSubject.asObservable();
@@ -297,9 +284,76 @@ describe('OrderDetailsComponent', () => {
           totalOrderCost: 1000,
           totalOrderQuantity: 10,
         });
+        fixture.detectChanges();
 
-        expect(fixture.debugElement.query(By.css('.contacts-selector'))).toBeUndefined();
+        expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeDefined();
       });
+    });
+  });
+
+  describe(' - Digital order - ', () => {
+    it('Email order supplier checkbox details should not be available', async () => {
+      const orderSubject = new Subject<OrderViewModel>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+      fixture = TestBed.createComponent(OrderDetailsComponent);
+      fixture.detectChanges();
+
+      const requiredByDate = new Date();
+      orderSubject.next({
+        accountNo: 'account-no-1',
+        billingAddress: 'billing-address-1',
+        bomName: 'bom-name-1',
+        contactEmails: ['contact-email-1'],
+        id: 'id-1',
+        internalNotes: 'internal-notes-1',
+        isDigital: true,
+        isEmailToSupplier: false,
+        projectName: 'project-name-1',
+        purchaseOrderNo: 'purchase-order-no-1',
+        requiredByDate,
+        shippingAddress: 'shipping-address-1',
+        status: OrderStatusEnum.Draft,
+        supplierName: 'supplier-name-1',
+        totalOrderCost: 1000,
+        totalOrderQuantity: 10,
+      });
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeNull();
+      expect(fixture.debugElement.query(By.css('#email-order-to-supplier-text'))).toBeNull();
+    });
+
+    it('Contacts selector should not be available', () => {
+      const orderSubject = new Subject<OrderViewModel>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+      fixture = TestBed.createComponent(OrderDetailsComponent);
+      fixture.detectChanges();
+      spyOn(fixture.componentInstance.orderForm, 'reset');
+
+      const requiredByDate = new Date();
+      orderSubject.next({
+        accountNo: 'account-no-1',
+        billingAddress: 'billing-address-1',
+        bomName: 'bom-name-1',
+        contactEmails: ['contact-email-1'],
+        id: 'id-1',
+        internalNotes: 'internal-notes-1',
+        isDigital: true,
+        isEmailToSupplier: false,
+        projectName: 'project-name-1',
+        purchaseOrderNo: 'purchase-order-no-1',
+        requiredByDate,
+        shippingAddress: 'shipping-address-1',
+        status: OrderStatusEnum.Draft,
+        supplierName: 'supplier-name-1',
+        totalOrderCost: 1000,
+        totalOrderQuantity: 10,
+      });
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeNull();
     });
   });
 });
