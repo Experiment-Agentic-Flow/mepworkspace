@@ -319,7 +319,7 @@ describe('OrderDetailsComponent', () => {
     });
   });
 
-  describe('getTranslationString', () => {
+  describe('getStatusTranslation', () => {
     beforeEach(() => {
       component.orderStatuses = [
         { key: OrderStatusEnum.Draft, translation: 'Draft' },
@@ -330,25 +330,25 @@ describe('OrderDetailsComponent', () => {
     });
 
     it('should return translated text when order status is draft', () => {
-      const result = component.getTranslationString(OrderStatusEnum.Draft);
+      const result = component.getStatusTranslation(OrderStatusEnum.Draft);
 
       expect(result).toEqual(OrderStatusEnum.Draft);
     });
 
     it('should return translated text when order status is submitted', () => {
-      const result = component.getTranslationString(OrderStatusEnum.Submitted);
+      const result = component.getStatusTranslation(OrderStatusEnum.Submitted);
 
       expect(result).toEqual(OrderStatusEnum.Submitted);
     });
 
     it('should return translated text when order status is ordered', () => {
-      const result = component.getTranslationString(OrderStatusEnum.Ordered);
+      const result = component.getStatusTranslation(OrderStatusEnum.Ordered);
 
       expect(result).toEqual(OrderStatusEnum.Ordered);
     });
 
     it('should return translated text when order status is declined', () => {
-      const result = component.getTranslationString(OrderStatusEnum.Declined);
+      const result = component.getStatusTranslation(OrderStatusEnum.Declined);
 
       expect(result).toEqual(OrderStatusEnum.Declined);
     });
