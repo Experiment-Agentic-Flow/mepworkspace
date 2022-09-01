@@ -534,6 +534,7 @@ describe('OrdersComponent', () => {
           supplierName: 'supplier-name-1',
           totalOrderCost: 1000,
           totalOrderQuantity: 10,
+          isDigital: false
         });
         ordersFacade.isLoadOrder$ = isLoadOrderSubject.asObservable();
         fixture = TestBed.createComponent(OrdersComponent);
@@ -564,6 +565,7 @@ describe('OrdersComponent', () => {
           supplierName: 'supplier-name-1',
           totalOrderCost: 1000,
           totalOrderQuantity: 10,
+          isDigital: false
         });
 
         fixture = TestBed.createComponent(OrdersComponent);

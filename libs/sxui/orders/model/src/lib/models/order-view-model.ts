@@ -16,4 +16,5 @@ export class OrderViewModel {
   supplierName: string;
   totalOrderCost: number;
   totalOrderQuantity: number;
+  isDigital: boolean;
 }

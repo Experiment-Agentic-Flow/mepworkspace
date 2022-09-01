@@ -150,17 +150,9 @@ export class OrderDetailsComponent implements OnInit {
     });
   }
 
-  getTranslationString(order) {
-    switch (OrderStatusEnum[order]) {
-      case OrderStatusEnum.Draft:
-        return 'orderStatuses.draft';
-      case OrderStatusEnum.Submitted:
-        return 'orderStatuses.submitted';
-      case OrderStatusEnum.Ordered:
-        return 'orderStatuses.ordered';
-      case OrderStatusEnum.Declined:
-        return 'orderStatuses.declined';
-    }
+  getTranslationString(status) {
+    const orderStatus = this.orderStatuses.find((obj) => obj.key === status);
+    return orderStatus.translation;
   }
 
   ngOnDestroy() {

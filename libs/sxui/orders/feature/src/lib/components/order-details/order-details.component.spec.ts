@@ -122,6 +122,7 @@ describe('OrderDetailsComponent', () => {
       supplierName: 'supplier-name-1',
       totalOrderCost: 1000,
       totalOrderQuantity: 10,
+      isDigital: false
     });
 
     expect(fixture.componentInstance.orderForm.reset).toHaveBeenCalledWith({
@@ -144,7 +145,7 @@ describe('OrderDetailsComponent', () => {
     spyOn(fixture.componentInstance.orderForm, 'reset');
 
     const requiredByDate = new Date();
-    orderSubject.next(<any>{
+    orderSubject.next({
       accountNo: 'account-no-2',
       billingAddress: 'billing-address-2',
       bomName: 'bom-name-1',
@@ -186,7 +187,7 @@ describe('OrderDetailsComponent', () => {
     spyOn(fixture.componentInstance.orderForm, 'reset');
 
     const requiredByDate = new Date();
-    orderSubject.next(<any>{
+    orderSubject.next({
       accountNo: 'account-no-3',
       billingAddress: 'billing-address-3',
       bomName: 'bom-name-1',
@@ -245,6 +246,7 @@ describe('OrderDetailsComponent', () => {
       supplierName: 'supplier-name-1',
       totalOrderCost: 1000,
       totalOrderQuantity: 10,
+      isDigital: false
     });
 
     expect(fixture.componentInstance.contactSelectComponent.clearSelectedContacts).toHaveBeenCalled();
@@ -318,32 +320,37 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('getTranslationString', () => {
-    it('should return translated text when order status is draft', () => {
-      const expectedStatus = 'orderStatuses.draft';
-      const result = component.getTranslationString(OrderStatusEnum.Draft);
-
-      expect(result).toEqual(expectedStatus);
+    beforeEach(() => {
+      component.orderStatuses = [
+        { key: OrderStatusEnum.Draft, translation: 'Draft' },
+        { key: OrderStatusEnum.Submitted, translation: 'Submitted' },
+        { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
+        { key:OrderStatusEnum.Declined, translation: 'Declined' },
+      ];
     });
 
-    it('should return translated text when  order status is submitted', () => {
-      const expectedStatus = 'orderStatuses.submitted';
+    it('should return translated text when order status is draft', () => {
+      const result = component.getTranslationString(OrderStatusEnum.Draft);
+
+      expect(result).toEqual(OrderStatusEnum.Draft);
+    });
+
+    it('should return translated text when order status is submitted', () => {
       const result = component.getTranslationString(OrderStatusEnum.Submitted);
 
-      expect(result).toEqual(expectedStatus);
+      expect(result).toEqual(OrderStatusEnum.Submitted);
     });
 
     it('should return translated text when order status is ordered', () => {
-      const expectedStatus = 'orderStatuses.ordered';
       const result = component.getTranslationString(OrderStatusEnum.Ordered);
 
-      expect(result).toEqual(expectedStatus);
+      expect(result).toEqual(OrderStatusEnum.Ordered);
     });
 
-    it('should return translated text when  order status is declined', () => {
-      const expectedStatus = 'orderStatuses.declined';
+    it('should return translated text when order status is declined', () => {
       const result = component.getTranslationString(OrderStatusEnum.Declined);
 
-      expect(result).toEqual(expectedStatus);
+      expect(result).toEqual(OrderStatusEnum.Declined);
     });
   });
 });

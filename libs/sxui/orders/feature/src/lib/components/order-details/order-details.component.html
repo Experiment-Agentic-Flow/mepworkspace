@@ -2,7 +2,7 @@
   <div class="order-details">
     <div fxLayout="row" fxLayoutAlign="space-between center" class="order-details-header-container">
       <h3 id="order-details-header">{{ t('orderDetails') }}</h3>
-      <ng-select  *ngIf="!order.isDigital"
+      <ng-select  *ngIf="!order.isDigital else showStatusAsLabel"
         id="orderStatus"
         class="order-status-select"
         [items]="orderStatuses"
@@ -16,7 +16,9 @@
         [searchable]="false"
       >
       </ng-select>
-      <label *ngIf="order.isDigital" class="order-field-value">{{ t(getTranslationString(order.status)) }}</label>
+      <ng-template #showStatusAsLabel>
+        <label class="order-field-value">{{ getTranslationString(order.status) }}</label>
+      </ng-template>
     </div>
 
     <div fxLayout="column" fxLayoutGap="13px" class="order-details-content-container">

@@ -65,6 +65,7 @@ describe('OrdersFacade', () => {
         supplierName: 'supplier-name-1',
         totalOrderCost: 1000,
         totalOrderQuantity: 10,
+        isDigital: false
       };
       const store = TestBed.inject(Store);
       spyOn(store, 'select').and.callFake((selector) => {
