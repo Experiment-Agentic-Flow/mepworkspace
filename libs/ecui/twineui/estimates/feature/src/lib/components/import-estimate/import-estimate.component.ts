@@ -19,10 +19,16 @@ export class ImportEstimateData {
   clearQuantities = false;
   includeWbses = true;
   isImport = true;
+  static readonly panelHeightImportWithSource = 515;
+  static readonly panelHeightImportWithoutSource = 284;
+  static readonly panelHeightNoImport = 197;
 
-  // h0=197px, h1=284px, h2=484px
-  get height() {
-    return (!this.isImport)? 197 : (!this.sourceEstimate ? 284 : 500);
+  // h0=197px, h1=284px, h2=515px
+  get panelHeight() {
+    if (!this.isImport)
+      return ImportEstimateData.panelHeightNoImport;
+    
+    return this.sourceEstimate ? ImportEstimateData.panelHeightImportWithSource : ImportEstimateData.panelHeightImportWithoutSource;
   }
 
   init(pid: string) {
