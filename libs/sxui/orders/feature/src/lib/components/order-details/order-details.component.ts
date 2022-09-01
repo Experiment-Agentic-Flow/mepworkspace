@@ -150,8 +150,8 @@ export class OrderDetailsComponent implements OnInit {
     });
   }
 
-  getTranslationString(status) {
-    const orderStatus = this.orderStatuses.find((obj) => obj.key === status);
+  getStatusTranslation(statusKey) {
+    const orderStatus = this.orderStatuses.find((obj) => obj.key === statusKey);
     return orderStatus.translation;
   }
 
