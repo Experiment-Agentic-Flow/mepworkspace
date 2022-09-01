@@ -12,15 +12,18 @@ export class AssetManagerService {
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
   createAssembly() {
-    this.assetManager.createAssembly();
     return from(this.assetManager.createAssembly());
   }
 
-  subscribeToEventsAfterCreateAssembly() {
+  // the subscribe should be done after createAssembly or openAssembly
+  subscribeItemInserted() {
     this.assetManager.subscribeItemInserted((item) => {
       console.log(item);
     });
+  }
 
+  // the subscribe should be done after createAssembly or openAssembly
+  subscribeItemDeleted() {
     this.assetManager.subscribeItemDeleted((id) => {
       console.log(id);
     });
