@@ -7,7 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 
-namespace MEP.automation.core.Helper
+namespace MEP.automation.core.Helpers
 {
   public class ActionsHelper
   {
@@ -262,6 +262,12 @@ namespace MEP.automation.core.Helper
     {
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
+    }
+
+    public bool ReturnIsElementSelected(IWebElement elementName, By locator,  double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.Selected;
     }
   }
 }

@@ -159,9 +159,6 @@ export const environment: IEnvironment = {
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
   },
-  get drawingConvertURI() {
-    return 'https://dev-services.trimbleplatform.ninja/conversions';
-  },
   get trimbleConversionURI() {
     // return 'http://localhost:47162';
     return 'https://dev-portal.mepdevelopment.com/conversion';
@@ -311,7 +308,7 @@ export const environment: IEnvironment = {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
   },
   get topazDiscoveryURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3';
+    return 'https://dev-topaz.mepdevelopment.net/discovery/v3';
   },
   get topazURI() {
     return 'https://dev-topaz.mepdevelopment.net/consumer/v3';

@@ -194,7 +194,7 @@ describe('EstimateComponent tests for side panel, panel toolbar, and toolbar', (
         component.printExportFunctors.afterPrintFunc(dataItem);
     });
 
-    it('Can set WBS panel toolbar item', () => {
+    xit('Can set WBS panel toolbar item', () => {
         const router = TestBed.inject(Router);
         spyOnProperty(router, 'url').and.returnValue('/estimates/1/wbs' as any);
         
