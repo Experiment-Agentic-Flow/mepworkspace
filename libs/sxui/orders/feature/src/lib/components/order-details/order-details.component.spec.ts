@@ -102,11 +102,11 @@ describe('OrderDetailsComponent', () => {
   });
 
   it('onStatusChanged() should emit an orderStatusChanged event', () => {
-    spyOn(component.orderStatusChanged, 'emit');
+    spyOn(component.statusChanged, 'emit');
 
     component.onStatusChanged({});
 
-    expect(component.orderStatusChanged.emit).toHaveBeenCalled();
+    expect(component.statusChanged.emit).toHaveBeenCalled();
   });
 
   it('should reset form after order details have been received', () => {
@@ -174,7 +174,7 @@ describe('OrderDetailsComponent', () => {
   });
 
   it('should emit order details changed event when the form is changed and is not pristine', () => {
-    const statusChangeSpy = spyOn(component.orderDetailsChanged, 'emit');
+    const statusChangeSpy = spyOn(component.detailsChanged, 'emit');
 
     component.orderForm.markAsDirty();
     component.internalNotesControl.setValue('x');
@@ -183,7 +183,7 @@ describe('OrderDetailsComponent', () => {
   });
 
   it('should not emit order details changed event when the form is changed but is pristine', () => {
-    const statusChangeSpy = spyOn(component.orderDetailsChanged, 'emit');
+    const statusChangeSpy = spyOn(component.detailsChanged, 'emit');
 
     component.internalNotesControl.setValue('x');
 
@@ -191,7 +191,7 @@ describe('OrderDetailsComponent', () => {
   });
 
   it('should emit email to supplier check changed event when isEmailToSupplier checkbox is changed', () => {
-    const statusChangeSpy = spyOn(component.orderEmailToSupplierCheckChanged, 'emit');
+    const statusChangeSpy = spyOn(component.emailToSupplierCheckChanged, 'emit');
 
     component.onIsEmailToSupplierCheckChange({ value: true });
 
@@ -265,7 +265,7 @@ describe('OrderDetailsComponent', () => {
     },
   ].forEach((data) =>
     it('orderRequiredDetailsValidationChanged event should emit validation status of required order details', () => {
-      const statusChangeSpy = spyOn(component.orderRequiredDetailsValidationChanged, 'emit');
+      const statusChangeSpy = spyOn(component.requiredDetailsValidationChanged, 'emit');
 
       component.order.status = data.status;
       component.orderForm.markAsDirty();

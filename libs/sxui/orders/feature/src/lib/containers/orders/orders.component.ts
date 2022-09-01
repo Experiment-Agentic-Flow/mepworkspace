@@ -34,8 +34,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
-  saveOrderButtonStatus$: Observable<any>;
-  sendOrderButtonStatus$: Observable<any>;
+  saveOrderButtonDisabledStatus$: Observable<any>;
+  sendOrderButtonDisabledStatus$: Observable<any>;
   isEmailToSupplierCheckValid$ = new BehaviorSubject<boolean>(true);
   areRequiredOrderDetailsValid$ = new BehaviorSubject<boolean>(true);
   isUserModifiedOrderLineQuantityValid$ = new BehaviorSubject<boolean>(true);
@@ -79,7 +79,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.hasUnsavedChanges$.next(false);
       });
 
-    this.saveOrderButtonStatus$ = combineLatest([
+    this.saveOrderButtonDisabledStatus$ = combineLatest([
       this.hasUnsavedChanges$,
       this.areRequiredOrderDetailsValid$,
       this.isUserModifiedOrderLineQuantityValid$,
@@ -90,7 +90,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       )
     );
 
-    this.sendOrderButtonStatus$ = combineLatest([
+    this.sendOrderButtonDisabledStatus$ = combineLatest([
       this.isEmailToSupplierCheckValid$,
       this.areRequiredOrderDetailsValid$,
       this.isUserModifiedOrderLineQuantityValid$,
@@ -246,7 +246,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         id: 'save-order-button',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translateObject('orders.save'),
-        disableItem$: this.saveOrderButtonStatus$.pipe(map((status) => status.isDisabled)),
+        disableItem$: this.saveOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
         itemClicked: () => {
           this.saveOrder();
         },
@@ -256,8 +256,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         id: 'send-order-button',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
-        disableItem$: this.sendOrderButtonStatus$.pipe(map((status) => status.isDisabled)),
-        tooltipText$: this.sendOrderButtonStatus$.pipe(map((status) => status.tooltipText)),
+        disableItem$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
+        tooltipText$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
       },
     ] as MEPToolbarItem[];
   }

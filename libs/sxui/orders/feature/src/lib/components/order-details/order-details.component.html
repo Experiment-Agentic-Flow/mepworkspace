@@ -61,10 +61,10 @@
       </div>
 
       <div class="contacts-selector">
-        <label
-          [ngClass]="isEmailRequired() ? 'theme-input-label theme-input-required-asterisk' : 'theme-input-label'"
-          >{{ t('contactEmail') }}</label
-        >
+        <label class="theme-input-label"  [class.theme-input-required-asterisk]="orderForm.get('isEmailToSupplier').value">
+          {{ t('contactEmail') }}
+        </label>
+        
         <mep-contact-select
           class="contact-select"
           [contacts$]="contacts$"
@@ -72,7 +72,7 @@
           placeholder="{{ t('contactEmailPlaceholder') }}"
           (selectedContactsChange)="onSelectedContactsChange($event)"
           [hideDropdown]="true"
-          [isRequired]="isEmailRequired()"
+          [isRequired]="orderForm.get('isEmailToSupplier').value"
         ></mep-contact-select>
       </div>
     </div>
@@ -81,7 +81,7 @@
   <div class="delivery-details" fxLayout="column" fxLayoutGap="13px">
     <h3 id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
     <div>
-      <label class="this.order.status === OrderStatusEnum.Draft ? 'theme-input-label' : 'theme-input-label theme-input-required-asterisk'">
+      <label class="theme-input-label" [class.theme-input-required-asterisk]="order.status !== OrderStatus.Draft">
         {{ t('requiredDate') }}
       </label>
       <dx-date-box
@@ -98,17 +98,17 @@
         [showClearButton]="true"
       >
       </dx-date-box>
-      <label *ngIf="orderForm?.get('requiredByDate').errors?.required" class="t-input-error-message">
+      <label *ngIf="orderForm.get('requiredByDate').errors?.required" class="t-input-error-message">
         {{ t('requiredByDateWarning') }}
       </label>
     </div>
 
     <div>
-      <label class="this.order.status === OrderStatusEnum.Draft ? 'theme-input-label' : 'theme-input-label theme-input-required-asterisk'">
+      <label class="theme-input-label"  [class.theme-input-required-asterisk]="order.status !== OrderStatus.Draft">
         {{ t('shippingAddress') }}
       </label>
       <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" />
-      <label *ngIf="orderForm?.get('shippingAddress').errors?.whitespace" class="t-input-error-message">
+      <label *ngIf="orderForm.get('shippingAddress').errors?.whitespace" class="t-input-error-message">
         {{ t('shippingAddressWarning') }}
       </label>
     </div>
@@ -122,7 +122,7 @@
       <div fxLayoutAlign="space-between center">
         <label class="theme-input-label">{{ t('internalNotes') }}</label>
         <label class="theme-input-label">
-          {{ internalNotesControl?.value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
+          {{ orderForm.get('internalNotes').value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
         >
       </div>
 
