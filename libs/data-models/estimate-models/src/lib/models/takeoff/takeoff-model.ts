@@ -1,5 +1,5 @@
 import { AuditTrailRecord } from "./takeoffObjects";
-import { CanvasObject } from "../canvas/canvasObjects";
+import { CanvasObject } from '@hcworkspace/shared/canvas-framework/model'
 
 export interface TakeoffDataModel {
     groupId: string;
