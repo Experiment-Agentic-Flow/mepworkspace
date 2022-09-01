@@ -84,6 +84,8 @@ describe('EstimateTakeoffEffects', () => {
   describe('createAssembly$', () => {
     it('should call createAssembly() service method and dispatch createAssemblySuccess() action when service result is valid', () => {
       const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(of(assembly));
 
@@ -97,6 +99,7 @@ describe('EstimateTakeoffEffects', () => {
       effect.createAssembly$.subscribe((action) => emits.push(action));
       expect(emits[0]).toEqual(EstimateTakeoffActions.createAssemblySuccess({ assembly }));
 
+      expect(serviceSpy).toHaveBeenCalledWith(assembly, true);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
@@ -106,9 +109,10 @@ describe('EstimateTakeoffEffects', () => {
         EstimateTakeoffActions.createAssembly({ assembly: <EstimateLineItem>{ id: '12313', isAssembly: true } })
       );
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isPriceLaborSplitEnabled$ = of(true);
       const errorMessage = { message: '500 Server error', status: 500 };
-      spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
+      const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
@@ -119,21 +123,25 @@ describe('EstimateTakeoffEffects', () => {
         expect(createToastSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
+      expect(serviceSpy).toHaveBeenCalledWith({ id: '12313', isAssembly: true }, true);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
       actions$.next(
         EstimateTakeoffActions.createAssembly({ assembly: <EstimateLineItem>{ id: '12313', isAssembly: true } })
       );
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isPriceLaborSplitEnabled$ = of(true);
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const errorMessage = { message: 'Server error', status: 409 };
-      spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
+      const serviceSpy = spyOn(estimateItemService, 'createAssembly').and.returnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       effect.createAssembly$.subscribe((result) => {
         expect(result).toEqual(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
       });
+      expect(serviceSpy).toHaveBeenCalledWith({ id: '12313', isAssembly: true }, true);
     });
   });
 
