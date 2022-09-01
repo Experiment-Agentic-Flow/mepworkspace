@@ -957,9 +957,11 @@ describe('WbsItemsRowComponent', () => {
       component.unitSearchProvider.setItems([u1, u2]);
       component.wbsRow.unitLogic.value = '';
       component.onUnitEntered();
-  
+      expect(component.wbsRow.unitLogic.hasError).toBeFalsy();
+
       component.wbsRow.unitLogic.value = 'cm';
       component.onUnitEntered();
+      expect(component.wbsRow.unitLogic.hasError).toBeTruthy();
   
       component.wbsRow.unitLogic.value = 'sqft';
       component.onUnitEntered();
@@ -968,6 +970,12 @@ describe('WbsItemsRowComponent', () => {
       component.wbsRow.unitLogic.value = 'aaa';
       component.onUnitEntered();
       expect(component.wbsRow.unitLogic.hasError).toBeTruthy();
+
+      component.wbsRow.wbs.unit = "sqft";
+      component.wbsRow.unitLogic.value = '';
+      component.onUnitEntered();
+      expect(component.wbsRow.unitLogic.hasError).toBeFalsy();
+
     });
 
     it("onKeyQuantityTypeSelected", () => {
@@ -1008,22 +1016,35 @@ describe('WbsItemsRowComponent', () => {
       const kqt1 = new KeyQuantityType();
       kqt1.name =  "kqt1";
       const kqt2 = new KeyQuantityType();
-      kqt1.name =  "kqt2";
+      kqt2.name =  "kqt2";
+      
       component.keyQuantityTypeSearchProvider.setItems([kqt1, kqt2]);
+
+      component.wbsRow.keyQuantityTypeLogic.errorCode = "";
       component.wbsRow.keyQuantityTypeLogic.value = "";
       component.onKeyQuantityTypeEntered();
-  
+      expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
+
+      component.wbsRow.keyQuantityTypeLogic.errorCode = "";
       component.wbsRow.keyQuantityTypeLogic.value = "kqt2";
       component.onKeyQuantityTypeEntered();
-  
+      expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
+
+      component.wbsRow.keyQuantityTypeLogic.errorCode = "";
       component.wbsRow.keyQuantityTypeLogic.value = "kqt1";
-      expect(component.wbsRow.keyQuantityTypeLogic.value).toBe("kqt1"); // dummy expectation
-      // component.onKeyQuantityTypeEntered();
-      // expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
+      component.onKeyQuantityTypeEntered();
+      expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
   
-      // component.wbsRow.keyQuantityTypeLogic.value = "aaa";
-      // component.onKeyQuantityTypeEntered();
-      // expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
+      component.wbsRow.keyQuantityTypeLogic.errorCode = "";
+      component.wbsRow.keyQuantityTypeLogic.value = "aaa";
+      component.onKeyQuantityTypeEntered();
+      expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeTruthy();
+
+      component.wbsRow.wbs.keyQuantityType = "abc";
+      component.wbsRow.keyQuantityTypeLogic.errorCode = "";
+      component.wbsRow.keyQuantityTypeLogic.value = "";
+      component.onKeyQuantityTypeEntered();
+      expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
     });
 
     it("nameCssColClass", () => {
