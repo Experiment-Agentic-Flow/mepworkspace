@@ -212,6 +212,7 @@ describe('OrdersEffects', () => {
         supplierName: 'supplier-name-1',
         totalOrderCost: 1000,
         totalOrderQuantity: 10,
+        isDigital: false
       };
       const orderLineViews: OrderLineViewModel[] = [
         {
@@ -302,6 +303,7 @@ describe('OrdersEffects', () => {
         supplierName: 'supplier-name-1',
         totalOrderCost: 1000,
         totalOrderQuantity: 10,
+        isDigital: false
       };
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'getOrderById').withArgs('1').and.returnValue(of(orderView));

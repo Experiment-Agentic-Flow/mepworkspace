@@ -160,6 +160,7 @@ describe('Orders Reducer', () => {
         supplierName: 'supplier-name-1',
         totalOrderCost: 1000,
         totalOrderQuantity: 10,
+        isDigital: false
       };
       const orderLineViews: OrderLineViewModel[] = [
         {
