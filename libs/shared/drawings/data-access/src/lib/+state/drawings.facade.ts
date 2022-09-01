@@ -8,7 +8,6 @@ import { TrimbleConversionService } from '../services/trimble-conversion.service
 import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
-  ConvertDrawing,
   DeleteDrawing,
   DeleteDrawings,
   DownloadDrawings,
@@ -125,11 +124,6 @@ export class DrawingsFacade {
   /** Begin conversion via Trimble.Conversion */
   saveDocumentToConvert(fileName: string, estimateId: string, drawingId: string) {
     this.store.dispatch(new SaveDocumentToConvert(fileName, estimateId, drawingId));
-  }
-
-  /** Begin conversion via MEP.Conversion */
-  convertDrawing(convertId: string, filename: string, estimateId, userId: string) {
-    this.store.dispatch(new ConvertDrawing(convertId, filename, estimateId, userId));
   }
 
   selectDrawing(drawingId: string) {

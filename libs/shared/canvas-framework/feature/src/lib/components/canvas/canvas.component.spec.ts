@@ -247,7 +247,10 @@ describe('CanvasComponent', () => {
       expect(canvasManager.loadDrawing).toHaveBeenCalled();
     });
 
-    it('should handle activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
+    it('should handle activeAnnotations changes (even if first change)', fakeAsync(() => {
+      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+        callback();
+      });
       component.activeDrawing = { id: 'test-drawing' } as Drawing;
       component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
       component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue('');
@@ -255,7 +258,7 @@ describe('CanvasComponent', () => {
       const oldAnnotations = { objects: [{ id: 'foo' }] };
       const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       component.ngOnChanges({
-        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false),
+        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
       });
       flush();
       fixture.detectChanges();
@@ -268,6 +271,9 @@ describe('CanvasComponent', () => {
     }));
 
     it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
+      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+        callback();
+      });
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
       component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue('');
@@ -284,6 +290,9 @@ describe('CanvasComponent', () => {
     }));
 
     it('should not call clearSelection during activeAnnotations changes if there is a selected Item', fakeAsync(() => {
+      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+        callback();
+      });
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
       component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue('123456');

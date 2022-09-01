@@ -67,7 +67,7 @@
       (mousedown)="leaving = true"
       (click)="dropdownSource.selectedItem = item"
       (focus)="input.value = formatter(item)"
-      [class.active]="FieldUtils.sameLocaleLowerCase(input.value, formatter(item))"
+      [class.active]="FieldUtils?.sameLocaleLowerCase(input.value, formatter(item))"
       [title]="formatter(item)"
     >
       {{ formatter(item) }}
