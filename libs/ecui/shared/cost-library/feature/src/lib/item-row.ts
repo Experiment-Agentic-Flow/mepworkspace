@@ -31,6 +31,8 @@ export interface CostItem {
 export interface WbsItem {
   id: string;
   name: string;
+  unit: string;
+  keyQuantityType: string;  
   wbsType: WbsType;
   parentWbsItem: WbsItem;
 }
@@ -107,7 +109,7 @@ export class ItemRow {
       return this.item && this.item.code === undefined;
   }
 
-  constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: {id: string, code: string, name: string, wbsType: WbsType, parentWbsItem: WbsItem}[]) {
+  constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: {id: string, code: string, name: string, unit: string, keyQuantityType: string, wbsType: WbsType, parentWbsItem: WbsItem}[]) {
     this.item = item;
     //this.costItems = [];
     //this.grandCostItems = [];
