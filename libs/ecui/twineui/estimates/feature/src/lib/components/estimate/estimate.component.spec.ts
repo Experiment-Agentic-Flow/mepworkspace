@@ -63,7 +63,7 @@ import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspager
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import {
   UiCommonModule, ViewInfoKeys, ViewInfoType, ViewRow, ViewSettingsDto, ViewSortInfo, ViewState,
-  TwineSpreadsheetModule, EditingViewSortInfo, WbsItemNotifier, WbsHierarchyNotifier, FindCommandNames
+  TwineSpreadsheetModule, EditingViewSortInfo, WbsItemNotifier, WbsHierarchyNotifier, FindCommandNames, ModalAdapter
 } from '@hcworkspace/ecui/ui-common';
 import { ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent, AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
 import { By } from '@angular/platform-browser';
@@ -92,6 +92,7 @@ import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data
 import { WbsTypeServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -1241,6 +1242,51 @@ describe('EstimateComponent', () => {
     expect(component.estimate.wbsHierarchies.getAll()[0].name).toEqual("wbs edited");
     expect(component.alternateWbsTypeIds).toBeDefined();
   })
+
+  it('should open drawings page in new window when 2d takeoff button dialog applied', () => {
+    let mockModalAdapters: ModalAdapter[] = [];
+    mockModalAdapters.push(new ModalAdapter('selectModal', component.selectModal, component.selectDialogComponent));
+    component.modalAdapters = [];
+    component.modalAdapters = mockModalAdapters;
+
+    let mockVariablesList: Variable[] = [];
+    mockVariablesList.push(new Variable('1', 'x', 'cm'));
+
+    component.show2DTakeoffPopup(mockVariablesList);
+    expect(component.selectDialogComponent.id).toBe('2d-takeoff-popup');
+
+    const router = TestBed.inject(Router);
+    const serializeUrlSpy = spyOn(router, 'serializeUrl');
+    spyOn(window, 'open');
+
+    let event = new selectionInfo();
+    event.applyForAll = true;
+    event.selectedId = '1';
+    event.sourceId = '11';
+    component.selectPopupApplyClicked(event);
+
+    expect(serializeUrlSpy).toHaveBeenCalled();
+    expect(component.selectDialogComponent.id).toBe('cost-center-dialog');
+  });
+
+  it('should not open drawings page when cost center button dialog applied', () => {
+    let mockModalAdapters: ModalAdapter[] = [];
+    mockModalAdapters.push(new ModalAdapter('repriceModal', component.selectModal, component.selectDialogComponent));
+    component.modalAdapters = [];
+    component.modalAdapters = mockModalAdapters;
+
+    component.selectDialogComponent.id = 'cost-center-dialog';
+    const router = TestBed.inject(Router);
+    const serializeUrlSpy = spyOn(router, 'serializeUrl');
+    let event = new selectionInfo();
+    event.applyForAll = true;
+    event.selectedId = '2';
+    event.sourceId = '22';
+    component.selectPopupApplyClicked(event);
+
+    expect(serializeUrlSpy).not.toHaveBeenCalled();
+  }); 
+
   //TODO:
   // it('Ctrl-cvxd', () => {
   //   setupViewColumns();
