@@ -785,6 +785,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
         if (this.duplicatingEstimate.isImport) {
           cloner.includeItems = this.importData.includeItems;
+          cloner.includeTotalsPageItems = this.importData.includeTotalsPageItems;
           cloner.clearQuantities = this.importData.clearQuantities;
           cloner.includeWbses = this.importData.includeWbses;
         }
