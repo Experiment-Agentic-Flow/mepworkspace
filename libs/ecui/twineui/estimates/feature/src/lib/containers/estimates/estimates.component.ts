@@ -798,8 +798,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     return {
       width: '400px',
       left: 'calc(50% - 200px)',
-      height: this.importData.height + 'px',
-      top: `calc(50% - ${this.importData.height / 2}px)`,
+      height: this.importData.panelHeight + 'px',
+      top: `calc(50% - ${this.importData.panelHeight / 2}px)`,
     };
   }
 
