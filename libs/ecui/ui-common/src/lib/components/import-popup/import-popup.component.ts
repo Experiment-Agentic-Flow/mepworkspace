@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { FieldInfo, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 //import { ListManagerComponent } from 'libs/ecui/ui-common/src/lib/components/list-manager/list-manager.component';
 import { ListManagerComponent } from '@hcworkspace/ecui/ui-common';
 
@@ -10,9 +10,9 @@ export class ImportOptions {
   textData: string; //the contents of the selected text data file
   hasColumnHeadings: boolean = false;
   columnHeadings: string[] = [];
-  mappedFields: string[] = [];
+  mappedFieldNames: string[] = [];
   availableFieldDisplayNames: string[] = [];
-  availableFieldnames: string[];
+  availableFieldNames: string[];
   file: File; //the file object from the file input element
   title: string;
   mapToListLabel: string;
@@ -77,7 +77,7 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
 
   get okDisabled() {
     let hasMapping = false;
-    this.importOptions.mappedFields.forEach(mf => {if (mf) hasMapping = true;});
+    this.importOptions.mappedFieldNames.forEach(mf => {if (mf) hasMapping = true;});
     return ! this.importOptions.filename || !hasMapping;
   }
 
