@@ -9,12 +9,15 @@ import { CardModel } from '@hcworkspace/sxui/procurement-projects/model';
 })
 export class CardComponent implements OnInit {
   @Input() cardModel: CardModel;
+  @Input() route: string;
 
   constructor(private router: Router) {}
 
   ngOnInit(): void {}
 
   openCard() {
-    this.router.navigateByUrl(`/bomlist`);
+    if(this.route){
+      this.router.navigateByUrl(this.route);
+    }
   }
 }

@@ -159,9 +159,6 @@ export const environment: IEnvironment = {
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
   },
-  get drawingConvertURI() {
-    return 'https://dev-services.trimbleplatform.ninja/conversions';
-  },
   get trimbleConversionURI() {
     // return 'http://localhost:47162';
     return 'https://dev-portal.mepdevelopment.com/conversion';
@@ -287,7 +284,14 @@ export const environment: IEnvironment = {
   },
   get takeoffOrchestratorURI() {
     return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
-    // return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+    //return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+  },
+  get takeoffSagaHubConfig() {
+    return {
+      hubName: 'CreateLineItemsAnnotation',
+      url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/createlineitemsannotation',
+    };
+    //return { hubName: 'CreateLineItemsAnnotation', url: 'http://localhost:57947/takeofforchestrators/createlineitemsannotation' };
   },
   get takeoffV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';
@@ -295,7 +299,7 @@ export const environment: IEnvironment = {
   },
   get termsURI() {
     return 'https://dev-services.trimbleplatform.ninja/termsofservices';
-    //return "http://localhost:50010/termsofservices";
+    //return "https://localhost:50010/termsofservices";
   },
   get toolsURI() {
     return '';
@@ -304,7 +308,7 @@ export const environment: IEnvironment = {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
   },
   get topazDiscoveryURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3';
+    return 'https://dev-topaz.mepdevelopment.net/discovery/v3';
   },
   get topazURI() {
     return 'https://dev-topaz.mepdevelopment.net/consumer/v3';

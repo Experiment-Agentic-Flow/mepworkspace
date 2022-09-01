@@ -901,6 +901,7 @@
     "regionSelectBoxTitle": "Sélectionner la région",
     "regionSelectBoxText": "Choisir votre pays",
     "industrySelectBoxTitle": "Sélectionner un secteur",
+    "industriesSelectBoxTitle": "Sélectionner les industries",
     "industrySelectBoxText": "Choisir votre secteur",
     "selectBoxTextReadOnly": "Région déjà sélectionnée comme ",
     "title": "Paramètres de l'entreprise",
@@ -909,13 +910,14 @@
     "cancel": "Annuler",
     "save": "Enregistrer",
     "industryResetSuccessfully": "Secteur réinitialisée avec succès",
+    "industriesResetSuccessfully": "Les industries sélectionnées ont bien été mises à jour",
     "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "itemManager": {
     "contentLanguage": "Langue du catalogue",
     "select": "Sélectionner...",
     "namePlaceholder": "Entrer un nom",
-    "industry": "Secteur",
+    "industry": "Secteur industriel",
     "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -1064,13 +1066,13 @@
       "hide": "Désactiver la légende du dessin",
       "header": {
         "style": "Style",
-        "quantity":"Quantité",
-        "description":"Description",
-        "type":"Type",
-        "estimator":"Calculateur"
+        "quantity": "Quantité",
+        "description": "Description",
+        "type": "Type",
+        "estimator": "Calculateur"
       },
-      "itemCount" :"Nombre",
-      "itemLength":"Longueur"
+      "itemCount": "Nombre",
+      "itemLength": "Longueur"
     }
   },
   "contacts": {
@@ -1281,12 +1283,13 @@
       "requestWorkBreakdownDataFailed": "Erreur lors du chargement des données de répartition du travail",
       "customerWorkBreakdownDataFailed": "Erreur lors de la configuration des données de répartition du travail",
       "referenceData": "Aucune donnée de référence trouvée pour la région {{region}} et le secteur industriel{{industry}}",
-      "requestWorkBreakdownValueFailed": "Erreur lors de la création d'une valeur de répartition du travail {{statusNumber}}, {{statusText}}",
       "requestListWorkBreakdownCategoriesFailed": "Erreur lors de l'affichage de la liste des catégories de répartition du travail",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Erreur lors de la création de catégories supplémentaires de répartition du travail",
       "referenceDataCategory": "La catégorie de données de référence de répartition du travail n'est pas définie.",
       "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
-      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
+      "addTagFail":"Erreur lors de l'ajout d'une étiquette",
+      "deleteTagFail":"Erreur lors de la suppression d'une étiquette"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",
@@ -1617,6 +1620,8 @@
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "priceLaborUnit": "Unité Main d'œuvre / Prix",
+      "priceUnit": "Unité de prix",
+      "laborUnit": "Unité de travail",
       "labor": "Main d'œuvre",
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'œuvre",

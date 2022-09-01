@@ -1,0 +1,49 @@
+<div class="w-100 h-100 dialog flex" [id]="id" tabindex="-1" (keydown)="onKeyDown($event)">
+  <div class="row title-bar justify-content-between">
+    <div class="col">{{importOptions.title}}</div>
+    <div class="col text-right" style="cursor: pointer;">
+      <div class="myicon" style="display: inline-block;">
+        <i class="ticons ticons-content_close" style="font-size: 28px; cursor: pointer;" [title]="cancelText" (click)="onCancel()"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="row tiny" style="margin-bottom: 0px;">{{importFileNameText}}</div>
+  <div class="row align-items-center options" style="margin-bottom: 8px;">
+    <input type="text" class="options text" style="width:836px; padding-left: 8px; border: 1px solid #DDDDDD; cursor: pointer" readonly [id]="id + '-display-filename'" [value]="importOptions.filename" (click)="clickFileDisplayName($event)">
+    <input type="file" style="opacity: 0; width: 0px; margin: 0px; padding: 0px;" [id]="id + '-import-filename'" [name]="id + 'import-filename'" accept="text/*" (change)="onChangeFilename($event)">
+    <label class="browse-button options mt-2" style="cursor: pointer" [for]="id + '-import-filename'" tabindex="0">{{chooseFileText}}</label>
+  </div>
+
+  <div class="row align-items-center tiny" style="margin-bottom: 32px">
+    <input class="col-auto checkbox mt-2" type="checkbox" [id]="id + '-has-column-headings'" style="cursor:pointer" [name]="id + '-has-column-headings'" [value]="importOptions.hasColumnHeadings" (click)="clickHasColumnHeadings($event)" [checked]="importOptions.hasColumnHeadings">
+    <label class="col-auto pl-3 pr-3" [for]="id + '-has-column-headings'" style="padding-top: 5px; cursor: pointer;">{{hasColumnHeadingsText}}</label>
+  </div>
+
+  <div style="margin-bottom: 32px" [innerHtml]="instructions"></div>
+
+  <list-manager
+    #listmanager
+    [id]="id + '-list-manager'"
+    [listHeight]="'430px'"
+    [mapToItems]="importOptions.columnHeadings"
+    [mappedItems]="importOptions.mappedFieldNames"
+    [availableItems]="importOptions.availableFieldDisplayNames"
+    [mapToListLabel]="importOptions.mapToListLabel"
+    [mappedLabel]="importOptions.mappedLabel"
+    [availableListLabel]="importOptions.availableListLabel"
+  ></list-manager>
+
+  <div id="{{id}}-buttons" class="w-100" style="margin-top: 16px;">
+    <div style="display:inline-block; position: relative; left: 767px">
+      <primary-button [text]="cancelText" (onButton)="onCancel()" isButtonMedium="true" isColorChanged="true"
+        width="77px" height="32px" borderRadius="2px" [id]="id + '-cancel'">
+      </primary-button>
+    </div>
+    <div style="display:inline-block; position: relative; left: 778px">
+      <primary-button [text]="importText" (onButton)="onOk()" isButtonMedium="true" [disabled]="okDisabled"
+        width="77px" height="32px" borderRadius="2px" [id]="id + '-ok'">
+      </primary-button>
+    </div>
+  </div>
+</div>

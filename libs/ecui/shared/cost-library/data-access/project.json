@@ -19,13 +19,12 @@
         "main": "libs/ecui/shared/cost-library/data-access/src/test.ts",
         "tsConfig": "libs/ecui/shared/cost-library/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/ecui/shared/cost-library/data-access/karma.conf.js",
-        "codeCoverageExclude": [
-          "**/*.mocks.ts"]
+        "codeCoverageExclude": ["**/*.mocks.ts"]
       },
       "outputs": ["testreports/ecui-shared-cost-library-data-access"]
     }
   },
-  "schematics": {
+  "generators": {
     "@nrwl/angular:component": {
       "style": "scss"
     }

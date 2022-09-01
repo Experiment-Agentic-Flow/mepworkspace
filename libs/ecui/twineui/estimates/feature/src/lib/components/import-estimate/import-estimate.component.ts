@@ -13,13 +13,14 @@ export class ImportEstimateData {
   projectId: string;
   name: string;
   includeItems = true;
-  includeQuantities = true;
+  includeTotalsPageItems = true;
+  clearQuantities = false;
   includeWbses = true;
   isImport = true;
 
   // h0=197px, h1=284px, h2=484px
   get height() {
-    return (!this.isImport)? 197 : (!this.sourceEstimate ? 284 : 484);
+    return (!this.isImport)? 197 : (!this.sourceEstimate ? 284 : 500);
   }
 
   init(pid: string) {
@@ -29,7 +30,7 @@ export class ImportEstimateData {
     this.sourceEstimate = undefined;
     this.name = undefined;
     this.includeItems = true;
-    this.includeQuantities = true;
+    this.clearQuantities = false;
     this.includeWbses = true;
   }
 }
@@ -150,15 +151,19 @@ export class ImportEstimateComponent {
     switch (key) {
       case 'item':
         this.data.includeItems = !this.data.includeItems;
-        if (!this.data.includeItems) this.data.includeQuantities = false;
+        //if (!this.data.includeItems) 
+        //  this.data.clearQuantities = false;
         break;
       case 'quant':
-        this.data.includeQuantities = !this.data.includeQuantities;
+        this.data.clearQuantities = !this.data.clearQuantities;
         break;
       case 'wbs':
         this.data.includeWbses = !this.data.includeWbses;
         break;
-    }
+      case 'totalspageitem':
+        this.data.includeTotalsPageItems = !this.data.includeTotalsPageItems;
+        break;
+      }
   }
 
   private validateNameKey(): boolean {

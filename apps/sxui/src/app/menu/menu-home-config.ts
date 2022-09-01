@@ -15,6 +15,8 @@ export class MenuHomeConfig {
   private getMenuItems() {
     const menuTopItems: Menu[] = [];
     menuTopItems.push(this.menuDefinition.projects());
+    menuTopItems.push(this.menuDefinition.myOrders());
+
     const menuBottomItems: Menu[] = [];
     menuBottomItems.push(this.menuDefinition.myDistributors());
 

@@ -26,6 +26,7 @@
       "@hcworkspace/ecui/estimates/feature": ["libs/ecui/twineui/estimates/feature/src/index.ts"],
       "@hcworkspace/ecui/formula-engine/data-access": ["libs/ecui/twineui/formula-engine/data-access/src/index.ts"],
       "@hcworkspace/ecui/formula-engine/feature": ["libs/ecui/twineui/formula-engine/feature/src/index.ts"],
+      "@hcworkspace/ecui/graphical-takeoff/feature": ["libs/ecui/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/ecui/projects/data-access": ["libs/ecui/twineui/projects/data-access/src/index.ts"],
       "@hcworkspace/ecui/projects/feature": ["libs/ecui/twineui/projects/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/components": ["libs/ecui/shared/components/src/index.ts"],
@@ -97,13 +98,13 @@
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
-      "@hcworkspace/livecount/graphical-takeoff/data-access": [
-        "libs/livecount/graphical-takeoff/data-access/src/index.ts"
-      ],
       "@hcworkspace/livecount/graphical-takeoff/feature": ["libs/livecount/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
+      "@hcworkspace/shared-projects-desktop-ui/projects/data-access": ["libs/shared-projects-desktop-ui/projects/data-access/src/index.ts"],
+      "@hcworkspace/shared-projects-desktop-ui/projects/feature": ["libs/shared-projects-desktop-ui/projects/feature/src/index.ts"],
+      "@hcworkspace/shared-projects-desktop-ui/projects/model": ["libs/shared-projects-desktop-ui/projects/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
       ],
@@ -180,6 +181,12 @@
       ],
       "@hcworkspace/shared/content/provider/topaz/discovery/data-access": [
         "libs/shared/content/provider/topaz/discovery/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/provider/topaz/discovery/model": [
+        "libs/shared/content/provider/topaz/discovery/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/provider/topaz/discovery/util": [
+        "libs/shared/content/provider/topaz/discovery/util/src/index.ts"
       ],
       "@hcworkspace/shared/data-sharing/util": ["libs/shared/data-sharing/util/src/index.ts"],
       "@hcworkspace/shared/drawings/data-access": ["libs/shared/drawings/data-access/src/index.ts"],
@@ -285,6 +292,7 @@
       "@hcworkspace/teklamep/shared/filters": ["libs/teklamep/shared/filters/src/index.ts"],
       "@hcworkspace/teklamep/shared/gainsight": ["libs/teklamep/shared/gainsight/src/index.ts"],
       "@hcworkspace/teklamep/shared/loading-screen": ["libs/teklamep/shared/loading-screen/src/index.ts"],
+      "@hcworkspace/teklamep/shared/search-bar": ["libs/teklamep/shared/search-bar/src/index.ts"],
       "@hcworkspace/teklamep/shared/single-option-list": ["libs/teklamep/shared/single-option-list/src/index.ts"],
       "@hcworkspace/teklamep/shared/state": ["libs/teklamep/shared/state/src/index.ts"],
       "@hcworkspace/teklamep/shared/user-info": ["libs/teklamep/shared/user-info/src/index.ts"],

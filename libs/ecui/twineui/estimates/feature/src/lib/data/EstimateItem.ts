@@ -65,6 +65,8 @@ export class EstimateItemBase extends EstimatingEntity {
     get takeoffUnit(): string { return this._takeoffUnit; }
     set takeoffUnit(value: string) { this._takeoffUnit = value; }
 
+    keyQuantityType: string;
+
     totalUnitCost: number;
     total: number;
     grossUnitCost: number;
@@ -460,6 +462,8 @@ export class EstimateItem extends EstimateItemBase {
         defaultObject[EstimateItem.nameof("takeoffQuantityMultiplier")] = 1;
         defaultObject[EstimateItem.nameof("totalUnitCost")] = 0;
         defaultObject[EstimateItem.nameof("total")] = 0;
+
+        defaultObject[EstimateItem.nameof("keyQuantityType")] = "";
 
         defaultObject[EstimateItem.nameof("grossUnitCost")] = 0;
         defaultObject[EstimateItem.nameof("grossTotal")] = 0;

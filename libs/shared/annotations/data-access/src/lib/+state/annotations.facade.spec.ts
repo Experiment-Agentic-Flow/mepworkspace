@@ -273,18 +273,6 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('toggleCanvasRefresh', () => {
-    it('should dispatch an action to change the canvas refresh behavior', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.toggleCanvasRefresh(true);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleCanvasRefresh(true));
-    });
-  });
-
   describe('setActiveCanvasCommand', () => {
     it('setActiveCanvasCommand should dispatch a setActiveCanvasCommand action', () => {
       const storeStub = TestBed.inject(Store);
