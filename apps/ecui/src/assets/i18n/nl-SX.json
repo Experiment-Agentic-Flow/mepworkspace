@@ -23,7 +23,7 @@
   "move": "nl - Move",
   "duplicate": "Dupliceren",
   "default": "nl - Default",
-  "undo": "ONGEDAAN MAKEN",
+  "undo": "Ongedaan Maken",
   "retry": "OPNIEUW",
   "settings": "Instellingen",
   "filterIcon": "Filter",
@@ -121,8 +121,12 @@
     "itemRowHeader": {
       "code": "Code",
       "description": "Beschrijving",
+      "unit": "nl - Unit",
+      "keyQuantityType": "nl - Key Quantity Type",
       "codePlaceholder": "Code opgeven",
       "descriptionPlaceholder": "Beschrijving toevoegen",
+      "unitPlaceholder": "nl - Optional Unit",
+      "keyQuantityTypePlaceholder": "nl - Optional Key Quantity Type",      
       "addSuccess": "WBS-object is toegevoegd.",
       "wbsItemDeleteEstimateItemUpdateFailed": "nl - Updates to estimate items failed after Wbs Item deletion",
       "level": "NIVEAU"

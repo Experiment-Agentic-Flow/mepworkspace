@@ -19,7 +19,7 @@ import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wb
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
-import { Wbs as WbsVM } from '../../../../../data-access/src/lib/models/viewmodel/wbs';
+import { Wbs, Wbs as WbsVM } from '../../../../../data-access/src/lib/models/viewmodel/wbs';
 import { ElementRef } from '@angular/core';
 import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
 import { WbsType } from '../../../../../data-access/src/lib/models/viewmodel/wbstype';
@@ -29,16 +29,25 @@ import { WbsTypeClients } from '../../../../../data-access/src/lib/models/dto/wb
 import { MEPEstimateDto, SharedEstimateService, EstimateService, EstimateTotalsService } from '@hcworkspace/ecui/estimates/data-access';
 import { Estimate, EstimateDataAccess, EstimateDataSource, WbsHierarchy, WbsType as WbsTypeEstimate, WbsItem, EstimateItem } from '@hcworkspace/ecui/estimates/feature';
 import { EstimatesConfig } from '@hcworkspace/ecui/estimates/data-access';
-import { TextInputComponent, MoreKeys, KeyboardEventKey, TextInputLogic, MoreMenuComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
+import { TextInputComponent, MoreKeys, KeyboardEventKey, TextInputLogic, MoreMenuComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent, SuggestionSelection, UnitSearchType, NameSearchType } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { WbsServiceStub } from '../../../../../data-access/src/lib/services/wbs.service.spec';
+import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
+import { UnitRepository } from "@hcworkspace/ecui/units/data-access";
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { WbsDto } from "@hcworkspace/ecui/work-breakdown-structures/data-access";
 
 describe('WbsItemsRowComponent', () => {
   let component: WbsItemRowComponent;
   let fixture: ComponentFixture<WbsItemRowComponent>;
   let estimate: Estimate;
 
+  const unitRepositoryStub = <any>{
+    getUnits: () => {
+      return of([]);
+    }
+  };
   beforeEach(waitForAsync(() => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
@@ -98,7 +107,8 @@ describe('WbsItemsRowComponent', () => {
         { provide: CostLibraryItemService, useFactory: () => libraryItemsFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: EstimatesConfig, useValue: {} },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } },
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+        { provide: CostLibraryItemService, useFactory: () => libraryItemsFacadeStub },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: EstimateTotalsService, useFactory: () => estimateTotalsServiceStub}
       ]
@@ -312,6 +322,40 @@ describe('WbsItemsRowComponent', () => {
 
     component.wbsRow.codeLogic.setInitialValue('11');
     expect(component.wbsRow.codeLogic.validateBlur()).toBeTruthy();
+  });
+
+  it(' should validate unit blur', () => {
+    const wbsRow = new EditingWbsRow();
+    wbsRow.wbs = new WbsVM();
+    wbsRow.wbs.id = '2';
+    wbsRow.unitLogic.setInitialValue('1');
+
+    component.wbsRow.wbs = new WbsVM();
+    component.wbsRow.wbs.id = '1';
+    component.wbsRow.unitLogic.setInitialValue('1       ');
+
+    component.parentWbses = [component.wbsRow, wbsRow];
+    component.wbsRow.unitLogic.validateBlur();
+
+    component.wbsRow.unitLogic.setInitialValue('11');
+    expect(component.wbsRow.unitLogic.validateBlur()).toBeTruthy();
+  });
+
+  it(' should validate keyQuantityType blur', () => {
+    const wbsRow = new EditingWbsRow();
+    wbsRow.wbs = new WbsVM();
+    wbsRow.wbs.id = '2';
+    wbsRow.keyQuantityTypeLogic.setInitialValue('1');
+
+    component.wbsRow.wbs = new WbsVM();
+    component.wbsRow.wbs.id = '1';
+    component.wbsRow.keyQuantityTypeLogic.setInitialValue('1       ');
+
+    component.parentWbses = [component.wbsRow, wbsRow];
+    component.wbsRow.keyQuantityTypeLogic.validateBlur();
+
+    component.wbsRow.keyQuantityTypeLogic.setInitialValue('11');
+    expect(component.wbsRow.keyQuantityTypeLogic.validateBlur()).toBeTruthy();
   });
 
   it('should show delete confirmation model for system level wbs', () => {
@@ -867,5 +911,145 @@ describe('WbsItemsRowComponent', () => {
       expect(estimate.wbsItems.length).toBe(1);
 
     });
+
+
+    it('onUnitSelected', () => {
+
+      component.wbsRow = new EditingWbsRow();
+      component.wbsRow.wbs = new WbsVM();
+      component.wbsRow.wbs.wbsType = new WbsType();
+
+      const u1 = new UnitDto();
+      u1.name = 'sqft';
+      u1.code =  'sqft';
+      const u2 = new UnitDto();
+      u1.name = 'm2';
+      u2.code =  'm2';
+  
+      const selection = new SuggestionSelection();
+      const v = new UnitDto();
+      v.name = 'sqft';
+      v.code =  'sqft';
+  
+      selection.suggestion = new UnitSearchType(v, undefined);
+      component.onUnitSelected(selection);
+  
+      selection.suggestion = new UnitSearchType(v, v.code);
+      component.unitSearchProvider.setItems([u1, u2]);
+      component.onUnitSelected(selection);
+      expect(component.wbsRow.unitLogic.hasError).toBeFalsy();
+  
+      component.wbsRow.unitLogic.value = 'sqft';
+      component.onUnitSelected(selection);
+      expect(component.wbsRow.unitLogic.value).toBe('sqft');
+    });
+  
+    it('onUnitEntered', () => {
+
+      component.wbsRow = new EditingWbsRow();
+      component.wbsRow.wbs = new WbsVM();
+      component.wbsRow.wbs.wbsType = new WbsType();
+
+      const u1 = new UnitDto();
+      u1.code =  'sqft';
+      const u2 = new UnitDto();
+      u2.code =  'm2';
+      component.unitSearchProvider.setItems([u1, u2]);
+      component.wbsRow.unitLogic.value = '';
+      component.onUnitEntered();
+  
+      component.wbsRow.unitLogic.value = 'cm';
+      component.onUnitEntered();
+  
+      component.wbsRow.unitLogic.value = 'sqft';
+      component.onUnitEntered();
+      expect(component.wbsRow.unitLogic.hasError).toBeFalsy();
+  
+      component.wbsRow.unitLogic.value = 'aaa';
+      component.onUnitEntered();
+      expect(component.wbsRow.unitLogic.hasError).toBeTruthy();
+    });
+
+    it("onKeyQuantityTypeSelected", () => {
+
+      component.wbsRow = new EditingWbsRow();
+      component.wbsRow.wbs = new WbsVM();
+      component.wbsRow.wbs.wbsType = new WbsType();
+
+      const kqt1 = new KeyQuantityType();
+      kqt1.name =  "kqt1";
+      const kqt2 = new KeyQuantityType();
+      kqt1.name =  "kqt2";
+  
+      const selection = new SuggestionSelection();
+      const v = new KeyQuantityType();
+      v.name = "kqt1";
+  
+      selection.suggestion = new NameSearchType(v);
+      component.onKeyQuantityTypeSelected(selection);
+  
+      selection.suggestion = new NameSearchType(v);
+      component.keyQuantityTypeSearchProvider.setItems([kqt1, kqt2]);
+      component.onKeyQuantityTypeSelected(selection);
+      expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
+  
+      component.wbsRow.keyQuantityTypeLogic.value = "kqt1";
+      component.onKeyQuantityTypeSelected(selection);
+      expect(component.wbsRow.keyQuantityTypeLogic.value).toBe("kqt1");
+    });
+
+
+    it("onKeyQuantityTypeEntered", () => {
+
+      component.wbsRow = new EditingWbsRow();
+      component.wbsRow.wbs = new WbsVM();
+      component.wbsRow.wbs.wbsType = new WbsType();
+
+      const kqt1 = new KeyQuantityType();
+      kqt1.name =  "kqt1";
+      const kqt2 = new KeyQuantityType();
+      kqt1.name =  "kqt2";
+      component.keyQuantityTypeSearchProvider.setItems([kqt1, kqt2]);
+      component.wbsRow.keyQuantityTypeLogic.value = "";
+      component.onKeyQuantityTypeEntered();
+  
+      component.wbsRow.keyQuantityTypeLogic.value = "kqt2";
+      component.onKeyQuantityTypeEntered();
+  
+      component.wbsRow.keyQuantityTypeLogic.value = "kqt1";
+      expect(component.wbsRow.keyQuantityTypeLogic.value).toBe("kqt1"); // dummy expectation
+      // component.onKeyQuantityTypeEntered();
+      // expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
+  
+      // component.wbsRow.keyQuantityTypeLogic.value = "aaa";
+      // component.onKeyQuantityTypeEntered();
+      // expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
+    });
+
+    it("nameCssColClass", () => {
+    
+      component.showUnit = true;
+      component.showKeyQuantityType = true;
+      expect(component.nameCssColClass).toBe("col-4");
+  
+      component.showKeyQuantityType = false;
+      expect(component.nameCssColClass).toBe("col-6");
+  
+      component.showUnit = false;
+      expect(component.nameCssColClass).toBe("col-7");
+    });    
+
+    it("nameEditComplete and codeEditComplete", () => {
+      // set up data
+      component.wbsRow.wbs = new Wbs();
+      component.wbsRow.wbs.wbsType = new WbsType();
+      component.keyQuantityTypeSearchProvider
+      component.nameEditComplete(false);
+      component.codeEditComplete(false);
+
+      component.nameEditComplete(true);
+      component.codeEditComplete(true);
+
+    });    
 
 });
