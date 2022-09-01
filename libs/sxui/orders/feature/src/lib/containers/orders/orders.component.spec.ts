@@ -472,8 +472,8 @@ describe('OrdersComponent', () => {
           ...defaultCustomButtonToolbarItem,
           id: 'send-order-button',
           text: 'Send Order',
-          disableItem$: component.sendOrderButtonStatus$.pipe(map((status) => status.isDisabled)),
-          tooltipText$: component.sendOrderButtonStatus$.pipe(map((status) => status.tooltipText)),
+          disableItem$: component.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
+          tooltipText$: component.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         };
 
         expect(sendOrderButton).toBeDefined();
@@ -511,7 +511,7 @@ describe('OrdersComponent', () => {
           let actualStatus;
           let actualDisabled;
           let actualTooltip;
-          component.sendOrderButtonStatus$.subscribe((status) => (actualStatus = status));
+          component.sendOrderButtonDisabledStatus$.subscribe((status) => (actualStatus = status));
           sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
           sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
 
@@ -541,7 +541,7 @@ describe('OrdersComponent', () => {
           let actualStatus;
           let actualDisabled;
           let actualTooltip;
-          component.sendOrderButtonStatus$.subscribe((status) => (actualStatus = status));
+          component.sendOrderButtonDisabledStatus$.subscribe((status) => (actualStatus = status));
           sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
           sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
 
@@ -571,7 +571,7 @@ describe('OrdersComponent', () => {
           let actualStatus;
           let actualDisabled;
           let actualTooltip;
-          component.sendOrderButtonStatus$.subscribe((status) => (actualStatus = status));
+          component.sendOrderButtonDisabledStatus$.subscribe((status) => (actualStatus = status));
           sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
           sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
 
@@ -601,7 +601,7 @@ describe('OrdersComponent', () => {
           let actualStatus;
           let actualDisabled;
           let actualTooltip;
-          component.sendOrderButtonStatus$.subscribe((status) => (actualStatus = status));
+          component.sendOrderButtonDisabledStatus$.subscribe((status) => (actualStatus = status));
           sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
           sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
 
@@ -756,7 +756,7 @@ describe('OrdersComponent', () => {
         const orderDetailsComponent = fixture.debugElement
           .query(By.directive(OrderDetailsComponent))
           .injector.get(OrderDetailsComponent);
-        orderDetailsComponent.orderDetailsChanged.emit();
+        orderDetailsComponent.detailsChanged.emit();
 
         component.onOrderSelected('1');
 
@@ -815,7 +815,7 @@ describe('OrdersComponent', () => {
         const orderDetailsComponent = fixture.debugElement
           .query(By.directive(OrderDetailsComponent))
           .injector.get(OrderDetailsComponent);
-        orderDetailsComponent.orderDetailsChanged.emit();
+        orderDetailsComponent.detailsChanged.emit();
 
         component.onOrderSelected('1');
 
