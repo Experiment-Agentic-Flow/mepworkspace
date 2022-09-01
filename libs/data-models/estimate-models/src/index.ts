@@ -44,8 +44,8 @@ export * from './lib/models/estimate-takeoff/assembly-component';
 export * from './lib/models/wbs/wbs-node';
 export * from './lib/models/wbs/workbreakdown-tree';
 
-export * from './lib/models/contract-management/contacts/contact';
-export * from './lib/models/contract-management/sites/site';
+export * from '../../../shared/contacts/model/src/lib/contact';
+export * from '../../../shared/sites/model/src/lib/site';
 export * from './lib/models/catalog-translated';
 export * from './lib/models/origin-translated';
 export * from './lib/models/symbol-points/symbol-points';
