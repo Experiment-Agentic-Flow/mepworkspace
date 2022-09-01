@@ -1,4 +1,4 @@
-﻿import { LinePatternType } from '../styles/linePattern-type';
+﻿import { LinePatternType } from "@hcworkspace/data-models/estimate-models";
 
 export const linePatternMap = {
   [LinePatternType.Solid]: {name: 'Solid', strokeDashArray: null },
