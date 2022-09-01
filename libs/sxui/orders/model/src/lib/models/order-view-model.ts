@@ -7,6 +7,7 @@ export class OrderViewModel {
   contactEmails: string[];
   id: string;
   internalNotes: string;
+  isDigital: boolean;
   isEmailToSupplier: boolean;
   projectName: string;
   purchaseOrderNo: string;
