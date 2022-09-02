@@ -1,5 +1,5 @@
 import { takeoffQuery } from './takeoff.selectors';
-import { UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { UniqueTakeoffs } from '@hcworkspace/hcui/old-takeoff/model';
 import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 
 describe('Takeoff Selectors', () => {
