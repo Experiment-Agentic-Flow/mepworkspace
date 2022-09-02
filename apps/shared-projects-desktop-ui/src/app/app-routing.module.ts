@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ProjectsResolverService } from '@hcworkspace/shared-projects-desktop-ui/projects/feature';
 import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
