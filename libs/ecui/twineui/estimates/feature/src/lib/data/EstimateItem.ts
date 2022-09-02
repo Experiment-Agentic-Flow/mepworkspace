@@ -986,7 +986,7 @@ export class EstimateItem extends EstimateItemBase {
         if (wbsItem && wbsItem.wbsType && wbsItem.wbsType.code !== wbsTypeCode) {
             console.log("assignWbsItemByWbsTypeCode has bad input data");
         }*/
-        const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.typeId, "");
+        const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, "");
         if (!wbsItem) {
             const wbsTypes = this.estimate.wbsTypes.getAll();
             const wbsType = wbsTypes.firstOrDefault(wt => wt.code === wbsTypeCode);
@@ -1557,7 +1557,7 @@ export class EstimateItem extends EstimateItemBase {
     // }
 
     forceTakeoffQuantityToOne(/*changeMethod: string*/): TrackableChangeUpdate {
-        const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.typeId, EstimateItem.nameof("takeoffQuantity"));
+        const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, EstimateItem.nameof("takeoffQuantity"));
         let previous = this.takeoffQuantityMultiplier;
         // force the takeoff qty to 1
         //if (true) 
@@ -1593,7 +1593,7 @@ export class EstimateItem extends EstimateItemBase {
         // tslint:disable-next-line: no-use-before-declare
         const isGroupRow = this instanceof EstimateItemGroupRow  || this instanceof EstimateItemParentHeader;
         const changeMethod = ChangeMethod.Recalculation;
-        const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.typeId, fieldNameChanged);
+        const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, fieldNameChanged);
         if (this.estimate === undefined)
             throw new Error("estimate item must be connected to an estimate");
 
@@ -1657,7 +1657,7 @@ export class EstimateItem extends EstimateItemBase {
                 }
 
                 costItems.forEach(costItem => {
-                    let costItemChanges = new TrackableChangeUpdate(this.id, this.typeId, "");
+                    let costItemChanges = new TrackableChangeUpdate(this.id, this.id, this.typeId, "");
                     let previous: number;
                     if (isUnitCost) {
                         previous = costItem.unitCostAdjusted;
@@ -1988,7 +1988,7 @@ export class EstimateItem extends EstimateItemBase {
         // tslint:disable-next-line: no-use-before-declare
         const isGroupRow = estimateItem instanceof EstimateItemGroupRow || estimateItem instanceof EstimateItemParentHeader;
         let recalcGrandTotal = true;
-        const trackableChangeUpdate = new TrackableChangeUpdate(estimateItem.id, estimateItem.typeId, fieldNameChanged);
+        const trackableChangeUpdate = new TrackableChangeUpdate(estimateItem.id, estimateItem.id, estimateItem.typeId, fieldNameChanged);
         trackableChangeUpdate.addFieldChange(fieldNameChanged, oldValue, newValue);
 
         if (isGroupRow) {
@@ -2210,7 +2210,7 @@ export class EstimateItem extends EstimateItemBase {
     }
 
     recalcGrandTotalAndUnitCost(isGroupRow: boolean, updateWbsItems = true): TrackableChangeUpdate {
-        const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.typeId,"");
+        const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId,"");
         const estimateItem = this;
         const takeoffQuantityAdjusted = estimateItem.takeoffQuantityAdjusted;
         const costItems = estimateItem.getCostItemsAsArray();
@@ -2398,7 +2398,7 @@ export class EstimateItem extends EstimateItemBase {
     }
  
     getTrackableChangeUpdate(newItem: EstimateItem, changeMethod: ChangeMethod): TrackableChangeUpdate {
-        const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.typeId, "");
+        const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, "");
         const defaultKeys = this.defaultObjectKeys();
 
         trackableChangeUpdate.changeMethod = changeMethod;

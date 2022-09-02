@@ -1067,7 +1067,7 @@ describe(CostLibraryComponent.name, () => {
     library.name = 'Library 1';
 
     const itemRow = new ItemRow(item1, library, jobCostCategoryWbsItems);
-    let trackableChangeUpdate = new TrackableChangeUpdate("", "", 'description', item1.description, "hello");
+    let trackableChangeUpdate = new TrackableChangeUpdate("", "", "", 'description', item1.description, "hello");
     let event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
 
     const costCenterService = TestBed.inject(CostLibraryService);
@@ -1081,12 +1081,12 @@ describe(CostLibraryComponent.name, () => {
     let fitem = new FilterItem();
     fitem.value = item1.id;
     component.dataItemCode.dispalySource = [fitem];
-    trackableChangeUpdate = new TrackableChangeUpdate("", "", 'code', item1.code, "123");
+    trackableChangeUpdate = new TrackableChangeUpdate("", "", "", 'code', item1.code, "123");
     event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
     component.onItemFieldChanged(event);
     expect(svc).toHaveBeenCalled();
 
-    trackableChangeUpdate = new TrackableChangeUpdate("", "", 'costTypes', item1.costs, "123");
+    trackableChangeUpdate = new TrackableChangeUpdate("", "", "", 'costTypes', item1.costs, "123");
     event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
     component.onItemFieldChanged(event);
     expect(svc).toHaveBeenCalled();
@@ -1218,7 +1218,7 @@ describe(CostLibraryComponent.name, () => {
     component.dataItemCode.filterComponent = { originalRecordSrc: [{ id: '1' }] };
     fixture.detectChanges();
 
-    let trackableChangeUpdate = new TrackableChangeUpdate("", "", "id", "0", "1");
+    let trackableChangeUpdate = new TrackableChangeUpdate("", "", "", "id", "0", "1");
     let item = new ItemVM();
     item.id = "1";
     let change = { trackableChangeUpdate: trackableChangeUpdate, item: item };
