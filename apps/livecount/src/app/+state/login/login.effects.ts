@@ -51,8 +51,6 @@ export class LoginEffects {
     { dispatch: false }
   );
 
-  //Note: this actually needed to be navigated to create trial page
-  //this should be taken care while we implementing LC SKU
   noCustomers$ = createEffect(
     () =>
       this.actions$.pipe(
