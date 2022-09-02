@@ -2,20 +2,19 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-
-import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/WebglViewer';
-import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esnext/TrimbimPlugin';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Fly, Orbit, Pan, QualityPreset, SelectionTool, Web3DViewer, Zoom } from '@technology/web3d';
+import { TrimbimPlugin } from '@technology/web3d-plugin-trimbim';
 import { Color } from 'three/src/math/Color';
 
-import { NodeSolution, UniqueArticleData } from '../util/element-model';
+import { NodeSolution } from '../util/element-model';
 import * as fromQCState from '../+state/quick-connector-shell.reducer';
 
 @Component({
   selector: 'hcworkspace-solution-details',
   templateUrl: './solution-details.component.html',
-  styleUrls: ['./solution-details.component.scss']
+  styleUrls: ['./solution-details.component.scss'],
 })
 export class SolutionDetailsComponent implements OnInit {
   selectedSolutionLabel = 'selectedSolution';
@@ -25,41 +24,39 @@ export class SolutionDetailsComponent implements OnInit {
   private loadedTrmbs: string[] = [];
 
   private readonly unknown = 'Unknown';
-  
-  @ViewChild('viewerParent') viewerParent: ElementRef;
-  viewer: WebglViewer;
 
-  constructor(private readonly solutionStore: Store<fromQCState.SolutionsState>) { }
+  @ViewChild('viewerParent') viewerParent: ElementRef;
+  viewer: Web3DViewer;
+
+  constructor(private readonly solutionStore: Store<fromQCState.SolutionsState>) {}
 
   ngOnInit(): void {
-    this.solutionStore
-    .pipe(select(fromQCState.getSelectedSolution))
-    .subscribe((selectedSolution: NodeSolution) => {
+    this.solutionStore.pipe(select(fromQCState.getSelectedSolution)).subscribe((selectedSolution: NodeSolution) => {
       this.selectedSolution = selectedSolution;
       this.setViewer();
     });
 
-    this.instantiateWebGlViewer();
+    this.instantiateWeb3DViewer();
   }
 
   /**
    * Sets entity and selects tab
    */
   private setViewer() {
-    if(this.selectedSolution != null){
-      this.unloadWebGlViewer();
-      if(this.selectedSolution.uniqueArticleData != null){
-        this.loadWebGlViewer();
+    if (this.selectedSolution != null) {
+      this.unloadWeb3DViewer();
+      if (this.selectedSolution.uniqueArticleData != null) {
+        this.loadWeb3DViewer();
       }
-    }else{
-      this.unloadWebGlViewer();
+    } else {
+      this.unloadWeb3DViewer();
     }
   }
 
   /**
-   * Unloads web gl viewer
+   * Unloads web 3D viewer
    */
-   private unloadWebGlViewer() {
+  private unloadWeb3DViewer() {
     // we make sure the viewer is still in the DOM
     if (
       this.viewerParent &&
@@ -68,14 +65,14 @@ export class SolutionDetailsComponent implements OnInit {
     ) {
       this.loadedTrmbs.forEach((trb) => {
         this.viewer.unload(trb).catch(() => {});
-      })
+      });
     }
   }
 
   /**
-   * Loads web gl viewer
+   * Loads web 3D viewer
    */
-  public loadWebGlViewer() {
+  public loadWeb3DViewer() {
     if (this.selectedSolution.uniqueArticleData[0].trimbnail === this.unknown) {
       return;
     }
@@ -85,34 +82,44 @@ export class SolutionDetailsComponent implements OnInit {
     }
     this.selectedSolution.uniqueArticleData.forEach((articleData) => {
       this.getGeometryAsFile(articleData.trimbnail, articleData.trimbleId + '.trb').then(async (file) => {
-        await this.viewer.load(file, { fitToView: true});
-        await this.loadedTrmbs.push(articleData.trimbleId + '.trb')
+        await this.viewer.load(file, { fitToView: true });
+        await this.loadedTrmbs.push(articleData.trimbleId + '.trb');
       });
-    })
+    });
   }
 
   /**
-   * Instantiates web gl viewer
+   * Instantiates web 3D viewer
    */
-  private instantiateWebGlViewer() {
-   // we disable console logs, when we make a new istance of plugin, as we don't want any logs from that package
-   const consoleLog = console.log;
-   console.log = () => {};
-   const viewer = new WebglViewer({
-     useWebgl2: false,
-     background: {
-       topColor: new Color(0xffeeeeee),
-       bottomColor: new Color(0xffeeeeee),
-     },
-   }).addPlugin(new TrimbimPlugin());
+  private instantiateWeb3DViewer() {
+    // we disable console logs, when we make a new istance of plugin, as we don't want any logs from that package
+    const consoleLog = console.log;
+    console.log = () => {};
+    const settings = {
+      background: {
+        topColor: new Color(0xffeeeeee),
+        bottomColor: new Color(0xffeeeeee),
+      },
+      staticRootUrl: 'web3d/',
+      animationTime: 0,
+    };
+    const viewer = new Web3DViewer(settings);
 
-   // we enable consolelog once again
-   console.log = consoleLog;
+    viewer.tools.get(SelectionTool).enabled = false;
+    viewer.tools.get(Fly).enabled = false;
+    viewer.tools.get(Pan).enabled = false;
+    viewer.tools.get(Orbit).useWorldCenter = true;
+    viewer.tools.get(Zoom).useWorldCenter = true;
+    viewer.applyQualityPreset(QualityPreset.HighQuality);
 
-   this.viewer = viewer;
+    viewer.addPlugin(new TrimbimPlugin({ workerUrl: '/dist/workers/' }));
+
+    // we enable consolelog once again
+    console.log = consoleLog;
+
+    this.viewer = viewer;
   }
 
-  
   /**
    * Gets geometry
    * @param url url
