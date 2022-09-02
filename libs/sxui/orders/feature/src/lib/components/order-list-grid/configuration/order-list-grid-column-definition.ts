@@ -1,4 +1,3 @@
-import { DataFilter } from '@hcworkspace/hcui/legacy/content-data';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from "@angular/core";
@@ -6,6 +5,7 @@ import { Injectable } from "@angular/core";
 @Injectable()
 export class OrderListGridColumnDefinition {
   private readonly translationBaseSelector = 'orders.orderListGrid';
+  public isColumnVisible: boolean;
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -34,7 +34,8 @@ export class OrderListGridColumnDefinition {
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.projectName`),
       dataField: 'projectName',
-      name: 'projectName'
+      name: 'projectName',
+      visible: this.isColumnVisible
     });
   }
 
