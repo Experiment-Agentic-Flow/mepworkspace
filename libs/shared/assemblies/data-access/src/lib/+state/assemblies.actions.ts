@@ -31,7 +31,11 @@ export const createFolderStructureSuccess = createAction('[Assemblies] CreateFol
 export const addAssemblyItem = createAction('[Assemblies] AddAssemblyItem', props<{ item: AssemblyItem }>());
 export const addAssemblyItemSuccess = createAction(
   '[Assemblies] AddAssemblyItemSuccess',
-  props<{ item: AssemblyItem }>()
+  props<{ assemblyItem: AssemblyItem }>()
+);
+export const addAssemblyItemIn3DSuccess = createAction(
+  '[Assemblies] AddAssemblyItemSuccess',
+  props<{ topazId: string }>()
 );
 export const addAssemblyItemFailure = createAction('[Assemblies] AddAssemblyItemFailure', props<{ error: any }>());
 

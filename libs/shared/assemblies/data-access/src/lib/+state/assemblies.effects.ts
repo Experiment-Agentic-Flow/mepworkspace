@@ -162,15 +162,14 @@ export class AssembliesEffects {
               owner: '',
               creationDate: new Date().toString(),
             },
-            action.item,
             metadata as Map<string, string>
           )
           .pipe(
-            map((item) => {
-              this.toastService.success(
-                this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
-              );
-              return AssembliesActions.addAssemblyItemSuccess({ item });
+            map((topazId) => {
+              // this.toastService.success(
+              //   this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
+              // );
+              return AssembliesActions.addAssemblyItemIn3DSuccess({ topazId });
             }),
             catchError((error) => {
               this.toastService.error(

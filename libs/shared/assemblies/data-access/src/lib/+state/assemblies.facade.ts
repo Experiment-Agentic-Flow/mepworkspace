@@ -34,6 +34,10 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ item: assemblyItem }));
   }
 
+  addAssemblyItemSuccess(assemblyItem) {
+    this.store.dispatch(AssembliesActions.addAssemblyItemSuccess({ assemblyItem }));
+  }
+
   deleteAssemblyItem(id: string) {
     this.store.dispatch(AssembliesActions.deleteAssemblyItem({ id }));
   }
