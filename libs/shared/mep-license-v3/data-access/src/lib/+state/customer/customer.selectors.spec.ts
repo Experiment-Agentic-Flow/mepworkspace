@@ -3,16 +3,18 @@ import { customerQuery } from './customer.selectors';
 
 describe('Customer Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getCustomerId = (it) => it['id'];
+  const getCustomerId = (it) => it['accountId'];
 
   let storeState;
   let storeStateNotLoaded;
   const createCustomer = (id: string, name = '', licenseType: LicenseType, sku: string): Customer => ({
-    id: id,
-    name: name || `name-${id}`,
+    accountId: id,
+    accountName: name || `name-${id}`,
     licenseType: licenseType,
     ebsAccountNumber: '',
-    sku: sku
+    sku: sku,
+    expiration: null,
+    uuid: ''
   });
 
   beforeEach(() => {
@@ -64,7 +66,9 @@ describe('Customer Selectors', () => {
   describe('getSelectedCustomer()', () => {
     it('should return the selected Entity', () => {
       const result = customerQuery.getSelectedCustomer(storeState);
+      console.log(result)
       const selId = getCustomerId(result);
+
 
       expect(selId).toBe('456');
     });

@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -36,6 +36,7 @@ export class SetJobComponent implements OnInit, OnDestroy {
         if (!estimate) {
           return;
         }
+
         this.estimatesFacade.setNextEstimate(estimate);
         if (estimate.customerId) {
           this.selectCustomer(estimate.customerId);
@@ -58,12 +59,12 @@ export class SetJobComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe(([customers, alreadySelectedCustomer]) => {
-        const customerToSelect = customers.find((customer) => customer.id === customerToSelectId);
+        const customerToSelect = customers.find((customer) => customer.accountId === customerToSelectId);
         if (!customerToSelect) {
           return;
         }
 
-        if (alreadySelectedCustomer && alreadySelectedCustomer.id === customerToSelect.id) {
+        if (alreadySelectedCustomer && alreadySelectedCustomer.accountId === customerToSelect.accountId) {
           this.licenseFacade.license$.pipe(take(1)).subscribe((license) => {
             if (!license) {
               this.licenseFacade.newCustomerSelection(customerToSelect);

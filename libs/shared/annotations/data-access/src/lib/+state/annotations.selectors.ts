@@ -38,10 +38,6 @@ export const getIsAnnotationScaleUpdated = createSelector(
   (state: AnnotationsState) => state.isAnnotationScaleUpdated
 );
 
-const getIsCanvasRefreshEnabled = createSelector(
-  getAnnotationsState,
-  (state: AnnotationsState) => state.isCanvasRefreshEnabled
-);
 const getActiveCanvasCommand = createSelector(getAnnotationsState, (state: AnnotationsState) => state.activeCommand);
 
 const getIsTakeoffActive = createSelector(
@@ -57,7 +53,7 @@ const getIsMultiPageRunAnnotationSelected = createSelector(getSelectedAnnotation
   return currentAnnotation?.multiPageId ? true : false;
 });
 
-const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
+const getAnnotationGroupType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
   return currentAnnotation?.annotations[0].groupType;
 });
 
@@ -170,19 +166,24 @@ const getSelectedAnnotationsAdderElevation = createSelector(getAnnotationsState,
   }
   const group = state.annotationGroups.find(x => x.id === state.selectedAnnotationGroupId);
 
+  if (!group) {
+    return [];
+  }
+
   //selectedAnnotationIds should be of type 'circle'
   const hasSelectedPoints = group.annotations
     .filter(x => selectedAnnotationIds.includes(x.id))
     .every(x => x.type === AnnotationsConstants.TYPE.circle);
 
-  if (!group || group.annotations[0].groupType !== AnnotationsConstants.GROUP_TYPE.connectedLine || !hasSelectedPoints) {
+  if (group.annotations[0].groupType !== AnnotationsConstants.GROUP_TYPE.connectedLine || !hasSelectedPoints) {
     return [];
   }
 
-  return Array.from(
-    new Set(state.annotationGroups.find(x => x.id === state.selectedAnnotationGroupId).annotations
-      .filter(y => state.selectedAnnotationIds.includes(y.id))
-      .map(a => a.adder || a.elevation)) || []);
+  return [
+    ...new Set(
+      group.annotations.filter((a) => state.selectedAnnotationIds.includes(a.id)).map((a) => a.adder || a.elevation)
+    ),
+  ];
 });
 
 const getselectedAnnotationSegmentDetails = createSelector(
@@ -227,11 +228,10 @@ export const annotationsQuery = {
   getIsAnnotationGroupUpdated,
   getIsAnnotationGroupDeleted,
   getIsAnnotationGroupError,
-  getIsCanvasRefreshEnabled,
   getActiveCanvasCommand,
   getIsTakeoffActive,
   getIsAnnotationScaleUpdated,
-  getAnnotationType,
+  getAnnotationGroupType,
   getSelectedAnnotationGroup,
   getSelectedAnnotationStyleId,
   getSelectedAnnotationLayerId,

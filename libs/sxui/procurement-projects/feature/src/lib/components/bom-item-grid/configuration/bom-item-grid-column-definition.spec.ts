@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { BomItemIdGroupingTemplateComponent } from '../templates/bom-itemId-grouping-template.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 
 describe('BomGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         BomGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -14,18 +16,18 @@ describe('BomGridColumnDefinition', () => {
     });
   });
 
-  describe('configure bom grid columns', () => {
+  describe('configure BOM grid columns', () => {
     const cases = [
       {
-        propertyName: 'itemId',
+        propertyName: 'componentId',
         expected: {
-          dataField: 'itemId',
-          name: 'itemId',
+          dataField: 'componentId',
+          name: 'componentId',
           visible: false,
           showInColumnChooser: false,
           customGroupCellTemplate: {
-            templateName: 'bomItemIdGroupTemplate',
-            component: BomItemIdGroupingTemplateComponent,
+            templateName: 'bomComponentIdGroupTemplate',
+            component: BomComponentIdGroupingTemplateComponent,
           },
         },
       },
@@ -45,17 +47,17 @@ describe('BomGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'itemDescription',
+        propertyName: 'description',
         expected: {
-          dataField: 'itemDescription',
-          name: 'itemDescription',
+          dataField: 'description',
+          name: 'description',
         },
       },
       {
         propertyName: 'commodity',
         expected: {
-          dataField: 'itemType',
-          name: 'itemType',
+          dataField: 'productType',
+          name: 'productType',
           allowGrouping: true,
         },
       },
@@ -89,6 +91,12 @@ describe('BomGridColumnDefinition', () => {
           name: 'supplierPrice',
           alignment: 'right',
           allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+          validationRules: [
+            createRangeRule({
+              min: 0.0,
+            }),
+          ],
         },
       },
       {
@@ -143,6 +151,14 @@ describe('BomGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+  });
+
+  describe('Customize Text', () => {
+    it('should have two decimal places for supplier price column value', () => {
+      const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
+
+      expect(bomGridColumnDefinition.supplierPrice.customizeText({ value: 1.1234 })).toEqual('1.12');
     });
   });
 });

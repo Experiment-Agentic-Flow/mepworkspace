@@ -2,8 +2,9 @@ import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-replace-size-edit-cell-template',

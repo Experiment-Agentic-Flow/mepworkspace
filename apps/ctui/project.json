@@ -49,20 +49,28 @@
             "glob": "pdf.worker.js",
             "input": "node_modules/ngx-extended-pdf-viewer/assets",
             "output": "/assets/"
+          },
+          {
+            "glob": "*/{images,dist/es,dist/workers}/**/*",
+            "input": "./node_modules/@technology",
+            "output": "/"
+          },
+          {
+            "glob": "*.wasm",
+            "input": "node_modules/@technology/dbkitwrapper",
+            "output": "/wasm/"
           }
         ],
         "styles": [
-          "apps/ctui/src/styles.scss",
           "node_modules/bootstrap/dist/css/bootstrap.min.css",
           "node_modules/devextreme/dist/css/dx.common.css",
           "node_modules/devextreme/dist/css/dx.light.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
-          "node_modules/@ng-select/ng-select/themes/default.theme.css"
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "apps/ctui/src/styles.scss"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/ctui/src/styles"
-          ]
+          "includePaths": ["apps/ctui/src/styles"]
         },
         "scripts": [],
         "vendorChunk": true,
@@ -80,7 +88,7 @@
               "with": "apps/ctui/src/environments/environment.dev.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -101,7 +109,7 @@
               "with": "apps/ctui/src/environments/environment.stg.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -122,7 +130,7 @@
               "with": "apps/ctui/src/environments/environment.prod-eu.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -143,7 +151,7 @@
               "with": "apps/ctui/src/environments/environment.prod-na.ts"
             }
           ],
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -152,9 +160,7 @@
           "buildOptimizer": true
         }
       },
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -192,22 +198,14 @@
         "karmaConfig": "apps/ctui/karma.conf.js",
         "styles": [],
         "scripts": [],
-        "assets": [
-          "apps/ctui/src/favicon.ico",
-          "apps/ctui/src/assets"
-        ]
+        "assets": ["apps/ctui/src/favicon.ico", "apps/ctui/src/assets"]
       },
-      "outputs": [
-        "testreports/ctui"
-      ]
+      "outputs": ["testreports/ctui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/ctui/**/*.ts",
-          "apps/ctui/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/ctui/**/*.ts", "apps/ctui/**/*.html"]
       }
     }
   },

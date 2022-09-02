@@ -165,6 +165,7 @@ describe('DistributionComponent', () => {
   });
 
   afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
     jasmine.clock().uninstall();
   });
 

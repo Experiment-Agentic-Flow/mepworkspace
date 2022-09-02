@@ -1,5 +1,5 @@
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { estimatesQuery, ESTIMATES_FEATURE_KEY } from '@hcworkspace/shared/estimates/data-access';
+import { estimatesQuery, ESTIMATES_FEATURE_KEY } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { HcuiEstimatesState } from './estimates.reducer';
 
@@ -15,8 +15,8 @@ const getHasEstimatesWithoutAProject = createSelector(estimatesQuery.getAllEstim
 const getWbsTreeList = createSelector(
   estimatesQuery.getSelectedEstimate,
   estimatesQuery.getLoaded,
-  (estimate: HcuiEstimate, isLoaded) => {
-    const selectedEstimateWbsTreeList = isLoaded && estimate ? estimate.workBreakdownTreeList : [];
+  (estimate, isLoaded) => {
+    const selectedEstimateWbsTreeList = isLoaded && estimate ? (estimate as HcuiEstimate).workBreakdownTreeList : [];
     return selectedEstimateWbsTreeList;
   }
 );

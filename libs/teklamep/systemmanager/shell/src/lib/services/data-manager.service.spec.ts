@@ -9,12 +9,7 @@ import { using } from 'jasmine-test-cases';
 
 import { DataManagerService } from './data-manager.service';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { SystemManagerRequestController } from '../system-manager-controllers/system-manager-request.controller';
-import {
-  ReceiveMessageHandlerMock,
-  SystemManagerRequestControllerMock,
-} from '../system-manager-controllers/system-manager.controllers.mocks';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('DataManagerService', () => {
   let service: DataManagerService;
@@ -124,9 +119,7 @@ describe('DataManagerService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        ErrorHandlerService,
-        { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
-        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock },
+        ErrorHandlerService
       ],
     });
     service = TestBed.inject(DataManagerService);
@@ -148,7 +141,7 @@ describe('DataManagerService', () => {
       [undefined, JSON.stringify(mockListProperties), 0, 1]
     )
     .it('get Data', (dataString, returnValue, expectedHandleErrorCalls, expectedMapDataCalls) => {
-      spyOn((service as any).controller, 'getSystemProperties').and.returnValue(dataString);
+      spyOnProperty(UserConfig, 'Content', 'get').and.returnValue(dataString);
       spyOn(JSON, 'stringify').and.returnValue(returnValue);
       spyOn((service as any).errorHandlerService, 'handleError');
       spyOn(service as any, 'mapData').and.callFake(() => {});
@@ -312,7 +305,7 @@ describe('DataManagerService', () => {
 
   it('Get selected discipline test', () => {
     const expectedSelectedDiscipline = 'Heating';
-    spyOn((service as any).controller, 'getSelectedDicipline').and.returnValue(expectedSelectedDiscipline);
+    spyOnProperty(UserConfig, 'PreselectedDiscipline', 'get').and.returnValue(expectedSelectedDiscipline);
 
     const resultSelectedDiscipline = service.getSelectedDiscipline();
 
@@ -321,10 +314,46 @@ describe('DataManagerService', () => {
 
   it('Get selected discipline test - controller throws exception', () => {
     const expectedSelectedDiscipline = undefined;
-    spyOn((service as any).controller, 'getSelectedDicipline').and.throwError(undefined);
+    spyOnProperty(UserConfig, 'PreselectedDiscipline', 'get').and.throwError(undefined);
 
     const resultSelectedDiscipline = service.getSelectedDiscipline();
 
     expect(resultSelectedDiscipline).toBe(expectedSelectedDiscipline);
+  });
+
+  it('Get access token test', () => {
+    const expectedAccessToken = 'eyAfeyxc6JfQSJyiu677DFhhfgd465jfd';
+    spyOnProperty(UserConfig, 'AccessToken', 'get').and.returnValue(expectedAccessToken);
+
+    const resultAccessToken = service.getAccessToken();
+
+    expect(resultAccessToken).toBe(expectedAccessToken);
+  });
+
+  it('Get access token test - controller throws exception', () => {
+    const expectedAccessToken = undefined;
+    spyOnProperty(UserConfig, 'AccessToken', 'get').and.throwError(undefined);
+
+    const resultAccessToken = service.getAccessToken();
+
+    expect(resultAccessToken).toBe(expectedAccessToken);
+  });
+
+  it('Get consent test', () => {
+    const expectedConsent = 'true';
+    spyOnProperty(UserConfig, 'Consent', 'get').and.returnValue(expectedConsent);
+
+    const resultConsent = service.getConsent();
+
+    expect(resultConsent).toBe(expectedConsent);
+  });
+
+  it('Get aconsent test - controller throws exception', () => {
+    const expectedConsent = undefined;
+    spyOnProperty(UserConfig, 'Consent', 'get').and.throwError(undefined);
+
+    const resultConsent = service.getConsent();
+
+    expect(resultConsent).toBe(expectedConsent);
   });
 });

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpClient } from '@angular/common/http';
 import {
   ChangeNodeRequest,

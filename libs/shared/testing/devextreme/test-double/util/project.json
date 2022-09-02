@@ -1,0 +1,36 @@
+{
+  "root": "libs/shared/testing/devextreme/test-double/util",
+  "sourceRoot": "libs/shared/testing/devextreme/test-double/util/src",
+  "projectType": "library",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/testing/devextreme/test-double/util/src/test.ts",
+        "tsConfig": "libs/shared/testing/devextreme/test-double/util/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/testing/devextreme/test-double/util/karma.conf.js",
+        "codeCoverageExclude": [
+          "**/*.test-double.ts",
+          "**/*.test-double.ts"
+        ]
+      },
+      "outputs": [
+        "testreports/shared-testing-devextreme-test-double-util"
+      ]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/testing/devextreme/test-double/util/**/*.ts",
+          "libs/shared/testing/devextreme/test-double/util/**/*.html"
+        ]
+      }
+    }
+  },
+  "tags": [
+    "scope:shared",
+    "type:util"
+  ]
+}

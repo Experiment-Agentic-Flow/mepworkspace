@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Observable, EMPTY } from 'rxjs';
+import { Observable, EMPTY, of } from 'rxjs';
 import { map, take, expand, toArray } from 'rxjs/operators';
 import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazItemViewModel } from '../models/topaz-item-view.model';
 import { HttpClient, HttpResponse } from '@angular/common/http';
-import { TopazItemResponse, TopazSearchResponse } from '../models/topaz-responses.model';
+import { TopazItemResponse, TopazMultipleItemResponse, TopazSearchResponse } from '../models/topaz-responses.model';
 
 @Injectable({
   providedIn: 'root',

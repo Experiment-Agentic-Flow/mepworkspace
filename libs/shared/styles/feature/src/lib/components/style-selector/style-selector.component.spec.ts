@@ -71,4 +71,20 @@ describe('StyleSelectorComponent', () => {
 
     expect(routerSpy).toHaveBeenCalledWith(['/settings'], { state: { tabName: 'stylesList' } });
   });
+  
+  it('openStyleSelector() should open styleComponent', () => {
+    const styleSpy = spyOn(component.styleComponent, 'open');
+    component.openStyleSelector();
+    fixture.detectChanges();
+
+    expect(styleSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('onStyleClosed() should blur styleComponent', () => {
+    const styleSpy = spyOn(component.styleComponent, 'blur');
+    component.onStyleClosed();
+    fixture.detectChanges();
+
+    expect(styleSpy).toHaveBeenCalledTimes(1);
+  });
 });

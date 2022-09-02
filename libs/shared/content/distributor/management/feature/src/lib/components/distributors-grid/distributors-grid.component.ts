@@ -12,7 +12,7 @@ import {
 import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   selector: 'mep-distributors-grid',

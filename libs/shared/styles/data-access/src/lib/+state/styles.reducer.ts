@@ -8,8 +8,8 @@ export interface StylesState {
   stylesLoaded: boolean;
   error: boolean;
   popupVisible: boolean;
-  isStyleSaving: boolean,
-  selectedStyleId: string,
+  isStyleSaving: boolean;
+  selectedStyleId: string;
   activeStyleId: string;
   layerIdForNewStyle: string;
   layerNameForNewStyle: string;
@@ -24,7 +24,7 @@ export const initialState: StylesState = {
   selectedStyleId: null,
   activeStyleId: 'default',
   layerIdForNewStyle: null,
-  layerNameForNewStyle: null
+  layerNameForNewStyle: null,
 };
 
 export interface StylesPartialState {
@@ -43,24 +43,29 @@ const defaultStyle: Style = {
   fillColor: '#084a91',
   lineColor: '#084a91',
   highlighterColor: '#ffff00',
-  transparency: 0
+  transparency: 0,
 };
 
 const stylesReducer = createReducer(
   initialState,
   on(stylesActions.loadStylesSuccess, (state, action) => {
-    const allStyles = [defaultStyle, ...action.payload];
+    const existingDefaultStyle = action.payload.find(
+      (style) => style.name.toLocaleLowerCase() === defaultStyle.name.toLocaleLowerCase()
+    );
+    const allStyles = !existingDefaultStyle ? [defaultStyle, ...action.payload] : [...action.payload];
+
     return {
       ...state,
       styles: allStyles,
-      stylesLoaded: true
+      stylesLoaded: true,
+      activeStyleId: existingDefaultStyle?.id || defaultStyle.id,
     };
   }),
 
   on(stylesActions.loadStylesError, (state) => {
     return {
       ...state,
-      error: true
+      error: true,
     };
   }),
 
@@ -69,8 +74,8 @@ const stylesReducer = createReducer(
       ...state,
       popupVisible: action.payload,
       layerIdForNewStyle: null,
-      layerNameForNewStyle: null
-    }
+      layerNameForNewStyle: null,
+    };
   }),
 
   on(stylesActions.toggleCreateStyleForLayerDialog, (state, action) => {
@@ -78,76 +83,80 @@ const stylesReducer = createReducer(
       ...state,
       popupVisible: action.toggleDialog,
       layerIdForNewStyle: action.layerId,
-      layerNameForNewStyle: action.layerName
-    }
+      layerNameForNewStyle: action.layerName,
+    };
   }),
 
-  on(stylesActions.createStyle,(state) => {
+  on(stylesActions.createStyle, (state) => {
     return {
       ...state,
-      isStyleSaving: true
+      isStyleSaving: true,
     };
   }),
 
   on(stylesActions.createStyleSuccess, (state, action) => {
     return {
       ...state,
-      styles: [ ...state.styles, action.style],
+      styles: [...state.styles, action.style],
       popupVisible: false,
-      isStyleSaving: false
+      isStyleSaving: false,
     };
   }),
 
   on(stylesActions.createStyleError, (state) => {
     return {
       ...state,
-      isStyleSaving: false
+      isStyleSaving: false,
     };
   }),
 
   on(stylesActions.createStyleForNewLayerSuccess, (state, action) => {
     return {
       ...state,
-      styles: [ ...state.styles, action.style],
+      styles: [...state.styles, action.style],
       popupVisible: false,
       isStyleSaving: false,
       layerIdForNewStyle: null,
-      layerNameForNewStyle: null
+      layerNameForNewStyle: null,
     };
   }),
 
   on(stylesActions.createStyleForNewLayerError, (state) => {
     return {
       ...state,
-      isStyleSaving: false
+      isStyleSaving: false,
     };
   }),
 
   on(stylesActions.setActiveStyle, (state, action) => {
     return {
       ...state,
-      activeStyleId: action.styleId
+      activeStyleId: action.styleId,
     };
   }),
 
-    on(stylesActions.resetActiveStyle, (state) => {
-      return {
-        ...state,
-        activeStyleId: 'default'
-      };
-    }),
+  on(stylesActions.resetActiveStyle, (state) => {
+    //resetting active style will check for default style in the list of styles
+    const existingDefaultStyle = state.styles.find(
+      (style) => style.name.toLocaleLowerCase() === defaultStyle.name.toLocaleLowerCase()
+    );
+    return {
+      ...state,
+      activeStyleId: existingDefaultStyle?.id || defaultStyle.id,
+    };
+  }),
 
   on(stylesActions.setSelectedStyle, (state, action) => {
     return {
       ...state,
-      selectedStyleId: action.styleId
+      selectedStyleId: action.styleId,
     };
   }),
 
   on(stylesActions.clearSelectedStyle, (state) => {
     return {
       ...state,
-      selectedStyleId: null
+      selectedStyleId: null,
     };
   }),
 
@@ -155,13 +164,13 @@ const stylesReducer = createReducer(
     return {
       ...state,
       styles: state.styles.filter((style) => style.id !== action.styleId),
-      selectedStyleId: null
+      selectedStyleId: null,
     };
   }),
 
   on(stylesActions.editStyle, (state) => ({
     ...state,
-    isStyleSaving: true
+    isStyleSaving: true,
   })),
 
   on(stylesActions.editStyleSuccess, (state, action) => {
@@ -169,23 +178,23 @@ const stylesReducer = createReducer(
     const style = state.styles[targetStyleIndex];
     const updatedStyle = {
       ...style,
-      ...action.style
+      ...action.style,
     };
 
-    const stylesList  = [...state.styles];
+    const stylesList = [...state.styles];
     stylesList[targetStyleIndex] = updatedStyle;
 
     return {
       ...state,
       styles: stylesList,
       popupVisible: false,
-      isStyleSaving: false
+      isStyleSaving: false,
     };
   }),
 
   on(stylesActions.editStyleError, (state) => ({
     ...state,
-    isStyleSaving: false
+    isStyleSaving: false,
   }))
 );
 

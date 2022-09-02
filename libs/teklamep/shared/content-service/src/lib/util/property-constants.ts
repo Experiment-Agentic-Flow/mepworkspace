@@ -37,23 +37,25 @@ export class PropertyConstants {
   static diameter3 = 'diameter3';
   static diameter4Description = 'diameter4Description';
   static diameter4 = 'diameter4';
+  static tankDiameter = 'diameter';
+  static connectorDiameter = 'diameter1Description';
   static dischargeHead = 'dischargeHead';
   static dischargeHeadAtNominalFlowRate = 'dischargeHeadAtNominalFlowRate';
-  static productHeight = "height"
+  static productHeight = 'height';
   static height1Description = 'height1Description';
   static height1 = 'height1';
   static height2Description = 'height2Description';
   static height2 = 'height2';
   static height3Description = 'height3Description';
   static height3 = 'height3';
-  static productWidth = "width"
+  static productWidth = 'width';
   static width1Description = 'width1Description';
   static width1 = 'width1';
   static width2Description = 'width2Description';
   static width2 = 'width2';
   static width3Description = 'width3Description';
   static width3 = 'width3';
-  static productLength = "length";
+  static productLength = 'length';
   static length1 = 'length1';
   static length2 = 'length2';
   static externalLength1 = 'externalLength1';
@@ -79,11 +81,46 @@ export class PropertyConstants {
   static maximumCoolingPower = 'maximumCoolingPower';
   static heatingPowerAt207560 = 'heatingPowerAt20C7560Medium';
   static heatingPowerAt209070 = 'heatingPowerAt20C9070Medium';
-  static volume ='volume';
+  static volume = 'volume';
   static numberOfOutlets = 'numberOfOutlets';
-  static mainDiameter='diameter1Description';
+  static mainDiameter = 'diameter1Description';
   static outletDiameter = 'diameter2Description';
-  static power ='power';
+  static power = 'power';
+  static manufacturerArtNo = 'manufacturerArtNo';
+  static outletPattern = 'outletPattern';
+  static etimArticleClass = 'etimArticleClass';
+  static maximumHeatingPower = 'maximumHeatingPower';
+  static hydronicResistance = 'hydronicResistance';
+  static maximumSoundLevel = 'maximumSoundLevel';
+  static maximumAirVolume = 'maximumAirVolume';
+  static maximumMountingHeight = 'maximumMountingHeight';
+  static electricalPowerConsumption = 'electricalPowerConsumption';
+  static maxOperatingPressure = 'maxOperatingPressure';
+  static finalOperatingPressure = 'finalOperatingPressure';
+  static finalPressure = 'finalPressure';
+  static prePressure = 'prePressure';
+  static maxMediumTemperature = 'maxMediumTemperature';
+  static connectionVoltage = 'connectionVoltage';
+  static soundPressureLevelMedium = 'soundPressureLevelMedium';
+  static suitableForCooling = 'suitableForCooling';
+  static suitableForHeating = 'suitableForHeating';
+  static perceivedMedium = 'perceivedMedium';
+  static airVolumeHigh = 'airVolumeHigh';
+  static airVolumeMedium = 'airVolumeMedium';
+  static airVolumeLow = 'airVolumeLow';
+  static numberOfPlates = 'numberOfPlates';
+  static maximumSupplyTemperature = 'maximumSupplyTemperature';
+  static specification = 'specification';
+  static nominalVolumeFlowRate = 'nominalVolumeFlowRate';
+  static motorPower = 'motorPower';
+  static perforationType = 'perforationType';
+  static insulationType = 'insulationType';
+  static installationType = 'installationType';
+  static numberOfLoops = 'numberOfLoops';
+  static heatingPower = 'heatingPower';
+  static pressureClass = 'pressureClass';
+  static nExponent = 'nExponent';
+  static waterContent = 'waterContent';
 
   //stabi filters
   private static baseStabiExtension = 'stabi.';
@@ -99,20 +136,22 @@ export class PropertyConstants {
   static stabiFilterSubcategory = `${PropertyConstants.baseStabiExtension}${PropertyConstants.subcategory}`;
   static stabiFilterType = `${PropertyConstants.baseStabiExtension}${PropertyConstants.type}`;
   static stabiFilterLength = `${PropertyConstants.baseStabiExtension}${PropertyConstants.length}`;
-  static stabiFilterHeight =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.productHeight}`;
-  static stabiFilterWidth =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.productWidth}`;
-  static stabiFilterHeatingPowerAt20 =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingPowerAt20}`;
-  static stabiFilterHeatingCapacity =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingCapacity}`;
-  static stabiFilterCoolingCapacity =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.coolingCapacity}`;
-  static stabiFilterCoolingPower =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.coolingPower}`;
-  static stabiFilterMaximumCoolingPower =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.maximumCoolingPower}`;
-  static stabiFilterHeatingPowerAt207560 =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingPowerAt207560}`;
-  static stabiFilterHeatingPowerAt209070 =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingPowerAt209070}`;
-  static stabiFilterVolume =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.volume}`;
-  static stabiFilterNrOfOutlets =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.numberOfOutlets}`;
-  static stabiFilterMainDiameter =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.mainDiameter}`;
-  static stabiFilterOutletDiameter =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.outletDiameter}`;
-  static stabiFilterPower =  `${PropertyConstants.baseStabiExtension}${PropertyConstants.power}`;
+  static stabiFilterHeight = `${PropertyConstants.baseStabiExtension}${PropertyConstants.productHeight}`;
+  static stabiFilterWidth = `${PropertyConstants.baseStabiExtension}${PropertyConstants.productWidth}`;
+  static stabiFilterHeatingPowerAt20 = `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingPowerAt20}`;
+  static stabiFilterHeatingCapacity = `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingCapacity}`;
+  static stabiFilterCoolingCapacity = `${PropertyConstants.baseStabiExtension}${PropertyConstants.coolingCapacity}`;
+  static stabiFilterCoolingPower = `${PropertyConstants.baseStabiExtension}${PropertyConstants.coolingPower}`;
+  static stabiFilterMaximumCoolingPower = `${PropertyConstants.baseStabiExtension}${PropertyConstants.maximumCoolingPower}`;
+  static stabiFilterHeatingPowerAt207560 = `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingPowerAt207560}`;
+  static stabiFilterHeatingPowerAt209070 = `${PropertyConstants.baseStabiExtension}${PropertyConstants.heatingPowerAt209070}`;
+  static stabiFilterVolume = `${PropertyConstants.baseStabiExtension}${PropertyConstants.volume}`;
+  static stabiFilterNrOfOutlets = `${PropertyConstants.baseStabiExtension}${PropertyConstants.numberOfOutlets}`;
+  static stabiFilterMainDiameter = `${PropertyConstants.baseStabiExtension}${PropertyConstants.mainDiameter}`;
+  static stabiFilterOutletDiameter = `${PropertyConstants.baseStabiExtension}${PropertyConstants.outletDiameter}`;
+  static stabiFilterPower = `${PropertyConstants.baseStabiExtension}${PropertyConstants.power}`;
+  static stabiFilterConnectorDiameter = `${PropertyConstants.baseStabiExtension}${PropertyConstants.connectorDiameter}`;
+  static stabiFilterTankDiameter = `${PropertyConstants.baseStabiExtension}${PropertyConstants.tankDiameter}`;
 }
 
 export class ComponentPropertyPathConstants {
@@ -150,7 +189,7 @@ export class ComponentPropertyPathConstants {
     path: `${ComponentPropertyPathConstants.baseProductPath}${PropertyConstants.TradeDisciplines}`,
     contributorName: null,
   };
-  
+
   //---------Stabi Catalog properties--------
   private static baseCatalogPath = 'data.templateAttributes.';
   private static stabiContributor = 'stabi';
@@ -360,6 +399,14 @@ export class ComponentPropertyPathConstants {
   };
   static powerPath: PropertyPath = {
     path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.power}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static tankDiameterPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.tankDiameter}`,
+    contributorName: ComponentPropertyPathConstants.stabiContributor,
+  };
+  static conectorDiameterPath: PropertyPath = {
+    path: `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.connectorDiameter}`,
     contributorName: ComponentPropertyPathConstants.stabiContributor,
   };
 }

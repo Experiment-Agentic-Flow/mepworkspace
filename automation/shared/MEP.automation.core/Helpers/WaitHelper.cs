@@ -3,7 +3,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
 
-namespace MEP.automation.core.Helper
+namespace MEP.automation.core.Helpers
 {
   public class WaitHelper
   {
@@ -13,6 +13,12 @@ namespace MEP.automation.core.Helper
     {
       _webDriverManager = webDriverManager;
       _wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
+    }
+
+    public void WaitUntilElementExists(By locator, double maxWaitMS = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(Times.MINUTE);
+      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementExists(locator));
     }
     public void WaitUntilUrlContains(string urlText, double maxWaitMs = Times.MINUTE)
     {
@@ -31,6 +37,14 @@ namespace MEP.automation.core.Helper
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementIsVisible(locator));
     }
 
+    public void WaitUntilElementIsVisibleAndClickable(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementIsVisible(locator));
+      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.ElementToBeClickable(locator));
+    }
+
+
     public void WaitUntilElementIsInvisible(By locator, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
@@ -42,9 +56,21 @@ namespace MEP.automation.core.Helper
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.StalenessOf(element));
     }
 
-    public void WaitUntilTextToBePresentInElement(IWebElement element, string text)
+    public void WaitUntilTextToBePresentInElement(IWebElement element, string text, double maxWaitMs = Times.MINUTE)
     {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.TextToBePresentInElement(element, text));
+    }
+    public void WaitUntilElementAttributeValueIsNotEqual(By locator, String attribute, String value, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(d => d.FindElement(locator).GetAttribute(attribute) != value);
+    }
+
+    public void WaitUntilCountChanges(By locator, int countRetrievedBeforeChange, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(d => d.FindElements(locator).Count != countRetrievedBeforeChange);
     }
   }
 }

@@ -23,7 +23,7 @@ export class BomListGridConfig {
     return [
       this.columnDefinitions.bomName,
       this.columnDefinitions.bomDescription,
-      this.columnDefinitions.sourceType,
+      this.columnDefinitions.applicationName,
       this.columnDefinitions.createDate,
       this.columnDefinitions.createdBy,
       this.columnDefinitions.lastUpdatedDate,

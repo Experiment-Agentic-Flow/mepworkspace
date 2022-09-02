@@ -9,7 +9,8 @@ import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 })
 export class LengthCountAssemblyComponent implements OnInit {
   @Input() isImperialMeasurement: boolean;
-  @Input() isDrawingItems: boolean;
+  @Input() forceReadonly = false;
+  @Input() alwaysShowClearButton = false;
   @Input() assemblyType: AssemblyType;
   @Input() set lengthValue(value: number) {
     this.lengthNumericRepresentation = value !== 0 ? value : null;
@@ -27,6 +28,7 @@ export class LengthCountAssemblyComponent implements OnInit {
   get lengthCountForm(): FormGroup {
     return this._lengthCountForm;
   }
+
   private _lengthCountForm: FormGroup;
   lengthNumericRepresentation: number;
   countNumericRepresentation: number;
@@ -35,6 +37,7 @@ export class LengthCountAssemblyComponent implements OnInit {
 
   @Output() countEdited = new EventEmitter();
   @Output() lengthEdited = new EventEmitter();
+  @Output() quantitiesCleared = new EventEmitter();
 
   public get length() {
     return this.lengthCountForm?.get('length') || undefined;
@@ -54,8 +57,8 @@ export class LengthCountAssemblyComponent implements OnInit {
     ];
 
     this.lengthCountForm = this.formBuilder.group({
-      length: [{ value: this.lengthNumericRepresentation, disabled: !this.isWithLengthItems || this. isDrawingItems}, validators],
-      count: [{ value: this.countNumericRepresentation, disabled: !this.isWithCountItems || this. isDrawingItems }, validators],
+      length: [{ value: this.lengthNumericRepresentation, disabled: !this.isWithLengthItems }, validators],
+      count: [{ value: this.countNumericRepresentation, disabled: !this.isWithCountItems }, validators],
     });
   }
 
@@ -64,10 +67,9 @@ export class LengthCountAssemblyComponent implements OnInit {
       return;
     }
 
-    if (changes.assemblyType) {
+    if (changes.assemblyType?.currentValue) {
       this.updateVisibilityForLengthAndCount(changes.assemblyType.currentValue);
     }
-    this.isDisabledLengthAndCount();
   }
 
   notEqualsZeroValidation(control: AbstractControl) {
@@ -75,27 +77,45 @@ export class LengthCountAssemblyComponent implements OnInit {
   }
 
   resetForm() {
-    this.lengthCountForm.reset();
-    this.lengthNumericRepresentation = undefined;
-    this.countNumericRepresentation = undefined;
+    switch (this.assemblyType) {
+      case AssemblyType.Count:
+        this.count?.reset();
+        this.countNumericRepresentation = undefined;
+        break;
+      case AssemblyType.Length:
+        this.length?.reset();
+        this.lengthNumericRepresentation = undefined;
+        break;
+      case AssemblyType.LengthAndCount:
+        this.count?.reset();
+        this.length?.reset();
+        this.lengthNumericRepresentation = undefined;
+        this.countNumericRepresentation = undefined;
+        break;
+    }
   }
 
   onCountValueChanged(e) {
     if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
       this.count.setValue(undefined);
     }
-    this.countNumericRepresentation = e.value;
+      this.countNumericRepresentation = e.value;
 
-    this.countEdited.emit(this.countNumericRepresentation);
+      this.countEdited.emit(this.countNumericRepresentation);
   }
 
   onLengthValueChanged(e) {
     if ((e.value === null && e.previousValue) || (e.value === 0 && !e.previousValue && !e.event)) {
       this.length.setValue(undefined);
     }
-    this.lengthNumericRepresentation = e.value;
+      this.lengthNumericRepresentation = e.value;
 
-    this.lengthEdited.emit(this.lengthNumericRepresentation);
+      this.lengthEdited.emit(this.lengthNumericRepresentation);
+  }
+
+  onClearButtonClicked(){
+    this.resetForm();
+    this.quantitiesCleared.emit();
   }
 
   private updateVisibilityForLengthAndCount(assemblyType) {
@@ -109,18 +129,11 @@ export class LengthCountAssemblyComponent implements OnInit {
       this.countEdited.emit(undefined);
     }
 
-    if(this.isWithLengthItems && !this. isDrawingItems) {
+    if(this.isWithLengthItems) {
       this.enableInput('length');
     } else {
       this.disableInput('length');
       this.lengthEdited.emit(undefined);
-    }
-  }
-
-  private isDisabledLengthAndCount() {
-    if(this. isDrawingItems) {
-      this.disableInput('count');
-      this.disableInput('length');
     }
   }
 

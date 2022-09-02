@@ -1,9 +1,8 @@
-
 import { TestBed, inject } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles';
-import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { HideSystemsGuard } from './hide-systems.guard';
 import { HideSystemsService } from '../hide-systems.service';
 
@@ -17,7 +16,7 @@ describe('HideSystemsGuard', () => {
   }
 
   const hideSystemsServiceStub = <any>{
-    checkHideSystems() {}
+    checkHideSystems() {},
   };
 
   beforeEach(() => {
@@ -25,8 +24,8 @@ describe('HideSystemsGuard', () => {
       providers: [
         HideSystemsGuard,
         { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
-        { provide: Router, useClass: RouterStub }
-      ]
+        { provide: Router, useClass: RouterStub },
+      ],
     });
     hideSystemsGuard = TestBed.inject(HideSystemsGuard);
   });
@@ -36,7 +35,7 @@ describe('HideSystemsGuard', () => {
   }));
 
   it('should build a tree', async () => {
-    const tree = await readFirst(hideSystemsGuard.buildTree('url'));
+    const tree = await hideSystemsGuard.buildTree('url').pipe(take(1)).toPromise();
     expect(tree).toBeTruthy();
   });
 
@@ -45,7 +44,7 @@ describe('HideSystemsGuard', () => {
     spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(false));
 
     const emits = [];
-    hideSystemsGuard.canActivate().subscribe(e => emits.push(e));
+    hideSystemsGuard.canActivate().subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });

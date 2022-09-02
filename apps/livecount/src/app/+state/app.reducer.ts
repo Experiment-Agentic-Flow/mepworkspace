@@ -3,23 +3,24 @@ import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localsto
 import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
-import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
-import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access'
+import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/user-settings/data-access';
-import { STYLES_FEATURE_KEY} from '@hcworkspace/shared/styles/data-access';
+import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
-import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/terms-of-service/data-access';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import * as LogRocket from 'logrocket';
+import createNgrxMiddleware from 'logrocket-ngrx';
 
-export interface AppState { }
+export interface AppState {}
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
@@ -28,10 +29,11 @@ export interface AppState { }
 // https://github.com/btroncone/ngrx-store-localstorage
 // usage npm install ngrx-store-localstorage --save
 const STORAGE = '@ngrx/store/storage';
+const RECOMPUTE = '@ngrx/store-devtools/recompute';
 
 export class Storage implements Action {
   readonly type = STORAGE;
-  constructor(readonly payload: string) { }
+  constructor(readonly payload: string) {}
 }
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
@@ -42,7 +44,6 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       ESTIMATES_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
       DRAWINGS_FEATURE_KEY,
-      ANNOTATIONS_FEATURE_KEY,
       SCALES_FEATURE_KEY,
       SYMBOL_POINTS_FEATURE_KEY,
       USER_SETTINGS_FEATURE_KEY,
@@ -60,10 +61,15 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       return { ...state, ...rehydratedState };
     }
 
+    if (action.type === RECOMPUTE) {
+      return reducer(state, action);
+    }
+
     return localStorageSync({
       keys,
       rehydrate: true,
       removeOnUndefined: true,
+      syncCondition: (nextState) => keys.some((key) => nextState[key] !== state[key]),
     })(reducer)(state, action);
   };
 }
@@ -77,4 +83,7 @@ export function clearState(reducer) {
   };
 }
 
-export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, clearState];
+//devnote: this allows logging of our ngrx to LogRocket: https://docs.logrocket.com/docs/ngrx-middleware
+const logrocketMiddleware = createNgrxMiddleware(LogRocket);
+
+export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, clearState, logrocketMiddleware];

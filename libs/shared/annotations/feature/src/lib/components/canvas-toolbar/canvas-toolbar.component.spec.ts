@@ -1,10 +1,14 @@
 import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { SharedCanvasFrameworkFeatureModule, ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import {
+  SharedCanvasFrameworkFeatureModule,
+  ToolbarComponent,
+  ToolsService,
+} from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
-import { UiCommonModule } from '@hcworkspace/ui-common';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
@@ -15,6 +19,7 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/layers/feature';
+import { StyleSelectorComponent } from '@hcworkspace/shared/styles/feature';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
@@ -22,7 +27,7 @@ describe('CanvasToolbarComponent', () => {
   const stateServiceStub = {
     featureLayers$: of(),
     setActiveStyle: () => {},
-    setActiveLayer: () => {}
+    setActiveLayer: () => {},
   };
   const drawingFacadeStub = <any>{
     loaded$: of([]),
@@ -69,7 +74,8 @@ describe('CanvasToolbarComponent', () => {
   };
   let toolsService: ToolsService;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(
+    waitForAsync(() => {
       toolsService = MockService(ToolsService);
       spyOnAllFunctions(toolsService);
       toolsService.getNavigationTools = () => [];
@@ -86,15 +92,15 @@ describe('CanvasToolbarComponent', () => {
           SharedCanvasFrameworkFeatureModule,
           FormsModule,
           NgSelectModule,
-          UiCommonModule,
+          SharedLegacyUiCommonModule,
           TranslocoLocaleModule,
-          TranslocoTestingModule
+          TranslocoTestingModule,
         ],
         declarations: [
           CanvasToolbarComponent,
           ToolbarComponent,
           DrawingRotationComponent,
-          MockComponent(LayerSelectorComponent)
+          MockComponent(LayerSelectorComponent),
         ],
         providers: [
           { provide: ToolsService, useValue: toolsService },
@@ -221,6 +227,24 @@ describe('CanvasToolbarComponent', () => {
     expect(component.isScaleSelectorDisabled).toBe(true);
   });
 
+  it('openStyleSelector should open StyleSelector', () => {
+    const styleSelectorComponent = jasmine.createSpyObj('StyleSelectorComponent', ['openStyleSelector']);
+    component.styleSelector = styleSelectorComponent;
+    component.openStyleSelector();
+    fixture.detectChanges();
+
+    expect(styleSelectorComponent.openStyleSelector).toHaveBeenCalledTimes(1);
+  });
+  
+  it('openLayerSelector should open LayerSelector', () => {
+    const layerSelectorComponent = jasmine.createSpyObj('LayerSelectorComponent', ['openLayerSelector']);
+    component.layerSelector = layerSelectorComponent;
+    component.openLayerSelector();
+    fixture.detectChanges();
+
+    expect(layerSelectorComponent.openLayerSelector).toHaveBeenCalledTimes(1);
+  });
+
   describe('featureLayers$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -231,7 +255,7 @@ describe('CanvasToolbarComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        component.enableLayersFeature$.subscribe(res => results.push(res));
+        component.enableLayersFeature$.subscribe((res) => results.push(res));
         expect(results[0]).toEqual(value);
       })
     );
@@ -241,7 +265,7 @@ describe('CanvasToolbarComponent', () => {
     it('should set active layer by id', () => {
       const stateServiceStub = TestBed.inject(StateService);
       const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveLayer');
-      const layer = { id: '1', metadata: { styleReferenceId: '1' }} as LayerNode;
+      const layer = { id: '1', metadata: { styleReferenceId: '1' } } as LayerNode;
 
       component.setActiveLayerAndStyle(layer);
       expect(setActiveStyleSpy).toHaveBeenCalledWith('1');
@@ -250,7 +274,7 @@ describe('CanvasToolbarComponent', () => {
     it('should set style id if defined', () => {
       const stateServiceStub = TestBed.inject(StateService);
       const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveStyle');
-      const layer = { id: '1', metadata: { styleReferenceId: '1' }} as LayerNode;
+      const layer = { id: '1', metadata: { styleReferenceId: '1' } } as LayerNode;
 
       component.setActiveLayerAndStyle(layer);
       expect(setActiveStyleSpy).toHaveBeenCalledWith('1');
@@ -260,7 +284,7 @@ describe('CanvasToolbarComponent', () => {
       const stateServiceStub = TestBed.inject(StateService);
       const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveStyle');
 
-      const layer = { id: '1', metadata: { styleReferenceId: null }} as LayerNode;
+      const layer = { id: '1', metadata: { styleReferenceId: null } } as LayerNode;
       component.setActiveLayerAndStyle(layer);
       expect(setActiveStyleSpy).not.toHaveBeenCalled();
     });

@@ -9,6 +9,7 @@ import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 describe('TakeoffAuditTrailGridConfig', () => {
   const catalogNaMechanical: CatalogTranslated[] = [
@@ -35,7 +36,7 @@ describe('TakeoffAuditTrailGridConfig', () => {
       translation: 'IGH',
     },
   ];
-  
+
   const stateServiceStub = {
     get selectedEstimate$() {
      return of();
@@ -86,7 +87,7 @@ describe('TakeoffAuditTrailGridConfig', () => {
             },
           }),
         },
-        { 
+        {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } }
         },
@@ -219,7 +220,7 @@ describe('TakeoffAuditTrailGridConfig', () => {
       const estimate = {
         isModelBased: testCase.isModelBased,
       };
-      spyOnProperty(stateService, 'selectedEstimate$').and.returnValue(of(estimate));
+      spyOnProperty(stateService, 'selectedEstimate$').and.returnValue(of(estimate as HcuiEstimate));
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(
         of(testCase.isAutomaticFittingsEnabled)
       );

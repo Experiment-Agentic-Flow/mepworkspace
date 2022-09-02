@@ -79,7 +79,9 @@ export const environment: IEnvironment = {
     debugTools: false,
     selectionOutline: false,
     pinnedViews: false,
-    linkedViews: false
+    linkedViews: false,
+    craftTableAssemblyTakeoff: false,
+    detachedWindowSelect: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -102,6 +104,14 @@ export const environment: IEnvironment = {
   get applicationSettingsURI() {
     return 'https://dev-services.trimbleplatform.ninja/applicationsettings';
     //return "http://localhost:50009/applicationsettings";
+  },
+  get assembliesURI() {
+    return 'https://dev-services.trimbleplatform.ninja/assemblyservices';
+    //return "https://localhost:55272/assemblyservices";
+  },
+  get assetsURI() {
+    return 'https://dev-services.trimbleplatform.ninja/asset';
+    //return "http://localhost:19832/asset";
   },
   get authenticationURI() {
     return 'https://dev-services.trimbleplatform.ninja/authentications/v3';
@@ -149,9 +159,6 @@ export const environment: IEnvironment = {
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
   },
-  get drawingConvertURI() {
-    return 'https://dev-services.trimbleplatform.ninja/conversions';
-  },
   get trimbleConversionURI() {
     // return 'http://localhost:47162';
     return 'https://dev-portal.mepdevelopment.com/conversion';
@@ -183,6 +190,10 @@ export const environment: IEnvironment = {
   get estimateLineItemURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimatelineitem';
     //return "http://localhost:50649/estimatelineitem";
+  },
+  get estimateLineItemURIV2() {
+    return 'https://dev-services.trimbleplatform.ninja/estimatelineitem/v2';
+    //return "http://localhost:50649/estimatelineitem/v2";
   },
   get estimateURI() {
     return 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
@@ -238,6 +249,9 @@ export const environment: IEnvironment = {
   get mcaaWebLemURI() {
     return 'https://dev-services.trimbleplatform.ninja/mcaaweblems';
   },
+  get nodesolverURI() {
+    return 'https://stg-nodesolverws.mepdevelopment.com';
+  },
   get organizerURI() {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },
@@ -268,25 +282,33 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/estimates/system';
     //return 'http://localhost:50012/estimates/system';
   },
+  get takeoffOrchestratorURI() {
+    return 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator';
+    //return 'http://localhost:57947/takeofforchestrators/takeofforchestrator';
+  },
+  get takeoffSagaHubConfig() {
+    return {
+      hubName: 'CreateLineItemsAnnotation',
+      url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/createlineitemsannotation',
+    };
+    //return { hubName: 'CreateLineItemsAnnotation', url: 'http://localhost:57947/takeofforchestrators/createlineitemsannotation' };
+  },
   get takeoffV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';
     //return 'http://localhost:49792/takeoffs/v2';
   },
   get termsURI() {
     return 'https://dev-services.trimbleplatform.ninja/termsofservices';
-    //return "http://localhost:50010/termsofservices";
+    //return "https://localhost:50010/termsofservices";
   },
   get toolsURI() {
     return '';
-  },
-  get topazAssemblyURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3';
   },
   get topazAssembliesURI() {
     return 'https://stg-topaz.mepdevelopment.net/assembly';
   },
   get topazDiscoveryURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3';
+    return 'https://dev-topaz.mepdevelopment.net/discovery/v3';
   },
   get topazURI() {
     return 'https://dev-topaz.mepdevelopment.net/consumer/v3';
@@ -303,7 +325,25 @@ export const environment: IEnvironment = {
     //return "http://localhost:50291/wbsreferencedata";
   },
   get contentProcurementManagerURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager/bom';
-    //return 'http://localhost:39417/contentprocurementmanager/bom';
+    return 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager';
+    // return 'http://localhost:39417/contentprocurementmanager';
+  },
+
+  get mantaEmailServiceURI() {
+    //return 'http://localhost:50015/emails';
+    return 'https://dev-services.trimbleplatform.ninja/emails';
+  },
+
+  get requestSupplierFromAddress() {
+    return 'noreply@trimble.com';
+  },
+  get requestSupplierFromName() {
+    return 'Trade Service';
+  },
+  get requestSupplierToAddress() {
+    return 'suppliertoaddress_local@mailinator.com';
+  },
+  get requestSupplierToName() {
+    return 'Supplier To Name';
   },
 };

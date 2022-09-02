@@ -1,5 +1,5 @@
 using MEP.automation.core;
-using liveCount_e2e.Pages;
+using liveCount_e2e.Pages.Jobs;
 using System.Threading;
 using System;
 
@@ -69,10 +69,11 @@ namespace liveCount_e2e.Helper
           jobsPage.ClickDeleteJobButton();
           deleteJobPopUpPage.ClickConfirmJobDelete();
           //small sleep is required to allow job to be deleted from jobs list
-          Thread.Sleep(200);
+          Thread.Sleep(300);
         }
       }
     }
+
   }
 }
       

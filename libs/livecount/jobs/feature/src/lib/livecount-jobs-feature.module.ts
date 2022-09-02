@@ -12,6 +12,9 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { Route, RouterModule } from '@angular/router';
+import { CopyJobComponent } from './components/copy-job/copy-job.component';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 export const jobsRoutes: Route[] = [
   {
@@ -32,6 +35,8 @@ export const jobsRoutes: Route[] = [
 
 @NgModule({
   imports: [
+    FormsModule,
+    ReactiveFormsModule,
     CommonModule,
     DxPopupModule,
     RouterModule,
@@ -39,8 +44,9 @@ export const jobsRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     NgSelectModule,
     HcuiEstimatesFeatureModule,
+    SharedLegacyUiModule,
   ],
-  declarations: [JobsComponent, SubJobSelectorComponent],
+  declarations: [JobsComponent, SubJobSelectorComponent, CopyJobComponent],
   exports: [RouterModule, JobsComponent, SubJobSelectorComponent],
 })
 export class LivecountJobsFeatureModule {}

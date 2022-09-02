@@ -48,34 +48,34 @@ describe('ProjectsEffects', () => {
   });
 
   describe('loadBoms', () => {
-    it('should fetch all boms and dispatch loadProjectsSuccess', () => {
+    it('should fetch all BOMs and dispatch loadProjectsSuccess', () => {
       const service = TestBed.inject(BomService);
       const mockBom1 = {
-        id: "1",
+        id: '1',
         name: 'test BOM',
         description: 'Description of the test BOM',
-        sourceType: 'Estimation MEP',
+        applicationName: 'MEP',
         createDate: new Date(),
         createdBy: 'John',
         lastUpdatedDate: new Date(),
-        projectId: "id",
+        projectId: 'id',
       };
       const mockBom2 = {
-        id: "2",
+        id: '2',
         name: 'BOM 1234',
         description: 'wonderful serenity',
-        sourceType: 'Estimation MEP',
+        applicationName: 'MEP',
         createDate: new Date(),
         createdBy: 'Caroline',
         lastUpdatedDate: new Date(),
-        projectId: "id",
+        projectId: 'id',
       };
       const expectedResult = [mockBom1, mockBom2];
       service.getBoms = jasmine.createSpy('getBomList').and.returnValue(of([mockBom1, mockBom2]));
       let result;
       effects.loadBoms$.subscribe((action) => (result = action));
 
-      actions$.next(SxuiProjectsActions.loadBoms("id"));
+      actions$.next(SxuiProjectsActions.loadBoms('id'));
 
       expect(service.getBoms).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.loadBomsSuccess({ boms: expectedResult }));
@@ -88,7 +88,7 @@ describe('ProjectsEffects', () => {
       let result;
       effects.loadBoms$.subscribe((action) => (result = action));
 
-      actions$.next(SxuiProjectsActions.loadBoms(""));
+      actions$.next(SxuiProjectsActions.loadBoms(''));
 
       expect(service.getBoms).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SxuiProjectsActions.loadBomsFailure({ errorMessage: 'error' }));

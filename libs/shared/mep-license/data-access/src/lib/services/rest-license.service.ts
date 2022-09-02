@@ -2,11 +2,9 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { MepLicenseConfigService } from '../config/mep-license-config-service';
-import { Customer } from '../models/customer.model';
-import { Entitlement } from '../models/entitlement.model';
-import { License } from '../models/license.model';
-import { TrimbleLicense } from '../models/trimble-license.model';
-import { RequestTrialPayload } from '../models/request-trial.model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { License } from '@hcworkspace/shared/mep-license/model';
+import { TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 import { MepLicenseConfig } from '../config/mep-license.config';
 
 @Injectable({
@@ -29,10 +27,6 @@ export class RestLicenseService {
 
   saveCustomer(customer: Customer): Observable<Customer> {
     return this.httpClient.put<Customer>(this.env.licenseURI + '/customer', customer);
-  }
-
-  getEntitlements(customerid): Observable<Entitlement[]> {
-    return this.httpClient.get<Entitlement[]>(this.env.licenseURI + '/customer/' + customerid + '/products');
   }
 
   getLicense(customerid, sku): Observable<License> {
@@ -58,8 +52,7 @@ export class RestLicenseService {
   }
 
   requestTrial(): Observable<any> {
-    const payload: RequestTrialPayload = { trialSku: this.trialProductSku };
-    return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', payload);
+    return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', {trialSku: this.trialProductSku});
   }
 
   updateAccessToken(oldAccessToken: string): Observable<any> {

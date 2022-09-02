@@ -1,0 +1,24 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'dx-tree-list', template: '' })
+export class DxTreeListTestDoubleComponent {
+  @Input() dataSource;
+  @Input() showRowLines;
+  @Input() showBorders;
+  @Input() onDragChange;
+  @Input() noDataText;
+  @Input() showColumnHeaders;
+
+  instance = {
+    getDataSource() {
+      return { load() {} };
+    },
+    getVisibleRows() {
+      return [{ row: { rowIndex: null }, rowIndex: null }];
+    }
+  };
+}

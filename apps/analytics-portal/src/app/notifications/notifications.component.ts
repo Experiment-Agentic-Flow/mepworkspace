@@ -17,6 +17,7 @@
 */
 
 import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { LifeCycleService } from 'apps/analytics-portal/src/app/services/life-cycle.service';
 import { Observable, Subscription } from 'rxjs';
 import { NotificationViewModel } from '../models/notification-view-model';
 import { StateService } from '../services/state.service';
@@ -36,11 +37,11 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   public hasItems = false;
   public subscriptions: Subscription[] = [];
 
+  constructor(private stateService: StateService, public lifeCycleService: LifeCycleService) { }
+
   public get showSelectedItem(): boolean {
     return this.selectedItem !== null;
   }
-
-  constructor(private stateService: StateService) { }
 
   ngOnInit(): void {
     this.items = this.stateService.notifications$;
@@ -50,7 +51,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
+    this.lifeCycleService.unsubscribeSubscriptions(this.subscriptions);
   }
 
   public openNotification(notification: NotificationViewModel): void {

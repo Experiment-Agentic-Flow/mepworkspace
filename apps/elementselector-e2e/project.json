@@ -2,37 +2,11 @@
   "root": "apps/elementselector-e2e",
   "sourceRoot": "apps/elementselector-e2e/src",
   "projectType": "application",
-  "targets": {
-    "e2e": {
-      "executor": "@angular-devkit/build-angular:protractor",
-      "options": {
-        "protractorConfig": "apps/elementselector-e2e/protractor-local.conf.js",
-        "devServerTarget": "elementselector:serve"
-      },
-      "configurations": {
-        "production": {
-          "protractorConfig": "apps/elementselector-e2e/protractor-prod.conf.js",
-          "devServerTarget": "elementselector:serve:production-e2e"
-        },
-        "dev": {
-          "protractorConfig": "apps/elementselector-e2e/protractor-dev.conf.js",
-          "devServerTarget": "elementselector:serve:dev-e2e"
-        },
-        "stg": {
-          "protractorConfig": "apps/elementselector-e2e/protractor-stg.conf.js",
-          "devServerTarget": "elementselector:serve:stg-e2e"
-        }
-      }
-    },
-    "lint": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": [
-          "apps/elementselector-e2e/**/*.ts",
-          "apps/elementselector-e2e/**/*.html"
-        ]
-      }
+  "tags": [],
+  "lint": {
+    "executor": "@angular-eslint/builder:lint",
+    "options": {
+      "lintFilePatterns": ["apps/elementselector-e2e/**/*.ts", "apps/elementselector-e2e/**/*.html"]
     }
-  },
-  "tags": []
+  }
 }

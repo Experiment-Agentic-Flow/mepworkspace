@@ -19,6 +19,28 @@ describe('ObjectFactory', () => {
     });
   });
 
+  describe('buildLinkedView()', function () {
+    it('should create a linked view', function () {
+      fabric.LinkedView = function (properties) {
+        return Object.assign(this, properties);
+      } as any;
+      
+      const options = {
+        groupType: "linkedVew",
+        left: 150, 
+        top: 25,
+      }
+      
+      spyOn(ObjectFactory,"getDefaults");
+      
+      const results = <any>ObjectFactory.buildLinkedView(options);
+      
+      expect(results.left).toEqual(options.left);
+      expect(results.top).toEqual(options.top);
+      expect(ObjectFactory.getDefaults).toHaveBeenCalled();
+    });
+  });
+
   describe('buildRectangleWorkspace()', () => {
     it('should use indexed label', () => {
       fabric.RectangleWorkspace = function (properties) {

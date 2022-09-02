@@ -2,7 +2,7 @@ import { Inject, Injectable, OnDestroy } from '@angular/core';
 import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
-  ApplicationSettingsFacade
+  ApplicationSettingsFacade,
 } from '@hcworkspace/application-settings';
 import {
   CompanySettings,
@@ -10,7 +10,7 @@ import {
   MeasurementUnits,
   Region,
   Tier,
-  WbsTreeFilter
+  WbsTreeFilter,
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
@@ -18,7 +18,7 @@ import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { combineLatest, Observable, of } from 'rxjs';

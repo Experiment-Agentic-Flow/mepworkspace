@@ -9,16 +9,18 @@ import {
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CustomItemGridComponent } from '../../components/custom-item-grid/custom-item-grid.component';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ManageExtendedWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TakeoffAddItemComponent } from '../../components/takeoff-add-item/takeoff-add-item.component';
 import { By } from '@angular/platform-browser';
-import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffCreateCustomItemComponent } from '../../components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { TakeoffCommittedEventArgs } from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 describe('CustomItemsOverviewComponent', () => {
   beforeEach(
@@ -33,7 +35,6 @@ describe('CustomItemsOverviewComponent', () => {
         isSwissRegion$: EMPTY,
         featureServerSideCalculations$: EMPTY,
         selectedDrawing$: EMPTY,
-        featureReplaceLineItem$: of(),
       });
 
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -75,20 +76,20 @@ describe('CustomItemsOverviewComponent', () => {
     describe('Panel configuration', () => {
       let fixture: ComponentFixture<CustomItemsOverviewComponent>;
 
-        beforeEach(() => {
-          fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-          fixture.componentInstance.isTakeoffCreateCustomItemSliderOpened = true;
-          fixture.detectChanges();
-        });
+      beforeEach(() => {
+        fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+        fixture.componentInstance.isTakeoffCreateCustomItemSliderOpened = true;
+        fixture.detectChanges();
+      });
 
-        it('should set panel height and top position for create custom item slider so that it is displayed under the top navigation bar', () => {
-          const createCustomItemSlider = fixture.debugElement
-            .query(By.directive(TakeoffCreateCustomItemComponent))
-            .injector.get(TakeoffCreateCustomItemComponent);
+      it('should set panel height and top position for create custom item slider so that it is displayed under the top navigation bar', () => {
+        const createCustomItemSlider = fixture.debugElement
+          .query(By.directive(TakeoffCreateCustomItemComponent))
+          .injector.get(TakeoffCreateCustomItemComponent);
 
-          expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 86px)');
-          expect(createCustomItemSlider.panelTopPosition).toEqual('39px');
-        });
+        expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 86px)');
+        expect(createCustomItemSlider.panelTopPosition).toEqual('39px');
+      });
     });
 
     describe('onCreateCustomItem', () => {
@@ -277,7 +278,6 @@ describe('CustomItemsOverviewComponent', () => {
       let fixture: ComponentFixture<CustomItemsOverviewComponent>;
 
       beforeEach(() => {
-
         fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         fixture.componentInstance.isTakeoffItemSliderOpened = true;
         fixture.detectChanges();
@@ -346,6 +346,9 @@ describe('CustomItemsOverviewComponent', () => {
 
     describe('onTakeoffCommitted', () => {
       it('should emit an event while takeoff custom item is committed', () => {
+        let takeoffCommittedEventArgs: TakeoffCommittedEventArgs = {
+          shouldSaveAnnotation: false
+        };
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         component.isTakeoffItemSliderOpened = true;
@@ -355,9 +358,9 @@ describe('CustomItemsOverviewComponent', () => {
         const takeoffAddItemComponent = fixture.debugElement
           .query(By.directive(TakeoffAddItemComponent))
           .injector.get(TakeoffAddItemComponent);
-        takeoffAddItemComponent.takeoffCommitted.emit();
+        takeoffAddItemComponent.takeoffCommitted.emit(takeoffCommittedEventArgs);
 
-        expect(component.takeoffCommitted.emit).toHaveBeenCalled();
+        expect(component.takeoffCommitted.emit).toHaveBeenCalledWith(takeoffCommittedEventArgs);
       });
     });
 
@@ -574,10 +577,9 @@ describe('CustomItemsOverviewComponent', () => {
 
   describe('Setup Datasource', () => {
     let fixture: ComponentFixture<CustomItemsOverviewComponent>;
-    let getDataSourceConfigurationSpy: jasmine.Spy<(
-      dataSource: DataSource,
-      requestOptions: RequestOptions
-    ) => DataSource>;
+    let getDataSourceConfigurationSpy: jasmine.Spy<
+      (dataSource: DataSource, requestOptions: RequestOptions) => DataSource
+    >;
     const dataSource = <any>{ reload: () => {} };
     let selectedEstimateIdSubject: BehaviorSubject<string>;
     let accessTokenSubject: BehaviorSubject<string>;
@@ -636,8 +638,6 @@ describe('CustomItemsOverviewComponent', () => {
     it('should open the replace item panel when there is a selection for replace', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
       const component = fixture.componentInstance;
-      const stateService = TestBed.inject(StateService);
-      (stateService as any).featureReplaceLineItem$ = of(true);
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
@@ -657,8 +657,6 @@ describe('CustomItemsOverviewComponent', () => {
     it('should set id to first from list on the replace grouped custom items', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
       const component = fixture.componentInstance;
-      const stateService = TestBed.inject(StateService);
-      (stateService as any).featureReplaceLineItem$ = of(true);
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);
@@ -678,8 +676,6 @@ describe('CustomItemsOverviewComponent', () => {
     it('should set the item for replace on the replace custom item panel', () => {
       const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
       const component = fixture.componentInstance;
-      const stateService = TestBed.inject(StateService);
-      (stateService as any).featureReplaceLineItem$ = of(true);
       const customItemGrid = fixture.debugElement
         .query(By.directive(CustomItemGridComponent))
         .injector.get(CustomItemGridComponent);

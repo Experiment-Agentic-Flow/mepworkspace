@@ -1,7 +1,6 @@
 @import "trimbleThemes/hcui/theme.scss";
 
 .thumbnail-path {
-    width: 148px;
     max-width: 100%;
     height: 73px;
     margin: -15px 0;
@@ -38,12 +37,6 @@ i.thumbnail-expand {
 
 .mep-busy-background {
   position: absolute;
-}
-
-.transform-matrix-applied {
-    height: 50px;
-    width: 90px;
-    margin: 0;
 }
 
 .physical-drawing-text {

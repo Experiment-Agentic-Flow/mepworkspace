@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AccordionComponent } from './accordion.component';
 
 describe('AccordionComponent', () => {

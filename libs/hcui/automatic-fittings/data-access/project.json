@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/automatic-fittings/data-access",
+  "sourceRoot": "libs/hcui/automatic-fittings/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/automatic-fittings/data-access/**/*.ts",
+          "libs/hcui/automatic-fittings/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/automatic-fittings/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/automatic-fittings/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/automatic-fittings/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/hcui-automatic-fittings-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}

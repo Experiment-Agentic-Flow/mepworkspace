@@ -24,38 +24,34 @@ import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-co
 import { TeklamepSharedButtonsModule } from '@hcworkspace/teklamep/shared/buttons';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { Property } from '@hcworkspace/teklamep/shared/content-service';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import {
-  ErrorState,
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
-  TrimbleIdState,
   EditComponentState,
   SelectedItemState,
 } from '../+state/elementselector-shell.reducer';
 import * as actions from '../+state/elementselector-shell.actions';
-import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { HttpErrorResponse } from '@angular/common/http';
-import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { UserDetails } from '@hcworkspace/teklamep/shared/user-info';
-import { IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
-import { emptyString } from '@hcworkspace/teklamep/elementselector/util';
+import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { By } from '@angular/platform-browser';
+import { ErrorState } from '@hcworkspace/teklamep/shared/state';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { BehaviorSubject } from 'rxjs';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
     Error: ErrorState;
-    TreeView: TreeViewState;
-    SelectableProperties: SelectablePropertiesState;
-    Filters: FiltersState;
-    TrimbleId: TrimbleIdState;
-    EditComponent: EditComponentState;
-    SelectedItem: SelectedItemState;
-    UserInfo: fromSharedState.UserInfoState;
+    treeView: TreeViewState;
+    selectableProperties: SelectablePropertiesState;
+    filters: FiltersState;
+    editComponent: EditComponentState;
+    selectedItem: SelectedItemState;
   }>;
 
   let component: ElementSelectorShellComponent;
@@ -115,50 +111,51 @@ describe('ElementSelectorShellComponent', () => {
       error: null,
       warning: null,
     },
-    TreeView: {
+    treeView: {
       manufacturers: testManufacturers,
       noContent: noDataWarning,
       showTreeViewLoading: false,
     },
-    SelectableProperties: {
+    selectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
       showSelectablePropertiesLoading: false,
       noContent: false,
     },
-    Filters: {
+    filters: {
       discipline: 'test_discipline',
+      availableDisciplines: [
+        {
+          id: 'test_discipline',
+          name: 'test_discipline',
+        },
+      ],
       shape: {
         id: 'test_shape',
         name: 'test_shape',
       },
+      availableShapes: [
+        {
+          id: 'test_shape',
+          name: 'test_shape',
+        },
+      ],
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting'],
+      fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
-    TrimbleId: {
-      trimbleId: 'test_trimbleId',
-    },
-    EditComponent: {
+    editComponent: {
       editComponent: undefined,
+      commonProperties: {},
       isComponentLoading: false,
     },
-    SelectedItem: {
+    selectedItem: {
       manufacturerName: 'test_manufacturerName',
       productLineName: 'test_productLineName',
       properties: [],
-    },
-    UserInfo: {
-      user: {
-        country: emptyString,
-        email: emptyString,
-        firstName: emptyString,
-        id: emptyString,
-        lastName: emptyString,
-        signUpDate: 0,
-      },
+      trimbleId: 'test_trimbleId',
     },
   };
 
@@ -171,6 +168,7 @@ describe('ElementSelectorShellComponent', () => {
         DevextremeTestDoublesModule,
         TeklamepSharedLoadingScreenModule,
         HttpClientTestingModule,
+        TeklamepSharedDataSharingModule,
       ],
 
       providers: [
@@ -182,11 +180,28 @@ describe('ElementSelectorShellComponent', () => {
           useValue: '',
         },
         {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+          },
+        },
+        {
           provide: TRANSLOCO_CONFIG,
           useValue: {
             prodMode: true,
             missingHandler: { logMissingKey: false },
           },
+        },
+        {
+          provide: AptrinsicService,
+          useValue: {
+            aptrinsicTrack: (param1, param2) => {},
+            shouldTrackData: (param) => {},
+          },
+        },
+        {
+          provide: 'gainsightKey',
+          useValue: 'gainsightTestKey',
         },
         IdentifyService,
       ],
@@ -194,23 +209,19 @@ describe('ElementSelectorShellComponent', () => {
     store = TestBed.inject<
       Store<{
         Error: ErrorState;
-        TreeView: TreeViewState;
-        SelectableProperties: SelectablePropertiesState;
-        Filters: FiltersState;
-        TrimbleId: TrimbleIdState;
-        EditComponent: EditComponentState;
-        SelectedItem: SelectedItemState;
-        UserInfo: fromSharedState.UserInfoState;
+        treeView: TreeViewState;
+        selectableProperties: SelectablePropertiesState;
+        filters: FiltersState;
+        editComponent: EditComponentState;
+        selectedItem: SelectedItemState;
       }>
     >(Store) as MockStore<{
       Error: ErrorState;
-      TreeView: TreeViewState;
-      SelectableProperties: SelectablePropertiesState;
-      Filters: FiltersState;
-      TrimbleId: TrimbleIdState;
-      EditComponent: EditComponentState;
-      SelectedItem: SelectedItemState;
-      UserInfo: fromSharedState.UserInfoState;
+      treeView: TreeViewState;
+      selectableProperties: SelectablePropertiesState;
+      filters: FiltersState;
+      editComponent: EditComponentState;
+      selectedItem: SelectedItemState;
     }>;
     fixture = TestBed.createComponent(ElementSelectorShellComponent);
     component = fixture.componentInstance;
@@ -247,7 +258,7 @@ describe('ElementSelectorShellComponent', () => {
   });
 
   it('check primary text button with value', () => {
-    spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue('test');
+    spyOnProperty(UserConfig, 'IsEditMode').and.returnValue(true);
 
     (component as any).setPrimaryButtonText();
 
@@ -255,7 +266,7 @@ describe('ElementSelectorShellComponent', () => {
   });
 
   it('check primary text button without value', () => {
-    spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(null);
+    spyOnProperty(UserConfig, 'IsEditMode').and.returnValue(false);
 
     (component as any).setPrimaryButtonText();
 
@@ -279,10 +290,16 @@ describe('ElementSelectorShellComponent', () => {
     spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
     spyOn(component as any, 'setError').and.callFake(() => {});
     spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(() => {});
-    spyOn(component as any, 'loadEditComponent').and.callFake(() => {});
+    spyOn(component as any, 'initialize').and.callFake(() => {});
     spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
+    spyOn(component as any, 'setupDataSharing').and.callFake(() => {});
     spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
-    spyOn((component as any).userInfoStore, 'dispatch');
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setErrorCode(param: string) {
+        return param;
+      },
+    };
 
     component.ngOnInit();
 
@@ -292,9 +309,9 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).setNumberOfPropertyColumns).toHaveBeenCalledTimes(1);
     expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
     expect((component as any).setError).toHaveBeenCalledTimes(1);
-    expect((component as any).loadEditComponent).toHaveBeenCalledTimes(1);
+    expect((component as any).initialize).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
-    expect((component as any).userInfoStore.dispatch).toHaveBeenCalledWith(fromSharedState.getUserInfo());
+    expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
   });
 
   using
@@ -305,14 +322,33 @@ describe('ElementSelectorShellComponent', () => {
           id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
         }),
       ],
-      [undefined, actions.initializeFilters({ editComponent: null })],
-      [null, actions.initializeFilters({ editComponent: null })]
+      [undefined, actions.initializeFilters({ editComponent: null, commonProperties: null })],
+      [null, actions.initializeFilters({ editComponent: null, commonProperties: null })]
     )
     .it('loadEditComponent', (trimbleId, parameterToHaveBeenCalledWith) => {
       spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleId);
 
       spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
-      (component as any).loadEditComponent();
+      (component as any).initialize();
+      expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
+    });
+
+  using
+    .cases(
+      [
+        { manufacturerName: 'test' },
+        actions.loadCommonProperties({
+          commonProperties: { manufacturerName: 'test' },
+        }),
+      ],
+      [undefined, actions.initializeFilters({ editComponent: null, commonProperties: null })],
+      [null, actions.initializeFilters({ editComponent: null, commonProperties: null })]
+    )
+    .it('loadCommonProperties', (commonProperties, parameterToHaveBeenCalledWith) => {
+      spyOnProperty(UserConfig, 'CommonProperties').and.returnValue(commonProperties);
+
+      spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
+      (component as any).initialize();
       expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
 
@@ -321,7 +357,7 @@ describe('ElementSelectorShellComponent', () => {
     .it('setTrimbleId', (returnedTrimbleId, buttonEnableState) => {
       store.setState({
         ...mockedState,
-        TrimbleId: { trimbleId: returnedTrimbleId },
+        selectedItem: { ...mockedState.selectedItem, trimbleId: returnedTrimbleId },
       });
       component.currentError = undefined;
 
@@ -329,6 +365,7 @@ describe('ElementSelectorShellComponent', () => {
 
       expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
       expect(component.enablePrimaryButton).toEqual(buttonEnableState);
+      // eslint-disable-next-line
       expect(component.parsedValue).toEqual(JSON.stringify({ trimble_id: returnedTrimbleId }));
     });
 
@@ -341,10 +378,11 @@ describe('ElementSelectorShellComponent', () => {
     .it('setSelectedItem', (returnedManufacturerName, returnedProductLineName, retunedProperties) => {
       store.setState({
         ...mockedState,
-        SelectedItem: {
+        selectedItem: {
           manufacturerName: returnedManufacturerName,
           productLineName: returnedProductLineName,
           properties: retunedProperties,
+          trimbleId: mockedState.selectedItem.trimbleId,
         },
       });
 
@@ -381,7 +419,7 @@ describe('ElementSelectorShellComponent', () => {
     .it('setNumberOfPropertyColumns', (selectablePropertiesState, expectedNumberofColumns) => {
       store.setState({
         ...mockedState,
-        SelectableProperties: selectablePropertiesState,
+        selectableProperties: selectablePropertiesState,
       });
 
       (component as any).setNumberOfPropertyColumns();
@@ -416,9 +454,7 @@ describe('ElementSelectorShellComponent', () => {
       (mockedError, expectedCurrentError, setErrorCodeCalledTimes, sendErrorInfoCalledTimes, handleErrorCallTimes) => {
         component.boundObjectName = 'bndObjName';
         window[component.boundObjectName] = {
-          setErrorCode(param: string) {
-            return param;
-          },
+          setErrorCode: (param: string) => param,
         };
         spyOn(window[component.boundObjectName], 'setErrorCode');
         spyOn((component as any).handlerService, 'handleError');
@@ -430,7 +466,7 @@ describe('ElementSelectorShellComponent', () => {
         // when error is changed in state, the subscribe from setError will be triggered
         store.setState({
           ...mockedState,
-          Error: { ...mockedState.Error, error: mockedError },
+          Error: { error: mockedError, warning: mockedState.Error.warning },
         });
 
         expect(component.currentError).toEqual(expectedCurrentError);
@@ -441,7 +477,7 @@ describe('ElementSelectorShellComponent', () => {
           expect((component as any).disableUiInteraction).toHaveBeenCalled();
           expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledWith(
             mockedError.status.toString(),
-            mockedError.status === 404 ? AptrinsicService.tagWarning : AptrinsicService.tagError
+            mockedError.status === 404 ? AptrinsicConstants.tagWarning : AptrinsicConstants.tagError
           );
         }
       }
@@ -456,7 +492,7 @@ describe('ElementSelectorShellComponent', () => {
       // when warning is changed in state, the subscribe from setError will be triggerd
       store.setState({
         ...mockedState,
-        Error: { ...mockedState.Error, warning: mockedWarning },
+        Error: { error: mockedState.Error.error, warning: mockedWarning },
       });
 
       // Should see why is called multiple times
@@ -466,11 +502,11 @@ describe('ElementSelectorShellComponent', () => {
     });
 
   it('disableUiInteractions', () => {
-    spyOn((component as any).storeTrimbleId, 'dispatch');
+    spyOn((component as any).storeSelectedItem, 'dispatch');
 
     (component as any).disableUiInteraction();
 
-    expect((component as any).storeTrimbleId.dispatch).toHaveBeenCalledWith(
+    expect((component as any).storeSelectedItem.dispatch).toHaveBeenCalledWith(
       actions.foundTrimbleId({ trimbleId: null })
     );
     expect((component as any).storeFilters.dispatch).toHaveBeenCalledWith(
@@ -482,8 +518,9 @@ describe('ElementSelectorShellComponent', () => {
   });
 
   using
-    .cases(['place', AptrinsicService.placeButton], ['edit', AptrinsicService.editButton])
+    .cases(['place', AptrinsicConstants.placeButton], ['edit', AptrinsicConstants.editButton])
     .it('primaryButtonMethod', (primaryButtonName, aptrinsicTag) => {
+      component.consent = 'true';
       spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(() => {});
       spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
@@ -502,20 +539,24 @@ describe('ElementSelectorShellComponent', () => {
 
     (component as any).sendErrorHandlingInfo(info, type);
 
-    expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(AptrinsicService.tagErrorEvent, {
-      [AptrinsicService.tagType]: type,
-      [AptrinsicService.tagInfo]: info,
+    expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(AptrinsicConstants.tagErrorEvent, {
+      [AptrinsicConstants.tagType]: type,
+      [AptrinsicConstants.tagInfo]: info,
     });
   });
 
   using.cases([true, 1], [false, 0]).it('secondaryButtonMethod', (enableButtonValue, expectedCallTimes) => {
     component.enablePrimaryButton = enableButtonValue;
+    component.consent = 'true';
     spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(() => {});
     spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
 
     component.secondaryButtonMethod();
 
-    expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(AptrinsicService.cancelButton, {});
+    expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+      AptrinsicConstants.cancelButton,
+      {}
+    );
     expect((component as any).sendSelectedItemDataToGainsight).toHaveBeenCalledTimes(expectedCallTimes);
   });
 
@@ -526,8 +567,8 @@ describe('ElementSelectorShellComponent', () => {
 
     const propertyName = properties[0].property.charAt(0).toUpperCase() + properties[0].property.slice(1);
     const parameter = {
-      [AptrinsicService.selectedManufacturer]: manufacturerName,
-      [AptrinsicService.selectedProductLine]: productLineName,
+      [AptrinsicConstants.selectedManufacturer]: manufacturerName,
+      [AptrinsicConstants.selectedProductLine]: productLineName,
       [propertyName]: properties[0].selectedValue.displayValue,
     };
 
@@ -540,31 +581,20 @@ describe('ElementSelectorShellComponent', () => {
     (component as any).sendSelectedItemDataToGainsight();
 
     expect((component as any).aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
-      AptrinsicService.selectedElement,
+      AptrinsicConstants.selectedElement,
       parameter
     );
   });
 
-  it('SetupGainsight', () => {
-    const testUserDetials: UserDetails = {
-      localization: 'en',
-      email: 'test@mock.com',
-      firstName: 'mockFirstName',
-      id: 'mockId',
-      lastName: 'mockLastName',
-    };
-    spyOn((component as any).identifyService, 'setupAptrinsic');
+  it('setupDataSharing', () => {
+    let emittedConsent = undefined;
+    (component as any).gainsightHelper.consent = new BehaviorSubject(true);
+    (component as any).gainsightHelper.consent.subscribe((consent: any) => (emittedConsent = consent));
+    const spy = spyOn((component as any).gainsightHelper, 'setupDataSharing');
 
-    store.setState({
-      ...mockedState,
-      UserInfo: { ...mockedState.UserInfo, user: testUserDetials },
-    });
+    (component as any).setupDataSharing();
 
-    (component as any).setupGainsight();
-
-    expect((component as any).identifyService.setupAptrinsic).toHaveBeenCalledWith(
-      testUserDetials,
-      IdentifyService.defaultESAccount
-    );
+    expect(spy).toHaveBeenCalled();
+    expect(emittedConsent).toBeTruthy();
   });
 });

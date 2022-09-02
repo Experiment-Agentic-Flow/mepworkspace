@@ -52,7 +52,8 @@ export class FabricExtensionsObject {
           'workspaceId',
           'pointText',
           'multiPageId',
-          'subJobId'
+          'subJobId',
+          'description',
         ]);
         return toObject.apply(this, [propertiesToInclude]);
       };
@@ -100,7 +101,7 @@ export class FabricExtensionsObject {
 
     fabric.Object.prototype._requestRerender = function () {
       this.dirty = true;
-      if(this.canvas) {
+      if (this.canvas) {
         this.canvas.requestRenderAll();
       }
     };

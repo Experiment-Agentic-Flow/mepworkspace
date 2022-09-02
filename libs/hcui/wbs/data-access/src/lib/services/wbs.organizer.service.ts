@@ -1,4 +1,4 @@
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { from, Observable, throwError } from 'rxjs';
 import { WbsConfig } from './../config/wbsConfig';
 import { Inject, Injectable } from '@angular/core';

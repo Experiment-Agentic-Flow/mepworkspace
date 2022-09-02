@@ -91,6 +91,8 @@ const testArray = [
 
 @Injectable()
 class MockReleaseNoteService {
+  public releaseRole = '';
+
   get allReleaseNotes(): ReleaseNote[] {
     return testArray;
   }
@@ -136,8 +138,6 @@ class MockReleaseNoteService {
     arr.splice(0, 1);
     return arr;
   }
-
-  public releaseRole = '';
 }
 
 const mockUser = new UserViewModel();

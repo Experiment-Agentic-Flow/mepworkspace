@@ -7,14 +7,14 @@ import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ManageProjectComponent, ProjectsComponent } from '@hcworkspace/shared/projects/feature';
 import { ProjectStatus } from '@hcworkspace/shared/projects/model';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import {
   defaultLinkToolbarItem,
   defaultSecondaryButtonToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
@@ -76,7 +76,7 @@ describe('ProjectsComponent', () => {
         declarations: [
           ProjectsHcuiComponent,
           MockComponent(ProjectsComponent),
-          MockComponent(SpinnerDirective),
+          MockDirective(SpinnerDirective),
           MockComponent(ManageEstimateComponent),
           MockComponent(ManageProjectComponent),
         ],

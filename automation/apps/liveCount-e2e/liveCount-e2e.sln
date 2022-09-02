@@ -16,7 +16,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.authenticati
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.project", "..\..\shared\MEP.automation.project\MEP.automation.project.csproj", "{69689D2D-CA2B-49C8-A0CE-2C0F64D84282}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MEP.automation.drawingUpload", "..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj", "{8B32DD34-EA9A-4381-8CD7-6ADD11269C86}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.drawingUpload", "..\..\shared\MEP.automation.drawingUpload\MEP.automation.drawingUpload.csproj", "{8B32DD34-EA9A-4381-8CD7-6ADD11269C86}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.graphicalTakeoff", "..\..\shared\MEP.automation.canvas\MEP.automation.graphicalTakeoff.csproj", "{F33C8B64-934D-4EC8-BE0E-F2F1B90AFAAB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MEP.automation.settings", "..\..\shared\MEP.automation.settings\MEP.automation.settings.csproj", "{EB850C05-209D-484E-B265-2E5BEDC98549}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -48,6 +52,14 @@ Global
 		{8B32DD34-EA9A-4381-8CD7-6ADD11269C86}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8B32DD34-EA9A-4381-8CD7-6ADD11269C86}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8B32DD34-EA9A-4381-8CD7-6ADD11269C86}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F33C8B64-934D-4EC8-BE0E-F2F1B90AFAAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F33C8B64-934D-4EC8-BE0E-F2F1B90AFAAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F33C8B64-934D-4EC8-BE0E-F2F1B90AFAAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F33C8B64-934D-4EC8-BE0E-F2F1B90AFAAB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EB850C05-209D-484E-B265-2E5BEDC98549}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EB850C05-209D-484E-B265-2E5BEDC98549}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EB850C05-209D-484E-B265-2E5BEDC98549}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EB850C05-209D-484E-B265-2E5BEDC98549}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

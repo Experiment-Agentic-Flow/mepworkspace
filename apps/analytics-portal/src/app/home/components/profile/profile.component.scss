@@ -39,6 +39,10 @@ app-profile{
     }
   }
 
+  #chooseCustomerButton {
+    float: right;
+  }
+
   typeahead-container.dropdown-menu.dropdown {
     font-size: 0.85rem;
     max-height: calc(18vh);

@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/estimating/autocount/feature",
+  "sourceRoot": "libs/shared/estimating/autocount/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/autocount/feature/**/*.ts",
+          "libs/shared/estimating/autocount/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/autocount/feature/src/test.ts",
+        "tsConfig": "libs/shared/estimating/autocount/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/autocount/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-autocount-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}

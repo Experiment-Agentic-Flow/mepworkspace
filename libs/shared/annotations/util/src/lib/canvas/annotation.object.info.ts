@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '../config/annotation-constants';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 /**
  * Provides information about annotation objects (fabric canvas objects that represent annotations).
@@ -11,7 +12,6 @@ import { AnnotationsConstants } from '../config/annotation-constants';
   providedIn: 'root',
 })
 export class AnnotationObjectInfo {
-
   isTakeoffType(obj: { groupType?: string }) {
     if (!obj?.groupType) {
       return false;
@@ -45,6 +45,29 @@ export class AnnotationObjectInfo {
     return this.isTakeoffType(obj) && Boolean(obj.takeoffId);
   }
 
+  canBeLinkedWithEstimating(obj: Annotation, estimatingGroupType: string) {
+    if (!obj || this.isLinked(obj)) {
+      return false;
+    }
+
+    const { groupType } = obj;
+
+    switch (estimatingGroupType) {
+      case GROUP_TYPE.connectedLine: {
+        return groupType === GROUP_TYPE.connectedLine;
+      }
+      case GROUP_TYPE.pointGroup: {
+        return groupType === GROUP_TYPE.pointGroup || groupType === GROUP_TYPE.searchResults;
+      }
+      case GROUP_TYPE.areaAnnotation: {
+        return groupType === GROUP_TYPE.areaAnnotation;
+      }
+      default: {
+        return false;
+      }
+    }
+  }
+
   isMultiPageRun(obj: AnnotationGroup) {
     return obj?.multiPageId ? true : false;
   }
@@ -58,15 +81,15 @@ export class AnnotationObjectInfo {
   }
 
   private getCountableAnnotationsByGroupTypes(annotations: Annotation[]): Annotation[] {
-    const potentialCountedAnnoations = [];
+    const potentialCountedAnnotations = [];
 
-    annotations.forEach((annoation) => {
-      if (annoation.type !== AnnotationsConstants.TYPE.circleReview && this.isPotentialCount(annoation)) {
-        potentialCountedAnnoations.push(annoation);
+    annotations.forEach((annotation) => {
+      if (annotation.type !== AnnotationsConstants.TYPE.circleReview && this.isPotentialCount(annotation)) {
+        potentialCountedAnnotations.push(annotation);
       }
     });
 
-    return potentialCountedAnnoations;
+    return potentialCountedAnnotations;
   }
 
   public getCountableAnnotationsForGroups(annotationGroups: AnnotationGroup[]) {
@@ -77,7 +100,7 @@ export class AnnotationObjectInfo {
     return this.getCountableAnnotationsByGroupTypes(annotations);
   }
 
-  static isWorkspace(obj: { groupType: string }) {
+  isWorkspace(obj: { groupType: string }) {
     if (!obj || !obj.groupType) {
       return false;
     }
@@ -111,7 +134,8 @@ export class AnnotationObjectInfo {
       return false;
     }
 
-    const isLine = obj.type === AnnotationsConstants.TYPE.line && obj.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
+    const isLine =
+      obj.type === AnnotationsConstants.TYPE.line && obj.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
 
     return !obj.isIsometric && isLine;
   }
@@ -157,7 +181,7 @@ export class AnnotationObjectInfo {
       AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(),
     ];
 
-    return group.every(obj => obj && allowedTypes.includes(obj.groupType.toLowerCase()));
+    return group.every((obj) => obj && allowedTypes.includes(obj.groupType.toLowerCase()));
   }
 
   /**
@@ -187,9 +211,12 @@ export class AnnotationObjectInfo {
   }
 
   static haveMultipageLink(objects) {
-    return Array.isArray(objects) && objects.some(obj => {
-      const linkId = obj?.multiDrawingLink?.linkRevisionId;
-      return linkId && linkId !== 'PENDING';
-    });
+    return (
+      Array.isArray(objects) &&
+      objects.some((obj) => {
+        const linkId = obj?.multiDrawingLink?.linkRevisionId;
+        return linkId && linkId !== 'PENDING';
+      })
+    );
   }
 }

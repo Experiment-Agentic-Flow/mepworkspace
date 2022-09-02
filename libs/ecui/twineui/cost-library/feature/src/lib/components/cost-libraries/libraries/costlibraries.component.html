@@ -1,0 +1,46 @@
+<div
+  class="row d-flex flex-row justify-content-between w-100 section-header"
+  *transloco="let tl; read: 'libraries.costLibraries'"
+>
+  <div class="col" style="margin-right: 40px">
+    <section-header>
+      <!-- Title -->
+      <div id="section-title" class="section-title">{{ tl('title') | uppercase }}</div>
+      <!-- Action buttons -->
+      <div id="new-library-button" class="section-action btn-group">
+        <primary-button
+          id="add-cost-library"
+          style="float: right"
+          height="40px"
+          text="+ {{ tl('addButton') }}"
+          title="{{ tl('addButton') }}"
+          (onButton)="newCostLibraryFromScratch()"
+        >
+        </primary-button>
+      </div>
+    </section-header>
+  </div>
+</div>
+<div>
+  <div *ngIf="isNotFound" #alert class="alert alert-danger alert-dismissible fade show" role="alert">
+    <button type="button" class="close" aria-label="Close" (click)="closeAlert()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+    <strong>{{ notFound }}</strong>
+  </div>
+  <div *ngIf="showAlert" #alert class="alert alert-primary" role="alert">
+    <strong>{{ alertMessage }}</strong>
+  </div>
+</div>
+<div>
+  <div *ngIf="isTimeOut" #alert class="alert alert-danger alert-dismissible fade show" role="alert">
+    <button type="button" class="close" aria-label="Close" (click)="closeAlert()">
+      <span aria-hidden="true">&times;</span>
+    </button>
+    <strong>{{ timeOut }}</strong>
+  </div>
+</div>
+<div class="row">
+  <!--Cost Libraries-->
+  <twineworkspace-viewcostlibraries (loaderStatus)="setLoaderStatus($event)"></twineworkspace-viewcostlibraries>
+</div>

@@ -3,22 +3,16 @@
  */
 
 import {
-  numericalSortingFunction,
-  displayPNPressureStage,
-  getDiameterGroupName,
-  getDiameterDisplayName,
-} from '@hcworkspace/teklamep/contentbrowser/util';
-import {
   ComponentPropertyPathConstants,
   PropertyConstants,
   PropertyPath,
 } from '@hcworkspace/teklamep/shared/content-service';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
-import { FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { FilterManager } from '../filter-manager';
 import { DefaultMapper } from './default-mapper';
 import { FiltersLabelsConstants } from './filters-labels';
 import { DetailProperties } from './properties/detail-properties';
+import { createDiametersFilter, createPressureStageFilter } from './mapper-helper';
 
 export class PumpMapper extends DefaultMapper {
   constructor(filterManager: FilterManager) {
@@ -27,42 +21,10 @@ export class PumpMapper extends DefaultMapper {
 
   createCategoryFilters(): void {
     this.createDefaultFilters();
-    this.createDiametersFilter();
-    this.createPressureStageFilter();
+    createDiametersFilter(this.filterManager);
+    createPressureStageFilter(this.filterManager);
     this.createDischargeHeadSlider();
     this.getAllComponents(); //must be called last
-  }
-
-  private createDiametersFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.Diameters,
-      PropertyConstants.diameter1Description,
-      PropertyConstants.stabiFilterDiameter1Description,
-      ComponentPropertyPathConstants.diameter1DescriptionPath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
-      numericalSortingFunction,
-      getDiameterGroupName,
-      getDiameterDisplayName
-    );
-  }
-
-  private createPressureStageFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.PressureStage,
-      PropertyConstants.pressureStage,
-      PropertyConstants.stabiFilterPressureStage,
-      ComponentPropertyPathConstants.pressureStagePath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.pressureStagePath),
-      numericalSortingFunction,
-      undefined,
-      displayPNPressureStage
-    );
   }
 
   private createDischargeHeadSlider() {

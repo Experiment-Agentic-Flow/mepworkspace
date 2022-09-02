@@ -20,5 +20,9 @@
       "profile": "Profile"
     },
     "companySettings": "Company Settings"
-  }
+  },
+  "permanentlyDeleteItem": " ",
+  "yesDelete": "Delete",
+  "cancelButton": "Cancel",
+  "noDataText": "There are no items to display."
 }

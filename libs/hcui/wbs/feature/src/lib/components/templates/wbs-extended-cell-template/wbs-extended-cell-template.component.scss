@@ -1,4 +1,4 @@
-#wbsExtendedDisplaytemplate {
+.wbs-extended-display-template {
   font-size: 12px;
   padding-left: 10px;
 
@@ -12,10 +12,10 @@
   i {
     padding-right: 5px;
   }
-} 
+}
 
-::ng-deep #wbsExtendedGrid .dx-datagrid-rowsview .dx-row td:first-child {   
+::ng-deep #wbsExtendedGrid .dx-datagrid-rowsview .dx-row td:first-child {
   padding: 0 !important;
-  width: 2px !important; 
-  min-width: 2px !important;   
+  width: 2px !important;
+  min-width: 2px !important;
 }

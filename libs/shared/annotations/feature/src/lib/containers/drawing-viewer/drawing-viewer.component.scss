@@ -16,6 +16,10 @@
   overflow-y: hidden;
 }
 
+.dynamic-height{
+  height: calc(100vh - 105px) !important;
+}
+
 .action-bar {
   position: absolute;
   width: inherit;
@@ -34,4 +38,8 @@
 :host ::ng-deep #physicalDrawingInfographic {
   position: relative;
   top: 23%;
+}
+
+:host ::ng-deep .filter-panel-open .side-bar {
+  left: 225px;
 }

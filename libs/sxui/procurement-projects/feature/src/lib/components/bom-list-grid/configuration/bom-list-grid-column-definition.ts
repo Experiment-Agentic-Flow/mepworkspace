@@ -23,10 +23,10 @@ export class BomListGridColumnDefinition {
     minWidth: 200,
   });
 
-  sourceType = createColumnOptions({
+  applicationName = createColumnOptions({
     allowResizing: false,
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.sourceType'),
-    dataField: 'sourceType',
+    dataField: 'applicationName',
     cssClass: 'read-only-cell',
   });
 

@@ -1,5 +1,5 @@
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
-import { TrimbleLicense } from '../models/trimble-license.model';
+import { TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
 
 

@@ -1,0 +1,63 @@
+import * as OrdersActions from './orders.actions';
+
+describe('Orders Actions', () => {
+  it('should return create orders action', () => {
+    expect(OrdersActions.createOrders.type).toEqual('[Orders] Create Orders');
+  });
+
+  it('should return create orders success action', () => {
+    expect(OrdersActions.createOrdersSuccess.type).toEqual('[Orders] Create Orders Success');
+  });
+
+  it('should return create orders failure action', () => {
+    expect(OrdersActions.createOrdersFailure.type).toEqual('[Orders] Create Orders Failure');
+  });
+
+  it('should return delete order action', () => {
+    expect(OrdersActions.deleteOrder.type).toEqual('[Orders] Delete Order');
+  });
+
+  it('should return delete order success action', () => {
+    expect(OrdersActions.deleteOrderSuccess.type).toEqual('[Orders] Delete Order Success');
+  });
+
+  it('should return delete orders failure action', () => {
+    expect(OrdersActions.deleteOrderFailure.type).toEqual('[Orders] Delete Order Failure');
+  });
+
+  it('should return load order action', () => {
+    expect(OrdersActions.loadOrder.type).toEqual('[Orders] Load Order');
+  });
+
+  it('should return load order success action', () => {
+    expect(OrdersActions.loadOrderSuccess.type).toEqual('[Orders] Load Order Success');
+  });
+
+  it('should return load orders failure action', () => {
+    expect(OrdersActions.loadOrderFailure.type).toEqual('[Orders] Load Order Failure');
+  });
+
+  it('should return order selected action', () => {
+    expect(OrdersActions.orderSelected.type).toEqual('[Orders] Order Selected');
+  });
+
+  it('should return set orders breadcrumbs action', () => {
+    expect(OrdersActions.setOrdersBreadcrumbs.type).toEqual('[Orders] Set Orders BreadCrumbs');
+  });
+
+  it('should return delete orderline action', () => {
+    expect(OrdersActions.deleteOrderLine.type).toEqual('[Orders] Delete Order Line');
+  });
+
+  it('should return order line updated action', () => {
+    expect(OrdersActions.orderLineQuantityUpdated.type).toEqual('[Orders] Order Line Qty Updated');
+  });
+
+  it('should return order line recalculation success action', () => {
+    expect(OrdersActions.orderLineRecalculateSuccess.type).toEqual('[Orders] Order Line Recalculated');
+  });
+
+  it('should return order line recalculation failure action', () => {
+    expect(OrdersActions.orderLineRecalculateFailure.type).toEqual('[Orders] Order Line Recalculation Failure');
+  });
+});

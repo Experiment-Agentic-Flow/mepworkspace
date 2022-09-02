@@ -18,3 +18,8 @@
   min-width: 100px;
   margin-left: 6px;
 }
+
+.btn-disabled {
+  pointer-events: none;
+  color: $col_gray_2;
+}

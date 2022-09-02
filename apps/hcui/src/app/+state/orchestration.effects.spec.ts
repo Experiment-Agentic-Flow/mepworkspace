@@ -6,12 +6,13 @@ import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { hot, getTestScheduler, cold } from 'jasmine-marbles';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/old-takeoff/data-access';
-import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
-import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
+import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
@@ -20,11 +21,10 @@ import {
   LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   Catalog,
   DiscriminatorIndustry,
-  EstimateLineItem,
   LaborUnits,
   Tier,
   WorkBreakdownTree,
@@ -36,16 +36,21 @@ import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -53,6 +58,11 @@ describe('Orchestration effects', () => {
   beforeEach(() => {
     const router: Router = <any>{
       navigate() {},
+    };
+
+    const annotationsFacadeStub: AnnotationsFacade = <any>{
+      deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {},
+      currentAnnotation$: of(),
     };
 
     const estimateTakeoffFacadeStub = <any>{
@@ -77,6 +87,12 @@ describe('Orchestration effects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       get featureAutomaticFittings$() {
+        return EMPTY;
+      },
+      get featureDevAutomaticFittings$() {
+        return EMPTY;
+      },
+      get featureDevAddTakeoffSaga$() {
         return EMPTY;
       },
     };
@@ -133,6 +149,7 @@ describe('Orchestration effects', () => {
         { provide: RestLicenseService, useFactory: () => licenseServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -212,13 +229,11 @@ describe('Orchestration effects', () => {
   describe('createEstimateWhenNewProjectWasCreated$', () => {
     it('should dispatch actions to selectProject, createEstimate and resetUsedWorkBreakdowns when createProjectFromEstimateCreationSuccess is dispatched', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.pendingEstimate$ = of(<any>{projectId: null});
+      estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
 
       actions$ = hot('a', {
-        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess(
-          {id: 'test', name: 'test', rootId: 'test'}
-        ),
+        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
@@ -226,8 +241,8 @@ describe('Orchestration effects', () => {
       expect(subject.createEstimateWhenNewProjectWasCreated$).toBeObservable(
         hot('(abc)', {
           a: ProjectsActions.selectProject('test'),
-          b: EstimateActions.createEstimate({ estimate: <any>{projectId: 'test'} }),
-          c: WbsActions.resetUsedWorkBreakdowns()
+          b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
+          c: WbsActions.resetUsedWorkBreakdowns(),
         })
       );
     });
@@ -236,22 +251,36 @@ describe('Orchestration effects', () => {
   describe('editEstimateWhenNewProjectWasCreated$', () => {
     it('should dispatch an editEstimate action when createProjectFromEstimateCreationSuccess is dispatched and mode is edit', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.pendingEstimate$ = of(<any>{projectId: null});
+      estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Edit);
 
       actions$ = hot('a', {
-        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess(
-          {id: 'test', name: 'test', rootId: 'test'}
-        ),
+        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.editEstimateWhenNewProjectWasCreated$).toBeObservable(
         hot('a', {
-          a: EstimateActions.editEstimate({estimate: <any>{projectId: 'test'}})
+          a: EstimateActions.editEstimate({ estimate: <any>{ projectId: 'test' } }),
         })
       );
+    });
+  });
+
+  describe('deleteLineItemsByAnnotationGroupSuccess$', () => {
+    it('should call annotationsFacade.deleteAnnotationGroupByEstimateLineItemId with the fittingId from the deleteLineItemsByAnnotationGroupSuccess action', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDevAutomaticFittings$').and.returnValue(of(true));
+
+      actions$ = hot('a', { a: EstimateTakeoffActions.deleteLineItemsByAnnotationGroupSuccess({ fittingId: 'id' }) });
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.deleteLineItemsByAnnotationGroupSuccess$.subscribe();
+      getTestScheduler().flush();
+
+      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalledWith('id');
     });
   });
 
@@ -880,14 +909,14 @@ describe('Orchestration effects', () => {
   });
 
   describe('generateAutoFittingsWithLineItems$', () => {
-    it('should dispatch generateAutomaticFittings action', () => {
+    it('should dispatch getConnectorPoints action', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
 
       const estimateLineItem = <any>{ id: '1234', isAssembly: false };
       actions$ = hot('a', {
         a: EstimateTakeoffActions.generateAutoFittingsWithLineItems({
-          estimateLineItem: estimateLineItem
+          estimateLineItem: estimateLineItem,
         }),
       });
 
@@ -896,7 +925,7 @@ describe('Orchestration effects', () => {
       effect.generateAutoFittingsWithLineItems$.subscribe((result) => emits.push(result));
 
       expect(effect.generateAutoFittingsWithLineItems$).toBeObservable(
-        cold('b', { b: GraphicalTakeoffActions.generateAutomaticFittings({ estimateLineItem: estimateLineItem }) })
+        cold('b', { b: AutomaticFittingsActions.getConnectorPoints({ estimateLineItem: estimateLineItem }) })
       );
     });
   });
@@ -905,6 +934,14 @@ describe('Orchestration effects', () => {
     it('should dispatch createLineItems action with the estimate line item and the auto fittings items', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(false));
+
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const currentAnnotationGroup = <AnnotationGroup>{
+        id: '1',
+        annotations: [<Annotation>{ id: '244', type: 'circle' }],
+      };
+      annotationsFacade.currentAnnotation$ = of(currentAnnotationGroup);
 
       const estimateLineItem: EstimateLineItem = <any>{ id: '1234' };
       const automaticFittings: EstimateLineItem[] = [
@@ -912,7 +949,7 @@ describe('Orchestration effects', () => {
         <any>{ itemDescription: 'Bend 2' },
       ];
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.generateAutomaticFittingsSuccess({
+        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
           estimateLineItem: estimateLineItem,
           automaticFittings: automaticFittings,
         }),
@@ -926,9 +963,45 @@ describe('Orchestration effects', () => {
         })
       );
     });
+
+    it('should dispatch saveTakeoff action with the automatic fittings lineItems and the annotationGroup', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(true));
+
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const currentAnnotationGroup = <AnnotationGroup>{
+        id: '1',
+        annotations: [<Annotation>{ id: '111', type: 'circle' }],
+      };
+      annotationsFacade.currentAnnotation$ = of(currentAnnotationGroup);
+
+      const estimateLineItem: EstimateLineItem = <any>{ id: '1234' };
+      const automaticFittings: EstimateLineItem[] = [
+        <any>{ itemDescription: 'Bend 1' },
+        <any>{ itemDescription: 'Bend 2' },
+      ];
+      actions$ = hot('a', {
+        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
+          estimateLineItem: estimateLineItem,
+          automaticFittings: automaticFittings,
+        }),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
+        cold('b', {
+          b: EstimateTakeoffActions.saveTakeoff({
+            lineItems: [estimateLineItem, ...automaticFittings],
+            annotationGroup: currentAnnotationGroup,
+          }),
+        })
+      );
+    });
   });
 
-  it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Items Success', () => {
+  it('should dispatch [Wbs] Set Last Used WorkBreakdowns and [GraphicalTakeoff] Save Annotations on [EstimateTakeoff] Create Line Items Success', () => {
     const estimateLineItem: EstimateLineItem = <any>{
       estimateId: '123',
       workBreakdown1: 'Level x',
@@ -950,7 +1023,163 @@ describe('Orchestration effects', () => {
     const effect = TestBed.inject(OrchestrationEffects);
 
     expect(effect.createLineItemsSuccess$).toBeObservable(
-      hot('a', { a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }) })
+      hot('(ab)', {
+        a: WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: estimateLineItem }),
+        b: GraphicalTakeoffActions.saveAnnotations(),
+      })
     );
+  });
+
+  describe('updateLineItemAnnotationGroup$', () => {
+    it('should dispatch updateLineItemAnnotationGroup action with the annotation details', () => {
+      const annotationGroup = {
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+      } as AnnotationGroup;
+
+      const annotationDetails = {
+        annotationGroup: annotationGroup,
+        countedCount: 5,
+        countedLength: 2,
+      };
+
+      actions$ = hot('a', {
+        a: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
+          annotationDetails,
+        }),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.updateLineItemAnnotationGroup$).toBeObservable(
+        cold('b', {
+          b: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
+            annotationGroup: annotationDetails.annotationGroup,
+            count: annotationDetails.countedCount,
+            length: annotationDetails.countedLength,
+          }),
+        })
+      );
+    });
+  });
+
+  it('should dispatch [AutomaticFittings] Clear Nodes action on [Drawings] Clear Drawings action', () => {
+    actions$ = hot('a', {
+      a: new DrawingsActions.ClearDrawings(),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.clearNodesFromNodeSolver$).toBeObservable(hot('a', { a: AutomaticFittingsActions.clearNodes() }));
+  });
+
+  describe('SAGA Takeoff flow', () => {
+    it('should return saveLineItemsBySagaSuccess and saveAnnotationGroupBySagaSuccess on takeoffCreated', () => {
+      const annotationGroup = {
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+      } as AnnotationGroup;
+      const estimateLineItem = {
+        id: '221',
+      } as EstimateLineItem;
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.takeoffCreated({
+          takeoffInformation: { estimateLineItems: [estimateLineItem], annotationGroup: annotationGroup },
+        }),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.takeoffWithSagaCreated$).toBeObservable(
+        cold('(ab)', {
+          a: EstimateTakeoffActions.saveLineItemsBySagaSuccess({
+            lineItems: [estimateLineItem],
+          }),
+          b: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+        })
+      );
+    });
+
+    it('should return saveTakeoffBySagaCompleted on saveAnnotationGroupBySagaSuccess', () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemCreated$ = of(true);
+      const annotationGroup = {
+        id: 'test-group-id',
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+      } as AnnotationGroup;
+
+      actions$ = hot('a', {
+        a: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.saveAnnotationGroupBySagaSuccess$).toBeObservable(
+        cold('b', {
+          b: GraphicalTakeoffActions.saveTakeoffBySagaCompleted(),
+        })
+      );
+    });
+
+    it('should return initializeStateForSagaTakeoff on saveTakeoffBySagaCompleted', () => {
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.saveTakeoffBySagaCompleted(),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.saveTakeoffBySagaCompleted$).toBeObservable(
+        cold('(ab)', {
+          a: EstimateTakeoffActions.initializeStateForSagaTakeoff(),
+          b: GraphicalTakeoffActions.initializeStateForSagaTakeoff(),
+        })
+      );
+    });
+
+    it('should return setIsLineItemDescriptionUniqueError and saveAnnotationsFailure on takeoffError when descriptionNotUniqueError is true', () => {
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.takeoffError({
+          takeoffErrorInformation: { descriptionNotUniqueError: true },
+        }),
+      });
+
+      const effect = TestBed.inject(OrchestrationEffects);
+
+      expect(effect.takeoffWithSagaError$).toBeObservable(
+        cold('(ab)', {
+          a: EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }),
+          b: GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
+        })
+      );
+    });
+
+    [
+      { descriptionNotUniqueError: false },
+      { descriptionNotUniqueError: null },
+      { descriptionNotUniqueError: undefined },
+      null,
+      undefined,
+    ].forEach((takeoffErrorInformation) => {
+      it('should return saveTakeoffBySagaError and saveAnnotationsFailure on takeoffError when descriptionNotUniqueError is false/undefined', () => {
+        actions$ = hot('a', {
+          a: TakeoffOrchestratorActions.takeoffError({
+            takeoffErrorInformation: takeoffErrorInformation,
+          }),
+        });
+
+        const effect = TestBed.inject(OrchestrationEffects);
+
+        expect(effect.takeoffWithSagaError$).toBeObservable(
+          cold('(ab)', {
+            a: EstimateTakeoffActions.saveTakeoffBySagaError(),
+            b: GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
+          })
+        );
+      });
+    });
   });
 });

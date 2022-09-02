@@ -4,6 +4,7 @@ import {
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
   TakeoffAuditTrailComponent,
+  TakeoffCommittedEventArgs,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
@@ -23,6 +24,7 @@ export class TakeoffBottomPanelComponent {
 
   @Output() close = new EventEmitter<boolean>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
+  @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
   //Align add takeoff item
   @Input() annotationGroupId: string;
@@ -31,7 +33,7 @@ export class TakeoffBottomPanelComponent {
   @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
   @Output() takeoffMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() takeoffQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
-  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCommitted = new EventEmitter<TakeoffCommittedEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
 
   auditTrailGridStoreKey = 'graphical-audit-trail-grid';
@@ -44,6 +46,10 @@ export class TakeoffBottomPanelComponent {
 
   onRemoveRow(estimateLineItem) {
     this.removeRowFromAuditTrail.emit(estimateLineItem);
+  }
+
+  onSelectItemId(id: string) {
+    this.selectItemIdFromAuditTrail.emit(id);
   }
 
   //Align takeoff item
@@ -63,8 +69,8 @@ export class TakeoffBottomPanelComponent {
     this.takeoffQuantityCleared.emit(e);
   }
 
-  onTakeoffCommitted() {
-    this.takeoffCommitted.emit();
+  onTakeoffCommitted(eventArgs: TakeoffCommittedEventArgs) {
+    this.takeoffCommitted.emit(eventArgs);
   }
 
   onTakeoffCancelled() {

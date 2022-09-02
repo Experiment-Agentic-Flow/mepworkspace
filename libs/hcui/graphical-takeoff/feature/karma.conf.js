@@ -13,16 +13,16 @@ module.exports = function(config) {
       outputDir: '../../../../testreports/hcui-graphical-takeoff-feature',
       outputFile: 'hcui-graphical-takeoff-feature.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/hcui-graphical-takeoff-feature/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
-          statements: 91,
-          branches: 79,
+          statements: 94,
+          branches: 84,
           functions: 98,
-          lines: 91
+          lines: 94
         }
       }
     }

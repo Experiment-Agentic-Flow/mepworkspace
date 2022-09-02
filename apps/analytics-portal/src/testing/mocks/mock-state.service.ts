@@ -17,6 +17,7 @@
 */
 
 import { Injectable } from '@angular/core';
+import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -30,6 +31,7 @@ import { MockFactory } from '../mock-factory';
 })
 export class MockStateService {
   public readonly accessToken$: Observable<string>;
+  public readonly dataSharingAccepted$: Observable<boolean>;
   public readonly conversations$: Observable<ConversationViewModel[]>;
   public readonly currentUser$: Observable<UserViewModel>;
   public readonly hasValidToken$: Observable<boolean>;
@@ -40,12 +42,14 @@ export class MockStateService {
   public readonly unreadConversationCount$: Observable<number>;
   public readonly unreadNotificationCount$: Observable<number>;
   public readonly tokenTimeout$: Observable<moment.Moment>;
+  public readonly alerts$: Observable<AlertViewModel[]>;
   public refreshTimer: any;
   public bsModalRef: BsModalRef = null;
   public refreshModalIsOpen = false;
 
   private readonly subjectCurrentUser = new BehaviorSubject<UserViewModel>(null);
   private readonly subjectAccessToken = new BehaviorSubject<string>(null);
+  private readonly subjectDataSharingAccepted = new BehaviorSubject<boolean>(null);
   private readonly subjectSelectedRole = new BehaviorSubject<string>(null);
   private readonly subjectSelectedParentCustomerId = new BehaviorSubject<string>(null);
   private readonly subjectSelectedChildCustomerId = new BehaviorSubject<string>(null);
@@ -58,9 +62,11 @@ export class MockStateService {
   private readonly subjectUnreadConversationCount = new BehaviorSubject<number>(0);
   private readonly subjectUnreadNotificationCount = new BehaviorSubject<number>(0);
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
+  private readonly subjectAlerts = new BehaviorSubject<AlertViewModel[]>([]);
 
   constructor() {
     this.accessToken$ = this.subjectAccessToken.asObservable();
+    this.dataSharingAccepted$ = this.subjectDataSharingAccepted.asObservable();
     this.conversations$ = this.subjectConversations.asObservable();
     this.currentUser$ = this.subjectCurrentUser.asObservable();
     this.hasValidToken$ = this.subjectHasValidToken.asObservable();
@@ -71,6 +77,7 @@ export class MockStateService {
     this.unreadConversationCount$ = this.subjectUnreadConversationCount.asObservable();
     this.unreadNotificationCount$ = this.subjectUnreadNotificationCount.asObservable();
     this.tokenTimeout$ = this.subjectTokenTimeout.asObservable();
+    this.alerts$ = this.subjectAlerts.asObservable();
 
     this.subjectAccessToken.next('mockAccessToken');
     this.subjectCurrentUser.next(MockFactory.getMockUserManufacturer());
@@ -81,6 +88,10 @@ export class MockStateService {
 
   public get accessToken(): string {
     return this.subjectAccessToken.getValue();
+  }
+
+  public get dataSharingAccepted(): boolean {
+    return this.subjectDataSharingAccepted.getValue();
   }
 
   public get conversations(): ConversationViewModel[] {
@@ -105,6 +116,10 @@ export class MockStateService {
 
   public get isAuthenticated(): boolean {
     return this.subjectIsAuthenticated.getValue();
+  }
+
+  public get alerts(): AlertViewModel[] {
+    return this.subjectAlerts.getValue();
   }
 
   public get notifications(): NotificationViewModel[] {
@@ -157,8 +172,19 @@ export class MockStateService {
     this.subjectAccessToken.next(accessToken);
   }
 
+  public setDataSharingAccepted(preference: boolean) {
+    this.subjectDataSharingAccepted.next(preference);
+  }
+
   public setCurrentUser(user: UserViewModel) {
     this.subjectCurrentUser.next(user);
+  }
+
+  public setAlerts(alerts: AlertViewModel[]) {
+    this.subjectAlerts.next(alerts);
+  }
+
+  public deleteAlert() {
   }
 
   public setHasValidToken(hasValidToken: boolean) {

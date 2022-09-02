@@ -6,6 +6,7 @@
 
   .link-icon-container {
     cursor: pointer;
+    padding-right: 0px;
 
     .svg-icon-link-filled {
       display: none;
@@ -20,6 +21,10 @@
         display: block;
       }
     }
+  }
+
+  .col.text-truncate {
+    padding-left: 0.3rem;
   }
 }
 

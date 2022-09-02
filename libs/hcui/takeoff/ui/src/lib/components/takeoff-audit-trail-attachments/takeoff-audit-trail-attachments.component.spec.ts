@@ -1,14 +1,13 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemQuantityComponent } from '@hcworkspace/hcui/shared/ui';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockPipe } from 'ng-mocks';
-import { AssemblyDetailsComponent } from '../assembly-details/assembly-details.component';
 import { TakeoffAuditTrailAttachmentsComponent } from './takeoff-audit-trail-attachments.component';
 
 describe('TakeoffAuditTrailAttachmentsComponent', () => {
@@ -58,5 +57,4 @@ describe('TakeoffAuditTrailAttachmentsComponent', () => {
 
     expect(formCanceledSpy).toHaveBeenCalled();
   });
-
 });

@@ -143,12 +143,12 @@ export class CustomItemGridColumnDefinition {
       caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
       customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
       visible: !this.isSplitPriceAndLaborUnitEnabled,
-      validationRules: [
+      validationRules: !this.isSplitPriceAndLaborUnitEnabled ? [
         createRangeRule({
           min: 1,
           message: this.translocoService.translate('estimateTakeoff.priceLaborValidationMessage'),
         }),
-      ],
+      ] : [],
     });
   }
   get priceUnit(): MEPColumnOptions {

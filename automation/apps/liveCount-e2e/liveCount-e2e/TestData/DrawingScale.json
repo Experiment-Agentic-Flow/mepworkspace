@@ -1,0 +1,10 @@
+[
+  {
+    // Imperial Drawing Scales
+    "oneEighthToOne": "1/8\" = 1'"
+  },
+  {
+    // Metric Drawing Scales
+    "oneTo500": "1 : 500"
+  }
+]

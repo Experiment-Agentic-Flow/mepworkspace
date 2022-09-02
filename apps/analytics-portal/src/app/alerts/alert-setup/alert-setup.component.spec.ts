@@ -1,0 +1,646 @@
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { Validators } from '@angular/forms';
+import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
+import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { MockFiltersService } from 'apps/analytics-portal/src/testing/mocks/mock-filters.service';
+import moment from 'moment';
+import { AlertMonitor } from '../../models/alert-monitor';
+import { AlertTrigger } from '../../models/alert-trigger';
+import { StateService } from '../../services/state.service';
+
+import { AlertSetupComponent } from './alert-setup.component';
+import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
+import { MockErrorService } from 'apps/analytics-portal/src/testing/mocks/mock-error.service';
+import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
+import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-alerts.service';
+import { CatalogViewModel } from '../../models/catalog-view-model';
+import { CustomerRole } from '../../models/customer-role';
+import { CompanyRole } from '../../models/company-role';
+
+describe('AlertSetupComponent', () => {
+  let component: AlertSetupComponent;
+  let fixture: ComponentFixture<AlertSetupComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [ AlertSetupComponent ],
+      providers: [
+        { provide: StateService, useClass: MockStateService },
+        { provide: FiltersService, useClass: MockFiltersService},
+        { provide: ErrorService, useClass: MockErrorService},
+        { provide: AlertsService, useClass: MockAlertsService}
+      ]
+    })
+    .compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AlertSetupComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should run onTriggerFreqChange() for daily', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange(AlertTrigger.Daily);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
+  });
+
+  it('should run onTriggerFreqChange() for weekly', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange(AlertTrigger.Weekly);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
+  });
+
+  it('should run onTriggerFreqChange() for default', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange(undefined);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
+  });
+
+  it('should run onTriggerFreqChange() for monthly', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange(AlertTrigger.Monthly);
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeFalsy();
+  });
+
+  it('should disable the alert form and set step to the input if the nextstep is 4 when proceedToNextStep is called', () => {
+    const disableSpy = spyOn(component.alertForm, 'disable');
+    component.proceedToNextStep(4);
+    expect(disableSpy).toHaveBeenCalled();
+    expect(component.step).toBe(4);
+  });
+
+  it('should enable the alert form if the nextstep is not 4 when proceedToNextStep is called', () => {
+    const enableSpy = spyOn(component.alertForm, 'enable');
+    component.proceedToNextStep(1);
+    expect(enableSpy).toHaveBeenCalled();
+    expect(component.step).toBe(1);
+  });
+
+  it('should emit a null returnEvent when cancel is called', () => {
+    const returnSpy = spyOn(component.returnEvent, 'emit');
+    component.cancel();
+    expect(returnSpy).toHaveBeenCalled();
+  });
+
+
+  it('should run onTriggerFreqChange() for count', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange('Count');
+    const endDateControl = component.alertForm.get('notificationEndDate');
+    const countControl = component.alertForm.get('triggerCount');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+    expect(countControl.hasValidator(Validators.required)).toBeTruthy();
+  });
+
+  it('should run onTriggerFreqChange() for daily', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange('Daily');
+    const endDateControl = component.alertForm.get('notificationEndDate');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+  });
+
+  it('should run onTriggerFreqChange() for monthly', () => {
+    expect(component).toBeTruthy();
+
+    component.onTriggerFreqChange('Monthly');
+    const endDateControl = component.alertForm.get('notificationEndDate');
+
+    expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
+  });
+
+
+  it('should fill out the form on init', () => {
+    component.alert.monitor = AlertMonitor.AdClick;
+    component.alert.trigger = AlertTrigger.Weekly;
+    component.alert.dataStartDate = new Date(moment().format('YYYY-MM-DD')).toISOString();
+    component.alert.dataEndDate = new Date(moment().add(1, 'year').format('YYYY-MM-DD')).toISOString();
+    component.alert.notificationEndDate = new Date(moment().format('YYYY-MM-DD')).toISOString();
+
+    component.ngOnInit();
+
+    expect(component.alertForm.value.monitorSelection).not.toEqual('');
+    expect(component.alertForm.value.triggerSelection).not.toEqual('');
+  });
+
+  it('should set isNotifiedByEmail in control to alert value ', () => {
+    component.alert.isNotifiedByEmail = true;
+
+    component.ngOnInit();
+
+    expect(component.alertForm.value.sendEmail).toEqual(true);
+  });
+
+  it('should set selectedAds in control to alert value ', () => {
+    component.alert.ads = [];
+
+    component.ngOnInit();
+
+    expect(component.alertForm.value.selectedAds).toEqual([]);
+  });
+
+  it('should validate the date range', () => {
+    component.dateRangeRequired = true;
+    component.validateDateRange([new Date(moment().add(1, 'days').format('YYYY-MM-DD')),
+      new Date(moment().add(1, 'years').add(3, 'days').format('YYYY-MM-DD'))]);
+
+    expect(component.validDateRange).toEqual(true);
+
+    component.validateDateRange([new Date(moment().add(-3, 'days').format('YYYY-MM-DD')),
+      new Date(moment().add(-2, 'days').format('YYYY-MM-DD'))]);
+
+    expect(component.validDateRange).toEqual(false);
+  });
+
+  it('should call create on submit', () => {
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call create on submit when the trigger is daily', () => {
+    component.alertForm.get('triggerSelection').patchValue('Daily');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call create on submit when the trigger is monthly', () => {
+    component.alertForm.get('triggerSelection').patchValue('Monthly');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call create on submit when the trigger is weekly', () => {
+    component.alertForm.get('triggerSelection').patchValue('Weekly');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call navigateToErrorPage', () => {
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(throwError('error'));
+    const errorSpy = spyOn(component.errorService, 'navigateToErrorPage');
+
+    component.submit();
+
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
+  it('should return true from adSelection when the monitor is adClick', () => {
+    component.alertForm.value.monitorSelection = 'AdClick';
+    expect(component.adSelection).toEqual(true);
+  });
+
+  it('should return true from adSelection when the monitor is adImpressions', () => {
+    component.alertForm.value.monitorSelection = 'AdImpressions';
+    expect(component.adSelection).toEqual(true);
+  });
+
+  it('should return true from searchSelection when the monitor is itemSearches', () => {
+    component.alertForm.value.monitorSelection = 'ItemSearches';
+    expect(component.searchSelection).toEqual(true);
+  });
+
+  it('should return text for filterInfoText when the filter is ads', () => {
+    component.alertForm.value.monitorSelection = 'AdClick';
+    expect(component.filterInfoText).not.toBeNull();
+  });
+
+  it('should not return text for filterInfoText when the filter is not ads', () => {
+    component.alertForm.value.monitorSelection = 'ItemSearches';
+    expect(component.filterInfoText).toBeNull();
+  });
+
+  it('should return all the catalog numbers for the commodiities in a preexisting alert', () => {
+    component.alert.commodities = [
+      {
+        name: 'commodity1',
+        catalogKeys: [
+          'key1',
+          'key2'
+        ]
+      },
+      {
+        name: 'commodity2',
+        catalogKeys: [
+          'key3',
+          'key4'
+        ]
+      }
+    ];
+    const catalogs = component.commoditiesToCatalogs();
+    expect(catalogs.length).toEqual(4);
+  });
+
+  it('should call getAds on the second step if monitor selection is ads', () => {
+    component.alertForm.patchValue({
+      monitorSelection: 'AdImpressions'
+    });
+    const spy = spyOn(component.filtersService, 'getAds').and.returnValue(of());
+    component.proceedToNextStep(2);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call getSearch on the second step if monitor selection is itemSearch', () => {
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
+    const spy = spyOn(component.filtersService, 'getSearch').and.returnValue(of());
+    component.proceedToNextStep(2);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return an array of the correct size from sortCommodities', () => {
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
+    component.alertForm.value.catalogNumbers = [
+      {
+        catalogKey: 'key1',
+        commodity: 'com1'
+      },
+      {
+        catalogKey: 'key2',
+        commodity: 'com2'
+      },
+      {
+        catalogKey: 'key3',
+        commodity: 'No Commodity'
+      },
+      {
+        catalogKey: 'key4',
+        commodity: 'com1'
+      },
+      {
+        catalogKey: 'key5',
+        commodity: 'com2'
+      },
+      {
+        catalogKey: 'key6',
+        commodity: 'No Commodity'
+      },
+    ];
+
+    const commodities = component.sortCommodities();
+    expect(commodities.length).toEqual(3);
+  });
+  /*
+  it('should return an array of the correct size from checkCompanies', () => {
+    component.alertForm.value.companies = [
+      {
+        id: 1,
+        name: 'name1',
+        role: 'role'
+      },
+      {
+        id: 2,
+        name: 'name2',
+        role: 'role'
+      }
+    ];
+
+    const companies = component.checkCompanies();
+    expect(companies.length).toEqual(2);
+  });
+  */
+  it('should return an empty array from sortCommodities if all catalog numbers are selected', () => {
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
+    component.alertForm.value.catalogNumbers = [
+      {
+        catalogKey: 'key1',
+        commodity: 'com1'
+      },
+      {
+        catalogKey: 'key2',
+        commodity: 'com2'
+      }
+    ];
+
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'key1',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'key2',
+        commodity: 'com2'
+      }
+    ];
+
+    const commodities = component.sortCommodities();
+    expect(commodities.length).toEqual(0);
+  });
+  /*
+  it('should return an empty array from checkCompanies if all companies are selected', () => {
+    component.alertForm.value.companies = [
+      {
+        id: 1,
+        name: 'name1',
+        role: 'role'
+      },
+      {
+        id: 2,
+        name: 'name2',
+        role: 'role'
+      }
+    ];
+
+    component.companySelect = [
+      {
+        id: 1,
+        name: 'name1',
+        role: CompanyRole.Manufacturer
+      },
+      {
+        id: 2,
+        name: 'name2',
+        role: CompanyRole.Manufacturer
+      }
+    ];
+
+    const companies = component.checkCompanies();
+    expect(companies.length).toEqual(0);
+  });
+  */
+
+  it('should return true from searchCommodities if the search term is in a commodity name', () => {
+    const item = {
+      catalogCode: 'abcde',
+      commodity: 'efghi'
+    };
+    expect(component.searchFn('ef', item)).toEqual(true);
+  });
+
+  it('should return true from searchCommodities if the search term is in a catalog key', () => {
+    const item = {
+      catalogCode: 'abcde',
+      commodity: 'efghi'
+    };
+    expect(component.searchFn('ab', item)).toEqual(true);
+  });
+
+  it('should return false from disableFilterSelection if companies and commodities are selected', () => {
+    component.alertForm.value.selectedAds = [];
+    component.alertForm.value.catalogNumbers = [
+      {
+        catalogKey: 'key1',
+        commodity: 'com1'
+      }
+    ];
+    component.alertForm.value.companies = [
+      {
+        id: 1,
+        name: 'name1',
+        role: 'role'
+      }
+    ];
+
+    expect(component.disableFilterSelection()).toEqual(false);
+  });
+
+  it('should return false from disableFilterSelection if ads are selected', () => {
+    component.alertForm.value.selectedAds = [1, 2, 3];
+
+    expect(component.disableFilterSelection()).toEqual(false);
+  });
+
+  it('should fill the companies selection after selectAllCompanies is called', () => {
+    component.companySelect = [
+      {
+        id: 1,
+        name: 'name1',
+        role: CompanyRole.Manufacturer
+      },
+      {
+        id: 2,
+        name: 'name2',
+        role: CompanyRole.Manufacturer
+      }
+    ];
+    component.selectAllCompanies();
+
+    expect(component.alertForm.value.companies.length).toEqual(2);
+  });
+
+  it('should fill the catalogNumbers selection after selectAllCatalogs is called', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'key1',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'key2',
+        commodity: 'com2'
+      }
+    ];
+    component.selectAllCatalogs();
+
+    expect(component.alertForm.value.catalogNumbers.length).toEqual(2);
+  });
+
+  it('should filter catalogNumberBuffer to matching values in searchCommodities', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'abc',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'def',
+        commodity: 'com2'
+      },
+      {
+        catalogCode: 'aef',
+        commodity: 'com2'
+      }
+    ];
+
+    component.searchCommodities({term: 'ef'});
+    expect(component.catalogNumberBuffer.length).toEqual(2);
+  });
+
+  it('should not filter catalogNumberBuffer in searchCommodities when the search term is empty', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'abc',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'def',
+        commodity: 'com2'
+      },
+      {
+        catalogCode: 'aef',
+        commodity: 'com2'
+      }
+    ];
+
+    component.searchCommodities({term: ''});
+    expect(component.catalogNumberBuffer.length).toEqual(3);
+  });
+
+  it('should call loadmore in onScrollToEnd', () => {
+    const spy = spyOn(component, 'loadMore');
+    component.onScrollToEnd();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should not change catalogNumberBuffer in loadMore if a search is in progress', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'abc',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'def',
+        commodity: 'com2'
+      },
+      {
+        catalogCode: 'aef',
+        commodity: null
+      }
+    ];
+
+    component.searchCommodities({term: 'ef'});
+    component.loadMore();
+
+    expect(component.catalogNumberBuffer.length).toEqual(2);
+  });
+
+  it('should add more values to catalogNumberBuffer onScroll if end is nearing fetchMore', () => {
+    for(let i = 0; i < 100; i++){
+      let commodityName = 'com';
+      if(i > 10 && i < 30) {
+        commodityName = 'com2';
+      }
+      else if(i >= 30){
+        commodityName = 'com3';
+      }
+      component.catalogNumberSelect = component.catalogNumberSelect.concat([{
+        catalogCode: 'abc' + i.toString,
+        commodity: commodityName
+      }]);
+    }
+    component.initialBuffer =  10;
+    component.fetchMore = 2;
+    component.catalogNumberBuffer = component.catalogNumberSelect.slice(0, 11);
+
+    component.onScroll({end: 10});
+
+    expect(component.catalogNumberBuffer.length).toEqual(30);
+  });
+
+  it('should not add more values to catalogNumberBuffer onScroll if end is not nearing fetchMore', () => {
+    for(let i = 0; i < 100; i++){
+      component.catalogNumberSelect = component.catalogNumberSelect.concat([{
+        catalogCode: 'abc' + i.toString,
+        commodity: 'com'
+      }]);
+    }
+    component.initialBuffer =  10;
+    component.fetchMore = 2;
+    component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
+
+    component.onScroll({end: 3});
+
+    expect(component.catalogNumberBuffer.length).toEqual(10);
+  });
+
+  it('should add more values to catalogNumberBuffer onScroll if its size is equal to that of catalogNumberSelect', () => {
+    for(let i = 0; i < 100; i++){
+      component.catalogNumberSelect = component.catalogNumberSelect.concat([{
+        catalogCode: 'abc' + i.toString,
+        commodity: 'com'
+      }]);
+    }
+    component.initialBuffer =  10;
+    component.fetchMore = 2;
+    component.catalogNumberBuffer = component.catalogNumberSelect;
+
+    component.onScroll({end: 99});
+
+    expect(component.catalogNumberBuffer.length).toEqual(100);
+  });
+
+  it('should return Manufacturer from GetRoleName for the manufacturer role', () =>{
+    expect(component.getRoleName(CompanyRole.Manufacturer)).toEqual('Manufacturer');
+  });
+
+  it('should return all from catalogsSelected if all catalogs are selected', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'key1',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'key2',
+        commodity: 'com2'
+      }
+    ];
+    component.selectAllCatalogs();
+    expect(component.catalogsSelected).toEqual('all');
+  });
+
+  it('should return the number of catalogs selected from catalogsSelected if not all catalogs are selected', () => {
+    component.catalogNumberSelect = [
+      {
+        catalogCode: 'key1',
+        commodity: 'com1'
+      },
+      {
+        catalogCode: 'key2',
+        commodity: 'com2'
+      }
+    ];
+
+    component.alertForm.value.catalogNumbers = [
+      {
+        catalogCode: 'key1',
+        commodity: 'com1'
+      }
+    ];
+
+    expect(component.catalogsSelected).toEqual(1);
+  });
+});

@@ -1,38 +1,12 @@
 {
-  "root": "apps/systemmanager-e2e",
-  "sourceRoot": "apps/systemmanager-e2e/src",
-  "projectType": "application",
-  "targets": {
-    "e2e": {
-      "executor": "@angular-devkit/build-angular:protractor",
-      "options": {
-        "protractorConfig": "apps/systemmanager-e2e/protractor-local.conf.js",
-        "devServerTarget": "systemmanager:serve"
-      },
-      "configurations": {
-        "production": {
-          "protractorConfig": "apps/systemmanager-e2e/protractor-prod.conf.js",
-          "devServerTarget": "systemmanager:serve:production-e2e"
-        },
-        "dev": {
-          "protractorConfig": "apps/systemmanager-e2e/protractor-dev.conf.js",
-          "devServerTarget": "systemmanager:serve:dev-e2e"
-        },
-        "stg": {
-          "protractorConfig": "apps/systemmanager-e2e/protractor-stg.conf.js",
-          "devServerTarget": "systemmanager:serve:stg-e2e"
-        }
-      }
-    },
+    "root": "apps/systemmanager-e2e",
+    "sourceRoot": "apps/systemmanager-e2e/src",
+    "projectType": "application",
+    "tags": [],
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/systemmanager-e2e/**/*.ts",
-          "apps/systemmanager-e2e/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/systemmanager-e2e/**/*.ts", "apps/systemmanager-e2e/**/*.html"]
       }
     }
-  },
-  "tags": []
-}
+  }

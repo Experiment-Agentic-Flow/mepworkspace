@@ -5,7 +5,7 @@ import {
   EstimateLineItemSummaryService,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
-import { LuckinsPriceUpdateService } from '@hcworkspace/luckinsmodule';
+import { LuckinsItemPriceUpdate, LuckinsPriceUpdateService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { EMPTY, of, throwError } from 'rxjs';
 import { PriceUpdateService } from './price-update.service';
 
@@ -93,9 +93,8 @@ describe('Notification Service', () => {
       );
       const luckinsPriceUpdateService = TestBed.inject(LuckinsPriceUpdateService);
       spyOn(luckinsPriceUpdateService, 'checkForPriceUpdate')
-        .withArgs([{ tsiItemCode: '1', price: 20 }])
+        .withArgs([{ tsiItemCode: '1', price: 20 } as LuckinsItemPriceUpdate])
         .and.returnValue(throwError('error'));
-
       const priceUpdateService = TestBed.inject(PriceUpdateService);
       priceUpdateService.checkForPriceUpdate('1', [Catalog.Luckins.toString()]);
 
@@ -130,17 +129,17 @@ describe('Notification Service', () => {
       );
       const luckinsPriceUpdateService = TestBed.inject(LuckinsPriceUpdateService);
       spyOn(luckinsPriceUpdateService, 'checkForPriceUpdate')
-        .withArgs([{ tsiItemCode: '1', price: 20 }])
-        .and.returnValue(
-          of([
-            {
-              tsiItemCode: '1',
-              price: 30,
-              priceQuantity: 1,
-              priceEffectiveDate: undefined,
-              labor: 20,
-            },
-          ])
+      .withArgs([{ tsiItemCode: '1', price: 20 } as LuckinsItemPriceUpdate])
+      .and.returnValue(
+        of([
+          {
+            tsiItemCode: '1',
+            price: 30,
+            priceQuantity: 1,
+            priceEffectiveDate: undefined,
+            labor: 20,
+          },
+        ])
         );
 
       const priceUpdateService = TestBed.inject(PriceUpdateService);

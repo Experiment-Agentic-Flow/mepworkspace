@@ -14,8 +14,6 @@ import {
   reducerFilters,
   reducerTreeView,
   reducerSelectableProperties,
-  reducerTrimbleId,
-  reducerError,
   reducerEditComponent,
   reducerSelectedItem,
 } from './+state/elementselector-shell.reducer';
@@ -29,9 +27,9 @@ import { UtilsService, TeklamepElementselectorUtilModule } from '@hcworkspace/te
 import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-info';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { TeklamepElementselectorGainsightModule } from '@hcworkspace/teklamep/elementselector/gainsight';
 import { TeklamepSharedContentServiceModule } from '@hcworkspace/teklamep/shared/content-service';
 import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
+import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 
 @NgModule({
   imports: [
@@ -42,21 +40,19 @@ import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gain
     TeklamepSharedButtonsModule,
     TeklamepSharedLoadingScreenModule,
     EffectsModule.forFeature([ElementSelectorEffects]),
-    StoreModule.forFeature('Filters', reducerFilters),
-    StoreModule.forFeature('TreeView', reducerTreeView),
-    StoreModule.forFeature('SelectableProperties', reducerSelectableProperties),
-    StoreModule.forFeature('TrimbleId', reducerTrimbleId),
-    StoreModule.forFeature('Error', reducerError),
-    StoreModule.forFeature('EditComponent', reducerEditComponent),
-    StoreModule.forFeature('SelectedItem', reducerSelectedItem),
+    StoreModule.forFeature('filters', reducerFilters),
+    StoreModule.forFeature('treeView', reducerTreeView),
+    StoreModule.forFeature('selectableProperties', reducerSelectableProperties),
+    StoreModule.forFeature('editComponent', reducerEditComponent),
+    StoreModule.forFeature('selectedItem', reducerSelectedItem),
     EffectsModule.forRoot([ElementSelectorEffects]),
-    TeklamepElementselectorGainsightModule,
     TeklamepSharedGainsightModule,
     TeklamepSharedContentServiceModule,
     HttpClientModule,
     TranslocoModule,
     TeklamepSharedStateModule,
     TeklamepSharedUserInfoModule,
+    TeklamepSharedDataSharingModule,
   ],
   declarations: [ElementSelectorShellComponent, FiltersComponent, PropertiesTableComponent, TreeViewComponent],
   providers: [ErrorHandlerService, UtilsService, { provide: ErrorHandler, useClass: ErrorHandlerService }],

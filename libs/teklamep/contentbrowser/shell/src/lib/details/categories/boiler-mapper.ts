@@ -2,14 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { numericalSortingFunction, displayMilimetersDiameters } from '@hcworkspace/teklamep/contentbrowser/util';
-import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
-import { FilterType } from '@hcworkspace/teklamep/shared/filters';
-import { FiltersLabelsConstants } from './filters-labels';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { FilterManager } from '../filter-manager';
 import { DefaultMapper } from './default-mapper';
 import { DetailProperties } from './properties/detail-properties';
+import { createHeightFilter, createPowerSlider, createVolumeSlider } from './mapper-helper';
 
 export class BoilerMapper extends DefaultMapper {
   constructor(filterManager: FilterManager) {
@@ -18,46 +15,10 @@ export class BoilerMapper extends DefaultMapper {
 
   createCategoryFilters(): void {
     this.createDefaultFilters();
-    this.createHeightFilter();
-    this.createPowerSlider();
-    this.createVolumeSlider();
+    createHeightFilter(this.filterManager);
+    createPowerSlider(this.filterManager);
+    createVolumeSlider(this.filterManager);
     this.getAllComponents(); //must be called last
-  }
-
-  private createHeightFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.HeightLabel,
-      PropertyConstants.productHeight,
-      PropertyConstants.stabiFilterHeight,
-      ComponentPropertyPathConstants.productHeightPath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productHeightPath),
-      numericalSortingFunction,
-      undefined,
-      displayMilimetersDiameters
-    );
-  }
-
-  private createPowerSlider() {
-    this.filterManager.createSliderFilter(
-      FiltersLabelsConstants.Power,
-      PropertyConstants.power,
-      PropertyConstants.stabiFilterPower,
-      ComponentPropertyPathConstants.powerPath,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.powerPath)
-    );
-  }
-
-  private createVolumeSlider() {
-    this.filterManager.createSliderFilter(
-      FiltersLabelsConstants.Volume,
-      PropertyConstants.volume,
-      PropertyConstants.stabiFilterVolume,
-      ComponentPropertyPathConstants.volumePath,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.volumePath)
-    );
   }
 
   getListMap(): DetailProperty[] {

@@ -20,7 +20,7 @@ import {
   DxLookupModule,
   DxToolbarModule,
 } from 'devextreme-angular';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SummaryResolverService } from './services/summary-resolver.service';
 import { ApplyDiscountComponent } from './components/apply-discount/apply-discount.component';
 import { PricedItemsOrderService } from './services/priced-items-order.service';
@@ -33,30 +33,32 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
-import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
+import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 
-import { UiCommonModule } from '@hcworkspace/ui-common';
-import { SharedCanDeactivateGuard, SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-grid/templates/summary-price-per-unit-cell-template.component';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
 import { NotificationService } from './services/notification.service';
-import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SummaryWbsGroupingTemplateComponent } from './components/summary-grid/templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
 import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/feature';
+import { SharedUserInterfaceMepDialogUiModule } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 
 export const summaryRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
-    canDeactivate: [SharedCanDeactivateGuard],
+    canDeactivate: [CanDeactivateGuard],
     component: SummaryComponent,
     resolve: [SummaryResolverService],
   },
@@ -70,11 +72,11 @@ export const summaryRoutes: Route[] = [
 ];
 @NgModule({
   imports: [
-    HcuiSharedUiModule,
+    HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
     FormsModule,
-    UtilsCommonModule,
-    UiCommonModule,
+    SharedLegacyUtilsCommonModule,
+    SharedLegacyUiCommonModule,
     CommonModule,
     RouterModule.forChild(summaryRoutes),
     DxDataGridModule,
@@ -95,9 +97,10 @@ export const summaryRoutes: Route[] = [
     SharedContactsFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    SharedUiModule,
+    SharedLegacyUiModule,
     SharedContentDistributorPricingStatusModule,
     SharedProjectsFeatureModule,
+    SharedUserInterfaceMepDialogUiModule,
   ],
   declarations: [
     SummaryComponent,

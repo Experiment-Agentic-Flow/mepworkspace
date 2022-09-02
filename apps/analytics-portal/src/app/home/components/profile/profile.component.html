@@ -1,5 +1,5 @@
 <div class="modal-header">
-  <i class="modus-icon material-icons">person</i>
+  <em class="modus-icon material-icons">person</em>
   <h5 class="modal-title" id="exampleModalLabel">My Profile</h5>
   <button type="button" class="close" aria-label="Close" (click)="close()">
     <span aria-hidden="true">×</span>
@@ -21,47 +21,55 @@
   </div>
 </div>
 <div *ngIf="!busyMessage" class="modal-body">
+  <button *ngIf="!isSelectingCustomer && !isUserExternal" type="button" class="btn btn-outline-primary btn-sm" 
+    id="chooseCustomerButton" (click)="handleCustomerSelection(true)">
+    Choose Customer...
+  </button>
   <h4>{{ user.firstName + " " + user.lastName }}</h4>
-  <div class="body-text">{{ user.email }}</div>
-  <div class="body-text">{{ user.customerCName }}</div>
-  <form [formGroup]="profileForm">
-    <div class="form-group">
-      <label for="JobTitle">Job Title</label>
-      <input
-        formControlName="jobTitle"
-        class="form-control"
-        id="JobTitle"
-        placeholder="Job Title"
-      />
-    </div>
-    <div class="form-group">
-      <label for="Phone">Phone Number</label>
-      <input
-        formControlName="phoneNumber"
-        class="form-control"
-        id="Phone"
-        placeholder="Phone"
-      />
-    </div>
-  </form>
+  <div *ngIf="!isSelectingCustomer">
+    <div class="body-text">{{ user.email }}</div>
+    <div class="body-text">{{ user.customerRole }}</div>
+    <div class="body-text">{{ user.customerCName }}</div>
+    <form [formGroup]="profileForm">
+      <div class="form-group">
+        <label for="JobTitle">Job Title</label>
+        <input
+          formControlName="jobTitle"
+          class="form-control"
+          id="JobTitle"
+          placeholder="Job Title"
+        />
+      </div>
+      <div class="form-group">
+        <label for="Phone">Phone Number</label>
+        <input
+          formControlName="phoneNumber"
+          class="form-control"
+          id="Phone"
+          placeholder="Phone"
+        />
+      </div>
+    </form>
+  </div>
 </div>
-<div class="modal-footer" *ngIf="!busyMessage">
-  <button type="button" class="btn btn-outline-dark" (click)="close()">
-    Cancel
-  </button>
-  <button
-    type="button"
-    class="btn btn-primary"
-    (click)="profileSave()"
-    [disabled]="profileForm.invalid || !isDirty()"
-  >
-    Save changes
-  </button>
+<div *ngIf="!isSelectingCustomer">
+  <div class="modal-footer" *ngIf="!busyMessage">
+    <button type="button" class="btn btn-outline-dark" (click)="close()">
+      Cancel
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="profileSave()"
+      [disabled]="profileForm.invalid || !isDirty()"
+    >
+      Save changes
+    </button>
+  </div>
 </div>
-
-<div *ngIf="!isUserExternal">
+<div *ngIf="!isUserExternal && isSelectingCustomer">
   <div class="modal-header">
-    <i class="modus-icon material-icons">business</i>
+    <em class="modus-icon material-icons">business</em>
     <h5 class="modal-title" id="exampleModalLabel">Choose a Company</h5>
   </div>
   <div class="modal-body">
@@ -108,7 +116,7 @@
               autocomplete="off"
             />
             <div class="input-icon">
-              <i class="modus-icon material-icons">search</i>
+              <em class="modus-icon material-icons">search</em>
             </div>
           </div>
           <div class="input-group-append" *ngIf="!isLoadingParent">
@@ -116,7 +124,7 @@
               class="btn btn-icon-only btn-tertiary"
               (click)="clearParent()"
             >
-              <i class="modus-icon material-icons">close</i>
+              <em class="modus-icon material-icons">close</em>
             </button>
           </div>
           <div class="input-group-append spinner" *ngIf="isLoadingParent">
@@ -148,7 +156,7 @@
     </form>
   </div>
   <div class="modal-footer">
-    <button type="button" class="btn btn-outline-dark" (click)="close()">
+    <button type="button" class="btn btn-outline-dark" (click)="handleCustomerSelection(false)">
       Cancel
     </button>
     <button

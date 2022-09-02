@@ -105,7 +105,7 @@ describe('Layers Reducer', () => {
       it('loadLayerNodesSuccess should not load default layer node when layers contain default', fakeAsync(() => {
         const state = {
           layers: [],
-          nodesLoaded: false
+          nodesLoaded: false,
         };
         const mockPayload: LayerNode[] = <any>[
           {
@@ -138,6 +138,46 @@ describe('Layers Reducer', () => {
   
         expect(result.nodesLoaded).toBeTruthy();
         expect(result.layers).toEqual(allLayerNodes);
+      }));
+
+      it('loadLayerNodesSuccess should not load default layer node when layers contain default & change the selected', fakeAsync(() => {
+        const state = {
+          layers: [],
+          nodesLoaded: false,
+          activeLayerId: 'id-1'
+        };
+        const mockPayload: LayerNode[] = <any>[
+          {
+            id: 'id-1',
+            nodeName: 'Test',
+            metadata: { styleReferenceId: 'test-id' },
+            treeId: null,
+            forestId: null,
+            deleted: false
+          },
+          {
+            id: 'id-2',
+            nodeName: 'Default',
+            metadata: { styleReferenceId: 'test-id-2' },
+            treeId: null,
+            forestId: null,
+            deleted: false
+          },
+        ];
+        const defaultLayerNode: LayerNode = {
+          id: 'default',
+          nodeName: 'Default',
+          metadata: { styleReferenceId: null },
+          treeId: null,
+          forestId: null,
+          deleted: false
+        };
+        const allLayerNodes = [...mockPayload];
+        const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: mockPayload }));
+  
+        expect(result.nodesLoaded).toBeTruthy();
+        expect(result.layers).toEqual(allLayerNodes);
+        expect(result.activeLayerId).not.toEqual('default');
       }));
     });
 
@@ -316,7 +356,7 @@ describe('Layers Reducer', () => {
  
     it('isLayerSaveInProgress should set true when editLayerNode is received', fakeAsync(() => {
       const state = { isLayerSaveInProgress: false };
-      const result = reducer(<any>state, LayersActions.editLayerNode({ layerName: 'layerName', styleId: 'style-id' }));
+      const result = reducer(<any>state, LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'layerName', styleId: 'style-id' }));
       expect(result.isLayerSaveInProgress).toBeTruthy();
     }));
 
@@ -388,6 +428,14 @@ describe('Layers Reducer', () => {
       expect(result).toBeDefined();
       expect(result.activeLayerId).toEqual('1');
     });
+  });
+
+  it('should set the activeLayerId on resetActiveLayer', () => {
+    const action = LayersActions.resetActiveLayer();
+    const result: LayersState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.activeLayerId).toEqual('default');
   });
 
 });

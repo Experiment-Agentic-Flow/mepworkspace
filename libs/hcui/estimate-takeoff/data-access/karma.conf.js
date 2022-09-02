@@ -13,14 +13,14 @@ module.exports = function(config) {
       outputDir: '../../../../testreports/hcui-estimate-takeoff-data-access',
       outputFile: 'hcui-estimate-takeoff-data-access.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/hcui-estimate-takeoff-data-access/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,
-          branches: 91,
+          branches: 97,
           functions: 100,
           lines: 100
         }

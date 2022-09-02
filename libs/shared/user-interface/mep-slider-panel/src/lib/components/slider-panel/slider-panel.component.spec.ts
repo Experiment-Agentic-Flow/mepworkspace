@@ -1,8 +1,8 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { MockDirective } from 'ng-mocks';
 import { SliderPanelComponent } from './slider-panel.component';
 

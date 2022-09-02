@@ -36,7 +36,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
         this.customers = cloneDeep(data);
 
         this.customers = this.customers.sort((a, b) =>
-          a.name.toLowerCase().trim() > b.name.toLowerCase().trim() ? 1 : -1
+          a.accountName.toLowerCase().trim() > b.accountName.toLowerCase().trim() ? 1 : -1
         );
         if (!this.selectedCustomer) {
           this.selectedCustomer = this.customers[0];
@@ -61,7 +61,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   }
 
   onCompanySelectionFormSubmit(e) {
-    if (this.previousCustomer != null && this.previousCustomer.id === this.selectedCustomer.id) {
+    if (this.previousCustomer != null && this.previousCustomer.accountId === this.selectedCustomer.accountId) {
       this.licenseFacade.license$.pipe(takeUntil(this.unsubscribe$)).subscribe((license) => {
         if (license == null) {
           this.licenseFacade.newCustomerSelection(this.selectedCustomer);

@@ -1,5 +1,5 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from "@hcworkspace/shared/testing/devextreme/test-double/util";
 import { of } from 'rxjs';
 import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakglobalComponent } from './breakglobal.component';

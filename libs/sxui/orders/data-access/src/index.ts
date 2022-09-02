@@ -1,0 +1,6 @@
+export * from './lib/+state/orders.facade';
+export * from './lib/+state/orders.selectors';
+export * from './lib/+state/orders.reducer';
+export * from './lib/+state/orders.actions';
+export * from './lib/config/orders-data-access.config';
+export * from './lib/sxui-orders-data-access.module';

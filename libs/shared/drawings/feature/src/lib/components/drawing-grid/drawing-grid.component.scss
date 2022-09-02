@@ -62,6 +62,13 @@
     .text-truncate{
       padding: 0 16px;
     }
+    &.editable-dropdown-cell .text-truncate {
+      padding: 0 7px;
+      border: 1px solid #e2e2e7;
+      font-size: 12px;
+      line-height: 34px;
+      height: 36px;
+    }
     .dx-show-invalid-badge{
       border-color: $col_gray_1;
       padding: 0;
@@ -200,4 +207,3 @@ width: auto;
     justify-content: flex-end;
   }
 }
-

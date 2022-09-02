@@ -33,17 +33,18 @@ textarea {
   width: 300px;
 }
 
-::ng-deep .manage-project-dialog{
-  & .dx-overlay-content{
+::ng-deep .manage-project-dialog {
+  & .dx-overlay-content {
     padding: 0;
   }
-  & .dx-popup-title.dx-toolbar{
-    padding: 16px 16px 0px 16px;
+  & .dx-popup-title.dx-toolbar {
+    padding: 16px 16px 16px 16px;
+    border-bottom: 0;
   }
   & .dx-popup-content {
     padding: 0;
   }
-  & .dx-popup-bottom.dx-toolbar{
+  & .dx-popup-bottom.dx-toolbar {
     padding: 16px;
   }
 }
@@ -55,4 +56,8 @@ textarea {
   .col {
     padding: 7px 8px 7px 8px;
   }
+}
+
+#manageProjectSecondColumnAdditionalFieldsContainer:empty {
+  display: none;
 }

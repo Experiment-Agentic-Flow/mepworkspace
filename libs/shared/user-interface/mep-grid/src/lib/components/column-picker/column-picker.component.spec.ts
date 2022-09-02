@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { DebugElement } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MEPColumnPickerComponent } from './column-picker.component';
 

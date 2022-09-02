@@ -1,9 +1,10 @@
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants, { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import { MODES } from '../config/constants';
+import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -48,8 +49,8 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
         point.name = ActiveCanvas.manualAlignStep;
         ActiveCanvas.canvas.add(point);
         pointsForThisStep.push({ name: point.name, top: point.top, left: point.left });
-        CallbackHandler.invoke({
-          name: Constants.CALLBACK.getCurrentRunCallBack,
+        CallbackInvoker.invoke({
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
           data: { manualAlignStep: ActiveCanvas.manualAlignStep, currentRun: pointsForThisStep },
         });
@@ -58,9 +59,15 @@ export default class PointGroupDrawingCompareTool extends PointGroupTool {
     }
   }
 
-  onKeyDown(event) {}
+  onKeyDown() {}
 
   isActive(): boolean {
-    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
+    return (
+      // TODO: if PointGroupDrawingCompareTool does not extend PointGroupTool (HON-17331) this can
+      // call super.isActive() for the conditions related to panning (which should apply to all tools)
+      !ActiveMode.isPanning &&
+      ActiveMode.mode.name !== MODES.pan &&
+      ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare
+    );
   }
 }

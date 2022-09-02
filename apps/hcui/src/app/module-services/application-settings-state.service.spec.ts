@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
+import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { ApplicationSettingsApiService } from './application-settings-state.service';
 import { of } from 'rxjs';
+import { hot } from 'jasmine-marbles/es6';
 
 describe('ApplicationSettingsApiService', () => {
   const licenseFacade = <any>{
@@ -11,14 +12,15 @@ describe('ApplicationSettingsApiService', () => {
     license$: of(),
     isEUContent$: of(),
     isCHLicenseFlag$: of(),
-    featureProjects$: of(false)
+    featureProjects$: of(false),
+    featureFlagData$: of()
   };
   const applicationSettingsFacade = <any>{
-    companyIndustry$: of()
+    companyIndustry$: of(),
   };
   const lauckinsSetupService = <any>{
-    createCustomer() { },
-    createContractManagementDb() { }
+    createCustomer() {},
+    createContractManagementDb() {},
   };
   const customerFacade = <any>{
     selectedCustomer$: of(),
@@ -26,11 +28,13 @@ describe('ApplicationSettingsApiService', () => {
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ApplicationSettingsApiService,
+      providers: [
+        ApplicationSettingsApiService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: LuckinsSetupService, useFactory: () => lauckinsSetupService },
-        { provide: CustomerFacade, useFactory: () => customerFacade }],
+        { provide: CustomerFacade, useFactory: () => customerFacade },
+      ],
     });
   });
 
@@ -66,5 +70,17 @@ describe('ApplicationSettingsApiService', () => {
 
       expect(emits[0]).toEqual('Account Id');
     });
+  });
+
+  describe('improveIndustrySelectionEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_ImproveIndustrySelection: value } });
+        const subject = TestBed.inject(ApplicationSettingsApiService);
+
+        expect(subject.improveIndustrySelectionEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

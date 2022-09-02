@@ -1,0 +1,29 @@
+{
+  "projectType": "library",
+  "root": "libs/teklamep/shared/search-bar",
+  "sourceRoot": "libs/teklamep/shared/search-bar/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/teklamep/shared/search-bar/**/*.ts", "libs/teklamep/shared/search-bar/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/teklamep/shared/search-bar/src/test.ts",
+        "tsConfig": "libs/teklamep/shared/search-bar/tsconfig.spec.json",
+        "karmaConfig": "libs/teklamep/shared/search-bar/karma.conf.js"
+      },
+      "outputs": ["testreports/teklamep-shared-search-bar"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": []
+}

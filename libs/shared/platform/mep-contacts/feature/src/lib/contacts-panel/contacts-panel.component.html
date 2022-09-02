@@ -1,0 +1,115 @@
+<mep-slider-panel
+  id="contactsPanel"
+  [panelWidth]="width"
+  [panelTopPosition]="'40px'"
+  [panelHeight]="'calc(100% - 87px)'"
+  direction="right"
+  [canTrapFocus]="true"
+  [isOpen]="isPanelOpen"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
+  [showCloseBtn]="true"
+  [mepBusySize]="'medium'"
+  (open)="onOpenPanel()"
+  (close)="closePanel()"
+>
+  <ng-template #headerTitleTemplate *transloco="let t; read: 'contacts.contactsPanel'">
+    <h2 class="title">{{ isEdit ? t('titleForEdit') : t('titleForCreate') }}</h2>
+  </ng-template>
+
+  <ng-template #panelContent>
+    <form
+      [formGroup]="contactForm"
+      id="contactForm"
+      (change)="onChange($event)"
+      (ngSubmit)="onSubmit()"
+      #submitContactForm="ngForm"
+      *transloco="let t; read: 'contacts'"
+    >
+      <input type="hidden" name="id" formControlName="id" />
+      <div class="form-group">
+        <label class="theme-input-label">{{ t('firstName') }}</label>
+        <input
+          class="theme-input input-with-clear"
+          name="firstName"
+          formControlName="firstName"
+          [placeholder]="t('firstNamePlaceholder')"
+          mepClearButton
+        />
+      </div>
+      <div class="form-group">
+        <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
+        <input
+          class="theme-input input-with-clear"
+          [class.invalid]="showWarningForInvalidLastName"
+          name="lastName"
+          formControlName="lastName"
+          [placeholder]="t('lastNamePlaceholder')"
+          mepClearButton
+        />
+        <div>
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidLastName">
+            {{ t('lastNameRequired') }}
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="theme-input-label">{{ t('email') }}</label>
+        <input
+          class="theme-input input-with-clear"
+          [class.invalid]="showWarningForInvalidEmail"
+          name="email"
+          formControlName="email"
+          [placeholder]="t('emailPlaceholder')"
+          mepClearButton
+        />
+        <div>
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidEmail">
+            {{ t('emailIsInvalid') }}
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="theme-input-label">{{ t('phoneNumber') }}</label>
+        <input
+          class="theme-input input-with-clear"
+          name="phoneNumber"
+          formControlName="phoneNumber"
+          [placeholder]="t('phoneNumberPlaceholder')"
+          mepClearButton
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="theme-input-label">{{ t('company') }}</label>
+        <input
+          class="theme-input input-with-clear"
+          name="company"
+          formControlName="company"
+          [placeholder]="t('companyPlaceholder')"
+          mepClearButton
+        />
+      </div>
+
+      <!--Address-->
+      <mep-address-inputs
+        [form]="contactForm"
+        (selectedCountryChange)="onCountryChange($event)"
+        [selectedCountry]="selectedCountry"
+      >
+      </mep-address-inputs>
+    </form>
+    <div class="panel-bottom-spacing"></div>
+  </ng-template>
+  <ng-template #panelFooter *transloco="let t; read: 'contacts.contactsPanel'">
+    <div class="panel-footer-right">
+      <button type="button" class="theme-button-secondary" id="cancelCreateNewContact" (click)="closePanel()">
+        {{ t('cancelButton') }}
+      </button>
+      <button class="theme-button-primary" id="createNewContact" form="contactForm" type="submit">
+        {{ isEdit ? t('saveButton') : t('createButton') }}
+      </button>
+    </div>
+  </ng-template>
+</mep-slider-panel>

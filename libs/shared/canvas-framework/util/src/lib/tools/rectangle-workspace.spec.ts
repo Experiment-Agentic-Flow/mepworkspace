@@ -8,6 +8,8 @@ import RectangleWorkspaceTool from './rectangle-workspace';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
+import ActiveMode from '../+state/active-mode';
+import { MODES } from '../config/constants';
 
 describe('RectangleWorkspaceTool', () => {
   let subject: RectangleWorkspaceTool;
@@ -39,7 +41,10 @@ describe('RectangleWorkspaceTool', () => {
 
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 1000, y: e.clientY + 4000 }));
-
+    
+    ActiveMode.isPanning = false;
+    ActiveMode.mode.name = MODES.select;
+    
     subject = new RectangleWorkspaceTool(utilities);
     const proto = Object.getPrototypeOf(subject);
     spyOn(proto, 'endWorkspaceRun');

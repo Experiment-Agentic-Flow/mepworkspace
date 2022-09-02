@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
 import { DxNumberBoxComponent } from 'devextreme-angular';
@@ -32,7 +32,7 @@ export class ItemQuantityComponent implements OnInit {
     if (isIncorrectTakeoffForm) {
       return;
     }
-    this.quantityNumericRepresentation = value;
+    this.quantityNumericRepresentation = value !== 0 ? value : null;
     this.quantity?.setValue(value);
   }
 
@@ -59,7 +59,8 @@ export class ItemQuantityComponent implements OnInit {
     this.quantityForm = this.formBuilder.group({
       quantity: [
         this.quantityNumericRepresentation,
-        [Validators.min(-9999999999.999), Validators.max(9999999999.999), this.notEqualsZeroValidation.bind(this)],
+        [Validators.min(-9999999999.999), Validators.max(9999999999.999),
+          this.notEqualsZeroValidation.bind(this)],
       ],
     });
   }
@@ -87,7 +88,6 @@ export class ItemQuantityComponent implements OnInit {
     if (e.event) {
       this.emitValue();
     }
-    this.isDisabledQuantity();
   }
 
   setFocus() {
@@ -114,15 +114,5 @@ export class ItemQuantityComponent implements OnInit {
 
   notEqualsZeroValidation(control: AbstractControl) {
     return control.value === 0 && !this.allowZeroQuantity ? { equalsZero: true } : null;
-  }
-
-  private isDisabledQuantity() {
-    if(this.forceReadonly) {
-      this.disableInput('quantity');
-    }
-  }
-
-  private disableInput(inputName: string) {
-    this.quantityForm?.controls[inputName].disable();
   }
 }

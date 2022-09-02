@@ -11,8 +11,8 @@ import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-co
 import { StateService } from '../../application-services/state.service';
 import { map, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-custom-item-grid',
@@ -23,7 +23,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   isAlive = true;
-  isLineItemReplaceEnabled: boolean;
+  isSplitPriceLaborEnabled = false;
   @Input() dataSource: DataSource;
   @Input() deselectRow: Observable<boolean>;
   @Input() isGridEditingDisabled = false;
@@ -40,8 +40,15 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   constructor(
     private customItemGridConfigFactory: CustomItemGridConfigFactory,
     private stateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {
+    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(
+      take(1)
+    )
+    .subscribe(isEnabled => {
+      this.isSplitPriceLaborEnabled = isEnabled;
+    });
+
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
       this.setUpGridOptions();
@@ -60,11 +67,6 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     this.deselectRow?.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
       if (deselectRow) {
         this.mepGrid.dxGrid?.instance.deselectAll();
-      }
-    });
-    this.stateService.featureReplaceLineItem$.pipe(take(1)).subscribe((enabled) => {
-      if (enabled) {
-        this.setUpToolbarOptions(enabled);
       }
     });
   }
@@ -92,6 +94,25 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     };
     this.gridOptions.toolbarOptions.items = [
       {
+        ...defaultCustomButtonToolbarItem,
+        id: 'replace',
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0
+                ? this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
+                : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.replaceSelectedRow();
+        },
+        visible: true,
+        imageSrc: 'assets/estimation/images/icon-replace.svg',
+      },
+      {
         ...defaultSecondaryButtonToolbarItem,
         text: this.translocoService.translate('estimateTakeoff.customItem.createItem'),
         itemClicked: (_) => this.createCustomItem.emit(),
@@ -100,32 +121,17 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
         ...defaultCreateToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
         text: this.translocoService.translate('estimateTakeoff.customItem.takeoff'),
-        itemClicked: (_) => this.takeoffSelectedCustomItem.emit(this.selectedRows.value[0]),
+        itemClicked: (_) => {
+          const selectedCustomItem = this.selectedRows.value[0];
+          if(!this.isSplitPriceLaborEnabled) {
+            selectedCustomItem.laborQuantity =  0;
+            selectedCustomItem.priceQuantity =  0;
+          }
+          this.takeoffSelectedCustomItem.emit(selectedCustomItem)
+        },
       },
     ];
     this.gridOptions.trimValues = true;
-  }
-
-  setUpToolbarOptions(enabled) {
-    this.gridOptions.toolbarOptions.items.unshift({
-      ...defaultCustomButtonToolbarItem,
-      id: 'replace',
-      disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
-      tooltipText$: this.selectedRows
-        .asObservable()
-        .pipe(
-          map((rows) =>
-            rows?.length > 0
-              ? this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
-              : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
-          )
-        ),
-      itemClicked: (action: MEPToolbarItem) => {
-        this.replaceSelectedRow();
-      },
-      visible: enabled,
-      imageSrc: 'assets/estimation/images/icon-replace.svg',
-    });
   }
 
   onEditingStart(event) {

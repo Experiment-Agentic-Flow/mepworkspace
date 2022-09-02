@@ -7,6 +7,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { environment } from '../../environments/environment';
 
 describe('SharedSettingsStateService', () => {
   const licenseFacadeStub = <any>{
@@ -91,6 +92,7 @@ describe('SharedSettingsStateService', () => {
   describe('enableAddersElevationFeature$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.addersElevation = false;
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedUserSettingsStateService);

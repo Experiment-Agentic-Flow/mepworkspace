@@ -5,6 +5,7 @@
 export const environment = {
   production: false,
   nsApiUrl: 'https://stg-nodesolverws.mepdevelopment.com/api/v1/nodesolver/nodes',
-  msdsApiUrl: 'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections',
-  discoveryApiUrl: 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/Components'
+  discoveryApiUrl: 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/Components',
+  trimbleIdentityUrl: 'https://stage.id.trimblecloud.com/oauth/userinfo',
+  gainsightKey: 'AP-YRJDC3KBUYD6-2-4',
 };

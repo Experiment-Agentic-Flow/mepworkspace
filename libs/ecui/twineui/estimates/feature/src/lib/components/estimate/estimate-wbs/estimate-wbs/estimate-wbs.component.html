@@ -1,0 +1,44 @@
+<div class="row mt-4" *transloco="let tl">
+  <div class="col">
+    <div>
+      <div
+        *ngFor="let wbsHierarchy of wbsHierarchies; let last = last;" 
+        class="row align-items-center wbs-type-row"
+        [ngStyle]="{'border-bottom': last ? '1px solid #e5f0f8' : '' }"
+      >
+        <div
+          class="col pl-3 wbs-type-name text-truncate"
+          [title]="wbsHierarchy.name"
+          (click)="notifyOpenWbsItems(wbsHierarchy)"
+          click-on-enter-or-space
+          tabindex="0"
+        >
+          {{ wbsHierarchy.name }}
+      </div>
+        <div id="wbs-more-menu" class="col-auto pr-2">
+          <more-menu id="wbs-more-menu" [items]="moreItems" (onItem)="moreClicked($event, wbsHierarchy)"></more-menu>
+        </div>
+      </div>
+    </div>
+    <div class="row mt-4" style="float: right">
+      <div class="col">
+        <primary-button
+          id="estimate-create-wbs-button"
+          text="{{tl('createNewButton')}}"
+          title="{{tl('createNewButton')}}"
+          [rightIcon]="false"
+          isButtonMedium="true"
+          height="2.5em"
+          (onButton)="onOpenSidePanel()"
+        >
+        </primary-button>
+      </div>
+    </div>
+  </div>
+</div>
+<bs-confirm-modal
+  #confirmDeleteModal
+  [id]="'bs-confirm' + wbsHierarchyToDelete?.id"
+  [showInput]="false"
+  (okClicked)="confirmDeleteOk()"
+></bs-confirm-modal>

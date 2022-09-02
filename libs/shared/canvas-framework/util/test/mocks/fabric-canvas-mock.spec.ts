@@ -49,6 +49,7 @@ export default class FabricCanvasMock {
       setWidth: jasmine.createSpy('canvas.setWidth'),
       setZoom: jasmine.createSpy('canvas.setZoom'),
       zoomToPoint: jasmine.createSpy('canvas.zoomToPoint'),
+      cancelSelection: jasmine.createSpy('canvas.cancelSelection'),
       getCanvasPanZoom: {},
       Canvas: function () { },
     };

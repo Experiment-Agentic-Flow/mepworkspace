@@ -64,12 +64,17 @@ export class KeyboardShortcutsManagementComponent {
   onFormControlKeydown(keyboardEvent: KeyboardEvent, keybindingId: string) {
     keyboardEvent.preventDefault();
     const inputKeys = new Set();
-    if (keyboardEvent.ctrlKey) inputKeys.add('ctrl')
-    if (keyboardEvent.shiftKey) inputKeys.add('Shift')
-    if (keyboardEvent.altKey) inputKeys.add('alt')
-    if (keyboardEvent.key === 'Escape') inputKeys.add('esc')
-    if (!['Control', 'Alt', 'Shift', '', 'Escape'].includes(keyboardEvent.key))
+    if (keyboardEvent.ctrlKey) inputKeys.add('ctrl');
+    if (keyboardEvent.shiftKey) inputKeys.add('Shift');
+    if (keyboardEvent.altKey) inputKeys.add('alt');
+    if (keyboardEvent.key === 'Escape') inputKeys.add('esc');
+    if (keyboardEvent.key === 'ArrowLeft') inputKeys.add('left');
+    if (keyboardEvent.key === 'ArrowUp') inputKeys.add('up');
+    if (keyboardEvent.key === 'ArrowDown') inputKeys.add('down');
+    if (keyboardEvent.key === 'ArrowRight') inputKeys.add('right');
+    if (!['Control', 'Alt', 'Shift', '', 'Escape', 'ArrowLeft', 'ArrowRight' ,'ArrowUp', 'ArrowDown'].includes(keyboardEvent.key)) {
       inputKeys.add(this.eventKeyToUserKey(keyboardEvent.key));
+    }
     const keybinding = this.keybindings.findIndex(kb => kb.id === keybindingId);
     this.keybindings[keybinding].valueKeys = [...inputKeys];
   }

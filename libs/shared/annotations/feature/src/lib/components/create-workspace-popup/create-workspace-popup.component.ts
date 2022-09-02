@@ -50,7 +50,6 @@ export class CreateWorkspacePopupComponent implements OnInit {
       skip: false,
     });
 
-
     const calibratedScale = {
       id: SCALE_TO_BE_CALIBRATED_ID,
       name: translocoService.translate('canvas.calibratedScaleName'),
@@ -68,7 +67,7 @@ export class CreateWorkspacePopupComponent implements OnInit {
     this.workspace = data.workspace;
     this.label.setValue(this.workspace.label);
     this.setDetailScaleValue(this.workspace.detailScale);
-    this.disableDetailScale(this.workspace.detailScale)
+    this.disableDetailScale(this.workspace.detailScale);
 
     this.saveCallback = data.saveCallback;
     this.cancelCallback = data.cancelCallback;
@@ -96,6 +95,10 @@ export class CreateWorkspacePopupComponent implements OnInit {
       .subscribe((scale) => {
         this.detailScale.setValue(scale);
       });
+  }
+
+  onContentReady(e) {
+    e.component.content().parentElement.style.overflow = 'visible';
   }
 
   save() {
@@ -138,14 +141,15 @@ export class CreateWorkspacePopupComponent implements OnInit {
     this.isFormSubmitted = false;
   }
 
-  disableDetailScale(detailScale: Scale){
+  disableDetailScale(detailScale: Scale) {
     if (detailScale?.scaleType === ScaleType.NoScale) {
-      this.scalesData$ = this.scales$
-    }
-    else {
-      this.scalesData$ = this.scales$.pipe(map((scales) => {
-        return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
-      }));
+      this.scalesData$ = this.scales$;
+    } else {
+      this.scalesData$ = this.scales$.pipe(
+        map((scales) => {
+          return scales.filter((x) => x.scaleType !== ScaleType.NoScale);
+        })
+      );
     }
   }
 }

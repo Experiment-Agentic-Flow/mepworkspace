@@ -2,6 +2,7 @@ import {
   amberCellNotificationOption,
   createMEPCellNotification,
   greenCellNotificationOption,
+  redCellNotificationOptions,
 } from './mep-cell-notification-options';
 
 describe('createGroupingOptions', () => {
@@ -20,21 +21,21 @@ describe('createGroupingOptions', () => {
     const options = createMEPCellNotification({
       iconMode: 'image',
       iconPosition: 'right',
-      iconImageUrl: './assets/images/priority-amber.svg',
+      iconImageUrl: './assets/shared/images/priority-amber.svg',
       visible: true,
       tooltip: 'tooltip',
     });
 
     expect(options.iconMode).toEqual('image');
     expect(options.iconPosition).toEqual('right');
-    expect(options.iconImageUrl).toEqual('./assets/images/priority-amber.svg');
+    expect(options.iconImageUrl).toEqual('./assets/shared/images/priority-amber.svg');
     expect(options.visible).toEqual(true);
     expect(options.tooltip).toEqual('tooltip');
   });
 
   it('should show amber notification in grid cell', () => {
     expect(amberCellNotificationOption.iconMode).toEqual('image');
-    expect(amberCellNotificationOption.iconImageUrl).toEqual('./assets/images/priority-amber.svg');
+    expect(amberCellNotificationOption.iconImageUrl).toEqual('assets/shared/images/priority-amber.svg');
     expect(amberCellNotificationOption.notificationCssClass).toEqual('notification amber-notification');
   });
 
@@ -42,5 +43,11 @@ describe('createGroupingOptions', () => {
     expect(greenCellNotificationOption.iconMode).toEqual('image');
     expect(greenCellNotificationOption.iconImageUrl).toEqual('./assets/images/priority-green.svg');
     expect(greenCellNotificationOption.notificationCssClass).toEqual('notification green-notification');
+  });
+
+  it('should show red notification in grid cell', () => {
+    expect(redCellNotificationOptions.iconMode).toEqual('image');
+    expect(redCellNotificationOptions.iconImageUrl).toEqual('assets/shared/images/priority-red.svg');
+    expect(redCellNotificationOptions.notificationCssClass).toEqual('notification');
   });
 });

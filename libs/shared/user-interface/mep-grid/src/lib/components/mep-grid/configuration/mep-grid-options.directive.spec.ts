@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPGridOptionsDirective } from './mep-grid-options.directive';
 
 @Component({

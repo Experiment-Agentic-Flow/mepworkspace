@@ -8,7 +8,7 @@ import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/t
 import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/annotations/feature';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -26,9 +26,9 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedAnnotationsFeatureModule,
     SharedUserInterfaceMepSliderPanelModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
-    SharedUiModule
+    SharedLegacyUiModule,
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
 export class HcuiGraphicalTakeoffFeatureModule {}

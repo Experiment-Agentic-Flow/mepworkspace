@@ -74,7 +74,6 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       'wbs-extended-2',
       'drawingId',
       'countlength',
-      'quantity',
       'attachments',
       'unitPrice',
       'discountMultiplier',
@@ -117,6 +116,10 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       {
         key: Catalog.CustomAssembly,
         translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
+      },
+      {
+        key: Catalog.AssemblyLibrary,
+        translation: translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
     ];
 

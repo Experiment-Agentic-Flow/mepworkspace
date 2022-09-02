@@ -1,16 +1,16 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/logger';
-import { Observable, of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { Observable } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
 import {
   AnnotationGroup,
-  Annotation,
   AnnotationGroupSaveObject,
   MultiPageRunProperties,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
   TakeOffIdsByDrawingIdAndMultiPageId,
+  DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
@@ -92,6 +92,17 @@ export class AnnotationsService {
     );
   }
 
+  setAnnotationsVisibilityByGroupIds(groupIds: string[], isVisible: boolean) : Observable<string[]> {
+    const dataModel = {
+      groupIds,
+      isVisible,
+    };
+    return this.httpClient.post<string[]>(
+      `${this.annotationsConfig.annotationsURI}/annotations/visibility-by-groupids`,
+      dataModel
+    );
+  }
+
   cloneAndUnlinkAnnotations(newDrawingId: string, oldDrawingId: string) {
     const body = { newDrawingId, oldDrawingId };
     return this.httpClient.post(
@@ -104,5 +115,16 @@ export class AnnotationsService {
     const body = { unlinkTakeoffs };
 
     return this.httpClient.post(`${this.annotationsConfig.annotationsURI}/annotations/unlink-takeoffs`, body);
+  }
+
+  updateDescriptionByTakeoffIds(descriptionsByTakeoffIds: DescriptionByTakeoffIds[]) {
+    const body = {
+      descriptionByTakeoffIdsList: descriptionsByTakeoffIds,
+    };
+
+    return this.httpClient.post(
+      `${this.annotationsConfig.annotationsURI}/annotations/updatedescriptionsbytakeoffids`,
+      body
+    );
   }
 }

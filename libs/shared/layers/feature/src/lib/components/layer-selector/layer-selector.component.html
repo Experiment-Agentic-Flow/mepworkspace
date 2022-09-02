@@ -1,10 +1,12 @@
 <ng-select
+  #selectComponent
   id="layer-selector"
   [clearable]="false"
   [searchable]="false"
   [items]="layers$ | async"
   [(ngModel)]="_selectedLayerId"
   (change)="onLayerSelectionChanged($event)"
+  (close)="onLayerClosed()"
   bindLabel="nodeName"
   bindValue="id"
   [loading]="true"

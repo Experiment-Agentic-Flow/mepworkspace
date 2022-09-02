@@ -36,7 +36,7 @@ import {
   SaveCompanyWbsForest,
   SaveCompanyWbsForestSuccess,
 } from '@hcworkspace/application-settings';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -48,7 +48,7 @@ import {
   MepCredentialService,
   SessionAcquired,
   TokenParserService,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
@@ -61,7 +61,7 @@ import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 
 describe('LoginOrchestrationEffects', () => {
-  let actions$: Observable<any>;
+  let actions$;
 
   beforeEach(() => {
     const router: Router = <any>{

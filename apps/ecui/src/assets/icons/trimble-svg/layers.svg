@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <path id="layers-a" d="M11.99,19.005 L4.62,13.275 L3,14.535 L12,21.535 L21,14.535 L19.37,13.265 L11.99,19.005 Z M12,16.465 L19.36,10.735 L21,9.465 L12,2.465 L3,9.465 L4.63,10.735 L12,16.465 Z"/>
+  </defs>
+  <g fill="none" fill-rule="evenodd">
+    <mask id="layers-b" fill="#fff">
+      <use xlink:href="#layers-a"/>
+    </mask>
+    <use fill="#595868" fill-rule="nonzero" xlink:href="#layers-a"/>
+  </g>
+</svg>

@@ -1,5 +1,5 @@
-import { PricedItem, VendorQuote } from "@hcworkspace/hcui/summary/data-access";
-import { SummaryCalculationsService } from "@hcworkspace/utils-common";
+import { PricedItem, VendorQuote } from '@hcworkspace/hcui/summary/data-access';
+import { SummaryCalculationsService } from '@hcworkspace/shared/legacy/utils-common';
 
 export class PricedItemViewModel {
   material;
@@ -28,7 +28,7 @@ export class PricedItemViewModel {
 
   private pricedItems: PricedItem[] = [];
 
-  constructor() { }
+  constructor() {}
 
   addItem(item: PricedItem) {
     if (this.pricedItems.length === 0) {
@@ -61,19 +61,21 @@ export class PricedItemViewModel {
   }
 
   getItemIds() {
-    return this.pricedItems.map(x => x.id);
+    return this.pricedItems.map((x) => x.id);
   }
 
   get id() {
-    return this.pricedItems.map(x => x.id).join();
+    return this.pricedItems.map((x) => x.id).join();
   }
 
   get drawingName() {
-    return this.pricedItems.some(x => x.drawingName !== this.pricedItems[0].drawingName) ? '' : this.pricedItems[0].drawingName;
+    return this.pricedItems.some((x) => x.drawingName !== this.pricedItems[0].drawingName)
+      ? ''
+      : this.pricedItems[0].drawingName;
   }
 
   get system() {
-    return this.pricedItems.some(x => x.system !== this.pricedItems[0].system) ? '' : this.pricedItems[0].system;
+    return this.pricedItems.some((x) => x.system !== this.pricedItems[0].system) ? '' : this.pricedItems[0].system;
   }
 
   get quantity() {
@@ -83,18 +85,14 @@ export class PricedItemViewModel {
       if (vendorQuoteExists) {
         //collapse pricedItems by unique originId since quantity is not summed across
         //multipe vendor quote records
-        const uniquePricedItems = this.pricedItems.filter((thing, index, self) =>
-          index === self.findIndex((t) => (
-            t.originId === thing.originId
-          ))
-        )
+        const uniquePricedItems = this.pricedItems.filter(
+          (thing, index, self) => index === self.findIndex((t) => t.originId === thing.originId)
+        );
         quantityRetVal = uniquePricedItems.reduce((a, b) => a + b.quantity, 0);
-      }
-      else if (this.pricedItems[0].vendorQuotes.length === 0) {
+      } else if (this.pricedItems[0].vendorQuotes.length === 0) {
         quantityRetVal = this.pricedItems.reduce((a, b) => a + b.quantity, 0);
       }
-    }
-    else {
+    } else {
       quantityRetVal = this.pricedItems.reduce((a, b) => a + b.quantity, 0);
     }
     return quantityRetVal;
@@ -115,24 +113,24 @@ export class PricedItemViewModel {
   parseMultiDimensionalFractionString(fractions: string): string {
     const parts = fractions.split('x');
     const numbers = [0, 0, 0];
-    for (let i = 0; i < parts.length; i++) { numbers[i] = this.parseFractionString(parts[i]) }
+    for (let i = 0; i < parts.length; i++) {
+      numbers[i] = this.parseFractionString(parts[i]);
+    }
     // i.e. 000000.000000x000000.000000x000000.000000
-    return numbers.map(n => n.toFixed(6).padStart(13, '0')).join('x');
+    return numbers.map((n) => n.toFixed(6).padStart(13, '0')).join('x');
   }
 
   parseFractionString(fraction: string): number {
     if (fraction.includes('-')) {
       const parts = fraction.split('-');
       // i.e. 23-1/2 = 23 + 0.5 = 23.5
-      return this.parseFractionString(parts[0]) + this.parseFractionString(parts[1])
-    }
-    else if (fraction.includes('/')) {
+      return this.parseFractionString(parts[0]) + this.parseFractionString(parts[1]);
+    } else if (fraction.includes('/')) {
       const parts = fraction.split('/');
       // i.e. 2/3 = 0.6666666666666
       const parsed = Number.parseInt(parts[0]) / Number.parseInt(parts[1]);
       return Number.isNaN(parsed) ? 0 : parsed;
-    }
-    else {
+    } else {
       const parsed = Number.parseFloat(fraction);
       return Number.isNaN(parsed) ? 0 : parsed;
     }
@@ -146,13 +144,13 @@ export function calculateTotalPrice(quantity, netPrice, pricePerUnit) {
 }
 
 export function calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit) {
-    //Need new instances because DI is not possible, will be removed with the new Summary
+  //Need new instances because DI is not possible, will be removed with the new Summary
   const summaryCalculationsService: SummaryCalculationsService = new SummaryCalculationsService();
   return summaryCalculationsService.calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit);
 }
 
 export function round(number: number, decimals: number) {
-    //Need new instances because DI is not possible, will be removed with the new Summary
+  //Need new instances because DI is not possible, will be removed with the new Summary
   const summaryCalculationsService: SummaryCalculationsService = new SummaryCalculationsService();
   return summaryCalculationsService.round(number, decimals);
 }

@@ -1,4 +1,5 @@
 import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
+import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
@@ -15,81 +16,81 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
   private mouseStartCoord: { x: number; y: number };
   private mouseState: 'up' | 'down';
   private rectangle;
+  private runStarted = false;
 
   constructor(protected utilities: Utilities) {
     super(utilities);
   }
 
   onMouseDown(event) {
-    this.mouseState = 'down';
+    if (!this.runStarted) {
+      this.mouseState = 'down';
 
-    this.options.groupId = ObjectUtils.generateGuid();
-    this.options.fill = Utilities.convertHexToRGBA(
-      ActiveTool.properties.fill,
-      StyleConstants.STYLE_OPTIONS.fillOpacity
-    );
+      this.options.groupId = ObjectUtils.generateGuid();
+      this.options.fill = Utilities.convertHexToRGBA(
+        ActiveTool.properties.fill,
+        StyleConstants.STYLE_OPTIONS.fillOpacity
+      );
 
-    this.mouseStartCoord = this.canvas.getPointer(event.e);
+      this.mouseStartCoord = this.canvas.getPointer(event.e);
 
-    this.rectangle = ObjectFactory.buildRectangleWorkspace(
-      this.options,
-      this.mouseStartCoord.y,
-      this.mouseStartCoord.x
-    );
+      this.rectangle = ObjectFactory.buildRectangleWorkspace(
+        this.options,
+        this.mouseStartCoord.y,
+        this.mouseStartCoord.x
+      );
 
-    this.canvas.add(this.rectangle);
+      this.canvas.add(this.rectangle);
+    }
+    this.runStarted = true;
   }
 
   onMouseUp(event) {
-    this.mouseState = 'up';
-
-    if (!this.rectangle) {
-      return;
+    if (this.runStarted) {
+      this.mouseState = 'up';
+      this.runStarted = true;
+      const coords = this.canvas.getPointer(event.e);
+      if (coords.x === this.mouseStartCoord.x && coords.y === this.mouseStartCoord.y) {
+        this.canvas.remove(this.rectangle);
+        this.canvas.requestRenderAll();
+      }
+      else {
+        this.rectangle.detailScale = Config.DRAWINGSCALE;
+        this.rectangle.setCoords();
+        this.endWorkspaceRun(this.rectangle);
+      }
     }
-
-    const coords = this.canvas.getPointer(event.e);
-    if (coords.x === this.mouseStartCoord.x && coords.y === this.mouseStartCoord.y) {
-      this.canvas.remove(this.rectangle);
-      this.canvas.requestRenderAll();
-      return;
-    }
-
-    this.rectangle.detailScale = Config.DRAWINGSCALE;
-    this.rectangle.setCoords();
-
-    this.endWorkspaceRun(this.rectangle);
   }
 
   onMouseMove(event) {
-    if (this.mouseState !== 'down') {
-      return;
+    if (this.mouseState === 'down') {
+      const coords = this.canvas.getPointer(event.e);
+
+      let width = coords.x - this.mouseStartCoord.x;
+      let height = coords.y - this.mouseStartCoord.y;
+
+      let left: number;
+      let top: number;
+      if (event.e.altKey) {
+        left = this.mouseStartCoord.x;
+        top = this.mouseStartCoord.y;
+        width *= 2;
+        height *= 2;
+      } else {
+        left = this.mouseStartCoord.x + 0.5 * width;
+        top = this.mouseStartCoord.y + 0.5 * height;
+      }
+
+      Calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
+      this.rectangle.set({ left, top });
+
+      this.canvas.requestRenderAll();
     }
-
-    const coords = this.canvas.getPointer(event.e);
-
-    let width = coords.x - this.mouseStartCoord.x;
-    let height = coords.y - this.mouseStartCoord.y;
-
-    let left: number;
-    let top: number;
-    if (event.e.altKey) {
-      left = this.mouseStartCoord.x;
-      top = this.mouseStartCoord.y;
-      width *= 2;
-      height *= 2;
-    } else {
-      left = this.mouseStartCoord.x + 0.5 * width;
-      top = this.mouseStartCoord.y + 0.5 * height;
-    }
-
-    Calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
-    this.rectangle.set({ left, top });
-
-    this.canvas.requestRenderAll();
   }
 
   protected resetToolState() {
     this.rectangle = null;
+    this.runStarted = false;
     super.resetToolState();
   }
 
@@ -103,6 +104,6 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace;
+    return super.isActive() && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.rectangleWorkspace;
   }
 }

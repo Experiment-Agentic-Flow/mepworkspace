@@ -18,11 +18,11 @@ import { CustomerClaimAdded } from './license.actions';
 import { of } from 'rxjs';
 import { RestLicenseService } from '../services/rest-license.service';
 import { CustomerState } from './customer.reducer';
-import { Customer } from '../models/customer.model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 
 @Injectable()
 export class CustomerEffects {
-  
+
   loadCustomer$ = createEffect(() => this.dataPersistence.fetch(CustomerActionTypes.LoadCustomer, {
     run: (action: LoadCustomer) => {
       return this.restlicenseService.getCustomers().pipe(
@@ -36,7 +36,7 @@ export class CustomerEffects {
     }
   }));
 
-  
+
   customerSelected$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActionTypes.CustomerSelected),
     map((action: CustomerSelected) => action.payload),
@@ -50,7 +50,7 @@ export class CustomerEffects {
     )
   ));
 
-  
+
   selectCustomer$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActionTypes.CustomerLoaded),
     map((action: CustomerLoaded) => {
@@ -64,7 +64,7 @@ export class CustomerEffects {
     })
   ));
 
-  
+
   autoSelectCustomer$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActionTypes.AutoSelectCustomer),
     map((action: AutoSelectCustomer) => {

@@ -1,0 +1,89 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Route, RouterModule } from '@angular/router';
+import { OrdersComponent } from './containers/orders/orders.component';
+import { OrderDetailsComponent } from './components/order-details/order-details.component';
+import { OrderItemsComponent } from './components/order-items/order-items.component';
+import { OrderItemsCellTemplateComponent } from './components/order-items/templates/order-items-cell-template.component';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { OrderSelectionComponent } from './components/order-selection/order-selection.component';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { DxCheckBoxModule, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FlexLayoutModule } from '@angular/flex-layout';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { OrderListComponent } from './containers/order-list/order-list.component';
+import { MyOrdersComponent } from './containers/my-orders/my-orders.component';
+import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
+
+export const ordersFeatureRoutes: Route[] = [
+  {
+    path: '',
+    component: OrdersComponent,
+    canDeactivate: [CanDeactivateGuard]
+  },
+  {
+    path: 'myorders',
+    component: MyOrdersComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuMyOrders']
+    }
+  },
+  {
+    path: 'orderlist',
+    component: OrderListComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuProjects'],
+    }
+  }
+];
+
+@NgModule({
+  imports: [
+    CommonModule,
+    RouterModule.forChild(ordersFeatureRoutes),
+    FormsModule,
+    ReactiveFormsModule,
+    TranslocoModule,
+    TranslocoLocaleModule,
+    DxTooltipModule,
+    NgSelectModule,
+    DxCheckBoxModule,
+    DxDateBoxModule,
+    FlexLayoutModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    SharedLegacyUiModule,
+    SharedContactsUiModule,
+    SharedLegacyUtilsCommonModule,
+  ],
+  declarations: [
+    OrdersComponent,
+    OrderDetailsComponent,
+    OrderItemsComponent,
+    OrderItemsCellTemplateComponent,
+    OrderSelectionComponent,
+    OrderListComponent,
+    MyOrdersComponent,
+    OrderListGridComponent
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      multi: true,
+    },
+  ],
+})
+export class SxuiOrdersFeatureModule {}

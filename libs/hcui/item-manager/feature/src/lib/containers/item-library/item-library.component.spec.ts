@@ -3,9 +3,9 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ItemManagerFacade, initFolderInfo, AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { of } from 'rxjs';
-import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerObject, Origin } from '@hcworkspace/hcui/item-manager/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -22,12 +22,11 @@ import { Directive, Input } from '@angular/core';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('ItemLibraryComponent', () => {
-
   let mockFolderInfo: ItemManagerObject;
   let itemManagerFacade: ItemManagerFacade;
 
   const router: Router = <any>{
-    navigate() { }
+    navigate() {},
   };
 
   @Directive({ selector: '[mepBusy]' })
@@ -37,139 +36,148 @@ describe('ItemLibraryComponent', () => {
     @Input() mepBusyPosition;
   }
 
-  beforeEach(waitForAsync(() => {
-    mockFolderInfo = <ItemManagerObject>{
-      id: "mock",
-      name: "Mock Folder",
-      childFolders: [
-        {
-          id: "mockitem1",
-          name: "Mock Item List 1",
-          isItemList: true,
-          sortOrder: 1
-        },
-        {
-          id: "mockitem2",
-          name: "Mock Item List 2",
-          isItemList: true,
-          sortOrder: 2
-        },
-        {
-          id: "mockchild1",
-          name: "Mock Child Folder 1",
-          isItemList: false,
-          sortOrder: 1
-        },
-        {
-          id: "mockitem3",
-          name: "Mock Item List 3",
-          isItemList: true,
-          sortOrder: 3
-        },
-        {
-          id: "mockchild2",
-          name: "Mock Child Folder 2",
-          isItemList: false,
-          sortOrder: 2
-        },
-        {
-          id: "mockchild3",
-          name: "Mock Child Folder 3",
-          isItemList: false,
-          sortOrder: 3
-        },
-        {
-          id: "mockchild4",
-          name: "Mock Child Folder 4",
-          isItemList: false,
-          sortOrder: 4
-        }
-      ],
-      parentFolders: [
-        {
-          id: "mock",
-          name: "Mock Folder",
-          isItemList: false
-        },
-        {
-          id: "mock parent",
-          name: "Mock Parent",
-          isItemList: false
-        },
-        {
-          id: "mock root",
-          name: "Mock Root",
-          isItemList: false
-        }
-      ]
-    };
+  beforeEach(
+    waitForAsync(() => {
+      mockFolderInfo = <ItemManagerObject>{
+        id: 'mock',
+        name: 'Mock Folder',
+        childFolders: [
+          {
+            id: 'mockitem1',
+            name: 'Mock Item List 1',
+            isItemList: true,
+            sortOrder: 1,
+          },
+          {
+            id: 'mockitem2',
+            name: 'Mock Item List 2',
+            isItemList: true,
+            sortOrder: 2,
+          },
+          {
+            id: 'mockchild1',
+            name: 'Mock Child Folder 1',
+            isItemList: false,
+            sortOrder: 1,
+          },
+          {
+            id: 'mockitem3',
+            name: 'Mock Item List 3',
+            isItemList: true,
+            sortOrder: 3,
+          },
+          {
+            id: 'mockchild2',
+            name: 'Mock Child Folder 2',
+            isItemList: false,
+            sortOrder: 2,
+          },
+          {
+            id: 'mockchild3',
+            name: 'Mock Child Folder 3',
+            isItemList: false,
+            sortOrder: 3,
+          },
+          {
+            id: 'mockchild4',
+            name: 'Mock Child Folder 4',
+            isItemList: false,
+            sortOrder: 4,
+          },
+        ],
+        parentFolders: [
+          {
+            id: 'mock',
+            name: 'Mock Folder',
+            isItemList: false,
+          },
+          {
+            id: 'mock parent',
+            name: 'Mock Parent',
+            isItemList: false,
+          },
+          {
+            id: 'mock root',
+            name: 'Mock Root',
+            isItemList: false,
+          },
+        ],
+      };
 
-    const regionServiceStub = <any>{
-      region$: of()
-    };
+      const regionServiceStub = <any>{
+        region$: of(),
+      };
 
-    const activatedRouteMock = <any>{
-      paramMap: of({
-        get() { }
-      })
-    };
+      const activatedRouteMock = <any>{
+        paramMap: of({
+          get() {},
+        }),
+      };
 
-    const translocoServiceStub: TranslocoService = <any>{
-      translateObject() { return {}; },
-      translate(item) { return item },
-      getActiveLang() { return "" },
-      config: {
-        availableLangs: ['en-GB', 'en-US'],
-        defaultLang: 'en-US',
-        reRenderOnLangChange: false
-      },
-      langChanges$: of()
-    };
+      const translocoServiceStub: TranslocoService = <any>{
+        translateObject() {
+          return {};
+        },
+        translate(item) {
+          return item;
+        },
+        getActiveLang() {
+          return '';
+        },
+        config: {
+          availableLangs: ['en-GB', 'en-US'],
+          defaultLang: 'en-US',
+          reRenderOnLangChange: false,
+        },
+        langChanges$: of(),
+      };
 
-    const itemManagerFacadeStub = <any>{
-      childFolders$: of([]),
-      currentFolderInfo$: of(mockFolderInfo),
-      isSelectedItemList$: of(false),
-      loadFolder() { },
-      saveFolder() { },
-      editFolder() { },
-      deleteFolder() { },
-      setSelectedItem() { },
-      setHeader(header: string) { },
-      setBreadcrumbs(breadcrumbs: string) { },
-      setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
-      resetFolderState() { }
-    };
+      const itemManagerFacadeStub = <any>{
+        childFolders$: of([]),
+        currentFolderInfo$: of(mockFolderInfo),
+        isSelectedItemList$: of(false),
+        loadFolder() {},
+        saveFolder() {},
+        editFolder() {},
+        deleteFolder() {},
+        setSelectedItem() {},
+        setHeader(header: string) {},
+        setBreadcrumbs(breadcrumbs: string) {},
+        setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
+        resetFolderState() {},
+      };
 
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule,
-        RouterTestingModule,
-        DevextremeTestDoublesModule,
-        FormsModule,
-        UiCommonTestDoublesModule,
-        TranslocoLocaleModule.init(),],
-      declarations: [
-        ItemLibraryComponent,
-        MockComponent(ContentPaneComponent),
-        ItemManagerListComponent,
-        ItemManagerModalComponent,
-        UniqueItemNameStubDirective,
-        NoItemsComponent,
-        BusyStubDirective
-      ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: Router, useFactory: () => router },
-        { provide: ActivatedRoute, useValue: activatedRouteMock },
-        { provide: MepFeatureApi, useFactory: () => regionServiceStub }
-      ]
+      TestBed.configureTestingModule({
+        imports: [
+          TranslocoTestingModule,
+          RouterTestingModule,
+          DevextremeTestDoublesModule,
+          FormsModule,
+          UiCommonTestDoublesModule,
+          TranslocoLocaleModule.init(),
+        ],
+        declarations: [
+          ItemLibraryComponent,
+          MockComponent(ContentPaneComponent),
+          ItemManagerListComponent,
+          ItemManagerModalComponent,
+          UniqueItemNameStubDirective,
+          NoItemsComponent,
+          BusyStubDirective,
+        ],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: Router, useFactory: () => router },
+          { provide: ActivatedRoute, useValue: activatedRouteMock },
+          { provide: MepFeatureApi, useFactory: () => regionServiceStub },
+        ],
+      }).compileComponents();
+
+      itemManagerFacade = TestBed.inject(ItemManagerFacade);
     })
-      .compileComponents();
-
-    itemManagerFacade = TestBed.inject(ItemManagerFacade);
-  }));
+  );
 
   describe('constructor', () => {
     it('should create', () => {
@@ -189,7 +197,6 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('ngOnInit', () => {
-
     it('should call addEventListener to add the selectstart listener', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
@@ -197,7 +204,7 @@ describe('ItemLibraryComponent', () => {
 
       component.ngOnInit();
 
-      expect(window.addEventListener).toHaveBeenCalledWith("selectstart", component.preventTextSelection);
+      expect(window.addEventListener).toHaveBeenCalledWith('selectstart', component.preventTextSelection);
     });
 
     it('should NOT subscribe if the incoming folder info is initial/empty', () => {
@@ -216,8 +223,8 @@ describe('ItemLibraryComponent', () => {
 
     it('should set the current folder id to the value from the itemManagerFacade.currentFolderInfo$', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      mockFolderInfo.id = "current folder test";
-      mockFolderInfo.name = "Mock Folder";
+      mockFolderInfo.id = 'current folder test';
+      mockFolderInfo.name = 'Mock Folder';
 
       itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
 
@@ -245,7 +252,7 @@ describe('ItemLibraryComponent', () => {
       component.populateChildFolders = jasmine.createSpy('populateChildFolders');
       component.folders = [];
       component.itemLists = [];
-      component.currentFolderId = "";
+      component.currentFolderId = '';
       fixture.detectChanges();
       component.currentFolderInfo$.subscribe(() => {
         tick(10);
@@ -256,12 +263,11 @@ describe('ItemLibraryComponent', () => {
     it('should call itemManagerFacade.loadFolder with the folderid if the folderId is not null and not empty ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of(
-        {
-          get(param) {
-            return 'FOL_723862864823';
-          }
-        });
+      activatedRouteSub.paramMap = <any>of({
+        get(param) {
+          return 'FOL_723862864823';
+        },
+      });
 
       itemManagerFacadeStub.loadFolder = jasmine.createSpy('loadFolder');
 
@@ -270,21 +276,20 @@ describe('ItemLibraryComponent', () => {
       component.populateChildFolders = jasmine.createSpy('populateChildFolders');
       component.folders = [];
       component.itemLists = [];
-      component.region = "UK";
+      component.region = 'UK';
 
       fixture.detectChanges();
-      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith('FOL_723862864823', Origin.ItemManager, "UK");
+      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith('FOL_723862864823', Origin.ItemManager, 'UK');
     });
 
     it('should call itemManagerFacade.loadFolder with "" if the folderId and listid are empty', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of(
-        {
-          get(param) {
-            return '';
-          }
-        });
+      activatedRouteSub.paramMap = <any>of({
+        get(param) {
+          return '';
+        },
+      });
 
       itemManagerFacadeStub.loadFolder = jasmine.createSpy('loadFolder');
 
@@ -293,15 +298,15 @@ describe('ItemLibraryComponent', () => {
       component.populateChildFolders = jasmine.createSpy('populateChildFolders');
       component.folders = [];
       component.itemLists = [];
-      component.region = "UK";
+      component.region = 'UK';
 
       fixture.detectChanges();
-      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith("", Origin.ItemManager, "UK");
+      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith('', Origin.ItemManager, 'UK');
     });
 
     it('should set the region from the regionService', () => {
       const regionService = TestBed.inject(MepFeatureApi);
-      regionService.region$ = of('TestRegion')
+      regionService.region$ = of('TestRegion');
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
@@ -310,10 +315,10 @@ describe('ItemLibraryComponent', () => {
 
       fixture.detectChanges();
       expect(component.region).toEqual('TestRegion');
-    })
+    });
   });
 
-  it('should sort the folders and item lists', () =>{
+  it('should sort the folders and item lists', () => {
     const fixture = TestBed.createComponent(ItemLibraryComponent);
     const component = fixture.componentInstance;
     component.createdItemIdentifier = 'Mock Item List 1' + 1;
@@ -327,7 +332,6 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-
     it('should reset the current folder state', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const resetSpy = spyOn(itemManagerFacadeStub, 'resetFolderState');
@@ -358,7 +362,7 @@ describe('ItemLibraryComponent', () => {
 
       component.ngOnDestroy();
 
-      expect(window.removeEventListener).toHaveBeenCalledWith("click", component.handleWindowClick);
+      expect(window.removeEventListener).toHaveBeenCalledWith('click', component.handleWindowClick);
     });
 
     it('should call removeEventListener to remove the selectstart listener', () => {
@@ -368,20 +372,20 @@ describe('ItemLibraryComponent', () => {
 
       component.ngOnDestroy();
 
-      expect(window.removeEventListener).toHaveBeenCalledWith("selectstart", component.preventTextSelection);
+      expect(window.removeEventListener).toHaveBeenCalledWith('selectstart', component.preventTextSelection);
     });
   });
 
   describe('handleWindowClick', () => {
     it('should set isWindowClick to true if the Modal.visible is false', () => {
       const eventSub = <any>{
-        stopPropagation() { }
-      }
+        stopPropagation() {},
+      };
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.modal = <any>{
-        visible: false
-      }
+        visible: false,
+      };
       component.resetActiveElement = jasmine.createSpy('resetActiveElement');
       component.isCustomModalVisible = jasmine.createSpy('isCustomModalVisible').and.returnValue(false);
       component.handleWindowClick(eventSub);
@@ -391,13 +395,13 @@ describe('ItemLibraryComponent', () => {
 
     it('should call resetActiveElement if the Modal.visible is false', () => {
       const eventSub = <any>{
-        stopPropagation() { }
-      }
+        stopPropagation() {},
+      };
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.modal = <any>{
-        visible: false
-      }
+        visible: false,
+      };
       component.isCustomModalVisible = jasmine.createSpy('isCustomModalVisible').and.returnValue(false);
       component.resetActiveElement = jasmine.createSpy('resetActiveElement');
 
@@ -408,13 +412,13 @@ describe('ItemLibraryComponent', () => {
 
     it('should not call resetActiveElement if the Modal.visible is true', () => {
       const eventSub = <any>{
-        stopPropagation() { }
-      }
+        stopPropagation() {},
+      };
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.modal = <any>{
-        visible: true
-      }
+        visible: true,
+      };
       component.resetActiveElement = jasmine.createSpy('resetActiveElement');
 
       component.handleWindowClick(eventSub);
@@ -424,13 +428,13 @@ describe('ItemLibraryComponent', () => {
 
     it('should call stopPropagation', () => {
       const eventSub = <any>{
-        stopPropagation() { }
-      }
+        stopPropagation() {},
+      };
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.modal = <any>{
-        visible: true
-      }
+        visible: true,
+      };
       eventSub.stopPropagation = jasmine.createSpy('stopPropagation');
 
       component.handleWindowClick(eventSub);
@@ -442,10 +446,10 @@ describe('ItemLibraryComponent', () => {
   describe('preventTextSelection()', () => {
     it('should prevent selectstart events from propagating', () => {
       const eventStub = <any>{
-        target: { className: "abc list-item 123"},
-        preventDefault() { },
-        stopImmediatePropagation() { }
-      }
+        target: { className: 'abc list-item 123' },
+        preventDefault() {},
+        stopImmediatePropagation() {},
+      };
       const preventSpy = spyOn(eventStub, 'preventDefault');
       const stopSpy = spyOn(eventStub, 'stopImmediatePropagation');
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -459,10 +463,10 @@ describe('ItemLibraryComponent', () => {
 
     it('should NOT prevent selectstart events from propagating', () => {
       const eventStub = <any>{
-        target: { className: "abc 123"},
-        preventDefault() { },
-        stopImmediatePropagation() { }
-      }
+        target: { className: 'abc 123' },
+        preventDefault() {},
+        stopImmediatePropagation() {},
+      };
       const preventSpy = spyOn(eventStub, 'preventDefault');
       const stopSpy = spyOn(eventStub, 'stopImmediatePropagation');
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -515,51 +519,51 @@ describe('ItemLibraryComponent', () => {
     expect(component.folders.length).toEqual(4);
 
     expect(component.folders[0]).toEqual(<ItemManagerObject>{
-      id: "mockchild1",
-      name: "Mock Child Folder 1",
+      id: 'mockchild1',
+      name: 'Mock Child Folder 1',
       isItemList: false,
-      sortOrder: 1
+      sortOrder: 1,
     });
     expect(component.folders[1]).toEqual(<ItemManagerObject>{
-      id: "mockchild2",
-      name: "Mock Child Folder 2",
+      id: 'mockchild2',
+      name: 'Mock Child Folder 2',
       isItemList: false,
-      sortOrder: 2
+      sortOrder: 2,
     });
     expect(component.folders[2]).toEqual(<ItemManagerObject>{
-      id: "mockchild3",
-      name: "Mock Child Folder 3",
+      id: 'mockchild3',
+      name: 'Mock Child Folder 3',
       isItemList: false,
-      sortOrder: 3
+      sortOrder: 3,
     });
     expect(component.folders[3]).toEqual(<ItemManagerObject>{
-      id: "mockchild4",
-      name: "Mock Child Folder 4",
+      id: 'mockchild4',
+      name: 'Mock Child Folder 4',
       isItemList: false,
-      sortOrder: 4
+      sortOrder: 4,
     });
 
     expect(component.itemLists.length).toEqual(3);
 
     expect(component.itemLists[0]).toEqual(<ItemManagerObject>{
-      id: "mockitem1",
-      name: "Mock Item List 1",
+      id: 'mockitem1',
+      name: 'Mock Item List 1',
       isItemList: true,
-      sortOrder: 1
+      sortOrder: 1,
     });
 
     expect(component.itemLists[1]).toEqual(<ItemManagerObject>{
-      id: "mockitem2",
-      name: "Mock Item List 2",
+      id: 'mockitem2',
+      name: 'Mock Item List 2',
       isItemList: true,
-      sortOrder: 2
+      sortOrder: 2,
     });
 
     expect(component.itemLists[2]).toEqual(<ItemManagerObject>{
-      id: "mockitem3",
-      name: "Mock Item List 3",
+      id: 'mockitem3',
+      name: 'Mock Item List 3',
       isItemList: true,
-      sortOrder: 3
+      sortOrder: 3,
     });
   });
 
@@ -573,7 +577,6 @@ describe('ItemLibraryComponent', () => {
 
     expect(translateSpy).toHaveBeenCalledWith('itemManager.deleteItemListDialog.title');
     expect(translateSpy).toHaveBeenCalledWith('itemManager.deleteItemListDialog.message', { itemListName: 'listName' });
-
   });
 
   describe('setHasNewElement', () => {
@@ -600,14 +603,11 @@ describe('ItemLibraryComponent', () => {
       const routerSub = <Router>TestBed.inject(Router);
       routerSub.navigate = jasmine.createSpy('navigate');
 
-      component.activeElement = 'id1'
-      spyOn(component, 'getActiveElementType').and.returnValue("folder")
+      component.activeElement = 'id1';
+      spyOn(component, 'getActiveElementType').and.returnValue('folder');
       component.resetActiveElement = jasmine.createSpy('resetActiveElement');
 
-      component.childFolders = <any>[
-        { id: 'id1' },
-        { id: 'id2' }
-      ];
+      component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
       component.navigateToChild('id1');
 
       expect(component.resetActiveElement).toHaveBeenCalledWith(true);
@@ -620,14 +620,11 @@ describe('ItemLibraryComponent', () => {
       const routerSub = <Router>TestBed.inject(Router);
       routerSub.navigate = jasmine.createSpy('navigate');
 
-      component.activeElement = 'id1'
-      spyOn(component, 'getActiveElementType').and.returnValue("itemList");
+      component.activeElement = 'id1';
+      spyOn(component, 'getActiveElementType').and.returnValue('itemList');
       component.resetActiveElement = jasmine.createSpy('resetActiveElement');
 
-      component.childFolders = <any>[
-        { id: 'id1' },
-        { id: 'id2' }
-      ];
+      component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
       component.navigateToChild('id1');
 
       expect(component.resetActiveElement).toHaveBeenCalledWith(true);
@@ -641,7 +638,7 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.activeElement = undefined;
       component.isWindowClick = true;
-      component.isBenignClick = false
+      component.isBenignClick = false;
 
       component.setActiveElement('mockitem1');
       expect(component.isWindowClick).toEqual(true);
@@ -652,18 +649,17 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.activeElement = undefined;
       component.isWindowClick = false;
-      component.isBenignClick = false
+      component.isBenignClick = false;
 
       component.setActiveElement('mockitem1');
       expect(component.isBenignClick).toEqual(false);
     });
 
-
     it('should set the activeElement to undefined and emit the itemSelected event with undefined if the childfolders is undefined', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-      component.activeElement = "12345";
-      component.childFolders = undefined
+      component.activeElement = '12345';
+      component.childFolders = undefined;
       component.itemSelected.emit = jasmine.createSpy('emit');
 
       component.setActiveElement('mockitem1');
@@ -675,8 +671,8 @@ describe('ItemLibraryComponent', () => {
     it('should set the activeElement to undefined and emit the itemSelected event with undefined if the childfolders is an empty array', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-      component.activeElement = "12345";
-      component.childFolders = []
+      component.activeElement = '12345';
+      component.childFolders = [];
       component.itemSelected.emit = jasmine.createSpy('emit');
 
       component.setActiveElement('mockitem1');
@@ -688,12 +684,9 @@ describe('ItemLibraryComponent', () => {
     it('should set the activeElement to undefined and emit the itemSelected event with undefined if passed in id is not in the child array', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-      component.activeElement = "12345";
+      component.activeElement = '12345';
       component.itemSelected.emit = jasmine.createSpy('emit');
-      component.childFolders = <any>[
-        { id: 'id1' },
-        { id: 'id2' }
-      ];
+      component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
       component.setActiveElement('mockitem1');
 
       expect(component.activeElement).toEqual(undefined);
@@ -702,30 +695,22 @@ describe('ItemLibraryComponent', () => {
 
     describe('id passed in exists in the childfolders array', () => {
       describe('isclick is true', () => {
-
         it('should set the activeElementUpdated to true if activeElement not equal to passed in id', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
           component.activeElementUpdated = false;
-          component.activeElement = "12345"
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
+          component.activeElement = '12345';
+          component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
           component.setActiveElement('id1', true);
           expect(component.activeElementUpdated).toEqual(true);
-
         });
 
         it('should set the activeElement to the id and emit the itemSelected event with the id if activeElement is not equal to the passed in Id', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
-          component.activeElement = "12345";
+          component.activeElement = '12345';
           component.itemSelected.emit = jasmine.createSpy('emit');
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
+          component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
           component.setActiveElement('id1');
 
           expect(component.activeElement).toEqual('id1');
@@ -737,58 +722,46 @@ describe('ItemLibraryComponent', () => {
           const component = fixture.componentInstance;
           const routerSub = <Router>TestBed.inject(Router);
           routerSub.navigate = jasmine.createSpy('navigate');
-          component.activeElement = 'id1'
-          spyOn(component, 'getActiveElementType').and.returnValue(null)
+          component.activeElement = 'id1';
+          spyOn(component, 'getActiveElementType').and.returnValue(null);
           component.resetActiveElement = jasmine.createSpy('resetActiveElement');
           component.itemSelected.emit = jasmine.createSpy('emit');
 
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
+          component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
           component.setActiveElement('id1', true);
 
           expect(component.resetActiveElement).not.toHaveBeenCalled();
           expect(routerSub.navigate).not.toHaveBeenCalled();
-
         });
 
         it('should set the activeElement and emit itemSelected with the id if activeElement equals the passed in id but getActiveElementType returns "null"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
 
-          component.activeElement = 'id1'
-          spyOn(component, 'getActiveElementType').and.returnValue(null)
+          component.activeElement = 'id1';
+          spyOn(component, 'getActiveElementType').and.returnValue(null);
           component.resetActiveElement = jasmine.createSpy('resetActiveElement');
           component.itemSelected.emit = jasmine.createSpy('emit');
 
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
+          component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
           component.setActiveElement('id1', true);
 
           expect(component.resetActiveElement).not.toHaveBeenCalled();
-
         });
 
         it('should set the activeElement and emit itemSelected with the id if activeElement equals the passed in id but getActiveElementType returns "null"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
 
-          component.activeElement = 'id1'
-          spyOn(component, 'getActiveElementType').and.returnValue(null)
+          component.activeElement = 'id1';
+          spyOn(component, 'getActiveElementType').and.returnValue(null);
           component.resetActiveElement = jasmine.createSpy('resetActiveElement');
           component.itemSelected.emit = jasmine.createSpy('emit');
 
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
+          component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
           component.setActiveElement('id1', true);
 
           expect(component.resetActiveElement).not.toHaveBeenCalled();
-
         });
       });
 
@@ -796,12 +769,9 @@ describe('ItemLibraryComponent', () => {
         it('should not set the activeElementUpdated to true', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
-          component.activeElement = "12345";
+          component.activeElement = '12345';
           component.activeElementUpdated = false;
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
+          component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
           component.setActiveElement('id1', false);
 
           expect(component.activeElementUpdated).toEqual(false);
@@ -810,28 +780,22 @@ describe('ItemLibraryComponent', () => {
         it('should set createdItemIdentifier to an empty string if isclick is false', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
-          component.activeElement = "12345";
-          component.createdItemIdentifier = "set to a value";
+          component.activeElement = '12345';
+          component.createdItemIdentifier = 'set to a value';
 
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
+          component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
           component.setActiveElement('id1', false);
 
-          expect(component.createdItemIdentifier).toEqual("");
+          expect(component.createdItemIdentifier).toEqual('');
         });
 
         it('should set the activeElement to the passed in id and emit itemSelected with the id', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
-          component.activeElement = "12345";
+          component.activeElement = '12345';
           component.activeElementUpdated = false;
           component.itemSelected.emit = jasmine.createSpy('emit');
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
+          component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
 
           component.setActiveElement('id1', false);
 
@@ -842,24 +806,18 @@ describe('ItemLibraryComponent', () => {
         it('should not set the activeElementUpdated to true if isclick is false', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
-          component.activeElement = "12345";
+          component.activeElement = '12345';
           component.activeElementUpdated = false;
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
+          component.childFolders = <any>[{ id: 'id1' }, { id: 'id2' }];
           component.setActiveElement('id1', false);
 
           expect(component.activeElementUpdated).toEqual(false);
         });
       });
-
     });
-
   });
 
   describe('resetActiveElement', () => {
-
     it('should set iactiveElementUpdated to False, isBenignClick to false and emit itemSelected with the value of activeElement', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
@@ -898,7 +856,7 @@ describe('ItemLibraryComponent', () => {
     it('should set activeElement to undefined if force is false, activeElementUpdated is false and isBenignClick is false', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-      component.activeElementUpdated = false
+      component.activeElementUpdated = false;
       component.isBenignClick = false;
 
       component.resetActiveElement();
@@ -909,8 +867,8 @@ describe('ItemLibraryComponent', () => {
     it('should not set activeElement to undefined if force is false, activeElementUpdated is true and isBenignClick is false', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-      component.activeElementUpdated = true
-      component.activeElement = "12345"
+      component.activeElementUpdated = true;
+      component.activeElement = '12345';
       component.isBenignClick = false;
 
       component.resetActiveElement();
@@ -918,12 +876,11 @@ describe('ItemLibraryComponent', () => {
       expect(component.activeElement).not.toEqual(undefined);
     });
 
-
     it('should not set activeElement to undefined if force is false, activeElementUpdated is false and isBenignClick is true', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-      component.activeElementUpdated = false
-      component.activeElement = "12345"
+      component.activeElementUpdated = false;
+      component.activeElement = '12345';
       component.isBenignClick = true;
 
       component.resetActiveElement(false);
@@ -933,7 +890,6 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('getActiveElementName', () => {
-
     it('should return null if getting an active element name is called without an active element', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
@@ -951,11 +907,9 @@ describe('ItemLibraryComponent', () => {
       let activeName = component.getActiveElementName();
       expect(activeName).toBe('Mock Child Folder 1');
     });
-
   });
 
   describe('getActiveElementSortOrder', () => {
-
     it('should return null if getting an active elements sort order is called without an active element', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
@@ -973,11 +927,9 @@ describe('ItemLibraryComponent', () => {
       let activeSort = component.getActiveElementSortOrder();
       expect(activeSort).toBe(1);
     });
-
   });
 
   describe('getActiveElementType', () => {
-
     it('should get active element type for itemLists', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
@@ -1013,7 +965,6 @@ describe('ItemLibraryComponent', () => {
       let activeType = component.getActiveElementType();
       expect(activeType).toBe(null);
     });
-
   });
 
   describe('onModalHidden', () => {
@@ -1021,8 +972,8 @@ describe('ItemLibraryComponent', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.modalParameters = {
-        input: "NOT NULL"
-      }
+        input: 'NOT NULL',
+      };
 
       expect(component.modalParameters.input).not.toBeNull();
       component.onModalHidden({});
@@ -1036,10 +987,10 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.modal = <any>{
         instance: {
-          hide() { }
-        }
+          hide() {},
+        },
       };
-      const hideSpy = spyOn(component.modal.instance, "hide");
+      const hideSpy = spyOn(component.modal.instance, 'hide');
 
       component.modalHide(null);
 
@@ -1054,7 +1005,7 @@ describe('ItemLibraryComponent', () => {
       spyOn(itemManagerFacade, 'saveFolder');
       spyOn(itemManagerFacade, 'editFolder');
 
-      component.upsert("folder", "newFolder");
+      component.upsert('folder', 'newFolder');
 
       expect(itemManagerFacade.saveFolder).toHaveBeenCalled();
       expect(itemManagerFacade.editFolder).not.toHaveBeenCalled();
@@ -1066,7 +1017,7 @@ describe('ItemLibraryComponent', () => {
       spyOn(itemManagerFacade, 'saveFolder');
       spyOn(itemManagerFacade, 'editFolder');
 
-      component.upsert("itemList", "newFolder");
+      component.upsert('itemList', 'newFolder');
 
       expect(itemManagerFacade.saveFolder).toHaveBeenCalled();
       expect(itemManagerFacade.editFolder).not.toHaveBeenCalled();
@@ -1078,7 +1029,7 @@ describe('ItemLibraryComponent', () => {
       spyOn(itemManagerFacade, 'saveFolder');
       spyOn(itemManagerFacade, 'editFolder');
 
-      component.upsert("folder", "newFolderName", true);
+      component.upsert('folder', 'newFolderName', true);
 
       expect(itemManagerFacade.editFolder).toHaveBeenCalled();
       expect(itemManagerFacade.saveFolder).not.toHaveBeenCalled();
@@ -1090,7 +1041,7 @@ describe('ItemLibraryComponent', () => {
       spyOn(itemManagerFacade, 'saveFolder');
       spyOn(itemManagerFacade, 'editFolder');
 
-      component.upsert("itemList", "newFolderName", true);
+      component.upsert('itemList', 'newFolderName', true);
 
       expect(itemManagerFacade.editFolder).toHaveBeenCalled();
       expect(itemManagerFacade.saveFolder).not.toHaveBeenCalled();
@@ -1102,7 +1053,7 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       spyOn(itemManagerFacade, 'editFolder');
 
-      component.upsert("folder", "newFolder");
+      component.upsert('folder', 'newFolder');
 
       expect(itemManagerFacade.saveFolder).toHaveBeenCalled();
       expect(itemManagerFacade.editFolder).not.toHaveBeenCalled();
@@ -1112,11 +1063,12 @@ describe('ItemLibraryComponent', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       spyOn(itemManagerFacade, 'editFolder');
-      component.activeElement = "activeId";
-      component.childFolders = [ // setting up child "folder" (mocks)
+      component.activeElement = 'activeId';
+      component.childFolders = [
+        // setting up child "folder" (mocks)
         {
           id: 'activeId',
-          name: "oldFolderName",
+          name: 'oldFolderName',
           sortOrder: 1,
           parentId: null,
           isItemList: false,
@@ -1125,11 +1077,11 @@ describe('ItemLibraryComponent', () => {
           childFolders: [],
           version: null,
           origin: null,
-          discriminator: null
+          discriminator: null,
         },
         {
           id: 'notActiveId',
-          name: "otherFolder",
+          name: 'otherFolder',
           sortOrder: 2,
           parentId: null,
           isItemList: false,
@@ -1138,25 +1090,25 @@ describe('ItemLibraryComponent', () => {
           childFolders: [],
           version: null,
           origin: null,
-          discriminator: null
-        }
+          discriminator: null,
+        },
       ];
 
-      component.upsert("folder", "newFolderName", true);
+      component.upsert('folder', 'newFolderName', true);
 
-      expect(itemManagerFacade.editFolder).toHaveBeenCalledWith(jasmine.objectContaining({ id: 'activeId', name: "newFolderName" }));
+      expect(itemManagerFacade.editFolder).toHaveBeenCalledWith(
+        jasmine.objectContaining({ id: 'activeId', name: 'newFolderName' })
+      );
     });
-
   });
 
   describe('submitButtonIsEnabled', () => {
-
     it('should return false if input is null or only empty/whitespace', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       var test1 = component.submitButtonIsEnabled(null);
-      var test2 = component.submitButtonIsEnabled("");
-      var test3 = component.submitButtonIsEnabled("            ");
+      var test2 = component.submitButtonIsEnabled('');
+      var test3 = component.submitButtonIsEnabled('            ');
 
       expect(test1).toEqual(false);
       expect(test2).toEqual(false);
@@ -1166,10 +1118,10 @@ describe('ItemLibraryComponent', () => {
     it('should return true if input is not null or not only empty/whitespace', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-      var test1 = component.submitButtonIsEnabled("null");
-      var test2 = component.submitButtonIsEnabled("____");
-      var test3 = component.submitButtonIsEnabled(" name trim front");
-      var test4 = component.submitButtonIsEnabled("name trim end     ");
+      var test1 = component.submitButtonIsEnabled('null');
+      var test2 = component.submitButtonIsEnabled('____');
+      var test3 = component.submitButtonIsEnabled(' name trim front');
+      var test4 = component.submitButtonIsEnabled('name trim end     ');
 
       expect(test1).toEqual(true);
       expect(test2).toEqual(true);
@@ -1179,25 +1131,24 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('modalCallback', () => {
-
     it('should call upsert with the past in data type, input and action to true if data.action equals "edit', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.upsert = jasmine.createSpy('upsert');
       component.modal = <any>{
         instance: {
-          hide() { }
-        }
-      }
+          hide() {},
+        },
+      };
       const dataSub = {
-        type: "test type",
-        input: "test Input",
-        action: "edit"
-      }
+        type: 'test type',
+        input: 'test Input',
+        action: 'edit',
+      };
 
       component.modalCallback(dataSub);
 
-      expect(component.upsert).toHaveBeenCalledWith("test type", "test Input", true);
+      expect(component.upsert).toHaveBeenCalledWith('test type', 'test Input', true);
     });
 
     it('should call upsert with the past in data type, input and action to false if data.action doesnt equal "edit', () => {
@@ -1206,18 +1157,18 @@ describe('ItemLibraryComponent', () => {
       component.upsert = jasmine.createSpy('upsert');
       component.modal = <any>{
         instance: {
-          hide() { }
-        }
-      }
+          hide() {},
+        },
+      };
       const dataSub = {
-        type: "test type",
-        input: "test Input",
-        action: "not edit"
-      }
+        type: 'test type',
+        input: 'test Input',
+        action: 'not edit',
+      };
 
       component.modalCallback(dataSub);
 
-      expect(component.upsert).toHaveBeenCalledWith("test type", "test Input", false);
+      expect(component.upsert).toHaveBeenCalledWith('test type', 'test Input', false);
     });
 
     it('should call the modal instance hide method', () => {
@@ -1225,14 +1176,14 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.modal = <any>{
         instance: {
-          hide() { }
-        }
-      }
+          hide() {},
+        },
+      };
       const dataSub = {
-        type: "test type",
-        input: "test Input",
-        action: "edit"
-      }
+        type: 'test type',
+        input: 'test Input',
+        action: 'edit',
+      };
       component.modal.instance.hide = jasmine.createSpy('hide');
 
       component.modalCallback(dataSub);
@@ -1242,7 +1193,6 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('addItem', () => {
-
     it('should set isBenignClick to true', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
@@ -1260,15 +1210,14 @@ describe('ItemLibraryComponent', () => {
 
       component.addItem('folder');
 
-      expect(component.modalParameters.action).toEqual("create");
-      expect(component.modalParameters.type).toEqual("folder");
-      expect(component.modalParameters.title).toEqual("itemManager.addNewFolder");
-      expect(component.modalParameters.label).toEqual("itemManager.folderName");
-      expect(component.modalParameters.placeholder).toEqual("itemManager.folderName");
-      expect(component.modalParameters.cancel).toEqual("cancel");
-      expect(component.modalParameters.submit).toEqual("itemManager.addFolder");
+      expect(component.modalParameters.action).toEqual('create');
+      expect(component.modalParameters.type).toEqual('folder');
+      expect(component.modalParameters.title).toEqual('itemManager.addNewFolder');
+      expect(component.modalParameters.label).toEqual('itemManager.folderName');
+      expect(component.modalParameters.placeholder).toEqual('itemManager.folderName');
+      expect(component.modalParameters.cancel).toEqual('cancel');
+      expect(component.modalParameters.submit).toEqual('itemManager.addFolder');
       expect(component.modalParameters.sender).toEqual(component);
-
     });
 
     it('should set the modal parameters for an itemList if itemType passed in is "itemList', () => {
@@ -1278,13 +1227,13 @@ describe('ItemLibraryComponent', () => {
 
       component.addItem('itemList');
 
-      expect(component.modalParameters.action).toEqual("create");
-      expect(component.modalParameters.type).toEqual("itemList");
-      expect(component.modalParameters.title).toEqual("itemManager.addNewItemList");
-      expect(component.modalParameters.label).toEqual("itemManager.itemListName");
-      expect(component.modalParameters.placeholder).toEqual("itemManager.itemListName");
-      expect(component.modalParameters.cancel).toEqual("cancel");
-      expect(component.modalParameters.submit).toEqual("itemManager.addItemList");
+      expect(component.modalParameters.action).toEqual('create');
+      expect(component.modalParameters.type).toEqual('itemList');
+      expect(component.modalParameters.title).toEqual('itemManager.addNewItemList');
+      expect(component.modalParameters.label).toEqual('itemManager.itemListName');
+      expect(component.modalParameters.placeholder).toEqual('itemManager.itemListName');
+      expect(component.modalParameters.cancel).toEqual('cancel');
+      expect(component.modalParameters.submit).toEqual('itemManager.addItemList');
       expect(component.modalParameters.sender).toEqual(component);
     });
 
@@ -1300,7 +1249,6 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('editItem', () => {
-
     it('should set isBenignClick to true', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
@@ -1314,8 +1262,8 @@ describe('ItemLibraryComponent', () => {
     it('should set the modal parameter input to the active elementName', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-      spyOn(component, 'getActiveElementName').and.returnValue("7896441");
-      spyOn(component, 'getActiveElementType').and.returnValue("folder");
+      spyOn(component, 'getActiveElementName').and.returnValue('7896441');
+      spyOn(component, 'getActiveElementType').and.returnValue('folder');
 
       component.editItem();
 
@@ -1325,36 +1273,34 @@ describe('ItemLibraryComponent', () => {
     it('the modal parameters for editing a folder if the active itemType is "folder"', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-      spyOn(component, 'getActiveElementName').and.returnValue("7896441");
-      spyOn(component, 'getActiveElementType').and.returnValue("folder");
+      spyOn(component, 'getActiveElementName').and.returnValue('7896441');
+      spyOn(component, 'getActiveElementType').and.returnValue('folder');
 
       component.editItem();
 
-      expect(component.modalParameters.action).toEqual("edit");
-      expect(component.modalParameters.type).toEqual("folder");
-      expect(component.modalParameters.title).toEqual("itemManager.editFolderName");
-      expect(component.modalParameters.label).toEqual("itemManager.folderName");
-      expect(component.modalParameters.cancel).toEqual("cancel");
-      expect(component.modalParameters.submit).toEqual("itemManager.editFolder");
+      expect(component.modalParameters.action).toEqual('edit');
+      expect(component.modalParameters.type).toEqual('folder');
+      expect(component.modalParameters.title).toEqual('itemManager.editFolderName');
+      expect(component.modalParameters.label).toEqual('itemManager.folderName');
+      expect(component.modalParameters.cancel).toEqual('cancel');
+      expect(component.modalParameters.submit).toEqual('itemManager.editFolder');
       expect(component.modalParameters.sender).toEqual(component);
-
-
     });
 
     it('the modal parameters for editing an itemList if the active itemType is "itemList"', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-      spyOn(component, 'getActiveElementName').and.returnValue("7896441");
-      spyOn(component, 'getActiveElementType').and.returnValue("itemList");
+      spyOn(component, 'getActiveElementName').and.returnValue('7896441');
+      spyOn(component, 'getActiveElementType').and.returnValue('itemList');
 
       component.editItem();
 
-      expect(component.modalParameters.action).toEqual("edit");
-      expect(component.modalParameters.type).toEqual("itemList");
-      expect(component.modalParameters.title).toEqual("itemManager.editItemListName");
-      expect(component.modalParameters.label).toEqual("itemManager.itemListName");
-      expect(component.modalParameters.cancel).toEqual("cancel");
-      expect(component.modalParameters.submit).toEqual("itemManager.editItemList");
+      expect(component.modalParameters.action).toEqual('edit');
+      expect(component.modalParameters.type).toEqual('itemList');
+      expect(component.modalParameters.title).toEqual('itemManager.editItemListName');
+      expect(component.modalParameters.label).toEqual('itemManager.itemListName');
+      expect(component.modalParameters.cancel).toEqual('cancel');
+      expect(component.modalParameters.submit).toEqual('itemManager.editItemList');
       expect(component.modalParameters.sender).toEqual(component);
     });
   });
@@ -1418,13 +1364,14 @@ describe('ItemLibraryComponent', () => {
       component.clearSelectedItem();
       fixture.detectChanges();
 
-      const contentComponent = fixture.debugElement.query(By.directive(ContentPaneComponent)).injector.get(ContentPaneComponent);
+      const contentComponent = fixture.debugElement
+        .query(By.directive(ContentPaneComponent))
+        .injector.get(ContentPaneComponent);
       expect(contentComponent.activeElement).toBeUndefined();
     });
-  })
+  });
 
   describe('populateNavItems', () => {
-
     it('should call itemManagerFacade.setHeader passing an empty string ', fakeAsync(() => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
 
@@ -1438,7 +1385,6 @@ describe('ItemLibraryComponent', () => {
       component.populateNavItems(mockFolderInfo);
 
       expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('');
-
     }));
 
     it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
@@ -1464,8 +1410,7 @@ describe('ItemLibraryComponent', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
 
-      expect(component.importFiles).toThrowError("Method not implemented.")
-
+      expect(component.importFiles).toThrowError('Method not implemented.');
     });
   });
 });

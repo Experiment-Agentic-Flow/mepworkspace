@@ -13,7 +13,7 @@ describe('BomListGridColumnDefinition', () => {
     });
   });
 
-  describe('configure bom list grid columns', () => {
+  describe('configure BOM list grid columns', () => {
     const cases = [
       {
         propertyName: 'bomName',
@@ -35,10 +35,10 @@ describe('BomListGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'sourceType',
+        propertyName: 'applicationName',
         expected: {
           allowResizing: false,
-          dataField: 'sourceType',
+          dataField: 'applicationName',
           cssClass: 'read-only-cell',
         },
       },

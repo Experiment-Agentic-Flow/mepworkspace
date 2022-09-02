@@ -25,7 +25,7 @@ import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/op
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { DialogFnsType } from '@hcworkspace/shared/util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-item-manager-item-list',

@@ -17,6 +17,7 @@
         [secondaryButtonTextName]="t('close')"
         [primaryButtonEnableState]="isPrimaryButtonEnabled"
         (secondaryMethod)="closeWindow()"
+        (primaryMethod)="closeWindowByPlacing()"
         [boundObjectName]="boundObjectName"
         [parsedValue]="parsedValue"
         [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
@@ -24,4 +25,5 @@
       ></hcworkspace-ok-cancel-buttons>
     </div>
   </div>
+  <mep-insights-reconsider [consent]="consent"></mep-insights-reconsider>
 </ng-container>

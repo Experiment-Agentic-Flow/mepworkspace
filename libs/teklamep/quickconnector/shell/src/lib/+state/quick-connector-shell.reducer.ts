@@ -20,7 +20,7 @@ import {
   export interface SolutionsState {
     solutions: NodeSolution[];
     selectedSolution: NodeSolution;
-    showSolutionsLoadingScreen: boolean;
+    showRetrievingSolutionsLoading: boolean;
   }
   
   /**
@@ -52,7 +52,7 @@ import {
   export const initialSolutionsState: SolutionsState = {
     solutions: [],
     selectedSolution: null,
-    showSolutionsLoadingScreen: false
+    showRetrievingSolutionsLoading: false
   };
   
   /**
@@ -81,7 +81,6 @@ import {
       (state, { solutions }): SolutionsState => ({
         ...state,
         solutions,
-        showSolutionsLoadingScreen: false
       })
     ),
     on(
@@ -92,10 +91,17 @@ import {
       })
     ),
     on(
-      QCActions.error,
-      (state, { error }): SolutionsState => ({
+      QCActions.retrievingSolutionsShowLoadingScreen,
+      (state, { showRetrievingSolutionsLoading }): SolutionsState => ({
         ...state,
-        showSolutionsLoadingScreen: false
+        showRetrievingSolutionsLoading
+      })
+    ),
+    on(
+      QCActions.error,
+      (state): SolutionsState => ({
+        ...state,
+        showRetrievingSolutionsLoading : false
       })
     )
   );
@@ -161,7 +167,7 @@ import {
    */
   export const getShowLoadingScreen = createSelector(
     getSolutionsState,
-    (state: SolutionsState) => state.showSolutionsLoadingScreen
+    (state: SolutionsState) => state.showRetrievingSolutionsLoading
   );
   
   /**

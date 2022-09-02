@@ -38,6 +38,10 @@ export class MockReportsService {
     return of(MockFactory.getMockEmbedReportViewModel());
   }
 
+  public getAlertEmbedReport(): Observable<EmbedReportViewModel> {
+    return of(MockFactory.getMockEmbedReportViewModel());
+  }
+
   public getChildEmbedReport(): Observable<EmbedReportViewModel> {
     return of(MockFactory.getMockEmbedReportViewModel());
   }
@@ -110,5 +114,8 @@ export class MockReportsService {
   public embedPowerBiReport(nativeElement: HTMLElement, config: models.IEmbedConfigurationBase): any {
     const powerBiService = new MockPowerBiService();
     return powerBiService.embed(nativeElement, config);
+  }
+
+  public resetEmbedToken(embedContainer: HTMLElement, newReport: EmbedReportViewModel){
   }
 }

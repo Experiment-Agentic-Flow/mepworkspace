@@ -4,12 +4,12 @@ import { MockDirective, MockService } from 'ng-mocks';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { using } from 'jasmine-test-cases';
 import { RequestConnectionDialogComponent } from './request-connection-dialog.component';
 import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { By } from '@angular/platform-browser';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('RequestConnectionDialogComponent', () => {
   let component: RequestConnectionDialogComponent;
@@ -155,7 +155,7 @@ describe('RequestConnectionDialogComponent', () => {
       component.onSubmitForm();
       fixture.detectChanges();
 
-      expect(dialogRefSpy).toHaveBeenCalledWith(true);
+      expect((dialogRefSpy as jasmine.Spy).calls.argsFor(0)).toEqual([true]);
     });
   });
 

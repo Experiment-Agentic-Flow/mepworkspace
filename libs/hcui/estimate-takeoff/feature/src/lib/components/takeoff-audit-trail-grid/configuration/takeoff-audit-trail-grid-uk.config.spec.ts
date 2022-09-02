@@ -73,7 +73,6 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       'wbs-extended-2',
       'drawingId',
       'countlength',
-      'quantity',
       'attachments',
       'unitPrice',
       'discountMultiplier',

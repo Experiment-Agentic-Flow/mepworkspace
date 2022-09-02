@@ -1,0 +1,417 @@
+@import './styles/variables';
+@import './styles/bootstrap-overrides';
+@import url('https://fonts.googleapis.com/css?family=Open+Sans:600');
+@import './assets/icons/trimble-icons.css';
+@import '@grapecity/wijmo.styles/wijmo.css';
+
+@import './styles/variables';
+@import './styles/bootstrap-overrides';
+@import './styles/devextreme-overrides';
+@import './styles/ngselect-overrides';
+
+@import '../../../assets/shared/icons/trimble-icons.scss';
+@import '../../../trimbleStyles/ng-bootstrap-overrides/_tooltips.scss';
+@import '../../../trimbleStyles/font.scss';
+@import '../../../trimbleStyles/buttons.scss';
+@import '../../../trimbleStyles/inputs.scss';
+
+.ticksheetItemSelect.ng-dropdown-panel {
+  width: auto !important;
+}
+
+html,
+body {
+  color: $trimble_gray;
+  background-color: $honey_bg;
+  font-family: $primary-font;
+  font-size: $font-size-regular;
+}
+
+input {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
+
+/* CUSTOM */
+
+.disableSelection {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  outline: 0;
+}
+
+/* START - Pure CSS Icon Button */
+.icon-button {
+  font-size: 2em;
+  height: 2em;
+  width: 2em;
+  color: #7b7a86;
+  cursor: pointer;
+}
+/* Commented out to allow button to disable hover circle
+.icon-button:hover {
+  background-color: rgb(23, 125, 134, 0.15);
+  border-radius: 50%;
+}*/
+/* END - Pure CSS Icon Button */
+
+/* TODO: (ED - 060319)  I think the below were just copied from HCUI.  Which ones are actually needed? */
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  z-index: 100010;
+  width: 98%;
+}
+
+.btn-close {
+  width: 25px;
+  height: 25px;
+  padding: 5px;
+}
+
+.redStroke svg > g > path {
+  stroke: red !important;
+}
+
+.blueStroke svg > g > path {
+  stroke: blue !important;
+}
+
+.greenStroke svg > g > path {
+  stroke: green !important;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.grey-background {
+  background-color: $gray_half;
+}
+
+.grid-yellow-background {
+  background-color: $grid_light_yellow_bg;
+}
+
+.fab-dark-grey {
+  background-color: $trimble_gray;
+  color: $white;
+}
+
+.total-text {
+  color: $green_light;
+}
+
+.active {
+  border-bottom: 2px solid $blue_light;
+  color: $blue_light;
+  border-radius: 0;
+}
+
+/* Fixed positioning classes */
+/* Used primarily on the takeoff canvas to float action bars and panels*/
+
+/* Drawing Select and scale change inside app header */
+.fixed-top-left-header {
+  position: fixed;
+  top: 2px;
+  left: 70px;
+  z-index: 10010;
+  width: 450px;
+}
+
+.fixed-top-center-header {
+  position: fixed;
+  top: 5px;
+  right: 45%;
+  z-index: 10001;
+  color: #fff;
+}
+
+/* Ticksheet collapse caret */
+.fixed-collapse-caret {
+  position: fixed;
+  top: 50px;
+  left: 450px;
+  z-index: 10001;
+}
+
+.fixed-expand-caret {
+  position: fixed;
+  top: 50px;
+  left: 0;
+  z-index: 10001;
+}
+
+/* Ticksheet and initial drawing scale */
+.fixed-left-panel {
+  position: fixed;
+  width: 450px;
+  top: 50px;
+  left: 0;
+  z-index: 10001;
+}
+
+/* external and single use toolbar  */
+.fixed-top-middle {
+  position: fixed;
+  top: 50px;
+  left: 625px;
+  z-index: 10001;
+}
+
+/* external and single use toolbar  */
+.fixed-top-right {
+  position: fixed;
+  top: 50px;
+  right: 10px;
+  z-index: 10001;
+}
+
+/* toolbar, labor/material and next button */
+.fixed-bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 10005;
+  width: 100%;
+  max-width: 100%;
+}
+
+.fixed-bottom-left-panel {
+  position: fixed;
+  bottom: 125px;
+  left: 450px;
+  z-index: 10001;
+}
+
+.white-bg {
+  background-color: $white;
+}
+
+.w-80 {
+  min-width: 80%;
+}
+
+.h-90 {
+  min-height: 90%;
+}
+
+.narrow {
+  width: 100px;
+}
+
+.midwidth {
+  width: 175px;
+}
+
+.wide {
+  width: 250px;
+}
+
+.wj-row {
+  .wj-cell {
+    background: #ffffff;
+  }
+}
+
+.wj-cell.wj-header {
+  background: #f3f3f7;
+  font-weight: 600;
+  color: #363545;
+}
+
+.wj-rowheaders {
+  .wj-cell.wj-header {
+    padding: 0px;
+    background: #ffffff;
+  }
+}
+
+.wj-cell {
+  padding: 7px;
+}
+
+.ctx-menu {
+  padding: 10px 0px;
+  min-width: 194;
+}
+
+.ctx-menu .wj-listbox-item {
+  padding: 4px 12px;
+  color: #363545;
+  font-family: 'Open Sans';
+  font-size: 14px;
+  line-height: 19px;
+  height: 26.38px;
+  /* width adjusting dynamically */
+  /* width: 292px; */
+}
+
+.ctx-menu .wj-state-selected {
+  background-color: #cfe1ee;
+}
+
+.wj-listbox {
+  overflow-x: hidden;
+}
+
+.wj-colheaders {
+  .wj-cell.wj-header {
+    padding: 0px;
+  }
+  div {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+  }
+}
+
+.scroll-box::-webkit-scrollbar,
+.scroll-box::-webkit-scrollbar-thumb {
+  width: 8px;
+  border-radius: 13px;
+}
+
+.scroll-box::-webkit-scrollbar-thumb {
+  box-shadow: inset 0 0 0 8px;
+}
+
+.scroll-box:hover {
+  color: rgba(0, 0, 0, 0.3);
+}
+
+.scroll-box {
+  border-radius: 3px;
+  overflow: auto;
+  color: rgba(0, 0, 0, 0);
+  transition: color .3s ease;
+}
+
+// File Uploader Styles (Made for Drawings page)
+#drawing-list {
+  background-color: $col_gray_half;
+  padding-top: 16px;
+}
+
+#drawing-list .dx-item.dx-list-item {
+  background-color: white;
+  &:hover {
+    background-color: #fffae3;
+  }
+}
+
+#drawing-list .row.editing {
+  margin: -15px;
+  padding: 15px 0;
+  background-color: #fffae3;
+}
+
+#drawing-list .dx-item.dx-list-item {
+  background-color: white;
+}
+
+#drawing-list .dx-scrollable-wrapper {
+  box-shadow: 0 -1px 0 0 #e2e2e7;
+}
+
+#drawing-list .dx-list-item-ghost-reordering {
+  height: 0px;
+  border: none;
+  overflow: visible;
+  padding: 0;
+
+  & .row-holder {
+    padding: 10px 0;
+    margin-top: 104px;
+    border-top: 1px solid $col_gray_1;
+    border-bottom: 1px solid $col_gray_1;
+    background-color: #fffae3;
+    height: 124px;
+  }
+}
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 1500;
+  width: 100%;
+  height: 72px;
+  background-color: white;
+  box-shadow: 1px -1px 2px 0 rgba(174, 174, 182, 0.5);
+  display: flex;
+}
+
+.footer .next-button {
+  padding: 16px 24px;
+  margin-left: auto;
+  &:focus {
+    box-shadow: none;
+  }
+}
+
+/* Busy Spinner */
+.mep-busy-background {
+  top: 0px;
+  left: 0px;
+  bottom: 0px;
+  right: 0px;
+  position: fixed;
+  background-color: #eeeeee;
+  opacity: 0.4;
+  z-index: 10000;
+}
+
+.mep-busy-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  bottom: 5px;
+  right: 5px;
+  z-index: 10001;
+  background-image: url('/assets/images/yellowSpinner.gif');
+  background-repeat: no-repeat;
+  background-position-x: 50%;
+  background-size: contain;
+  max-height: 96px;
+  max-width: 96px;
+  transform: translate(-50%, -50%);
+}
+
+.mep-spinner {
+  position: absolute;
+  z-index: 10001;
+  max-height: 96px;
+  max-width: 96px;
+}
+.mep-spinner div {
+  display: inline-block;
+  border: 6px solid $col_blue;
+  border-radius: 50%;
+  animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  border-color: $col_blue transparent transparent transparent;
+}
+.mep-spinner div:nth-child(1) {
+  animation-delay: -0.45s;
+}
+.mep-spinner div:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.mep-spinner div:nth-child(3) {
+  animation-delay: -0.15s;
+}
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

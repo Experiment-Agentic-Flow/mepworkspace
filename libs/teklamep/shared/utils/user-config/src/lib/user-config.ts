@@ -17,20 +17,15 @@ export enum OpenMode {
   ForEquipment = 'forequipment',
 }
 
-export enum Discipline {
-  /// Piping
-  Piping = 'Piping',
-  /// Ventilation
-  Ventilation = 'Ventilation',
-}
-
 @Injectable()
 export class UserConfig {
   private static readonly stringEmpty = '';
   private static readonly wpfDisciplineUrlParam = 'discipline';
+  private static readonly wpfShapeUrlParam = 'shape';
 
   private static openMode: string = OpenMode.ForFittings.toString();
-  private static discipline: string = Discipline.Piping.toString();
+  private static discipline: string = UserConfig.stringEmpty;
+  private static shape: string = UserConfig.stringEmpty;
   private static editTrimbleId = UserConfig.stringEmpty;
   private static preselectedProductType = UserConfig.stringEmpty;
   private static preselectedComponentGroup = UserConfig.stringEmpty;
@@ -38,9 +33,27 @@ export class UserConfig {
   private static protractorAccessToken = UserConfig.stringEmpty;
   private static accessToken = UserConfig.stringEmpty;
   private static featureFlags: Record<string, boolean> = {};
+  private static commonProperties: Record<string, string> = {};
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
   private static isDisciplineGiven: boolean = false;
+  private static isShapeGiven: boolean = false;
+  private static isEditMode: boolean = false;
+  private static consent = UserConfig.stringEmpty;
+  private static content = UserConfig.stringEmpty;
+  private static preselectedDiscipline = UserConfig.stringEmpty;
+  private static possibleCommonProperties = [
+    'productType',
+    'type',
+    'productLine',
+    'manufacturerName',
+    'diameter1Description',
+    'diameter1',
+    'diameter2Description',
+    'diameter2',
+    'diameter3Description',
+    'diameter3',
+  ];
 
   public static showBendablePipes = 'ShowBendablePipes';
 
@@ -60,6 +73,10 @@ export class UserConfig {
     return UserConfig.discipline;
   }
 
+  static get Shape(): string {
+    return UserConfig.shape;
+  }
+
   static get PreselectedProductType(): string {
     return UserConfig.preselectedProductType;
   }
@@ -72,8 +89,44 @@ export class UserConfig {
     return UserConfig.featureFlags;
   }
 
+  static get CommonProperties() {
+    return UserConfig.commonProperties;
+  }
+
+  static get IsEditMode(): boolean {
+    return UserConfig.isEditMode;
+  }
+
+  static get Consent(): string {
+    return UserConfig.consent;
+  }
+
+  static set Consent(consent: string) {
+    UserConfig.consent = consent;
+  }
+
+  static get Content(): string {
+    return UserConfig.content;
+  }
+
+  static set Content(content: string) {
+    UserConfig.content = content;
+  }
+
+  static get PreselectedDiscipline(): string {
+    return UserConfig.preselectedDiscipline;
+  }
+
+  static set PreselectedDiscipline(discipline: string) {
+    UserConfig.preselectedDiscipline = discipline;
+  }
+
   static get AccessToken(): string {
     return UserConfig.accessToken;
+  }
+
+  static set AccessToken(accessToken: string) {
+    UserConfig.accessToken = accessToken;
   }
 
   static get InputObjectName(): string {
@@ -86,6 +139,10 @@ export class UserConfig {
 
   static get IsDisciplineGiven(): boolean {
     return UserConfig.isDisciplineGiven;
+  }
+
+  static get IsShapeGiven(): boolean {
+    return UserConfig.isShapeGiven;
   }
 
   static resetEditTrimbleId() {
@@ -107,6 +164,8 @@ export class UserConfig {
     } else {
       this.initializeParameters();
     }
+    this.mapCommonPropertiesProductType();
+
     return this.resultBoundObjectName;
   }
 
@@ -122,6 +181,7 @@ export class UserConfig {
     const openMode = 'openmode';
     const preselectedProductType = 'producttype';
     const preselectedComponentGroup = 'componentgroup';
+    const editmode = 'editmode';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
@@ -151,10 +211,50 @@ export class UserConfig {
 
     this.discipline = this.isDisciplineGiven
       ? params.searchParams.get(this.wpfDisciplineUrlParam).toString().toLowerCase()
-      : Discipline.Piping.toLowerCase();
+      : undefined;
+
+    this.isShapeGiven = !!params.searchParams.get(this.wpfShapeUrlParam);
+
+    this.shape = this.isShapeGiven
+      ? params.searchParams.get(this.wpfShapeUrlParam).toString().toLowerCase()
+      : undefined;
+
+    this.commonProperties = {};
+
+    for (const property of this.possibleCommonProperties) {
+      if (params.searchParams.get(property)) {
+        this.commonProperties[property] = params.searchParams.get(property);
+      }
+    }
+
+    this.featureFlags = {};
+
+    this.isEditMode = params.searchParams.get(editmode) === 'true';
+
+    this.consent = 'false';
+
+    this.content = undefined;
+
+    this.preselectedDiscipline = undefined;
 
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
+    }
+  }
+
+  /**
+   * maps common properties product type
+   */
+  private static mapCommonPropertiesProductType() {
+    for (const [key, _] of Object.entries(this.commonProperties)) {
+      const property = this.commonProperties[key].toLowerCase();
+      if (key === 'productType') {
+        if (property.includes('elbow')) {
+          this.commonProperties[key] = 'elbow';
+        } else if (property.includes('reducer')) {
+          this.commonProperties[key] = 'reducer';
+        }
+      }
     }
   }
 
@@ -167,8 +267,13 @@ export class UserConfig {
     const wpfOpenModeUrlParam = 'openMode';
     const wpfResultBoundObjectName = 'resultBoundObjectName';
     const wpfFeatureFlags = 'featureFlags';
+    const wpfCommonProperties = 'commonProperties';
+    const wpfIsEditMode = 'isEditMode';
     const preselectedProductType = 'preselectedProductType';
     const preselectedComponentGroup = 'preselectedComponentGroup';
+    const wpfDataCollectionConsent = 'consent';
+    const wpfContentJson = 'contentJson';
+    const wpfPreselectedDiscipline = 'preselectedDiscipline';
 
     this.openMode =
       window[this.inputObjectName][wpfOpenModeUrlParam] && window[this.inputObjectName][wpfOpenModeUrlParam].toString()
@@ -181,7 +286,15 @@ export class UserConfig {
 
     this.discipline = this.isDisciplineGiven
       ? window[this.inputObjectName][this.wpfDisciplineUrlParam].toString().toLowerCase()
-      : Discipline.Piping.toLowerCase();
+      : undefined;
+
+    this.isShapeGiven =
+      !!window[this.inputObjectName][this.wpfShapeUrlParam] &&
+      !!window[this.inputObjectName][this.wpfShapeUrlParam].toString();
+
+    this.shape = this.isShapeGiven
+      ? window[this.InputObjectName][this.wpfShapeUrlParam].toString().toLowerCase()
+      : undefined;
 
     this.accessToken = window[this.inputObjectName][wpfAccessToken]
       ? window[this.inputObjectName][wpfAccessToken]
@@ -206,6 +319,24 @@ export class UserConfig {
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
       : {};
+
+    this.commonProperties = window[this.inputObjectName][wpfCommonProperties]
+      ? JSON.parse(window[this.inputObjectName][wpfCommonProperties])
+      : {};
+
+    this.isEditMode = window[this.inputObjectName][wpfIsEditMode] ? window[this.inputObjectName][wpfIsEditMode] : false;
+
+    this.consent = window[this.inputObjectName][wpfDataCollectionConsent]
+      ? window[this.inputObjectName][wpfDataCollectionConsent]
+      : this.stringEmpty;
+
+    this.content = window[this.InputObjectName][wpfContentJson]
+      ? window[this.InputObjectName][wpfContentJson]
+      : undefined;
+
+    this.preselectedDiscipline = window[this.InputObjectName][wpfPreselectedDiscipline]
+      ? window[this.InputObjectName][wpfPreselectedDiscipline]
+      : undefined;
   }
 
   /**

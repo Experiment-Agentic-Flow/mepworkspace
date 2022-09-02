@@ -1,0 +1,20 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.previous-order-selection,
+.order-navigation-label,
+.next-order-selection {
+  font-size: 15px;
+  font-weight: bold;
+  height: 32px;
+  padding-top: 6px;
+}
+
+.btn-link {
+  &:hover,
+  &:focus,
+  &.focus {
+    cursor: pointer;
+    border: none;
+    color: $col_trimble_gray;
+  }
+}

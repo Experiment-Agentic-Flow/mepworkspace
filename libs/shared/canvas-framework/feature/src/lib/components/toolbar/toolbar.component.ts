@@ -7,6 +7,7 @@ import { StateService } from '../../application-services/state.service';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
+import { LegendProcessor } from '../../services/legend.processor';
 
 @Component({
   selector: 'canvas-toolbar',
@@ -31,6 +32,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   constructor(
     private hotkeysService: HotkeysService,
     private activeCanvasService: ActiveCanvasService,
+    private legendProcessor: LegendProcessor,
     private stateService: StateService,
     private translocoService: TranslocoService
   ) {}
@@ -76,6 +78,13 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
           tool.state = value;
         }
       });
+    });
+
+    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((activeDrawing) => {
+      const legendTool = this.tools.find((tool) => tool.command === COMMAND.toggleLegend);
+      if (legendTool) {
+        legendTool.state = this.legendProcessor.isLegendActive(activeDrawing);
+      }
     });
 
     this.activeCanvasService.pointText$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
@@ -152,7 +161,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   disableTool(tool: CanvasCommand) {
-    return [CANVAS_OBJECT_GROUP_TYPE.dimensionLine].includes(tool?.tool?.name) && this.isIsometric;
+    return [CANVAS_OBJECT_GROUP_TYPE.dimensionLine as string].includes(tool?.tool?.name) && this.isIsometric;
   }
 
   ngOnDestroy() {

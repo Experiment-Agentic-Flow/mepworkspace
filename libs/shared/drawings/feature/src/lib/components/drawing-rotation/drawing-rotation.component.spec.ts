@@ -3,7 +3,7 @@ import { DrawingRotationComponent } from './drawing-rotation.component';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent, DxCheckBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent, DxCheckBoxTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { Input, Directive } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';

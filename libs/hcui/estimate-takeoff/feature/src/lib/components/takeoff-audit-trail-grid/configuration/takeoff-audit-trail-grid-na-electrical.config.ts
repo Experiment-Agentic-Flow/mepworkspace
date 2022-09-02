@@ -34,7 +34,6 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantityCountLength,
-      this.columnDefinitions.quantity,
       this.columnDefinitions.attachments,
       this.columnDefinitions.price,
       this.columnDefinitions.discountMultiplier,
@@ -68,6 +67,10 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       {
         key: Catalog.CustomAssembly,
         translation: this.translocoService.translate(`source.${Catalog.CustomAssembly}`),
+      },
+      {
+        key: Catalog.AssemblyLibrary,
+        translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
     ];
     return sourceFilterValues;

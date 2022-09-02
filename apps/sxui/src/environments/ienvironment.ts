@@ -25,6 +25,7 @@ export interface IEnvironment {
   readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly logRocketKey: string;
+  readonly procurementOrderURI: string;
   readonly productId: string;
   readonly production: boolean;
   readonly redirectUrl: string;
@@ -61,6 +62,7 @@ export class IEnvironmentTest implements IEnvironment {
   loggerURI = null;
   logoutUrl = null;
   logRocketKey = null;
+  procurementOrderURI = null;
   productId = null;
   production = null;
   redirectUrl = null;

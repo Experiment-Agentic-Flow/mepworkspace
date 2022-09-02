@@ -9,10 +9,10 @@ import { StateService } from '../../application-services/state.service';
 import { EMPTY, of, Subject } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, Routes } from '@angular/router';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { DxTooltipModule } from 'devextreme-angular';
 import { DistributorsSelectComponent } from '@hcworkspace/shared/content/distributor/management/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 class StubComponent {}
 
@@ -50,7 +50,7 @@ describe('PriceSettingsComponent', () => {
           PriceSettingsComponent,
           MockComponent(DistributorsSelectComponent),
           MockDirective(BusyDirective),
-          MockComponent(SpinnerDirective),
+          MockDirective(SpinnerDirective),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

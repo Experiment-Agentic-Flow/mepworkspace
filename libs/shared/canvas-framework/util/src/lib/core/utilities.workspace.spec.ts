@@ -1,4 +1,5 @@
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
@@ -18,6 +19,11 @@ describe('WorkspaceUtil', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOn(annotationObjectInfo, 'getAbsoluteCoords').and.returnValue({ left: 34, top: 56 });
     spyOn(annotationObjectInfo, 'getAbsoluteCoordsOffset').and.returnValue({ left: 78, top: 91 });
+    spyOn(annotationObjectInfo, 'isWorkspace').and.callFake((annotation) => {
+      return annotation.groupType === 'rectangleWorkspace' || annotation.groupType === 'polygonWorkspace'
+        ? true
+        : false;
+    });
 
     workspaceUtil = new WorkspaceUtil(annotationObjectInfo);
 
@@ -92,9 +98,11 @@ describe('WorkspaceUtil', () => {
         return { left: annotation.left, top: annotation.top };
       });
 
+      const isPointInPolygonSpy = spyOn(Calculate, 'isPointInPolygon').and.returnValue(true);
       const areInside = workspaceUtil.areAnnotationsInWorkspace(annotations, workspace);
 
       expect(areInside).toBe(true);
+      expect(isPointInPolygonSpy).toHaveBeenCalled();
     });
 
     it('should return true if groupType="connectedLine" and first and last point are in polygon', function () {
@@ -462,6 +470,36 @@ describe('WorkspaceUtil', () => {
       expect([...modifiedAnnotations]).toEqual([workspace, rectangleWorkspace]);
       expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([], {});
       expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([], null);
+    });
+  });
+
+  describe('getWorkspaceForAnnotation', () => {
+    it('should return undefined if are not workspaces on active canvas', () => {
+      const workspace = workspaceUtil.getWorkspaceForAnnotation({} as fabric.Object);
+
+      expect(workspace).toBeFalsy();
+    });
+
+    it('should return undefined if the annotation is not inside of workspaces', () => {
+      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
+
+      spyOn(workspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(false);
+
+      const workspace = workspaceUtil.getWorkspaceForAnnotation({} as fabric.Object);
+
+      expect(workspace).toBeFalsy();
+    });
+
+    it('should return workspace if the annotation is inside of workspace', () => {
+      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace() as any;
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([polygonWorkspace]);
+
+      spyOn(workspaceUtil, 'areAnnotationsInWorkspace').and.returnValue(true);
+
+      const workspace = workspaceUtil.getWorkspaceForAnnotation({} as fabric.Object);
+
+      expect(workspace).toEqual(polygonWorkspace);
     });
   });
 });

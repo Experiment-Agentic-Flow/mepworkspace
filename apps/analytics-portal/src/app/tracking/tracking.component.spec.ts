@@ -31,17 +31,17 @@ class SafeHtmlPipe implements PipeTransform {
 }
 
 class MockAuthService {
-  public get accountCreateDate() {
-    const date = new Date();
-    return date.getTime();
-  }
-
   userId = 'userId';
   userName = 'userName';
   emailAddress = 'emailAddress';
   firstName = 'firstName';
   lastName = 'lastName';
   accountName = 'accountName';
+
+  public get accountCreateDate() {
+    const date = new Date();
+    return date.getTime();
+  }
 }
 
 describe('TrackingComponent', () => {

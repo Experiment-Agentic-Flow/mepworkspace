@@ -1,48 +1,32 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
-import { DrawingsService } from '@hcworkspace/shared/drawings/data-access';
-import { ToastService } from '@hcworkspace/utils-common';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { cold } from 'jasmine-marbles';
-import { of, throwError } from 'rxjs';
-import { DrawingViewerStore } from './drawing-viewer.component.store';
-import { Store } from '@ngrx/store';
+import { Observable, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
+import { DrawingViewerStore } from './drawing-viewer.component.store';
 
 describe('DrawingViewerStore', () => {
   let annotationsServiceStub: AnnotationsService = <any>{
-    loadAnnotationsForDrawing(drawingId) { },
+    loadAnnotationsForDrawing() {},
   };
 
   let stateServiceStub: StateService = <any>{
-    getDrawingsForEstimate(estimateId) { }
+    getDrawingsForEstimate(): Observable<any> {
+      return of([<Drawing>{ id: 'test-drawing' }]);
+    },
+    allDrawings$: of()
   };
 
-  let drawingsServiceStub: DrawingsService = <any>{
-    getDrawingsForEstimate(estimateId) { }
-  };
-
-  const toastServiceStub = <any>{
-    error() { },
-  };
-  class MockStore {
-    public select(obj) {
-      return of({ drawingsList: [{ id: 'test' }] })
-    }
-  }
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         DrawingViewerStore,
         { provide: AnnotationsService, useFactory: () => annotationsServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: DrawingsService, useFactory: () => drawingsServiceStub },
-        { provide: Store, useClass: MockStore },
-        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub }
       ],
     });
-    spyOn(DrawingViewerStore.prototype, 'select').and.returnValue(of());
   });
 
   it('should be created', () => {
@@ -50,68 +34,51 @@ describe('DrawingViewerStore', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('loadDrawingsForEstimate', () => {
-    it('should return drawings list ', () => {
-      const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
+  describe('selectors', () => {
+    it('selectedDrawingId$ should return selectedDrawingId from state', (done) => {
+      const drawingViewerStore: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.setState(<any>{ selectedDrawingId: null });
 
-      const stateService: StateService = TestBed.inject(StateService);
-      const serviceSpy = spyOn(stateService, 'getDrawingsForEstimate').and.returnValue(of<any>([{ id: 'A' }, { id: 'B' }]));
+      const selectedDrawingId = 'test';
+      drawingViewerStore.setState(<any>{ selectedDrawingId: 'test' });
 
-      service.loadDrawingsForEstimate('test')
-      expect(serviceSpy).toHaveBeenCalled();
+      drawingViewerStore.selectedDrawingId$.subscribe((drawingId) => {
+        expect(drawingId).toEqual(selectedDrawingId);
+        done();
+      });
     });
 
-    it('should throw an error when service fails', () => {
-      const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
+    it('selectedDrawing$ should return selectedDrawing from state', (done) => {
+      const stateService = TestBed.inject(StateService);
+      stateService.allDrawings$ = of([{ id: 'test' }] as Drawing[]);
 
-      const stateService: StateService = TestBed.inject(StateService);
-      const serviceSpy = spyOn(stateService, 'getDrawingsForEstimate').and.returnValue(of<any>(throwError('error')));
+      const selectedDrawing = <any>{ id: 'test' };
+      const drawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.setState(<any>{ selectedDrawing: null });
 
-      service.loadDrawingsForEstimate('test')
-      expect(serviceSpy).toHaveBeenCalled();
-    });
+      drawingViewerStore.setState(<any>{
+        selectedDrawing: selectedDrawing,
+        selectedDrawingId: 'test',
+      });
 
-    it('should call error from toast service', () => {
-      const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
-
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOn(stateService, 'getDrawingsForEstimate').and.returnValue(cold('#', {}, 'error!'));
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-      service.loadDrawingsForEstimate('test')
-      expect(stateService.getDrawingsForEstimate).toHaveBeenCalled();
+      drawingViewerStore.selectedDrawing$.subscribe((drawing) => {
+        expect(drawing).toEqual(selectedDrawing);
+        done();
+      });
     });
   });
 
-  describe('loadAnnotationsForDrawing', () => {
-    it('should return annotations list', () => {
-      const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
+  describe('reducers', () => {
+    it('should update selected drawing to the store', (done) => {
+      const drawingViewerStore: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
+      drawingViewerStore.setState(<any>{ selectedDrawingId: null });
 
-      const annotationsService: AnnotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(of<any>([{ id: 'A' }, { id: 'B' }]));
+      drawingViewerStore.updateSelectedDrawing('test');
 
-      service.loadAnnotationsForDrawing('test')
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-
-    it('should throw an error when service fails', () => {
-      const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
-
-      const annotationsService: AnnotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(of<any>(throwError('error')));
-
-      service.loadAnnotationsForDrawing('test')
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-
-    it('should call error from toast service', () => {
-      const service: DrawingViewerStore = TestBed.inject(DrawingViewerStore);
-      const annotationsService: AnnotationsService = TestBed.inject(AnnotationsService);
-      spyOn(annotationsService, 'loadAnnotationsForDrawing').and.returnValue(cold('#', {}, 'error!'));
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-      service.loadAnnotationsForDrawing('test')
-      expect(annotationsService.loadAnnotationsForDrawing).toHaveBeenCalled();
+      drawingViewerStore.state$.subscribe((state) => {
+        expect(state.selectedDrawingId).toBe('test');
+        done();
+      });
     });
   });
 

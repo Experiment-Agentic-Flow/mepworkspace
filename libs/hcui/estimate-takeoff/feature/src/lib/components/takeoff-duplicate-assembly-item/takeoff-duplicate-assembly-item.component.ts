@@ -11,17 +11,12 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import {
-  EstimateLineItem,
-  ItemMeasureType,
-  Origin,
-  WbsNode,
-  WbsNodeExtended,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
@@ -57,7 +52,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   unsubscribe$ = new Subject();
   isFormDisabled = false;
   selectedItems: WbsNode[];
-  isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
+  isSplitPriceAndLaborUnitEnabled: boolean;
   countQuantity = 0;
   lengthQuantity = 0;
 
@@ -85,8 +80,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   ) {
     this.duplicateAuditTrailForm = this.formBuilder.group({});
   }
-  ngAfterViewInit() {
-  }
+  ngAfterViewInit() {}
 
   ngOnChanges(changes) {
     if (changes.duplicateItem && changes.duplicateItem.currentValue) {
@@ -98,12 +92,8 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     this.itemChange$
       .pipe(
         tap((item) => (this.showBusy = !item.children)),
-        switchMap((item) =>
-          !item.children ? this.loadAssemblyContents(item) : of(item),
-        ),
-        switchMap((item: EstimateLineItem) =>
-          this.calculateAssemblyTotals(item, true)
-        ),
+        switchMap((item) => (!item.children ? this.loadAssemblyContents(item) : of(item))),
+        switchMap((item: EstimateLineItem) => this.calculateAssemblyTotals(item, true)),
         map((item) => this.mapItemPriceLabor(item)),
         tap(() => (this.showBusy = false)),
         takeUntil(this.unsubscribe$)
@@ -142,7 +132,9 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
       }
     });
 
-    this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
+    this.stateService.splitPriceAndLaborUnitEnabled$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((enabled) => (this.isSplitPriceAndLaborUnitEnabled = enabled));
   }
 
   loadAssemblyContents(assembly: EstimateLineItem) {
@@ -152,13 +144,22 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
         //when an assembly item is duplicated we need to know each value of the how many/how often ratio
         //so we will store this ratio on the quantity property of line item
         //which will be used when the price and labor are calculated before changing them
-        components.forEach(lineItem => {
-          if(lineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-            lineItem.quantity = lineItem.quantity / assembly.assemblyLength;
-          } else {
-            lineItem.quantity = lineItem.quantity / assembly.assemblyCount;
-          }
-        });
+        if (assembly.assemblyType != null) {
+          components.forEach((lineItem) => {
+            if (lineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
+              lineItem.quantity = lineItem.quantity / assembly.assemblyLength;
+            } else {
+              lineItem.quantity = lineItem.quantity / assembly.assemblyCount;
+            }
+          });
+        } else {
+          // if the quantity has value and assemblyType is null, is an old assembly
+          assembly.assemblyCount = assembly.quantity;
+          assembly.assemblyType = AssemblyType.Count;
+          assembly.children.forEach((item) => {
+            item.measureType = ItemMeasureType.Count;
+          });
+        }
         return assembly;
       }),
       catchError((error) => {
@@ -172,7 +173,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
 
   calculateAssemblyTotals(assembly: EstimateLineItem, isDuplicate: boolean) {
     const assemblyPriceLabor$ = this.estimateLineItemService
-      .calculateLengthCountAssemblyPriceLabor(assembly, isDuplicate)
+      .calculateLengthCountAssemblyPriceLabor(assembly, isDuplicate, this.isSplitPriceAndLaborUnitEnabled)
       .pipe(
         map((totals) => {
           assembly.labor = totals.unitLabor;
@@ -183,7 +184,9 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
         }),
         catchError(() => {
           this.toastService.error(
-            this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.assemblyPriceLaborCalculationError')
+            this.translocoService.translate(
+              'estimateTakeoffFeature.duplicateAssembly.assemblyPriceLaborCalculationError'
+            )
           );
           this.closePanel();
           return of(assembly);
@@ -289,7 +292,9 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
       this.showBusy = false;
       this.closePanel();
       const itemDescription = estimateLineItem.itemDescription;
-      this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate', { itemDescription }));
+      this.toastService.error(
+        this.translocoService.translate('estimateTakeoffFeature.duplicateAssembly.failedDuplicate', { itemDescription })
+      );
     }
   }
 
@@ -319,7 +324,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     this.estimateTakeoffFacade.isLineItemDuplicated$
       .pipe(
         filter((success) => success),
-        take(1),
+        take(1)
       )
       .subscribe(() => {
         this.closePanel();
@@ -331,7 +336,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     this.estimateTakeoffFacade.isLineItemError$
       .pipe(
         filter((isError) => isError),
-        take(1),
+        take(1)
       )
       .subscribe(() => {
         this.closePanel();

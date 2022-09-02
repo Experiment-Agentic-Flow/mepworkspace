@@ -1,26 +1,24 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import {
-  AssemblyType,
-  EstimateLineItem,
-  ItemMeasureType,
-  Origin,
-  WbsNodeExtended,
-} from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { AssemblyType, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
-import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
-import { AbstractControl, FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffCommittedEventArgs,
 } from '../takeoff-add-item/takeoff-add-item-event-args.model';
-import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-add-assembly',
@@ -32,15 +30,17 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
+  @Input() alwaysShowClearButton = false;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
-  @Input() isDrawingItems: boolean;
+  @Input() isQuantityReadOnly: boolean;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() takeoffCancelled = new EventEmitter();
-  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCommitted = new EventEmitter<TakeoffCommittedEventArgs>();
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() takeoffQuantitiesCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
 
   addAssemblyForm: FormGroup;
   countQuantity = 0;
@@ -50,6 +50,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   isFormInvalid$: Observable<boolean>;
   isFormSubmitted = false;
   isImperialMeasurement: boolean;
+  isDrawingItems: boolean;
   isSplitPriceAndLaborUnitEnabled$: Observable<boolean>;
   isServerSideCalculationsEnabled: boolean;
   lengthQuantity = 0;
@@ -61,6 +62,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   private formReady$ = new BehaviorSubject(false);
   assemblyTypeChanges = new BehaviorSubject<AssemblyType>(AssemblyType.Count);
   assemblyType$ = this.assemblyTypeChanges.asObservable();
+  isDevAddTakeoffSagaEnabled: boolean;
+  currentAnnotation: AnnotationGroup;
+  userName: string;
+  shouldSaveAnnotation: boolean = false;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -76,7 +81,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private estimateLineItemService: EstimateLineItemService,
     private takeoffWbsService: TakeoffWbsBuilderService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -173,6 +177,14 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
     this.isSplitPriceAndLaborUnitEnabled$ = this.stateService.splitPriceAndLaborUnitEnabled$;
     this.isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
+    this.stateService.isDevAddTakeoffSagaEnabled$.pipe(take(1)).subscribe((isDevAddTakeoffSaga) => {
+      this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSaga;
+    });
+    this.stateService.currentAnnotation$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
+
+    this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
   }
 
   ngAfterViewInit() {
@@ -242,8 +254,6 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       this.showBusy = true;
       this.estimateLineItem.origin = Origin.Manual;
       this.estimateLineItem.annotationGroupId = this.annotationGroupId;
-      this.estimateLineItem.assemblyCount = this.countQuantity;
-      this.estimateLineItem.assemblyLength = this.lengthQuantity;
 
       let wbsNodes: WbsNodeExtended[] = [];
       if (this.addAssemblyForm.value.workBreakdowns != null) {
@@ -251,8 +261,20 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       }
       this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
 
-      this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
-      this.takeoffCommitted.emit();
+      if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
+        if (!this.currentAnnotation.user) {
+          this.currentAnnotation.user = {
+            id: this.userId,
+            name: this.userName,
+          };
+        }
+        this.estimateTakeoffFacade.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
+      } else {
+        this.shouldSaveAnnotation = this.annotationGroupId != null ? true : false;
+        this.estimateTakeoffFacade.createAssembly(this.estimateLineItem);
+      }
+
+      this.takeoffCommitted.emit({ shouldSaveAnnotation: this.shouldSaveAnnotation });
       this.startAssemblyCommitSuccessStream();
       this.startAssemblyCommitFailureStream();
     } catch (error) {
@@ -263,7 +285,10 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onCountEdited(count: number) {
     this.countQuantity = count;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.estimateLineItem.assemblyLength, this.countQuantity);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(
+      this.estimateLineItem.assemblyLength,
+      this.countQuantity
+    );
   }
 
   onDeleteAssemblyItemClicked(event: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
@@ -275,7 +300,14 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
 
   onLengthEdited(length: number) {
     this.lengthQuantity = length;
-    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(this.lengthQuantity, this.estimateLineItem.assemblyCount);
+    this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(
+      this.lengthQuantity,
+      this.estimateLineItem.assemblyCount
+    );
+  }
+
+  onQuantitiesCleared() {
+    this.takeoffQuantitiesCleared.emit({ estimateLineItem: this.estimateLineItem });
   }
 
   onPanelClosed() {

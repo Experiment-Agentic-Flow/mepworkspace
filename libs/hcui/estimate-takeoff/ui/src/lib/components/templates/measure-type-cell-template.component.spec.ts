@@ -1,5 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { ItemMeasureType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { MeasureTypeCellTemplateComponent } from './measure-type-cell-template.component';
 
 describe('MeasureTypeCellTemplateComponent', () => {
@@ -22,24 +23,24 @@ describe('MeasureTypeCellTemplateComponent', () => {
       expect(key).toEqual('countBased');
     });
 
-     it("should return translations for lengthBased key if line item's are lengthBased measure type", () => {
-       const fixture = TestBed.createComponent(MeasureTypeCellTemplateComponent);
+    it("should return translations for lengthBased key if line item's are lengthBased measure type", () => {
+      const fixture = TestBed.createComponent(MeasureTypeCellTemplateComponent);
 
-       const key = fixture.componentInstance.getMeasureType(<EstimateLineItem>{
-         measureType: ItemMeasureType.Length,
-       });
+      const key = fixture.componentInstance.getMeasureType(<EstimateLineItem>{
+        measureType: ItemMeasureType.Length,
+      });
 
-       expect(key).toEqual('lengthBased');
-     });
+      expect(key).toEqual('lengthBased');
+    });
 
-     it("should return translations for lengthBased key if line item's are null measureType", () => {
-       const fixture = TestBed.createComponent(MeasureTypeCellTemplateComponent);
+    it("should return translations for lengthBased key if line item's are null measureType", () => {
+      const fixture = TestBed.createComponent(MeasureTypeCellTemplateComponent);
 
-       const key = fixture.componentInstance.getMeasureType(<EstimateLineItem>{
-         measureType: null,
-       });
+      const key = fixture.componentInstance.getMeasureType(<EstimateLineItem>{
+        measureType: null,
+      });
 
-       expect(key).toEqual('lengthBased');
-     });
+      expect(key).toEqual('lengthBased');
+    });
   });
 });

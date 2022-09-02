@@ -1,15 +1,21 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {SharedCanvasFrameworkFeatureModule} from '@hcworkspace/shared/canvas-framework/feature';
+import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { DxDataGridModule, DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import {
+  DxDataGridModule,
+  DxPopupModule,
+  DxScrollViewModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+} from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { StylesOverviewComponent } from './components/styles-overview/styles-overview.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { NewStyleComponent } from './components/new-style/new-style.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -23,7 +29,7 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
   imports: [
     CommonModule,
     ColorPickerModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     TranslocoModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule,
@@ -32,26 +38,32 @@ import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
     DxScrollViewModule,
     NgSelectModule,
     ReactiveFormsModule,
-    SharedUiModule,
+    SharedLegacyUiModule,
     AngularSvgIconModule,
     FormsModule,
     SharedCanvasFrameworkFeatureModule,
     NgxTrimDirectiveModule,
     DxSelectBoxModule,
-    DxTextBoxModule
+    DxTextBoxModule,
   ],
-  declarations: [StylesOverviewComponent, NewStyleComponent, LinePreviewTemplateComponent, StyleSelectorComponent, PointStyleTemplateComponent],
+  declarations: [
+    StylesOverviewComponent,
+    NewStyleComponent,
+    LinePreviewTemplateComponent,
+    StyleSelectorComponent,
+    PointStyleTemplateComponent,
+  ],
   exports: [StylesOverviewComponent, StyleSelectorComponent, NewStyleComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: scopeName,
-        loader: scopeLoader
+        loader: scopeLoader,
       },
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
 export class SharedStylesFeatureModule {
   static overrideTranslations(translation: any) {

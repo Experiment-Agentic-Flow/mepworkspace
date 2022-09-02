@@ -1,0 +1,115 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+
+import { SearchPersonLogic } from './SearchPersonLogic';
+import { setUsers } from './SearchPersonLogic.spec';
+import { SearchPersonComponent } from './SearchPersonComponent';
+import { MockComponent } from 'ng-mocks';
+import { InputLabelComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+
+describe(SearchPersonComponent.name, () => {
+  let comp: SearchPersonComponent;
+  let fixture: ComponentFixture<SearchPersonComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [SearchPersonComponent, MockComponent(InputLabelComponent)],
+      imports: [FormsModule, MatIconModule, TranslocoTestingModule],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+    });
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SearchPersonComponent);
+    comp = fixture.componentInstance;
+    comp.searchPersonLogic = new SearchPersonLogic();
+    comp.id = 'search';
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(comp).toBeTruthy();
+    expect(comp.showMagicLabel).toBeFalsy();
+  });
+
+  it('should have required UI items', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    // Must have these
+    helper.mustHaveIds(['searchBar']);
+  });
+
+  it('can search', () => {
+    setUsers(comp.searchPersonLogic);
+
+    comp.input = 'd';
+    fixture.detectChanges();
+
+    let cnt = 0;
+    const el = TestHelper.findElement(fixture.debugElement, nl => nl.id === 'searchDropDown') as HTMLElement;
+    for (let i = 0; i < el.childNodes.length; i++) {
+      const c = el.childNodes[i];
+      if (c.nodeName === 'DIV') cnt++;
+    }
+    expect(cnt).toBe(2, `No. of searching 'd' not 2`);
+
+    comp.input = 'mala';
+    fixture.detectChanges();
+    expect(comp.foundPersons.length).toBe(1);
+
+    comp.input = '';
+    fixture.detectChanges();
+    expect(comp.foundPersons.length).toBe(0);
+
+    comp.input = 'a@';
+    fixture.detectChanges();
+    expect(comp.foundPersons.length).toBe(1);
+
+    comp.input = 'a@b.ca';
+    fixture.detectChanges();
+    expect(comp.foundPersons.length).toBe(1);
+
+    comp.setClearAndFocus();
+    fixture.detectChanges();
+    expect(comp.foundPersons.length).toBe(0);
+
+    comp.input = 'a a@gmail.com';
+    fixture.detectChanges();
+    expect(comp.foundPersons.length).toBe(1);
+    expect(comp.searchPersonLogic.hasError).toBeTruthy();
+  });
+
+  it('can select', () => {
+    const spy = spyOn(comp.personSelected, 'emit');
+    comp.input = 'user1@example.com';
+    comp.onPersonClick();
+    expect(spy).toHaveBeenCalled();
+
+    comp.selectPerson({ uuid: undefined });
+    comp.selectPerson({ uuid: '' });
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('can focus', () => {
+    comp.onFocus();
+    fixture.detectChanges();
+    expect(comp.searchPersonLogic.focused).toBeTruthy();
+
+    comp.onFocusOut();
+    fixture.detectChanges();
+    expect(comp.searchPersonLogic.focused).toBeFalsy();
+  });
+
+  it('can enter', () => {
+    comp.input = 'a@';
+    comp.getSearchTitle(undefined);
+    comp.onKeyDown({ key: KeyboardEventKey.Enter, stopPropagation: () => {}, preventDefault: () => {} } as KeyboardEvent);
+    expect(comp.foundPersons.length).toBe(1);
+
+    comp.input = 'a@b.ca';
+    comp.onKeyDown({ key: KeyboardEventKey.Enter, stopPropagation: () => {}, preventDefault: () => {} } as KeyboardEvent);
+    expect(comp.foundPersons.length).toBe(0);
+  });
+});
