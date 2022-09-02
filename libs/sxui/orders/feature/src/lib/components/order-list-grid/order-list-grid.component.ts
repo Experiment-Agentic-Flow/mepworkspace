@@ -18,21 +18,20 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 })
 export class OrderListGridComponent implements OnInit, OnDestroy {
 
-  @Input() isProducNameVisible: boolean;
+  @Input() isProductNameVisible = true;
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
 
   constructor(
     private gridConfig: OrderListGridConfig,
-    private columnDefinition: OrderListGridColumnDefinition,
     private translocoService: TranslocoService,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
   ) { }
 
   ngOnInit(): void {
       this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-        this.columnDefinition.isProducNameVisible = this.isProducNameVisible;
         this.setupGridOptions();
+        this.setupColumnVisibility();
     });
   }
 
@@ -45,6 +44,14 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`
+  }
+
+  setupColumnVisibility(): void {
+    this.gridOptions.columns.forEach(column => {
+      if(column.dataField === "projectName") {
+        column.visible = this.isProductNameVisible;
+      }
+    });
   }
 
   ngOnDestroy(): void {
