@@ -5,7 +5,7 @@ import { Injectable } from "@angular/core";
 @Injectable()
 export class OrderListGridColumnDefinition {
   private readonly translationBaseSelector = 'orders.orderListGrid';
-  public isColumnVisible: boolean;
+  public isProducNameVisible: boolean;
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -35,7 +35,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.projectName`),
       dataField: 'projectName',
       name: 'projectName',
-      visible: this.isColumnVisible
+      visible: this.isProducNameVisible
     });
   }
 
