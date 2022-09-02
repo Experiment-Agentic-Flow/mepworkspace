@@ -18,7 +18,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 })
 export class OrderListGridComponent implements OnInit, OnDestroy {
 
-  @Input() isColumnVisible: boolean;
+  @Input() isProducNameVisible: boolean;
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
 
@@ -31,7 +31,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
       this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-        this.columnDefinition.isColumnVisible = this.isColumnVisible;
+        this.columnDefinition.isProducNameVisible = this.isProducNameVisible;
         this.setupGridOptions();
     });
   }
