@@ -9,8 +9,8 @@ import {
   Catalog,
   ContentItem,
   ItemMeasureType,
-  EstimateLineItemCreationConfig,
 } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
