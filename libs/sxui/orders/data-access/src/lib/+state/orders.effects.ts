@@ -3,7 +3,6 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { OrderService } from '../services/order.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 
 import * as OrdersActions from './orders.actions';
@@ -97,7 +96,6 @@ export class OrdersEffects {
             })
           ),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('ordersGrid.saveOrderQuantityUpdateFailed'));
             return of(
               OrdersActions.orderLineRecalculateFailure({ lineId: action.lineId, oldQuantity: orderLineItem.quantity })
             );
@@ -110,7 +108,6 @@ export class OrdersEffects {
   constructor(
     private actions$: Actions,
     private orderService: OrderService,
-    protected toastService: ToastService,
     protected translocoService: TranslocoService,
     private ordersFacade: OrdersFacade
   ) {}
