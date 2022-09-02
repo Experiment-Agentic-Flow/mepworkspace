@@ -31,7 +31,7 @@ describe('AssemblyBuilderComponent', () => {
   beforeEach(() => {
     assemblyBuilderService = MockService(AssemblyBuilderService);
     spyOnAllFunctions(assemblyBuilderService);
-  
+
     const assembliesFacadeStub = {
       selectedFolder$: of({ id: '', path: '' } as AssemblyFolder),
       selectedAssembly$: of({ id: '', path: '' } as Assembly),
