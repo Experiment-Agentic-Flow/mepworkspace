@@ -53,7 +53,7 @@
           </div>
         </div>
       </div>
-      <div id="wbs-code" class="col-3 pl-2 text-left" style="cursor: text">
+      <div id="wbs-code" class="col-2 pl-2 text-left" style="cursor: text">
         <text-input
           *ngIf="wbsRow?.isRowSelected; else nonSelectedRowCode"
           #textCode
@@ -83,7 +83,7 @@
           </div>
         </ng-template>
       </div>
-      <div id="wbs-description" class="col-6 pl-2 text-left" style="cursor: text">
+      <div id="wbs-description" [ngClass]="nameCssColClass + ' pl-2 text-left'" style="cursor: text">
         <text-input
           *ngIf="wbsRow?.isRowSelected; else nonSelectedRowDescription"
           #textDescription
@@ -112,15 +112,72 @@
           </div>
         </ng-template>
       </div>
-      <!-- <div class="col-3 pl-2" [ngClass]="(wbsRow?.wbsHasError || isDisabled) ? 'disableClickEvent' : 'enableClickEvent'">
-        <div class="wbs-row-input" style="height: 38px;">
-          <bs-combo-box #bsComboBoxCostType [id]="'wbs-unit'" [itemsSource]="units" (onItem)="onFocus()" [disabled]="(wbsRow?.wbsHasError || isDisabled)"
-            (OnFocusOutEvent)="onFocusOut()" height="38px" width="100%" menuWidth="100%" menuHeight="auto"
-            bind-placeholder="'Select a cost type...'" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#767373"
-            iconSize="24px" [cssBorderBottom]="(wbsRow?.isNewParentWbs ? 'none' : null)" [inheritBackground]="true" (focus)="onFocus()">
-          </bs-combo-box>
+      <div *ngIf="showUnit" id="wbs-unit" class="col-1 pl-2 text-left" style="cursor: text">
+        <auto-complete
+          *ngIf="wbsRow?.isRowSelected; else nonSelectedRowUnit"
+          #autoCompleteUnit        
+          rightIconIsMaterial="true"
+          [rightIcon]="'chevron_down'"
+          iconSize="20px"
+          height="37px"
+          inputDivHeight="38px"
+          width="100%"
+          menuWidth="100%"
+          [id]="'wbs-unit-' + wbsRow?.wbs?.id"
+          bind-placeHolder="tl('unitPlaceholder')"          
+          [includeMagicLabel]="false"
+          [alwaysShowLabel]="false"
+          [textInput]="wbsRow?.unitLogic"
+          [searchProvider]="unitSearchProvider"
+          [escapeKeyReverts]="true"
+          [overrideCss]= "true"
+          [isBubbleErrorToolTip]="true"
+          [disabled]="isDisabled"
+          (suggestionSelected)="onUnitSelected($event)"
+          (suggestionEntered)="onUnitEntered()"
+        >
+        </auto-complete>
+        <ng-template #nonSelectedRowUnit>
+          <div class="row">
+            <div id="wbs-unit" class="col text-truncate">
+              <span [id]="'wbs-unit-' + wbsRow?.wbs?.id" class="wbs-row-label"> {{ wbsRow?.unit }} </span>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+      <div *ngIf="showKeyQuantityType" id="wbs-keyqtytype" class="col-2 pl-2 text-left" style="cursor: text">
+        <auto-complete
+        *ngIf="wbsRow?.isRowSelected; else nonSelectedRowKeyQuantityType"
+          #autoCompleteKeyQuantityType        
+          rightIconIsMaterial="true"
+          [rightIcon]="'chevron_down'"
+          iconSize="20px"
+          height="37px"
+          inputDivHeight="38px"
+          width="100%"
+          menuWidth="100%"
+          [id]="'wbs-keyqtytype-' + wbsRow?.wbs?.id"
+          bind-placeHolder="tl('keyQuantityTypePlaceholder')"          
+          [includeMagicLabel]="false"
+          [alwaysShowLabel]="false"
+          [textInput]="wbsRow?.keyQuantityTypeLogic"
+          [searchProvider]="keyQuantityTypeSearchProvider"
+          [escapeKeyReverts]="true"
+          [overrideCss]= "true"
+          [isBubbleErrorToolTip]="true"
+          [disabled]="isDisabled"
+          (suggestionSelected)="onKeyQuantityTypeSelected($event)"
+          (suggestionEntered)="onKeyQuantityTypeEntered()"
+        >
+        </auto-complete>
+        <ng-template #nonSelectedRowKeyQuantityType>
+          <div class="row">
+            <div id="wbs-keyqtytype" class="col text-truncate">
+              <span [id]="'wbs-kqt-' + wbsRow?.wbs?.id" class="wbs-row-label"> {{ wbsRow?.keyQuantityType }} </span>
+            </div>
+          </div>
+        </ng-template>
         </div>
-      </div> -->
     </div>
   </div>
   <div class="col-auto wbs-row-level-button pl-2" style="width: 85px">

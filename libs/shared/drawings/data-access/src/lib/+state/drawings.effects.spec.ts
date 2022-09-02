@@ -28,7 +28,6 @@ import {
   BeginConversion,
   BeginConversionError,
   BeginConversionSuccess,
-  ConvertDrawing,
   ConvertDrawingError,
   ConvertDrawingSuccess,
   DeleteDrawing,
@@ -475,65 +474,6 @@ describe('DrawingsEffects', () => {
           b: new ConvertDrawingSuccess(null),
         })
       );
-    });
-  });
-
-  describe('convertDrawing$', () => {
-    it('should emit LoadDrawings and ConvertDrawingSuccess actions with the payload of the converted drawing Id ', () => {
-      actions$ = hot('-a', { a: new ConvertDrawing('convert-id', 'filename', 'estimate-id', 'user-id') });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('-b|', { b: 'estimate-id' }));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.convertDrawing$).toBeObservable(
-        hot('--(ab)', { a: new RefreshDrawings('estimate-id'), b: new ConvertDrawingSuccess('convert-id') })
-      );
-    });
-
-    it('should only emit ConvertDrawingSuccess action with the payload if estimateId is not the same from action.estimateId ', () => {
-      actions$ = hot('-a', { a: new ConvertDrawing('convert-id', 'filename', 'estimate-id-1', 'user-id') });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('-b|', { b: 'estimate-id-2' }));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.convertDrawing$).toBeObservable(hot('--(a)', { a: new ConvertDrawingSuccess('convert-id') }));
-    });
-
-    it('should emit a ConvertDrawingError when an error occurs', () => {
-      actions$ = hot('a', { a: new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id', 'user-id') });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.convertDrawing$).toBeObservable(
-        hot('a', { a: new ConvertDrawingError('error!', 'convert-id', 'filename.pdf') })
-      );
-    });
-  });
-
-  describe('convertDrawingError$', () => {
-    it('should provide a message to the user when an error occurs', () => {
-      actions$ = hot('a', { a: new ConvertDrawingError('error!', 'convert-id', 'filename.pdf') });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = spyOn(translocoService, 'translate');
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.convertDrawingError$).toBeObservable(
-        hot('a', { a: new ConvertDrawingError('error!', 'convert-id', 'filename.pdf') })
-      );
-
-      expect(toastSpy).toHaveBeenCalled();
-      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 

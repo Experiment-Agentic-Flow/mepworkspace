@@ -49,13 +49,17 @@
 :host ::ng-deep #createSearchLeftSide {
   font-size: $font-size-regular;
 
-  .dx-field .dx-slider {
-    flex: 1;
-    margin-top: 18px;
-  }
+  .dx-field {
+    z-index: 1000; /* behind of .ng-dropdown-panel */
+    
+    & .dx-slider {
+      flex: 1;
+      margin-top: 18px;
+    }
 
-  .dx-field > .dx-rangeslider {
-    flex: 1;
+    & > .dx-rangeslider {
+      flex: 1;
+    }
   }
 
   .dx-overlay-content.dx-popup-normal[role='tooltip'] {

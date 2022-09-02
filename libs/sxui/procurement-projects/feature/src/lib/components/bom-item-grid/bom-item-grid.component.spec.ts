@@ -51,6 +51,7 @@ describe('BomGridComponent', () => {
         isPublishItemsForDistributorPricingFailure$: EMPTY,
         sessionToken$: EMPTY,
         userId$: EMPTY,
+        isDigitalOrdersEnabled$: of(false),
         createOrders: () => {},
         publishItemsForDistributorPricing: () => {},
       });
@@ -960,6 +961,7 @@ describe('BomGridComponent', () => {
             totalPrice: 100,
             unitPrice: 10,
             uom: 1,
+            isDigital: false
           },
           {
             bomLineId: 'bom-line-id-2',
@@ -975,6 +977,7 @@ describe('BomGridComponent', () => {
             totalPrice: 100,
             unitPrice: 10,
             uom: 1,
+            isDigital: false
           },
         ],
       });
@@ -1171,4 +1174,40 @@ describe('BomGridComponent', () => {
       expect(result.visible).toEqual(false);
     });
   });
+
+  describe('getIsDigitalOrder', () => {
+    it('should return true when supplierName is Trimble Dev Testing - Distributor 4 or Trimble Dev Testing - Distributor 5 and isDigitalOrdersEnabled FF is true', () => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isDigitalOrdersEnabled = true;
+      const isDigital = component.getIsDigitalOrder('Trimble Dev Testing - Distributor 4');
+
+      expect(isDigital).toBeTruthy();
+    });
+
+    it('should return false when supplierName is Trimble Dev Testing - Distributor 3 and isDigitalOrdersEnabled FF is true', () => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isDigitalOrdersEnabled = true;
+      const isDigital = component.getIsDigitalOrder('Trimble Dev Testing - Distributor 3');
+
+      expect(isDigital).toBeFalsy();
+    });
+
+    it('should return false if isDigitalOrdersEnabled FF is false', () => {
+      const fixture = TestBed.createComponent(BomItemGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isDigitalOrdersEnabled = false;
+      const isDigital = component.getIsDigitalOrder('Trimble Dev Testing - Distributor 3');
+
+      expect(isDigital).toBeFalsy();
+    });
+  });
+
 });

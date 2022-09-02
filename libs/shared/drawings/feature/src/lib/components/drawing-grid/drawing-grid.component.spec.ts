@@ -4,7 +4,6 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { FileUploadComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingGridComponent } from './drawing-grid.component';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
@@ -135,7 +134,6 @@ describe('DrawingGridComponent', () => {
         declarations: [
           DrawingGridComponent,
           MockComponent(MEPGridComponent),
-          MockComponent(FileUploadComponent),
           DxPopupTestDoubleComponent,
           DevExtremeFileUploaderStubComponent,
           DxContextMenuDoubleComponent,
