@@ -36,7 +36,7 @@ import {
   CustomMultiSizeDataViewModel,
   CreateJobItemMultiSizeViewModel,
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import {
@@ -315,7 +315,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       }
     });
 
-    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+    this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
       this.industry = companySettings.industry;
       // HON-5341 show a slightly different column if NA + Electrical
