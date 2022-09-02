@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
-import { IAssetManager, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { from, Observable, of } from 'rxjs';
+import { IAssetManager, Item, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { BehaviorSubject, from, Observable, of } from 'rxjs';
 
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 
@@ -9,6 +8,12 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
   providedIn: 'root',
 })
 export class AssetManagerService {
+  private addedItemSubject = new BehaviorSubject<Item>(null);
+  addedItem$ = this.addedItemSubject.asObservable();
+
+  private deletedItemSubject = new BehaviorSubject<string>(null);
+  deletedItem$ = this.deletedItemSubject.asObservable();
+
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
 
   createAssembly() {
@@ -18,23 +23,20 @@ export class AssetManagerService {
   // the subscribe should be done after createAssembly or openAssembly
   subscribeItemInserted() {
     this.assetManager.subscribeItemInserted((item) => {
-      console.log(item);
+      this.addedItemSubject.next(item);
     });
   }
 
   // the subscribe should be done after createAssembly or openAssembly
   subscribeItemDeleted() {
     this.assetManager.subscribeItemDeleted((id) => {
-      console.log(id);
+      this.deletedItemSubject.next(id);
     });
   }
 
-  addItem(topazItem: TopazItem, item: AssemblyItem, metadata?: Map<string, string> | undefined) {
+  addItem(topazItem: TopazItem, metadata?: Map<string, string> | undefined): Observable<string> {
     this.assetManager.addItem(topazItem, metadata);
-    //get the item id from subscribing
-    const id = '';
-    const assemblyItem = { ...item, id }; //workaround to have in assemblyItem the correct id. This part will be completely changed after npm update
-    return of(assemblyItem);
+    return of(topazItem.id);
   }
 
   deleteItem(id: string): Observable<boolean> {
