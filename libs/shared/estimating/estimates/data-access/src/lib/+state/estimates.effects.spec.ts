@@ -9,8 +9,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { MockService } from 'ng-mocks';
 
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import * as EstimateActions from './estimates.actions';

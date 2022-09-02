@@ -5,9 +5,9 @@ import {
   DRAFT,
   SubJob,
   EstimateWithCustomerId,
+  LaborUnits,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 
 import * as EstimateActions from './estimates.actions';
 import { EstimatesState, initialState, reducer } from './estimates.reducer';

@@ -14,10 +14,10 @@ import {
   DRAFT,
   Estimate,
   EstimateWithCustomerId,
+  LaborUnits,
   MeasurementSystem,
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
-import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;

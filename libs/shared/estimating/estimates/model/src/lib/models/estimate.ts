@@ -1,7 +1,7 @@
 import { DiscriminatorIndustry, PhysicalDrawing, Region } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateStatus } from './estimate-status';
-import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
+import { LaborUnits } from './labor-units';
 import { MeasurementSystem } from './measurement-system';
 import { SubJob } from './sub-job.model';
 
