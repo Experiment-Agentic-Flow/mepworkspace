@@ -18,9 +18,9 @@ module.exports = function (config) {
       dir: join(__dirname, '../../../../testreports/shared-drawings-feature/coverage'),
       check: {
         global: {
-          functions: 94,
           statements: 96,
-          branches: 86,
+          branches: 85,
+          functions: 93,
           lines: 96
         }
       }

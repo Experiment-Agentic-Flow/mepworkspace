@@ -917,7 +917,7 @@
     "contentLanguage": "Langue du catalogue",
     "select": "Sélectionner...",
     "namePlaceholder": "Entrer un nom",
-    "industry": "Secteur",
+    "industry": "Secteur industriel",
     "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
