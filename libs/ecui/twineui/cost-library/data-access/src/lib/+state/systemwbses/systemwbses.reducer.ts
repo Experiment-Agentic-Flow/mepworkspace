@@ -3,58 +3,6 @@ import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/ecui/work-breakdown-str
 
 export const SYSTEMWBSES_FEATURE_KEY = 'systemwbses';
 
-/**
- * Interface for the 'Systemwbses' data used in
- *  - SystemwbsesState, and
- *  - systemwbsesReducer
- *
- *  Note: replace if already defined in another module
- */
-
-/* tslint:disable:no-empty-interface */
-/*
-export interface WbsTypeEntity {
-  id: string;
-  code: string;
-  name: string;
-  order: number;
-  parentWorkBreakDownTypeId: string;
-  rootWorkBreakDownTypeId: string;
-  wbsHierarchyId: string;
-  isJobCostCategory: boolean;
-  isOnline: boolean;
-  isDefault: boolean;
-  lastModified: Date;
-  lastModifiedBy: string;
-  created: Date;
-  createdBy: string;
-  wbses: WbsEntities;
-  wbsTypeClient: WbsTypeClients;
-  clientId: string;
-}
-
-export interface WbsEntity {
-  id: string;
-  libraryId: string;
-  code: string;
-  name: string;
-  quantity: string;
-  unit: string;
-  parentWorkBreakDownId: string;
-  workBreakDownTypeId: string;
-  lastModified: Date;
-  lastModifiedBy: string;
-  createdBy: string;
-  created: Date;
-  wbsTypeClient: WbsTypeClients;
-  clientId: string;
-  rootWorkBreakDownTypeId: string;
-}
-
-export interface WbsTypeEntities extends Array<WbsTypeEntity | WbsTypeDto> { }
-
-export interface WbsEntities extends Array<WbsEntity> { }
-*/
 export interface SystemwbsesState {
   wbsTypeList: WbsTypeDto[]; // list of Systemwbses; analogous to a sql normalized table
   loaded: boolean; // has the Systemwbses list been loaded

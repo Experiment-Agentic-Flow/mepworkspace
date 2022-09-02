@@ -877,7 +877,7 @@ describe(CostLibraryComponent.name, () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
     component.itemsContainerComponent.expanded = new Expanded();
     component.itemsContainerComponent.expanded.itemRow = new ItemRow(new Item(), undefined, [
-      { id: '1', code: 'code', name: 'name', wbsType: undefined, parentWbsItem: undefined },
+      { id: '1', code: 'code', name: 'name', unit: "", keyQuantityType: "", wbsType: undefined, parentWbsItem: undefined },
     ]);
     component.onSelectWbsHierarchy(selection);
     expect(component.selectedChipWbsHierarchies.length).toBe(1);
@@ -927,7 +927,7 @@ describe(CostLibraryComponent.name, () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
     component.itemsContainerComponent.expanded = new Expanded();
     component.itemsContainerComponent.expanded.itemRow = new ItemRow(new Item(), undefined, [
-      { id: '1', code: 'code', name: 'name', wbsType: undefined, parentWbsItem: undefined },
+      { id: '1', code: 'code', name: 'name', unit: "", keyQuantityType: "", wbsType: undefined, parentWbsItem: undefined },
     ]);
     component.onSelectCostCenter(selectedChip);
     expect(spy).toHaveBeenCalled();
