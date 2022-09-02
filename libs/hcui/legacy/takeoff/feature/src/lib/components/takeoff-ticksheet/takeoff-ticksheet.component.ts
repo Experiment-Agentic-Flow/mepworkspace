@@ -29,7 +29,6 @@ import {
   Discriminator,
   Scale,
 } from '@hcworkspace/data-models/estimate-models';
-import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 import {
   StateService,
   TakeoffFacade,
@@ -51,6 +50,7 @@ import {
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { AuditTrailRecord, UniqueTakeoffs } from '@hcworkspace/hcui/old-takeoff/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',

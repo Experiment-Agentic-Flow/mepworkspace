@@ -29,7 +29,6 @@ import {
   DiscriminatorIndustry,
 } from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
@@ -53,6 +52,7 @@ import {
 import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { AuditTrailRecord } from '@hcworkspace/hcui/old-takeoff/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('TakeoffTicksheetComponent', () => {
   const mockAuditTrail: AuditTrailRecord[] = [

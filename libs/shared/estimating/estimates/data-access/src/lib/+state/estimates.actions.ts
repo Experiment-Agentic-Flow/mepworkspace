@@ -2,11 +2,11 @@ import { createAction, props } from '@ngrx/store';
 import {
   Estimate,
   EstimateWithCustomerId,
+  LaborUnits,
   MeasurementSystem,
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
-import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 
 export const apiErrorEstimates = createAction('[Estimates] API Error Estimates', props<{ error: any }>());
 

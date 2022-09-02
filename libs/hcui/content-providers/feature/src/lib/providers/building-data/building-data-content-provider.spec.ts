@@ -10,7 +10,7 @@ import { BuildingDataContentProvider } from './building-data-content-provider';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
-import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('BuildingDataContentProvider', () => {
   beforeEach(() => {

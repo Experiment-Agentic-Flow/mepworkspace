@@ -3,8 +3,8 @@ import {
   MeasurementSystem,
   DRAFT,
   EstimateWithCustomerId,
+  LaborUnits,
 } from '@hcworkspace/shared/estimating/estimates/model';
-import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';

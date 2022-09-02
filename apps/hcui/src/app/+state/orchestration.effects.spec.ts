@@ -50,7 +50,7 @@ import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/mod
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
-import { LaborUnits } from '@hcworkspace/hcui/old-takeoff/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
