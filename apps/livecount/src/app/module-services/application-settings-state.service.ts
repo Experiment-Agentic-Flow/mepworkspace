@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AppSettingsStateService } from '@hcworkspace/application-settings';
+import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/feature';
 import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { ROUTE_PATHS } from '../app.constants';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -22,6 +23,9 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   appUserRoutePath$ = of(ROUTE_PATHS.JOBS);
   applicationId$: Observable<string>;
   improveIndustrySelectionEnabled$: Observable<boolean>;
+
+  selectedCustomer$: Observable<Customer>;
+  license$: Observable<TrimbleLicense>;
 
   constructor(
     private customerFacade: CustomerFacade,

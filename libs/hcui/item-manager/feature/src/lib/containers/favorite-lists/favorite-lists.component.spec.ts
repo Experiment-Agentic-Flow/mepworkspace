@@ -3,7 +3,7 @@ import { UniqueItemNameStubDirective } from '../../components/item-manager-modal
 import { FavoriteListsComponent } from './favorite-lists.component';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
-import { AppSettingsStateService } from '@hcworkspace/application-settings';
+import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/feature';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
