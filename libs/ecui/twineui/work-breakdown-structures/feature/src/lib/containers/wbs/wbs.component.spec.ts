@@ -30,8 +30,12 @@ import { WbsItemsContainerComponent } from '../../components/wbs-items-container
 import { WbsItemRowComponent } from '../../components/wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
 //import { EstimateService, MEPEstimateDto } from '@twineworkspace/twineui/estimates/data-access';
-import { UiCommonModule, TextInputComponent, SidePanelComponent } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule, TextInputComponent, SidePanelComponent, BsComponentModalComponent, ImportOptions } from '@hcworkspace/ecui/ui-common';
 import { ActivatedRoute } from '@angular/router';
+import { UnitRepository } from "@hcworkspace/ecui/units/data-access";
+import { LicenseFacade } from "@hcworkspace/shared/mep-license-v3/data-access";
+import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
+import { Key } from "ts-key-enum";
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {
@@ -60,6 +64,10 @@ const wbsTypeServiceStub = <any>{
   
 };
 
+const licenseFacadeStub = {
+  get featureFlagData$() { return of({ Twine_KeyQuantityTypes: true, Twine_WBSQuantities: true }) },
+  get flagsLoaded$() { return of(true) }
+};
 
 // const estimateServiceStub = <any>{
 //   getById(id: string) {
@@ -273,6 +281,12 @@ describe('WbsComponent', () => {
   newWbs.push(wb);
 
   beforeEach(waitForAsync(() => {
+    const unitRepositoryStub = <any>{
+      getUnits: () => {
+        return of([]);
+      }
+    };  
+
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
         return of([]);
@@ -331,7 +345,9 @@ describe('WbsComponent', () => {
         { provide: CostLibraryConfig, useValue: {} },
         { provide: TwinePersistConfigService, useValue: {} },
         { provide: CostLibraryService },
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
         //{ provide: EstimateService, useFactory: () => estimateServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: WorkBreakdownStructuresConfig, useValue: {} }
       ]
@@ -518,7 +534,14 @@ describe('WbsComponent', () => {
   it('should import items', () => {
     const filelist: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
     const file: File = filelist[0];
+
+    component.wbsImportOptions.file = undefined;
+    component.importWbs(undefined);
+    component.importWbs(component.wbsImportOptions);
+
     component.wbsImportOptions.file = file;
+    component.wbsImportOptions.availableFieldDisplayNames = ["goodbye"]; //more coverage
+    component.wbsImportOptions.mappedFieldNames = ["hello"]; //more coverage
     component.importWbs(component.wbsImportOptions);
     expect(component.busy).toBeTruthy();
   });
@@ -740,16 +763,51 @@ describe('WbsComponent', () => {
     component.breadcrumbClicked();
   });
 
-  it('should showWbsImportModal', () => {
-    component.showWbsImportModal();
-    expect(component.wbsImportModal.show).toBeTruthy()
+  it('loadedKeyQuantityTypes', () => {
+    component.loadedKeyQuantityTypes(undefined);
+    expect(component.keyQuantityTypes.length).toBe(0);
+    component.loadedKeyQuantityTypes([]);
+    expect(component.keyQuantityTypes.length).toBe(0);
+    component.loadedKeyQuantityTypes([{id: "111", name: "kqt1"} as KeyQuantityTypeDto]);
+    expect(component.keyQuantityTypes.length).toBe(1);
   });
 
-  it('should closeWbsImportModal', () => {
-    component.closeWbsImportModal(component.wbsImportOptions)
-    expect(component.wbsImportOptions).toBeDefined();
-    component.closeWbsImportModal(undefined)
-    expect(component.wbsImportModal.hide).toBeTruthy();
+  it('nameCssColClass', () => {
+    
+    component.showUnits = true;
+    component.showKeyQuantityTypes = true;
+    expect(component.nameCssColClass).toBe("col-4");
+
+    component.showKeyQuantityTypes = false;
+    expect(component.nameCssColClass).toBe("col-6");
+
+    component.showUnits = false;
+    expect(component.nameCssColClass).toBe("col-7");
+  });
+
+  it('wbsImportModal', () => {
+    let hidden: boolean; 
+    component.wbsImportModal = { show: () => { hidden = false;}, hide: () => { hidden = true;}, init: (arg: any) => {} } as BsComponentModalComponent;
+    
+    hidden = false;
+    component.wbsImportPopup.importOptions = undefined;
+    component.onKeyUpWbsImport({key: Key.Enter} as KeyboardEvent);
+
+    expect(hidden).toBe(true);
+
+    hidden = false;
+    component.wbsImportPopup.importOptions = undefined;
+    component.onKeyUpWbsImport({key: Key.Escape} as KeyboardEvent);
+
+    expect(hidden).toBe(true);
+
+    component.showWbsImportModal();
+    expect(hidden).toBe(false);
+
+    component.closeWbsImportModal({} as ImportOptions);
+    expect(hidden).toBe(true);
+
+
   });
 
   afterAll(() => {

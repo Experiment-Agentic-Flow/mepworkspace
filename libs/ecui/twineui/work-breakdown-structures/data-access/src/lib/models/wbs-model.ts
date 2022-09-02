@@ -5,6 +5,7 @@ import { WbsTypeDto } from "./dto/wbstype";
 import { Estimate } from "@hcworkspace/ecui/estimates/feature";
 import { TextInputLogic } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
 import { TextInputComponent } from "libs/ecui/ui-common/src/lib/components/textinput/textinput.component";
+import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
 
 export class EditingWbsRow {
   static errorId = '';
@@ -13,8 +14,12 @@ export class EditingWbsRow {
   editingWbsRowParent: EditingWbsRow;
   codeLogic: TextInputLogic = new TextInputLogic();
   nameLogic: TextInputLogic = new TextInputLogic();
+  keyQuantityTypeLogic: TextInputLogic = new TextInputLogic();
+  unitLogic: TextInputLogic = new TextInputLogic();
   codeInput: TextInputComponent;
   nameInput: TextInputComponent;
+  keyQuantityTypeAutoComplete: AutoCompleteComponent;
+  unitAutoComplete: AutoCompleteComponent;
   levelNo: number;
   isExpanded = false;
   isRowSelected: boolean;
@@ -40,12 +45,28 @@ export class EditingWbsRow {
     return '';
   }
 
+  get keyQuantityType(): string {
+    if (this.keyQuantityTypeLogic.hasValue) {
+      return this.keyQuantityTypeLogic.value.trim();
+    }
+
+    return '';
+  }
+
+  get unit(): string {
+    if (this.unitLogic.hasValue) {
+      return this.unitLogic.value.trim();
+    }
+
+    return '';
+  }
+
   get isNewParentWbs(): boolean {
     return this.wbs == undefined || this.wbs.id == undefined;
   }
 
   get wbsHasError(): boolean {
-    return this.codeLogic.hasError || this.nameLogic.hasError;
+    return this.codeLogic.hasError || this.nameLogic.hasError || this.unitLogic.hasError || this.keyQuantityTypeLogic.hasError;
   }
 
   static fromWbsVM(wbs: WbsVM): EditingWbsRow {
@@ -56,6 +77,8 @@ export class EditingWbsRow {
       editingWbsRow.wbs = wbs;
       editingWbsRow.codeLogic.setInitialValue(wbs.code);
       editingWbsRow.nameLogic.setInitialValue(wbs.name);
+      editingWbsRow.unitLogic.setInitialValue(wbs.unit);
+      editingWbsRow.keyQuantityTypeLogic.setInitialValue(wbs.keyQuantityType);
     }
 
     return editingWbsRow;
@@ -67,6 +90,9 @@ export class EditingWbsRow {
     wbs = this.wbs;
     wbs.code = this.code;
     wbs.name = this.name;
+    wbs.unit = this.unit ?? "";
+    wbs.keyQuantityType = this.keyQuantityType ?? "";
+    
     wbs.rootWorkBreakDownTypeId = this.wbs.wbsType.rootWorkBreakDownTypeId;
 
     if (this.editingWbsRowParent) {
@@ -83,6 +109,12 @@ export class EditingWbsRow {
       }
       else if (this.nameLogic.hasError && this.nameInput) {
         this.nameInput.input.nativeElement.focus();
+      }
+      else if (this.unitLogic.hasError && this.unitAutoComplete) {
+        this.unitAutoComplete.searchTextInput.input.nativeElement.focus();
+      }
+      else if (this.keyQuantityTypeLogic.hasError && this.keyQuantityTypeAutoComplete) {
+        this.keyQuantityTypeAutoComplete.searchTextInput.input.nativeElement.focus();
       }
     });
   }
