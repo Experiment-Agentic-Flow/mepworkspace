@@ -230,6 +230,7 @@
     "teklamep-quickconnector-shell": "libs/teklamep/quickconnector/shell",
     "teklamep-shared-button": "libs/teklamep/shared/button",
     "teklamep-shared-buttons": "libs/teklamep/shared/buttons",
+    "teklamep-shared-cache-db": "libs/teklamep/shared/cache-db",
     "teklamep-shared-content-service": "libs/teklamep/shared/content-service",
     "teklamep-shared-data-sharing": "libs/teklamep/shared/data-sharing",
     "teklamep-shared-devextreme-imports": "libs/teklamep/shared/devextreme-imports",
