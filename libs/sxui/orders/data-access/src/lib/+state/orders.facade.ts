@@ -13,6 +13,7 @@ export class OrdersFacade {
   orderIds$ = this.store.select(OrdersSelectors.getOrderIds);
   order$ = this.store.select(OrdersSelectors.getOrder);
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
+  activeOrderLines$ = this.store.select(OrdersSelectors.getActiveOrderLines);
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
 
   isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
