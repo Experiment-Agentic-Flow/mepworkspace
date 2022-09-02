@@ -4,6 +4,7 @@ import sortBy from 'lodash/sortBy';
 import { AnnotationSerializer } from './annotation.serializer';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 import groupBy from 'lodash/groupBy';
+import { AnnotationsConstants } from './config/annotation-constants';
 @Injectable({
   providedIn: 'root',
 })
@@ -27,12 +28,14 @@ export class AnnotationQuantityProcessor {
     totalLength: number;
     countedLength: number;
     adderCounts: number[];
+    totalArea: number;
   } {
     let totalCount = 0;
     let countedCount = 0;
     let totalLength = 0;
     let countedLength = 0;
     let totalSegments = 0;
+    let totalArea = 0;
     let countedSegments = 0;
     const adderCounts: number[] = [];
 
@@ -61,6 +64,7 @@ export class AnnotationQuantityProcessor {
       totalLength,
       countedLength,
       adderCounts,
+      totalArea,
     };
   }
 
@@ -70,6 +74,7 @@ export class AnnotationQuantityProcessor {
     let totalLength = 0;
     let countedLength = 0;
     let totalSegments = 0;
+    let totalArea = 0;
     let countedSegments = 0;
     let hasAdders = false;
     const adderCounts: number[] = [];
@@ -81,13 +86,16 @@ export class AnnotationQuantityProcessor {
         const thisObject = annotations[obj];
         const hasLength = thisObject.length && thisObject.length > 0;
         let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
+        const isConnectedPoint =
+          thisObject.type === AnnotationsConstants.TYPE.circle &&
+          thisObject.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
 
         if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
           addCountedLength = false;
         }
 
         if (addCountedLength && thisObject.counted === true) {
-          totalLength += thisObject.length;
+          totalLength = totalLength + thisObject.length;
           countedLength += thisObject.length;
         }
 
@@ -97,12 +105,7 @@ export class AnnotationQuantityProcessor {
 
         //only start counting elevation at the second circle
         if (i >= 2) {
-          if (
-            thisObject.type === 'circle' &&
-            thisObject.groupType === 'connectedLine' &&
-            thisObject.elevation !== undefined &&
-            thisObject.elevation !== null
-          ) {
+          if (isConnectedPoint && thisObject.elevation !== undefined && thisObject.elevation !== null) {
             let delta = 0;
             if (annotations.length > 2 && i >= 2) {
               delta = Math.abs(thisObject.elevation - annotations[i - 2].elevation);
@@ -120,12 +123,7 @@ export class AnnotationQuantityProcessor {
           }
         }
 
-        if (
-          thisObject.type === 'circle' &&
-          thisObject.groupType === 'connectedLine' &&
-          thisObject.adder &&
-          thisObject.adder > 0
-        ) {
+        if (isConnectedPoint && thisObject.adder && thisObject.adder > 0) {
           hasAdders = true;
           if (adderCounts[thisObject.adder]) {
             adderCounts[thisObject.adder] += thisObject.adder;
@@ -149,6 +147,10 @@ export class AnnotationQuantityProcessor {
             countedSegments++;
           }
         }
+
+        if (!isConnectedPoint && thisObject.area > 0) {
+          totalArea += thisObject.area;
+        }
       }
     }
 
@@ -162,9 +164,10 @@ export class AnnotationQuantityProcessor {
       countedCount,
       totalSegments,
       countedSegments,
-      totalLength,
-      countedLength,
+      totalLength: Number(totalLength.toFixed(2)),
+      countedLength: Number(countedLength.toFixed(2)),
       adderCounts,
+      totalArea: Number(totalArea.toFixed(2)),
     };
   }
 }

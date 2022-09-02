@@ -5,6 +5,7 @@ import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-v
 import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
 import { FabricExtensionsAnnotationOutline } from './fabric.extensions.annotation-outline';
 import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
+import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
 import { FabricExtensionsRectangleWorkspace } from './fabric.extensions.rectangle-workspace';
@@ -17,6 +18,7 @@ describe('FabricExtensionsService', () => {
   let fabricExtensionsCircleStyled: FabricExtensionsCircleStyled;
   let fabricExtensionsService: FabricExtensionsService;
   let fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline;
+  let fabricExtensionsLinkedView: FabricExtensionsLinkedView;
 
   beforeEach(() => {
     fabricExtensionsActiveSelection = MockService(FabricExtensionsActiveSelection);
@@ -24,6 +26,9 @@ describe('FabricExtensionsService', () => {
 
     fabricExtensionsAnnotationCanvas = MockService(FabricExtensionsAnnotationCanvas);
     spyOnAllFunctions(fabricExtensionsAnnotationCanvas);
+
+    fabricExtensionsLinkedView = MockService(FabricExtensionsLinkedView);
+    spyOnAllFunctions(fabricExtensionsLinkedView);
 
     fabricExtensionsCircleStyled = MockService(FabricExtensionsCircleStyled);
     spyOnAllFunctions(fabricExtensionsCircleStyled);
@@ -43,6 +48,7 @@ describe('FabricExtensionsService', () => {
         { provide: FabricExtensionsAnnotationCanvas, useValue: fabricExtensionsAnnotationCanvas },
         { provide: FabricExtensionsCircleStyled, useValue: fabricExtensionsCircleStyled },
         { provide: FabricExtensionsAnnotationOutline, useValue: fabricExtensionsAnnotationOutline },
+        { provide: FabricExtensionsLinkedView, useValue: fabricExtensionsLinkedView },
       ],
     }).inject(FabricExtensionsService);
   });
@@ -91,6 +97,10 @@ describe('FabricExtensionsService', () => {
     it('should initialize FabricExtensionsAnnotationOutline', () => {
       fabricExtensionsService.initialize();
       expect(fabricExtensionsAnnotationOutline.initializeExtension).toHaveBeenCalledWith();
+    });
+    it('should initialize FabricExtensionsLinkedView', () => {
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsLinkedView.initialize).toHaveBeenCalledWith();
     });
   });
 });

@@ -10,6 +10,8 @@ import { FavoriteItemsComponent } from './favorite-items.component';
 import { ActivatedRoute } from '@angular/router';
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
 import { Component, Directive, Input } from '@angular/core';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
 
 @Component({ selector: 'mep-slider-panel', template: '' })
 class SliderPanelStub {
@@ -87,6 +89,9 @@ describe('FavoriteItemsComponent', () => {
 
     const itemManagerStateService = {
       get favoriteItemsContentProviders$() {
+        return of();
+      },
+      get improveFavoritesFeatureEnabled$() {
         return of();
       },
     };
@@ -228,6 +233,33 @@ describe('FavoriteItemsComponent', () => {
       fixture.detectChanges();
       expect(fixture.componentInstance.addItemsDisabled$.value).toEqual(false);
     });
+    describe('showAssemblies$',() => {
+      [
+        { industry: DiscriminatorIndustry.Electrical, region: "US", expectedResult: true },
+        { industry: DiscriminatorIndustry.Electrical, region: "CA", expectedResult: true },
+        { industry: DiscriminatorIndustry.Electrical, region: "UK", expectedResult: false },
+        { industry: DiscriminatorIndustry.Electrical, region: "CH", expectedResult: false },
+        { industry: DiscriminatorIndustry.Mechanical, region: "US", expectedResult: false },
+        { industry: DiscriminatorIndustry.Mechanical, region: "CA", expectedResult: false },
+        { industry: DiscriminatorIndustry.Mechanical, region: "UK", expectedResult: false },
+        { industry: DiscriminatorIndustry.Mechanical, region: "CH", expectedResult: false }
+      ].forEach((testCase) => {
+        it(`should set to ${testCase.expectedResult} if the industry is ${testCase.industry} and the region is ${testCase.region}`, () => {
+          const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+          itemManagerFacade.selectedFavorite$ = of(<any>{
+            id: "123454",
+            industry: testCase.industry,
+            region: testCase.region
+          })
+    
+          const fixture = TestBed.createComponent(FavoriteItemsComponent);
+          fixture.detectChanges();
+
+          expect(fixture.componentInstance.showAssemblies$.value).toEqual(testCase.expectedResult);
+        });
+      });
+    })
+  
 
     it('should set hasFavoritesItems to false if the selectedFavorite has noitems', () => {
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
@@ -254,7 +286,42 @@ describe('FavoriteItemsComponent', () => {
     });
   });
 
-  describe('ngOnInit', () =>{
+  describe('ngOnInit', () => {
+    describe('improveFavoritesFeatureEnabled$', () => { 
+      [true, false].forEach(isEnabled => {
+        it(`should set improveFavoritesFeatureEnabled to ${isEnabled} when stateService.improveFavoritesFeatureEnabled$ ${isEnabled}`, () => {
+          const stateService = TestBed.inject(StateService);
+          spyOnProperty(stateService, 'improveFavoritesFeatureEnabled$').and.returnValue(of(isEnabled));
+      
+          component.ngOnInit();
+  
+          expect(component.improveFavoritesFeatureEnabled).toBe(isEnabled);
+        });
+      });
+
+      it('should set the active toolbar item to "Library" if there is not an active toolbar item set', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'improveFavoritesFeatureEnabled$').and.returnValue(of(true));
+        component.activeToolbarOption = null;
+        const activeSpy = spyOn(component, 'onActiveToolbarItemChange');
+
+        component.ngOnInit();
+  
+        expect(activeSpy).toHaveBeenCalledWith(FavoriteToolbarOptions.Library);
+      });
+  
+      it('should NOT set the active toolbar item to "Library" if the toolbar has an active item', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'improveFavoritesFeatureEnabled$').and.returnValue(of(true));
+        component.activeToolbarOption = FavoriteToolbarOptions.Assemblies;
+        const activeSpy = spyOn(component, 'onActiveToolbarItemChange');
+  
+        component.ngOnInit();
+        
+        expect(activeSpy).not.toHaveBeenCalled();
+      });
+    });
+
     it('should call addFavoriteListItemFromContentSearch when a search item is added', () => {
       const favoritesService: FavoritesService = TestBed.inject(FavoritesService);
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
@@ -292,13 +359,13 @@ describe('FavoriteItemsComponent', () => {
     
   });
 
-  describe('ngOnDestroy', () =>{
-    it('should set isAlive to false', () => {
-     component.isAlive = true;
-     component.ngOnDestroy();
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe', () => {
+      const unsubscribeSpy = spyOn(component.unsubscribe, 'next');
 
-      expect(component.isAlive).toEqual(false);
+      component.ngOnDestroy();
 
+      expect(unsubscribeSpy).toHaveBeenCalled();
     });
   });
 
@@ -575,4 +642,15 @@ describe('FavoriteItemsComponent', () => {
       expect(component.importFiles).toThrowError("Method not implemented.")
     });
   });
+
+  describe('onActiveToolbarItemChange', () => {
+    it('should set the activeToolbarOption', () => {
+      component.activeToolbarOption = FavoriteToolbarOptions.Assemblies;
+
+      component.onActiveToolbarItemChange(FavoriteToolbarOptions.Library);
+
+      expect(component.activeToolbarOption).toBe(FavoriteToolbarOptions.Library);
+    });
+  });
+
 });

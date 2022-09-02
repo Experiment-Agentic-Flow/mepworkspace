@@ -1,28 +1,33 @@
 import {
-  Component,
-  OnInit,
-  OnChanges,
-  SimpleChange,
-  Input,
-  Output,
-  EventEmitter,
   AfterViewInit,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
   OnDestroy,
+  OnInit,
+  Output,
+  SimpleChange,
 } from '@angular/core';
+import { Annotation } from '@hcworkspace/shared/annotations/model';
+import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import {
   CanvasCallback,
-  CANVAS_CALLBACK,
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
-  linePatternMap,
-} from '@hcworkspace/data-models/estimate-models';
-import { PolarSettings, VerticalLengths, PointTexts } from '@hcworkspace/shared/user-settings/model';
-import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
-import { ActiveCanvasService, CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
+  COMMAND,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/canvas-framework/model';
+import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
+import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
+import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
-import { CanvasCommand, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { LegendProcessor } from '../../services/legend.processor';
+import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-canvas',
@@ -31,6 +36,7 @@ import { CanvasCommand, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-fr
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   private useCopyPasteAnnotationsFeature = false;
+  private detachedWindowSelect = false;
   private isAlive = true;
 
   foregroundCanvasVisible: boolean;
@@ -39,14 +45,21 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private annotationClipboard: AnnotationClipboard,
     private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
+    private legendProcessor: LegendProcessor,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private activeCanvasService: ActiveCanvasService
+    private activeCanvasService: ActiveCanvasService,
+    private toolsService: ToolsService
   ) {
     stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((enableCopyPasteAnnotations) => {
         this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
+      });
+    stateService.enableDetachedWindowSelect$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((enableDetachedWindowSelect) => {
+        this.detachedWindowSelect = enableDetachedWindowSelect;
       });
 
     stateService.polarSettings$.pipe(takeWhile(() => this.isAlive)).subscribe((polarSettings) => {
@@ -56,12 +69,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   @Input() userSettings: any;
   @Input() appSettings: any;
-  @Input() activeAnnotations: any;
-  @Input() activeDrawing: any;
-  @Input() rotationChange: any;
+  @Input() activeAnnotations: { objects?: Annotation[] };
+  @Input() activeDrawing: Drawing;
   @Input() tempAnnotations: any;
   @Input() runValid: boolean;
-  @Input() isCanvasRefreshEnabled: boolean;
   @Input() isInAdderMode: boolean;
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
@@ -73,7 +84,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
-  @Output() toggleCanvasRefresh = new EventEmitter<any>();
   @Output() canvasResized = new EventEmitter<any>();
 
   changeLog: string[] = [];
@@ -95,21 +105,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   ngOnInit() {
     let showVerticalLength;
     let showPointText;
-    this.isCanvasRefreshEnabled = true;
-    this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedSegmentLength => {
-        this.canvasManager.setShowSegmentLength(selectedSegmentLength);
-      });
-    this.stateService.showVerticalLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedVerticalLength => {
-        showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
-      });
+    this.stateService.showSegmentLength$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedSegmentLength) => {
+      this.canvasManager.setShowSegmentLength(selectedSegmentLength);
+    });
+    this.stateService.showVerticalLength$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedVerticalLength) => {
+      showVerticalLength = selectedVerticalLength === VerticalLengths.showAlways;
+    });
 
-    this.stateService.showPointText$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedPointText => {
-        showPointText = selectedPointText === PointTexts.showAlways;
-        this.canvasManager.togglePointText(showPointText);
-      });
+    this.stateService.showPointText$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedPointText) => {
+      showPointText = selectedPointText === PointTexts.showAlways;
+      this.canvasManager.togglePointText(showPointText);
+    });
 
     this.options = {
       canvasId: 'annotationCanvas',
@@ -119,6 +125,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       jobName: this.appSettings ? this.appSettings.jobName : '',
       activeUser: this.userSettings ? this.userSettings.userId : '',
       detached: this.detachedMode,
+      detachedWindowSelect: this.detachedWindowSelect,
       activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
       activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
       polarCountEnabled: this.polarSettings.polarCountEnabled,
@@ -132,7 +139,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       area: this.translocoService.translate('canvas.area'),
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
       subJobId: this.userSettings ? this.userSettings.subJobId : '',
-      runValid: this.runValid
+      runValid: this.runValid,
     };
 
     this.canvasManager.init(this.options);
@@ -143,16 +150,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.canvasManager.bindObjectDecorations();
     });
 
-    if (this.activeAnnotations) {
-      this.processAnnotationsChange();
-    }
     this.canvasManager.changeMode({ name: MODES.select });
-    
-    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedStyle => {
-        selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
-        this.canvasManager.changeToolProperties(selectedStyle)
-      });
+
+    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedStyle) => {
+      this.canvasManager.changeToolProperties(selectedStyle);
+    });
 
     this.activeCanvasService.isCrossHairEnabled$.pipe(takeWhile(() => this.isAlive)).subscribe((status) => {
       this.isCrosshairEnabled = status;
@@ -233,39 +235,27 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.processStateChange(changedProp.currentValue);
         }
 
-        if (propName === 'activeAnnotations' && !changedProp.isFirstChange() && changedProp.currentValue !== null) {
-          if (JSON.stringify(changedProp.previousValue) !== JSON.stringify(changedProp.currentValue)) {
-            if (this.isCanvasRefreshEnabled) {
-              // This is the old takeoff behavior to handle annotation changes (new graphical takeoff does need this for drawing change/load annotations)
-              this.currentRotation = 0;
-              this.processAnnotationsChange();
-              if (!this.detachedMode) {
-                this.canvasManager.changeMode({ name: MODES.select });
-              }
-            } else {
-              // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
-              const selectedId = this.canvasManager.getMergedAnnotationId();
-              const clearSelection = !selectedId;
-
-              this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, selectedId);
-              if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length && clearSelection) {
-                // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
-                this.canvasManager.clearSelection();
-              }
-
-              //Make sure that only selected after a merge
-              this.canvasManager.clearMergedAnnotationId();
-
-              setTimeout(() => {
-                this.toggleCanvasRefresh.emit();
-              });
-            }
-          }
+        if (propName === 'activeDrawing') {
+          this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+            this.canvasManager.loadDrawing({ ...this.activeDrawing });
+          });
         }
 
-        if (propName === 'rotationChange' && !changedProp.isFirstChange()) {
-          // this.currentRotation = 0;
-          this.processDrawingChange(this.activeDrawing);
+        if (propName === 'activeAnnotations') {
+          this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+            const selectedId = this.canvasManager.getMergedAnnotationId();
+            const clearSelection = !selectedId;
+
+            this.canvasManager.loadAnnotations(changedProp.currentValue, selectedId);
+            this.refreshLegend();
+            if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length && clearSelection) {
+              // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
+              this.canvasManager.clearSelection();
+            }
+
+            //Make sure that only selected after a merge
+            this.canvasManager.clearMergedAnnotationId();
+          });
         }
 
         if (propName === 'runValid') {
@@ -304,6 +294,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           // executes command.command string on the canvasManager object, js treats it like a function call
           this.canvasManager[command.command](command.commandArgs);
           break;
+        case TOOL_TYPE.custom:
+          if (command.command === COMMAND.addToRun) {
+            this.addToRun();
+          }
+          break;
         default:
           console.log('No handler for tool.type: ' + command.type);
           break;
@@ -320,10 +315,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.toggleShadows(canvasCommand.state);
         break;
       case COMMAND.toggleMode:
-        this.canvasManager.changeMode(canvasCommand.tool);
+        this.canvasManager.changeMode(canvasCommand.tool as CanvasMode);
         break;
       case COMMAND.togglePolar:
         this.canvasManager.setPolarMode(!canvasCommand.state);
+        break;
+      case COMMAND.togglePolarOverride:
+        this.canvasManager.togglePolarModeOverride();
         break;
       case COMMAND.togglePointText:
         this.canvasManager.togglePointText(!canvasCommand.state);
@@ -336,6 +334,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         break;
       case COMMAND.toggleCrosshair:
         this.canvasManager.toggleCrosshair(!canvasCommand.state);
+        break;
+      case COMMAND.toggleLegend:
+        this.toggleLegend();
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
@@ -351,24 +352,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  clearAnnotations() {
-    this.canvasManager.clearAnnotations();
+  private toggleLegend() {
+    const isLegendActive = this.legendProcessor.isLegendActive(this.activeDrawing);
+    this.legendProcessor.toggleLegend(!isLegendActive, this.activeDrawing, this.activeAnnotations?.objects);
   }
 
-  loadAnnotations(annotations) {
-    this.canvasManager.loadAnnotations(annotations, null, null);
+  private refreshLegend() {
+    this.legendProcessor.refreshLegend(this.activeDrawing, this.activeAnnotations?.objects);
   }
 
-  processAnnotationsChange() {
-    this.clearAnnotations();
-  }
-
-  processDrawingChange(drawing) {
-    if (drawing.rotation !== this.currentRotation && (!this.tempAnnotations || this.tempAnnotations.length === 0)) {
-      this.currentRotation = drawing.rotation;
-      this.activeAnnotations = [];
-      this.clearAnnotations();
-    }
+  private saveLegendPosition(legendPosition: LegendPosition) {
+    this.legendProcessor.saveLegendPosition(legendPosition, this.activeDrawing);
   }
 
   processStateChange(change) {
@@ -390,31 +384,37 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           break;
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
-          if (callbackEvent.name === CANVAS_CALLBACK.unloadAnnotationsCallback) {
-            this.loadAnnotations(this.activeAnnotations);
-          }
-          if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
-            const activeDrawingClone = { ...this.activeDrawing };
-            this.canvasManager.loadDrawing(activeDrawingClone);
-          }
-          if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
+
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.drawingLoadedCallback) {
             this.setCanvasViewPort();
+          }
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.saveLegendPositionCallBack) {
+            this.saveLegendPosition(callbackEvent.data);
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:
           if (this.useCopyPasteAnnotationsFeature) {
-            if (callbackEvent.name === CANVAS_CALLBACK.copyAnnotationsCallback) {
+            if (callbackEvent.name === CANVAS_CALLBACK_NAME.copyAnnotationsCallback) {
               this.annotationClipboard.copy();
             }
 
-            if (callbackEvent.name === CANVAS_CALLBACK.pasteAnnotationsCallback) {
+            if (callbackEvent.name === CANVAS_CALLBACK_NAME.pasteAnnotationsCallback) {
               this.annotationClipboard.paste();
             }
           }
           break;
         case CANVAS_CALLBACK_TYPE.switchCanvas:
-          if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.foregroundCanvasCallback) {
             this.foregroundCanvasVisible = Boolean(callbackEvent.data.visibleForegroundCanvas);
+          }
+          break;
+        case CANVAS_CALLBACK_TYPE.legend:
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.sortLegendCallBack) {
+            this.legendProcessor.sortLegend(
+              callbackEvent.data.columnHeaderId,
+              this.activeDrawing,
+              this.activeAnnotations?.objects
+            );
           }
           break;
         default:
@@ -422,4 +422,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       }
     }
   };
+
+  private addToRun() {
+    const activeObject = this.canvasManager.getActiveCanvas()?.getActiveObject();
+    if (!activeObject) {
+      return;
+    }
+
+    const tool = this.toolsService.getAdditionTool(activeObject);
+    if (!tool) {
+      return;
+    }
+
+    this.canvasManager.changeTool(tool);
+  }
 }

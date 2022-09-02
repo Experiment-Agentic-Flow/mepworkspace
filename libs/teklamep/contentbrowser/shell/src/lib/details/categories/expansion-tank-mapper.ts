@@ -2,19 +2,20 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
+import { FilterManager } from '../filter-manager';
+import { DefaultMapper } from './default-mapper';
+import { DetailProperties } from './properties/detail-properties';
+import { createHeightFilter, createVolumeSlider } from './mapper-helper';
+import { FilterType } from '@hcworkspace/teklamep/shared/filters';
+import { FiltersLabelsConstants } from './filters-labels';
 import {
   numericalSortingFunction,
   displayMilimetersDiameters,
   getDiameterGroupName,
   getDiameterDisplayName,
 } from '@hcworkspace/teklamep/contentbrowser/util';
-import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
-import { FilterType } from '@hcworkspace/teklamep/shared/filters';
-import { FiltersLabelsConstants } from './filters-labels';
-import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
-import { FilterManager } from '../filter-manager';
-import { DefaultMapper } from './default-mapper';
-import { DetailProperties } from './properties/detail-properties';
+import { PropertyConstants, ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
 
 export class ExpansionTankMapper extends DefaultMapper {
   constructor(filterManager: FilterManager) {
@@ -24,50 +25,41 @@ export class ExpansionTankMapper extends DefaultMapper {
   createCategoryFilters(): void {
     this.createDefaultFilters();
     this.createDiametersFilter();
-    this.createHeightFilter();
-    this.createVolumeSlider();
+    this.createConnectorDiametersFilter();
+    createHeightFilter(this.filterManager);
+    createVolumeSlider(this.filterManager);
     this.getAllComponents(); //must be called last
   }
 
   public createDiametersFilter() {
     this.filterManager.createDropdownFilter(
       FilterType.SearchDropdown,
-      FiltersLabelsConstants.Diameters,
-      PropertyConstants.diameter1Description,
-      PropertyConstants.stabiFilterDiameter1Description,
-      ComponentPropertyPathConstants.diameter1DescriptionPath,
+      FiltersLabelsConstants.TankDiameter,
+      PropertyConstants.tankDiameter,
+      PropertyConstants.stabiFilterTankDiameter,
+      ComponentPropertyPathConstants.tankDiameterPath,
       true,
       true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.diameter1DescriptionPath),
-      numericalSortingFunction,
-      getDiameterGroupName,
-      getDiameterDisplayName
-    );
-  }
-
-  private createHeightFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.HeightLabel,
-      PropertyConstants.productHeight,
-      PropertyConstants.stabiFilterHeight,
-      ComponentPropertyPathConstants.productHeightPath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productHeightPath),
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.tankDiameterPath),
       numericalSortingFunction,
       undefined,
       displayMilimetersDiameters
     );
   }
 
-  private createVolumeSlider() {
-    this.filterManager.createSliderFilter(
-      FiltersLabelsConstants.Volume,
-      PropertyConstants.volume,
-      PropertyConstants.stabiFilterVolume,
-      ComponentPropertyPathConstants.volumePath,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.volumePath)
+  public createConnectorDiametersFilter() {
+    this.filterManager.createDropdownFilter(
+      FilterType.SearchDropdown,
+      FiltersLabelsConstants.ConnectorDiameter,
+      PropertyConstants.connectorDiameter,
+      PropertyConstants.stabiFilterConnectorDiameter,
+      ComponentPropertyPathConstants.conectorDiameterPath,
+      true,
+      true,
+      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.conectorDiameterPath),
+      numericalSortingFunction,
+      getDiameterGroupName,
+      getDiameterDisplayName
     );
   }
 
@@ -77,7 +69,7 @@ export class ExpansionTankMapper extends DefaultMapper {
       DetailProperties.productSeries,
       DetailProperties.objectHeight,
       DetailProperties.articleNumber,
-      DetailProperties.diameter,
+      DetailProperties.tankDiameter,
       DetailProperties.volume,
     ];
     return listMap;
@@ -92,11 +84,9 @@ export class ExpansionTankMapper extends DefaultMapper {
       DetailProperties.gtin,
       DetailProperties.etim,
       DetailProperties.objectHeight,
-      DetailProperties.diameter,
+      DetailProperties.tankDiameter,
+      DetailProperties.connectorDiameter,
       DetailProperties.volume,
-      DetailProperties.finalPressure,
-      DetailProperties.prePressure,
-      DetailProperties.maxMediumTemperature,
     ];
     return detailsMap;
   }

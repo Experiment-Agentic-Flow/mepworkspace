@@ -6,7 +6,7 @@ import { BreakdownType, BreakdownPayloadModel } from '@hcworkspace/hcui/closeout
 import { BreakglobalComponent } from '../breakglobal/breakglobal.component';
 import { BreaksystemComponent } from '../breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from '../breakdrawing/breakdrawing.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';

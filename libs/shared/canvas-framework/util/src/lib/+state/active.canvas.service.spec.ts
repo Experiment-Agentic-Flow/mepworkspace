@@ -1,12 +1,18 @@
 import { TestBed } from '@angular/core/testing';
+import { MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
+import { MockService } from 'ng-mocks';
 import { combineLatest } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { CanvasManager } from '../..';
 import { MODES } from '../config/constants';
+import CallbackInvoker from '../core/callback-invoker';
 import { ActiveCanvasService } from './active.canvas.service';
 
 describe('ActiveCanvasService', () => {
   let activeCanvasService: ActiveCanvasService;
   beforeEach(() => {
+    spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack');
+
     activeCanvasService = TestBed.inject(ActiveCanvasService);
   });
 
@@ -137,19 +143,19 @@ describe('ActiveCanvasService', () => {
     });
 
     it('setMultiPageRunInfo() should set multi page run information', (done) => {
-      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' });
+      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
       combineLatest([activeCanvasService.multiPageRunInprogress$, activeCanvasService.currentMultiPageRunInfo$])
         .pipe(take(1))
         .subscribe(([multiPageRunInProgress, multiPageRunInfo]) => {
           expect(multiPageRunInProgress).toBe(true);
-          expect(multiPageRunInfo).toEqual({ revisionId: 'drawing-id-1' });
+          expect(multiPageRunInfo).toEqual({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
           done();
         });
     });
 
     it('clearMultiPageRunInfo() should remove multi page run information', (done) => {
-      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' });
+      activeCanvasService.setMultiPageRunInfo({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
 
       activeCanvasService.clearMultiPageRunInfo();
 
@@ -185,6 +191,36 @@ describe('ActiveCanvasService', () => {
       activeCanvasService.cancelRun(false);
       expect(activeCanvasService.clearMultiPageRunInfo).toHaveBeenCalled();
     });
+
+    it('should invoke delete annotation callback if a new-multi page run was in progress', () => {
+      activeCanvasService.setMultiPageRunInfo({
+        isNew: true,
+        groupId: 'multi-page-group-id',
+      } as MultiPageRunInfo);
+
+      activeCanvasService.cancelRun(false);
+
+      expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalledWith({ groupId: 'multi-page-group-id' });
+    });
+
+    it('should NOT invoke delete annotation callback if a multi-page run in progress is NOT new', () => {
+      activeCanvasService.setMultiPageRunInfo({
+        isNew: false,
+        groupId: 'multi-page-group-id',
+      } as MultiPageRunInfo);
+
+      activeCanvasService.cancelRun(false);
+
+      expect(CallbackInvoker.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
+    });
+
+    it('should NOT invoke delete annotation callback if a multi-page run is NOT in progress', () => {
+      activeCanvasService.clearMultiPageRunInfo();
+
+      activeCanvasService.cancelRun(false);
+
+      expect(CallbackInvoker.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled();
+    });
   });
 
   describe('setInitializedCanvasManager()', () => {
@@ -218,4 +254,27 @@ describe('ActiveCanvasService', () => {
       });
     });
   });
+
+  describe('whenCanvasManagerIsInitialized', () => {
+    it('should only call the given callback when canvas manager is initialized', () => {
+      activeCanvasService.resetInitializedCanvasManager();
+
+      const callback = jasmine.createSpy('callback');
+      activeCanvasService.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).not.toHaveBeenCalled();
+
+      activeCanvasService.setInitializedCanvasManager();
+      expect(callback).toHaveBeenCalled();
+    });
+
+    it('should only call the given callback immediately if canvas manager is already initialized', () => {
+      activeCanvasService.setInitializedCanvasManager();
+
+      const callback = jasmine.createSpy('callback');
+      activeCanvasService.whenCanvasManagerIsInitialized(callback);
+
+      expect(callback).toHaveBeenCalled();
+    });
+  })
 });

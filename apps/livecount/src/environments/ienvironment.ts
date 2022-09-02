@@ -15,13 +15,13 @@ export interface IEnvironment {
   authenticationURI: string;
   authorizationURI: string;
   featureFlagURI: string;
+  copyJobOrchestratorURI: string;
   systemURI: string;
 
   readonly licenseURIv3: string;
   readonly estimateDataURI: string;
   readonly estimateURI: string;
   readonly drawingsURI: string;
-  readonly drawingConvertURI: string;
   readonly trimbleConversionURI: string;
   readonly trimbleNotificationsURI: string;
   readonly drawingScalesURI: string;
@@ -90,6 +90,8 @@ interface IEnvironmentFeatures {
   selectionOutline: boolean;
   pinnedViews: boolean;
   linkedViews: boolean;
+  craftTableAssemblyTakeoff: boolean;
+  detachedWindowSelect: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -107,6 +109,7 @@ export class IEnvironmentTest implements IEnvironment {
   authenticationURI = null;
   authorizationURI = null;
   featureFlagURI = null;
+  copyJobOrchestratorURI = null;
   systemURI = null;
 
   licenseURIv3 = null;
@@ -114,7 +117,6 @@ export class IEnvironmentTest implements IEnvironment {
   estimateDataURI = null;
   estimateURI = null;
   drawingsURI = null;
-  drawingConvertURI = null;
   trimbleConversionURI = null;
   trimbleNotificationsURI = null;
   drawingScalesURI = null;

@@ -8,4 +8,5 @@ export default class ActiveMode {
   static mode: CanvasMode = {
     name: MODES.select,
   };
+  static isPanning = false;
 }

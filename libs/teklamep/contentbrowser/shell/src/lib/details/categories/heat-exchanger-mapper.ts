@@ -2,14 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { numericalSortingFunction, displayMilimetersDiameters } from '@hcworkspace/teklamep/contentbrowser/util';
-import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
-import { FilterType } from '@hcworkspace/teklamep/shared/filters';
-import { FiltersLabelsConstants } from './filters-labels';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { FilterManager } from '../filter-manager';
 import { DefaultMapper } from './default-mapper';
 import { DetailProperties } from './properties/detail-properties';
+import { createLengthFilter, createHeightFilter, createWidthFilter, createPowerSlider } from './mapper-helper';
 
 export class HeatExchangerMapper extends DefaultMapper {
   constructor(filterManager: FilterManager) {
@@ -18,69 +15,11 @@ export class HeatExchangerMapper extends DefaultMapper {
 
   createCategoryFilters(): void {
     this.createDefaultFilters();
-    this.createLengthFilter();
-    this.createHeightFilter();
-    this.createWidthFilter();
-    this.createPowerSlider();
+    createLengthFilter(this.filterManager);
+    createHeightFilter(this.filterManager);
+    createWidthFilter(this.filterManager);
+    createPowerSlider(this.filterManager);
     this.getAllComponents(); //must be called last
-  }
-
-  private createLengthFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.LengthLabel,
-      PropertyConstants.productLength,
-      PropertyConstants.stabiFilterLength,
-      ComponentPropertyPathConstants.productLengthPath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productLengthPath),
-      numericalSortingFunction,
-      undefined,
-      displayMilimetersDiameters
-    );
-  }
-
-  private createHeightFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.HeightLabel,
-      PropertyConstants.productHeight,
-      PropertyConstants.stabiFilterHeight,
-      ComponentPropertyPathConstants.productHeightPath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productHeightPath),
-      numericalSortingFunction,
-      undefined,
-      displayMilimetersDiameters
-    );
-  }
-
-  private createWidthFilter() {
-    this.filterManager.createDropdownFilter(
-      FilterType.SearchDropdown,
-      FiltersLabelsConstants.Width,
-      PropertyConstants.productWidth,
-      PropertyConstants.stabiFilterWidth,
-      ComponentPropertyPathConstants.productWidthPath,
-      true,
-      true,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.productWidthPath),
-      numericalSortingFunction,
-      undefined,
-      displayMilimetersDiameters
-    );
-  }
-
-  private createPowerSlider() {
-    this.filterManager.createSliderFilter(
-      FiltersLabelsConstants.Power,
-      PropertyConstants.power,
-      PropertyConstants.stabiFilterPower,
-      ComponentPropertyPathConstants.powerPath,
-      this.filterManager.dataService.getAllPropertyValues(ComponentPropertyPathConstants.powerPath)
-    );
   }
 
   getListMap(): DetailProperty[] {

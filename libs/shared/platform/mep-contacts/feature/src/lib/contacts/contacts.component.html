@@ -1,0 +1,42 @@
+<div class="contacts-view-container" fxFlexFill fxLayout="column" *transloco="let t; read: 'contacts'">
+  <div>
+    <mep-contacts-panel
+      #contactsPanel
+      *ngIf="isPanelOpen$ | async"
+      id="contactsPanel"
+      [width]="320"
+      [isPanelOpen]="isPanelOpen$ | async"
+      [isSpinnerVisible]="isSpinnerVisible$ | async"
+      [selectedContact]="selectedContact"
+      (closeContactsPanel)="onCloseContactsPanel()"
+      (saveContact)="onSaveContact($event)"
+      (deleteContact)="onDeleteContact($event)"
+      (contactChanged)="onFormContactChanged($event)"
+      (keepEditing)="onKeepEditing()"
+    >
+    </mep-contacts-panel>
+  </div>
+
+  <div fxFlexFill id="contactsComponent" *ngIf="hasContacts; else showNoItems">
+    <div class="contacts-container mep-grid mep-grid-list">
+      <mep-grid id="gridContacts" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+    </div>
+  </div>
+
+  <ng-template #showNoItems>
+    <mep-toolbar
+      id="contactsActionToolBar"
+      [toolbarItems]="toolbarItems"
+      [toolbarHeight]="50"
+      (actionItemClicked)="onActionItemClicked($event)"
+    >
+    </mep-toolbar>
+    <div *ngIf="!hasContacts" id="noItemsCardContainer">
+      <div id="noItemsCard">
+        <div id="noItemsMessage">
+          {{ t('noContact') }}
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>

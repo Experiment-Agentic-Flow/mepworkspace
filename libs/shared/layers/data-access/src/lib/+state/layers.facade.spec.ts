@@ -46,6 +46,10 @@ describe('LayersFacade', () => {
     store = TestBed.inject(Store) as MockStore<LayersPartialState>;
   });
 
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
   it('should be created', () => {
     const subject = TestBed.inject(LayersFacade);
     expect(subject).toBeTruthy();
@@ -72,6 +76,18 @@ describe('LayersFacade', () => {
       subject.toggleCreateLayerDialog(false);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.toggleCreateLayerDialog({ state: false }));
+    });
+  });
+
+  describe('resetActiveLayer', () => {
+    it('should dispatch the action resetActiveLayer', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const action = LayersActions.resetActiveLayer();
+      const subject = TestBed.inject(LayersFacade);
+      subject.resetActiveLayer();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
 
@@ -130,9 +146,9 @@ describe('LayersFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(LayersFacade);
 
-      subject.editLayer('layer-name', 'style-id');
+      subject.editLayer('layer-id', 'layer-name', 'style-id');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.editLayerNode({ layerName: 'layer-name', styleId: 'style-id' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'layer-name', styleId: 'style-id' }));
     });
   });
 

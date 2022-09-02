@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { TopazCaElectricalContentProvider, TopazUsElectricalContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 import { TopazSearchAdapter } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { of } from 'rxjs';

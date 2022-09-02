@@ -64,24 +64,7 @@
               </div>
 
               <ng-content select="[manageProjectFirstColumnAdditionalFields]"></ng-content>
-            </div>
 
-            <div class="col">
-              <div class="form-group">
-                <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
-                <mep-email-input
-                  [formControl]="projectForm.controls['projectUsers']"
-                  placeholderText="{{ t('projects.addPeopleByEmail') }}"
-                  maxHeight="70px"
-                >
-                </mep-email-input>
-
-                <div>
-                  <label class="theme-input-error-message" *ngIf="projectForm.get('projectUsers').errors?.invalidEmail">
-                    {{ t('projects.invalidEmailValidationError') }}
-                  </label>
-                </div>
-              </div>
 
               <div class="form-group">
                 <label class="theme-input-label">{{ t('projects.startDate') }}</label>
@@ -118,9 +101,25 @@
                 >
                 </dx-date-box>
               </div>
+               <div class="form-group">
+                <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
+                <mep-email-input
+                  [formControl]="projectForm.controls['projectUsers']"
+                  placeholderText="{{ t('projects.addPeopleByEmail') }}"
+                  maxHeight="70px"
+                >
+                </mep-email-input>
 
+                <div>
+                  <label class="theme-input-error-message" *ngIf="projectForm.get('projectUsers').errors?.invalidEmail">
+                    {{ t('projects.invalidEmailValidationError') }}
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="col" id="manageProjectSecondColumnAdditionalFieldsContainer">
               <ng-content select="[manageProjectSecondColumnAdditionalFields]"></ng-content>
-
             </div>
           </div>
         </form>

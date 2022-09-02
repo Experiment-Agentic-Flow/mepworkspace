@@ -1,13 +1,15 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { map, takeWhile } from "rxjs/operators";
+import { map, takeWhile, withLatestFrom } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/hcui/closeout/data-access';
 import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
+
 @Component({
   selector: 'mep-breakdrawing',
   templateUrl: './breakdrawing.component.html',
@@ -30,7 +32,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
   drawingAdjHours: string;
   globalAdjHours: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private translocoLocaleService: TranslocoLocaleService) { }
+  constructor(private closeoutFacade: CloseoutFacade, private translocoLocaleService: TranslocoLocaleService, private stateService: CloseoutStateService) { }
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
@@ -50,10 +52,20 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
       )
     );
 
-    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
-      this.updatedBreakdownPayload = cloneDeep(data);
-    });
-
+    this.closeoutFacade.breakdown$
+      .pipe(
+        withLatestFrom(this.stateService.allDrawings$),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(([data, drawings]) => {
+        data.drawingBreakdowns.forEach((drawingBreakdown) => {
+          const drawing = drawings.find((drawing) => drawing.id === drawingBreakdown.drawingId);
+          const noDrawing = drawings.find((drawing) => drawing.id === drawing.estimateId);
+          // set No Drawingname if the drawing was deleted
+          drawingBreakdown.name = drawing ? drawing.name : noDrawing.name;
+        });
+        this.updatedBreakdownPayload = cloneDeep(data);
+      });
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {

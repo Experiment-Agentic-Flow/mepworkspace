@@ -29,7 +29,7 @@ describe('IdentifyService', () => {
     const account = 'someAccount';
     window[aptrinsic] = () => {};
     spyOn(window as any, aptrinsic).and.callFake(() => {});
-    service.setupAptrinsic(user as any, account as any);
+    service.setupAptrinsic(user as any, account as any, 'someKey');
     expect(window[aptrinsic]).toHaveBeenCalledTimes(1);
     expect(window[aptrinsic]).toHaveBeenCalledWith('identify', user, account);
   });
@@ -38,7 +38,7 @@ describe('IdentifyService', () => {
     const user = 'someUser';
     const account = 'someAccount';
     window[aptrinsic] = undefined;
-    service.setupAptrinsic(user as any, account as any);
+    service.setupAptrinsic(user as any, account as any, '');
     expect(window[aptrinsic]).toBeUndefined();
   });
 });

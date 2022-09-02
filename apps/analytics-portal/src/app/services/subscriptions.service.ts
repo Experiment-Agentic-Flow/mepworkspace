@@ -13,6 +13,14 @@ export class SubscriptionsService {
 
   constructor(public http: HttpClient) { }
 
+  get showCloseIcons(): boolean {
+    return this.pageView;
+  }
+
+  set showCloseIcons(newVal: boolean) {
+    this.pageView = newVal;
+  }
+
   public getSubscriptions(userId: string): Promise<any> {
     const appId = environment.appId;
     const url = environment.notificationServiceUrl + 'Subscription/Applications/' + appId + '/Users/' + userId;
@@ -35,13 +43,4 @@ export class SubscriptionsService {
 
     return this.http.put(url, updateSubscriptions);
   }
-
-  get showCloseIcons(): boolean {
-    return this.pageView;
-  }
-
-  set showCloseIcons(newVal: boolean) {
-    this.pageView = newVal;
-  }
-
 }

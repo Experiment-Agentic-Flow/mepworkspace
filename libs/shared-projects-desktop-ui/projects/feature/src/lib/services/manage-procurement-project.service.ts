@@ -1,0 +1,76 @@
+import { Injectable } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { ProcurementProject } from '@hcworkspace/shared-projects-desktop-ui/projects/model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ManageProcurementProjectService {
+  projectForm: FormGroup;
+
+  constructor(private formBuilder: FormBuilder) {}
+
+  createProjectForm(): FormGroup {
+    this.projectForm = this.formBuilder.group({
+      id: [],
+      projectName: ['', [this.whitespaceValidator]],
+      projectDescription: [],
+      startDate: [],
+      endDate: [],
+      projectUsers: [],
+      projectAddress: [],
+      estimator: [],
+      projectManager: [],
+      internalProjectId: [],
+      accountProjectId: [],
+    });
+
+    return this.projectForm;
+  }
+
+  getProjectForm(): FormGroup {
+    return this.projectForm;
+  }
+
+  getProjectFromForm(licenseId: string, projectForm: FormGroup) {
+    return {
+      id: projectForm.value.id,
+      name: projectForm.value.projectName,
+      description: projectForm.value.projectDescription,
+      startDate: projectForm.value.startDate,
+      endDate: projectForm.value.endDate,
+      licenseId,
+      address: { text: projectForm.value.projectAddress ?? null, geometry: null },
+      procurement: {
+        estimator: projectForm.value.estimator ?? '',
+        projectManager: projectForm.value.projectManager ?? '',
+        internalProjectId: projectForm.value.internalProjectId ?? '',
+        accountProjectId: projectForm.value.accountProjectId ?? '',
+        suppliers: [],
+      },
+    };
+  }
+
+  patchFormValue(projectForm: FormGroup, projectData: ProcurementProject, userEmails: string[]) {
+    projectForm.patchValue({
+      id: projectData?.id,
+      projectName: projectData?.name ?? '',
+      projectDescription: projectData?.description ?? '',
+      startDate: projectData?.startDate ?? null,
+      endDate: projectData?.endDate ?? null,
+      projectUsers: userEmails,
+      projectAddress: projectData?.address?.text ?? null,
+      estimator: projectData?.procurement?.estimator ?? null,
+      projectManager: projectData?.procurement?.projectManager ?? null,
+      internalProjectId: projectData?.procurement?.internalProjectId ?? null,
+      accountProjectId: projectData?.procurement?.accountProjectId ?? null,
+      suppliers: projectData?.procurement?.suppliers ?? [],
+    });
+  }
+
+  whitespaceValidator(control: AbstractControl) {
+    const value = control?.value?.toString() || '';
+    const isEmpty = value.trim() === '';
+    return isEmpty ? { whitespace: true } : null;
+  }
+}

@@ -1,0 +1,127 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { By } from '@angular/platform-browser';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { HttpClientModule } from '@angular/common/http';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SidePanelComponent } from './side-panel.component';
+import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
+
+describe(SidePanelComponent.name, () => {
+  let component: SidePanelComponent;
+  let fixture: ComponentFixture<SidePanelComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [SidePanelComponent, IconButtonComponent],
+      imports: [FormsModule, HttpClientModule, MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SidePanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should have required UI items', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds(['panel', 'content', 'close']);
+    expect(component.backgroundColors).toBe(component.defaultColor);
+
+    component.backgroundColor = 'red';
+    expect(component.backgroundColors).toBe('red');
+  });
+
+  it('should show', () => {
+    component.show(false);
+    fixture.detectChanges();
+
+    expect(component.isVisible).toBe(true);
+
+    const panel = fixture.debugElement.query(By.css('#panel'));
+    expect(panel.classes['side-panel-show']).toBeTruthy();
+    expect(panel.styles['display']).toBe('block');
+  });
+
+  it('should hide', () => {
+    component.isVisible = true;
+    component.hide();
+
+    expect(component.isVisible).toBe(false);
+
+    fixture.detectChanges();
+
+    const panel = fixture.debugElement.query(By.css('#panel'));
+    expect(panel.classes['side-panel-show']).toBeFalsy();
+    const styles = window.getComputedStyle(panel.nativeElement);
+    expect(styles.width).toBe('0px');
+  });
+
+  it('should support custom width', () => {
+    //let expected = 99.974;   this failed, actual was 99.9688px - is too much precision expected?
+    const expected = 99;
+    component.width = expected;
+    fixture.detectChanges();
+
+    const content = fixture.debugElement.query(By.css('#content'));
+    expect(content.styles.width).toBe(`${expected}px`);
+
+    component.show();
+    fixture.detectChanges();
+
+    const panel = fixture.debugElement.query(By.css('#panel'));
+    const panelStyles = window.getComputedStyle(panel.nativeElement);
+    expect(panelStyles.width).toBe(`${expected}px`);
+  });
+
+  afterAll(() => {
+    TestBed.resetTestingModule();
+  });
+
+  /*it('on Tab by esc key should navigate back to libraries page', () => {
+    const spy = spyOn(component.close, 'emit');
+    component.onTabEsc(({ keyCode: escape } as unknown as number));
+    fixture.detectChanges()
+    expect(spy).not.toHaveBeenCalled();
+  });*/
+
+  /* Always pinned down
+  it('should check row focusout', () => {
+    component.focusOutHide = true;
+    // const spy = spyOn(component.close, 'emit');
+    // sidePanel = spyOn(component.panel.nativeElement , 'contains')
+    //sidePanel.and.returnValue(true)
+    component.onFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
+    //   setTimeout(() => {
+    //   expect(spy).toHaveBeenCalled();
+    //     // Let Jasmine know the test is done.
+    //     done();
+    // }, 0);
+    expect(component.isVisible).toBeFalsy();
+  });
+
+  it('should check row focusout1', () => {
+    component.focusOutHide = false;
+    const spy = spyOn(component.close, 'emit');
+    // sidePanel = spyOn(component.panel.nativeElement , 'contains')
+    //sidePanel.and.returnValue(true)
+    component.onFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should pin', () => {
+    const spy = spyOn(component.pinned, 'emit');
+    component.togglePin();
+    fixture.detectChanges()
+    expect(spy).toHaveBeenCalled();
+  });*/
+});

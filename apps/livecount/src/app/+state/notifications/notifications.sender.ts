@@ -7,6 +7,7 @@ import { combineLatest, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { SentNotificationMessage } from './models/notification-message';
+import { DetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 
 @Injectable({
   providedIn: 'root',
@@ -18,7 +19,8 @@ export class NotificationsSender implements OnDestroy {
     private activeCanvasService: ActiveCanvasService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsFacade: AnnotationsFacade,
-    private drawingsFacade: DrawingsFacade
+    private drawingsFacade: DrawingsFacade,
+    private detachedWindowService: DetachedWindowService
   ) {}
 
   ngOnDestroy() {
@@ -26,6 +28,10 @@ export class NotificationsSender implements OnDestroy {
   }
 
   initialize(sendMessageCallback: (message: SentNotificationMessage) => void) {
+    if (this.detachedWindowService.isThisWindowDetached()) {
+      return;
+    }
+
     this.annotationsFacade.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe(({ annotationGroupIds }) => {
       this.getTakeoffData(annotationGroupIds)
         .pipe(filter((data) => Boolean(data)))
@@ -66,6 +72,9 @@ export class NotificationsSender implements OnDestroy {
   }
 
   private getTakeoffData(groupIds: string[]) {
+    const newMultiPageId = this.activeCanvasService.currentMultiPageRunInfo?.isNew
+      ? this.activeCanvasService.currentMultiPageRunInfo?.multiPageId
+      : null;
     return combineLatest([this.annotationsFacade.annotationGroups$, this.drawingsFacade.activeDrawingScale$]).pipe(
       take(1),
       map(([annotationGroups, activeDrawingScale]) => {
@@ -74,7 +83,7 @@ export class NotificationsSender implements OnDestroy {
             (group) =>
               groupIds.includes(group.id) &&
               group.estimateLineItemId &&
-              group.annotations.every((obj) => obj.multiDrawingLink?.linkGroupId !== 'PENDING')
+              (!group.multiPageId || group.multiPageId !== newMultiPageId)
           )
           .map((group) => group.estimateLineItemId);
         if (takeoffIds.length < 1) {
@@ -91,20 +100,24 @@ export class NotificationsSender implements OnDestroy {
         const uom = activeDrawingScale.drawingUoM.abbreviation;
 
         const counts = takeoffIds.map((takeoffId) => {
-          const measurements = annotationGroups
+          const allMeasurements = annotationGroups
             .filter((group) => group.estimateLineItemId === takeoffId)
             .map((group) => {
               const qty = this.annotationQuantityProcessor.getGroupQuantities(group);
               return {
-                measurementId: group.id,
+                measurementId: group.multiPageId || group.id,
                 pointCount: qty.countedCount,
                 segmentCount: qty.countedSegments,
                 length: qty.countedLength,
                 uom: uom,
-                area: 0,
+                area: qty.totalArea,
               };
             });
 
+          //get unique measurement by id
+          const measurements = allMeasurements.filter(
+            (measurement, i, arr) => arr.findIndex((m) => m.measurementId === measurement.measurementId) === i
+          );
           return { takeoffId, measurements };
         });
 

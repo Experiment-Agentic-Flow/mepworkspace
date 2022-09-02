@@ -144,6 +144,29 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
             expect(spy).toHaveBeenCalledTimes(1);
         });
+
+        [
+            { keyEvent: 'ArrowLeft', expected: 'left' },
+            { keyEvent: 'ArrowRight', expected: 'right' },
+            { keyEvent: 'ArrowUp', expected: 'up' },
+            { keyEvent: 'ArrowDown', expected: 'down' },
+          ].forEach((testCase) =>
+            it(`should convert ${testCase.keyEvent} keyboardEvent into ${testCase.expected} event and add it to keybindings`, function () {
+              component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
+              const event = <any>{
+                preventDefault: () => {},
+                ctrlKey: false,
+                shiftKey: false,
+                altKey: false,
+                key: testCase.keyEvent,
+              };
+      
+              component.onFormControlKeydown(event, 'select');
+      
+              expect(component.keybindings[0].valueKeys).toEqual([testCase.expected]);
+            })
+          );
+
         it('should onFormControlKeydown if keyboardEvent is s', () => {
             component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
             const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, key: 'a' }

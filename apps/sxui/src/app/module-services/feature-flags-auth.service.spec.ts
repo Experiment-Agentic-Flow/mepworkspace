@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { FeatureFlagsAuthService } from './feature-flags-auth.service';
 
 describe('FeatureFlagsAuthService', () => {
-  const mepAuthenticateFacadeStub = <any>{
-    logout() {},
-  };
+  const mepAuthenticateFacadeStub = {
+    logout: () => { },
+  } as any;
 
   beforeEach(() => {
     TestBed.configureTestingModule({

@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { ContactSelectComponent } from '@hcworkspace/shared/contacts/ui';
+import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { MantaEmailRequest, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { takeWhile } from 'rxjs/operators';
 
@@ -344,22 +344,4 @@ export class SendQuoteComponent implements OnInit, OnDestroy {
     const textArea = document.getElementById('send-quote-message') as HTMLInputElement;
     return textArea.value.trim() ? false : true;
   }
-
-  addCustomEmailOnlyContactTag = (customEmail: string) => {
-    const contactWithCustomEmail: Contact = {
-      id: customEmail,
-      email: customEmail,
-      phoneNumber: '',
-      firstName: '',
-      lastName: '',
-      company: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    return contactWithCustomEmail;
-  };
 }

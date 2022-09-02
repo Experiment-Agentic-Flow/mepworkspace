@@ -12,14 +12,22 @@ export class SvgRenderer {
 
   setCanvasContext = (canvasContext) => (this.ctx = canvasContext);
 
-  renderFromCacheByUrl(svgUrl, size = null, fill = null, strokeColor = null, cacheMissCallback = null) {
+  renderFromCacheByUrl(
+    svgUrl,
+    size = null,
+    fill = null,
+    strokeColor = null,
+    cacheMissCallback = null,
+    left = 0,
+    top = 0
+  ) {
     const svgGroup = this.cachedSVGsByUrl.get(svgUrl);
     if (!svgGroup) {
       this.cacheByUrl(svgUrl, cacheMissCallback).catch(console.warn);
       throw `SVG render of "${svgUrl}" is not cached.`;
     }
 
-    return this.renderSvgGroup(svgGroup, size, fill, strokeColor);
+    return this.renderSvgGroup(svgGroup, { size, fill, strokeColor, left, top });
   }
 
   public cacheByUrl(svgUrl, callback = null): Promise<void> {
@@ -68,7 +76,9 @@ export class SvgRenderer {
     });
   }
 
-  renderSvgGroup(svgGroup, size, fill, strokeColor) {
+  private prepareSvgGroup(svgGroup: fabric.Group, options: { size: number, fill: string, strokeColor: string, left: number, top: number }) {
+    const { size, fill, strokeColor, left, top } = options;
+
     if (svgGroup.width > svgGroup.height) {
       svgGroup.scaleToWidth(size);
     } else {
@@ -84,10 +94,25 @@ export class SvgRenderer {
       }
     });
 
-    if (this.ctx) {
-      svgGroup.render(this.ctx);
-    }
+    svgGroup.left = left;
+    svgGroup.top = top;
 
     return svgGroup;
+  }
+
+  renderSvgGroup(svgGroup: fabric.Group, options: { size: number, fill: string, strokeColor: string, left: number, top: number }) {
+    const _svgGroup = this.prepareSvgGroup(svgGroup, options);
+
+    if (this.ctx) {
+      _svgGroup.render(this.ctx);
+    }
+
+    return _svgGroup;
+  }
+
+  outputSVGGroup(svgUrl: string, options: { size: number, fill: string, strokeColor: string, left: number, top: number }): string {
+    const svgGroup = this.cachedSVGsByUrl.get(svgUrl);
+    const _svgGroup = this.prepareSvgGroup(svgGroup, options);
+    return _svgGroup.toSVG();
   }
 }

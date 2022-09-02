@@ -26,14 +26,15 @@
         [formGroup]="duplicateAuditTrailForm"
         [ngClass]="{ 'form-disabled': isFormDisabled }"
       >
-        <mep-takeoff-item-basic-detail [itemDetails]="itemBasicDetails$ | async"></mep-takeoff-item-basic-detail>
+        <mep-takeoff-item-basic-detail [showOnlyItemDescription]='true' [itemDetails]="itemBasicDetails$ | async"></mep-takeoff-item-basic-detail>
         <div class="form-group" id="duplicateAssemblyCountLength">
           <mep-length-count-assembly
           [countValue]="duplicateItem?.assemblyCount"
           [lengthValue]="duplicateItem?.assemblyLength"
           [assemblyType]="duplicateItem?.assemblyType"
+          [alwaysShowClearButton]="true"
           (countEdited)="onCountEdited($event)"
-          (lengthEdited)="onLengthEdited($event)"   
+          (lengthEdited)="onLengthEdited($event)"
         ></mep-length-count-assembly>
         </div>
         <div class="form-group">
@@ -56,7 +57,7 @@
           [currencySymbol]="currencySymbol$ | async"
           [editable]="false"
           [isTotalsCalculationsEnabled]="false"
-          [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled$ | async"
+          [isSplitPriceAndLaborUnitEnabled]="isSplitPriceAndLaborUnitEnabled"
           [(priceLaborQuantity)]="priceLabor"
           [showPriceLaborUnitColumn]="false"
         ></mep-pricing-labor>

@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
-import { ItemMeasureType, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({

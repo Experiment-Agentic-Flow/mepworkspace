@@ -1,0 +1,52 @@
+@import '../../styles/colors';
+@import '../../styles/font.scss';
+
+.info-box {
+  display: flex;
+  flex-direction: column;
+  color: #363545;
+  background-color: #f3f3f7;
+  font-family: $primary-font;
+  font-size: 12px;
+  text-align: left;
+  padding: 16px;
+  width: 375px;
+  border-radius: 0px 4px 4px 0px;
+
+  &.info-box-expanded {
+    height: 100%;
+  }
+  &.info-box-stripe-default {
+    border-left: 2px solid;
+    border-width: 4px;
+    border-left-color: $col_green;
+  }
+  &.info-box-stripe-warning {
+    border-left: 2px solid;
+    border-width: 4px;
+    border-left-color: $col_orange_light;
+  }
+  &.info-box-stripe-error {
+    border-left: 2px solid;
+    border-width: 4px;
+    border-left-color: $col_red_dark;
+  }
+  .info-box-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .info-box-header-title {
+    font-size: 14px;
+    font-weight: bold;
+  }
+  a.info-box-header-link {
+    color: $col_gray_4;
+    text-decoration: underline;
+  }
+  .info-box-body {
+    line-height: 20px;
+    padding-top: 12px;
+  }
+}

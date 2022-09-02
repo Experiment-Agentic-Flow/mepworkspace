@@ -52,7 +52,7 @@ describe('ReplaceSizeCellTemplateComponent', () => {
   ].forEach((selectedItemData) => {
     it('should display sizeString property when multiple sizes are not available or selectedItem is a Custom item', fakeAsync(() => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(selectedItemData));
+      spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(selectedItemData as any));
 
       const fixture = TestBed.createComponent(WrapperComponent);
       const component = fixture.componentInstance;
@@ -80,7 +80,7 @@ describe('ReplaceSizeCellTemplateComponent', () => {
   it('should display ngSelect when multiple sizes are available and it is not a Custom item', fakeAsync(() => {
     const selectedItemData = { id: '1', size: 'size', sizes: ['2', '3'], catalog: Catalog.Topaz };
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-    spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(selectedItemData));
+    spyOnProperty(estimateTakeoffFacade, 'selectedLineItem$').and.returnValue(of(selectedItemData as any));
 
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;

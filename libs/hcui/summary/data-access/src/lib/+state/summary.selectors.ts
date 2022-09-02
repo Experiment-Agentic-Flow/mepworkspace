@@ -30,7 +30,7 @@ const gettotalLaborHours = createSelector(getSummaryState, getSummaryLoaded, (st
   return isLoaded ? state.summary.totalLaborHours : 0;
 });
 
-const getSelectedPricedItems = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState) => {
+const getSelectedPricedItems = createSelector(getSummaryState, (state: SummaryState) => {
   const summary: TakeoffSummaryModel = new TakeoffSummaryModel();
   const pricedItemList = new Array<PricedItem>();
   state.summary.pricedItems.forEach((x) => {

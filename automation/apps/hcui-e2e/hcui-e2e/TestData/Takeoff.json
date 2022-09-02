@@ -1,0 +1,74 @@
+[
+  {
+    "RegionIndustry": "CAElec",
+    "catalogNumber": "54C3-1-1/4",
+    "searchKey": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
+    "size": "1-1/4\" D",
+    "itemType": "Plaster Rings",
+    "manufacturer": "ABB Steel City",
+    "itemSource": "Trade Service"
+  },
+  {
+    "RegionIndustry": "CAMech",
+    "catalogNumber": "",
+    "searchKey": "90 Sweep SocketxSocket",
+    "size": "",
+    "itemType": "Elbow",
+    "manufacturer": "Enfield",
+    "itemSource": "Trade Service"
+  },
+  {
+    "RegionIndustry": "CHElec",
+    "catalogNumber": "2072556",
+    "searchKey": "Exhaust fitting",
+    "size": "",
+    "itemType": "",
+    "manufacturer": "Hoval AG",
+    "itemSource": "IGH"
+  },
+  {
+    "RegionIndustry": "CHMech",
+    "catalogNumber": "001450035003505",
+    "searchKey": "E2045/35-100 Longueur: 3505 mm",
+    "size": "3505mm",
+    "itemType": "",
+    "manufacturer": "Zehnder Group Schweiz AG",
+    "itemSource": "IGH"
+  },
+  {
+    "RegionIndustry": "UKElec",
+    "catalogNumber": "06630201000",
+    "searchKey": "SES 06630201000 Parallel Connector Blue",
+    "size": "4.5x25.5mm",
+    "itemType": "Connector",
+    "manufacturer": "SES Sterling Ltd",
+    "itemSource": "Luckins"
+  },
+  {
+    "RegionIndustry": "UKMech",
+    "catalogNumber": "06630201000",
+    "searchKey": "SES 06630201000 Parallel Connector Blue",
+    "size": "4.5x25.5mm",
+    "itemType": "Connector",
+    "manufacturer": "SES Sterling Ltd",
+    "itemSource": "Luckins"
+  },
+  {
+    "RegionIndustry": "USElec",
+    "catalogNumber": "54C3-1-1/4",
+    "searchKey": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
+    "size": "1-1/4\" D",
+    "itemType": "Plaster Rings",
+    "manufacturer": "ABB Steel City",
+    "itemSource": "Trade Service"
+  },
+  {
+    "RegionIndustry": "USMech",
+    "catalogNumber": "",
+    "searchKey": "90 Sweep SocketxSocket",
+    "size": "",
+    "itemType": "Elbow",
+    "manufacturer": "Enfield",
+    "itemSource": "Trade Service"
+  }
+]

@@ -215,6 +215,35 @@ describe('AnnotationSerializer', () => {
 
       expect(result.annotations[0].highlighterPath).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
     });
+
+    it('should stringify the path property inside the annotation.objects collection', () => {
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          id: 1,
+          objects: [
+            {
+              path: [
+                ['M', 15.267, 45.785],
+                ['L', 742.359, 754.324, 985.759],
+              ],
+            },
+          ],
+        }),
+      ]);
+
+      expect(result.annotations[0].objects[0].path).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
+    });
+
+    it('should not set the path property inside the annotation.objects collection if it does not exist in rawshapes', () => {
+      const result = annotationSerializer.groupRawShapes([
+        JSON.stringify({
+          id: 1,
+          objects: [{}],
+        }),
+      ]);
+
+      expect(result.annotations[0].objects[0].path).toBeUndefined();
+    });
   });
 
   describe('ungroup()', () => {
@@ -223,29 +252,35 @@ describe('AnnotationSerializer', () => {
         annotations: [{ id: '1' }, { id: '2' }],
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
+        user: { name: 'Zaphod' },
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
-        totalIsoLength: 100
+        totalIsoLength: 100,
+        description: 'test-description',
       } as AnnotationGroup);
 
       expect(result[0]).toEqual({
         id: '1',
+        userName: 'Zaphod',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
         selectable: true,
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
-        totalIsoLength: 100
+        totalIsoLength: 100,
+        description: 'test-description',
       } as any);
 
       expect(result[1]).toEqual({
         id: '2',
+        userName: 'Zaphod',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
         selectable: true,
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
-        totalIsoLength: 100
+        totalIsoLength: 100,
+        description: 'test-description',
       } as any);
     });
 
@@ -273,6 +308,162 @@ describe('AnnotationSerializer', () => {
 
         expect((result[0] as any).selectable).toEqual(testCase.expected);
       });
+    });
+
+    it('should set userName', () => {
+      const result = annotationSerializer.ungroup({
+        user: {
+          id: 'test-user-id',
+          name: 'Zaphod Beeblebrox',
+        },
+        annotations: [{}],
+      } as AnnotationGroup);
+
+      expect(result[0].userName).toBe('Zaphod Beeblebrox');
+    });
+
+    it('should set description', () => {
+      const result = annotationSerializer.ungroup({
+        description: 'test-description',
+        annotations: [{}],
+      } as AnnotationGroup);
+
+      expect(result[0].description).toBe('test-description');
+    });
+  });
+
+  describe('getAnnotationObjectsAsAnnotationGroup', () => {
+    it(`should use a new annotation group when group does not exist`, () => {
+      const mockObject = {
+        groupType: 'shapeName',
+        groupId: 'a1',
+        id: 'foo42',
+        takeoffId: 'takeoffId',
+        multiPageId: 'multiPageId',
+      } as Annotation;
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (Annotation & { rawShape: string })[];
+      const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
+        annotations: mockCanvasObjects,
+      });
+
+      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup(mockCanvasObjects, 'c3', 'b2', null);
+
+      expect(result).toEqual({
+        id: 'a1',
+        drawingId: 'c3',
+        estimateId: 'b2',
+        estimateLineItemId: 'takeoffId',
+        annotations: mockCanvasObjects,
+        multiPageId: 'multiPageId',
+        subJobId: null,
+        totalIsoLength: null,
+      } as AnnotationGroup);
+      expect(spyGroupObjects).toHaveBeenCalledWith(mockCanvasObjects);
+    });
+
+    it(`should use a new annotation group when group does not exist and take totalIsoLength from rawShape for isometric`, () => {
+      const mockObject = {
+        groupType: 'shapeName',
+        groupId: 'a1',
+        id: 'foo42',
+        takeoffId: 'takeoffId',
+        multiPageId: 'multiPageId',
+        isIsometric: true,
+      } as Annotation;
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (Annotation & { rawShape: string })[];
+      mockCanvasObjects[1].rawShape = JSON.stringify({ totalIsoLength: 20 });
+      const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
+        annotations: mockCanvasObjects,
+      });
+
+      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+        mockCanvasObjects,
+        'c3',
+        'b2',
+        'subJobId'
+      );
+
+      expect(result).toEqual({
+        id: 'a1',
+        drawingId: 'c3',
+        estimateId: 'b2',
+        estimateLineItemId: 'takeoffId',
+        annotations: mockCanvasObjects,
+        multiPageId: 'multiPageId',
+        subJobId: 'subJobId',
+        totalIsoLength: 20,
+      } as AnnotationGroup);
+      expect(spyGroupObjects).toHaveBeenCalledWith(mockCanvasObjects);
+    });
+
+    it(`should use a new annotation group when group does not exist and set totalIsoLength to undefined when rawShape is invalid and annotation is isometric`, () => {
+      const mockObject = {
+        groupType: 'shapeName',
+        groupId: 'a1',
+        id: 'foo42',
+        takeoffId: 'takeoffId',
+        multiPageId: 'multiPageId',
+        isIsometric: true,
+      } as Annotation;
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (Annotation & { rawShape: string })[];
+      //mockCanvasObjects[1].rawShape = ;
+      const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
+        annotations: mockCanvasObjects,
+      });
+
+      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+        mockCanvasObjects,
+        'c3',
+        'b2',
+        'subJobId'
+      );
+
+      expect(result).toEqual({
+        id: 'a1',
+        drawingId: 'c3',
+        estimateId: 'b2',
+        estimateLineItemId: 'takeoffId',
+        annotations: mockCanvasObjects,
+        multiPageId: 'multiPageId',
+        subJobId: 'subJobId',
+        totalIsoLength: undefined,
+      } as AnnotationGroup);
+      expect(spyGroupObjects).toHaveBeenCalledWith(mockCanvasObjects);
+    });
+
+
+    it(`should use existing annotation group`, () => {
+      const mockObject = { groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'takeoffId' } as Annotation;
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (Annotation & { rawShape: string })[];
+
+      const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
+        annotations: mockCanvasObjects,
+      });
+
+      const existingGroup = {
+        id: 'a1',
+        drawingId: 'c3',
+        estimateId: 'b9',
+        measureType: null,
+        estimateLineItemId: null,
+        annotations: [],
+        user: { id: 'asdf1', name: 'pirithous' },
+      } as AnnotationGroup;
+
+      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+        mockCanvasObjects,
+        'c3',
+        'b2',
+        'subJobId',
+        existingGroup
+      );
+
+      expect(result).toEqual({
+        ...existingGroup,
+        annotations: mockCanvasObjects,
+      });
+
+      expect(spyGroupObjects).toHaveBeenCalledWith(mockCanvasObjects);
     });
   });
 });

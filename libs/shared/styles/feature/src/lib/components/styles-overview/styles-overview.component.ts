@@ -7,7 +7,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 import { TranslocoService } from '@ngneat/transloco';
 import { Style } from '@hcworkspace/data-models/estimate-models';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 
 @Component({
   selector: 'mep-styles-overview',

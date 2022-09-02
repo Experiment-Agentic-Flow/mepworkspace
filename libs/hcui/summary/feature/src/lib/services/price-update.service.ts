@@ -5,7 +5,7 @@ import {
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
 import { catchError, map, switchMap } from 'rxjs/operators';
-import { LuckinsItemPriceUpdate, LuckinsPriceUpdateService } from '@hcworkspace/luckinsmodule';
+import { LuckinsItemPriceUpdate, LuckinsPriceUpdateService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { of } from 'rxjs';
 
 @Injectable({

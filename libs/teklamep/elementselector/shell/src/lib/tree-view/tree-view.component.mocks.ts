@@ -5,17 +5,13 @@
 import { of, Subscription } from 'rxjs';
 import { ProductLine, Manufacturer } from '@hcworkspace/teklamep/shared/content-service';
 import { keyCodes, eventType } from '@hcworkspace/teklamep/elementselector/util';
-import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
 export class TreeViewComponentMocks {
   static get store() {
     return {
-      pipe() {
-        return of({
-          manufacturers: []
-        });
-      },
-      dispatch() {}
+      pipe: () => of({ manufacturers: [] }),
+      dispatch: () => {},
     };
   }
 
@@ -23,14 +19,14 @@ export class TreeViewComponentMocks {
     return {
       id: 'test',
       manufacturerId: '1',
-      name: 'TestProduct'
+      name: 'TestProduct',
     };
   }
 
   static get filterItem() {
     return {
       id: 'testItem',
-      name: 'Test Item'
+      name: 'Test Item',
     };
   }
 
@@ -38,7 +34,7 @@ export class TreeViewComponentMocks {
     return {
       id: '',
       manufacturerId: '',
-      name: ''
+      name: '',
     };
   }
 
@@ -46,7 +42,7 @@ export class TreeViewComponentMocks {
     return {
       searchValue: '',
       selectedProductLine: TreeViewComponentMocks.emptyProductLine,
-      callTimes: 1
+      callTimes: 1,
     };
   }
 
@@ -54,7 +50,7 @@ export class TreeViewComponentMocks {
     return {
       searchValue: 'test',
       selectedProductLine: TreeViewComponentMocks.productLine,
-      callTimes: 0
+      callTimes: 0,
     };
   }
 
@@ -62,7 +58,7 @@ export class TreeViewComponentMocks {
     return {
       searchValue: '',
       selectedProductLine: { ...TreeViewComponentMocks.productLine, id: '2' },
-      callTimes: 1
+      callTimes: 1,
     };
   }
 
@@ -72,10 +68,10 @@ export class TreeViewComponentMocks {
       manufacturers: [
         {
           ...TreeViewComponentMocks.filterItem,
-          productLineList: [TreeViewComponentMocks.productLine]
-        }
+          productLineList: [TreeViewComponentMocks.productLine],
+        },
       ] as Manufacturer[],
-      focusOut: false
+      focusOut: false,
     };
   }
 
@@ -83,7 +79,7 @@ export class TreeViewComponentMocks {
     return {
       selectLastCall: 1,
       selectedId: TreeViewComponentMocks.productLine.id,
-      selectItemCall: 1
+      selectItemCall: 1,
     };
   }
 
@@ -93,10 +89,10 @@ export class TreeViewComponentMocks {
       manufacturers: [
         {
           ...TreeViewComponentMocks.filterItem,
-          productLineList: [TreeViewComponentMocks.productLine]
-        }
+          productLineList: [TreeViewComponentMocks.productLine],
+        },
       ],
-      focusOut: true
+      focusOut: true,
     };
   }
 
@@ -112,12 +108,12 @@ export class TreeViewComponentMocks {
               ...TreeViewComponentMocks.productLine,
               id: '2',
               name: 'mock',
-              tags: 'mock'
-            }
-          ]
-        }
+              tags: 'mock',
+            },
+          ],
+        },
       ],
-      focusOut: false
+      focusOut: false,
     };
   }
 
@@ -125,7 +121,7 @@ export class TreeViewComponentMocks {
     return {
       selectLastCall: 0,
       selectedId: TreeViewComponentMocks.productLine.id,
-      selectItemCall: 1
+      selectItemCall: 1,
     };
   }
 
@@ -141,12 +137,12 @@ export class TreeViewComponentMocks {
               ...TreeViewComponentMocks.productLine,
               id: '2',
               name: 'mock',
-              tags: 'mock'
-            }
-          ]
-        }
+              tags: 'mock',
+            },
+          ],
+        },
       ],
-      focusOut: false
+      focusOut: false,
     };
   }
 
@@ -154,42 +150,42 @@ export class TreeViewComponentMocks {
     return {
       selectLastCall: 0,
       selectedId: undefined,
-      selectItemCall: 0
+      selectItemCall: 0,
     };
   }
 
   static get upArrowKeyPressed() {
     return {
       event: { keyCode: keyCodes.ArrowUp },
-      element: { nextElementSibling: { focus: () => {} } }
+      element: { nextElementSibling: { focus: () => {} } },
     };
   }
 
   static get downArrowKeyPressed() {
     return {
       event: { keyCode: keyCodes.ArrowDown },
-      element: { nextElementSibling: { focus: () => {} } }
+      element: { nextElementSibling: { focus: () => {} } },
     };
   }
 
   static get anotherKeyPressed() {
     return {
       event: { keyCode: keyCodes.BackSpace },
-      element: { nextElementSibling: { focus: () => {} } }
+      element: { nextElementSibling: { focus: () => {} } },
     };
   }
 
   static get newSubscriptions() {
     return {
       manufacturersSubscription: new Subscription(),
-      loadingScreenSubscription: new Subscription()
+      loadingScreenSubscription: new Subscription(),
     };
   }
 
   static get undefinedSubscriptions() {
     return {
       manufacturersSubscription: undefined,
-      loadingScreenSubscription: undefined
+      loadingScreenSubscription: undefined,
     };
   }
 
@@ -203,9 +199,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         id: '2',
@@ -216,10 +212,10 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
-      }
+            tags: 'mock',
+          },
+        ],
+      },
     ];
   }
 
@@ -234,9 +230,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         ...TreeViewComponentMocks.filterItem,
@@ -246,10 +242,10 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
-      }
+            tags: 'mock',
+          },
+        ],
+      },
     ];
   }
 
@@ -264,9 +260,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         id: '4',
@@ -277,9 +273,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         ...TreeViewComponentMocks.filterItem,
@@ -289,10 +285,10 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
-      }
+            tags: 'mock',
+          },
+        ],
+      },
     ];
   }
 
@@ -307,9 +303,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         id: '4',
@@ -320,9 +316,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         ...TreeViewComponentMocks.filterItem,
@@ -332,10 +328,10 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
-      }
+            tags: 'mock',
+          },
+        ],
+      },
     ];
   }
 
@@ -350,9 +346,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         id: '2',
@@ -363,9 +359,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         id: '4',
@@ -376,9 +372,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         ...TreeViewComponentMocks.filterItem,
@@ -388,10 +384,10 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
-      }
+            tags: 'mock',
+          },
+        ],
+      },
     ];
   }
 
@@ -406,9 +402,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         id: '2',
@@ -419,9 +415,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         id: '4',
@@ -432,9 +428,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         ...TreeViewComponentMocks.filterItem,
@@ -444,10 +440,10 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
-      }
+            tags: 'mock',
+          },
+        ],
+      },
     ];
   }
 
@@ -462,9 +458,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         id: '3',
@@ -475,9 +471,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         id: '4',
@@ -488,9 +484,9 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
+            tags: 'mock',
+          },
+        ],
       },
       {
         ...TreeViewComponentMocks.filterItem,
@@ -500,10 +496,10 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
-          }
-        ]
-      }
+            tags: 'mock',
+          },
+        ],
+      },
     ];
   }
 
@@ -517,12 +513,12 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'mock',
-            tags: 'mock'
+            tags: 'mock',
           },
-          TreeViewComponentMocks.productLine
+          TreeViewComponentMocks.productLine,
         ],
         categories: new Set([]),
-        disabled: false
+        disabled: false,
       },
       {
         id: '2',
@@ -533,30 +529,30 @@ export class TreeViewComponentMocks {
             manufacturerId: '423',
             id: '2',
             name: 'procuctLineMock',
-            tags: 'mock'
+            tags: 'mock',
           },
           {
             manufacturerId: '4234',
             id: '243',
             name: 'anotherMock',
-            tags: 'mock'
+            tags: 'mock',
           },
           {
             manufacturerId: '4234',
             id: '2321',
             name: 'anotherMock',
-            tags: 'mock'
-          }
+            tags: 'mock',
+          },
         ],
         categories: new Set([]),
-        disabled: false
+        disabled: false,
       },
       {
         id: '4',
         name: 'Copper',
         productLineList: [],
         categories: new Set([]),
-        disabled: false
+        disabled: false,
       },
       {
         ...TreeViewComponentMocks.filterItem,
@@ -565,12 +561,12 @@ export class TreeViewComponentMocks {
             ...TreeViewComponentMocks.productLine,
             id: '2',
             name: 'anotherMock',
-            tags: 'mock'
-          }
+            tags: 'mock',
+          },
         ],
         categories: new Set([]),
-        disabled: false
-      }
+        disabled: false,
+      },
     ];
   }
 
@@ -587,16 +583,16 @@ export class TreeViewComponentMocks {
         disabled: false,
         productLineList: [
           { id: 'pls_1', manufacturerId: 'manufacturer_1', name: 'plsMock_1' },
-          { id: 'pls_2', manufacturerId: 'manufacturer_1', name: 'plsMock_2' }
-        ]
+          { id: 'pls_2', manufacturerId: 'manufacturer_1', name: 'plsMock_2' },
+        ],
       },
       {
         id: 'manufacturer_2',
         name: 'ManufacturerMock_2',
         categories: new Set<string>(['bend', 'reducer']),
         disabled: false,
-        productLineList: [{ id: 'pls_3', manufacturerId: 'manufacturer_2', name: 'plsMock_3' }]
-      }
+        productLineList: [{ id: 'pls_3', manufacturerId: 'manufacturer_2', name: 'plsMock_3' }],
+      },
     ];
   }
 
@@ -609,31 +605,25 @@ export class TreeViewComponentMocks {
       ...[
         {
           ...TreeViewComponentMocks.element,
-          getElementsByClassName: () => {
-            return {};
-          }
-        }
+          getElementsByClassName: () => ({}),
+        },
       ],
-      item: () => {
-        return TreeViewComponentMocks.element;
-      },
-      namedItem: () => {
-        return TreeViewComponentMocks.element;
-      }
+      item: () => TreeViewComponentMocks.element,
+      namedItem: () => TreeViewComponentMocks.element,
     };
   }
 
   static get itemWithoutSelection() {
     return {
       selectedItem: TreeViewComponentMocks.manufacturers[0].productLineList[0],
-      isSelection: false
+      isSelection: false,
     };
   }
 
   static get itemWithSelection() {
     return {
       selectedItem: TreeViewComponentMocks.manufacturers[0].productLineList[0],
-      isSelection: true
+      isSelection: true,
     };
   }
 
@@ -645,10 +635,10 @@ export class TreeViewComponentMocks {
     return {
       event: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
-        itemElement: TreeViewComponentMocks.element
+        itemElement: TreeViewComponentMocks.element,
       },
       selectedItem: undefined,
-      selectedItemId: ''
+      selectedItemId: '',
     };
   }
 
@@ -657,7 +647,7 @@ export class TreeViewComponentMocks {
       classListAddCalls: 0,
       selectedItem: undefined,
       selectedItemId: '',
-      isSelection: true
+      isSelection: true,
     };
   }
 
@@ -665,13 +655,13 @@ export class TreeViewComponentMocks {
     return {
       event: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
-        itemElement: TreeViewComponentMocks.element
+        itemElement: TreeViewComponentMocks.element,
       },
       selectedItem: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
-        itemElement: TreeViewComponentMocks.element
+        itemElement: TreeViewComponentMocks.element,
       },
-      selectedItemId: ''
+      selectedItemId: '',
     };
   }
 
@@ -680,10 +670,10 @@ export class TreeViewComponentMocks {
       classListAddCalls: 1,
       selectedItem: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
-        itemElement: TreeViewComponentMocks.element
+        itemElement: TreeViewComponentMocks.element,
       },
       selectedItemId: '',
-      isSelection: false
+      isSelection: false,
     };
   }
 
@@ -691,10 +681,10 @@ export class TreeViewComponentMocks {
     return {
       event: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
-        itemElement: TreeViewComponentMocks.element
+        itemElement: TreeViewComponentMocks.element,
       },
       selectedItem: undefined,
-      selectedItemId: TreeViewComponentMocks.manufacturers[0].productLineList[0].id
+      selectedItemId: TreeViewComponentMocks.manufacturers[0].productLineList[0].id,
     };
   }
 
@@ -703,10 +693,10 @@ export class TreeViewComponentMocks {
       classListAddCalls: 1,
       selectedItem: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
-        itemElement: TreeViewComponentMocks.element
+        itemElement: TreeViewComponentMocks.element,
       },
       selectedItemId: TreeViewComponentMocks.manufacturers[0].productLineList[0].id,
-      isSelection: false
+      isSelection: false,
     };
   }
 
@@ -717,12 +707,12 @@ export class TreeViewComponentMocks {
         component: { expandItem: () => {}, collapseItem: () => {} },
         itemData: TreeViewComponentMocks.manufacturers[0],
         event: { type: eventType.DxClick },
-        itemElement: undefined
+        itemElement: undefined,
       },
       selectedItem: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[1],
-        itemElement: TreeViewComponentMocks.element
-      }
+        itemElement: TreeViewComponentMocks.element,
+      },
     };
   }
 
@@ -734,8 +724,8 @@ export class TreeViewComponentMocks {
       isSelection: false,
       selection: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[1],
-        itemElement: TreeViewComponentMocks.element
-      }
+        itemElement: TreeViewComponentMocks.element,
+      },
     };
   }
 
@@ -746,12 +736,12 @@ export class TreeViewComponentMocks {
         component: { expandItem: () => {}, collapseItem: () => {} },
         itemData: TreeViewComponentMocks.manufacturers[0],
         event: { type: eventType.DxClick },
-        itemElement: TreeViewComponentMocks.element
+        itemElement: TreeViewComponentMocks.element,
       },
       selectedItem: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[1],
-        itemElement: TreeViewComponentMocks.element
-      }
+        itemElement: TreeViewComponentMocks.element,
+      },
     };
   }
 
@@ -763,8 +753,8 @@ export class TreeViewComponentMocks {
       isSelection: false,
       selection: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[1],
-        itemElement: TreeViewComponentMocks.element
-      }
+        itemElement: TreeViewComponentMocks.element,
+      },
     };
   }
 
@@ -775,12 +765,12 @@ export class TreeViewComponentMocks {
         component: { expandItem: () => {}, collapseItem: () => {} },
         itemData: TreeViewComponentMocks.manufacturers[0],
         event: { type: 'enter' },
-        itemElement: TreeViewComponentMocks.element
+        itemElement: TreeViewComponentMocks.element,
       },
       selectedItem: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[1],
-        itemElement: TreeViewComponentMocks.element
-      }
+        itemElement: TreeViewComponentMocks.element,
+      },
     };
   }
 
@@ -792,8 +782,8 @@ export class TreeViewComponentMocks {
       deselectCalls: 0,
       selection: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[1],
-        itemElement: TreeViewComponentMocks.element
-      }
+        itemElement: TreeViewComponentMocks.element,
+      },
     };
   }
 
@@ -804,9 +794,9 @@ export class TreeViewComponentMocks {
         component: { expandItem: () => {}, collapseItem: () => {} },
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
         event: { type: eventType.DxClick },
-        itemElement: TreeViewComponentMocks.element
+        itemElement: TreeViewComponentMocks.element,
       },
-      selectedItem: undefined
+      selectedItem: undefined,
     };
   }
 
@@ -821,8 +811,8 @@ export class TreeViewComponentMocks {
         component: { expandItem: () => {}, collapseItem: () => {} },
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
         event: { type: eventType.DxClick },
-        itemElement: TreeViewComponentMocks.element
-      }
+        itemElement: TreeViewComponentMocks.element,
+      },
     };
   }
 
@@ -831,23 +821,23 @@ export class TreeViewComponentMocks {
       event: {
         node: {
           expanded: true,
-          key: TreeViewComponentMocks.manufacturers[0].productLineList[0]
+          key: TreeViewComponentMocks.manufacturers[0].productLineList[0],
         },
         component: { expandItem: () => {}, collapseItem: () => {} },
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
         event: { type: eventType.DxClick },
-        itemElement: TreeViewComponentMocks.element
+        itemElement: TreeViewComponentMocks.element,
       },
       selectedItem: {
         node: {
           expanded: true,
-          key: TreeViewComponentMocks.manufacturers[0].productLineList[1]
+          key: TreeViewComponentMocks.manufacturers[0].productLineList[1],
         },
         component: { expandItem: () => {}, collapseItem: () => {} },
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[1],
         event: { type: eventType.DxClick },
-        itemElement: TreeViewComponentMocks.element
-      }
+        itemElement: TreeViewComponentMocks.element,
+      },
     };
   }
 
@@ -860,13 +850,13 @@ export class TreeViewComponentMocks {
       selection: {
         node: {
           expanded: true,
-          key: TreeViewComponentMocks.manufacturers[0].productLineList[0]
+          key: TreeViewComponentMocks.manufacturers[0].productLineList[0],
         },
         component: { expandItem: () => {}, collapseItem: () => {} },
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
         event: { type: eventType.DxClick },
-        itemElement: TreeViewComponentMocks.element
-      }
+        itemElement: TreeViewComponentMocks.element,
+      },
     };
   }
 
@@ -875,23 +865,23 @@ export class TreeViewComponentMocks {
       event: {
         node: {
           expanded: true,
-          key: TreeViewComponentMocks.manufacturers[0].productLineList[0]
+          key: TreeViewComponentMocks.manufacturers[0].productLineList[0],
         },
         component: { expandItem: () => {}, collapseItem: () => {} },
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
         event: { type: eventType.DxClick },
-        itemElement: TreeViewComponentMocks.element
+        itemElement: TreeViewComponentMocks.element,
       },
       selectedItem: {
         node: {
           expanded: true,
-          key: TreeViewComponentMocks.manufacturers[0].productLineList[0]
+          key: TreeViewComponentMocks.manufacturers[0].productLineList[0],
         },
         component: { expandItem: () => {}, collapseItem: () => {} },
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[0],
         event: { type: eventType.DxClick },
-        itemElement: TreeViewComponentMocks.element
-      }
+        itemElement: TreeViewComponentMocks.element,
+      },
     };
   }
 
@@ -901,7 +891,7 @@ export class TreeViewComponentMocks {
       removeCssCalls: 0,
       isSelection: false,
       deselectCalls: 1,
-      selection: undefined
+      selection: undefined,
     };
   }
 
@@ -909,12 +899,12 @@ export class TreeViewComponentMocks {
     return [
       {
         event: {
-          itemElement: document.createElement(TreeViewComponentMocks.divElement) as Element
+          itemElement: document.createElement(TreeViewComponentMocks.divElement) as Element,
         },
         selectedItem: undefined,
         eventParent: undefined,
-        selectedItemParent: undefined
-      }
+        selectedItemParent: undefined,
+      },
     ];
   }
 
@@ -922,12 +912,12 @@ export class TreeViewComponentMocks {
     return [
       {
         event: {
-          itemElement: document.createElement(TreeViewComponentMocks.divElement) as Element
+          itemElement: document.createElement(TreeViewComponentMocks.divElement) as Element,
         },
         selectedItem: undefined,
         eventParent: document.createElement(TreeViewComponentMocks.divElement) as Element,
-        selectedItemParent: undefined
-      }
+        selectedItemParent: undefined,
+      },
     ];
   }
 
@@ -936,11 +926,11 @@ export class TreeViewComponentMocks {
       {
         event: undefined,
         selectedItem: {
-          itemElement: document.createElement(TreeViewComponentMocks.divElement) as Element
+          itemElement: document.createElement(TreeViewComponentMocks.divElement) as Element,
         },
         eventParent: undefined,
-        selectedItemParent: document.createElement(TreeViewComponentMocks.divElement) as Element
-      }
+        selectedItemParent: document.createElement(TreeViewComponentMocks.divElement) as Element,
+      },
     ];
   }
 
@@ -949,11 +939,11 @@ export class TreeViewComponentMocks {
       {
         event: undefined,
         selectedItem: {
-          itemElement: document.createElement(TreeViewComponentMocks.divElement) as Element
+          itemElement: document.createElement(TreeViewComponentMocks.divElement) as Element,
         },
         eventParent: undefined,
-        selectedItemParent: undefined
-      }
+        selectedItemParent: undefined,
+      },
     ];
   }
 
@@ -963,8 +953,8 @@ export class TreeViewComponentMocks {
         event: undefined,
         selectedItem: undefined,
         eventParent: undefined,
-        selectedItemParent: undefined
-      }
+        selectedItemParent: undefined,
+      },
     ];
   }
 
@@ -983,48 +973,42 @@ export class TreeViewComponentMocks {
       ...[
         {
           ...TreeViewComponentMocks.elementMock,
-          getElementsByClassName: () => {
-            return {};
-          }
-        }
+          getElementsByClassName: () => ({}),
+        },
       ],
-      item: () => {
-        return TreeViewComponentMocks.elementMock;
-      },
-      namedItem: () => {
-        return TreeViewComponentMocks.elementMock;
-      },
-      length: 1
+      item: () => TreeViewComponentMocks.elementMock,
+      namedItem: () => TreeViewComponentMocks.elementMock,
+      length: 1,
     };
   }
 
   static get selectGenericManufacturer() {
     return {
       itemData: {
-        name: AptrinsicService.genericManufacturer
-      }
+        name: AptrinsicConstants.genericManufacturer,
+      },
     };
   }
 
   static get selectNonGenericManufacturer() {
     return {
       itemData: {
-        name: 'TestManufacturer'
-      }
+        name: 'TestManufacturer',
+      },
     };
   }
 
   static get genericManufacturerEvent() {
-    return AptrinsicService.selectGenericManufacturer;
+    return AptrinsicConstants.selectGenericManufacturer;
   }
 
   static get nongenericManufacturerEvent() {
-    return AptrinsicService.selectManufacturer;
+    return AptrinsicConstants.selectManufacturer;
   }
 
   static get nongenericManufacturerParameters() {
     return {
-      [AptrinsicService.newManufacturer]: this.selectNonGenericManufacturer.itemData.name
+      [AptrinsicConstants.newManufacturer]: this.selectNonGenericManufacturer.itemData.name,
     };
   }
 }

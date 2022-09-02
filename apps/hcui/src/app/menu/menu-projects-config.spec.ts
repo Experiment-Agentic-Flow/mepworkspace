@@ -10,7 +10,7 @@ import { ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hc
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { LoggerConfigService } from '@hcworkspace/logger';
+import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 
 const config: ApplicationSettingsConfig = <any>{

@@ -1,11 +1,10 @@
+import ActiveMode from '../+state/active-mode';
+import { MODES } from '../config/constants';
 import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
 describe('AnnotationTool', () => {
   class BaseTestTool extends AnnotationTool {
-    isActive(): boolean {
-      return false;
-    }
     protected getDefaultOptions() {
       return {};
     }
@@ -74,5 +73,39 @@ describe('AnnotationTool', () => {
 
       expect(tool.getCanvas()).toBe(canvas);
     });
+  });
+
+  describe('isActive', () => {
+    it('should return true if isPanning is false and active mode is not pan', () => {
+      ActiveMode.isPanning = false;
+      ActiveMode.mode.name = MODES.select;
+      const tool = new BaseTestTool();
+
+      expect(tool.isActive()).toBeTruthy();
+    })
+
+    it('should return false if isPanning is false and active mode is pan', () => {
+      ActiveMode.isPanning = false;
+      ActiveMode.mode.name = MODES.pan;
+      const tool = new BaseTestTool();
+
+      expect(tool.isActive()).toBeFalsy();
+    })
+
+    it('should return false if isPanning is true and active mode is not pan', () => {
+      ActiveMode.isPanning = true;
+      ActiveMode.mode.name = MODES.select;
+      const tool = new BaseTestTool();
+
+      expect(tool.isActive()).toBeFalsy();
+    })
+    
+    it('should return false if isPanning is true and active mode is pan', () => {
+      ActiveMode.isPanning = true;
+      ActiveMode.mode.name = MODES.pan;
+      const tool = new BaseTestTool();
+
+      expect(tool.isActive()).toBeFalsy();
+    })
   });
 });

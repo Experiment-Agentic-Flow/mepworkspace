@@ -1,4 +1,5 @@
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Legend } from './legend-model';
 import { StatusType } from './status-type';
 
 export interface Drawing {
@@ -6,7 +7,8 @@ export interface Drawing {
   userId: string;
   name: string;
   originalFileName: string;
-  imagePath: string;
+  /** svg image path */
+  imagePath?: string;
   pngPath?: string;
   thumbnailPath: string;
   estimateId: string;
@@ -23,13 +25,26 @@ export interface Drawing {
   status: StatusType;
   hasAnnotations: boolean;
   transformMatrix?: TransformMatrix;
+  legend?: Legend;
 }
 
-export class TransformMatrix {
+/**
+ * The transformation matrix is described by:
+ * * a c tx
+ * * b d ty
+ * * 0 0 1
+ */
+export interface TransformMatrix {
+  /** (m11) Horizontal scaling. A value of 1 results in no scaling. */
   a: number;
+  /** (m12) Vertical skewing. */
   b: number;
+  /** (m21) Horizontal skewing. */
   c: number;
+  /** (m22) Vertical scaling. A value of 1 results in no scaling. */
   d: number;
+  /** (dx) (e) Horizontal translation (moving). */
   tx: number;
+  /** (dy) (f) Vertical translation (moving). */
   ty: number;
 }

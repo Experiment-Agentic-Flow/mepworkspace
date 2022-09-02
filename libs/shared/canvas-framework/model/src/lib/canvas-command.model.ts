@@ -1,4 +1,5 @@
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { CanvasTool } from './canvas-tool';
 
 export interface CanvasCommand {
   id?: string;
@@ -7,12 +8,13 @@ export interface CanvasCommand {
   category: TOOL_CATEGORY;
   command?: COMMAND;
   commandArgs?: any;
-  tool?: any;
+  tool?: CanvasTool;
   takeoff?: boolean;
   executed?: boolean;
   cssIcon?: string;
   svgIcon?: string;
   enabled?: boolean;
+  callback?: () => void;
   default?: boolean;
   active?: boolean;
   allowAnnotations?: boolean;
@@ -41,6 +43,7 @@ export enum TOOL_TYPE {
   simple = 'simple',
   state = 'state',
   debug = 'debug',
+  custom = 'custom',
 }
 
 export enum TOOL_CATEGORY {
@@ -67,13 +70,13 @@ export enum COMMAND {
   toggleCrosshair = 'toggleCrosshair',
   toggleLegend = 'toggleLegend',
   togglePolar = 'togglePolar',
+  togglePolarOverride = 'togglePolarOverride',
   togglePointText = 'togglePointText',
   toolActivationRequested = 'toolActivationRequested',
   startRun = 'startRun',
   endRun = 'endRun',
   endCurrentPageRun = 'endCurrentPageRun',
   cancelRun = 'cancelRun',
-  updateObjectStyle = 'updateObjectStyle',
   updateObjectNoteText = 'updateObjectNoteText',
   updateObjectPointText = 'updateObjectPointText',
   updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
@@ -81,6 +84,7 @@ export enum COMMAND {
   updateObjectTakeoff = 'updateObjectTakeoff',
   updateObjectLabel = 'updateObjectLabel',
   updateObjectDetailScale = 'updateObjectDetailScale',
+  updateObjectColor = 'updateObjectColor',
   setActualSize = 'setActualSize',
   fitToViewport = 'fitToViewport',
   setDrawingScale = 'setDrawingScale',
@@ -95,7 +99,7 @@ export enum COMMAND {
   linkedView = 'linkedView',
   /**
    * Command to export svg markup of all annotations on canvas.
-   * @fires CANVAS_CALLBACK.svgExported
+   * @fires CANVAS_CALLBACK_NAME.svgExported
    */
   svgExport = 'svgExport',
   resetActiveTool = 'resetActiveTool',
@@ -111,4 +115,12 @@ export enum COMMAND {
   copy = 'copy',
   paste = 'paste',
   undo = 'undo',
+  addToRun = 'addToRun',
+  nextDrawing = 'nextDrawing',
+  previousDrawing = 'previousDrawing',
+  previouslySelectedDrawing = 'previouslySelectedDrawing',
+  nextSelectedDrawing = 'nextSelectedDrawing',
+  openStyleSelector = 'openStyleSelector',
+  openLayerSelector = 'openLayerSelector',
+  updateAnnotationProperties = "updateAnnotationProperties"
 }

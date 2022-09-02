@@ -1,4 +1,4 @@
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockService, MockDirective } from 'ng-mocks';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -15,7 +15,7 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 import { RegionSelectionComponent } from './region-selection.component';
 import { StateService } from '../application-services/state.service';
@@ -50,14 +50,14 @@ describe('RegionSelectionComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule, FormsModule, CommonModule, NgSelectModule],
-      declarations: [RegionSelectionComponent, MockComponent(SpinnerDirective), MockComponent(NgSelectComponent)],
+      declarations: [RegionSelectionComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: StateService,
           useFactory: () =>
             MockService(StateService, {
-              selectedCustomer$: of(<any>{ id: 'testId123' }),
+              selectedCustomer$: of(<any>{ accountId: 'testId123' }),
               featureFlagsLoaded$: of(false),
               license$: EMPTY,
             }),

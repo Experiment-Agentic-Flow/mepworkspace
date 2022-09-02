@@ -1,6 +1,7 @@
 import { Component, Input, OnDestroy } from '@angular/core';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TakeOffIdsByDrawingId } from '@hcworkspace/shared/annotations/model';
-import { Subject } from 'rxjs';
+import { fromEvent, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -16,12 +17,18 @@ export class DebugToolsPanelComponent implements OnDestroy {
   takeoffId = 'debug-takeoffId';
   estimateId = 'debug-estimateId';
   groupId = '';
+  multiPageId = '';
   layerName = '';
   takeoffModes = ['Length', 'Count', 'Area'];
   takeoffMode = this.takeoffModes[0];
   accessToken = '';
+  description = '';
 
-  constructor(private stateService: StateService) {
+  readingMouseOffset = false;
+  canvasMouseX = -1;
+  canvasMouseY = -1;
+
+  constructor(private annotationsFacade: AnnotationsFacade, private stateService: StateService) {
     stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
       this.drawingId = drawing?.id;
     });
@@ -36,6 +43,41 @@ export class DebugToolsPanelComponent implements OnDestroy {
     this.unsubscribe.next();
   }
 
+  readSelectedAnnotation() {
+    this.annotationsFacade.selectedAnnotationGroup$.pipe(take(1)).subscribe((group) => {
+      if (!group) {
+        return;
+      }
+
+      this.drawingId = group.drawingId;
+      this.takeoffId = group.estimateLineItemId;
+      this.estimateId = group.estimateId;
+      this.groupId = group.id;
+      this.multiPageId = group.multiPageId;
+      this.description = group.description;
+    });
+  }
+
+  readMouseOffset() {
+    if (this.readingMouseOffset) {
+      return;
+    }
+
+    const canvasContainer = document.getElementById('canvasContainer');
+    if (!canvasContainer) {
+      alert('canvasContainer is not present');
+      return;
+    }
+
+    fromEvent(canvasContainer, 'mousemove')
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((e: MouseEvent) => {
+        this.canvasMouseX = e.offsetX;
+        this.canvasMouseY = e.offsetY;
+      });
+    this.readingMouseOffset = true;
+  }
+
   addTakeoff() {
     this.stateService.handleDebugMessage({
       action: 'addTakeoff',
@@ -47,6 +89,24 @@ export class DebugToolsPanelComponent implements OnDestroy {
         systemName: this.layerName,
       },
     });
+  }
+
+  /**
+   * This can be used to do add takeoff from the drawing list (press the button, then navigate to Drawings).
+   */
+  addTakeoffAfterSeconds(seconds: number) {
+    const actionParams = {
+      takeoffId: this.takeoffId,
+      takeoffMode: this.takeoffMode,
+      drawingId: this.drawingId,
+      systemName: this.layerName,
+    };
+    setTimeout(() => {
+      this.stateService.handleDebugMessage({
+        action: 'addTakeoff',
+        actionParams,
+      });
+    }, seconds * 1000);
   }
 
   softDeleteTakeoffsOnDrawings() {
@@ -82,7 +142,7 @@ export class DebugToolsPanelComponent implements OnDestroy {
       action: 'unlinkTakeoff',
       actionParams: {
         takeoffId: this.takeoffId,
-        groupId: this.groupId,
+        measurementId: this.multiPageId || this.groupId,
       },
     });
   }
@@ -119,11 +179,36 @@ export class DebugToolsPanelComponent implements OnDestroy {
     });
   }
 
-  filterAnnotationsByTakeoffIds(){
+  filterAnnotationsByTakeoffIds() {
     this.stateService.handleDebugMessage({
       action: 'filterTakeoff',
       actionParams: {
         takeoffId: [this.takeoffId],
+      },
+    });
+  }
+
+  updateDescriptionByTakeoffIds() {
+    if (this.takeoffId) {
+      this.stateService.handleDebugMessage({
+        action: 'updateDescriptionsByTakeoffIds',
+        actionParams: [
+          {
+            description: this.description,
+            takeoffIds: [this.takeoffId],
+          },
+        ],
+      });
+    }
+  }
+
+  restoreDrawing() {
+    this.stateService.handleDebugMessage({
+      action: 'rejectDrawingDelete',
+      actionParams: {
+        drawingId: this.drawingId,
+        deleted: true,
+        message: '',
       },
     });
   }

@@ -26,4 +26,5 @@ export class AptrinsicConstants {
 
   static ClosedByCloseButton = "Closed by 'Close' button";
   static ClosedByXButton = 'Closed by X button';
+  static ClosedByPlaceButton = "Closed by 'Place' button";
 }

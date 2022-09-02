@@ -1,4 +1,5 @@
-import { AssemblyType, Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
@@ -370,177 +371,6 @@ describe('EstimateTakeoff Reducer', () => {
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
 
       expect(updatedState.selectedEstimateLineItem.labor).toEqual(1);
-    });
-  });
-
-  describe('updateAssemblyItem', () => {
-    it('should update children with assembly item change on the currently selected line item', () => {
-      const action = EstimateTakeoffActions.updateAssemblyItem({
-        assemblyItem: <EstimateLineItem>{ id: '123', quantity: 1 },
-      });
-
-      const selectedLineItem = {
-        quantity: 1,
-        children: [
-          { id: '123', quantity: 3 },
-          { id: '1234', quantity: 3 },
-        ],
-      } as EstimateLineItem;
-      const expectedLineItem = {
-        quantity: 1,
-        children: [
-          { id: '123', quantity: 1 },
-          { id: '1234', quantity: 3 },
-        ],
-        catalog: Catalog.Custom,
-      } as EstimateLineItem;
-
-      initialState.selectedEstimateLineItem = selectedLineItem;
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
-
-      expect(updatedState.selectedEstimateLineItem.children).toBeDefined();
-      expect(updatedState.selectedEstimateLineItem).toEqual(jasmine.objectContaining(expectedLineItem));
-    });
-
-    it('should clear item id while updating quantity on assembly children', () => {
-      const action = EstimateTakeoffActions.updateAssemblyItem({
-        assemblyItem: <EstimateLineItem>{ id: '123', quantity: 1 },
-      });
-
-      const selectedLineItem = {
-        quantity: 1,
-        children: [
-          { id: '123', quantity: 3 },
-          { id: '1234', quantity: 3 },
-        ],
-      } as EstimateLineItem;
-
-      initialState.selectedEstimateLineItem = selectedLineItem;
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
-
-      expect(updatedState.selectedEstimateLineItem.itemId).toBeUndefined();
-    });
-  });
-
-  describe('deleteAssemblyItem', () => {
-    it('should remove the deleted assembly item from children of the currently selected line item', () => {
-      const action = EstimateTakeoffActions.deleteAssemblyItem({
-        assemblyItem: <EstimateLineItem>{ id: '123', quantity: 1 },
-      });
-
-      const selectedLineItem = {
-        quantity: 1,
-        children: [
-          { id: '123', quantity: 1 },
-          { id: '1234', quantity: 3 },
-        ],
-      } as EstimateLineItem;
-      const expectedLineItem = {
-        quantity: 1,
-        catalog: Catalog.Custom,
-        children: [{ id: '1234', quantity: 3 }],
-      } as EstimateLineItem;
-
-      initialState.selectedEstimateLineItem = selectedLineItem;
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
-
-      expect(updatedState.selectedEstimateLineItem.children).toBeDefined();
-      expect(updatedState.selectedEstimateLineItem.catalog).toEqual(Catalog.Custom);
-      expect(updatedState.selectedEstimateLineItem).toEqual(jasmine.objectContaining(expectedLineItem));
-    });
-
-    it('should clear item id while removing assembly children item', () => {
-      const action = EstimateTakeoffActions.deleteAssemblyItem({
-        assemblyItem: <EstimateLineItem>{ id: '123', quantity: 1 },
-      });
-
-      const selectedLineItem = {
-        quantity: 1,
-        children: [
-          { id: '123', quantity: 1 },
-          { id: '1234', quantity: 3 },
-        ],
-      } as EstimateLineItem;
-
-      initialState.selectedEstimateLineItem = selectedLineItem;
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
-
-      expect(updatedState.selectedEstimateLineItem.itemId).toBeUndefined();
-    });
-  });
-
-  describe('addAssemblyItem', () => {
-    it('should add new assembly item to the top of children of the currently selected line item', () => {
-      const action = EstimateTakeoffActions.addAssemblyItem({
-        assemblyItem: <EstimateLineItem>{ id: '12345', quantity: 1 },
-      });
-
-      const selectedLineItem = {
-        quantity: 1,
-        children: [
-          { id: '123', quantity: 1 },
-          { id: '1234', quantity: 3 },
-        ],
-      } as EstimateLineItem;
-
-      initialState.selectedEstimateLineItem = selectedLineItem;
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
-
-      expect(updatedState.selectedEstimateLineItem.children[0]).toEqual(<EstimateLineItem>{ id: '12345', quantity: 1 });
-    });
-
-    it('should set catalog as custom while adding item to assembly', () => {
-      const action = EstimateTakeoffActions.addAssemblyItem({
-        assemblyItem: <EstimateLineItem>{ id: '12345', quantity: 1 },
-      });
-
-      const selectedLineItem = {
-        quantity: 1,
-        children: [
-          { id: '123', quantity: 1 },
-          { id: '1234', quantity: 3 },
-        ],
-      } as EstimateLineItem;
-      const expectedLineItem = {
-        quantity: 1,
-        catalog: Catalog.Custom,
-        children: [
-          { id: '12345', quantity: 1 },
-          { id: '123', quantity: 1 },
-          { id: '1234', quantity: 3 },
-        ],
-      } as EstimateLineItem;
-
-      initialState.selectedEstimateLineItem = selectedLineItem;
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
-
-      expect(updatedState.selectedEstimateLineItem.catalog).toEqual(Catalog.Custom);
-    });
-
-    it('should clear item id while add item to assembly', () => {
-      const action = EstimateTakeoffActions.addAssemblyItem({
-        assemblyItem: <EstimateLineItem>{ id: '12', quantity: 1 },
-      });
-
-      const selectedLineItem = {
-        quantity: 1,
-        children: [
-          { id: '123', quantity: 1 },
-          { id: '1234', quantity: 3 },
-        ],
-      } as EstimateLineItem;
-
-      initialState.selectedEstimateLineItem = selectedLineItem;
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
-
-      expect(updatedState.selectedEstimateLineItem.itemId).toBeUndefined();
     });
   });
 
@@ -1184,6 +1014,139 @@ describe('EstimateTakeoff Reducer', () => {
       expect(resultState.isEstimateItemDuplicated).toBe(true);
       expect(resultState.isEstimateItemError).toBe(false);
       expect(resultState.selectedEstimateLineItem).toBeUndefined();
+    });
+  });
+
+  describe('updateLineItemQuantities', () => {
+    it('should set the isEstimateItemUpdated and isEstimateError to false', () => {
+      const action = EstimateTakeoffActions.updateLineItemQuantities({ itemId: '4151', count: 2, length: 3.25 });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isLineItemQuantitiesUpdated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
+
+  describe('updateLineItemQuantitiesSuccess', () => {
+    it('should set the isEstimateItemUpdated to true', () => {
+      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess();
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isLineItemQuantitiesUpdated).toBe(true);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
+
+  describe('saveLineItemsBySagaSuccess', () => {
+    it('should clear the currently selected estimate line item and the line item to create', () => {
+      const action = EstimateTakeoffActions.saveLineItemsBySagaSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+        lineItemToCreate: <any>{},
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.selectedEstimateLineItem).toBeUndefined();
+      expect(updatedState.lineItemToCreate).toBeUndefined();
+    });
+
+    it('should set the isEstimateItemCreated on true and isLineItemDescriptionUniqueError on false', () => {
+      const item = <EstimateLineItem>{
+        id: 'test123',
+        itemDescription: 'description',
+      };
+
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemCreated: false,
+        isLineItemDescriptionUniqueError: true,
+      };
+
+      const action = EstimateTakeoffActions.saveLineItemsBySagaSuccess({ lineItems: [item] });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(true);
+      expect(result.isLineItemDescriptionUniqueError).toBe(false);
+    });
+
+    it('should clear the selected line item available sizes', () => {
+      const action = EstimateTakeoffActions.saveLineItemsBySagaSuccess(<any>{});
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        availableLineItemSizes: [{ size: 'size', laborHours: 0, unitPrice: 1 }],
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.availableLineItemSizes).toEqual([]);
+    });
+  });
+
+  describe('initializeStateForSagaTakeoff', () => {
+    it('should set the isEstimateItemCreated and isEstimateItemError on false when initializeStateForSagaTakeoff()', () => {
+      const action = EstimateTakeoffActions.initializeStateForSagaTakeoff();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemCreated: true,
+        isEstimateItemError: true,
+      };
+
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
+
+  describe('retryStateForSagaTakeoff', () => {
+    it('should set the isEstimateItemCreated and isEstimateItemError on false when retryStateForSagaTakeoff()', () => {
+      const action = EstimateTakeoffActions.retryStateForSagaTakeoff();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemCreated: true,
+        isEstimateItemError: true,
+      };
+
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+  });
+
+  describe('saveTakeoffBySagaError', () => {
+    it('should set the isEstimateItemCreated on false and isEstimateItemError on true when saveTakeoffBySagaError()', () => {
+      const action = EstimateTakeoffActions.saveTakeoffBySagaError();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        isEstimateItemCreated: true,
+        isEstimateItemError: false,
+      };
+
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemCreated).toBe(false);
+      expect(result.isEstimateItemError).toBe(true);
+    });
+
+    it('should clear the line item to create', () => {
+      const action = EstimateTakeoffActions.saveTakeoffBySagaError();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        lineItemToCreate: <any>{},
+      };
+
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.lineItemToCreate).toBeUndefined();
     });
   });
 });

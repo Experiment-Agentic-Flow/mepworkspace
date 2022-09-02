@@ -3,24 +3,25 @@ import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@ang
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
-import { AssemblyDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
-import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/ui';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
+import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockModule, MockPipe, MockService } from 'ng-mocks';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-item-quantity',
@@ -49,16 +50,21 @@ describe('TakeoffAddItemComponent', () => {
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
+        userName$: of(undefined),
         get isAutomaticFittingsEnabled$() {
           return of(false);
         },
+        isDevAddTakeoffSagaEnabled$: of(false),
+        currentAnnotation$: of(),
       });
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
         availableLineItemSizes$: EMPTY,
         selectedLineItem$: EMPTY,
+        isLineItemError$: EMPTY,
         get isAutoFittingsToggled$() {
           return of(false);
         },
+        saveTakeoff() {},
       });
       const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
         assemblyItemExists() {
@@ -66,7 +72,7 @@ describe('TakeoffAddItemComponent', () => {
         },
       });
       const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
-        setWbsPropertiesForLineItem: () => {}
+        setWbsPropertiesForLineItem: () => {},
       });
 
       TestBed.configureTestingModule({
@@ -85,7 +91,6 @@ describe('TakeoffAddItemComponent', () => {
           MockDirective(BusyDirective),
           MockDirective(SpinnerDirective),
           MockItemQuantityComponent,
-          MockComponent(AssemblyDetailsComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
           MockComponent(PricingLaborComponent),
           MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
@@ -150,7 +155,7 @@ describe('TakeoffAddItemComponent', () => {
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
       priceUnit: 1,
-      laborUnit: 1
+      laborUnit: 1,
     };
     fixture.detectChanges();
 
@@ -178,7 +183,7 @@ describe('TakeoffAddItemComponent', () => {
       priceLaborUnit: 2,
       priceLaborUnitDisplayValue: '2',
       priceUnit: 2,
-      laborUnit: 2
+      laborUnit: 2,
     };
     fixture.detectChanges();
     //component.itemQuantity = mockItemQuantityComponent;
@@ -191,7 +196,7 @@ describe('TakeoffAddItemComponent', () => {
 
     spyOnProperty(component.itemQuantity.quantityForm, 'valid').and.returnValue(true);
 
-    component.onCommitButtonClicked();
+    component.onCommit();
 
     expect(estimateLineItemSubmittedSpy).toHaveBeenCalledWith({
       estimateItem: component.estimateLineItem,
@@ -257,7 +262,7 @@ describe('TakeoffAddItemComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     component.isOpen = true;
-    component.showBusy = true;
+    component.showBusy$.next(true);
 
     fixture.detectChanges();
     const sliderPanel = fixture.debugElement
@@ -272,7 +277,7 @@ describe('TakeoffAddItemComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     component.isOpen = true;
-    component.showBusy = false;
+    component.showBusy$.next(false);
 
     fixture.detectChanges();
     const sliderPanel = fixture.debugElement
@@ -293,13 +298,13 @@ describe('TakeoffAddItemComponent', () => {
     });
   });
 
-  describe('onCommitButtonClicked()', () => {
+  describe('onCommit()', () => {
     it('should not complete function if form is invalid', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.addTakeoffForm.controls['selectedSizeFormControl'].setErrors({ required: true });
-      component.onCommitButtonClicked();
+      component.onCommit();
 
       expect(component.isFormSubmitted).toBe(true);
     });
@@ -317,7 +322,7 @@ describe('TakeoffAddItemComponent', () => {
       component.itemQuantity = <any>{ quantityForm: { valid: true } };
       spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
-      component.onCommitButtonClicked();
+      component.onCommit();
 
       expect(component.takeoffCommitted.emit).toHaveBeenCalled();
     });
@@ -333,7 +338,7 @@ describe('TakeoffAddItemComponent', () => {
       component.itemQuantity = <any>{ quantityForm: { valid: true } };
       spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
-      component.onCommitButtonClicked();
+      component.onCommit();
 
       expect(component.estimateLineItem.annotationGroupId).toEqual('1');
     });
@@ -351,7 +356,7 @@ describe('TakeoffAddItemComponent', () => {
 
       spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
-      component.onCommitButtonClicked();
+      component.onCommit();
 
       expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
     });
@@ -374,14 +379,14 @@ describe('TakeoffAddItemComponent', () => {
           treeId: 'tr12',
           nodeName: 'node1_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
         {
           id: '13',
           treeId: 'tr13',
           nodeName: 'node2_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
       ];
 
@@ -396,16 +401,63 @@ describe('TakeoffAddItemComponent', () => {
       });
       spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
-      component.onCommitButtonClicked();
+      component.onCommit();
 
       expect(spyOnCreateLineItem).toHaveBeenCalledWith(component.estimateLineItem);
     });
+
+    [
+      {
+        shouldSaveAnnotation: true,
+        annotationGroupId: 'annotationGroupId',
+      },
+      {
+        shouldSaveAnnotation: false,
+        annotationGroupId: null,
+      },
+    ].forEach((testCase) => {
+      it(`should set shouldSaveAnnotation based on the existence of an annotation`, () => {
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        const spyOnCreateLineItem = spyOn(estimateTakeoffFacade, 'createLineItem');
+        spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(false));
+
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.estimateLineItem = <EstimateLineItem>{
+          estimateId: '992923',
+        };
+        component.annotationGroupId = testCase.annotationGroupId;
+        component.itemQuantity = <any>{ quantityForm: { valid: true } };
+        component.isDevAddTakeoffSagaEnabled = false;
+        component.addTakeoffForm = new FormBuilder().group({
+          ...component.estimateLineItem,
+        });
+        spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+        spyOn(component.takeoffCommitted, 'emit');
+
+        component.onCommit();
+
+        expect(component.isFormSubmitted).toBe(false);
+        expect(component.estimateLineItem.annotationGroupId).toEqual(component.annotationGroupId);
+
+        expect(spyOnCreateLineItem).toHaveBeenCalledTimes(1);
+        expect(spyOnCreateLineItem).toHaveBeenCalledWith(component.estimateLineItem);
+        expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: testCase.shouldSaveAnnotation });
+      });
+    })
 
     it('should call generateAutoFittingsWithLineItems when generateAutomaticFittings is true', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const spyOngenerateAutoFittings = spyOn(estimateTakeoffFacade, 'generateAutoFittingsWithLineItems');
       spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
@@ -424,14 +476,14 @@ describe('TakeoffAddItemComponent', () => {
           treeId: 'tr12',
           nodeName: 'node1_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
         {
           id: '13',
           treeId: 'tr13',
           nodeName: 'node2_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
       ];
 
@@ -446,7 +498,7 @@ describe('TakeoffAddItemComponent', () => {
       });
       spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
-      component.onCommitButtonClicked();
+      component.onCommit();
 
       expect(spyOngenerateAutoFittings).toHaveBeenCalledWith(component.estimateLineItem);
     });
@@ -455,7 +507,7 @@ describe('TakeoffAddItemComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.showBusy = false;
+      component.showBusy$.next(false);
 
       component.estimateLineItem = <any>{};
       component.annotationGroupId = '1';
@@ -463,16 +515,20 @@ describe('TakeoffAddItemComponent', () => {
 
       spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
-      component.onCommitButtonClicked();
+      component.onCommit();
+      fixture.detectChanges();
 
-      expect(component.showBusy).toEqual(true);
+      const sliderPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+      expect(sliderPanel.showMepBusy).toBeTruthy();
     });
 
     it('should set showBusy on false when the addTakeoffForm is invalid', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.showBusy = false;
+      component.showBusy$.next(false);
 
       component.estimateLineItem = <any>{};
       component.annotationGroupId = '1';
@@ -480,9 +536,14 @@ describe('TakeoffAddItemComponent', () => {
 
       spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(true);
 
-      component.onCommitButtonClicked();
+      component.onCommit();
+      fixture.detectChanges();
 
-      expect(component.showBusy).toEqual(false);
+      const sliderPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+
+      expect(sliderPanel.showMepBusy).toBeFalsy();
     });
 
     it('should call setWbsPropertiesForLineItem with the selected wbs nodes', () => {
@@ -502,14 +563,14 @@ describe('TakeoffAddItemComponent', () => {
           treeId: 'tr12',
           nodeName: 'node1_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
         {
           id: '13',
           treeId: 'tr13',
           nodeName: 'node2_test',
           forestId: 'forest_test',
-          treeName: 'Work Breakdown'
+          treeName: 'Work Breakdown',
         },
       ];
 
@@ -524,9 +585,9 @@ describe('TakeoffAddItemComponent', () => {
       });
       spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
-      component.onCommitButtonClicked();
+      component.onCommit();
 
-      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
+      expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList as any);
     });
 
     it('should call setWbsPropertiesForLineItem with empty wbs node list when workBreakdowns group has no values', () => {
@@ -547,7 +608,7 @@ describe('TakeoffAddItemComponent', () => {
       });
       spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
-      component.onCommitButtonClicked();
+      component.onCommit();
 
       expect(spyOnSetWbsProperties).toHaveBeenCalledWith(component.estimateLineItem, []);
     });
@@ -751,100 +812,6 @@ describe('TakeoffAddItemComponent', () => {
     });
   });
 
-  describe('uniqueAssemblyDescriptionValidatorFn', () => {
-    it('should fail the validation when a description is not unique', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{
-        estimateId: 'estimateID',
-        isAssembly: true,
-        catalog: Catalog.Custom,
-      };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of({ duplicatedDescription: true }));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'NON UNIQUE VALUE' });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toEqual({ duplicatedDescription: true });
-      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
-    });
-
-    it('should pass the validation when a description is unique', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ estimateId: 'estimateID' };
-      component.estimateLineItem = <any>{
-        estimateId: 'estimateID',
-        isAssembly: true,
-        catalog: Catalog.Custom,
-      };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'UNIQUE VALUE' });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toBeNull();
-      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
-    });
-
-    it('should not validate when estimate id or description are null', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ estimateId: null };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: null });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toBeNull();
-      expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
-    });
-
-    it('should not validate when estimate line item is not a customized assembly', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{
-        estimateId: 'estimateID',
-        isAssembly: true,
-        catalog: Catalog.Assemblies,
-      };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'DESCRIPTION' });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toBeNull();
-      expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
-    });
-
-    it('should not validate when API throws error', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{
-        estimateId: 'estimateID',
-        isAssembly: true,
-        catalog: Catalog.Custom,
-      };
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(throwError('Error'));
-
-      let emittedValue;
-      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'DESCRIPTION' });
-      result.subscribe((value) => (emittedValue = value));
-
-      expect(emittedValue).toBeNull();
-      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
-    });
-  });
-
   describe('Validation', () => {
     describe('Selected Size', () => {
       it('should fail validation when a size was not selected with a required error', () => {
@@ -886,7 +853,7 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(component, 'quantityControl').and.returnValue({
         invalid: false,
         valueChanges: valueSubject.asObservable(), // inital value on load.
-      });
+      } as any);
       fixture.detectChanges();
 
       valueSubject.next(undefined);
@@ -906,7 +873,7 @@ describe('TakeoffAddItemComponent', () => {
         invalid: true,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm as any);
       fixture.detectChanges();
 
       quantityForm.invalid = true;
@@ -929,7 +896,7 @@ describe('TakeoffAddItemComponent', () => {
         invalid: false,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm as any);
       fixture.detectChanges();
       quantityForm.valueChanges.next(2);
 
@@ -949,7 +916,7 @@ describe('TakeoffAddItemComponent', () => {
         invalid: false,
         valueChanges: valueSubject,
       };
-      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm as any);
       fixture.detectChanges();
       quantityForm.valueChanges.next(2);
 
@@ -958,241 +925,6 @@ describe('TakeoffAddItemComponent', () => {
       const submitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
 
       expect(submitButton.disabled).toBeFalsy();
-    });
-  });
-
-  describe('Assemblies', () => {
-    beforeEach(() => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
-    });
-
-    it('should not show option to switch automatic fittings if estimate line item is assembly', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      fixture.componentInstance.viewType = ContentViewType.UK;
-      fixture.componentInstance.isOpen = true;
-      fixture.componentInstance.estimateLineItem = <any>{ isAssembly: true };
-
-      fixture.detectChanges();
-
-      const automaticFittingsToggle = fixture.debugElement.query(By.css('#automaticFittingsToggle'));
-      expect(automaticFittingsToggle).toBeFalsy();
-      expect(fixture.componentInstance.showAutomaticFittings).toBe(false);
-    });
-
-    describe('Assembly details', () => {
-      it('should NOT show assembly details when the current line item is not assembly item', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: false });
-
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isOpen = true;
-        fixture.detectChanges();
-
-        const assemblyDetailsComponent = fixture.debugElement.query(By.directive(AssemblyDetailsComponent));
-        expect(assemblyDetailsComponent).toBeNull();
-      });
-
-      it('should show assembly details section when the current line item is an assembly', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.selectedLineItem$ = of(<any>{
-          isAssembly: true,
-          children: <any>[
-            {
-              id: '1',
-            },
-          ],
-        });
-
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isOpen = true;
-        fixture.detectChanges();
-
-        const assemblyDetailsComponent = fixture.debugElement
-          .query(By.directive(AssemblyDetailsComponent))
-          .injector.get(AssemblyDetailsComponent);
-
-        expect(assemblyDetailsComponent).not.toBeNull();
-        expect(assemblyDetailsComponent.assemblyItems).toEqual(<any>[{ id: '1' }]);
-      });
-
-      it('should refresh the assembly details when the assembly line item has been updated with a new quantity', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        const lineItemSubject = new ReplaySubject<EstimateLineItem>(1);
-        estimateTakeoffFacade.selectedLineItem$ = lineItemSubject.asObservable();
-        const lineItem = <any>{
-          isAssembly: true,
-          quantity: 10,
-          children: <any>[{ id: '1' }],
-        };
-        lineItemSubject.next(lineItem);
-
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-
-        component.isOpen = true;
-        fixture.detectChanges();
-
-        // Act
-        lineItemSubject.next({ ...lineItem, quantity: 100 });
-        fixture.detectChanges();
-
-        const assemblyDetailsComponent = fixture.debugElement
-          .query(By.directive(AssemblyDetailsComponent))
-          .injector.get(AssemblyDetailsComponent);
-
-        // Assert
-        expect(assemblyDetailsComponent.assemblyQuantity).toEqual(100);
-      });
-
-      it('should update the assembly item in state when the assembly item is changed', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.updateAssemblyItem = jasmine.createSpy('updateAssemblyItem');
-
-        const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
-        const assemblyItem = <any>{ id: '1', quantity: 2 };
-        subject.onAssemblyItemChanged(assemblyItem);
-
-        expect(estimateTakeoffFacade.updateAssemblyItem).toHaveBeenCalledWith(assemblyItem);
-      });
-
-      it('should delete the assembly item in state when the delete assembly item is clicked', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.deleteAssemblyItem = jasmine.createSpy('deleteAssemblyItem');
-        const subject = TestBed.createComponent(TakeoffAddItemComponent).componentInstance;
-
-        const assemblyItemDeleted = <any>{ id: '1', quantity: 2 };
-        subject.onDeleteAssemblyItemClicked(assemblyItemDeleted);
-
-        expect(estimateTakeoffFacade.deleteAssemblyItem).toHaveBeenCalledWith(assemblyItemDeleted);
-      });
-    });
-
-    describe('Assembly description', () => {
-      it('should add assemblyDescriptionFormControl control on form', () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.selectedLineItem$ = of(<any>{ isAssembly: true });
-
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-
-        fixture.detectChanges();
-
-        expect(component.assemblyDescriptionControl).toBeTruthy();
-      });
-
-      it('should fail validation when a description is not specified', () => {
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        const errors = component.assemblyDescriptionControl.validator(<any>{ value: undefined });
-        expect(errors).toEqual({ required: true });
-      });
-
-      it('should fail validation when a description is too long', () => {
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'x'.repeat(101) });
-        expect(errors).toEqual({ maxlength: { requiredLength: 100, actualLength: 101 } });
-      });
-
-      it('should pass validation when a description is specified', () => {
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isOpen = true;
-        fixture.detectChanges();
-
-        const errors = component.assemblyDescriptionControl.validator(<any>{ value: 'Assembly description' });
-        expect(errors).toEqual(null);
-      });
-
-      it('should ONLY set the description value when the item is an assembly', async () => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        const lineItemSource = new Subject<any>();
-        estimateTakeoffFacade.selectedLineItem$ = lineItemSource.asObservable(); //of(<any>{ isAssembly: true, itemDescription: 'description' });
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isOpen = true;
-        const descriptionControlStub = new FormControl(null, []);
-        descriptionControlStub.setValue = jasmine.createSpy('setValue');
-        spyOnProperty(component, 'assemblyDescriptionControl').and.returnValue(descriptionControlStub);
-
-        fixture.detectChanges();
-
-        lineItemSource.next({ isAssembly: true, itemDescription: 'assembly-description' });
-        lineItemSource.next({ isAssembly: false, itemDescription: 'item-description' });
-
-        expect(descriptionControlStub.setValue).toHaveBeenCalledTimes(1);
-        expect(descriptionControlStub.setValue).toHaveBeenCalledWith('assembly-description');
-      });
-    });
-
-    describe('Assembly Item Search', () => {
-      it('should show the search assembly item panel when the add assembly item option is clicked', () => {
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.onAddAssemblyItemClicked();
-        fixture.detectChanges();
-
-        const asemblyItemSearch = fixture.debugElement
-          .query(By.directive(TakeoffAssemblyItemSearchComponent))
-          .injector.get(TakeoffAssemblyItemSearchComponent);
-
-        expect(asemblyItemSearch).not.toBeNull();
-      });
-
-      it('should hide the search assembly item panel when the user closes the search', () => {
-        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-        const component = fixture.componentInstance;
-        component.isAssemblyItemSearchVisible = true;
-        fixture.detectChanges();
-
-        const asemblyItemSearch = fixture.debugElement
-          .query(By.directive(TakeoffAssemblyItemSearchComponent))
-          .injector.get(TakeoffAssemblyItemSearchComponent);
-
-        asemblyItemSearch.closeAssemblyItemSearch.emit();
-        fixture.detectChanges();
-
-        const asemblyItemSearchElement = fixture.debugElement.query(By.directive(TakeoffAssemblyItemSearchComponent));
-
-        expect(asemblyItemSearchElement).toBeNull();
-      });
-    });
-  });
-
-  describe('Quantity', () => {
-    it('should set allow-zero-quantity property to true of item quantity component, when selected item is not an assembly', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ itemDescription: 'Item description', isAssembly: false };
-      component.isOpen = true;
-      fixture.detectChanges();
-
-      const customItemComponent = fixture.debugElement.query(By.directive(ItemQuantityComponent));
-      expect((customItemComponent.nativeElement as HTMLElement).getAttribute('ng-reflect-allow-zero-quantity')).toEqual(
-        'true'
-      );
-    });
-
-    it('should set allow-zero-quantity property to false of item quantity component, when selected item is an assembly', () => {
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.estimateLineItem = <any>{ itemDescription: 'Item description', isAssembly: true };
-      component.isOpen = true;
-      fixture.detectChanges();
-
-      const customItemComponent = fixture.debugElement.query(By.directive(ItemQuantityComponent));
-      expect((customItemComponent.nativeElement as HTMLElement).getAttribute('ng-reflect-allow-zero-quantity')).toEqual(
-        'false'
-      );
     });
   });
 
@@ -1359,7 +1091,11 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(expectedToggleVisibility));
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1392,7 +1128,11 @@ describe('TakeoffAddItemComponent', () => {
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1465,7 +1205,11 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1484,7 +1228,11 @@ describe('TakeoffAddItemComponent', () => {
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
 
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1498,6 +1246,27 @@ describe('TakeoffAddItemComponent', () => {
       expect(automaticFittingsToggle.isDisabled).toEqual(false);
     });
 
+    it('should be null if there is no drawing selected', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id',
+      });
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.showAutomaticFittings = true;
+      fixture.detectChanges();
+
+      const automaticFittingsToggle = fixture.debugElement.query(By.directive(ToggleButtonComponent));
+
+      expect(automaticFittingsToggle).toBeNull();
+    });
+
     it('should have the value set with isAutoFittingsToggled$', () => {
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
@@ -1505,7 +1274,11 @@ describe('TakeoffAddItemComponent', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const toggleValue = true;
       spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(toggleValue));
-      estimateTakeoffFacade.selectedLineItem$ = of(<any>{ measureType: ItemMeasureType.Length });
+      estimateTakeoffFacade.selectedLineItem$ = of(<any>{
+        measureType: ItemMeasureType.Length,
+        drawingId: 'id',
+        estimateId: 'id2',
+      });
 
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
@@ -1518,5 +1291,413 @@ describe('TakeoffAddItemComponent', () => {
 
       expect(automaticFittingsToggle.value).toEqual(toggleValue);
     });
+  });
+
+  [true, false].forEach((value) =>
+    it('should set isDevAddTakeoffSagaEnabled$ with the featureDevAddTakeoffSaga$ from StateService', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(value);
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isDevAddTakeoffSagaEnabled).toEqual(value);
+    })
+  );
+
+  it('should set currentAnnotation$ with the currentAnnotation$ from StateService', () => {
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.currentAnnotation$ = of(annotation);
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.currentAnnotation).toEqual(annotation);
+  });
+
+  it('should call saveTakeoff() if isDevAddTakeoffSagaEnabled is true, current line item has annotations and generateAutomaticFittings is false', () => {
+    const facade = TestBed.inject(EstimateTakeoffFacade);
+    facade.saveTakeoff = jasmine.createSpy('saveTakeoff');
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    const valueSubject = new Subject();
+    const quantityForm = {
+      value: 2,
+      invalid: false,
+      valueChanges: valueSubject,
+    };
+    spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+    fixture.detectChanges();
+    quantityForm.valueChanges.next(2);
+
+    fixture.detectChanges();
+    component.itemQuantity = <any>{ quantityForm: { valid: true } };
+    const estimateLineItem: EstimateLineItem = {
+      id: null,
+      catalog: Catalog.Luckins,
+      catalogNumber: '12345',
+      discountMultiplier: 1,
+      estimateId: '1',
+      itemId: '1',
+      itemDescription: 'Test description',
+      itemType: 'itemType',
+      labor: 0,
+      laborTotal: 0,
+      manufacturer: 'test manufacturer',
+      material: ' ',
+      netPrice: 0,
+      origin: Origin.Manual,
+      priceTotal: 0,
+      priceLaborUnit: 100,
+      priceLaborUnitDisplayValue: '100',
+      priceQuantity: 1,
+      laborQuantity: 1,
+      sizeString: 'No Size',
+      sizes: [],
+      unitPrice: 123.89,
+      quantity: 0,
+      wbsMetadata: {},
+      isAssembly: false,
+    };
+    component.estimateLineItem = estimateLineItem;
+    spyOnProperty(component.addTakeoffForm, 'invalid', 'get').and.returnValue(false);
+
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    component.isDevAddTakeoffSagaEnabled = true;
+    component.generateAutomaticFittings = false;
+    component.annotationGroupId = 'id';
+    component.currentAnnotation = annotation;
+
+    // Button click
+    const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+    commitButton.nativeElement.click(new Event('click'));
+    expect(facade.saveTakeoff).toHaveBeenCalledTimes(1);
+    expect(facade.saveTakeoff).toHaveBeenCalledWith([estimateLineItem], annotation);
+  });
+
+  [
+    {
+      isDevAddTakeoffSagaEnabled: false,
+      annotationGroupId: null,
+    },
+    {
+      isDevAddTakeoffSagaEnabled: false,
+      annotationGroupId: 'id',
+    },
+    {
+      isDevAddTakeoffSagaEnabled: true,
+      annotationGroupId: null,
+    },
+    {
+      isDevAddTakeoffSagaEnabled: true,
+      annotationGroupId: 'id',
+    },
+  ].forEach((testCase) => {
+    it(`should call generateAutoFittingsWithLineItems if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled}, annotationGroupId is ${testCase.annotationGroupId} and generateAutomaticFittings is true`, () => {
+      const facade = TestBed.inject(EstimateTakeoffFacade);
+      facade.generateAutoFittingsWithLineItems = jasmine.createSpy('generateAutoFittingsWithLineItems');
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.isDevAddTakeoffSagaEnabled$ = of(testCase.isDevAddTakeoffSagaEnabled);
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+        user: {
+          id: '112221',
+          name: 'test user',
+        },
+      } as AnnotationGroup;
+      stateService.currentAnnotation$ = of(annotation);
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      const valueSubject = new Subject();
+      const quantityForm = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+      fixture.detectChanges();
+      quantityForm.valueChanges.next(2);
+
+      fixture.detectChanges();
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+      const estimateLineItem: EstimateLineItem = {
+        id: null,
+        catalog: Catalog.Luckins,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        labor: 0,
+        laborTotal: 0,
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceTotal: 0,
+        priceLaborUnit: 100,
+        priceLaborUnitDisplayValue: '100',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        sizeString: 'No Size',
+        sizes: [],
+        unitPrice: 123.89,
+        quantity: 0,
+        wbsMetadata: {},
+        isAssembly: false,
+      };
+      component.estimateLineItem = estimateLineItem;
+      spyOnProperty(component.addTakeoffForm, 'invalid', 'get').and.returnValue(false);
+
+      component.annotationGroupId = testCase.annotationGroupId;
+      component.generateAutomaticFittings = true;
+
+      // Button click
+      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+      commitButton.nativeElement.click(new Event('click'));
+
+      expect(facade.generateAutoFittingsWithLineItems).toHaveBeenCalledTimes(1);
+      expect(facade.generateAutoFittingsWithLineItems).toHaveBeenCalledWith(estimateLineItem);
+    });
+  });
+
+  [
+    {
+      isDevAddTakeoffSagaEnabled: false,
+      annotationGroupId: null,
+    },
+    {
+      isDevAddTakeoffSagaEnabled: false,
+      annotationGroupId: 'id',
+    },
+    {
+      isDevAddTakeoffSagaEnabled: true,
+      annotationGroupId: null,
+    },
+  ].forEach((testCase) => {
+    it(`should call createLineItem if isDevAddTakeoffSagaEnabled is ${testCase.isDevAddTakeoffSagaEnabled}, annotationGroupId is ${testCase.annotationGroupId} and generateAutomaticFittings is false`, () => {
+      const facade = TestBed.inject(EstimateTakeoffFacade);
+      facade.createLineItem = jasmine.createSpy('createLineItem');
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      const valueSubject = new Subject();
+      const quantityForm = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+      fixture.detectChanges();
+      quantityForm.valueChanges.next(2);
+
+      fixture.detectChanges();
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+      const estimateLineItem: EstimateLineItem = {
+        id: null,
+        catalog: Catalog.Luckins,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        labor: 0,
+        laborTotal: 0,
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceTotal: 0,
+        priceLaborUnit: 100,
+        priceLaborUnitDisplayValue: '100',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        sizeString: 'No Size',
+        sizes: [],
+        unitPrice: 123.89,
+        quantity: 0,
+        wbsMetadata: {},
+        isAssembly: false,
+      };
+      component.estimateLineItem = estimateLineItem;
+      spyOnProperty(component.addTakeoffForm, 'invalid', 'get').and.returnValue(false);
+
+      component.annotationGroupId = testCase.annotationGroupId;
+      component.isDevAddTakeoffSagaEnabled = testCase.isDevAddTakeoffSagaEnabled;
+      component.generateAutomaticFittings = false;
+
+      // Button click
+      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+      commitButton.nativeElement.click(new Event('click'));
+
+      expect(facade.createLineItem).toHaveBeenCalledTimes(1);
+      expect(facade.createLineItem).toHaveBeenCalledWith(estimateLineItem);
+    });
+  });
+
+  it('should set the userId and userName on currentAnnotation if isDevAddTakeoffSagaEnabled is true and the current line item has annotations', () => {
+    const estimateLineItem = {
+      id: null,
+      isAssembly: true,
+    } as EstimateLineItem;
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+    } as AnnotationGroup;
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
+    estimateTakeoffFacade.saveTakeoff = jasmine.createSpy('saveTakeoff');
+
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+    stateService.currentAnnotation$ = of(annotation);
+    const userId = '112221';
+    const userName = 'test user';
+    stateService.userId$ = of(userId);
+    stateService.userName$ = of(userName);
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    const annotationGroupId = 'id1';
+    component.annotationGroupId = annotationGroupId;
+    fixture.detectChanges();
+
+    const quantityForm = {
+      value: 2,
+      invalid: false,
+      valid: true,
+      valueChanges: new Subject(),
+    };
+    spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+    component.itemQuantity = <any>{ quantityForm: quantityForm };
+
+    spyOnProperty(component.addTakeoffForm, 'invalid', 'get').and.returnValue(false);
+
+    component.onCommit();
+
+    const expectedLineItem = {
+      id: estimateLineItem.id,
+      origin: Origin.Manual,
+      annotationGroupId: annotationGroupId,
+      isAssembly: estimateLineItem.isAssembly,
+    } as EstimateLineItem;
+
+    const expectedAnnotation = {
+      drawingId: annotation.drawingId,
+      estimateId: annotation.estimateId,
+      annotations: [],
+      user: {
+        id: userId,
+        name: userName,
+      },
+    };
+
+    expect(estimateTakeoffFacade.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
+  });
+
+  it('should not set the userId and userName on currentAnnotation if are already set', () => {
+    const estimateLineItem = {
+      id: null,
+      isAssembly: true,
+    } as EstimateLineItem;
+    const annotation = {
+      drawingId: 'drawingId',
+      estimateId: 'estimateId',
+      annotations: [],
+      user: {
+        id: '112221',
+        name: 'test user',
+      },
+    } as AnnotationGroup;
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
+    estimateTakeoffFacade.saveTakeoff = jasmine.createSpy('saveTakeoff');
+
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+    stateService.currentAnnotation$ = of(annotation);
+    stateService.userId$ = of('221112');
+    stateService.userName$ = of('test user 2');
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    const annotationGroupId = 'id1';
+    component.annotationGroupId = annotationGroupId;
+    fixture.detectChanges();
+
+    const quantityForm = {
+      value: 2,
+      invalid: false,
+      valid: true,
+      valueChanges: new Subject(),
+    };
+    spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
+    component.itemQuantity = <any>{ quantityForm: quantityForm };
+
+    spyOnProperty(component.addTakeoffForm, 'invalid', 'get').and.returnValue(false);
+
+    component.onCommit();
+
+    const expectedLineItem = {
+      id: estimateLineItem.id,
+      annotationGroupId: annotationGroupId,
+      origin: Origin.Manual,
+      isAssembly: estimateLineItem.isAssembly,
+    } as EstimateLineItem;
+
+    const expectedAnnotation = {
+      drawingId: annotation.drawingId,
+      estimateId: annotation.estimateId,
+      annotations: [],
+      user: {
+        id: annotation.user.id,
+        name: annotation.user.name,
+      },
+    };
+
+    expect(estimateTakeoffFacade.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
+  });
+
+  it('should call retryStateForSagaTakeoff when isDevAddTakeoffSagaEnabled is true and an error is thrown for the retry flow', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.isLineItemError$ = of(true);
+    const retryStateSpy = spyOn(estimateTakeoffFacade, 'retryStateForSagaTakeoff');
+
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.isOpen = true;
+    fixture.detectChanges();
+
+    const sliderPanel = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+
+    expect(retryStateSpy).toHaveBeenCalled();
+    expect(sliderPanel.showMepBusy).toEqual(false);
   });
 });

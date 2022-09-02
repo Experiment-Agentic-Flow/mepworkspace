@@ -1,7 +1,10 @@
 {
   "npmScope": "hcworkspace",
   "implicitDependencies": {
-    "package.json": "*"
+    "package.json": {
+      "dependencies": "*",
+      "devDependencies": "*"
+    }
   },
   "tasksRunnerOptions": {
     "default": {

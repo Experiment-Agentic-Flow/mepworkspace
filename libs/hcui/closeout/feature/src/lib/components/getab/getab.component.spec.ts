@@ -1,12 +1,12 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
+import { DevextremeTestDoublesModule } from "@hcworkspace/shared/testing/devextreme/test-double/util";
 import { GetabComponent } from './getab.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { of, ReplaySubject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { GridRowManagerService } from 'libs/utils-common/src/lib/services/grid-row-manager/grid-row-manager.service';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { GridRowManagerService } from 'libs/shared/legacy/utils-common/src/lib/services/grid-row-manager/grid-row-manager.service';
 
 describe('GetabComponent', () => {
 
@@ -69,7 +69,7 @@ describe('GetabComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual(subject.dataGrid);
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[0]).toEqual(subject.dataGrid);
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async () => {
@@ -85,7 +85,7 @@ describe('GetabComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
   });
 
   it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
@@ -102,7 +102,7 @@ describe('GetabComponent', () => {
 
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(jasmine.objectContaining({
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[1]).toEqual(jasmine.objectContaining({
       newRowData: {
         generalExpense: null,
         quantity: 0,
@@ -131,7 +131,7 @@ describe('GetabComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[2]).toEqual([{ id: '1' }]);
+    expect((gridServiceStub.initialize as jasmine.Spy).calls.first().args[2]).toEqual([{ id: '1' }]);
   });
 
   it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async () => {
@@ -213,7 +213,7 @@ describe('GetabComponent', () => {
     subject.payloadModel = <any>{ generalExpenseList: [{ id: '1', adjustedTotal: 10, initialTotal: 20 }] };
 
     // Assert
-    expect((gridServiceStub.applyHotUpdate as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual('1');
+    expect((gridServiceStub.applyHotUpdate as jasmine.Spy).calls.first().args[0]).toEqual('1');
     expect(localItemForTest.adjustedTotal).toEqual(10);
     expect(localItemForTest.initialTotal).toEqual(20);
   });
@@ -285,7 +285,7 @@ describe('GetabComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("tax", "visible", false);
     });
 
     it('should hide "Overhead" column for UK license', () => {
@@ -299,7 +299,7 @@ describe('GetabComponent', () => {
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false);
+      expect(subject.dataGrid.instance.columnOption as any).toHaveBeenCalledWith("overhead", "visible", false);
     });
 
     it('should display "Tax" and "Overhead" columns for US license', () => {

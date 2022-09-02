@@ -4,7 +4,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MepLicenseConfigService } from '../config/mep-license-config-service';
-import { Customer } from '../models/customer.model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { MepLicenseConfig } from '../config/mep-license.config';
 
 describe('RestLicenseService', () => {
@@ -74,12 +74,13 @@ describe('RestLicenseService', () => {
       const restService: RestLicenseService = TestBed.inject(RestLicenseService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      let customerInfo = {
+      const customerInfo = {
         accountId: 'testId',
         accountName: 'CustomerName',
         licenseState: 1,
         sku: 'sku',
-        uuid: 'uuid'
+        uuid: 'uuid',
+        expiration: null
       } as Customer;
 
       restService.saveCustomer(customerInfo).subscribe();
@@ -88,22 +89,6 @@ describe('RestLicenseService', () => {
       expect(testRequest.request.method).toEqual('PUT');
       expect(testRequest.request.url).toEqual(configStub.licenseURI + `/customer`);
       expect(testRequest.request.body).toEqual(customerInfo);
-    });
-  });
-
-  describe('getEntitlements', () => {
-    it('should fetch Entitlements belongs to customerId', () => {
-      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const customerId = 'testCustomerId';
-
-      restService.getEntitlements(customerId).subscribe();
-
-      const query = `/customer/${customerId}/products`;
-      const testRequest = httpTestingController.expectOne(configStub.licenseURI + query.toString());
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(configStub.licenseURI + query.toString());
     });
   });
 

@@ -11,7 +11,7 @@ describe('SessionStorageService', () => {
       getItem: jasmine.createSpy('windowSessionStorage.getItem'),
       setItem: jasmine.createSpy('windowSessionStorage.setItem'),
     };
-    spyOnProperty(window, 'sessionStorage').and.returnValue(storage);
+    spyOnProperty(window, 'sessionStorage').and.returnValue(storage as any);
 
     TestBed.configureTestingModule({});
     subject = TestBed.inject(SessionStorageService);

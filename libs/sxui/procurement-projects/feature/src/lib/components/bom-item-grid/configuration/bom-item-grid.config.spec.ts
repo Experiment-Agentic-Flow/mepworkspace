@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
 import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
@@ -14,24 +15,69 @@ describe('BomItemGridConfig', () => {
       userId$: userIdSubject.asObservable(),
     };
 
+    const bomGridColumnDefinitionStub = MockService(BomGridColumnDefinition, {
+      componentId: {
+        dataField: 'componentId',
+      },
+      manufacturerName: {
+        dataField: 'manufacturerName',
+      },
+      catalogNumber: {
+        dataField: 'catalogNumber',
+      },
+      description: {
+        dataField: 'description',
+      },
+      commodity: {
+        dataField: 'productType',
+      },
+      sourcePrice: {
+        dataField: 'sourcePrice',
+      },
+      priceQuantity: {
+        dataField: 'priceQuantity',
+      },
+      supplier: {
+        dataField: 'supplierName',
+      },
+      supplierPrice: {
+        dataField: 'supplierPrice',
+      },
+      lastUpdated: {
+        dataField: 'lastUpdatedDate',
+      },
+      requiredQuantity: {
+        dataField: 'requiredQuantity',
+      },
+      orderedQuantity: {
+        dataField: 'orderedQuantity',
+      },
+      outstandingQuantity: {
+        dataField: 'outstandingQuantity',
+      },
+      order: {
+        dataField: 'order',
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         BomItemGridConfig,
-        BomGridColumnDefinition,
+        { provide: BomGridColumnDefinition, useFactory: () => bomGridColumnDefinitionStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
 
-  it('should provide the right columns to Bom grid', () => {
+  it('should provide the right columns to BOM grid', () => {
     const dataFields = [
-      'itemId',
+      'componentId',
       'manufacturerName',
       'catalogNumber',
-      'itemDescription',
-      'itemType',
+      'description',
+      'productType',
       'sourcePrice',
       'priceQuantity',
       'supplierName',
@@ -51,7 +97,7 @@ describe('BomItemGridConfig', () => {
   });
 
   describe('getGridOptions', () => {
-    it('should  return the grid options', () => {
+    it('should return the grid options', () => {
       const gridConfig = TestBed.inject(BomItemGridConfig);
       const gridOptions = gridConfig.getGridOptions();
 

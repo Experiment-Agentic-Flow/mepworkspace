@@ -9,9 +9,15 @@ const getDrawingsLoaded = createSelector(getDrawingsState, (state: DrawingsState
 const getLoadedUoMs = createSelector(getDrawingsState, (state: DrawingsState) => state.uomsLoaded);
 
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
+const getActiveSort = createSelector( getDrawingsState, (state) => state.activeSort);
 
-const getAllDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {
- return state.drawingsList;
+const getAllDrawings = createSelector(getDrawingsState, getActiveSort, (state: DrawingsState, activeSort) => {
+  return [...state.drawingsList].sort((a, b) => {
+    if (a[activeSort.sortBy] === b[activeSort.sortBy]) {
+      return activeSort.sortOrder === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)
+    }
+    return activeSort.sortOrder === 'asc' ? ('' + a[activeSort.sortBy]).localeCompare('' + b[activeSort.sortBy]) : ('' + b[activeSort.sortBy]).localeCompare('' + a[activeSort.sortBy]);
+  })
 });
 
 const getConvertingDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {
@@ -136,6 +142,7 @@ export const drawingsQuery = {
   getIsDrawingSwapComplete,
   getIsDrawingSwapError,
   getLoadDrawingsWithAnnotationsSuccess,
+  getActiveSort,
 
   // Conversion Serverless
   getPendingConversions,

@@ -1,9 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { AnnotationGroup, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
+import {
+  AnnotationGroup,
+  DescriptionByTakeoffIds,
+  TakeOffIdsByDrawingId,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 
 describe('AnnotationsService', () => {
   const config: AnnotationsConfig = <any>{};
@@ -15,7 +20,7 @@ describe('AnnotationsService', () => {
       providers: [
         AnnotationsService,
         { provide: AnnotationsConfig, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub }
+        { provide: LogsFacade, useFactory: () => logsFacadeStub },
       ],
     })
   );
@@ -48,7 +53,7 @@ describe('AnnotationsService', () => {
       const subject: AnnotationsService = TestBed.inject(AnnotationsService);
 
       const results = [];
-      subject.saveAnnotationGroup(<AnnotationGroup>{ }).subscribe(result => results.push(result));
+      subject.saveAnnotationGroup(<AnnotationGroup>{}).subscribe((result) => results.push(result));
       const testRequest = httpTestingController.expectOne(`${config.annotationsURI}/annotations`);
       testRequest.flush({});
 
@@ -82,7 +87,7 @@ describe('AnnotationsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AnnotationsService = TestBed.inject(AnnotationsService);
 
-      subject.deleteAnnotationGroupByEstimateLineItemId("123456").subscribe();
+      subject.deleteAnnotationGroupByEstimateLineItemId('123456').subscribe();
 
       const req = httpTestingController.expectOne(uri + '/annotations/line-item/123456');
       expect(req.request.method).toEqual('DELETE');
@@ -98,7 +103,7 @@ describe('AnnotationsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AnnotationsService = TestBed.inject(AnnotationsService);
 
-      subject.deleteAnnotationGroupById("123456").subscribe();
+      subject.deleteAnnotationGroupById('123456').subscribe();
 
       const req = httpTestingController.expectOne(uri + '/annotations/123456');
       expect(req.request.method).toEqual('DELETE');
@@ -117,11 +122,12 @@ describe('AnnotationsService', () => {
 
     subject.updateAnnotationsOnScaleChange(mockDrawingId, mockScaleMultiplier).subscribe();
 
-    const request = httpTestingController.expectOne(`http://annotations.service/annotations/change-scale/${mockDrawingId}`);
+    const request = httpTestingController.expectOne(
+      `http://annotations.service/annotations/change-scale/${mockDrawingId}`
+    );
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(mockScaleMultiplier);
   });
-
 
   describe('saveNonTakeoffAnnotationGroup', () => {
     it('should call the annotations service with the non-takeoff annotation group to add or modify', () => {
@@ -131,7 +137,7 @@ describe('AnnotationsService', () => {
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-      const expected = <any>{id:"test"};
+      const expected = <any>{ id: 'test' };
 
       subject.saveNonTakeoffAnnotationGroup(expected).subscribe();
 
@@ -149,7 +155,7 @@ describe('AnnotationsService', () => {
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-      const expected = <any>[{id:"test"}, {id:"test1"}];
+      const expected = <any>[{ id: 'test' }, { id: 'test1' }];
 
       subject.saveAnnotationGroups(expected).subscribe();
 
@@ -167,17 +173,19 @@ describe('AnnotationsService', () => {
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-      const estimateId ='estimate-id';
-      const multiPageId ='multiPageId-id';
+      const estimateId = 'estimate-id';
+      const multiPageId = 'multiPageId-id';
       subject.getMultiPageRunProperties(estimateId, multiPageId).subscribe();
 
-      const req = httpTestingController.expectOne(uri + `/annotations/multi-page-run-properties/${estimateId}/${multiPageId}`);
+      const req = httpTestingController.expectOne(
+        uri + `/annotations/multi-page-run-properties/${estimateId}/${multiPageId}`
+      );
       expect(req.request.method).toEqual('GET');
     });
   });
 
   describe('setAnnotationsVisibilityByTakeoffId', () => {
-    it('should call the annotations service with takeoff ids for darwing ids and visibility', () => {
+    it('should call the annotations service with takeoff ids for drawing ids and visibility', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/annotationservice';
       config.annotationsURI = uri;
@@ -187,7 +195,7 @@ describe('AnnotationsService', () => {
       const takeOffIdsByDrawingId: TakeOffIdsByDrawingId[] = [
         {
           drawingId: 'drawingId',
-          takeoffIds: ['takeoffId1', 'takeofId2'],
+          takeoffIds: ['takeoffId1', 'takeoffId2'],
         },
       ];
 
@@ -204,8 +212,31 @@ describe('AnnotationsService', () => {
     });
   });
 
+  describe('setAnnotationsVisibilityByGroupIds', () => {
+    it('should call the annotations service with group ids and visibility', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+      const groupIds: string[] = ['groupId1', 'groupId2'];
+
+      const expected = {
+        groupIds: groupIds,
+        isVisible: false,
+      };
+
+      subject.setAnnotationsVisibilityByGroupIds(groupIds, false).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/visibility-by-groupids');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(expected);
+    });
+  });
+
   describe('cloneAndUnlinkAnnotations', () => {
-    it('should call the annotations service with the new and old drawing ID\'s', () => {
+    it("should call the annotations service with the new and old drawing ID's", () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
       const uri = 'http://annotations.service/annotationservice';
       config.annotationsURI = uri;
@@ -242,6 +273,36 @@ describe('AnnotationsService', () => {
       const req = httpTestingController.expectOne(uri + '/annotations/unlink-takeoffs');
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual(expected);
+    });
+  });
+
+  describe('updateDescriptionByTakeoffIds', () => {
+    it('should call the annotations service to update annotations descriptions', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
+        {
+          takeoffIds: ['takeoffId_1', 'takeoffId_2'],
+          description: 'description-1',
+        },
+        {
+          takeoffIds: ['takeoffId_3', 'takeoffId_4'],
+          description: 'description-2',
+        },
+      ];
+
+      subject.updateDescriptionByTakeoffIds(descriptionsByTakeoffIds).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/updatedescriptionsbytakeoffids');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual({
+        descriptionByTakeoffIdsList: descriptionsByTakeoffIds,
+      });
     });
   });
 });

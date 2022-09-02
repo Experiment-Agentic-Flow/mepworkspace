@@ -1,0 +1,62 @@
+<div class="w-100 list-manager" style="padding-bottom: 16px" [id]="id" (keydown)="onKeyDown($event)">
+  <div class="row">
+    <div class="left-list">
+      <div class="row w-100 list-label">
+        <div class="col w-50" style="top: 8px">
+          {{mapToListLabel}}
+        </div>
+        <div class="col w-50" style="top: 8px">
+          <div class="row w-100 justify-content-between">
+            <div class="col">
+              {{mappedLabel}}
+            </div>
+            <div class="col" style="top: -4px">
+              <div class="float-right mr-5">
+                <div class="myicon" style="display:inline-block">
+                  <i [id]="id + '-move-up'" class="ticons ticons-chevron_up mr-3" style="font-size: 28px; cursor: pointer;" [title]="moveUpText" (click)="onMoveUp();"></i>
+                </div>
+                <div class="myicon" style="display:inline-block">
+                  <i [id]="id + '-move-down'" class="ticons ticons-chevron_down" style="font-size: 28px; cursor: pointer;" [title]="moveDownText" (click)="onMoveDown();"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="list-box scroll-bar" [id]="id + '-list1'" [style.height]="listHeight" tabindex="0" (keydown)="onKeyDownList1($event)" (keyup)="onKeyUpList1($event)">
+        <ng-container *ngFor="let mapToItem of mapToItems; let i = index">
+          <div [id]="id + '-list1-item' + i" 
+               [class]="['w-100', 'flex-row', 'd-flex', 'justify-content-between', i == selectedItemList1 ? 'list-row-selected' : 'list-row']" 
+               (click)="clickList1(i)"
+               (dblclick)="doubleClickList1(i)">
+            <div class="col w-50">
+              {{(i + 1) + ". " + mapToItem}}
+            </div>
+            <div class="col w-50">
+              {{mappedItems[i]}}
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+    <div class="buttons-list">
+      <div class="myicon">
+        <i [id]="id + '-assign'" class="ticons ticons-menu_close" style="font-size: 28px; cursor: pointer;" [title]="assignText" (click)="onAssign();"></i>
+      </div>
+      <div class="myicon" style="transform: scaleX(-1); margin-top: 16px;">
+        <i [id]="id + '-remove'" class="ticons ticons-menu_close" style="font-size: 28px; cursor: pointer;" [title]="removeText" (click)="onRemove();"></i>
+      </div>
+    </div>
+    <div class="right-list">
+      <div class="list-label" style="position: relative; top: 8px;">{{availableListLabel}}</div>
+      <div class="list-box scroll-bar" [id]="id + '-list2'" [style.height]="listHeight" style="margin-top: 16px;" tabindex="0" (keydown)="onKeyDownList2($event)" (keyup)="onKeyUpList2($event)">
+        <ng-container *ngFor="let availableItem of availableItems; let i = index">
+          <div [id]="id + '-list2-item' + i" 
+               [class]="['row', i == selectedItemList2 ? 'list-row-selected' : 'list-row']" 
+               (click)="clickList2(i)" 
+               (dblclick)="doubleClickList2(i)">{{availableItem}}</div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

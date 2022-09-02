@@ -8,6 +8,9 @@ import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-acc
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('CloseoutStateService', () => {
   beforeEach(() => {
@@ -32,6 +35,12 @@ describe('CloseoutStateService', () => {
       },
     };
 
+    const drawingsFacadeStub: DrawingsFacade = <any>{
+      get allDrawings$() {
+        return EMPTY;
+      },
+    };
+
     const wbsFacadeStub = <any>{
       getTreeIdColors() {
         return of();
@@ -45,6 +54,7 @@ describe('CloseoutStateService', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         EstimateExportFacade,
         provideMockStore(),
       ],
@@ -92,7 +102,7 @@ describe('CloseoutStateService', () => {
 
   it('should set currency$ to value of currency$ from the estimateFacade', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of('USD'));
+    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of('USD' as Currency));
 
     const emits = [];
     const subject = TestBed.inject(CloseoutStateApiService);
@@ -127,5 +137,20 @@ describe('CloseoutStateService', () => {
     subject.getWorkBreakdownTreeIdColors(treeIds);
 
     expect(exportSpy).toHaveBeenCalledWith(treeIds);
+  });
+
+  it('should set allDrawings$ to value of allDrawings$ from the drawingsFacade', () => {
+    const drawing : Drawing = <any>{
+      id: 'drawingId',
+      name: 'drawingName',
+    }
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(of([drawing]));
+
+    const emits = [];
+    const subject = TestBed.inject(CloseoutStateApiService);
+    subject.allDrawings$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual([drawing]);
   });
 });

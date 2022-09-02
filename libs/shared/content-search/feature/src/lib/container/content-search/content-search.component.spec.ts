@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ContentSearchComponent } from './content-search.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { SearchPanelComponent } from '../../components/content-panels/search-panel/search-panel.component';
@@ -22,7 +22,7 @@ import { BreadcrumbPanelComponent } from '../../components/content-panels/breadc
 import { BeginYourSearchComponent } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchService } from '../../services/content-search.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -31,8 +31,8 @@ describe('ContentSearchComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const eventPublisherServiceStub = {
-        publishEvent() { },
-        completeEventStreams() { },
+        publishEvent() {},
+        completeEventStreams() {},
       };
 
       const contentSearchServiceStub = MockService(ContentSearchService);
@@ -211,7 +211,7 @@ describe('ContentSearchComponent', () => {
 
     it('should provide the actions panel with the configured action options', () => {
       const configuredOptions = new ContentSearchOptions();
-      configuredOptions.actions.addSearchItem = { text: 'add', isVisible: true };
+      configuredOptions.actions.addSearchItem = { text: 'add', isVisible: true, isTooltipVisible:false, tooltipEnabledText:'',  tooltipDisabledText:'' };
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;

@@ -1,22 +1,23 @@
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
-import { ToolsService } from '../../services/tools.service';
+import { Component, Input, OnDestroy } from '@angular/core';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import {
+  ActiveCanvasService,
+  AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
+  AnnotationSplitProcessor,
   CanvasManager,
   ContextInfo,
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-  AnnotationSplitProcessor,
-  AnnotationAddPointProcessor
 } from '@hcworkspace/shared/canvas-framework/util';
-import { TranslocoService } from '@ngneat/transloco';
-import { AnnotationClipboard } from '../../services/annotation.clipboard';
-import { StateService } from '../../application-services/state.service';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
+import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -40,39 +41,48 @@ export class ContextMenuComponent implements OnDestroy {
   isIsometric = false;
 
   constructor(
+    private activeCanvasService: ActiveCanvasService,
+    private annotationAddPointProcessor: AnnotationAddPointProcessor,
     private annotationClipboard: AnnotationClipboard,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private annotationSplitProcessor: AnnotationSplitProcessor,
     private canvasManager: CanvasManager,
     private contextProcessor: ContextProcessor,
     private cursorProcessor: CursorEventsProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
-    private toolsService: ToolsService,
-    private translocoService: TranslocoService,
     private stateService: StateService,
-    private annotationSplitProcessor: AnnotationSplitProcessor,
-    private annotationAddPointProcessor: AnnotationAddPointProcessor
+    private toolsService: ToolsService,
+    private translocoService: TranslocoService
   ) {
-
     combineLatest([
       this.stateService.enableCopyPasteAnnotations$,
       this.stateService.enableMergeSplitAnnotations$,
       this.stateService.enableInsertPoint$,
       this.stateService.enableAddersElevation$,
       this.stateService.enableMultiPageRuns$,
-      this.stateService.canvasSettings$
+      this.stateService.canvasSettings$,
     ])
-    .pipe(takeWhile(() => this.isAlive))
-    .subscribe(([enableCopyPaste, enableMergeSplit, enableInsertPoint, enableAddersElevation, enableMultiPageRuns, canvasSettings]) => {
-      this.useCopyPasteAnnotationsFeature = enableCopyPaste;
-      this.useMergeSplitAnnotationsFeature = enableMergeSplit;
-      this.useInsertPointAnnotationsFeature = enableInsertPoint;
-      this.isAddersAndElevationsEnabled = enableAddersElevation;
-      this.isMultiPageRunsEnabled = enableMultiPageRuns;
-      this.canvasSettings = canvasSettings;
-    });
-    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.isAlive)).subscribe(activeDrawing => {
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(
+        ([
+          enableCopyPaste,
+          enableMergeSplit,
+          enableInsertPoint,
+          enableAddersElevation,
+          enableMultiPageRuns,
+          canvasSettings,
+        ]) => {
+          this.useCopyPasteAnnotationsFeature = enableCopyPaste;
+          this.useMergeSplitAnnotationsFeature = enableMergeSplit;
+          this.useInsertPointAnnotationsFeature = enableInsertPoint;
+          this.isAddersAndElevationsEnabled = enableAddersElevation;
+          this.isMultiPageRunsEnabled = enableMultiPageRuns;
+          this.canvasSettings = canvasSettings;
+        }
+      );
+    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.isAlive)).subscribe((activeDrawing) => {
       this.isIsometric = !!activeDrawing?.scaleId && activeDrawing.scale?.scaleType === ScaleType.NoScale;
-    })
+    });
   }
 
   readonly items: ContextMenuItem[] = [];
@@ -83,16 +93,15 @@ export class ContextMenuComponent implements OnDestroy {
       return;
     }
 
+    this.items.length = 0;
     const contextInfo = this.cursorProcessor.onContextMenu(mouseEvent);
     if (!contextInfo) {
-      e.cancel = true;
       return;
     }
 
-    this.items.length = 0;
-
     this.addMenuItemsForAnnotations(contextInfo);
     this.addMenuItemsForAnnotationOrder(contextInfo);
+    this.addMenuItemsForLinkToEstimating(contextInfo);
     this.addMenuItemsForActiveRun(contextInfo);
     this.addMenuItemsForWorkspace(contextInfo);
   }
@@ -110,7 +119,6 @@ export class ContextMenuComponent implements OnDestroy {
           id: 'addToRunMenuItem',
           text: this.translocoService.translate('canvas.contextMenu.addToRun'),
           disabled: this.isIsometric,
-          cssStyle: '',
           callback: () => {
             this.canvasManager.changeTool(tool);
           },
@@ -122,9 +130,12 @@ export class ContextMenuComponent implements OnDestroy {
       this.items.push({
         id: 'addPointMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.addPoint'),
-        cssStyle: '',
         callback: () => {
-          this.annotationAddPointProcessor.addPointToLine(contextInfo.group, contextInfo.selectedObject, contextInfo.canvasClickPoint);
+          this.annotationAddPointProcessor.addPointToLine(
+            contextInfo.group,
+            contextInfo.selectedObject,
+            contextInfo.canvasClickPoint
+          );
         },
       });
     }
@@ -133,7 +144,6 @@ export class ContextMenuComponent implements OnDestroy {
       this.items.push({
         id: 'splitMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.split'),
-        cssStyle: '',
         callback: () => {
           this.annotationSplitProcessor.splitAnnotationGroup(contextInfo);
         },
@@ -144,7 +154,6 @@ export class ContextMenuComponent implements OnDestroy {
       this.items.push({
         id: 'mergeMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.merge'),
-        cssStyle: '',
         callback: () => {
           this.canvasManager.activateMergeMode(contextInfo);
         },
@@ -180,7 +189,6 @@ export class ContextMenuComponent implements OnDestroy {
       this.items.push({
         id: 'pasteMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.paste'),
-        cssStyle: '',
         callback: () => {
           this.annotationClipboard.paste();
         },
@@ -191,9 +199,34 @@ export class ContextMenuComponent implements OnDestroy {
       this.items.push({
         id: 'deleteAnnotationMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.deleteAnnotation'),
-        cssStyle: '',
         callback: () => {
           this.annotationDeleteProcessor.deleteActiveObjects();
+        },
+      });
+    }
+  }
+
+  private addMenuItemsForLinkToEstimating(contextInfo: ContextInfo) {
+    if (this.contextProcessor.canLinkToEstimating(contextInfo)) {
+      this.items.push({
+        id: 'contextLinkToEstimating',
+        text: this.translocoService.translate('canvas.contextMenu.linkToEstimating'),
+        callback: () => {
+          this.canvasManager.clearSelection();
+          this.stateService.linkAnnotationGroup(
+            contextInfo.selectedObject.groupId,
+            this.activeCanvasService.nextTakeoff.takeoffId
+          );
+        },
+      });
+    }
+
+    if (this.contextProcessor.canCancelLinkToEstimating(contextInfo)) {
+      this.items.push({
+        id: 'cancelLinkToEstimating',
+        text: this.translocoService.translate('canvas.contextMenu.cancel'),
+        callback: () => {
+          this.canvasManager.cancelLinkToEstimatingStep();
         },
       });
     }
@@ -204,37 +237,32 @@ export class ContextMenuComponent implements OnDestroy {
       this.items.push({
         id: 'commitRunMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.commit'),
-        cssStyle: '',
         callback: () => this.canvasManager.endRun(false),
       });
     }
-    
+
     if (this.isMultiPageRunsEnabled && this.contextProcessor.canMultiPageRun(contextInfo)) {
       this.items.push({
         id: 'multiPageRunMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.multiPageRun'),
         disabled: this.isIsometric,
-        cssStyle: '',
         callback: () => this.canvasManager.endRun(true),
       });
     }
 
     //adders and elevation
     if (this.isAddersAndElevationsEnabled && this.contextProcessor.canToggleAddersAndElevations(contextInfo)) {
-      if(this.canvasSettings.verticalLength === "Adder") {
+      if (this.canvasSettings.verticalLength === 'Adder') {
         this.items.push({
           id: 'toggleAddersMenuItem',
           text: this.getAdderMenuItemText(),
-          cssStyle: '',
           disabled: this.isIsometric,
           callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
         });
-      }
-      else if(this.canvasSettings.verticalLength === "Elevation") {
+      } else if (this.canvasSettings.verticalLength === 'Elevation') {
         this.items.push({
           id: 'toggleElevationMenuItem',
           text: this.getElevationMenuItemText(),
-          cssStyle: '',
           disabled: this.isIsometric,
           callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
         });
@@ -254,26 +282,24 @@ export class ContextMenuComponent implements OnDestroy {
       this.items.push({
         id: 'cancelRunMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.cancel'),
-        cssStyle: '',
         callback: () => this.canvasManager.cancelRun(false),
       });
     }
   }
 
   private getAdderMenuItemText() {
-    if(!this.adderElevationPaneOpen) {
+    if (!this.adderElevationPaneOpen) {
       return this.translocoService.translate('canvas.contextMenu.adder.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.adder.disable');
   }
 
   private getElevationMenuItemText() {
-    if(!this.adderElevationPaneOpen) {
+    if (!this.adderElevationPaneOpen) {
       return this.translocoService.translate('canvas.contextMenu.elevation.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.elevation.disable');
   }
-
 
   private addMenuItemsForAnnotationOrder(contextInfo: ContextInfo) {
     if (!this.contextProcessor.canChangeZOrder(contextInfo)) {
@@ -291,19 +317,16 @@ export class ContextMenuComponent implements OnDestroy {
       {
         id: 'annotationBringForward',
         text: this.translocoService.translate('canvas.contextMenu.bringForward'),
-        cssStyle: '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'forward'),
       },
       {
         id: 'annotationSendBackward',
         text: this.translocoService.translate('canvas.contextMenu.sendBackward'),
-        cssStyle: '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'backward'),
       },
       {
         id: 'annotationSendToBack',
         text: this.translocoService.translate('canvas.contextMenu.sendToBack'),
-        cssStyle: '',
         callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'back'),
       }
     );
@@ -350,7 +373,7 @@ export class ContextMenuComponent implements OnDestroy {
 interface ContextMenuItem {
   id: string;
   text: string;
-  cssStyle: string;
+  cssStyle?: string;
   callback: () => void;
   disabled?: boolean;
 }

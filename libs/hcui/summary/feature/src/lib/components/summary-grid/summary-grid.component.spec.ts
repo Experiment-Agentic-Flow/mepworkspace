@@ -25,18 +25,18 @@ import { SummaryGridColumnDefinition } from './configuration/summary-grid-column
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 import { Catalog, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { BusyDirective, ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { Customer } from '@hcworkspace/shared/mep-license/data-access';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { NotificationService } from '../../services/notification.service';
 import { DialogService } from '@ngneat/dialog';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('SummaryGridComponent', () => {
   let cases;
@@ -48,7 +48,18 @@ describe('SummaryGridComponent', () => {
       scrolling: {},
       sorting: {},
       onOptionChanged: undefined,
-      columns: [<any>{}],
+      columns: [
+        <any>'itemId',
+        'catalogNumber',
+        'drawing',
+        'itemDescription',
+        'labor',
+        'priceLaborUnit',
+        'priceUnit',
+        'laborUnit',
+        'priceTotal',
+        'laborTotal',
+      ],
       paging: {},
       toolbarOptions: <MEPToolbarOptions>{},
       filterRow: {},
@@ -80,6 +91,7 @@ describe('SummaryGridComponent', () => {
         isPublishItemsForDistributorPricingSuccess$: EMPTY,
         isPublishItemsForDistributorPricingFailure$: EMPTY,
         isTrialCustomer$: EMPTY,
+        isSplitPriceLabourUnitEnabled$: EMPTY,
         getWorkBreakdownTreeIdColors() {
           return of([]);
         },
@@ -813,6 +825,46 @@ describe('SummaryGridComponent', () => {
     });
   });
 
+  describe('Supplier Price Cell Icon Notifications', () => {
+    it('should show cell icon notification if Net Price is from a supplier', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.netPrice.dataField = 'netPrice';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.netPrice.dataField },
+        data: {
+          netPrice: 1.23,
+          priceOrigin: 'SupplierPriced',
+        },
+      });
+
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should NOT show cell icon notification if Net Price is not from a supplier', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.netPrice.dataField = 'netPrice';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.netPrice.dataField },
+        data: {
+          netPrice: 1.23,
+          priceOrigin: undefined,
+        },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+  });
+
   describe('Pricing Update Notification', () => {
     it('should show the price update notification if item(s) have updated price', () => {
       const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
@@ -1385,7 +1437,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden({ isSuccess: true, isFinal: true});
+      component.onPricingStatusHidden({ isSuccess: true, isFinal: true });
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalledWith(true);
     });
@@ -1409,7 +1461,7 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden({ isSuccess: true, isFinal: true});
+      component.onPricingStatusHidden({ isSuccess: true, isFinal: true });
 
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
@@ -1428,7 +1480,7 @@ describe('SummaryGridComponent', () => {
       const pricingStatusComponent = fixture.debugElement
         .query(By.directive(PricingStatusComponent))
         .injector.get(PricingStatusComponent);
-      pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true});
+      pricingStatusComponent.hidden.emit({ isSuccess: true, isFinal: true });
 
       expect(component.isGridLoadPanelDisabled).toEqual(false);
     });
@@ -1442,9 +1494,35 @@ describe('SummaryGridComponent', () => {
         },
       };
 
-      component.onPricingStatusHidden({ isSuccess: false, isFinal: true});
+      component.onPricingStatusHidden({ isSuccess: false, isFinal: true });
 
       expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+    });
+
+    it('should show an error message when the pricing request completes unsuccessfully', () => {
+      const toastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key) => {
+        if (key === 'summary.grid.priceUpdateFailedMessage') {
+          return <any>'translated-failure-message';
+        }
+
+        return <any>'';
+      });
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid.dxGrid = {
+        instance: {
+          refresh: jasmine.createSpy('refresh'),
+        },
+      } as any;
+
+      component.onPricingStatusHidden({ isSuccess: false, isFinal: true });
+
+      expect(toastService.error).toHaveBeenCalledWith('translated-failure-message');
     });
   });
 
@@ -1494,6 +1572,42 @@ describe('SummaryGridComponent', () => {
         expect(isGetPriceButtonHidden).toEqual(testCase.expected);
       })
     );
+
+    it('should get grid columns when isSplitPriceLabourUnitEnabled is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSplitPriceLabourUnitEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+
+      contentViewTypeSubject.next(ContentViewType.NAMechanical);
+      fixture.detectChanges();
+
+      expect(component.isSplitPriceLabourUnitEnabled).toBeTruthy();
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(10);
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'priceUnit'
+      );
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'laborUnit'
+      );
+    });
+
+    it('should get grid columns when isSplitPriceLabourUnitEnabled is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSplitPriceLabourUnitEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+
+      contentViewTypeSubject.next(ContentViewType.NAMechanical);
+      fixture.detectChanges();
+
+      expect(component.isSplitPriceLabourUnitEnabled).toBeFalsy();
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
+        <any>'priceLaborUnit'
+      );
+    });
 
     it('should disable get prices button if no row selected from the grid', () => {
       let emit: boolean;
@@ -1893,6 +2007,7 @@ describe('SummaryGridComponent', () => {
             name: 'estimate-name-1',
             estimateid: 'estimate-id-id-1',
           });
+          stateService.isSplitPriceLabourUnitEnabled$ = of(true);
         });
         it('should reload grid after create and send quote is success', () => {
           const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
@@ -1900,6 +2015,7 @@ describe('SummaryGridComponent', () => {
             .withArgs(<QuoteCreateRequestModel>{
               attachments: [],
               customerName: 'Account Name',
+              isSplitPriceLabourUnitEnabled: true,
               dueDate: new Date(1970, 1, 1),
               estimateId: 'estimate-id-1',
               estimateLineItemIds: ['1', '2'],
@@ -1953,6 +2069,7 @@ describe('SummaryGridComponent', () => {
             .withArgs(<QuoteCreateRequestModel>{
               attachments: [],
               customerName: 'Account Name',
+              isSplitPriceLabourUnitEnabled: true,
               dueDate: new Date(1970, 1, 1),
               estimateId: 'estimate-id-1',
               estimateLineItemIds: ['1', '2'],
@@ -2188,8 +2305,9 @@ describe('SummaryGridComponent', () => {
     });
     it('should set group keys on datasource request options', () => {
       spyOn(component.mepGrid.dxGrid.instance, 'option')
-        .withArgs('editing')
-        .and.returnValue(<any>{ allowUpdating: false });
+        .withArgs('editing' as any)
+        .and.returnValue({ allowUpdating: false } as any);
+
       spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[]);
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -2201,7 +2319,7 @@ describe('SummaryGridComponent', () => {
     it('should not edit the cell when grouping applied', () => {
       const editing = { allowUpdating: true };
       spyOn(component.mepGrid.dxGrid.instance, 'option')
-        .withArgs('editing')
+        .withArgs('editing' as any)
         .and.returnValue(<any>editing);
       spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
         { dataField: 'itemType', allowEditing: true },
@@ -2212,17 +2330,17 @@ describe('SummaryGridComponent', () => {
       mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
 
       expect(editing.allowUpdating).toBeFalsy();
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
         'itemType',
         'cssClass',
-        'read-only-cell'
-      );
+        'read-only-cell',
+      ]);
     });
 
     it('should add readonly styles for editing fields when grouping is applied', () => {
       const editing = { allowUpdating: true };
       spyOn(component.mepGrid.dxGrid.instance, 'option')
-        .withArgs('editing')
+        .withArgs('editing' as any)
         .and.returnValue(<any>editing);
       spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').and.returnValue(<any>[
         { dataField: 'itemType', allowEditing: true },
@@ -2233,11 +2351,11 @@ describe('SummaryGridComponent', () => {
       mepGrid.gridOptions.grouping.onGroupingSelectionChanged(['itemType']);
 
       expect(component.mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith(
+      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
         'itemType',
         'cssClass',
-        'read-only-cell'
-      );
+        'read-only-cell',
+      ]);
       expect(component.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
     });
   });

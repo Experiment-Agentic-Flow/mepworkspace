@@ -4,7 +4,7 @@
 
 import { using } from 'jasmine-test-cases';
 import { TestBed } from '@angular/core/testing';
-import { OpenMode, Discipline, UserConfig } from './user-config';
+import { OpenMode, UserConfig } from './user-config';
 
 let userConfig: any;
 
@@ -34,7 +34,13 @@ describe('UserConfig', () => {
           preselectedComponentGroup: 'testPreselectedComponentGroup',
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
+          shape: 'testShape',
+          isEditMode: true,
           featureFlags: '{"test":true}',
+          commonProperties: '{"productLine":"SANHA Therm"}',
+          consent: 'true',
+          contentJson: 'testContent',
+          preselectedDiscipline: 'testDiscipline',
         },
         'testToken',
         'testBoundObject',
@@ -43,9 +49,16 @@ describe('UserConfig', () => {
         'testPreselectedComponentGroup',
         'testPreselectedProductType',
         'testdiscipline',
+        'testshape',
         { test: true },
+        { productLine: 'SANHA Therm' },
         'inputObject',
         true,
+        true,
+        true,
+        'true',
+        'testContent',
+        'testDiscipline',
       ],
       [
         null,
@@ -55,10 +68,17 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         undefined,
         undefined,
-        Discipline.Piping.toLocaleLowerCase(),
+        undefined,
+        undefined,
+        {},
         {},
         'inputObject',
         false,
+        false,
+        false,
+        'false',
+        undefined,
+        undefined,
       ],
       [
         {},
@@ -68,10 +88,17 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         undefined,
         undefined,
-        Discipline.Piping.toLocaleLowerCase(),
+        undefined,
+        undefined,
+        {},
         {},
         'inputObject',
         false,
+        false,
+        false,
+        '',
+        undefined,
+        undefined,
       ],
       [
         {},
@@ -81,10 +108,17 @@ describe('UserConfig', () => {
         OpenMode.ForFlowpaths,
         undefined,
         undefined,
-        Discipline.Piping.toLocaleLowerCase(),
+        undefined,
+        undefined,
+        {},
         {},
         'wrongInputObjectName',
         false,
+        false,
+        false,
+        '',
+        undefined,
+        undefined,
       ]
     )
     .it(
@@ -98,9 +132,16 @@ describe('UserConfig', () => {
         preselectedComponentGroup,
         preselectedProductType,
         discipline,
+        shape,
         featureFlags,
+        commonProperties,
         inputObjectName,
-        isDisciplineGiven
+        isDisciplineGiven, 
+        isShapeGiven,
+        isEditMode,
+        consent,
+        content,
+        preselectedDiscipline
       ) => {
         const params = new URL('http://test.com/');
         window[inputObjectName] = inputObject;
@@ -117,13 +158,44 @@ describe('UserConfig', () => {
         expect(UserConfig.PreselectedComponentGroup).toBe(preselectedComponentGroup);
         expect(UserConfig.PreselectedProductType).toBe(preselectedProductType);
         expect(UserConfig.Discipline).toBe(discipline);
+        expect(UserConfig.Shape).toBe(shape);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
+        expect(UserConfig.IsShapeGiven).toBe(isShapeGiven);
         expect(UserConfig.FeatureFlags).toEqual(featureFlags);
+        expect(UserConfig.CommonProperties).toEqual(commonProperties);
         expect(resultObjectName).toBe(resultObject);
         expect(UserConfig.StringEmpty).toEqual('');
+        expect(UserConfig.IsEditMode).toEqual(isEditMode);
+        expect(UserConfig.Consent).toEqual(consent);
+        expect(UserConfig.Content).toEqual(content);
+        expect(UserConfig.PreselectedDiscipline).toEqual(preselectedDiscipline);
       }
     );
+
+  using
+    .cases(
+      [
+        { productType: 'Elbow 45', type: 'test' },
+        { productType: 'elbow', type: 'test' },
+      ],
+      [
+        { productType: 'Concentric Reducer', type: 'test' },
+        { productType: 'reducer', type: 'test' },
+      ],
+      [
+        { productType: 'Tee', type: 'test' },
+        { productType: 'Tee', type: 'test' },
+      ]
+    )
+    .it('map common properties product type', (commonProperties, expectedCommonProperties) => {
+      (UserConfig as any).commonProperties = commonProperties;
+
+      (UserConfig as any).mapCommonPropertiesProductType();
+
+      expect(UserConfig.CommonProperties).toEqual(expectedCommonProperties);
+    });
+
   using
     .cases(
       ['', OpenMode.ForFlowpaths],
@@ -140,15 +212,19 @@ describe('UserConfig', () => {
     });
 
   using
-    .cases(
-      ['', Discipline.Piping.toLocaleLowerCase()],
-      ['Piping', Discipline.Piping.toLowerCase()],
-      ['Ventilation', Discipline.Ventilation.toLowerCase()]
-    )
+    .cases(['', undefined], ['Piping', 'piping'], ['Ventilation', 'ventilation'])
     .it('Set discipline from URL', (discipline, expectedDiscipline) => {
       const params = new URL(`http://test.com/?discipline=${discipline}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.Discipline).toEqual(expectedDiscipline);
+    });
+
+  using
+    .cases(['', undefined], ['Round', 'round'], ['Rectangular', 'rectangular'])
+    .it('Set shape from URL', (shape, expectedShape) => {
+      const params = new URL(`http://test.com/?shape=${shape}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.Shape).toEqual(expectedShape);
     });
 
   using
@@ -192,6 +268,24 @@ describe('UserConfig', () => {
       expect(UserConfig.FeatureFlags[UserConfig.showBendablePipes]).toEqual(expectedShowBendablePipes);
     });
 
+  using
+    .cases(['productType', { productType: 'test' }], ['', {}])
+    .it('Set common properties from URL', (property, expectedCommonProperties) => {
+      const params = new URL(`http://test.com/?${property}=test`);
+
+      UserConfig.setBoundObject(params);
+
+      expect(UserConfig.CommonProperties).toEqual(expectedCommonProperties);
+    });
+
+  using
+    .cases(['true', true], ['false', false], ['', false])
+    .it('Set edit mode from URL', (editMode, expectedEditMode) => {
+      const params = new URL(`http://test.com/?editmode=${editMode}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.IsEditMode).toEqual(expectedEditMode);
+    });
+
   it('resetEditTrimbleId', () => {
     const tirmbleId = 'someTrimbleId';
     (UserConfig as any).editTrimbleId = tirmbleId;
@@ -220,5 +314,32 @@ describe('UserConfig', () => {
     UserConfig.resetPreselectedProductType();
 
     expect(UserConfig.PreselectedProductType).toEqual('');
+  });
+
+  it('set access token', () => {
+    const token = 'token';
+    (UserConfig as any).AccessToken = token;
+    expect(UserConfig.AccessToken).toEqual(token);
+  });
+
+  it('set the consent', () => {
+    const consent = 'false';
+    (UserConfig as any).Consent = consent;
+    expect(UserConfig.Consent).toEqual(consent);
+    (UserConfig as any).Consent = UserConfig.StringEmpty;
+  });
+
+  it('set the content', () => {
+    const content = 'mock';
+    (UserConfig as any).Content = content;
+    expect(UserConfig.Content).toEqual(content);
+    (UserConfig as any).Content = UserConfig.StringEmpty;
+  });
+
+  it('set the preselectedDiscipline', () => {
+    const preselectedDiscipline = 'heating';
+    (UserConfig as any).PreselectedDiscipline = preselectedDiscipline;
+    expect(UserConfig.PreselectedDiscipline).toEqual(preselectedDiscipline);
+    (UserConfig as any).Content = UserConfig.StringEmpty;
   });
 });

@@ -1,7 +1,7 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { ApplyDiscountComponent } from './apply-discount.component';
 import { of } from 'rxjs';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { cold } from 'jasmine-marbles';
 import { Directive, Input, HostListener, Component } from '@angular/core';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';

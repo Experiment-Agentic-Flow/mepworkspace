@@ -25,9 +25,7 @@ const getFlagsData = createSelector(
   getFlagsLoaded,
   getFlagsByGroupLoaded,
   getLicenseState,
-  (flagsLoaded, flagsByGroupLoaded, state: LicenseState) => {
-    return flagsLoaded || flagsByGroupLoaded ? state.featureFlagsData : FeatureFlagsData.initialFeatureData;
-  }
+  (flagsLoaded, flagsByGroupLoaded, state: LicenseState) => flagsLoaded || flagsByGroupLoaded ? state.featureFlagsData : FeatureFlagsData.initialFeatureData
 );
 
 export const licenseQuery = {

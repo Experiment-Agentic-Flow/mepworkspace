@@ -32,13 +32,14 @@ export class ModalService {
 
   constructor(private bsModalService: BsModalService) { }
 
-  public show(content: any, size: ModalSize, ignoreBackdropClick: boolean = false): BsModalRef {
+  public show(content: any, size: ModalSize, ignoreBackdropClick: boolean = false, initialState: any = ({})): BsModalRef {
     const classes = this.getModalClasses(size);
 
     const result = this.bsModalService.show(content, {
       keyboard: !ignoreBackdropClick,
       class: classes,
-      ignoreBackdropClick
+      ignoreBackdropClick,
+      initialState
     });
 
     this.modals.push(result);

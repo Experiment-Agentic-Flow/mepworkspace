@@ -3,37 +3,22 @@
     <div class="widgets-container">
       <div class="report-container">
         <div class="title">
-          <div class="card-text">Analytics Score</div>
+          <div class="card-text">Engagement Trends</div>
           <div class="button">
           </div>
         </div>
         <img
-          src="../../../../assets/images/loader2.gif"
-          alt="Loading Animation"
+        src="../../../../assets/images/loader2.gif"
+        alt="Loading Animation"
         />
-        <div class="report" #report1></div>
-      </div>
-      <div class="report-container">
-        <div class="title">
-          <div class="card-text">Advertisements</div>
-          <div class="button">
-            <button class="btn btn-sm btn-outline-dark" routerLink="/reports/ads">
-              More Details...
-            </button>
-          </div>
-        </div>
-        <img
-          src="../../../../assets/images/loader2.gif"
-          alt="Loading Animation"
-        />
-        <div class="report" #report2></div>
+        <div class="report" #engagementTrendsReport></div>
       </div>
       <div class="report-container">
         <div class="title">
           <div class="card-text">Search</div>
           <div class="button">
-            <button class="btn btn-sm btn-outline-dark" routerLink="/reports/itemSearch">
-              More Details...
+            <button class="btn btn-sm btn-primary" routerLink="/reports/itemSearch">
+              More details
             </button>
           </div>
         </div>
@@ -41,15 +26,30 @@
           src="../../../../assets/images/loader2.gif"
           alt="Loading Animation"
         />
-        <div class="report" #report3></div>
+        <div class="report" #searchReport></div>
+      </div>
+      <div class="report-container">
+        <div class="title">
+          <div class="card-text">Advertisements</div>
+          <div class="button">
+            <button class="btn btn-sm btn-primary" routerLink="/reports/ads">
+              More details
+            </button>
+          </div>
+        </div>
+        <img
+          src="../../../../assets/images/loader2.gif"
+          alt="Loading Animation"
+        />
+        <div class="report" #adsReport></div>
       </div>
       <div class="report-container">
         <div class="title">
           <div class="card-text">Market Share</div>
             <span [tooltip]="lockPremium? 'Requires Premium' : null" class="tooltip-wrapper">
               <div class="button">
-                <button class="btn btn-sm btn-outline-dark" routerLink="/reports/marketShare"  [disabled]="lockPremium">
-                  More Details...
+                <button class="btn btn-sm btn-primary" routerLink="/reports/marketShare"  [disabled]="lockPremium">
+                  More details
                 </button>
               </div>
             </span>
@@ -58,15 +58,15 @@
           src="../../../../assets/images/loader2.gif"
           alt="Loading Animation"
         />
-        <div class="report" #report4></div>
+        <div class="report" #marketShareReport></div>
       </div>
       <div class="report-container">
         <div class="title">
           <div class="card-text">Quote Wins</div>
             <span [tooltip]="lockPremium? 'Requires Premium' : null"  class="tooltip-wrapper">
               <div class="button">
-                <button class="btn btn-sm btn-outline-dark" routerLink="/reports/quotes" [disabled]="lockPremium">
-                  More Details...
+                <button class="btn btn-sm btn-primary" routerLink="/reports/quotes" [disabled]="lockPremium">
+                  More details
                 </button>
               </div>
             </span>
@@ -75,15 +75,15 @@
           src="../../../../assets/images/loader2.gif"
           alt="Loading Animation"
         />
-        <div class="report" #report5></div>
+        <div class="report" #quoteWinsReport></div>
       </div>
       <div class="report-container">
         <div class="title">
           <div class="card-text">Quote Losses</div>
             <span [tooltip]="lockPremium? 'Requires Premium' : null"  class="tooltip-wrapper">
                 <div class="button">
-                  <button class="btn btn-sm btn-outline-dark" routerLink="/reports/quotes" [disabled]="lockPremium">
-                    More Details...
+                  <button class="btn btn-sm btn-primary" routerLink="/reports/quotes" [disabled]="lockPremium">
+                    More details
                   </button>
                 </div>
             </span>
@@ -92,14 +92,14 @@
           src="../../../../assets/images/loader2.gif"
           alt="Loading Animation"
         />
-        <div class="report" #report6></div>
+        <div class="report" #quoteLossesReport></div>
       </div>
       <div class="report-container">
         <div class="title">
           <div class="card-text">Downloads</div>
           <div class="button">
-            <button class="btn btn-sm btn-outline-dark" routerLink="/reports/downloads">
-              More Details...
+            <button class="btn btn-sm btn-primary" routerLink="/reports/downloads">
+              More details
             </button>
           </div>
         </div>
@@ -107,7 +107,19 @@
           src="../../../../assets/images/loader2.gif"
           alt="Loading Animation"
         />
-        <div class="report" #report7></div>
+        <div class="report" #downloadsReport></div>
+      </div>
+      <div class="report-container">
+        <div class="title">
+          <div class="card-text">Analytics Score</div>
+          <div class="button">
+          </div>
+        </div>
+        <img
+        src="../../../../assets/images/loader2.gif"
+        alt="Loading Animation"
+        />
+        <div class="report" #scoreReport></div>
       </div>
     </div>
   </div>

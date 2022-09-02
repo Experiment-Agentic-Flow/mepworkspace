@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { SubJobSelectorComponent } from './sub-job-selector.component';
 import { DevExtremeModule } from 'devextreme-angular';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { SubJob } from '@hcworkspace/shared/estimates/model';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('SubJobSelectorComponent', () => {
   let component: SubJobSelectorComponent;

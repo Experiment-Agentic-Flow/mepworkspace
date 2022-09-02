@@ -4,7 +4,7 @@ import { UserData } from '@hcworkspace/data-models/estimate-models';
 import { UserAppData } from '@hcworkspace/shared/user-settings/model';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
 

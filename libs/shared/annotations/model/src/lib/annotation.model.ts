@@ -1,3 +1,5 @@
+import { TransformMatrix } from "@hcworkspace/shared/drawings/model";
+
 export interface Annotation {
   id: string;
   adder?: number;
@@ -72,6 +74,8 @@ export interface Annotation {
   top?: number;
   transformMatrix: string;
   type: string;
+  description?: string;
+  userName?: string;
   version?: number;
   vertexStroke?: string;
   visible?: boolean;
@@ -88,6 +92,7 @@ export interface Annotation {
   linkedView?: LinkedView;
   multiPageId?: string;
   subJobId?: string;
+  objects?: any;
 }
 
 export interface MultiDrawingLink {
@@ -111,7 +116,26 @@ export interface DrawingCount {
 }
 
 export interface LinkedView {
-  linkedViewId: string;
-  linkedViewDrawingName: string;
-  linkedViewGroupId: string;
+  linkedViewPartnerGroupId: string;
+  viewport: TransformMatrix;  
+  linkedViewPartnerDrawingName?: string;
+  linkedViewPartnerDrawingId: string
+}
+
+export interface AnnotationPropertiesToUpdate {
+  groupId: string;
+  selectedAnnotationIds?: string[];
+  baseStroke?: string;
+  baseVertexStroke?: string;
+  baseFill?: string;
+  baseStrokeDashArray?: string;
+  strokeWidth?: number;
+  styleId?: string;
+  pointText?: string;
+  circleStyle?: string;
+  opacity?: number;
+  strokeDashArray?: string;
+  symbolPointId?: string;
+  radius?: number;
+  linePattern?: any;
 }

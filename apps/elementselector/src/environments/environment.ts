@@ -9,8 +9,9 @@
 export const environment = {
   production: false,
   apiUrl: 'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/',
-  topazV3ApiUrl: 'https://stg-topaz.mepdevelopment.net/',
+  topazV3ApiUrl: 'https://cloud.stage.api.trimblecloud.com/topaz/',
   trimbleIdentityUrl: 'https://stage.id.trimblecloud.com/oauth/userinfo',
+  gainsightKey: '',
 };
 
 /*

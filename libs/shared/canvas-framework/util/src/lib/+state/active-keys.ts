@@ -1,4 +1,4 @@
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 
 export class ActiveKeys {
   static keys = {
@@ -20,7 +20,7 @@ export class ActiveKeys {
       isCapturing: keyData.isCapturing,
       capture: keyData.capture,
     };
-    CallbackHandler.invoke({
+    CallbackInvoker.invoke({
       name: 'inputModeCallback',
       type: 'input',
       data: { info: info },

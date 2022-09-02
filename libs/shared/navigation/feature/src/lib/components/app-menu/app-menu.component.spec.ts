@@ -29,7 +29,7 @@ describe('AppMenuComponent', () => {
             MockService(NavigationFacade, {
               shouldChangeExpanded$: of(true),
               isSidebarExpanded$: of(true),
-              menuType$: of("Estimates"),
+              menuType$: of('Estimates'),
               activeMenu$: of(<any>'menuCloseout'),
               isMenuTypeLoaded$: EMPTY,
             }),
@@ -54,7 +54,7 @@ describe('AppMenuComponent', () => {
 
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
-    const setDefaultActiveElementSpy = spyOn(component, 'setDefaultActiveElement').and.callFake(() => { });
+    const setDefaultActiveElementSpy = spyOn(component, 'setDefaultActiveElement').and.callFake(() => {});
 
     fixture.detectChanges();
 
@@ -84,21 +84,20 @@ describe('AppMenuComponent', () => {
   });
 
   describe('setDefaultActiveElement', () => {
-    it('should call setActiveElement if activeMenu array has one value', () => {
+    it('should set active element if activeMenu array has one value', () => {
       const expectedActiveMenu = document.createElement('menuEstimateTakeoff');
       document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(expectedActiveMenu);
 
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
       component.activeMenu = ['menuEstimateTakeoff'];
-      const setActiveSpy = spyOn(component, 'setActiveElement');
 
       component.setDefaultActiveElement();
 
-      expect(setActiveSpy).toHaveBeenCalled();
+      expect(component.element).toEqual(expectedActiveMenu);
     });
 
-    it('should call setActiveElement with first value if activeMenu array has two values and the submenu is explanded', () => {
+    it('should set active element with first value if activeMenu array has two values and the submenu is explanded', () => {
       const expectedActiveMenu = document.createElement('menuLabor');
       document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(expectedActiveMenu);
 
@@ -106,14 +105,13 @@ describe('AppMenuComponent', () => {
       const component = fixture.componentInstance;
       component.activeMenu = ['menuLabor', 'menuCloseout'];
       component.isSubMenuExpanded = true;
-      const setActiveSpy = spyOn(component, 'setActiveElement');
 
       component.setDefaultActiveElement();
 
-      expect(setActiveSpy).toHaveBeenCalledWith(expectedActiveMenu);
+      expect(component.element).toEqual(expectedActiveMenu);
     });
 
-    it('should call setActiveElement with second value if activeMenu array has two values and the submenu is not explanded', () => {
+    it('should set active element with second value if activeMenu array has two values and the submenu is not explanded', () => {
       const expectedActiveMenu = document.createElement('menuCloseout');
       document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(expectedActiveMenu);
 
@@ -121,11 +119,10 @@ describe('AppMenuComponent', () => {
       const component = fixture.componentInstance;
       component.activeMenu = ['menuLabor', 'menuCloseout'];
       component.isSubMenuExpanded = false;
-      const setActiveSpy = spyOn(component, 'setActiveElement');
 
       component.setDefaultActiveElement();
 
-      expect(setActiveSpy).toHaveBeenCalledWith(expectedActiveMenu);
+      expect(component.element).toEqual(expectedActiveMenu);
     });
 
     it('should change isSubMenuExpanded if the state notifies that the expanded menu should change', () => {
@@ -134,151 +131,20 @@ describe('AppMenuComponent', () => {
       component.activeMenu = ['menuEstimateTakeoff'];
       component.shouldChangeExpanded = true;
       component.isSubMenuExpanded = true;
-      const setActiveSpy = spyOn(component, 'setActiveElement');
 
       component.setDefaultActiveElement();
 
-      expect(setActiveSpy).toHaveBeenCalled();
       expect(component.isSubMenuExpanded).toBeFalsy();
     });
 
-    it('should not call setActiveElement if activeItem is undefined', () => {
+    it('should not set active element if activeItem is undefined', () => {
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
       component.activeMenu = undefined;
-      const setActiveSpy = spyOn(component, 'setActiveElement');
 
       component.setDefaultActiveElement();
 
-      expect(setActiveSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('setActiveElement', () => {
-    it('should not remove or add menu-active class if element does not exist', () => {
-      const fixture = TestBed.createComponent(AppMenuComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      let testElement = document.getElementById('test-nonexistant-element');
-      component.setActiveElement(testElement);
-      fixture.detectChanges();
-      component.setActiveElement(undefined);
-      fixture.detectChanges();
-
-      expect(true).toBeTruthy();
-    });
-
-    it('should remove menu-active class if element does not exist but active element is found', () => {
-      const fixture = TestBed.createComponent(AppMenuComponent);
-      const component = fixture.componentInstance;
-      const menuOptions: MenuOptions = {
-        menuTop: [
-          {
-            text: 'leftNavigation.estimates',
-            link: '/estimates',
-            icon: 'icon-estimates.svg',
-            items: [],
-            id: 'menuEstimates',
-          },
-        ],
-        menuBottom: [],
-      };
-      component.menuOptions = menuOptions;
-      fixture.detectChanges();
-
-      let menuEstimateTakeoffElement = document.getElementById('menuEstimates');
-      component.setActiveElement(menuEstimateTakeoffElement);
-      fixture.detectChanges();
-      component.setActiveElement(undefined);
-      fixture.detectChanges();
-
-      expect(menuEstimateTakeoffElement.classList).toContain('menu-active');
-    });
-
-    it('should change active element from EstimateTakeoff to Summary', () => {
-      const menuTopItems: Menu[] = [];
-      const menuBottomItems: Menu[] = [];
-      const menuEstimates: Menu = {
-        text: 'leftNavigation.estimates',
-        link: '/estimates',
-        icon: 'icon-estimates.svg',
-        items: [],
-        id: 'menuEstimates',
-      };
-      menuTopItems.push(menuEstimates);
-
-      const menuSummary: Menu = {
-        text: 'leftNavigation.Summary',
-        link: '/Summary',
-        icon: 'icon-Summary.svg',
-        items: [],
-        id: 'menuSummary',
-      };
-      menuTopItems.push(menuSummary);
-
-      const fixture = TestBed.createComponent(AppMenuComponent);
-      const component = fixture.componentInstance;
-      const menuOptions: MenuOptions = {
-        menuTop: menuTopItems,
-        menuBottom: menuBottomItems,
-      };
-      component.menuOptions = menuOptions;
-      fixture.detectChanges();
-
-      const menuEstimateTakeoffElement = document.getElementById('menuEstimates');
-      let menuSummaryElement = document.getElementById('menuSummary');
-
-      component.setActiveElement(menuEstimateTakeoffElement);
-      fixture.detectChanges();
-
-      component.setActiveElement(menuSummaryElement);
-      fixture.detectChanges();
-
-      menuSummaryElement = document.getElementById('menuSummary');
-      expect(menuSummaryElement.classList).toContain('menu-active');
-    });
-
-    it('search should stay active if currently active on estimate takeoff', () => {
-      const menuTopItems: Menu[] = [];
-      const menuBottomItems: Menu[] = [];
-      const menuEstimates: Menu = {
-        text: 'leftNavigation.estimates',
-        link: '/estimates',
-        icon: 'icon-estimates.svg',
-        items: [],
-        id: 'menuEstimates',
-      };
-      menuTopItems.push(menuEstimates);
-
-      const menuSummary: Menu = {
-        text: 'leftNavigation.Summary',
-        link: '/Summary',
-        icon: 'icon-Summary.svg',
-        items: [],
-        id: 'menuSummary',
-      };
-      menuTopItems.push(menuSummary);
-
-      const fixture = TestBed.createComponent(AppMenuComponent);
-      const component = fixture.componentInstance;
-      const menuOptions: MenuOptions = {
-        menuTop: menuTopItems,
-        menuBottom: menuBottomItems,
-      };
-      component.menuOptions = menuOptions;
-      fixture.detectChanges();
-
-      let menuEstimateTakeoffElement = document.getElementById('menuEstimates');
-      component.setActiveElement(menuEstimateTakeoffElement);
-      fixture.detectChanges();
-      component.setActiveElement(menuEstimateTakeoffElement);
-      fixture.detectChanges();
-      component.setActiveElement(menuEstimateTakeoffElement);
-      fixture.detectChanges();
-
-      menuEstimateTakeoffElement = document.getElementById('menuEstimates');
-      expect(menuEstimateTakeoffElement.classList).toContain('menu-active');
+      expect(component.element).toBeNull();
     });
   });
 

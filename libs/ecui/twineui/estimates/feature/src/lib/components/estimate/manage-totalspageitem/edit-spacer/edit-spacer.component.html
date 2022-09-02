@@ -1,0 +1,26 @@
+<div *transloco="let tl; read: 'estimates.estimate.manageTotalsPage'" class="justify-content-between" style="width: 96%; margin-left: 10px;">
+  <div class="row" style="margin-right: 40px" style="align-items: center; display: flex; margin: 16px 16px 0px 16px;">
+    <div id="edit-spacer-title" class="edit-spacer-title">
+      {{ titleLabel | uppercase }}
+    </div>
+  </div>
+  <div class="row justify-content-between textinput">
+    <div class="col">
+      <text-input
+        [id]="'spacerName'"
+        [textInput]="spacerNameLogic"
+        [includeMagicLabel]="true"
+        label="{{ tl('columns.name') }}"
+        placeHolder=""
+        [maxLength]="spacerNameMax + 1"
+        [title]="toolTipSpacerName"
+        [isBubbleErrorToolTip]="true"
+        [isCssMedium]="true"
+        [alwaysShowLabel]="true"
+        (editingComplete)="onNameChange()"
+        [restoreFocusOnError]="false"
+      >
+      </text-input>
+    </div>
+  </div>
+</div>

@@ -1,4 +1,4 @@
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 
 describe('EstimateTakeoff Selectors', () => {
@@ -87,6 +87,13 @@ describe('EstimateTakeoff Selectors', () => {
     const storeState = { estimateTakeoff: { isAutoFittingsToggled: true } };
 
     const result = estimateTakeoffQuery.getIsAutoFittingsToggled(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getIsLineItemQuantitiesUpdated() should return the value of 'isLineItemQuantitiesUpdated'", () => {
+    const storeState = { estimateTakeoff: { isLineItemQuantitiesUpdated: true } };
+    const result = estimateTakeoffQuery.getIsLineItemQuantitiesUpdated(storeState);
 
     expect(result).toBe(true);
   });

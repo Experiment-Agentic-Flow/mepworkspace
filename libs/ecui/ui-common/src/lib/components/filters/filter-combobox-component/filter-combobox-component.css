@@ -1,0 +1,212 @@
+.dropdown-size {
+  width: 294px;
+  /*max-height: 207px;*/
+  padding: 0px !important;
+  margin-top: 3px;
+  left: 0;
+}
+
+.filter-size {
+  /*width: 260px;*/
+  max-height: 160px;
+  overflow-y: hidden;
+  overflow-x: hidden;
+  cursor: pointer;
+}
+.filter-size:hover {
+  overflow-y: auto;
+}
+
+.btn-primary {
+  color: #fff;
+  background-color: #8c8b96;
+  border-color: #8c8b96;
+  width: 183px;
+  height: 40px;
+}
+
+.btn.btn-primary.dropdown-toggle.filter-size {
+  color: #fff;
+  background-color: #8c8b96;
+  border-color: #8c8b96;
+}
+
+.dropdown-menu-div {
+  height: 40px;
+  width: 254px;
+  align-items: center;
+  display: flex;
+}
+
+.text-overflow {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.caret {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  vertical-align: middle;
+  border-top: 4px dashed;
+  border-top: 4px solid\9;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+}
+
+.rectangle {
+  -moz-border-radius: 44%;
+  -webkit-border-radius: 45%;
+  background: white;
+  margin: 0px 0px 0px 10px;
+  border-radius: 45%;
+  min-width: 26px;
+  height: 19px;
+  justify-content: center;
+  align-items: center;
+  display: inline-flex;
+}
+
+.userCountNumber {
+  color: #363545;
+  font-size: 12px;
+  font-family: "Open Sans";
+  line-height: 15px;
+  text-align: center;
+  font-weight: 600;
+  /*margin-top: -1px;  Raise it up a bit */
+}
+
+div.rotate {
+  height: 210px;
+  white-space: nowrap;
+}
+
+div.rotate > div {
+  transform: translate(4px, 85px) rotate(-45deg);
+  width: 32px;
+}
+
+div.rotate > div > span {
+  padding: 5px 10px;
+  color: #363545;
+}
+
+::ng-deep .expandCollapseIcon svg g use {
+  fill: currentColor;
+}
+
+.expandCollapseIcon {
+  width: 8px;
+  height: 10px;
+  color: #375d9a;
+}
+
+::ng-deep .expandCollapse .expandCollapseIcon {
+  color: #375d9a;
+}
+
+.link-btn,
+.link-btn-disabled {
+  font-size: 14px;
+  height: 19px;
+  text-decoration: none;
+}
+.link-btn {
+  color: #009ad9;
+  cursor: pointer;
+}
+.link-btn-disabled {
+  color: #d8d8d8;
+  cursor: default;
+  outline: 0;
+}
+
+.arrow-button {
+  font-size: 2em;
+  color: #375d9a;
+}
+
+.filter-by-label {
+  font-size: 14px;
+  font-family: Open Sans;
+  line-height: 15px;
+  font-weight: 600;
+  padding-left: 10px;
+}
+
+.filter-by1-label {
+  color: #6A6976;
+  font-size: 12px;
+  line-height: 18px;
+  padding-bottom: 6px;
+}
+
+.filter-item:focus {
+  background-color: #e2e2e7;
+  text-decoration: none;
+  outline-width: 0;
+}
+
+.filter-item:hover {
+  background-color: #e2e2e7;
+}
+
+.search-input {
+  border: none; 
+  outline: none; 
+  width: 100%; 
+  font-size: 14px;
+}
+
+.search-div {
+  height: 25px; 
+  margin-left: 0.75em; 
+  margin-right: 0.75em;
+}
+
+.search-outer-div {
+  border: 1px solid rgba(0,0,0,.2); 
+  border-radius: 2px;
+  height: 32px; 
+  width: 100%; 
+  padding: 0.25em 1.0em; 
+  margin-bottom: 1px; 
+  margin-left: 1px;
+}
+
+.search-cancel {
+  cursor: pointer; 
+  color: #6A6976;
+}
+
+/* TODO: Reduce this copy-n-paste */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f9f9fb;
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
+
+::-webkit-scrollbar-track:hover {
+  background-color: #eee;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #7b7a86;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #7b7a86;
+  overflow-y: auto;
+  overflow-x: hidden;
+}

@@ -50,4 +50,18 @@ export class SymbolPointRenderer {
       }
     }
   }
+
+  async cacheSymbolPoints(symbolPointIds: string[]) {
+    const symbolPoints = this.symbolPoints.filter((x) => symbolPointIds.includes(x.id));
+    const cacheRequests = [];
+    symbolPoints.forEach(({ url }) => {
+      cacheRequests.push(this.svgRenderer.cacheByUrl(url, null));
+    });
+    return Promise.all(cacheRequests);
+  }
+
+  toSVG(symbolPointId: string, size: number, fill: string, strokeColor: string, left = 0, top = 0) {
+    const symbolPoint = this.symbolPoints.find((x) => x.id === symbolPointId);
+    return this.svgRenderer.outputSVGGroup(symbolPoint.url, { size, fill, strokeColor, left, top });
+  }
 }

@@ -33,6 +33,8 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
   public showMessagesFeature = false;
   public showContactsFeature = environment.showContactsFeature;
   public isElligibleCustomerRoleContacts = false;
+  public isElligibleCustomerRoleAlerts = false;
+
 
   public subscriptions: Subscription[] = [];
 
@@ -40,9 +42,14 @@ export class AuthenticatedNavComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const customerRole = this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole);
-    if (customerRole ===  CustomerRole.contractor || customerRole === CustomerRole.manufacturer) {
+    if (customerRole ===  CustomerRole.contractor) {
       this.isElligibleCustomerRoleContacts = true;
     };
+
+    if(customerRole === CustomerRole.manufacturer) {
+      this.isElligibleCustomerRoleAlerts = true;
+      this.isElligibleCustomerRoleContacts = true;
+    }
   }
 
   ngOnDestroy(): void {

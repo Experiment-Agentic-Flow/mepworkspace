@@ -1,11 +1,16 @@
+import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import Calculate from './calculate';
 
 export class PolarUtils {
+  static polarMode = false;
+  static override = false;
+
   static polarCountEnabled = true;
 
   static isPolarActive() {
-    return ActiveCanvas.polarMode;
+    const active = PolarUtils.polarMode;
+    return this.override ? !active : active;
   }
 
   /**
@@ -15,7 +20,7 @@ export class PolarUtils {
     mouseEvent: Event,
     startX: number,
     startY: number,
-    canvas = ActiveCanvas.foregroundCanvas
+    canvas: fabric.Canvas = ActiveCanvas.foregroundCanvas
   ) {
     const pointer = canvas.getPointer(mouseEvent);
 

@@ -32,6 +32,7 @@ describe('AnnotationQuantityProcessor', () => {
         totalLength: 5,
         countedLength: 6,
         adderCounts: [],
+        totalArea: 0,
       };
       spyOn(annotationQuantityProcessor, 'getQuantities').and.returnValue(mockQuantities);
       const annotations = [] as Annotation[];
@@ -54,6 +55,7 @@ describe('AnnotationQuantityProcessor', () => {
         totalLength: 55,
         countedLength: 55,
         adderCounts: [],
+        totalArea: 0,
       };
 
       const allCounts: DrawingCount[] = [
@@ -133,7 +135,7 @@ describe('AnnotationQuantityProcessor', () => {
   });
 
   describe('getQuantities()', () => {
-    it(`Should only add an annotation to the countedLength if
+    it(`should only add an annotation to the countedLength if
       length > 0
       groupType is not equal to pointGroup
       counted is true`, () => {
@@ -149,7 +151,7 @@ describe('AnnotationQuantityProcessor', () => {
       expect(groupCount.countedLength).toEqual(1);
     });
 
-    it(`Should not add an annotation to the countedLength if groupType equals connectedLine but type doesnt end in line
+    it(`should not add an annotation to the countedLength if groupType equals connectedLine but type doesnt end in line
       length > 0
       groupType is not equal to pointGroup
       counted is true`, () => {
@@ -168,6 +170,27 @@ describe('AnnotationQuantityProcessor', () => {
       ] as Annotation[];
       const result = annotationQuantityProcessor.getQuantities(annotations);
       expect(result.countedCount).toEqual(2);
+    });
+
+    it('countedLength should have only 2 decimals', () => {
+      const annotations = [
+        { type: TYPE.line, length: 10.12, counted: true },
+        { type: TYPE.line, length: 12.222, counted: true },
+      ] as Annotation[];
+      const result = annotationQuantityProcessor.getQuantities(annotations);
+      expect(result.countedLength).toEqual(22.34);
+    });
+
+    it('totalArea should have only 2 decimals', () => {
+      const annotations = [{ type: TYPE.circle, area: 12.345, groupType: GROUP_TYPE.areaAnnotation }] as Annotation[];
+      const result = annotationQuantityProcessor.getQuantities(annotations);
+      expect(result.totalArea).toEqual(12.35);
+    });
+
+    it('should calculate `totalArea` for annotations with groupType = `areaAnnotation`', () => {
+      const annotations = [{ type: TYPE.circle, area: 12.347, groupType: GROUP_TYPE.areaAnnotation }] as Annotation[];
+      const result = annotationQuantityProcessor.getQuantities(annotations);
+      expect(result.totalArea).toEqual(12.35);
     });
 
     it('countedLength should only include of counted lines', () => {
@@ -220,6 +243,7 @@ describe('AnnotationQuantityProcessor', () => {
         totalLength: 0,
         countedLength: 0,
         adderCounts: [],
+        totalArea: 0,
       });
     });
 

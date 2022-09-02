@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NavigationStart, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import * as moment from 'moment';
-import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { of, Subscription } from 'rxjs';
 import { IdentityService } from './services/identity.service';
 import { environment } from '../environments/environment';
@@ -34,6 +34,7 @@ describe('AppComponent', () => {
       imports: [AppModule, RouterTestingModule.withRoutes([])]
     });
     jasmine.clock().install();
+    jasmine.clock().mockDate(new Date());
     fixture = TestBed.createComponent(AppComponent);
     router = TestBed.inject(Router);
     component = fixture.componentInstance;
@@ -43,7 +44,6 @@ describe('AppComponent', () => {
   afterEach(() => {
     sessionStorage.clear();
     jasmine.clock().uninstall();
-    jasmine.clock().mockDate(new Date());
     fixture.destroy();
     TestBed.resetTestingModule();
   });
@@ -56,13 +56,10 @@ describe('AppComponent', () => {
     expect(component.subscriptions.length).toEqual(4);
   });
 
-  it('should unsubscribe from all subscriptions when calling ngOnDestroy', () => {
-    component.subscriptions.push(of('test').subscribe(() => {
-      component.ngOnDestroy();
-      component.subscriptions.forEach((s: Subscription) => {
-        expect(s.closed).toEqual(true);
-      });
-    }));
+  it('should call unsubscribeSubscriptiosn on ngOnDestroy', () => {
+    const unsubSpy = spyOn(component.lifeCycleService, 'unsubscribeSubscriptions');
+    component.ngOnDestroy();
+    expect(unsubSpy).toHaveBeenCalled();
   });
 
   it('should toggle isSidebarOpen when calling setIsSidebarOpen', () => {

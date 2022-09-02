@@ -1,12 +1,7 @@
-import {
-  AssemblyType,
-  Catalog,
-  ContentItemSize,
-  EstimateLineItem,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ContentItemSize, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import cloneDeep from 'lodash/cloneDeep';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -22,6 +17,7 @@ export interface EstimateTakeoffState {
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
   lineItemToCreate: EstimateLineItem; // it's used when an item it's submitted from sliders
+  isLineItemQuantitiesUpdated: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -41,6 +37,7 @@ export const initialState: EstimateTakeoffState = {
   lineItemToCreate: undefined,
   isAuditTrailLoaded: false,
   isAutoFittingsToggled: true,
+  isLineItemQuantitiesUpdated: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -73,6 +70,8 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.retryStateForSagaTakeoff.type:
+    case EstimateTakeoffActions.initializeStateForSagaTakeoff.type:
     case EstimateTakeoffActions.createAssembly.type:
     case EstimateTakeoffActions.createLineItems.type:
     case EstimateTakeoffActions.createLineItem.type: {
@@ -83,6 +82,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.saveLineItemsBySagaSuccess.type:
     case EstimateTakeoffActions.createAssemblySuccess.type:
     case EstimateTakeoffActions.createLineItemsSuccess.type:
     case EstimateTakeoffActions.createLineItemSuccess.type: {
@@ -154,6 +154,15 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.saveTakeoffBySagaError.type: {
+      state = {
+        ...state,
+        isEstimateItemError: true,
+        isEstimateItemCreated: false,
+        lineItemToCreate: undefined,
+      };
+      break;
+    }
     case EstimateTakeoffActions.updateSelectedLineItemDescription.type: {
       let catalog = state.selectedEstimateLineItem.catalog;
       let itemId = state.selectedEstimateLineItem.itemId;
@@ -191,9 +200,11 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.updateSelectedAssemblyQuantities.type: {
       const assemblyType: AssemblyType = state.selectedEstimateLineItem?.assemblyType;
       //do not set assemblyCount in state when AssemblyType is Length
-      const assemblyCount = assemblyType === AssemblyType.Length || assemblyType == null ? undefined : action.assemblyCount;
+      const assemblyCount =
+        assemblyType === AssemblyType.Length || assemblyType == null ? undefined : action.assemblyCount;
       //do not set assemblyLength in state when AssemblyType is Count
-      const assemblyLength = assemblyType === AssemblyType.Count || assemblyType == null ? undefined : action.assemblyLength;
+      const assemblyLength =
+        assemblyType === AssemblyType.Count || assemblyType == null ? undefined : action.assemblyLength;
       state = {
         ...state,
         selectedEstimateLineItem: {
@@ -255,52 +266,6 @@ export function estimatesTakeoffReducer(
         isEstimateItemError: action.isError,
         isEstimateItemCreated: false,
         lineItemToCreate: undefined,
-      };
-      break;
-    }
-
-    case EstimateTakeoffActions.updateAssemblyItem.type: {
-      state = {
-        ...state,
-        selectedEstimateLineItem: {
-          ...state.selectedEstimateLineItem,
-          catalog: Catalog.Custom,
-          itemId: undefined,
-          children: state.selectedEstimateLineItem.children.map((assemblyItem) =>
-            assemblyItem.id === action.assemblyItem.id
-              ? { ...assemblyItem, quantity: action.assemblyItem.quantity }
-              : assemblyItem
-          ),
-        },
-      };
-      break;
-    }
-    case EstimateTakeoffActions.deleteAssemblyItem.type: {
-      const index = state.selectedEstimateLineItem.children.findIndex((x) => x.id === action.assemblyItem.id);
-      const lineItemChildren = cloneDeep(state.selectedEstimateLineItem.children);
-      lineItemChildren.splice(index, 1),
-        (state = {
-          ...state,
-          selectedEstimateLineItem: {
-            ...state.selectedEstimateLineItem,
-            catalog: Catalog.Custom,
-            itemId: undefined,
-            children: lineItemChildren,
-          },
-        });
-      break;
-    }
-    case EstimateTakeoffActions.addAssemblyItem.type: {
-      const lineItemChildrens = cloneDeep(state.selectedEstimateLineItem.children);
-      lineItemChildrens.unshift(action.assemblyItem);
-      state = {
-        ...state,
-        selectedEstimateLineItem: {
-          ...state.selectedEstimateLineItem,
-          catalog: Catalog.Custom,
-          itemId: undefined,
-          children: lineItemChildrens,
-        },
       };
       break;
     }
@@ -383,6 +348,21 @@ export function estimatesTakeoffReducer(
               : ItemMeasureType.Length
             : state.selectedEstimateLineItem.measureType,
         },
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateLineItemQuantities.type: {
+      state = {
+        ...state,
+        isLineItemQuantitiesUpdated: false,
+        isEstimateItemError: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateLineItemQuantitiesSuccess.type: {
+      state = {
+        ...state,
+        isLineItemQuantitiesUpdated: true,
       };
       break;
     }

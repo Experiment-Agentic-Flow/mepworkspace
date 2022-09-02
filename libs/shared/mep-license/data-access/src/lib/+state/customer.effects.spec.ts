@@ -20,7 +20,7 @@ import {
 } from './customer.actions';
 import { CustomerClaimAdded } from './license.actions';
 import { RestLicenseService } from '../services/rest-license.service';
-import { Customer } from '../models/customer.model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 
 describe('CustomerEffects', () => {
   let actions$: Observable<any>;

@@ -14,8 +14,8 @@ import {
 } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ToastService } from '@hcworkspace/utils-common';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -130,7 +130,7 @@ describe('DistributorsGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltip')
-        .and.returnValue(<any>'Select a distributor to remove');
+        .and.returnValue('Select a distributor to remove' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -143,7 +143,7 @@ describe('DistributorsGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltipOnSubmittedStatus')
-        .and.returnValue(<any>'Submitted distributors cannot be removed');
+        .and.returnValue('Submitted distributors cannot be removed' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -157,7 +157,7 @@ describe('DistributorsGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('distributorManagement.distributorsGrid.deleteTooltip')
-        .and.returnValue(<any>'Remove Distributor');
+        .and.returnValue('Remove Distributor' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -171,7 +171,7 @@ describe('DistributorsGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltip')
-        .and.returnValue(<any>'Select a distributor to remove');
+        .and.returnValue('Select a distributor to remove' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -184,7 +184,7 @@ describe('DistributorsGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('distributorManagement.distributorsGrid.disableDeleteTooltipOnSubmittedStatus')
-        .and.returnValue(<any>'Submitted distributors cannot be removed');
+        .and.returnValue('Submitted distributors cannot be removed' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -198,7 +198,7 @@ describe('DistributorsGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject')
         .withArgs('distributorManagement.distributorsGrid.deleteTooltip')
-        .and.returnValue(<any>'Remove Distributor');
+        .and.returnValue('Remove Distributor' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);

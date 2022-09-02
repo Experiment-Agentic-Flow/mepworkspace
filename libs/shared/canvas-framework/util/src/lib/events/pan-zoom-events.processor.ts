@@ -3,7 +3,7 @@ import { Point } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import Config from '../config/config';
-import { CURSORS, MODES, MOUSE_EVENT_BUTTONS } from '../config/constants';
+import { CURSORS, MODES, MOUSE_EVENT_BUTTON, MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Utilities from '../core/utilities';
 
 @Injectable({
@@ -13,7 +13,11 @@ export default class PanZoomEventsProcessor {
   private mouseDown = false;
 
   private canPan(e: MouseEvent) {
-    return e?.button === MOUSE_EVENT_BUTTONS.middle || ActiveMode.mode.name === MODES.pan;
+    return (
+      e?.button === MOUSE_EVENT_BUTTON.middle ||
+      e?.buttons === MOUSE_EVENT_BUTTONS.leftAndRight ||
+      ActiveMode.mode.name === MODES.pan
+    );
   }
 
   private panKey(key: number) {
@@ -21,12 +25,21 @@ export default class PanZoomEventsProcessor {
     const allowed = panKeys.includes(key);
     return allowed;
   }
-
+  
   onMouseDownBefore(e: MouseEvent) {
     if (this.canPan(e) && !this.mouseDown) {
-      Utilities.setCursors(CURSORS.panning, CURSORS.panning);
       this.mouseDown = true;
+      ActiveMode.isPanning = true;
+      Utilities.setCursors(CURSORS.panning, CURSORS.panning);
       ActiveCanvas.canvas.requestRenderAll();
+    } else {
+      ActiveMode.isPanning = false;
+    }
+  }
+
+  onMouseDown(e: MouseEvent) {
+    if (this.mouseDown) {
+      ActiveCanvas.canvas.cancelSelection();
     }
   }
 
@@ -38,7 +51,7 @@ export default class PanZoomEventsProcessor {
   }
 
   onKeyDown(e: KeyboardEvent) {
-    if (this.panKey(e.keyCode)) {
+    if (this.panKey(e.keyCode) && e.ctrlKey) {
       let delta: Point;
 
       const step = Config.PANSTEP * ActiveCanvas.backgroundCanvas.getZoom();
@@ -69,18 +82,13 @@ export default class PanZoomEventsProcessor {
 
   onMouseUp(e: MouseEvent) {
     if (this.mouseDown) {
-      if (e.button === MOUSE_EVENT_BUTTONS.right) {
-        Utilities.setCursors(CURSORS.panning, CURSORS.panning);
-      } else {
-        Utilities.resetCursorForActiveMode();
-        this.mouseDown = false;
-      }
+      this.mouseDown = false;
+      Utilities.resetCursorForActiveMode();
     }
   }
 
-  onPanCancelled() {
-    this.mouseDown = false;
-    Utilities.resetCursorForActiveMode();
+  onMouseUpAfter() {
+    ActiveMode.isPanning = false;
   }
 
   onMouseWheel(e: WheelEvent) {

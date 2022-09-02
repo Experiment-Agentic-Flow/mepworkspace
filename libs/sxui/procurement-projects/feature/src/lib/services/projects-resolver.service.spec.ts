@@ -1,11 +1,12 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
+
 import { StateService as ProjecFeatureStateServiceInterface, StateService } from '../application-services/state.service';
 import { ProjectsResolverService } from './projects-resolver.service';
 
@@ -64,7 +65,7 @@ describe('ProjectsResolverService', () => {
     expect(loadCustomerSpy).toHaveBeenCalled();
   });
 
-  it('null license', () => {
+  it('should not call setCustomersConnectLicenseId and loadCustomerProjects when license is null', () => {
     const projectsFacade = TestBed.inject(SxuiProjectsFacade);
     const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.license$ = of(null);
@@ -76,8 +77,8 @@ describe('ProjectsResolverService', () => {
     const service = TestBed.inject(ProjectsResolverService);
     service.resolve().subscribe((projects) => emits.push(projects));
 
-    expect(setCustomersSpy).toHaveBeenCalled();
-    expect(loadCustomerSpy).toHaveBeenCalled();
+    expect(setCustomersSpy).not.toHaveBeenCalled();
+    expect(loadCustomerSpy).not.toHaveBeenCalled();
   });
 
   it('should provide true on action loadUserProjectsSuccess', () => {

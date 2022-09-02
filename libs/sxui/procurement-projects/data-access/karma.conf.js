@@ -11,12 +11,12 @@ module.exports = function (config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: join(__dirname, '../../../../testreports/sxui-procurement-projects-data-access'),
-      outputFile: 'sxui-procurement-projects-feature.xml',
+      outputFile: 'sxui-procurement-projects-data-access.xml',
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/sxui-procurement-projects-data-access/coverage'),
-      thresholds: {
+      check: {
         emitWarning: false,
         global: {
           statements: 100,

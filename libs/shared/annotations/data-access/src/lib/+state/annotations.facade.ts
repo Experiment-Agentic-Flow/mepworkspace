@@ -1,14 +1,26 @@
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationGroupSaveObject, TakeOffIdsByDrawingId, UnlinkTakeoffId } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor, AnnotationsConstants, AnnotationSerializer } from "@hcworkspace/shared/annotations/util";
-import { CanvasCommand } from "@hcworkspace/shared/canvas-framework/model";
-import { Store } from "@ngrx/store";
-import { Guid } from "guid-typescript";
-import { map } from "rxjs/operators";
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  AnnotationPropertiesToUpdate,
+  DescriptionByTakeoffIds,
+  TakeOffIdsByDrawingId,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/annotations/model';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationsConstants,
+} from '@hcworkspace/shared/annotations/util';
+import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { Store } from '@ngrx/store';
+import { Guid } from 'guid-typescript';
+import { map } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
-import { AnnotationsPartialState } from "./annotations.reducer";
-import { annotationsQuery } from "./annotations.selectors";
+import { AnnotationsPartialState } from './annotations.reducer';
+import { annotationsQuery } from './annotations.selectors';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable()
@@ -42,11 +54,10 @@ export class AnnotationsFacade {
   isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
   isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
   isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
-  isCanvasRefreshEnabled$ = this.store.select(annotationsQuery.getIsCanvasRefreshEnabled);
   activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
-  annotationType$ = this.store.select(annotationsQuery.getAnnotationType);
+  annotationGroupType$ = this.store.select(annotationsQuery.getAnnotationGroupType);
   annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroupWithProperties).pipe(
     map((detail) => {
       const group = detail.group;
@@ -81,7 +92,10 @@ export class AnnotationsFacade {
     map((detail) => {
       const group = detail.group;
       if (this.annotationObjectInfo.isMultiPageRun(group)) {
-        return { countedSegments: detail.properties?.segmentDetail.counted, totalCount: detail.properties?.segmentDetail.totalCount };
+        return {
+          countedSegments: detail.properties?.segmentDetail.counted,
+          totalCount: detail.properties?.segmentDetail.totalCount,
+        };
       } else {
         if (group?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
           const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getGroupQuantities(group);
@@ -96,7 +110,7 @@ export class AnnotationsFacade {
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
   selectedAnnotationIds$ = this.store.select(annotationsQuery.getSelectedAnnotationIds);
-  selectedAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
+  selectedCountAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
   selectedConnectedLineCircleAnnotation$ = this.store.select(annotationsQuery.getSelectedConnectedLineCircleAnnotation);
   selectedAnnotationHasAdderOrElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationHasAdderOrElevation);
@@ -112,7 +126,7 @@ export class AnnotationsFacade {
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private store: Store<AnnotationsPartialState>
-  ) { }
+  ) {}
 
   createAnnotationGroup(payload: any) {
     if (payload) {
@@ -131,7 +145,7 @@ export class AnnotationsFacade {
   }
 
   cancelTakeoff() {
-    this.store.dispatch(AnnotationActions.cancelTakeoff())
+    this.store.dispatch(AnnotationActions.cancelTakeoff());
   }
 
   persistAnnotation(annotation: AnnotationGroup) {
@@ -154,17 +168,20 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupById(id));
   }
 
-
   saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
-    this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
+    this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup));
   }
 
   saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
-    this.store.dispatch(AnnotationActions.saveAnnotationGroups(annotationGroups))
+    this.store.dispatch(AnnotationActions.saveAnnotationGroups(annotationGroups));
   }
 
-  toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
-    this.store.dispatch(AnnotationActions.toggleCanvasRefresh(isCanvasRefreshEnabled));
+  splitSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.splitSaveAnnotationGroups(annotationGroups));
+  }
+
+  mergeSaveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.mergeSaveAnnotationGroups(annotationGroups));
   }
 
   setActiveCanvasCommand(command: CanvasCommand) {
@@ -230,19 +247,45 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value, adderOrElevation));
   }
 
-  setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingId: TakeOffIdsByDrawingId[], isVisible: boolean) {
-    this.store.dispatch(AnnotationActions.setAnnotationsVisibilityByTakeoffId({takeOffIdsByDrawingIds: takeOffIdsByDrawingId, isVisible}));
+  selectedAnnotationColorChanged(annotationProperty: string, color: string) {
+    this.store.dispatch(AnnotationActions.annotationColorChanged(annotationProperty, color));
   }
 
-  manuallyAlignDrawings(points: Array<{key: string,value: number}>){
+  updateAnnotationProperties(annotationPropertiesToUpdate: AnnotationPropertiesToUpdate) {
+    this.store.dispatch(AnnotationActions.updateAnnotationProperties(annotationPropertiesToUpdate));
+  }
+
+  setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingId: TakeOffIdsByDrawingId[], isVisible: boolean) {
+    this.store.dispatch(
+      AnnotationActions.setAnnotationsVisibilityByTakeoffId({
+        takeOffIdsByDrawingIds: takeOffIdsByDrawingId,
+        isVisible,
+      })
+    );
+  }
+
+  setAnnotationsVisibilityByGroupIds(groupIds: string[], isVisible: boolean) {
+    this.store.dispatch(AnnotationActions.setAnnotationsVisibilityByGroupIds({ groupIds, isVisible }));
+  }
+
+  manuallyAlignDrawings(points: Array<{ key: string; value: number }>) {
     this.store.dispatch(AnnotationActions.manuallyAlignDrawings(points));
   }
 
-  automaticallyAlignDrawings(image1Url: string, image2Url: string, features: number, percent: number, baseMatrix: string = null, rotation: number = 0){
-    this.store.dispatch(AnnotationActions.automaticallyAlignDrawings(image1Url, image2Url, features, percent, baseMatrix, rotation));
+  automaticallyAlignDrawings(
+    image1Url: string,
+    image2Url: string,
+    features: number,
+    percent: number,
+    baseMatrix: string = null,
+    rotation: number = 0
+  ) {
+    this.store.dispatch(
+      AnnotationActions.automaticallyAlignDrawings(image1Url, image2Url, features, percent, baseMatrix, rotation)
+    );
   }
 
-  resetDrawingCompareMatrix(){
+  resetDrawingCompareMatrix() {
     this.store.dispatch(AnnotationActions.resetDrawingCompareMatrix());
   }
 
@@ -250,7 +293,34 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId));
   }
 
+  linkAnnotationGroup(groupId: string, takeoffId: string) {
+    this.store.dispatch(AnnotationActions.linkAnnotationGroup({ groupId, takeoffId }));
+  }
+
   unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
     this.store.dispatch(AnnotationActions.unlinkTakeoffs({ unlinkTakeoffIds }));
+  }
+
+  saveLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.saveLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects));
+  }
+
+  deleteLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.deleteLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects));
+  }
+
+  updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds: DescriptionByTakeoffIds[]) {
+    this.store.dispatch(AnnotationActions.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds));
+  }
+
+  saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {
+    const actionType = annotationGroups[0].actionType;
+    if (actionType === ActionType.split) {
+      this.splitSaveAnnotationGroups(annotationGroups);
+    } else if (actionType === ActionType.merge) {
+      this.mergeSaveAnnotationGroups(annotationGroups);
+    } else {
+      this.saveAnnotationGroups(annotationGroups);
+    }
   }
 }

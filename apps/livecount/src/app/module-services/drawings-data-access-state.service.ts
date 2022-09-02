@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { AnnotationsService } from '@hcworkspace/shared/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({
@@ -14,12 +15,13 @@ export class DrawingsDataAccessStateService extends StateService {
   currentUserId$: Observable<string>;
   authToken$: Observable<string>;
   isometricScale$: Observable<boolean>;
-  useTrimbleConversionService$: Observable<boolean>;
+  isNoDrawingRequired$: Observable<boolean>;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private annotationsService: AnnotationsService
   ) {
     super();
 
@@ -31,8 +33,10 @@ export class DrawingsDataAccessStateService extends StateService {
 
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
 
-    this.useTrimbleConversionService$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_TrimbleConversionService)
-    );
+    this.isNoDrawingRequired$ = of(false);
+  }
+
+  loadAnnotationsForDrawing(drawingId: string): Observable<Object> {
+    return this.annotationsService.loadAnnotationsForDrawing(drawingId);
   }
 }

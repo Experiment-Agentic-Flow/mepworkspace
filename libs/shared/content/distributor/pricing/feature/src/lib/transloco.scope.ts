@@ -1,4 +1,4 @@
-import { inlineTranslocoLoader, overrideJSON } from '@hcworkspace/shared/util';
+import { inlineTranslocoLoader, overrideJSON } from '@hcworkspace/shared/legacy/util';
 
 export const scopeName = 'distributorPricing';
 

@@ -13,15 +13,15 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/shared-annotations-util',
       outputFile: 'shared-annotations-util.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-annotations-util/coverage'),
-      thresholds: {
+      check: {
         global: {
-          statements: 94,
-          branches: 89,
+          statements: 96,
+          branches: 95,
           functions: 100,
-          lines: 94,
+          lines: 96,
         }
       }
     },

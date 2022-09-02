@@ -14,7 +14,7 @@ import { RegionSelectionComponent } from './containers/region-selection/region-s
 import { DxFormModule, DxValidationSummaryModule, DxButtonModule } from 'devextreme-angular';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { TranslocoModule } from '@ngneat/transloco';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 
 @NgModule({
   imports: [
@@ -26,26 +26,26 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     DxiItemModule,
     DxButtonModule,
     DxValidationSummaryModule,
-    UtilsCommonModule,
+    SharedLegacyUtilsCommonModule,
     TranslocoModule,
     StoreModule.forFeature(
       fromAppSettings.APPLICATION_SETTINGS_FEATURE_KEY,
       fromAppSettings.applicationSettingsReducer,
       {
-        initialState: fromAppSettings.initialStateAppSettings
+        initialState: fromAppSettings.initialStateAppSettings,
       }
     ),
     EffectsModule.forFeature([ApplicationSettingsEffects]),
-    EffectsModule.forRoot([DataPersistence])
+    EffectsModule.forRoot([DataPersistence]),
   ],
   declarations: [RegionSelectionComponent],
-  providers: [ApplicationSettingsFacade]
+  providers: [ApplicationSettingsFacade],
 })
 export class ApplicationSettingsModule {
   static forRoot(config: ApplicationSettingsConfig): ModuleWithProviders<ApplicationSettingsModule> {
     return {
       ngModule: ApplicationSettingsModule,
-      providers: [{ provide: ApplicationSettingsConfigService, useValue: config }]
+      providers: [{ provide: ApplicationSettingsConfigService, useValue: config }],
     };
   }
 }

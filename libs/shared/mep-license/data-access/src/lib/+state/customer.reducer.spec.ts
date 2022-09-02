@@ -1,4 +1,4 @@
-import { Customer } from '../models/customer.model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 import {
   CustomerLoaded,
   LoadCustomer,
@@ -19,7 +19,6 @@ describe('Customer Reducer', () => {
       accountId,
       accountName: accountName || `name-${accountId}`,
       expiration: '',
-      licenseState: 1,
       sku: '',
       uuid: ''
     });

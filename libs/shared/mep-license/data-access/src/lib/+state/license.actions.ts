@@ -1,8 +1,8 @@
 import { Action } from '@ngrx/store';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
-import { License } from '../models/license.model';
-import { Customer } from '../models/customer.model';
+import { License } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 
 export enum LicenseActionTypes {
   LicenseLoaded = '[License] License Loaded',

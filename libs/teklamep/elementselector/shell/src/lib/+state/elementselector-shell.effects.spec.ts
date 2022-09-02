@@ -17,6 +17,7 @@ import {
   UtilsService,
   pipeCategories,
   ductCategories,
+  Discipline,
 } from '@hcworkspace/teklamep/elementselector/util';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
@@ -28,58 +29,67 @@ import {
   FiltersState,
   SelectablePropertiesState,
   TreeViewState,
-  TrimbleIdState,
 } from './elementselector-shell.reducer';
+import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store } from '@ngrx/store';
-import { Discipline, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { ContentService } from '@hcworkspace/teklamep/shared/content-service';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ContentService, Property } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('ElementSelectorEffects', () => {
   let store: MockStore<{
-    Error: ErrorState;
-    TreeView: TreeViewState;
-    SelectableProperties: SelectablePropertiesState;
-    Filters: FiltersState;
-    TrimbleId: TrimbleIdState;
-    EditComponent: EditComponentState;
+    error: ErrorState;
+    treeView: TreeViewState;
+    selectableProperties: SelectablePropertiesState;
+    filters: FiltersState;
+    editComponent: EditComponentState;
   }>;
 
   let esEffects: ElementSelectorEffects;
   let actions$: Observable<any>;
 
   const initialState = {
-    Error: {
+    error: {
       error: undefined,
       warning: undefined,
     },
-    TreeView: {
+    treeView: {
       manufacturers: [],
       noContent: false,
       showTreeViewLoading: false,
     },
-    SelectableProperties: {
+    selectableProperties: {
       selectablePropertiesContent: {},
       selectablePropertiesHeader: [],
       components: [],
       showSelectablePropertiesLoading: false,
       noContent: false,
     },
-    Filters: {
+    filters: {
       discipline: 'test_discipline',
+      availableDisciplines: [
+        {
+          id: 'test_discipline',
+          name: 'test_discipline',
+        },
+      ],
       shape: {
         id: 'test_shape',
         name: 'test_shape',
       },
+      availableShapes: [
+        {
+          id: 'test_shape',
+          name: 'test_shape',
+        },
+      ],
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine',
-      fittingsList: ['test-fitting'],
+      fittingsMap: new Map<string, Property[]>([['test-fitting', []]]),
       areFiltersDisabled: false,
     },
-    TrimbleId: {
-      trimbleId: 'test_trimbleId',
-    },
-    EditComponent: {
+    editComponent: {
       editComponent: undefined,
+      commonProperties: {},
       isComponentLoading: false,
     },
   };
@@ -143,7 +153,8 @@ describe('ElementSelectorEffects', () => {
     ],
     noContent: false,
   };
-
+  const testShapes = [{ id: 'testShape', name: 'testShape' }];
+  const testDisciplines = [{ id: 'testDiscipline', name: 'testDiscipline' }, { id: 'testDiscipline2', name: 'testDiscipline2' }];
   const error = 'Error';
   const warning = 'Warning';
 
@@ -172,20 +183,18 @@ describe('ElementSelectorEffects', () => {
     });
     store = TestBed.inject<
       Store<{
-        Error: ErrorState;
-        TreeView: TreeViewState;
-        SelectableProperties: SelectablePropertiesState;
-        Filters: FiltersState;
-        TrimbleId: TrimbleIdState;
-        EditComponent: EditComponentState;
+        error: ErrorState;
+        treeView: TreeViewState;
+        selectableProperties: SelectablePropertiesState;
+        filters: FiltersState;
+        editComponent: EditComponentState;
       }>
     >(Store) as MockStore<{
-      Error: ErrorState;
-      TreeView: TreeViewState;
-      SelectableProperties: SelectablePropertiesState;
-      Filters: FiltersState;
-      TrimbleId: TrimbleIdState;
-      EditComponent: EditComponentState;
+      error: ErrorState;
+      treeView: TreeViewState;
+      selectableProperties: SelectablePropertiesState;
+      filters: FiltersState;
+      editComponent: EditComponentState;
     }>;
     esEffects = TestBed.inject(ElementSelectorEffects);
   });
@@ -194,18 +203,145 @@ describe('ElementSelectorEffects', () => {
     TestBed.resetTestingModule();
   });
 
+  it('loadDisciplines$', () => {
+    spyOnProperty(UserConfig, 'IsDisciplineGiven').and.returnValue(false);
+
+    actions$ = hot('-a', {
+      a: actions.initializeFilters({
+        commonProperties: null,
+        editComponent: null,
+      }),
+    });
+
+    spyOn((esEffects as any).filtersService, 'getAvailableDisciplines').and.returnValue(of(testDisciplines));
+
+    expect(esEffects.loadDisciplines$).toBeObservable(
+      hot('-a', {
+        a: actions.loadDisciplinesSuccess({
+          commonProperties: null,
+          editComponent: null,
+          disciplines: testDisciplines,
+        }),
+      })
+    );
+  });
+
+  it('loadDisciplines$ - givenDiscipline', () => {
+    const mockDiscipline = 'testDiscipline';
+    spyOn((esEffects as any).filtersService, 'getAvailableDisciplines').and.returnValue(of(testDisciplines));
+    spyOnProperty(UserConfig, 'IsDisciplineGiven').and.returnValue(true);
+    spyOnProperty(UserConfig, 'Discipline').and.returnValue(mockDiscipline);
+  
+    actions$ = hot('-a', {
+      a: actions.initializeFilters({
+        commonProperties: null,
+        editComponent: null,
+      }),
+    });
+
+    expect(esEffects.loadDisciplines$).toBeObservable(
+      hot('-a', {
+        a: actions.loadDisciplinesSuccess({
+          commonProperties: null,
+          editComponent: null,
+          disciplines: [testDisciplines[0]],
+        }),
+      })
+    );
+  });
+
+  it('loadDisciplines$ - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.initializeFilters({
+        commonProperties: null,
+        editComponent: null,
+      }),
+    });
+
+    spyOn((esEffects as any).filtersService, 'getAvailableDisciplines').and.returnValue(cold('#', {}, error));
+
+    expect(esEffects.loadDisciplines$).toBeObservable(
+      hot('-(a|)', {
+        a: fromSharedState.displayError({ newError: error }),
+      })
+    );
+  });
+
+  it('loadShapes$', () => {
+
+    spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
+
+    actions$ = hot('-a', {
+      a: actions.loadDisciplinesSuccess({
+        commonProperties: null,
+        editComponent: null,
+        disciplines: [],
+      }),
+    });
+
+    expect(esEffects.loadShapes$).toBeObservable(
+      hot('-a', {
+        a: actions.loadShapesSuccess({
+          commonProperties: null,
+          editComponent: null,
+          shapes: testShapes,
+        }),
+      })
+    );
+  });
+
+  it('loadShapes$- given shape', () => {
+    
+    spyOnProperty(UserConfig, 'IsShapeGiven').and.returnValue(true);
+    spyOnProperty(UserConfig, 'Shape').and.returnValue(testShapes[0].id);
+    spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
+
+    actions$ = hot('-a', {
+      a: actions.loadDisciplinesSuccess({
+        commonProperties: null,
+        editComponent: null,
+        disciplines: testDisciplines,
+      }),
+    });
+
+    expect(esEffects.loadShapes$).toBeObservable(
+      hot('-a', {
+        a: actions.loadShapesSuccess({
+          commonProperties: null,
+          editComponent: null,
+          shapes: testShapes,
+        }),
+      })
+    );
+  });
+
+  it('loadShapes$ - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.loadDisciplinesSuccess({
+        commonProperties: null,
+        editComponent: null,
+        disciplines: [],
+      }),
+    });
+
+    const service = TestBed.inject(FiltersService);
+    spyOn(service, 'getAvailableShapes').and.returnValue(cold('#', {}, error));
+
+    expect(esEffects.loadShapes$).toBeObservable(
+      hot('-(a|)', {
+        a: fromSharedState.displayError({ newError: error }),
+      })
+    );
+  });
+
   using
     .cases(
       [
-        actions.changeDiscipline({ newDiscipline: 'test' }),
-        [],
-        actions.loadManufacturersSuccess(loadManufacturersEmptyResult),
-        false,
-        null,
-      ],
-      [
         actions.loadFittingsSuccess({
-          fittingsList: ['bend', 'doubleTee'],
+          fittingsMap: new Map<string, Property[]>([
+            ['bend', []],
+            ['doubleTee', []],
+          ]),
           newFitting: 'bend',
         }),
         [],
@@ -249,9 +385,9 @@ describe('ElementSelectorEffects', () => {
       (action, getManufacturersAndProductLinesResult, expectedAction, isComponentLoading, trimbleId) => {
         store.setState({
           ...initialState,
-          EditComponent: {
-            ...initialState.EditComponent,
-            isComponentLoading: isComponentLoading,
+          editComponent: {
+            ...initialState.editComponent,
+            isComponentLoading,
           },
         });
         spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleId);
@@ -282,7 +418,7 @@ describe('ElementSelectorEffects', () => {
 
     expect(esEffects.loadManufacturers$).toBeObservable(
       hot('-(a|)', {
-        a: actions.displayError({ newError: error }),
+        a: fromSharedState.displayError({ newError: error }),
       })
     );
   });
@@ -291,7 +427,10 @@ describe('ElementSelectorEffects', () => {
     .cases(
       [
         actions.loadFittingsSuccess({
-          fittingsList: ['bend', 'doubleTee'],
+          fittingsMap: new Map<string, Property[]>([
+            ['bend', []],
+            ['doubleTee', []],
+          ]),
           newFitting: 'bend',
         }),
       ],
@@ -399,29 +538,39 @@ describe('ElementSelectorEffects', () => {
     spyOn(service, 'getSelectableProperties').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
-      hot('-(a|)', { a: actions.displayError({ newError: error }) })
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
     );
   });
 
   using
-    .cases([null, 'Tee'], [{ product: { class: 'Elbow', type: '-' } }, 'bend'])
-    .it('loadFittings$', (editComponent, expectedNewFitting) => {
+    .cases(
+      [null, null, 'Tee'],
+      [{ product: { class: 'Elbow', type: '-' } }, null, 'elbow'],
+      [null, { productType: 'SADDLEROUNDROUND' }, 'saddleroundround']
+    )
+    .it('loadFittings$', (editComponent, commonProperties, expectedNewFitting) => {
       actions$ = hot('-a', {
-        a: actions.initializeFilters({ editComponent }),
+        a: actions.loadShapesSuccess({ editComponent, commonProperties, shapes: [] }),
       });
 
       const service = TestBed.inject(FiltersService);
       spyOn(service, 'loadCategories').and.returnValue(
         of({
-          categoriesList: ['Bend', 'Double Tee'],
+          categoriesMap: new Map<string, Property[]>([
+            ['Elbow', []],
+            ['Double Tee', []],
+          ]),
           defaultFitting: 'Tee',
         })
       );
 
-      expect(esEffects.loadFittings$).toBeObservable(
+      expect(esEffects.loadCategories$).toBeObservable(
         hot('-a', {
           a: actions.loadFittingsSuccess({
-            fittingsList: ['Bend', 'Double Tee'],
+            fittingsMap: new Map<string, Property[]>([
+              ['Elbow', []],
+              ['Double Tee', []],
+            ]),
             newFitting: expectedNewFitting,
           }),
         })
@@ -430,28 +579,51 @@ describe('ElementSelectorEffects', () => {
 
   it('loadFittings - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.initializeFilters({ editComponent: null }),
+      a: actions.loadShapesSuccess({ editComponent: null, commonProperties: undefined, shapes: [] }),
     });
 
     const service = TestBed.inject(FiltersService);
     spyOn(service, 'loadCategories').and.returnValue(cold('#', {}, error));
 
-    expect(esEffects.loadFittings$).toBeObservable(hot('-(a|)', { a: actions.displayError({ newError: error }) }));
+    expect(esEffects.loadCategories$).toBeObservable(
+      hot('-(a|)', { a: fromSharedState.displayError({ newError: error }) })
+    );
   });
 
   using
     .cases(
-      [Discipline.Ventilation, 'flowpathrect', ductCategories.get('flowpathrect')],
-      [Discipline.Piping, 'flowpath', pipeCategories.get('flowpath')],
-      [Discipline.Piping, 'coupling', pipeFittingsCategories.get('coupling')],
-      [Discipline.Piping, 'notavalidcategory', pipeFittingsCategories[0]]
+      [
+        Discipline.Ventilation,
+        'flowpathrect',
+        new Map<string, Property[]>([['flowpathrect', ductCategories.get('flowpathrect')]]),
+        ductCategories.get('flowpathrect'),
+      ],
+      [
+        Discipline.Piping,
+        'flowpath',
+        new Map<string, Property[]>([['flowpath', pipeCategories.get('flowpath')]]),
+        pipeCategories.get('flowpath'),
+      ],
+      [
+        Discipline.Piping,
+        'coupling',
+        new Map<string, Property[]>([['coupling', pipeFittingsCategories.get('coupling')]]),
+        pipeFittingsCategories.get('coupling'),
+      ],
+      [
+        Discipline.Piping,
+        'notavalidcategory',
+        new Map<string, Property[]>([['notavalidcategory', pipeFittingsCategories[0]]]),
+        pipeFittingsCategories[0],
+      ]
     )
-    .it('loadSelectablePropertiesHeader$', (discipline, newFitting, expectedCategory) => {
+    .it('loadSelectablePropertiesHeader$', (discipline, newFitting, fittingsMap, expectedCategory) => {
       store.setState({
         ...initialState,
-        Filters: {
-          ...initialState.Filters,
-          discipline: discipline,
+        filters: {
+          ...initialState.filters,
+          fittingsMap,
+          discipline,
         },
       });
 
@@ -542,7 +714,7 @@ describe('ElementSelectorEffects', () => {
           errorObject: error,
           errorType: errorUtil.errorType,
         }),
-        actions.displayError({
+        fromSharedState.displayError({
           newError: error,
         }),
       ],
@@ -551,7 +723,7 @@ describe('ElementSelectorEffects', () => {
           errorObject: { name: warning, type: errorUtil.warningType },
           errorType: errorUtil.warningType,
         }),
-        actions.displayWarning({
+        fromSharedState.displayWarning({
           newWarning: { name: warning, type: errorUtil.warningType },
         }),
       ]
@@ -576,19 +748,36 @@ describe('ElementSelectorEffects', () => {
           errorObject: {},
           errorType: errorUtil.errorType,
         }),
+      ],
+      [
+        actions.loadCommonProperties({
+          commonProperties: {},
+        }),
       ]
     )
-    .it('initializeFilters$', (action) => {
+    .it('initializeEditComponent$', (action) => {
       actions$ = hot('-a', {
         a: action,
       });
 
-      expect(esEffects.initializeFilters$).toBeObservable(
+      expect(esEffects.initializeEditComponent$).toBeObservable(
         hot('-a', {
           a: actions.initializeFilters({
             editComponent: undefined,
+            commonProperties: {},
           }),
         })
       );
     });
+
+    [
+      { listOfElemets: testDisciplines, valueToSearch: 'Piping', result:testDisciplines },
+      { listOfElemets: testDisciplines, valueToSearch: testDisciplines[0].id,result:[testDisciplines[0]]  },
+    ].forEach((args) => {
+      it('getCorrectElements$', () => {
+        const result = (esEffects as any).getCorrectElements(args.listOfElemets, args.valueToSearch);
+  
+        expect(result).toEqual(args.result);
+      });
+    });    
 });

@@ -1,0 +1,150 @@
+@RectangleAnnotation
+Feature: Rectangle Annotation Create and Modify
+
+Scenario: Draw rectangle annotation using default layer and style
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |    
+  
+@ignore
+Scenario: Draw rectangle annotation using custom layer and style
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on custom layer with custom style  
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) | 
+
+
+@ignore
+Scenario: Update Layer and Style for placed rectangle annotation
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style 
+  And the estimator updates layerName and styleName
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |  
+
+@ignore
+Scenario: Move placed rectangle annotation 
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator moves the annotation to a new location
+  And the estimator leaves and returns to the canvas
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+@ignore
+Scenario: Delete placed rectangle annotation drawn via Delete Key
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator deletes the annotation via delete key
+  Then the estimator validates the toaster
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Metric (centimeters, meters) | 
+    | LcSelenium     | Imperial (feet, inches)      |
+
+
+@ignore
+Scenario: Delete placed rectangle annotation drawn via context menu 
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator deletes the annotation via context menu
+  Then the estimator validates the toaster
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                |
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) | 
+
+@ignore
+Scenario: Copy paste rectangle annotation on same drawing with default layer / style
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator copy and pastes the annotation on the same drawing
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) | 
+
+@ignore
+Scenario: Copy paste rectangle annotation on same drawing with custom layer / style
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on custom layer with custom style 
+  And the estimator copy and pastes the annotation on the same drawing
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+@ignore
+Scenario: Copy paste rectangle annotation on different drawing with default layer / style
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on default layer with default style
+  And the estimator copy and pastes the annotation on a different drawing
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
+
+@ignore
+Scenario: Copy paste rectangle annotation on different drawing with custom layer / style
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a new <unitOfMeasure> job
+  And the estimator uploads the drawing and set <unitOfMeasure> scale
+  When the estimator draws a rectangle annotation on custom layer with custom style 
+  And the estimator copy and pastes the annotation on a different drawing
+  And the estimator selects the annotation
+  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
+
+      Examples: 
+    | regionIndustry | unitOfMeasure                | 
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |

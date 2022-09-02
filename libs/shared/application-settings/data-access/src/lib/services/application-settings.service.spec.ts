@@ -1,6 +1,6 @@
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/logger';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 import { ApplicationSettings, LocalesRecord } from '@hcworkspace/shared/application-settings/model';
@@ -25,7 +25,7 @@ describe('ApplicationSettingsService', () => {
     applicationServiceConfigStub = {
       applicationSettingsURI: 'https://applicationsettingsTest',
       regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-      applicationHome: 'welcome'
+      applicationHome: 'welcome',
     };
   });
 
@@ -50,7 +50,9 @@ describe('ApplicationSettingsService', () => {
         luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD565',
       };
 
-      const testRequest = httpTestingController.expectOne(applicationServiceConfigStub.applicationSettingsURI + '/companydata');
+      const testRequest = httpTestingController.expectOne(
+        applicationServiceConfigStub.applicationSettingsURI + '/companydata'
+      );
       testRequest.flush(resultToReturn);
 
       expect(results.length).toEqual(1);
@@ -106,7 +108,10 @@ describe('ApplicationSettingsService', () => {
         results.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(applicationServiceConfigStub.applicationSettingsURI + '/companydata', settings);
+      const testRequest = httpTestingController.expectOne(
+        applicationServiceConfigStub.applicationSettingsURI + '/companydata',
+        settings
+      );
       testRequest.flush(settings);
 
       expect(results).toBeDefined();
@@ -116,7 +121,10 @@ describe('ApplicationSettingsService', () => {
       expect(results[0].luckinsIdentifier).toEqual(settings.luckinsIdentifier);
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(applicationServiceConfigStub.applicationSettingsURI + '/companydata', settings);
+      expect(testRequest.request.url).toEqual(
+        applicationServiceConfigStub.applicationSettingsURI + '/companydata',
+        settings
+      );
     });
 
     it('should catchError when the httpClient POST throws an error', () => {

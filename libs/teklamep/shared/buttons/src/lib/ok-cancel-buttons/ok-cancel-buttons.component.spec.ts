@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OkCancelButtonsComponent } from './ok-cancel-buttons.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('OkCancelButtonsComponent', () => {
@@ -83,6 +83,18 @@ describe('OkCancelButtonsComponent', () => {
     component.secondaryBoundMethod();
 
     expect(window[component.boundObjectName].boundMethodNameSecondaryButton).toHaveBeenCalledTimes(1);
+    expect(component.secondaryMethod.emit).toHaveBeenCalledTimes(1);
+  });
+
+  it('secondaryBoundMethod - with parent window', () => {
+    component.boundObjectName = 'boundObjectName';
+    window[component.boundObjectName] = undefined;
+
+    spyOn(component.secondaryMethod, 'emit').and.callThrough();
+    spyOn(window.parent, 'postMessage').and.callThrough();
+    component.secondaryBoundMethod();
+
+    expect(window.parent.postMessage).toHaveBeenCalledTimes(1);
     expect(component.secondaryMethod.emit).toHaveBeenCalledTimes(1);
   });
 });

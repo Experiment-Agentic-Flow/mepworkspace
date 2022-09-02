@@ -14,7 +14,7 @@ import { of } from 'rxjs';
 })
 
 export class DrawingGridColumnDefinition implements OnDestroy {
-  
+
   isAlive = true;
   drawings: Drawing[];
   statusItems = [
@@ -68,6 +68,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.name'),
       cssClass: 'read-only-cell',
       sortOrder: 'asc',
+      sortingMethod: this.sortingMethod,
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
@@ -88,7 +89,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       calculateCellValue: (rowData) => rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name
     });
   }
-  
+
   get hasAnnotations(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'hasAnnotations',
@@ -107,11 +108,11 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       dataField: 'status',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
       allowEditing: true,
-      showEditorAlways: true,
-      cssClass: 'read-only-cell',
+      showEditorAlways: false,
+      cssClass: 'editable-dropdown-cell',
       width: '15%',
       lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
-      allowSorting: true
+      allowSorting: true,
     });
   }
 
@@ -120,11 +121,14 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       dataField: 'scaleId',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.scale'),
       allowEditing: true,
-      showEditorAlways: true,
-      cssClass: 'read-only-cell',
+      showEditorAlways: false,
+      cssClass: 'editable-dropdown-cell',
       width: '15%',
       lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
-      allowSorting: true
+      customizeText: (cellInfo) => {
+        return cellInfo.valueText || this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+      },
+      allowSorting: true,
     });
   }
 
@@ -136,9 +140,19 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
       width: '10%',
-      allowSorting: true
+      allowSorting: true,   
     });
   }
+
+  sortingMethod(value1, value2) {
+    if (!value1 && value2) return -1;
+    if (!value1 && !value2) return 0;
+    if (value1 && !value2) return 1;
+    // Determines whether two strings are equivalent in the current locale
+    return value1.localeCompare(value2);
+  }
+
+ 
 
   validateUniqueName(event) {
     const drawingName = this.drawings.find(x => x.id === event.data.id).name;

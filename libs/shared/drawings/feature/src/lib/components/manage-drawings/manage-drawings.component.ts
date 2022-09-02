@@ -8,12 +8,12 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
-import { DialogFnsType } from '@hcworkspace/shared/util';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-manage-drawings',
   templateUrl: './manage-drawings.component.html',
-  styleUrls: ['./manage-drawings.component.scss']
+  styleUrls: ['./manage-drawings.component.scss'],
 })
 export class ManageDrawingsComponent implements OnInit, OnDestroy {
   alive = true;
@@ -37,22 +37,25 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.selectedEstimateId = new BehaviorSubject('');
     this.selectedEstimateLoaded$ = this.stateService.selectedEstimateLoaded$;
     this.localPhysicalDrawings$ = new BehaviorSubject(undefined);
-    this.stateService.physicalDrawings$.pipe(
-      takeWhile(() => this.alive),
-      map(items => cloneDeep(items))
-    )
-    .subscribe(pd => {
-      this.localPhysicalDrawings$.next(pd);
-    });
-    this.showBusy$ = new BehaviorSubject(true);
-    this.dataSource$ = combineLatest([this.selectedEstimateLoaded$, this.localPhysicalDrawings$]).pipe(map(([estimateLoaded, physicalDrawings]) => {
-      setTimeout(() => {
-        this.showBusy$.next(!estimateLoaded);
+    this.stateService.physicalDrawings$
+      .pipe(
+        takeWhile(() => this.alive),
+        map((items) => cloneDeep(items))
+      )
+      .subscribe((pd) => {
+        this.localPhysicalDrawings$.next(pd);
       });
+    this.showBusy$ = new BehaviorSubject(true);
+    this.dataSource$ = combineLatest([this.selectedEstimateLoaded$, this.localPhysicalDrawings$]).pipe(
+      map(([estimateLoaded, physicalDrawings]) => {
+        setTimeout(() => {
+          this.showBusy$.next(!estimateLoaded);
+        });
 
-      return estimateLoaded ? [...physicalDrawings] : [];
-    }));
-    this.stateService.selectedEstimateId$.pipe(take(1)).subscribe(value => this.selectedEstimateId.next(value));
+        return estimateLoaded ? [...physicalDrawings] : [];
+      })
+    );
+    this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((value) => this.selectedEstimateId.next(value));
 
     setTimeout(() => {
       this.stateService.loadEstimate(this.selectedEstimateId.value);
@@ -63,26 +66,24 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
   onRowValidating(e) {
     e.isValid = true;
-    e.errorText = "";
+    e.errorText = '';
 
     const name = e.newData.name === undefined ? e.oldData.name : e.newData.name.trim();
     const code = e.newData.code === undefined ? e.oldData.code : e.newData.code.trim();
 
-    const matched = this.localPhysicalDrawings$.value.filter(d => d.id !== e.key
-      && d.name === name
-      && d.code === code);
+    const matched = this.localPhysicalDrawings$.value.filter(
+      (d) => d.id !== e.key && d.name === name && d.code === code
+    );
 
     if (matched.length > 0) {
       e.isValid = false;
       e.errorText = this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.uniqueDrawingName');
-    }
-    else if (name === '') {
+    } else if (name === '') {
       e.isValid = false;
     }
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   ngOnDestroy() {
     this.alive = false;
@@ -91,7 +92,8 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   onContentReady(e) {
     const gridRowLengthCurrent = this.gridRowLength - 1;
     this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
-    if (this.gridRowLength !== gridRowLengthCurrent) {  // Don't do this twice as onContentReady fires multiple times
+    if (this.gridRowLength !== gridRowLengthCurrent) {
+      // Don't do this twice as onContentReady fires multiple times
       if (this.added) {
         this.added = false;
         setTimeout(() => {
@@ -104,7 +106,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   onEditorPreparing(e) {
-    e.editorOptions.onFocusIn = args => args.element.querySelector('.dx-texteditor-input').select();
+    e.editorOptions.onFocusIn = (args) => args.element.querySelector('.dx-texteditor-input').select();
   }
 
   onRowUpdating(e) {
@@ -145,9 +147,9 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   async deleteRow(e: any, event) {
     this.dataGrid.instance.saveEditData(); // Commit any changes to the current row first
 
-    if (!await this.checkIfDrawingInUse(e.row.data, false)) {
+    if (!(await this.checkIfDrawingInUse(e.row.data, false))) {
       const localDrawings = this.localPhysicalDrawings$.value;
-      const targetIndex = localDrawings.findIndex(drawing => drawing.id === e.row.data.id);
+      const targetIndex = localDrawings.findIndex((drawing) => drawing.id === e.row.data.id);
       localDrawings.splice(targetIndex, 1);
       this.localPhysicalDrawings$.next([...localDrawings]);
 
@@ -168,7 +170,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
   isNameUsed(name: string): boolean {
     const allDrawings: PhysicalDrawing[] = this.localPhysicalDrawings$.value;
-    return allDrawings.findIndex(d => d.name === name) >= 0;
+    return allDrawings.findIndex((d) => d.name === name) >= 0;
   }
 
   async anyDeletedDrawingsInUse(): Promise<boolean> {
@@ -185,19 +187,24 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
     if (drawing) {
       // Only need to check drawing if it isn't one that's being added
-      if (this.newDrawingIds.find(id => id === drawing.id) === undefined) {
+      if (this.newDrawingIds.find((id) => id === drawing.id) === undefined) {
         this.showBusy$.next(true);
-        drawingInUse = !await this.stateService.canDeleteDrawing(drawing.id).pipe(first()).toPromise();
+        drawingInUse = !(await this.stateService.canDeleteDrawing(drawing.id).pipe(first()).toPromise());
         this.showBusy$.next(false);
 
         if (drawingInUse) {
           if (saving) {
-            this.dialogFns.alert(this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeSavedDrawingFirstPart') + ` "${drawing.name}" ` +
-            this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeSavedDrawingSecondPart'),
-            this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeDrawing'));
-          }
-          else {
-            this.dialogFns.alert(this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeInUseDrawing'), this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeDrawing'));
+            this.dialogFns.alert(
+              this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeSavedDrawingFirstPart') +
+                ` "${drawing.name}" ` +
+                this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeSavedDrawingSecondPart'),
+              this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeDrawing')
+            );
+          } else {
+            this.dialogFns.alert(
+              this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeInUseDrawing'),
+              this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeDrawing')
+            );
           }
         }
       }

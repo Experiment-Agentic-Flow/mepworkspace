@@ -13,10 +13,10 @@ module.exports = function (config) {
       outputDir: '../../../../testreports/shared-drawings-ui',
       outputFile: 'shared-drawings-ui.xml'
     },
-    coverageIstanbulReporter: {
-      ...baseConfig.coverageIstanbulReporter,
+    coverageReporter: {
+      ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-drawings-ui/coverage'),
-      thresholds: {
+      check: {
         global: {
           functions: 100,
           statements: 100,

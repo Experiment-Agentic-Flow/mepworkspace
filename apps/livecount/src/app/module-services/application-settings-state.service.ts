@@ -20,6 +20,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   isSwissRegion$ = of(false);
   appUserRoutePath$ = of(ROUTE_PATHS.JOBS);
   applicationId$: Observable<string>;
+  improveIndustrySelectionEnabled$: Observable<boolean>;
 
   constructor(
     private customerFacade: CustomerFacade,
@@ -27,13 +28,14 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
     super();
-    this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.name));
-    this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.id));
+    this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountName));
+    this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
     this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
     this.productSku$ = this.customerFacade.sku$;
     this.isEUContent$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense));
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
     this.applicationId$ = of(environment.applicationId);
+    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ImproveIndustrySelection));
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {

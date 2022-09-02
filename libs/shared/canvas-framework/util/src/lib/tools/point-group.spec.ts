@@ -1,4 +1,5 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -8,7 +9,7 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
 import Constants, { MODES } from '../config/constants';
-import CallbackHandler from '../core/callback-handler';
+import CallbackInvoker from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
@@ -43,7 +44,8 @@ describe('PointGroupTool', () => {
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
-
+    ActiveMode.isPanning = false;
+    
     spyResults = {
       Selector: {
         getObjectGroup: [AnnotationsHelper.generateAnnotationObjects_circles(1)[0]],
@@ -52,8 +54,9 @@ describe('PointGroupTool', () => {
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
 
-    CallbackHandler.invoke = () => {};
-    spyOnAllFunctions(CallbackHandler);
+    CallbackInvoker.invoke = () => {};
+    spyOn(CallbackInvoker, 'invoke');
+    spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
     (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
 
@@ -83,6 +86,7 @@ describe('PointGroupTool', () => {
   afterEach(() => {
     ActiveTool.setDefaultTool();
     ActiveRun.run = [];
+    Config.DRAWINGSCALE = Config.getDefaultScale();
   });
 
   /**
@@ -93,14 +97,28 @@ describe('PointGroupTool', () => {
   }
 
   describe('isActive', () => {
-    it('should return true if active tool is points group', () => {
+    it('should return true if active tool is points group and drawing has valid scale', () => {
       ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+      spyOn(Config, 'isValidScale').and.returnValue(true);
       const result = pointGroupTool.isActive();
+      expect(result).toBe(true);
+    });
+
+    it('should return true if active tool is connected line and AnnotationTool active method is `cancelRun`', () => {
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+      const result = pointGroupTool.isActive('cancelRun');
       expect(result).toBe(true);
     });
 
     it('should return false if active tool is NOT points group', () => {
       ActiveTool.tool.name = 'not_' + AnnotationsConstants.GROUP_TYPE.pointGroup;
+      const result = pointGroupTool.isActive();
+      expect(result).toBe(false);
+    });
+
+    it('should return false if active tool is points group and drawing has not set a scale', () => {
+      ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroup;
+      Config.DRAWINGSCALE = Config.getDefaultScale();
       const result = pointGroupTool.isActive();
       expect(result).toBe(false);
     });
@@ -221,8 +239,8 @@ describe('PointGroupTool', () => {
         expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, 2, 3);
         expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedPoint);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-          name: Constants.CALLBACK.getCurrentRunCallBack,
+        expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
           type: 'notify',
           data: { currentRun: [{ id: 'serialized_object_Id' }] },
         });
@@ -389,6 +407,7 @@ describe('PointGroupTool', () => {
             width: 25,
             height: 25,
             pointText: null,
+            description: 'description',
           })
         );
 
@@ -422,6 +441,7 @@ describe('PointGroupTool', () => {
             height: 25,
             selectable: false,
             pointText: null,
+            description: 'description',
           })
         );
       });
@@ -550,21 +570,20 @@ describe('PointGroupTool', () => {
         pointGroupTool.onMouseUp({ e: event });
 
         (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
-        (CallbackHandler.invoke as jasmine.Spy).calls.reset();
+        (CallbackInvoker.invoke as jasmine.Spy).calls.reset();
 
-        pointGroupTool.cancelRun({ isExternal: external });
+        const result = pointGroupTool.cancelRun({ isExternal: external });
 
         expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
 
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
 
-        expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-          name: Constants.CALLBACK.cancelRunCallBack,
-          type: 'notify',
-          data: { isExternal: external, groupId: 'newTestGuid' },
+        expect(result).toEqual({
+          isExternal: external,
+          groupId: 'newTestGuid',
         });
 
-        expect(CallbackHandler.invoke).toHaveBeenCalledBefore(Utilities.resetActiveTool as jasmine.Spy);
+        expect(Utilities.resetActiveTool).toHaveBeenCalled();
       });
     });
 
@@ -596,8 +615,8 @@ describe('PointGroupTool', () => {
       const addedObjects = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       expect(ActiveRun.run).toEqual([addedObjects[0]]);
 
-      expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-        name: Constants.CALLBACK.getCurrentRunCallBack,
+      expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
+        name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
         type: 'notify',
         data: { currentRun: [{ id: 'serialized_object_Id' }] },
       });

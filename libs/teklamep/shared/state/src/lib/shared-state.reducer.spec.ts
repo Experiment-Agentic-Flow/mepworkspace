@@ -59,7 +59,7 @@ describe('Shared State reducer', () => {
 
     it('selector', () => {
       const result = sharedReducer.getUserDetails({
-        UserInfo: StateMocks.mockUserInfoState,
+        userInfo: StateMocks.mockUserInfoState,
       });
       expect(result).toEqual(StateMocks.mockUserInfoState.user);
     });

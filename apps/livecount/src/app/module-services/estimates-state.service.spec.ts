@@ -1,9 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import {
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
+} from '@hcworkspace/application-settings';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -15,7 +19,7 @@ describe('EstimatesStateService', () => {
   beforeEach(() => {
     const appSettingsConfig: ApplicationSettingsConfig = <any>{
       applicationSettingsURI: 'https://applicationsettingsTest',
-      regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
+      regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
     };
 
     const licenseFacadeStub: LicenseFacade = <any>{
@@ -33,12 +37,12 @@ describe('EstimatesStateService', () => {
       get industry$() {
         return EMPTY;
       },
-      companySettings$: of()
+      companySettings$: of(),
     };
 
     const projectsFacadeStub: ProjectsFacade = <any>{
-      selectedProjectId$: of("123456")
-    }
+      selectedProjectId$: of('123456'),
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -74,7 +78,7 @@ describe('EstimatesStateService', () => {
   it('should set "isEUContent$" value as false by default', () => {
     const emits = [];
     const subject = TestBed.inject(EstimatesStateService);
-    subject.isEUContent$.subscribe(e => emits.push(e));
+    subject.isEUContent$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeFalsy();
   });
@@ -82,7 +86,7 @@ describe('EstimatesStateService', () => {
   it('should set "featureMCAALabor$" value as false by default', () => {
     const emits = [];
     const subject = TestBed.inject(EstimatesStateService);
-    subject.featureMCAALabor$.subscribe(e => emits.push(e));
+    subject.featureMCAALabor$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeFalsy();
   });
@@ -90,7 +94,7 @@ describe('EstimatesStateService', () => {
   it('should set "isCHLicense$" value as false by default', () => {
     const emits = [];
     const subject = TestBed.inject(EstimatesStateService);
-    subject.isCHLicense$.subscribe(e => emits.push(e));
+    subject.isCHLicense$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeFalsy();
   });
@@ -98,7 +102,7 @@ describe('EstimatesStateService', () => {
   it('should set "isUkLicense$" value as false by default', () => {
     const emits = [];
     const subject = TestBed.inject(EstimatesStateService);
-    subject.isUkLicense$.subscribe(e => emits.push(e));
+    subject.isUkLicense$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeFalsy();
   });

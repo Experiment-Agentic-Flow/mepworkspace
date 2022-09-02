@@ -8,11 +8,13 @@ import { Store, select } from '@ngrx/store';
 import { NodeSolution, selectedItemCss } from '../util/element-model';
 import * as fromQCState from '../+state/quick-connector-shell.reducer';
 import * as fromQCShellAction from './../+state/quick-connector-shell.actions';
+import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
+import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 
 @Component({
   selector: 'hcworkspace-solution-list',
   templateUrl: './solution-list.component.html',
-  styleUrls: ['./solution-list.component.scss']
+  styleUrls: ['./solution-list.component.scss'],
 })
 export class SolutionListComponent implements OnInit {
   public showLoadingScreen: boolean;
@@ -20,20 +22,22 @@ export class SolutionListComponent implements OnInit {
   public labelText = 'availableSolutions';
   public loadingMessage = 'loading';
   public noDataText = 'noDataToDisplay';
+  public scrollCounter = 0;
   selectedRowItem: any;
 
   constructor(
     private readonly solutionsStore: Store<fromQCState.SolutionsState>,
+    private readonly aptrinsicService: AptrinsicService
   ) {}
 
   ngOnInit() {
     this.solutionsStore.dispatch(fromQCShellAction.loadSolutions());
     this.solutionsStore
       .pipe(select(fromQCState.getShowLoadingScreen))
-      .subscribe(value => (this.showLoadingScreen = value));
-    this.solutionsStore
-      .pipe(select(fromQCState.getSolutions))
-      .subscribe(value => (this.solutions = value));
+      .subscribe((value) => (this.showLoadingScreen = value));
+    this.solutionsStore.pipe(select(fromQCState.getSolutions)).subscribe((value) => {
+      this.solutions = value;
+    });
   }
 
   selectItem(event: any) {
@@ -46,11 +50,40 @@ export class SolutionListComponent implements OnInit {
       }
       this.selectedRowItem = event.rowElement;
       this.selectedRowItem.classList.add(selectedItemCss);
+      if (event.data) {
+        const trackDetails = {
+          [AptrinsicConstants.option]: AptrinsicConstants.optionIndex(
+            event.rowElement.sectionRowIndex + 1,
+            this.solutions.length
+          ),
+          ...AptrinsicConstants.optionList(event.data.uniqueArticleData),
+        };
+        this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.selectOption, trackDetails);
+      }
     }
     this.solutionsStore.dispatch(
       fromQCShellAction.selectSolution({
-        selectedSolution: this.selectedRowItem ? event.data : null
+        selectedSolution: this.selectedRowItem ? event.data : null,
       })
     );
+  }
+
+  /**
+   * function called when scrolling for the first time
+   */
+  onScroll() {
+    if (this.scrollCounter === 1) {
+      this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.scrolledDown, {});
+      this.scrollCounter++;
+    }
+  }
+
+  /**
+   * function called when content is shown in dataGrid
+   */
+  onContentReady() {
+    if (this.scrollCounter < 1) {
+      this.scrollCounter++;
+    }
   }
 }

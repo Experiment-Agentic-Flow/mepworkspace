@@ -1,13 +1,6 @@
 import { Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import {
-  EstimateLineItem,
-  ContentItem,
-  EstimateLineItemCreationConfig,
-  Catalog,
-  Origin,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
+import { ContentItem, EstimateLineItemCreationConfig, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
@@ -17,15 +10,17 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 import { HttpClient } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
-import { map, tap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly-price-labor-request.model';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { TranslocoService } from '@ngneat/transloco';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Store } from '@ngrx/store';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 import { AssemblyCalculationService } from './assembly-calculation.service';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -47,83 +42,66 @@ export class EstimateLineItemService {
     private assemblyCalculationService: AssemblyCalculationService
   ) {}
 
-  createAssembly(assembly: EstimateLineItem) {
+  createAssembly(assembly: EstimateLineItem, isPriceLaborSplitEnabled: boolean) {
     const assemblyLength = assembly.assemblyLength;
     const assemblyCount = assembly.assemblyCount;
-
-    assembly.children = <any>(
-      assembly.children.map(
-        (child) =>
-          <any>{
-            ...child,
-            discountMultiplier: child.discountMultiplier,
-            quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
-            unitPrice: child.unitPrice,
-            priceLaborUnit: child.priceLaborUnit,
-            labor: child.labor,
-          }
-      )
+    assembly.children = <any>assembly.children.map(
+      (child) =>
+        <any>{
+          ...child,
+          discountMultiplier: child.discountMultiplier,
+          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
+          unitPrice: child.unitPrice,
+          priceLaborUnit: isPriceLaborSplitEnabled ? 0 : child.priceLaborUnit,
+          labor: child.labor,
+        }
     );
 
-    return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`, assembly);
+    return this.httpClient.post<EstimateLineItem>(
+      `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`,
+      assembly
+    );
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
-    const formData = new FormData();
-    formData.append('values', JSON.stringify(estimateLineItem));
+    if (this.isNewCustomItem(estimateLineItem)) {
+      return this.httpClient.post<EstimateLineItem>(
+        `${this.takeoffConfig.estimateLineItemURI}/customlineitem`,
+        estimateLineItem
+      );
+    }
 
     return this.httpClient.post<EstimateLineItem>(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
-      formData
+      `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem`,
+      estimateLineItem
     );
   }
 
-  calculateAssemblyPriceLabor(
-    assemblyQuantity: number,
-    estimateLineItem: EstimateLineItem
+  calculateLengthCountAssemblyPriceLabor(
+    estimateLineItem: EstimateLineItem,
+    isDuplicate: boolean,
+    isPriceLaborSplitEnabled: boolean
   ): Observable<AssemblyPriceLabor> {
-    const request: CalculateAssemblyPriceLaborRequest = {
-      assemblyQuantity: assemblyQuantity,
-      assemblyContents: <any>estimateLineItem.children.map(
-        (child) =>
-          <any>{
-            discountMultiplier: child.discountMultiplier,
-            quantity: child.quantity,
-            unitPrice: child.unitPrice,
-            priceLaborUnit: child.priceLaborUnit,
-            labor: child.labor,
-          }
-      ),
-    };
-
-    const url = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/calculate-assembly-pricelabor`;
-    return this.httpClient.post<AssemblyPriceLabor>(url, request);
-  }
-
-  calculateLengthCountAssemblyPriceLabor(estimateLineItem: EstimateLineItem, isDuplicate = false): Observable<AssemblyPriceLabor> {
     const assemblyLength = estimateLineItem.assemblyLength;
     const assemblyCount = estimateLineItem.assemblyCount;
-    const request: CalculateAssemblyPriceLaborRequest = {
-      assemblyContents: <any>estimateLineItem.children.map(
-        (child) =>
-          <any>{
-            discountMultiplier: child.discountMultiplier,
-            quantity: this.assemblyCalculationService.calculateTotal(
-              child,
-              assemblyLength,
-              assemblyCount,
-              isDuplicate,
-            ),
-            unitPrice: child.unitPrice,
-            priceLaborUnit: child.priceLaborUnit,
-            labor: child.labor,
-            assemblyLength: child.measureType.toLowerCase() === ItemMeasureType.Length && assemblyLength ? assemblyLength : 0,
-            assemblyCount: child.measureType.toLowerCase() === ItemMeasureType.Count && assemblyCount ? assemblyCount : 0
-          }
-      ),
+    const request = <CalculateAssemblyPriceLaborRequest>{
+      assemblyCount: assemblyCount,
+      assemblyLength: assemblyLength,
+      assemblyContents: estimateLineItem.children.map((child) => ({
+        discountMultiplier: child.discountMultiplier,
+        quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount, isDuplicate),
+        unitPrice: child.unitPrice,
+        priceLaborUnit: child.priceLaborUnit,
+        labor: child.labor,
+        measureType: child.measureType,
+        priceQuantity: child.priceQuantity,
+        laborQuantity: child.laborQuantity,
+      })),
     };
 
-    const url = `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/calculate-pricelabor`;
+    const url = `${
+      isPriceLaborSplitEnabled ? this.takeoffConfig.estimateLineItemURIV2 : this.takeoffConfig.estimateLineItemURI
+    }/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
@@ -139,7 +117,10 @@ export class EstimateLineItemService {
         }
     );
 
-    return this.httpClient.post<EstimateLineItem>(`${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/duplicate`, assembly);
+    return this.httpClient.post<EstimateLineItem>(
+      `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/duplicate`,
+      assembly
+    );
   }
 
   updateEstimateLineItemQuantity(estimateLineItemId: string, quantityNum: number) {
@@ -147,6 +128,15 @@ export class EstimateLineItemService {
 
     formData.append('key', estimateLineItemId);
     formData.append('values', JSON.stringify({ quantity: quantityNum }));
+
+    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
+  }
+
+  updateLineItemQuantities(estimateLineItemId: string, count: number, length: number) {
+    const formData = new FormData();
+
+    formData.append('key', estimateLineItemId);
+    formData.append('values', JSON.stringify({ count: count, length: length }));
 
     return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
   }
@@ -179,26 +169,18 @@ export class EstimateLineItemService {
     );
   }
 
-  deleteEstimateLineItem(estimateLineItemId: string) {
-    const formData = new FormData();
-    formData.append('key', estimateLineItemId);
-    const httpOptions = {
-      body: formData,
-    };
-
-    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, httpOptions);
-  }
-
   getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
     if (!requestOptions.authorizationToken)
       throw new Error('Invalid options provided: authorization token was not provided!');
     if (!requestOptions.filterOptions.estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
 
-    let loadUrl = `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`;
+    let loadUrl = this.takeoffConfig.estimateLineItemURI;
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
-      loadUrl += '/custom-items';
+      loadUrl += '/customlineitem/records/custom-items';
+    } else {
+      loadUrl += '/estimatelineitem/records';
     }
 
     let errorHandlerWithMethod: (error) => void;
@@ -264,23 +246,6 @@ export class EstimateLineItemService {
     );
   }
 
-  addAssemblyItem(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
-    return estimateLineItemCreationConfig.contentProvider.getContentDetails(estimateLineItemCreationConfig.itemId).pipe(
-      map((contentItem) => {
-        const estimateLineItem = this.mapToEstimateLine(
-          estimateLineItemCreationConfig.estimateId,
-          { ...contentItem, quantity: 1 },
-          estimateLineItemCreationConfig.drawingId,
-          estimateLineItemCreationConfig.drawingName
-        );
-        return estimateLineItem;
-      }),
-      tap((estimateLineItem) => {
-        this.estimateTakeoffFacade.addAssemblyItem(estimateLineItem);
-      })
-    );
-  }
-
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
     return this.httpClient.get<EstimateLineItem[]>(
       `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/records/get-assembly-contents` +
@@ -317,6 +282,37 @@ export class EstimateLineItemService {
         );
         return estimateLineItem;
       })
+    );
+  }
+
+  deleteEstimateLineItems(keys: string[], estimateId: string) {
+    const request = {
+      keys,
+      estimateId,
+    };
+
+    const httpOptions = {
+      body: request,
+    };
+
+    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`, httpOptions);
+  }
+
+  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
+    const request = {
+      correlationId: Guid.create().toString(),
+      estimateLineItemViews: lineItems,
+      annotationDomain: annotationGroup,
+    };
+
+    return this.httpClient.post<any>(this.takeoffConfig.takeoffOrchestratorURI, request);
+  }
+
+  private isNewCustomItem(estimateLineItem: EstimateLineItem) {
+    return (
+      estimateLineItem.catalog.toLowerCase() === 'custom' &&
+      !estimateLineItem.isAssembly &&
+      (estimateLineItem.itemId == null || estimateLineItem.itemId === '')
     );
   }
 

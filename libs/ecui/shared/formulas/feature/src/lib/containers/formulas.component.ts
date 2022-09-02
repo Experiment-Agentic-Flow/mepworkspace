@@ -1,0 +1,178 @@
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { Subject } from 'rxjs';
+import { takeUntil, filter } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { Router } from '@angular/router';
+import { BsSimpleModalComponent, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { BreadcrumbItem, SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
+import { DataType, FieldPath, FieldUtils, FormatParse } from '@hcworkspace/ecui/utils-common';
+
+@Component({
+  selector: 'twineworkspace-formulas',
+  templateUrl: './formulas.component.html',
+  styleUrls: ['./formulas.component.scss']
+})
+export class FormulasComponent implements OnInit /*, OnDestroy*/ {
+  @ViewChild('formulaCantDeleteModal') formulaCantDeleteModal: BsSimpleModalComponent;
+  readonly breadcrumbItems: BreadcrumbItem[] = [];
+  allFormulas: Formula[] = [];
+  formulasLoaded = false;
+  unsubscribe = new Subject<void>();
+  getElementText = this.translation.translate;
+  customTypeString = 'custom';
+  columnHeadersLogic: SortingColumnHeadersLogic<Formula>;
+
+  constructor(
+    //private formulaService: FormulaService,
+    private formulaRepository: FormulaRepository,
+    private readonly _snackbarService: SnackbarService,
+    private translation: TranslocoService,
+    private readonly router: Router
+  ) {
+    this.columnHeadersLogic = new SortingColumnHeadersLogic<Formula>();
+    this.columnHeadersLogic.addSort(FieldPath.nameof<Formula>('name'), DataType.String);
+  }
+
+  ngOnInit() {
+    this.setBreadcrumbs(this.translation.translate('formulas.breadcrumbTableName'));
+    this.formulaRepository.reset();
+    //load all the system formulas
+    this.formulaRepository.getFormulas().subscribe(
+      (data) => {
+        this.allFormulas = data;
+        this.allFormulas.sort((a,b) => FieldUtils.compareStrings(a.name, b.name));//a.name.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()));
+        this.columnHeadersLogic.rows = this.allFormulas;
+      }
+      // ,(error) => {
+      //   console.log("Error getting formulas", error);
+      // }
+    );
+
+    this.formulasLoaded = true;
+
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.setBreadcrumbs(this.translation.translate('formulas.breadcrumbTableName'));
+      });
+  }
+
+  resortedRows(fieldName: string) {
+    this.allFormulas = [...this.columnHeadersLogic.rows];
+  }
+
+  // ngOnDestroy() {
+  //   this._snackbarService.clearEntry();
+  //   this.unsubscribe.next();
+  //   this.unsubscribe.complete();
+  // }
+
+  get hasFormulaError(): boolean {
+    //TODO
+    return false;
+  }
+
+  private uniqueFormulaName() {
+    let n = this.allFormulas && this.allFormulas.length ? this.allFormulas.length + 1 : 1;
+    let name: string;
+    let formula: Formula;
+    const replacement = "[[index]]";
+    const key = "defaultNameFormat";
+    const defaultNameFormat = this.translation.translate('formulas.' + key) ?? "Formula " + replacement;
+
+    do {
+      const indexText = FormatParse.getFormattedNumberText(n, '');
+      if (defaultNameFormat.indexOf(replacement) < 0)
+        name = defaultNameFormat + indexText;
+      else
+        name = defaultNameFormat.replace(replacement, indexText);
+
+      formula = this.allFormulas.find(f => f.name === name);
+      ++n;
+    } while (formula);
+
+    return name;
+  }
+
+  addFormula() {
+    //add a blank formula
+    const formula = new Formula();
+    formula.name = this.uniqueFormulaName();
+    this.formulaRepository.add(formula).subscribe(
+      (result) => {
+
+        if (result.id && result.id.length > 1) {
+          this.router.navigate(["formulas/formulastable", result.id]);
+        }
+      }
+      // Commented out for coverage
+      //, error => console.log("Error adding formula", error)
+    );
+  }
+
+  setBreadcrumbs(libName: string) {
+    this.breadcrumbItems.clear();
+    this.breadcrumbItems.push(BreadcrumbItem.createRouteItem(this.translation.translate('formulas.breadcrumbTitle'), '/libraries/formulas'));
+    this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.translation.translate('formulas.breadcrumbTableName')));
+  }
+
+  // onUndoDelete(data: FormulaDto) {
+  //   if (data) {
+  //     //TODO
+  //   }
+  // }
+
+  // showSnackbar(
+  //   message: string,
+  //   messageType: SnackbarEntryMessageType,
+  //   actionType: SnackbarEntryActionType,
+  //   data?: any,
+  //   action?: any
+  // ) {
+  //   if (data && actionType !== SnackbarEntryActionType.None) {
+  //     this._snackbarService.show('formulas', messageType, message, actionType, data => action(data), data);
+  //   } else {
+  //     this._snackbarService.show('formulas', messageType, message, actionType);
+  //   }
+  // }
+
+  // showCantDeleteModal() {
+  //   if (this.formulaCantDeleteModal) {
+  //     const data = new BaseModalData();
+  //     data.modalClass = 'modal-lg';
+  //     data.width = '560px';
+
+  //     data.title = this.translation.translate('formulas.modalPopup.cantDeleteFormula');
+  //     data.paragraphs = [this.translation.translate('formulas.modalPopup.cantDeleteFormulaParagraph')];
+
+  //     data.okText = this.translation.translate('ok');
+
+  //     this.formulaCantDeleteModal.init(data);
+  //     this.formulaCantDeleteModal.show();
+  //   }
+  // }
+
+  // formulaCantDeleteOkClick() {
+  //   //TODO
+  //   //let formula = this.allFormulas.find(au => au.formulaHasError);
+
+  //   //if (formula) {
+  //   //  formula.setFocusOnErrorElement();
+  //   //}
+  // }
+
+  // onNewRowDelete(formula: FormulaDto) {
+  //   this.allFormulas.remove(formula);
+  //   this.allFormulas = [...this.allFormulas];
+  // }
+
+  get snackBarIsOpen(): boolean {
+    return (
+      this._snackbarService.entry !== undefined
+      /*&& this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo*/
+    );
+  }
+}

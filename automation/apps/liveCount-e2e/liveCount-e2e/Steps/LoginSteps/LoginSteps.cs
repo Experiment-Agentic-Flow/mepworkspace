@@ -1,5 +1,5 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages;
+using liveCount_e2e.Pages.Header;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helper;
@@ -10,7 +10,7 @@ using Xunit;
 
 [assembly: CollectionBehavior(MaxParallelThreads = 2)]
 
-namespace liveCount_e2e.Steps.Login
+namespace liveCount_e2e.Steps.LoginSteps
 {
   [Binding]
   public class LoginFeatureSteps
@@ -31,13 +31,13 @@ namespace liveCount_e2e.Steps.Login
       _headerPage = headerPage;
     }
 
-    [Given(@"the user for (.*) has logged in")]
+    [Given(@"the estimator for (.*) has logged in")]
     public void GivenIHaveJustLoggedInAsUser(string regionIndustry)
     {
       _webDriverManager.SwitchWebDriver(regionIndustry);
     }
 
-    [Then(@"the user is presented with the jobs list page")]
+    [Then(@"the estimator is presented with the jobs list page")]
     public void ThenIAmTakenToTheJobsPage()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
@@ -54,7 +54,7 @@ namespace liveCount_e2e.Steps.Login
       waitHelper.WaitUntilUrlContains("jobs", Times.MINUTE);
     }
 
-    [When(@"the user for (.*) selects to signout")]
+    [When(@"the estimator for (.*) selects to signout")]
     public void WhenTheUserSelectsToSignout(string regionIndustry)
     {
       _headerPage.ClickUserProfile();
@@ -67,20 +67,20 @@ namespace liveCount_e2e.Steps.Login
       _headerPage.ClickCancelSignOutButton();
     }
 
-    [Then(@"the user remains on jobs list page")]
+    [Then(@"the estimator remains on jobs list page")]
     public void ThenTheUserRemainOnJobsListPage()
     {
       string URL = _jobsHelper.GetUrl();
       URL.ShouldBe(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/jobs");
     }
 
-    [When(@"the user completes the signout process")]
+    [When(@"the estimator completes the signout process")]
     public void WhenTheUserCompletesTheSignoutProcess()
     {
       _headerPage.ClickConfirmSignOutButton();
     }
 
-    [Then(@"the user is presented with the TID login page")]
+    [Then(@"the estimator is presented with the TID login page")]
     public void ThenTheUserIsPresentedWithTheTIDLoginPage()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);

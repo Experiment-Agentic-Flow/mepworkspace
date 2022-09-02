@@ -1,0 +1,29 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/user-interface/mep-snackbar",
+  "sourceRoot": "libs/shared/user-interface/mep-snackbar/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-snackbar/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-snackbar/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-snackbar/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/shared-user-interface-mep-snackbar"
+      ]
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-snackbar/src/**/*.ts",
+          "libs/shared/user-interface/mep-snackbar/src/**/*.html"
+        ]
+      }
+    }
+  },
+  "tags": ["scope:shared", "type:ui"]
+}

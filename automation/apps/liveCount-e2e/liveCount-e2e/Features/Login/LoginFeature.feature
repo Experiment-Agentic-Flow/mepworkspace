@@ -2,19 +2,19 @@
 Feature: Lcc Login
 
 Scenario: Lcc Logon with valid credentials
-	Given the user for <regionIndustry> has logged in
-	Then the user is presented with the jobs list page
+	Given the estimator for <regionIndustry> has logged in
+	Then the estimator is presented with the jobs list page
 
   Examples: 
   	| regionIndustry |
 		| LcSelenium     |
 
 Scenario: Cancel Sign Out from LCC via Jobs Page
-  Given the user for <regionIndustry> has logged in
+  Given the estimator for <regionIndustry> has logged in
   And the jobs list page has loaded
-  When the user for <regionIndustry> selects to signout
+  When the estimator for <regionIndustry> selects to signout
 	And then cancels the signout process
-	Then the user remains on jobs list page
+	Then the estimator remains on jobs list page
 
   Examples: 
   	| regionIndustry |
@@ -22,11 +22,11 @@ Scenario: Cancel Sign Out from LCC via Jobs Page
 
 
 Scenario: Complete Sign Out from LCC via Jobs Page
-  Given the user for <regionIndustry> has logged in
+  Given the estimator for <regionIndustry> has logged in
   And the jobs list page has loaded
-  When the user for <regionIndustry> selects to signout
-	And the user completes the signout process
-  Then the user is presented with the TID login page
+  When the estimator for <regionIndustry> selects to signout
+	And the estimator completes the signout process
+  Then the estimator is presented with the TID login page
 
     Examples: 
   	| regionIndustry |

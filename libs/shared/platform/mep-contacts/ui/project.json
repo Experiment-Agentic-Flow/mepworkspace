@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/shared/platform/mep-contacts/ui",
+  "sourceRoot": "libs/shared/platform/mep-contacts/ui/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/platform/mep-contacts/ui/**/*.ts",
+          "libs/shared/platform/mep-contacts/ui/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/platform/mep-contacts/ui/src/test.ts",
+        "tsConfig": "libs/shared/platform/mep-contacts/ui/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/platform/mep-contacts/ui/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-platform-mep-contacts-ui"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:ui"]
+}

@@ -1,0 +1,81 @@
+a {
+  color: black;
+}
+
+:host ::ng-deep .ng-dropdown-panel.ng-select-bottom {
+  width: 356px;
+  box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.3);
+}
+
+:host ::ng-deep .ng-dropdown-panel-items.scroll-host {
+  padding: 10px 0;
+}
+
+:host ::ng-deep .ng-dropdown-panel-items.scroll-host div.ng-option {
+  padding: 8px 8px 8px 16px;
+}
+
+:host ::ng-deep .ng-dropdown-panel-items.scroll-host div.ng-option.ng-option-marked {
+  background-color: #f3f3f7;
+}
+
+:host ::ng-deep .ng-dropdown-panel .ng-dropdown-footer {
+  padding: 0;
+}
+
+:host ::ng-deep .ng-option.ng-option-marked span {
+  font-size: 12px !important;
+}
+
+.system-select-option {
+  display: flex;
+  align-items: center;
+}
+
+.system-select-name {
+  font-size: 12px;
+  color: #363545;
+}
+
+.system-select-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  margin-left: auto;
+}
+
+.system-select-create {
+  color: #363545;
+  font-size: 12px;
+  padding: 12px;
+}
+
+.system-select-create a {
+  color: #363545;
+  display: flex;
+  align-items: center;
+}
+
+.system-select-create a span {
+  margin-left: 8px;
+}
+
+.system-select-create a:hover {
+  text-decoration: none;
+}
+
+.system-select-create a i {
+  font-size: 24px;
+}
+
+.system-select-create a:hover i {
+  text-decoration: none;
+}
+
+.system-select-create a:hover span {
+  text-decoration: underline;
+}
+
+#systemSelect {
+  min-width: 288px;
+}

@@ -116,6 +116,7 @@
       "priceQuantity": "Unité de prix",
       "laborQuantity": "Unité de travail",
       "priceUpdateSuccessMessage": "Les prix ont été mis à jour",
+      "priceUpdateFailedMessage": "Erreur lors de l'application des mises à jour de prix. Veuillez réessayer",
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "totalPrice": "Prix total",
@@ -212,7 +213,8 @@
       "showAllRows": "Afficher toutes les lignes",
       "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
       "itemsFilteredOn": "Articles filtrés par",
-      "clear": "Supprimer"
+      "clear": "Supprimer",
+      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -275,7 +277,8 @@
     "editDrawingName": "Erreur lors de la mise à jour de l'état du dessin en ",
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
-    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en "
+    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
+    "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer."
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",
@@ -529,6 +532,7 @@
     },
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
+    "assembliesTakeoff": "Assemblages",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés"
   },
@@ -541,7 +545,7 @@
       "success": "Les annotations été fusionnées avec succès",
       "failure": "Les annotations n'ont pas été fusionnées avec succès"
     },
-    "softDeleteTakeoffsOnDrawings": "[Failed to delete the annotation(s)]",
+    "failedSoftDeleteAnnotations": "[Failed to delete the annotation(s)]",
     "drawingCompare": {
       "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     }
@@ -562,48 +566,6 @@
       "saveAnnotationsFailed": "Failed to save the annotations",
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
-    },
-    "autoCountPanel": {
-      "autoCount": "Comptage automatique",
-      "newSearch": "Nouvelle recherche",
-      "repeatSearch": "Répéter la recherche"
-    },
-    "autoCountSearch": {
-      "cancelButton": "Annuler",
-      "searchButton": "Rechercher",
-      "autoCountLabel": "Comptage automatique",
-      "primarySearchLabel": "Nouvelle recherche primaire",
-      "nameLabel": "Nom",
-      "namePlaceholder": "Entrer un nom",
-      "confidenceLabel": "Confiance",
-      "rotationLabel": "Rotation",
-      "originalRotation": "Rotation d'origine",
-      "cardinalRotations": "90° Rotations",
-      "customRotations": "Rotations personnalisées",
-      "customRotationLabel": "Rotation personnalisée",
-      "customRotationResultsLabel": "Résultats de rotation",
-      "customRotationStartLabel": "Début",
-      "customRotationEndLabel": "Fin",
-      "customRotationIntervalLabel": "Intervalle",
-      "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
-      "editSelection": "Modifier la sélection",
-      "graphicalElement": "Élément graphique utilisé pour ce comptage automatique:"
-    },
-    "autoCountSearchResult": {
-      "autoCountLabel": "Comptage automatique",
-      "primarySearchLabel": "Recherche primaire:",
-      "confidenceLabel": "Confiance",
-      "closeButton": "Fermer",
-      "drawResultsButton": "Dessiner les résultats",
-      "uncountedResults": "résultats de recherche non comptés",
-      "reviewOnDrawingButton": "Révision du dessin",
-      "selectAllResults": "Sélectionner tous les résultats"
-    },
-    "autoCountToast": {
-      "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
-      "cancelButton": "Annuler",
-      "contentReviewOnDrawing": "Révision du dessin en cours",
-      "cancelButtonReviewOnDrawing": "Finir la révision"
     },
     "annotationMergeToast": {
       "toastContent": "Sélectionner l'annotation à fusionner",
@@ -777,13 +739,14 @@
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
-    "Assemblies": "Assemblages",
+    "Assemblies": "Assemblages Trimble",
     "BuildingData": "Trade Service",
     "Custom": "Personnaliser",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Assemblage personnalisé"
+    "CustomAssembly": "Assemblage personnalisé",
+    "AssemblyLibrary": "Bibliothèque des assemblages"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -848,7 +811,14 @@
       "uncount": "Points non comptés",
       "undo": "Annuler",
       "copy": "Copier",
-      "paste": "Coller"
+      "paste": "Coller",
+      "addToRun": "Ajouter à l'exécution",
+      "previousDrawing": "Dessin précédent",
+      "nextDrawing": "Dessin suivant",
+      "previouslySelectedDrawing": "Dessin précédemment visualisé",
+      "nextSelectedDrawing": "Dessin subséquemment visualisé",
+      "setActiveStyle": "Définir le style actif",
+      "setActiveLayer": "Définir le calque actif"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -931,6 +901,7 @@
     "regionSelectBoxTitle": "Sélectionner la région",
     "regionSelectBoxText": "Choisir votre pays",
     "industrySelectBoxTitle": "Sélectionner un secteur",
+    "industriesSelectBoxTitle": "Sélectionner les industries",
     "industrySelectBoxText": "Choisir votre secteur",
     "selectBoxTextReadOnly": "Région déjà sélectionnée comme ",
     "title": "Paramètres de l'entreprise",
@@ -939,13 +910,14 @@
     "cancel": "Annuler",
     "save": "Enregistrer",
     "industryResetSuccessfully": "Secteur réinitialisée avec succès",
+    "industriesResetSuccessfully": "Les industries sélectionnées ont bien été mises à jour",
     "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "itemManager": {
     "contentLanguage": "Langue du catalogue",
     "select": "Sélectionner...",
     "namePlaceholder": "Entrer un nom",
-    "industry": "Secteur",
+    "industry": "Secteur industriel",
     "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -990,6 +962,8 @@
     "createFolder": "Créer un dossier",
     "createItemList": "Créer une liste d'articles",
     "favorites": {
+      "library": "Bibliothèque",
+      "assemblies": "Assemblages",
       "addItemsToList": "Ajouter des articles à la liste",
       "addItemsButton": "Ajouter des articles",
       "addToListButton": "Ajouter dans la liste",
@@ -1000,6 +974,10 @@
         "editItemTooltip": "Impossible de modifier les listes fournies par Trimble",
         "deleteItemTooltip": "Impossible de supprimer les listes fournies par Trimble",
         "disabledButton": "Impossible de mettre à jour les listes fournies par Trimble"
+      },
+      "languages": {
+        "languageGermanSwitzerland": "Allemand (Suisse)",
+        "languageFrenchSwitzerland": "Français (Suisse)"
       }
     },
     "deleteFolderDialog": {
@@ -1082,6 +1060,19 @@
         "cannotPasteOnDrawingWithIsometricScale": "Impossible de coller cette annotation sur un dessin dont l'échelle est isométrique / pas à l'échelle",
         "cannotPasteIsometricAnnotationOnScaledDrawing": "Impossible de coller cette annotation sur un dessin à l'échelle"
       }
+    },
+    "legend": {
+      "show": "Activer la légende du dessin",
+      "hide": "Désactiver la légende du dessin",
+      "header": {
+        "style": "Style",
+        "quantity": "Quantité",
+        "description": "Description",
+        "type": "Type",
+        "estimator": "Calculateur"
+      },
+      "itemCount": "Nombre",
+      "itemLength": "Longueur"
     }
   },
   "contacts": {
@@ -1292,12 +1283,13 @@
       "requestWorkBreakdownDataFailed": "Erreur lors du chargement des données de répartition du travail",
       "customerWorkBreakdownDataFailed": "Erreur lors de la configuration des données de répartition du travail",
       "referenceData": "Aucune donnée de référence trouvée pour la région {{region}} et le secteur industriel{{industry}}",
-      "requestWorkBreakdownValueFailed": "Erreur lors de la création d'une valeur de répartition du travail {{statusNumber}}, {{statusText}}",
       "requestListWorkBreakdownCategoriesFailed": "Erreur lors de l'affichage de la liste des catégories de répartition du travail",
       "requestAdditionalWorkBreakdownCategoriesFailed": "Erreur lors de la création de catégories supplémentaires de répartition du travail",
       "referenceDataCategory": "La catégorie de données de référence de répartition du travail n'est pas définie.",
       "requestAuthenticateWithWorkBreakdownFailed": "Erreur lors de l'authentification du répertoire de répartition du travail",
-      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}"
+      "bulkUpdateNodesFailed": "Failed to update Work Breakdown data {{resultStatus}} {{resultStatusText}}",
+      "addTagFail":"Erreur lors de l'ajout d'une étiquette",
+      "deleteTagFail":"Erreur lors de la suppression d'une étiquette"
     },
     "workBreakdownValidations": {
       "emptyTagName": "Le nom de l'étiquette est requis",
@@ -1628,6 +1620,8 @@
       "discountMultiplier": "Facteur de réduction",
       "netPrice": "Prix net",
       "priceLaborUnit": "Unité Main d'œuvre / Prix",
+      "priceUnit": "Unité de prix",
+      "laborUnit": "Unité de travail",
       "labor": "Main d'œuvre",
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'œuvre",

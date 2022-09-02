@@ -6,8 +6,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxButtonModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 
 import { RegionSelectionComponent } from './region-selection/region-selection.component';
@@ -17,8 +17,8 @@ import { RouterModule, Routes } from '@angular/router';
 const routes: Routes = [
   {
     path: '',
-    component: RegionSelectionComponent
-  }
+    component: RegionSelectionComponent,
+  },
 ];
 
 @NgModule({
@@ -31,25 +31,24 @@ const routes: Routes = [
     DxiItemModule,
     DxButtonModule,
     DxValidationSummaryModule,
-    UtilsCommonModule,
-    SharedUiModule,
+    SharedLegacyUtilsCommonModule,
+    SharedLegacyUiModule,
     SharedApplicationSettingsDataAccessModule,
     TranslocoModule,
-    RouterModule.forChild(routes)
+    RouterModule.forChild(routes),
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: scopeName,
-        loader: scopeLoader
+        loader: scopeLoader,
       },
-      multi: true
-    }
+      multi: true,
+    },
   ],
   declarations: [RegionSelectionComponent],
 })
-
 export class SharedApplicationSettingsFeatureModule {
   static overrideTranslations(translation: any) {
     overrideTranslations(translation);

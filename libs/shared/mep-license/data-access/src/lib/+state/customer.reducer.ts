@@ -1,4 +1,4 @@
-import { Customer } from '../models/customer.model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { CustomerAction, CustomerActionTypes } from './customer.actions';
 
 export const CUSTOMER_FEATURE_KEY = 'customer';

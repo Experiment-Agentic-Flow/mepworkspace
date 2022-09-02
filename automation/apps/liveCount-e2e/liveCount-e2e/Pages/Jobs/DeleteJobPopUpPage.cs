@@ -4,7 +4,7 @@ using MEP.automation.core;
 using TechTalk.SpecFlow;
 using OpenQA.Selenium;
 
-namespace liveCount_e2e.Pages
+namespace liveCount_e2e.Pages.Jobs
 {
   [Binding]
   public class DeleteJobPopUpPage : BasePageModel

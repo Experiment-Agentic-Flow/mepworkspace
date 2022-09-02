@@ -1,13 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "types": ["jasmine", "jasminewd2"]
-  },
-  "include": [],
   "files": [],
-  "references": [
-    {
-      "path": "./tsconfig.e2e.json"
-    }
-  ]
+  "include": ["**\\*.ts"],
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/apps/contentbrowser-e2e",
+    "module": "commonjs",
+    "target": "es5",
+  },
 }

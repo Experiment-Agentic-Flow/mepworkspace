@@ -1,0 +1,31 @@
+{
+  "Environment": {
+    "BaseUrl": "",
+    "Logins": [
+      {
+        "RegionIndustryId": "ECQAPoovin",
+        "CompanyName": "ECQAPoovin",
+        "UserName": "poovinraj_rajan@trimbleautomation.com",
+        "Password": "pnxheCS9sNy14YlscAubKkTdFU63Rn06",
+        "UserAccountType": "automation",
+        "IsDefault": false
+      },
+      {
+        "RegionIndustryId": "ECQAVenkat",
+        "CompanyName": "ECQAVenkat",
+        "UserName": "venkateshkumar_twine@trimbleautomation.com",
+        "Password": "XpYISft45XkNPmBm1Fedb3karBXqxiMF",
+        "UserAccountType": "automation",
+        "IsDefault": false
+      },
+      {
+        "RegionIndustryId": "ECQABharath",
+        "CompanyName": "ECQABharath",
+        "UserName": "bharathkumar_twine@trimbleautomation.com",
+        "Password": "r2fr3Gq6UyoDQSCgx5SORkrRM5DR5oD2",
+        "UserAccountType": "automation",
+        "IsDefault": false
+      }
+    ]
+  }
+}

@@ -23,6 +23,7 @@
   },
   "leftNavigation": {
     "projects": "Projekte",
+    "myOrders": "Meine Bestellungen",
     "mySuppliers": "Meine Lieferanten"
   },
   "yesDelete": "Ja, löschen",
@@ -30,5 +31,11 @@
   "cancelButton": "Abbrechen",
   "calendar": {
     "today": "Heute"
+  },
+  "contacts": {
+    "oneOrMoreContactsHasInvalidEmail": "Eine oder mehrere E-Mail-Adressen sind ungültig"
+  },
+  "ordersGrid": {
+    "saveOrderQuantityUpdateFailed": "Neuberechnung der bearbeiteten Artikelwerte fehlgeschlagen"
   }
 }

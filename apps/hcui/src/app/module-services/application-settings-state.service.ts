@@ -2,13 +2,13 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
-import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
+import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ApplicationSettingsApiService extends AppSettingsStateService {
   featureFlagsLoaded$: Observable<boolean>;
@@ -20,6 +20,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   isSwissRegion$: Observable<boolean>;
   appUserRoutePath$: Observable<string> = of('projects');
   applicationId$: Observable<string>;
+  improveIndustrySelectionEnabled$: Observable<boolean>;
 
   constructor(
     private customerFacade: CustomerFacade,
@@ -36,6 +37,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.applicationId$ = of(environment.applicationId);
+    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ImproveIndustrySelection));
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {

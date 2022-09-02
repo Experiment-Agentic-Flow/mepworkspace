@@ -1,12 +1,11 @@
-import { waitForAsync, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
-
-import { ApierrorComponent } from './apierror.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Store } from '@ngrx/store';
-import { Routes, Router } from '@angular/router';
 import { Component } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
+import { ApierrorComponent } from './apierror.component';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -15,19 +14,21 @@ describe('ApierrorComponent', () => {
   let subject: ApierrorComponent;
   let fixture: ComponentFixture<ApierrorComponent>;
 
-  beforeEach(waitForAsync(() => {
-    const routes: Routes = [{ path: 'estimates', component: FakeComponent }];
+  beforeEach(
+    waitForAsync(() => {
+      const routes: Routes = [{ path: 'estimates', component: FakeComponent }];
 
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule],
-      declarations: [ApierrorComponent, FakeComponent],
-      providers: [
-        { provide: Store, useFactory: () => ({ select() {} }) },
-        { provide: MepAuthenticateFacade, useFactory: () => ({ logout() {} }) },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
-    }).compileComponents();
-  }));
+      TestBed.configureTestingModule({
+        imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule],
+        declarations: [ApierrorComponent, FakeComponent],
+        providers: [
+          { provide: Store, useFactory: () => ({ select: () => {} }) },
+          { provide: MepAuthenticateFacade, useFactory: () => ({ logout: () => {} }) },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ApierrorComponent);

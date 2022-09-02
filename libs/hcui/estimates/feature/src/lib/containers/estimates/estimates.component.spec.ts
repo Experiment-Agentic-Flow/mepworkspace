@@ -3,7 +3,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -12,6 +12,7 @@ import { Store, StoreModule } from 'node_modules/@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 class MockRouter {
   public navigate() {}
@@ -33,7 +34,7 @@ describe('EstimatesComponent', () => {
           return of();
         },
         loadThumbNails(a) {},
-        clearSelectedEstimate() {}
+        clearSelectedEstimate() {},
       };
 
       const activatedRouteMock = <any>{
@@ -75,7 +76,7 @@ describe('EstimatesComponent', () => {
 
   it('should display the estimates list view when user is authenticated', () => {
     const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id' }]));
+    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id' } as Estimate]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
     const stateServiceStub = TestBed.inject(StateService);

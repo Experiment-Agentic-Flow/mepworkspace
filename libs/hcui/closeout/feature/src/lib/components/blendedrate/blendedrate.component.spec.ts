@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { BlendedrateComponent } from './blendedrate.component';
-import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
@@ -242,13 +242,6 @@ describe('BlendedrateComponent', () => {
         expect(column.alignment).toEqual('left');
       });
     });
-  });
-
-  describe('ngAfterViewInit', () => {
-    // it('should alignment "Cost" column to the left for UK license', () => {
-    //   expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(4);
-    //   expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("cost", "alignment", 'left');
-    // });
   });
 
   it('ensureValidCost() should call getValidValue() and set cost', () => {

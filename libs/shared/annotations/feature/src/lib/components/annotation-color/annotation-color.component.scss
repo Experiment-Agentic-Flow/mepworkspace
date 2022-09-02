@@ -1,0 +1,31 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.pick-color {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  & > span {
+    padding-bottom: 5px;
+    cursor: default;
+
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 10px;
+    line-height: 15px;
+    color: #252a2e;
+  }
+}
+
+.color-picker-box {
+  width: 35px;
+  height: 35px;
+  border: 1px solid $col_gray_2;
+  color: transparent;
+  cursor: pointer;
+}
+
+:host ::ng-deep .color-picker .preset-area .preset-color {
+  margin: 0.5px !important;
+  border-radius: 0 !important;
+}

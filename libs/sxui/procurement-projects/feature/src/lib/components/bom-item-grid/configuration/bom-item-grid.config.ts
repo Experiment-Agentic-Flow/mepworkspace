@@ -25,10 +25,10 @@ export class BomItemGridConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.itemId,
+      this.columnDefinitions.componentId,
       this.columnDefinitions.manufacturerName,
       this.columnDefinitions.catalogNumber,
-      this.columnDefinitions.itemDescription,
+      this.columnDefinitions.description,
       this.columnDefinitions.commodity,
       this.columnDefinitions.sourcePrice,
       this.columnDefinitions.priceQuantity,

@@ -145,3 +145,43 @@ button.theme-input-icon {
     }
   }
 }
+
+.theme-radio-input-large {
+  margin-bottom: $spacing-02;
+  input[type='radio'] {
+    opacity: 0;
+    position: absolute;
+    + .theme-radio-label {
+      &:before {
+        content: '';
+        border-radius: 100%;
+        border: 2px solid $col_gray_5;
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        margin-right: $spacing-02;
+      }
+      color: $col_trimble_gray;
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+      display: flex;
+      align-items: center;
+    }
+    &:checked {
+      + .theme-radio-label {
+        &:before {
+          background-color: $col_trimble_blue_mid;
+          border: 2px solid $col_trimble_blue_mid;
+          box-shadow: inset 0 0 0 2px $col_white;
+        }
+      }
+    }
+    &:not(:checked):hover {
+      + .theme-radio-label {
+        &:before {
+          border: 2px solid $col_gray_8;
+        }
+      }
+    }
+  }
+}

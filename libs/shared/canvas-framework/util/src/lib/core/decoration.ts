@@ -65,19 +65,19 @@ export default class Decoration {
     return textDecoration;
   }
 
-  static drawLink(text: string, options: any) {
+  static drawLink(options: any) {
     var properties = $.extend({}, Decoration.getDefaultOptions(), options);
-
     properties.specialType = DecorationSpecialTypes.linkDecoration;
-
-    properties.fontFamily = 'WebDings';
-    properties.fontSize = 20;
-    properties.fill = '#FFBE00';
-    properties.backgroundColor = 'rgba(0, 0, 0, 0)';
     properties.supportHover= true;
+    properties.fill = '#FFBE00';
+    properties.stroke = '#FFBE00';
+    properties.strokeWidth = 2;
+    properties.offset = 10;
+    properties.originX = 'center';
+    properties.originY = 'center';
 
-    var linkDecoration = new fabric.Text(text, properties);
-    return linkDecoration;
+    const path = `M ${ options.position === 'left' ? 31 : 45} 30 L 38 23 L 38 38 z`;
+    return new fabric.Path(path, properties);
   }
 
   static drawCrossPoint(x: number, y: number, radius: number, style: any) {

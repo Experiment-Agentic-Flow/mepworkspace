@@ -12,7 +12,7 @@ import { PriceLaborUnitCellTemplateComponent } from './components/templates/pric
 import { windowProvider, WindowToken } from './window';
 import { QuantityCellTemplateComponent } from './components/templates/quantity-cell-template.component';
 import { FormsModule } from '@angular/forms';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SourceCellTemplateComponent } from './components/templates/source-cell-template.component';
 import { MeasureTypeCellTemplateComponent } from './components/templates/measure-type-cell-template.component';
 import { SizeEditCellTemplateComponent } from './components/templates/size-edit-cell-template/size-edit-cell-template.component';
@@ -32,7 +32,7 @@ import { ReplaceSizeHeaderCellTemplateComponent } from './components/templates/r
     AngularSvgIconModule,
     NgbTooltipModule,
     FormsModule,
-    HcuiSharedUiModule,
+    HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [

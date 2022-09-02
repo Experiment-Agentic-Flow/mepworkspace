@@ -22,7 +22,7 @@ describe('AnnotationDetailsComponent', () => {
   };
 
   const annotationsFacadeStub: AnnotationsFacade = <any>{
-    annotationType$: of(),
+    annotationGroupType$: of(),
     selectedAnnotationGroup$: of(),
     annotationCount$: of(),
     selectedAnnotationSegmentsCount$: of(),
@@ -297,13 +297,13 @@ describe('AnnotationDetailsComponent', () => {
 
   it('annotationType$ should return type of the annotation', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationType$ = of('rectangleWorkspace');
+    annotationsFacade.annotationGroupType$ = of('rectangleWorkspace');
 
     const fixture = TestBed.createComponent(AnnotationDetailsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    annotationsFacade.annotationType$.subscribe((data) => {
+    annotationsFacade.annotationGroupType$.subscribe((data) => {
       expect(component.annotationType).toEqual(data);
     });
   });
@@ -500,6 +500,34 @@ describe('AnnotationDetailsComponent', () => {
         const canDisplay = component.canDisplayAreaAndPerimeter();
 
         expect(canDisplay).toBeFalsy();
+      });
+    });
+  });
+
+  describe('canShowAnnotationBadge', () => {
+    [
+      AnnotationsConstants.GROUP_TYPE.connectedLine,
+      AnnotationsConstants.GROUP_TYPE.searchResults,
+      AnnotationsConstants.GROUP_TYPE.pointGroup,
+      AnnotationsConstants.GROUP_TYPE.areaAnnotation,
+    ].forEach((groupType) => {
+      it(`should return true if groupType is '${groupType}'`, () => {
+        component.annotationType = groupType;
+        const canShowAnnotationBadge = component.canShowAnnotationBadge;
+
+        expect(canShowAnnotationBadge).toBeTruthy();
+      });
+    });
+
+    [
+      AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      AnnotationsConstants.GROUP_TYPE.highlighter,
+    ].forEach((groupType) => {
+      it(`should return false if groupType is '${groupType}'`, () => {
+        component.annotationType = groupType;
+        const canShowAnnotationBadge = component.canShowAnnotationBadge;
+
+        expect(canShowAnnotationBadge).toBeFalsy();
       });
     });
   });

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { fabric } from 'fabric';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationSerializer } from './annotation.serializer';
+import { StateService } from './application-services/state-service';
 import { AnnotationObjectStyler } from './canvas/annotation.object.styler';
 import ObjectValidator from './object.validator';
 
@@ -11,7 +12,8 @@ import ObjectValidator from './object.validator';
 export class AnnotationObjectLoader {
   constructor(
     private annotationObjectStyler: AnnotationObjectStyler,
-    private annotationSerializer: AnnotationSerializer
+    private annotationSerializer: AnnotationSerializer,
+    private stateService: StateService,
   ) {}
 
   /**
@@ -73,7 +75,7 @@ export class AnnotationObjectLoader {
       }
     });
 
-    const symbolPointIdsToLoad = new Set();
+    const symbolPointIdsToLoad = new Set<string>();
 
     const result = [];
 
@@ -99,7 +101,7 @@ export class AnnotationObjectLoader {
       }
     });
 
-    const loadSymbolPoints = Promise.resolve();
+    const loadSymbolPoints = this.stateService.cacheSymbolPoints([...symbolPointIdsToLoad]);
     await loadSymbolPoints;
 
     return result;

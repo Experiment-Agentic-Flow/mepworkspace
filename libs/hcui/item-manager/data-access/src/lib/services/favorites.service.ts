@@ -39,6 +39,9 @@ export class FavoritesService {
       case 'discovery-na-electrical':
         this.createDiscoveryNAElectricalFavoriteItem(favoriteId, searchItem.data, sortOrder);
         break;
+      case 'assembly-library':
+        this.createAssemblyLibraryFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        break;
     }
   }
 
@@ -148,14 +151,29 @@ export class FavoritesService {
     this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
   }
 
+  private createAssemblyLibraryFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
+    const favoriteListItem: FavoriteItemViewModel = <any>{
+      sourceId: searchItemData.assemblyId,
+      source: Catalog.AssemblyLibrary,
+      sortOrder: sortOrder,
+      description: searchItemData.name,
+      manufacturer: '',
+      catalogNumber: '',
+      itemType: searchItemData.assemblyType,
+      size: '',
+    };
+
+    this.itemManagerFacade.addFavoriteListItem(favoriteId, favoriteListItem);
+  }
+
   private createDiscoveryNAElectricalFavoriteItem(favoriteId: string, searchItemData: any, sortOrder: number) {
     const favoriteListItem: FavoriteItemViewModel = <any>{
-      sourceId: searchItemData.fittingEntryID,
+      sourceId: searchItemData.id,
       source: Catalog.TopazNaElectrical,
       sortOrder: sortOrder,
-      description: searchItemData.longDescription,
+      description: searchItemData.itemDescription,
       manufacturer: searchItemData.manufacturerName,
-      catalogNumber: searchItemData.usCatalogueNumber,
+      catalogNumber: searchItemData.catalogNumber,
       itemType: searchItemData.itemType,
       size: searchItemData.size,
     };

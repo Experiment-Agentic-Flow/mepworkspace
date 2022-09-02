@@ -7,8 +7,12 @@
 
       <div id="annotation-content">
           <div class="row">
-              <div class="annotation-type" [ngClass]="annotationCount ? 'col-4' : 'col'" *ngIf="!!annotationType">
-                  <span>{{ t(annotationType) }}</span>
+              <div class="annotation-type" [ngClass]="annotationCount ? 'col-5' : 'col'" *ngIf="!!annotationType">
+                <span>{{ t(annotationType) }}</span>
+                <span class="annotation-badge" [ngClass]="annotationGroupDetails.estimateLineItemId ? 'linked-item' : 'unlinked-item'"
+                  *ngIf="canShowAnnotationBadge">{{annotationGroupDetails.estimateLineItemId ? t('linked'):
+                  t('unlinked')}}
+                </span>
               </div>
               <div class="annotation-details col" *ngIf="annotationCount && !selectedAnnotationSegment">
                   <input type="checkbox" class="include-in-checkbox" [(ngModel)]="includeInCount"

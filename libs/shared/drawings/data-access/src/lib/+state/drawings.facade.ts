@@ -1,48 +1,54 @@
 import { Injectable } from '@angular/core';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Drawing, Legend, StatusType, UploadRequest } from '@hcworkspace/shared/drawings/model';
 import { Store } from '@ngrx/store';
-import { drawingsQuery } from './drawings.selectors';
+import { map, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
+import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
-  LoadDrawings,
-  ConvertDrawing,
-  SelectDrawing,
   ClearSelectedDrawing,
+  ClearSelectedDrawingIds,
+  DeleteDrawing,
+  DeleteDrawings,
+  DownloadDrawings,
   EditDrawingName,
+  EditDrawingOrder,
+  EditDrawingRotation,
+  EditDrawingScale,
+  EditDrawingStatus,
+  EditMultipleDrawingsScale,
+  GetDrawingsWithAnnotations,
+  LoadDrawings,
   LoadDrawingScales,
+  NextDrawing,
+  PreviousDrawing,
+  SelectPreviouslySelectedDrawing,
+  QueryUploadedDrawings,
+  RefreshDrawings,
+  RequestUploadDrawingBatch,
+  RestoreDrawing,
+  SaveCalibratedDrawingScale,
+  SaveDocumentToConvert,
+  SaveLegend,
+  SelectDrawing,
+  SelectDrawingIds,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
-  EditDrawingScale,
-  DeleteDrawing,
-  EditDrawingOrder,
-  SaveCalibratedDrawingScale,
-  EditDrawingRotation,
-  QueryUploadedDrawings,
-  RequestUploadDrawingBatch,
-  SelectDrawingIds,
-  ClearSelectedDrawingIds,
-  EditDrawingStatus,
-  GetDrawingsWithAnnotations,
-  DeleteDrawings,
-  EditMultipleDrawingsScale,
-  SaveDocumentToConvert,
+  SelectNextSelectedDrawing, 
+  SortDrawings,
   SwapDrawings,
 } from './drawings.actions';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../application-services/state.service';
-import { UploadRequest, StatusType } from '@hcworkspace/shared/drawings/model';
-import { TrimbleConversionService } from '../services/trimble-conversion.service';
-import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
+import { drawingsQuery } from './drawings.selectors';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DrawingsFacade {
   constructor(
     private trimbleConversionService: TrimbleConversionService,
     private store: Store<any>,
-    private stateService: StateService,
-  ) {
-  }
+    private stateService: StateService
+  ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
 
@@ -94,6 +100,8 @@ export class DrawingsFacade {
 
   isLoadDrawingsWithAnnotationsSuccess$ = this.store.select(drawingsQuery.getLoadDrawingsWithAnnotationsSuccess);
 
+  activeSort$ = this.store.select(drawingsQuery.getActiveSort);
+
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: File[], estimateId: string) {
     return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId) => {
@@ -105,6 +113,10 @@ export class DrawingsFacade {
     this.store.dispatch(new LoadDrawings(estimateId));
   }
 
+  refreshDrawings(estimateId: string) {
+    this.store.dispatch(new RefreshDrawings(estimateId));
+  }
+
   loadAllScales() {
     this.store.dispatch(new LoadDrawingScales());
   }
@@ -112,11 +124,6 @@ export class DrawingsFacade {
   /** Begin conversion via Trimble.Conversion */
   saveDocumentToConvert(fileName: string, estimateId: string, drawingId: string) {
     this.store.dispatch(new SaveDocumentToConvert(fileName, estimateId, drawingId));
-  }
-
-  /** Begin conversion via MEP.Conversion */
-  convertDrawing(convertId: string, filename: string, estimateId, userId: string) {
-    this.store.dispatch(new ConvertDrawing(convertId, filename, estimateId, userId));
   }
 
   selectDrawing(drawingId: string) {
@@ -133,6 +140,22 @@ export class DrawingsFacade {
 
   deleteDrawings(drawingIds: string[]) {
     this.store.dispatch(new DeleteDrawings(drawingIds));
+  }
+
+  nextDrawing() {
+    this.store.dispatch(new NextDrawing());
+  }
+
+  previousDrawing() {
+    this.store.dispatch(new PreviousDrawing());
+  }
+
+  selectPreviouslySelectedDrawing() {
+    this.store.dispatch(new SelectPreviouslySelectedDrawing());
+  }
+
+  selectNextSelectedDrawing() {
+    this.store.dispatch(new SelectNextSelectedDrawing());
   }
 
   editDrawingName(drawingId: string, newName: string, oldName: string) {
@@ -175,6 +198,10 @@ export class DrawingsFacade {
     this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
   }
 
+  saveLegend(drawingId: string, legend: Legend) {
+    this.store.dispatch(new SaveLegend(drawingId, legend));
+  }
+
   /** Conversion Serverless upload */
   uploadDrawingBatch(request: UploadRequest) {
     this.store.dispatch(new RequestUploadDrawingBatch(request));
@@ -194,5 +221,17 @@ export class DrawingsFacade {
   }
   getDrawingsWithAnnotations(estimateId: string) {
     this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
+  }
+
+  downloadDrawings(drawingIds: string[], estimateName: string){
+    this.store.dispatch(new DownloadDrawings(drawingIds, estimateName));
+  }
+
+  restoreDrawing(drawingId: string) {
+    this.store.dispatch(new RestoreDrawing(drawingId));
+  }
+
+  sortDrawings(sortBy: keyof Drawing, sortOrder: 'asc' | 'desc') {
+    this.store.dispatch(new SortDrawings(sortBy, sortOrder));
   }
 }

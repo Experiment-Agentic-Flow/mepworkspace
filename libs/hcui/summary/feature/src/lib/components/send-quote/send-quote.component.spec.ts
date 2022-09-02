@@ -767,25 +767,6 @@ describe('SendQuoteComponent', () => {
     expect(summarySpy).toHaveBeenCalledTimes(1);
   });
 
-  it('addCustomEmailOnlyContactTag should return a contact object which contains just an id and an email with identical values', () => {
-    const expectedContact: Contact = {
-      id: 'mike.ralph@trimble.com',
-      email: 'mike.ralph@trimble.com',
-      phoneNumber: '',
-      firstName: '',
-      lastName: '',
-      company: '',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
-    expect(emailOnlyContact).toEqual(expectedContact);
-  });
-
   describe('ngOnDestroy', () => {
     it('should set alive flag to false', () => {
       component.alive = true;

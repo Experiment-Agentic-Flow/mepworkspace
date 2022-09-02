@@ -1,4 +1,5 @@
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
 
 export default class Config {
   /**
@@ -15,9 +16,19 @@ export default class Config {
   static DECIMALS = 2;
   static SCALEMULTIPLIER = 1;
   static PANSTEP = 25;
-  static RASTER_IMAGE_DPI = 150 // assuming PNG image used for pattern search uses this DPI
+
+  static readonly PNG_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
+  static readonly SVG_IMAGE_DPI = 96;
 
   static DRAWINGSCALE: Scale = Config.getDefaultScale();
+
+  static isIsoScale(scaleId: string): boolean {
+    return [ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID].includes(scaleId);
+  }
+
+  static isValidScale(scale: Scale): boolean {
+    return Config.isIsoScale(scale.id) || scale.scaleType !== ScaleType.NoScale;
+  }
 
   static ELEVATION_INDICATOR = {
     above: [0, 0],
@@ -27,7 +38,6 @@ export default class Config {
   static snapAngles = [0, 45, 90, 135, 180, 225, 270, 315, 360];
   static showAdderAndElevation = true;
   static renderShadows = true;
-
 
   static showSegmentLength = true;
   static showPointText = true;
