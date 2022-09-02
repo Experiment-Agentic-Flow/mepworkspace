@@ -12,7 +12,8 @@ import {
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
-import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { DRAFT, EstimateStatus, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 import { ProjectModel } from '@hcworkspace/shared/projects/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';

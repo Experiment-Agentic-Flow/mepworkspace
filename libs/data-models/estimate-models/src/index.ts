@@ -13,10 +13,6 @@ export * from './lib/models/catalog';
 
 export * from './lib/models/thumbnail-model';
 
-export * from './lib/models/takeoff/takeoff-delete';
-export * from './lib/models/takeoff/takeoff-model';
-export * from './lib/models/takeoff/takeoffObjects';
-
 export * from './lib/models/discriminator.model';
 
 export * from './lib/models/product.model';

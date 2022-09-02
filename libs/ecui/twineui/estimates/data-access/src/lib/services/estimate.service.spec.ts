@@ -7,8 +7,9 @@ import { EstimateService } from './estimate.service';
 import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
 import { of } from 'rxjs';
 import { Currency } from '@hcworkspace/ecui/utils-common';
-import { LaborUnits, PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem, EstimateStatus, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 
 const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
