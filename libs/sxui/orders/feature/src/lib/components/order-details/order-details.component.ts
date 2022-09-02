@@ -21,7 +21,7 @@ export class OrderDetailsComponent implements OnInit {
   @Output() detailsChanged = new EventEmitter();
   @Output() statusChanged = new EventEmitter<OrderStatusEnum>();
   @Output() emailToSupplierCheckChanged = new EventEmitter<boolean>();
-  @Output() requiredDetailsValidationChanged = new EventEmitter<boolean>();
+  @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
 
   contacts$ = of([]);
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
@@ -77,11 +77,11 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onStatusChanged(event) {
-    this.forceRevalidation();
+    this.validate();
     this.statusChanged.emit(this.order.status);
   }
 
-  private forceRevalidation() {
+  private validate() {
     this.contactEmailsControl.updateValueAndValidity();
     this.requiredByDateControl.updateValueAndValidity();
     this.shippingAddressControl.updateValueAndValidity();
@@ -95,14 +95,14 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onIsEmailToSupplierCheckChange(event) {
-    this.forceRevalidation();
+    this.contactEmailsControl.updateValueAndValidity();
     this.emailToSupplierCheckChanged.emit(event.value);
   }
 
   whitespaceValidator(control: AbstractControl) {
     const value = control?.value?.toString() || '';
     const isEmpty = value.trim() === '';
-    return isEmpty ? { whitespace: true } : null;
+    return isEmpty && this.order.status !== OrderStatusEnum.Draft ? { whitespace: true } : null;
   }
 
   contactEmailsValidator(control: AbstractControl) {
@@ -142,17 +142,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private setupOrderForm() {
-    const orderStatusConditionalValidator = (validator: (control: AbstractControl) => ValidationErrors | null) => {
-      return (control: AbstractControl) => {
-        if(!this.orderStatus || this.orderStatus === OrderStatusEnum.Draft) {
-          return null;
-        }
-        else {
-          return validator(control); 
-        }
-      }
-    }
-
+    
     this.orderForm = this.formBuilder.group({
       status: null,
       isEmailToSupplier: false,
@@ -183,7 +173,7 @@ export class OrderDetailsComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.requiredDetailsValidationChanged.emit(this.orderForm.valid);
+        this.validationChanged.emit({ isFormValid: this.orderForm.valid });
       });
   }
 

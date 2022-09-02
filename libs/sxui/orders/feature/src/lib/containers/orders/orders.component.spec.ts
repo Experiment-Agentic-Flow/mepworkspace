@@ -484,13 +484,13 @@ describe('OrdersComponent', () => {
       it('onOrderEmailToSupplierCheckChanged event should change isEmailToSupplierCheckValid$', () => {
         component.onOrderEmailToSupplierCheckChanged(true);
 
-        expect(component.isEmailToSupplierCheckValid$.value).toEqual(true);
+        expect(component.isEmailToSupplierChecked$.value).toEqual(true);
       });
 
       it('onOrderRequiredDetailsValidationChanged event should change areRequiredOrderDetailsValid$', () => {
         component.onOrderRequiredDetailsValidationChanged(true);
 
-        expect(component.areRequiredOrderDetailsValid$.value).toEqual(true);
+        expect(component.isOrderDetailValid$.value).toEqual(true);
       });
 
       it('onOrderLineQuantityValidationChanged event should change isUserModifiedOrderLineQuantityValid$', () => {
@@ -516,8 +516,8 @@ describe('OrdersComponent', () => {
           sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
 
           orderLinesSubject.next(validOrderLines);
-          component.isEmailToSupplierCheckValid$.next(true);
-          component.areRequiredOrderDetailsValid$.next(true);
+          component.isEmailToSupplierChecked$.next(true);
+          component.isOrderDetailValid$.next(true);
           component.isUserModifiedOrderLineQuantityValid$.next(true);
           component.ngOnInit();
 
@@ -546,8 +546,8 @@ describe('OrdersComponent', () => {
           sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
 
           orderLinesSubject.next(validOrderLines);
-          component.isEmailToSupplierCheckValid$.next(false);
-          component.areRequiredOrderDetailsValid$.next(true);
+          component.isEmailToSupplierChecked$.next(false);
+          component.isOrderDetailValid$.next(true);
           component.isUserModifiedOrderLineQuantityValid$.next(true);
           component.ngOnInit();
 
@@ -576,8 +576,8 @@ describe('OrdersComponent', () => {
           sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
 
           orderLinesSubject.next(validOrderLines);
-          component.isEmailToSupplierCheckValid$.next(true);
-          component.areRequiredOrderDetailsValid$.next(false);
+          component.isEmailToSupplierChecked$.next(true);
+          component.isOrderDetailValid$.next(false);
           component.isUserModifiedOrderLineQuantityValid$.next(true);
           component.ngOnInit();
 
@@ -606,8 +606,8 @@ describe('OrdersComponent', () => {
           sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
 
           orderLinesSubject.next(invalidOrderLines);
-          component.isEmailToSupplierCheckValid$.next(true);
-          component.areRequiredOrderDetailsValid$.next(true);
+          component.isEmailToSupplierChecked$.next(true);
+          component.isOrderDetailValid$.next(true);
           component.isUserModifiedOrderLineQuantityValid$.next(false);
           component.ngOnInit();
 

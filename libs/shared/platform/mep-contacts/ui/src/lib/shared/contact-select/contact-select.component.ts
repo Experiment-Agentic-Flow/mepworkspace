@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -61,6 +61,13 @@ export class ContactSelectComponent implements OnInit {
         this.customRequiredValidator.bind(this),
       ]),
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if(this.contactSelectForm && changes.isRequired) {
+      this.showRequiredValidatorError = !this.contactSelectForm.pristine;
+      this.contactSelectForm.get('selectedContactsFormControl').updateValueAndValidity();
+    }
   }
 
   onContactSelectorFooterOut() {
