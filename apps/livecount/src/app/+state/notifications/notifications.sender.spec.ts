@@ -96,6 +96,28 @@ describe('NotificationsSender', () => {
       expect(sendMessage).not.toHaveBeenCalled();
     });
 
+    it('should NOT send "setDrawingActive" if NO drawing is selected', () => {
+      const selectedIdSubject = new Subject<string>();
+      drawingsFacade.selectedId$ = selectedIdSubject;
+
+      notificationsSender.initialize(sendMessage);
+      expect(sendMessage).not.toHaveBeenCalled();
+
+      selectedIdSubject.next(null);
+      expect(sendMessage).not.toHaveBeenCalled();
+
+      sendMessage.calls.reset();
+      selectedIdSubject.next('drawing-id2');
+      expect(sendMessage).toHaveBeenCalledWith({
+        action: NOTIFICATION_COMMANDS.setDrawingActive,
+        actionParams: { drawingId: 'drawing-id2' },
+      });
+
+      sendMessage.calls.reset();
+      selectedIdSubject.next(null);
+      expect(sendMessage).not.toHaveBeenCalled();
+    });
+
     it('should send "cancelTakeoff" signalR message on cancel run', () => {
       const cancelRunSubject = new Subject<boolean>();
       activeCanvasService.cancelRun$ = cancelRunSubject;
