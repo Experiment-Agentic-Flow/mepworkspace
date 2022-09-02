@@ -223,7 +223,7 @@ describe('OrderDetailsComponent', () => {
 
   describe(' - Non Digital order - ', () => {
     [{ isDigital: false }, { isDigital: undefined }, { isDigital: null }].forEach((data) => {
-      it('Email order supplier checkbox details should be available', async () => {
+      it('Email order supplier checkbox details should be available', () => {
         const orderSubject = new Subject<OrderViewModel>();
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = orderSubject.asObservable();
