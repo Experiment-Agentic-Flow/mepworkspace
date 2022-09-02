@@ -189,17 +189,17 @@ export class AssembliesEffects {
       concatMap((action) => {
         return this.assetManagerService.deleteItem(action.id).pipe(
           map((result) => {
-            if (result) {
-              this.toastService.success(
-                this.translocoService.translate('assemblies.assemblyDetailsGrid.successDeleteItem')
-              );
-              return AssembliesActions.deleteAssemblyItemSuccess({ id: action.id });
-            } else {
-              this.toastService.error(
-                this.translocoService.translate('assemblies.assemblyDetailsGrid.failureDeleteItem')
-              );
-              return AssembliesActions.deleteAssemblyItemFailure({ error: 'failureDeleteItem' });
-            }
+            //if (result) {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assemblyDetailsGrid.successDeleteItem')
+            );
+            return AssembliesActions.deleteAssemblyItemSuccess({ id: action.id });
+            // } else {
+            //   this.toastService.error(
+            //     this.translocoService.translate('assemblies.assemblyDetailsGrid.failureDeleteItem')
+            //   );
+            //   return AssembliesActions.deleteAssemblyItemFailure({ error: 'failureDeleteItem' });
+            // }
           }),
           catchError((error) => {
             this.toastService.error(
