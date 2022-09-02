@@ -3813,6 +3813,21 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(contentElement.style.padding).toEqual(parameter.result);
       });
     });
+
+    it('it should set the overflow visible for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+      const contentElement = { style: { padding: undefined }, parentElement: { style: { overflow: undefined } } };
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'autoCountSearchPatternPopup' },
+      };
+
+      popup.onContentReady.emit(args);
+
+      expect(contentElement.parentElement.style.overflow).toEqual('visible');
+      expect(contentElement.style.padding).toEqual('0');
+    });
   });
 
   describe('onReviewOnDrawing', () => {
