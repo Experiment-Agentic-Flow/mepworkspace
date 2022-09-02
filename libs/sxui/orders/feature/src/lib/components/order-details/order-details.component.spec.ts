@@ -223,7 +223,7 @@ describe('OrderDetailsComponent', () => {
 
   describe(' - Non Digital order - ', () => {
     [{ isDigital: false }, { isDigital: undefined }, { isDigital: null }].forEach((data) => {
-      it('Email order supplier checkbox details should be available', async () => {
+      it('Email order supplier checkbox details should be available', () => {
         const orderSubject = new Subject<OrderViewModel>();
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.order$ = orderSubject.asObservable();
@@ -254,9 +254,7 @@ describe('OrderDetailsComponent', () => {
         expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeDefined();
         expect(fixture.debugElement.query(By.css('#email-order-to-supplier-text'))).toBeDefined();
       });
-    });
 
-    [{ isDigital: false }, { isDigital: undefined }, { isDigital: null }].forEach((data) => {
       it('Contacts selector should be available', () => {
         const orderSubject = new Subject<OrderViewModel>();
         const ordersFacade = TestBed.inject(OrdersFacade);
@@ -289,6 +287,7 @@ describe('OrderDetailsComponent', () => {
         expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeDefined();
       });
     });
+
   });
 
   describe(' - Digital order - ', () => {
