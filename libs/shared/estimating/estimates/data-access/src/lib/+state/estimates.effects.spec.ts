@@ -8,7 +8,8 @@ import { hot, cold } from 'jasmine-marbles';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 
-import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 

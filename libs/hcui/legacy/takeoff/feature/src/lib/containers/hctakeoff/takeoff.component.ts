@@ -3,10 +3,8 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/
 import { Router } from '@angular/router';
 import {
   AuditTrailRecord,
-  Scale,
-  ScaleType,
   TakeoffViewModel,
-} from '@hcworkspace/data-models/estimate-models';
+} from '@hcworkspace/hcui/old-takeoff/model';
 import { SettingsService, StateService, TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
@@ -27,6 +25,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { InstructionsService } from '../../services/instructions.service';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-takeoff',

@@ -28,7 +28,7 @@ import {
   RunIncludes,
   TakeoffDeleteRequest,
   UniqueTakeoffs,
-} from '@hcworkspace/data-models/estimate-models';
+} from '@hcworkspace/hcui/old-takeoff/model';
 import { CanvasCommand, CanvasObject } from '@hcworkspace/shared/canvas-framework/model';
 import { TakeoffState } from './takeoff.reducer';
 

@@ -32,7 +32,7 @@ import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/drawing
 import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
-import { Catalog, LaborUnits, Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
@@ -50,6 +50,7 @@ import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hc
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
+import { LaborUnits } from '@hcworkspace/hcui/old-takeoff/model';
 
 @Injectable()
 export class OrchestrationEffects {

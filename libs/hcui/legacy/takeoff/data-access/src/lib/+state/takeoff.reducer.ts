@@ -5,7 +5,7 @@ import {
   TakeoffViewModel,
   CustomSize,
   UniqueTakeoffs,
-} from '@hcworkspace/data-models/estimate-models';
+} from '@hcworkspace/hcui/old-takeoff/model';
 import { CanvasCommand, CanvasObject } from '@hcworkspace/shared/canvas-framework/model';
 
 export const TAKEOFF_FEATURE_KEY = 'takeoff';

@@ -1,4 +1,4 @@
-import { LaborUnits } from "@hcworkspace/data-models/estimate-models";
+import { LaborUnits } from "@hcworkspace/hcui/old-takeoff/model";
 
 export interface AuditView {
   id: string;

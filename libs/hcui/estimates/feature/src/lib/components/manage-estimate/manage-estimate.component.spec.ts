@@ -10,7 +10,8 @@ import {
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';

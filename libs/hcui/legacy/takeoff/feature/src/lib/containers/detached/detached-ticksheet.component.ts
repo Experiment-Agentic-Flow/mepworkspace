@@ -8,7 +8,7 @@ import { watch } from 'rxjs-watcher';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService, TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { AuditTrailRecord, TakeoffViewModel } from '@hcworkspace/data-models/estimate-models';
+import { AuditTrailRecord, TakeoffViewModel } from '@hcworkspace/hcui/old-takeoff/model';
 import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
