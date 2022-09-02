@@ -1,1 +1,0 @@
-{"version":3,"file":"VRManager.js","sourceRoot":"","sources":["../../../src/Rendering/VRManager.ts"],"names":[],"mappings":"AAAA,OAAO,EAAC,SAAS,EAAC,MAAM,aAAa,CAAC;AAEtC,gCAAgC;AAChC,MAAM,OAAO,SAAS;IAClB,MAAM,CAAC,KAAK,CAAC,aAAa;QACtB,OAAO,SAAS,CAAC,aAAa,EAAE,CAAC;IACrC,CAAC;CACJ"}

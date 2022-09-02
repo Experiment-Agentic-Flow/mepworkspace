@@ -3448,6 +3448,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   show2DTakeoffPopup(variablesList: Variable[]) {
     const sourceInfo = this.get2DTakeoffModelInfo(variablesList);
     const data = { sourceInfo: sourceInfo, translationKeyPath: "estimates.estimate.2DTakeoffPopup.", popupMessage: this.translation.translate("estimates.estimate.2DTakeoffPopup.popupDescription") };
+    this.selectDialogComponent.id = '2d-takeoff-popup';
     this.selectDialogComponent.init(data);
     this.selectModal.show();
   }
@@ -3472,12 +3473,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
     if (modalAdapter) {
       modalAdapter.confirmClicked(event);
+      modalAdapter.hide();
+    } 
+    if (this.selectDialogComponent.id === '2d-takeoff-popup') {
       const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-      const opened = window.open(url, '_blank');
-
-      if (opened) {
-        modalAdapter.hide();
-      }
+      window.open(url, '_blank');
+      this.selectDialogComponent.id = 'cost-center-dialog';
     }
   }
 
