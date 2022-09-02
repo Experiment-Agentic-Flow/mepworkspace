@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AppSettingsStateService } from '@hcworkspace/application-settings';
+import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/feature';
 import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -22,6 +23,9 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   appUserRoutePath$: Observable<string> = of('projects');
   applicationId$: Observable<string>;
   improveIndustrySelectionEnabled$: Observable<boolean>;
+
+  selectedCustomer$: Observable<Customer>;
+  license$: Observable<TrimbleLicense>;
 
   constructor(
     private customerFacade: CustomerFacade,

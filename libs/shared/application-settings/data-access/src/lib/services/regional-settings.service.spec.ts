@@ -3,7 +3,7 @@ import { RegionalSettingsService } from './regional-settings.service';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { USSettings, CASettings, Region, EUSettings, ApplicationType } from '@hcworkspace/data-models/estimate-models';
-import { AppSettingsStateService } from '@hcworkspace/application-settings';
+import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/feature';
 
 describe('RegionalSettingsService', () => {
   beforeEach(() => {
