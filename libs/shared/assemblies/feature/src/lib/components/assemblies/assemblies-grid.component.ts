@@ -52,18 +52,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
     this.setToolbarItems();
   }
 
-  ngAfterViewInit(): void {
-    //https://thewebdev.info/2022/04/13/how-to-fix-viewchild-annotation-returns-undefined-with-angular/
-    this.mepGrids.changes.pipe(take(1)).subscribe((comps: QueryList<MEPGridComponent>) => {
-      this.mepGrid = comps.first;
-      if (this.mepGrid.dxGrid) {
-        this.mepGrid.dxGrid.selectedRowKeys = [this.selectedAssemblyId];
-      } else {
-        console.log('not dxGrid');
-      }
-    });
-  }
-
   ngOnInit(): void {
     this.setupGridOptions();
     this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
@@ -89,6 +77,16 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
           this.assemblyBuilderService.needToRestoreAssembliesSelection(false);
         }
       });
+  }
+
+  ngAfterViewInit(): void {
+    //https://thewebdev.info/2022/04/13/how-to-fix-viewchild-annotation-returns-undefined-with-angular/
+    this.mepGrids.changes.pipe(take(1)).subscribe((comps: QueryList<MEPGridComponent>) => {
+      this.mepGrid = comps.first;
+      if (this.mepGrid.dxGrid) {
+        this.mepGrid.dxGrid.selectedRowKeys = [this.selectedAssemblyId];
+      }
+    });
   }
 
   deleteSelectedAssembly(assemblyToDelete: Assembly) {
