@@ -36,7 +36,6 @@ import {
   DrawingRotationComponent,
   DrawingScaleComponent,
   DrawingSelectComponent,
-  FileUploadComponent,
 } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
@@ -49,7 +48,6 @@ import {
   DxColorBoxModule,
   DxDataGridModule,
   DxDropDownBoxModule,
-  DxFileUploaderModule,
   DxListModule,
   DxPopupModule,
   DxSelectBoxModule,
@@ -313,7 +311,6 @@ describe('TakeoffComponent', () => {
           MockComponent(DrawingSelectComponent),
           DrawingListComponent,
           DrawingListItemComponent,
-          FileUploadComponent,
           DrawingScaleComponent,
           DrawingRotationComponent,
           BusyStubDirective,
@@ -331,7 +328,6 @@ describe('TakeoffComponent', () => {
           DxDataGridModule,
           DxColorBoxModule,
           DxSelectBoxModule,
-          DxFileUploaderModule,
           DxTextBoxModule,
           DxTooltipModule,
           DxDropDownBoxModule,
