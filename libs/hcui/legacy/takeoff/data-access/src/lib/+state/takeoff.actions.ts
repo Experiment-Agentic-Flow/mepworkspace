@@ -5,7 +5,7 @@ import {
   TakeoffDeleteRequest,
   AuditTrailRecord,
   UniqueTakeoffs,
-} from '@hcworkspace/data-models/estimate-models';
+} from '@hcworkspace/hcui/old-takeoff/model';
 import { CanvasCommand, CanvasObject } from '@hcworkspace/shared/canvas-framework/model';
 
 export enum TakeoffActionTypes {

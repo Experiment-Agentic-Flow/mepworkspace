@@ -1,6 +1,7 @@
-import { DiscriminatorIndustry, LaborUnits, PhysicalDrawing, Region } from "@hcworkspace/data-models/estimate-models";
+import { DiscriminatorIndustry, PhysicalDrawing, Region } from "@hcworkspace/data-models/estimate-models";
 import { Currency, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { EstimateStatus, MeasurementSystem, SubJob } from "@hcworkspace/shared/estimating/estimates/model";
+import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 
 // Shared estimate model
 export class SharedEstimate {

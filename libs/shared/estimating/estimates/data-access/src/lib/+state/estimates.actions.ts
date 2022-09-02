@@ -5,7 +5,8 @@ import {
   MeasurementSystem,
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
-import { DiscriminatorIndustry, DrawingView, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
+import {LaborUnits} from '@hcworkspace/hcui/old-takeoff/model';
 
 export const apiErrorEstimates = createAction('[Estimates] API Error Estimates', props<{ error: any }>());
 
