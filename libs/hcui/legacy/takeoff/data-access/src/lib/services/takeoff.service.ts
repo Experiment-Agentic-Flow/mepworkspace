@@ -9,7 +9,7 @@ import {
   TakeoffViewModel,
   RunIncludes,
   UniqueTakeoffs,
-} from '@hcworkspace/hcui/old-takeoff/model';
+} from '@hcworkspace/hcui/legacy/takeoff/model';
 import { StateService } from '../application-services/state.service';
 import { TakeoffConfig } from '../config/takeoff.config';
 

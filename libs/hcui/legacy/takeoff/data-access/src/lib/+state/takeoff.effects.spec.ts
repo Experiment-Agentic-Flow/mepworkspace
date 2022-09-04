@@ -34,7 +34,7 @@ import {
   TakeoffViewModel,
   AuditTrailRecord,
   UniqueTakeoffs,
-} from '@hcworkspace/hcui/old-takeoff/model';
+} from '@hcworkspace/hcui/legacy/takeoff/model';
 import { provideMockStore } from '@ngrx/store/testing';
 import {
   CanvasCommand,
