@@ -1,29 +1,29 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import {
-    Catalog,
-    ContentProvider,
-    Discriminator,
-    DiscriminatorIndustry
-} from '@hcworkspace/data-models/estimate-models';
-import {
-    AssembliesContentProvider,
-    AssemblyFavoritesContentProvider,
-    AssemblyLibraryContentProvider,
-    BuildingDataContentProvider,
-    DiscoveryNAElectricalContentProvider,
-    FavoritesContentProvider,
-    ItemLibraryContentProvider,
-    LuckinsContentProvider,
-    LuckinsIghContentProvider,
-    TopazCaElectricalContentProvider,
-    TopazUsElectricalContentProvider
-} from '@hcworkspace/hcui/content-providers/feature';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
+import { of } from 'rxjs';
+import {
+  Catalog,
+  ContentProvider,
+  Discriminator,
+  DiscriminatorIndustry,
+} from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import {
+  AssembliesContentProvider,
+  AssemblyFavoritesContentProvider,
+  AssemblyLibraryContentProvider,
+  BuildingDataContentProvider,
+  DiscoveryNAElectricalContentProvider,
+  FavoritesContentProvider,
+  ItemLibraryContentProvider,
+  LuckinsContentProvider,
+  LuckinsIghContentProvider,
+  TopazCaElectricalContentProvider,
+  TopazUsElectricalContentProvider,
+} from '@hcworkspace/hcui/content-providers/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
@@ -35,7 +35,7 @@ describe('ContentProviderFactory ', () => {
       featureCraftTableAssembly$: of(false),
     };
     const appSettingsFacadeStub = {
-      companySettings$: of(<any>{}),
+      applicationSettings$: of(<any>{}),
     };
     const luckinsContentProvider = {};
     const luckinsIghContentProvider = {};
@@ -205,7 +205,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.CA });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.CA });
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -231,7 +231,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -257,7 +257,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -354,7 +354,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureImproveFavorites$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.CA });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.CA });
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -392,7 +392,7 @@ describe('ContentProviderFactory ', () => {
       assemblyLibraryContentProvider.providerKey = 'assembly-library';
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -427,7 +427,7 @@ describe('ContentProviderFactory ', () => {
       assemblyLibraryContentProvider.providerKey = 'assembly-library';
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -463,7 +463,7 @@ describe('ContentProviderFactory ', () => {
       assemblyLibraryContentProvider.providerKey = 'assembly-library';
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });

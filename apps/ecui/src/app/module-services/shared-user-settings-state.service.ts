@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { StateService } from '@hcworkspace/shared/user-settings/feature';
-import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
-import { Observable } from 'rxjs';
+import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { Observable, of } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
+import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -60,7 +60,7 @@ export class SharedUserSettingsStateService extends StateService {
     this.isEUContent$ = licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense)
     );
-    this.defaultMeasurementUnits$ = this.applicationSettingsFacade.companySettings$.pipe(
+    this.defaultMeasurementUnits$ = this.applicationSettingsFacade.applicationSettings$.pipe(
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
     this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(

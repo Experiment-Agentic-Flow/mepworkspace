@@ -1,17 +1,17 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { StoreModule } from '@ngrx/store';
-import { NxModule } from '@nrwl/angular';
-import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuProjectsConfig } from './menu-projects-config';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { using } from 'jasmine-test-cases';
+import { ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/shared/application-settings/data-access';
+import { NxModule } from '@nrwl/angular';
+import { StoreModule } from '@ngrx/store';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
+import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 
 const config: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',

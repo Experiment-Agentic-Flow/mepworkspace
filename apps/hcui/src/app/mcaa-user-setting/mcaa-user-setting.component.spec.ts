@@ -1,10 +1,10 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { cold } from 'jasmine-marbles';
@@ -36,7 +36,7 @@ describe('McaaUserSettingComponent', () => {
         },
         {
           provide: ApplicationSettingsFacade,
-          useFactory: () => MockService(ApplicationSettingsFacade, { companySettings$: EMPTY }),
+          useFactory: () => MockService(ApplicationSettingsFacade, { applicationSettings$: EMPTY }),
         },
       ],
     }).compileComponents();
@@ -192,14 +192,14 @@ describe('McaaUserSettingComponent', () => {
       selectedIndustries: [],
     },
   ].forEach(({ featureMCAALabor, industry, showMcaa, featureImproveIndustrySelection, selectedIndustries }) => {
-    it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor}
+    it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor} 
       and featureImproveIndustrySelection is ${featureImproveIndustrySelection} and industry is ${industry}
       and selectedIndustries is ${selectedIndustries}`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureMCAALabor$ = cold('a', { a: featureMCAALabor });
       licenseFacade.featureImproveIndustrySelection$ = cold('a', { a: featureImproveIndustrySelection });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = cold('a', {
+      applicationSettingsFacade.applicationSettings$ = cold('a', {
         a: <any>{ industry: industry, selectedIndustries: selectedIndustries },
       });
 

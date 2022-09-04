@@ -17,6 +17,7 @@ import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestrat
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import * as OrchestrationActions from '../orchestration.actions';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -103,12 +104,16 @@ describe('LoginOrchestrationEffects', () => {
   //   );
   // });
 
-  it('should dispatch GetSession on loadLicenseSuccess action', () => {
+  it('should dispatch GetSession on userHasAcceptedTerms action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+    expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
+  });
 
-    actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({} as any) });
-
-    expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
+  it('should dispatch GetSession on acceptedTermsSuccess action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+    expect(subject.getSession$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
   // it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
@@ -188,7 +193,7 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: CustomerActions.CustomerSelected(customer) });
 
-    expect(subject.getAcceptanceTermsStatus$).toBeObservable(
+    expect(subject.loadLicense$).toBeObservable(
       hot('a', { a: LicenseActions.loadLicense({ customerId: '1234', licenseType: LicenseType.EmsNamed }) })
     );
   });

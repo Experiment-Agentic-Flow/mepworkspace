@@ -25,7 +25,7 @@ import { scopeName } from '../transloco.scope';
   styleUrls: ['./region-selection.component.scss'],
 })
 export class RegionSelectionComponent implements OnInit {
-  applicationSettingsModel: ApplicationSettings = {
+  applicationSettingsModel: ApplicationSettings = <any>{
     region: null,
     industry: null,
     tenant: null,

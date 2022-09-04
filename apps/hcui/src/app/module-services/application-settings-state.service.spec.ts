@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { ApplicationSettingsFacade } from'@hcworkspace/shared/application-settings/data-access';
 import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
-import { hot } from 'jasmine-marbles/es6';
-import { of } from 'rxjs';
 import { ApplicationSettingsApiService } from './application-settings-state.service';
+import { of } from 'rxjs';
+import { hot } from 'jasmine-marbles/es6';
 
 describe('ApplicationSettingsApiService', () => {
   const licenseFacade = <any>{
@@ -13,7 +13,7 @@ describe('ApplicationSettingsApiService', () => {
     isEUContent$: of(),
     isCHLicenseFlag$: of(),
     featureProjects$: of(false),
-    featureFlagData$: of(),
+    featureFlagData$: of()
   };
   const applicationSettingsFacade = <any>{
     companyIndustry$: of(),

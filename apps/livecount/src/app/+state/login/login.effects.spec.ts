@@ -1,18 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ApplicationSettingsError, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 import {
-    GetSession,
-    MepAuthenticateActionTypes,
-    SessionAcquired
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+  applicationSettingsFailure,
+  updateApplicationSettingsLoading,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license/data-access';
+import {
+  GetSession,
+  MepAuthenticateActionTypes,
+  SessionAcquired,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerFacade, LicenseActions, CustomerActions } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
-import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
@@ -187,15 +190,19 @@ describe('LoginEffects', () => {
     actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsFailure });
 
     const subject = TestBed.inject(LoginEffects);
-    expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+    expect(subject.applicationSettingsError$).toBeObservable(
+      hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
+    );
     expectNavigatedTo('apiError');
   });
 
   it('should redirect to api error page on application settings error', () => {
-    actions$ = hot('a', { a: new ApplicationSettingsError('') });
+    actions$ = hot('a', { a: applicationSettingsFailure({ error: '' }) });
 
     const subject = TestBed.inject(LoginEffects);
-    expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+    expect(subject.applicationSettingsError$).toBeObservable(
+      hot('a', { a: updateApplicationSettingsLoading({ isApplicationSettingsPending: false }) })
+    );
     expectNavigatedTo('apiError');
   });
 

@@ -110,6 +110,8 @@ export class AppComponent implements OnInit {
       // });
     }
     this.removeApstrinic();
+    this.modalUrlService.register(['eula','logout']);
+
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
         takeWhile(() => this.alive),
