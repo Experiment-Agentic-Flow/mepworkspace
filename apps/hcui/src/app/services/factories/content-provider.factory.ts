@@ -1,21 +1,30 @@
+import { map, filter, takeUntil } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { Observable, combineLatest, of, Subject } from 'rxjs';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
-    ContentProvider,
-    Discriminator,
-    DiscriminatorIndustry,
-    FavoriteViewModel,
-    Region
+  ContentProvider,
+  Discriminator,
+  DiscriminatorIndustry,
+  FavoriteViewModel,
+  Region,
 } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
-    AssembliesContentProvider, AssemblyFavoritesContentProvider, AssemblyLibraryContentProvider, BuildingDataContentProvider, DiscoveryNAElectricalContentProvider, FavoritesContentProvider, ItemLibraryContentProvider, LuckinsContentProvider,
-    LuckinsIghContentProvider, TopazCaElectricalContentProvider, TopazUsElectricalContentProvider
+  BuildingDataContentProvider,
+  LuckinsContentProvider,
+  LuckinsIghContentProvider,
+  TopazUsElectricalContentProvider,
+  TopazCaElectricalContentProvider,
+  ItemLibraryContentProvider,
+  FavoritesContentProvider,
+  AssemblyFavoritesContentProvider,
+  DiscoveryNAElectricalContentProvider,
+  AssembliesContentProvider,
+  AssemblyLibraryContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { combineLatest, Observable, of, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -61,7 +70,7 @@ export class ContentProviderFactory {
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.isCHLicenseFlag$,
       this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
-      this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
+      this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureTopazDiscovery$,
       this.licenseFacade.featureCraftTableAssembly$,
       this.licenseFacade.featureImproveFavorites$,
@@ -96,7 +105,7 @@ export class ContentProviderFactory {
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.isCHLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-      this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
+      this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureTopazDiscovery$,
       this.licenseFacade.featureCraftTableAssembly$,
     ]).pipe(

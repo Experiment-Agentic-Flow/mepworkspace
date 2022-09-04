@@ -2,10 +2,8 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import {
-  ApplicationSettingsModule,
-  AppSettingsStateService as AppSettingsStateServiceInterface,
-} from '@hcworkspace/application-settings';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import {
   HcuiLegacyContentDataModule,
   StateService as ContentDataStateServiceInterface,
@@ -501,7 +499,7 @@ import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeo
     SharedContactsDataAccessModule.forRoot(contactsConfig),
     SharedSitesFeatureModule,
     SharedSitesDataAccessModule.forRoot(sitesConfig),
-    ApplicationSettingsModule.forRoot(applicationSettingsConfig),
+    SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),

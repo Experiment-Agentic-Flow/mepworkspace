@@ -1,30 +1,59 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { librariesRoutes } from '@hcworkspace/ecui/cost-library/feature';
 import { estimatingRoutes } from '@hcworkspace/ecui/estimates/feature';
-import { WbsComponent, WbsCreateComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
 // For development experimentation.
-import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature';
-import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
-import { EditFormulaComponent, FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
-import { UnitComponent } from '@hcworkspace/ecui/units/feature';
 import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
-import {
-    MepAuthenticateGuard,
-    MepLoginAuthenticateGuard
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license/feature';
-import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { ROUTE_PATHS } from './app.constants';
+import { UnitComponent } from '@hcworkspace/ecui/units/feature';
+import { FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
+import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
+import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
+import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature';
+import {
+  MepAuthenticateGuard,
+  MepLoginAuthenticateGuard,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AccessGuard } from './services/guards/access.guard';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license/feature';
+import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
+import { ROUTE_PATHS } from './app.constants';
+import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 
 const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
 
 const appRoutes: Routes = [
   { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
+  {
+    path: ROUTE_PATHS.LOGOUT,
+    component: LogoutComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.EULA,
+    loadChildren: () =>
+      import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
   { path: ROUTE_PATHS.ACCESS_FORBIDDEN, component: AccessForbiddenComponent },
   { path: '', redirectTo: ROUTE_PATHS.LIBRARIES, pathMatch: 'full' },
   { path: ROUTE_PATHS.LOGIN, component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },

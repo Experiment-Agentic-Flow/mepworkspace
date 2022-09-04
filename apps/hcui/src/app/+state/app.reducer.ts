@@ -1,30 +1,30 @@
-import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
 import { ESTIMATETAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/hcui-license/data-access';
-import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
-import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { MCAA_FEATURE_KEY } from '@hcworkspace/hcui/mcaa/data-access';
-import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
-import {
-    MepAuthenticateActionTypes,
-    MEP_AUTHENTICATE_FEATURE_KEY
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
-import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
-import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/shared/legacy/ipaddress';
-import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/projects/data-access';
-import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
-import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
-import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/user-settings/data-access';
+import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
-import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ngrx/store';
+import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
-import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
+import {
+  MepAuthenticateActionTypes,
+  MEP_AUTHENTICATE_FEATURE_KEY,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MCAA_FEATURE_KEY } from '@hcworkspace/hcui/mcaa/data-access';
+import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
+import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
+import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access';
+import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/shared/legacy/ipaddress';
+import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
+import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
+import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
+import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/projects/data-access';
+import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
+import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;

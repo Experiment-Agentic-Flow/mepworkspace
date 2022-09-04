@@ -29,7 +29,7 @@ describe('LoginOrchestrationEffects', () => {
       navigate: () => {},
     } as any;
     const appSettingsFacadeStub: ApplicationSettingsFacade = {
-      companySettings$: of(),
+      applicationSettings$: of(),
     } as any;
 
     const aptrinsicServiceStub = {

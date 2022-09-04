@@ -4,6 +4,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   envType: 'dev',
+  applicationHome: 'assemblies',
   applicationId: 'livecount-next',
   production: false,
   productId: '7aac7237-b154-4263-85c4-c432e633792e',

@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
-import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
 import { Observable, of } from 'rxjs';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { AppSettingsStateService } from '@hcworkspace/application-settings';
+import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
+import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -34,7 +35,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
     this.productSku$ = this.customerFacade.sku$;
     this.isEUContent$ = this.licenseFacade.isEUContent$;
-    this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
+    this.companyIndustry$ = this.applicationSettingsFacade.industry$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.applicationId$ = of(environment.applicationId);
     this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(

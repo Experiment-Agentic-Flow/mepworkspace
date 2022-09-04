@@ -1,24 +1,24 @@
-import {
-    MepAuthenticateActionTypes,
-    MEP_AUTHENTICATE_FEATURE_KEY
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Action, ActionReducer, MetaReducer, State } from '@ngrx/store';
+import { ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
+import {
+  MepAuthenticateActionTypes,
+  MEP_AUTHENTICATE_FEATURE_KEY,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 // TODO: these libraries shared with hcui are not in a shared scope
-import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license/data-access';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
-import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license/data-access';
-import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
-import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/user-settings/data-access';
+import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
+import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
+import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
+import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
-import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 
 export interface AppState {}
 
