@@ -9,7 +9,7 @@ import {
   TakeoffView,
   TakeoffViewModel,
   UniqueTakeoffs,
-} from '@hcworkspace/hcui/old-takeoff/model';
+} from '@hcworkspace/hcui/legacy/takeoff/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { takeoffQuery } from './takeoff.selectors';
 import { DateutilsService } from '@hcworkspace/shared/legacy/utils-common';

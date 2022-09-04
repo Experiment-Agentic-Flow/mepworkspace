@@ -4,7 +4,7 @@ import { TakeoffService } from './takeoff.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { UniqueTakeoffs } from '@hcworkspace/hcui/old-takeoff/model';
+import { UniqueTakeoffs } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { StateService } from '../application-services/state.service';
 
 describe('TakeoffService', () => {

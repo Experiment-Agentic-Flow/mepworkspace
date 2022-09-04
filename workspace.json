@@ -77,7 +77,6 @@
     "hcui-legacy-takeoff-model": "libs/hcui/legacy/takeoff/model",
     "hcui-mcaa-data-access": "libs/hcui/mcaa/data-access",
     "hcui-mcaa-feature": "libs/hcui/mcaa/feature",
-    "hcui-old-takeoff-model": "libs/hcui/old-takeoff/model",
     "hcui-projects-data-access": "libs/hcui/projects/data-access",
     "hcui-projects-feature": "libs/hcui/projects/feature",
     "hcui-projects-model": "libs/hcui/projects/model",

@@ -43,7 +43,7 @@ import {
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { AuditTrailRecord } from '@hcworkspace/hcui/old-takeoff/model';
+import { AuditTrailRecord } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('TakeoffTicksheetComponent', () => {

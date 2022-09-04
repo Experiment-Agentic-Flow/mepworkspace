@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import {
   AuditTrailRecord,
   TakeoffViewModel,
-} from '@hcworkspace/hcui/old-takeoff/model';
+} from '@hcworkspace/hcui/legacy/takeoff/model';
 import { SettingsService, StateService, TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
