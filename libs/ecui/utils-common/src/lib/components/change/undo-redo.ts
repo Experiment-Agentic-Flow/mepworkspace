@@ -37,7 +37,7 @@ export class UndoRedoStackEntry  {
 class UndoRedoStartBlockStackEntry extends UndoRedoStackEntry {
   level: number;
   constructor (level: number, uiContext: any, changeType: ChangeType, changeMethod: ChangeMethod) {
-      super({typeIdOfRecord: "", idOfRecord:"", changeType: changeType, changeMethod: changeMethod}, uiContext);
+      super({typeIdOfRecord: "", idOfRow:"", idOfRecord:"", changeType: changeType, changeMethod: changeMethod}, uiContext);
       this.level = level;
       //this.blockType = UndoRedoBlockType.StartBlock;
   }
@@ -65,6 +65,7 @@ class UndoRedoEndBlockStackEntry extends UndoRedoStackEntry {
 // NOTE: the rest of these are interfaces, not classes!
 // TODO: Delete them to avoid more names since TrackableChangeXXX do the same job
 export interface UndoableChange {
+    idOfRow: string;
     idOfRecord: string;
     typeIdOfRecord: string;
     changeType: ChangeType;
