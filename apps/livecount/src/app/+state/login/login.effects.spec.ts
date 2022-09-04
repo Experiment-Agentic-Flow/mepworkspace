@@ -12,7 +12,7 @@ import {
   MepAuthenticateActionTypes,
   SessionAcquired,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseActions, CustomerActions } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade, LicenseActions, CustomerActions } from '@hcworkspace/shared/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
