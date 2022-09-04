@@ -2457,7 +2457,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
           if (isLowest && wbsItem.isAlternateActive !== change.checked) {
             updatedWbsItems.push(wbsItem);
-            const tcu = new TrackableChangeUpdate(wbsItem.id, wbsItem.typeId, WbsItem.nameof("isAlternateActive"), wbsItem.isAlternateActive, change.checked);
+            const tcu = new TrackableChangeUpdate(wbsItem.id, wbsItem.id, wbsItem.typeId, WbsItem.nameof("isAlternateActive"), wbsItem.isAlternateActive, change.checked);
             wbsItem.isAlternateActive = change.checked;
             eda.updateItem(TypeId.WbsItem, wbsItem, tcu.baseChangeFieldName, tcu, ChangeMethod.CellEdit);
           }
@@ -2510,6 +2510,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // TODO: Delete when Est CM is ready
     const tcu = new TrackableChangeUpdate(
       this.mepEst.id,
+      this.mepEst.id,
       Estimate.typeId,
       data.fieldName,
       data.oldValue,
@@ -2560,7 +2561,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const totalsPageItem = this.estimate.totalsPageItems.getById(event.id);
     if (totalsPageItem) {
       // this.estimateViewRecManager.fieldWasChanged(totalsPageItem, event.fieldName, event.newValue, ChangeMethod.RowUpdate);
-      const trackableChangeUpdate = new TrackableChangeUpdate(event.id, TotalsPageItem.typeId, event.fieldName);
+      const trackableChangeUpdate = new TrackableChangeUpdate(event.id, event.id, TotalsPageItem.typeId, event.fieldName);
       trackableChangeUpdate.changeMethod = ChangeMethod.RowUpdate;
       trackableChangeUpdate.fromValues[event.fieldName] = event.oldValue;
       trackableChangeUpdate.toValues[event.fieldName] = event.newValue;
