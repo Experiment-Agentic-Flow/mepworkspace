@@ -92,12 +92,12 @@
           </bs-combo-box>
         </div>
         <icon-button *ngFor="let item of toolbarHelper.items" 
-            [fontIcon]="true" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
+            [fontIcon]="true" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled" [squareBackground]="true"
             (onButton)="onToolbarButton(item.id)">
         </icon-button>
         <icon-button 
             [fontIcon]="true" [icon]="toolbarHelper.findItem.icon" [id]="toolbarHelper.findItem.id" [title]="toolbarHelper.findItem.toolTip" [disabled]="findState.isDisabled(toolbarHelper.findItem.cmdName)"
-            (onButton)="executeCommand(toolbarHelper.findItem.cmdName)" [pressed]="findState.isPressed(toolbarHelper.findItem.cmdName)" [pressedCircle]="'true'" [pressedColor]="'#444444'">
+            (onButton)="executeCommand(toolbarHelper.findItem.cmdName)" [pressed]="findState.isPressed(toolbarHelper.findItem.cmdName)" [pressedCircle]="'true'" [pressedColor]="'#444444'" [squareBackground]="true">
         </icon-button>
         <ng-container *ngIf="findState.findIsExpanded">
           <div style.margin-right="20px">
@@ -124,13 +124,13 @@
           </div>
             <icon-button *ngFor="let item of toolbarHelper.findItems" 
                 [fontIcon]="item.fontIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
-                (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)" [pressedCircle]="'true'" [pressedColor]="'#444444'">
+                (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)" [pressedCircle]="item.icon === 'common:matchcase' || item.icon === 'common:matchwholeword'? true : false" [squareBackground]="true" [pressedColor]="'#444444'">
             </icon-button>
         </ng-container>
         <div class="row" style="position: absolute; right: 5px;">
           <icon-button
               [fontIcon]="true" [icon]="'settings'" [id]="settings" [title]="toolbarHelper.optionsToolTip" [disabled]="false"
-              (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed" [pressedCircle]="'true'" [pressedColor]="'#444444'">
+              (onButton)="onToolbarButton('settings')" [pressed]="toolbarHelper.optionsIsPressed" [pressedCircle]="'true'" [squareBackground]="true" [pressedColor]="'#444444'">
           </icon-button>
         </div>
   </div>
@@ -221,7 +221,7 @@
                   [title]="sidePanelTitle"
                   style="top: 0px; right: 0;"
                   backgroundColor="#FFFFFF"
-                  [isFocusedClosedButton]="selectedPanelToolbarName === 'estimateInfo' || selectedPanelToolbarName === 'estimateWbs' ? true : false"
+                  [isFocusedClosedButton]="false"
                   [isOverflow]="selectedPanelToolbarName === 'takeoffCalculator' ? true : false"
                   (close)="onCloseSidePanel()"
               >
@@ -263,7 +263,7 @@
                       (onViewSortInfoUpdate)="chipHelper.updateViewSortInfo($event)"
                       (onEditingViewSortInfo)="chipHelper.displayViewSortInfoChip($event)"
                       [deleteSortedChip]="chipHelper.deleteSortedChip"
-                      [isActive]="activeSidePanelIsGroupSort"
+                      [isActive]="!activeSidePanelIsGroupSort"
                       [showTrashIcon]="true"
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [createGroupOrSortHeadingTotals]="createGroupOrSortHeadingTotals"
@@ -277,7 +277,7 @@
                       [recTypeId]="estimateItemRecTypeId"
                       [allViewConditionInfo]="chipHelper.allViewConditonInfo"
                       [deleteSortedChip]="chipHelper.deleteConditionChip"
-                      [isActive]="activeSidePanelIsFilter"
+                      [isActive]="!activeSidePanelIsFilter"
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [isCssNoBorder]="false"
                       [showTrashIcon]="true"
@@ -294,7 +294,7 @@
                       [variablesList]= "takeoffCalculatorState.variablesList"
                       [errorMessage]= "takeoffCalculatorState.errorMessage"
                       [warningMessage]= "takeoffCalculatorState.warningMessage"
-                      [isActive]="activeSidePanelIsTakeoffCalc"
+                      [isActive]="!activeSidePanelIsTakeoffCalc"
                       [formulaNotFound]="takeoffCalculatorState.formulaNotFound"
                       [isAHeaderRow]="takeoffCalculatorState.isAssemblyHeader"
                       [isAnEmptyRow]="!selectedRowIsQuantifiable"
@@ -303,7 +303,7 @@
                       (onAdd)="onAdd($event)"
                       (onSubtract)="onSubtract($event)"
                       (onValueChanged)="onTakeoffCalculatorValueChange($event)"
-                      [enable2DTakeOff]="featureEnable2DTakeOff"
+                      [enableTakeoff2D]="featureEnableTakeoff2D"
                       (twoDTakeoffButtonClicked)="show2DTakeoffPopup($event)"
                     ></twineworkspace-takeoff-calculator>
                     <ng-template #noCalculator>

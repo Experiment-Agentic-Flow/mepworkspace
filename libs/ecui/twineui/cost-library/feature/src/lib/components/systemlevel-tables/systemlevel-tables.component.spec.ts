@@ -503,7 +503,7 @@ describe('SystemlevelTablesComponent', () => {
   });
 
   it('should reset to wbs page', () => {
-    const entity: WbsTypeDto[] = [{ id: '1', name: 'wbs', code: '001', createdBy: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', isDefault: true, wbses: [],
+    const entity: WbsTypeDto[] = [{ id: '1', name: 'wbs', code: '001', createdBy: 'User1', createdById: 'User1', created: new Date(), isJobCostCategory: false, lastModifiedBy: 'user1', lastModifiedById: 'user1', isOnline: true, lastModified: new Date(), order: 1, parentWorkBreakDownTypeId: null, rootWorkBreakDownTypeId: null, wbsHierarchyId: 'wbs1', isDefault: true, wbses: [],
     wbsTypeClient: WbsTypeClients.system, clientId: undefined }];
     const systemWbsesFacade = TestBed.inject(SystemwbsesFacade);
     spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get').and.returnValue(of(entity) as any);

@@ -9,6 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { StateService } from '../application-services/state.service';
+import { TakeoffOrchestratorService } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -18,7 +19,8 @@ export class EstimateTakeoffEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private stateService: StateService
+    private stateService: StateService,
+    private takeoffOrchestratorService: TakeoffOrchestratorService
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -50,8 +52,9 @@ export class EstimateTakeoffEffects {
   createAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createAssembly),
-      concatMap((action) =>
-        this.estimateItemService.createAssembly(action.assembly).pipe(
+      withLatestFrom(this.stateService.isPriceLaborSplitEnabled$),
+      concatMap(([action, isPriceLaborSplitEnabled]) =>
+        this.estimateItemService.createAssembly(action.assembly, isPriceLaborSplitEnabled).pipe(
           map((assembly) => {
             const itemDescription = assembly.itemDescription;
             this.toastService.success(
@@ -251,7 +254,7 @@ export class EstimateTakeoffEffects {
     () =>
       this.actions$.pipe(
         ofType(EstimateTakeoffActions.saveTakeoff),
-        switchMap((action) => this.estimateItemService.saveTakeoff(action.lineItems, action.annotationGroup))
+        switchMap((action) => this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems, action.annotationGroup))
       ),
     { dispatch: false }
   );

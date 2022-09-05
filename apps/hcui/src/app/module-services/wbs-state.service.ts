@@ -7,7 +7,7 @@ import {
   Region,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -29,7 +29,7 @@ export class WbsStateApiService extends WbsStateService {
   ) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.companySettings$ = this.appSettingsFacade.companySettings$;
+    this.companySettings$ = this.appSettingsFacade.applicationSettings$;
     this.estimateIndustry$ = this.hcuiEstimatesFacade.selectedEstimateIndustry$;
     this.estimateRegion$ = this.hcuiEstimatesFacade.selectedEstimateRegion$;
     this.featureProFixedWBS$ = this.licenseFacade.featureProFixedWBS$;

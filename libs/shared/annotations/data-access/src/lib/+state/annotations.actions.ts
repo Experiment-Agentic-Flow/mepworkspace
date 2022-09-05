@@ -2,6 +2,7 @@ import { createAction, union } from '@ngrx/store';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
   MultiPageRunProperties,
   TakeOffIdsByDrawingId,
@@ -377,6 +378,11 @@ export const updateDescriptionsByTakeoffIdsError = createAction(
 export const saveAnnotationGroupBySagaSuccess = createAction(
   '[Annotations] Save Annotations Group By Saga Success',
   (payload: AnnotationGroup) => ({payload})
+);
+
+export const updateAnnotationProperties= createAction(
+  '[Annotations] Update Annotation Properties',
+  (payload: AnnotationPropertiesToUpdate) => ({payload})
 );
 
 const allAnnotationActions = union({
