@@ -2761,25 +2761,29 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
       const convertedValue = this.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
 
-      if (isSubtract) {
-        newValue = takeoffQuantity - convertedValue;
-      } else {
-        newValue = takeoffQuantity + convertedValue;
+      //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
+      if (convertedValue) {
+        if (isSubtract) {
+          newValue = takeoffQuantity - convertedValue;
+        } else {
+          newValue = takeoffQuantity + convertedValue;
+        }
+        const oldValue = estimateItem.getFieldValue(fieldName);
+        estimateItem.setFieldValue(fieldName, newValue);
+
+        const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+        trackableChangeUpdate.changeMethod = changeMethod;
+        const pass = new Pass(passType);
+        pass.result = new PassValue("", this.takeoffCalculatorState.result.unit, this.takeoffCalculatorState.result.value)
+        this.takeoffCalculatorState.values.forEach(value => {
+          pass.values.push(new PassValue(value.name, value.unit, value.value));
+        });
+
+        trackableChangeUpdate.fromValues["pass"] = pass;
+
+        this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
       }
-      const oldValue = estimateItem.getFieldValue(fieldName);
-      estimateItem.setFieldValue(fieldName, newValue);
 
-      const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
-      trackableChangeUpdate.changeMethod = changeMethod;
-      const pass = new Pass(passType);
-      pass.result = new PassValue("", this.takeoffCalculatorState.result.unit, this.takeoffCalculatorState.result.value)
-      this.takeoffCalculatorState.values.forEach(value => {
-        pass.values.push(new PassValue(value.name, value.unit, value.value));
-      });
-
-      trackableChangeUpdate.fromValues["pass"] = pass;
-
-      this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
       /*
       //TODO:
             const passTable = estimateItem.passTable ?? new PassTable();
@@ -2836,10 +2840,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const unitWithCodeFrom = this.unitByCodeRepository.getByKey(fromUnit);
       const unitWithCodeTo = this.unitByCodeRepository.getByKey(toUnit);
 
-      if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo))
+      if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)){
         result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
+      }
       else {
-        // TODO: display an error to the user
+        result = undefined;
       }
     }
 
