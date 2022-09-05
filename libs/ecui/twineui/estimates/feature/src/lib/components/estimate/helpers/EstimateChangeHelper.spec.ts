@@ -85,7 +85,7 @@ describe(EstimateChangeHelper.name, () => {
             {name: 'info.projectUnit', value: 'm2'}
         ].forEach(pair => {
             const fieldName = pair.name;
-            const tcu = new TrackableChangeUpdate(eid, Estimate.typeId, fieldName);
+            const tcu = new TrackableChangeUpdate(eid, eid, Estimate.typeId, fieldName);
             tcu.addFieldChange(fieldName, undefined, pair.value);
 
             const cm = subject.toChangeModel(uid, userName, tcu);
@@ -99,7 +99,7 @@ describe(EstimateChangeHelper.name, () => {
 
     it('should work for estimate item', () => {
         const ei = subject.estimate.estimateItems.getById('1');
-        const tcu = new TrackableChangeUpdate(ei.id, EstimateItem.typeId, undefined);
+        const tcu = new TrackableChangeUpdate(ei.id, ei.id, EstimateItem.typeId, undefined);
         tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffUnit'), 'sqft', 'm2');
         tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffQuantity'), 0, 1);
         tcu.addFieldChange(FieldPath.nameof<EstimateItem>('takeoffQuantityMultiplier'), 1, 0);
@@ -136,25 +136,25 @@ describe(EstimateChangeHelper.name, () => {
         expect(cm.values.length).toBe(4);
 
         // Modify
-        let tcu = new TrackableChangeUpdate(tpi.id, TotalsPageItem.typeId, 'restrictToCostTypes');
+        let tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'restrictToCostTypes');
         tcu.addFieldChange(FieldPath.nameof<TotalsPageItem>('restrictToCostTypes'), [], ['Labor']);
         cm = subject.toChangeModel(uid, userName, tcu);
         expect(cm.values.length).toBe(1);
 
         // Default to Net Costs to Grand Totals to Default
         [{from: '', to: '1'}, {from: '1', to: '2'}, {from: '2', to: ''}].forEach(pair => {
-            tcu = new TrackableChangeUpdate(tpi.id, TotalsPageItem.typeId, 'applyToMarkupsAndTotals');
+            tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'applyToMarkupsAndTotals');
             tcu.addFieldChange('applyToMarkupsAndTotals', [pair.from], [pair.to]);
             cm = subject.toChangeModel(uid, userName, tcu);
             expect(cm.values.length).toBe(1);
             //subject.handleApplyMarkups(tcu);
         });
 
-        tcu = new TrackableChangeUpdate(tpi.id, TotalsPageItem.typeId, 'applyToMarkupsAndTotals');
+        tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'applyToMarkupsAndTotals');
         tcu.addFieldChange('applyToMarkupsAndTotals', ['1'], []);
         //subject.handleApplyMarkups(tcu);
 
-        tcu = new TrackableChangeUpdate(tpi.id, TotalsPageItem.typeId, 'order');
+        tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'order');
         subject.handleTotalsPageChange('order', tcu, tpi);
         expect(tcu.toValues.hasOwnProperty('order'));//EstimateChangeHelper.keyChangedEntityName)).toBeTrue();
 
@@ -281,7 +281,7 @@ describe(EstimateChangeHelper.name, () => {
         // const k1 = 'formulaId';
         // const k2 = 'formulaName';
          const ei = subject.estimate.estimateItems.getById('1');
-        // const tcu = new TrackableChangeUpdate('id', EstimateItem.typeId, k1);
+        // const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, k1);
         // tcu.addFieldChange(k1, '', '1');
 
         // EstimateChangeHelper.beforeUpdateItem(tcu, ei);
@@ -298,7 +298,7 @@ describe(EstimateChangeHelper.name, () => {
         // expect(tcu.toValues[k2]).toBe('');
 
         // Convert costItemsByCode.$costType.flags to .conversionUnit
-        const tcu = new TrackableChangeUpdate('id', EstimateItem.typeId, "costItemsByCode.Labor.flags");
+        const tcu = new TrackableChangeUpdate('id', 'id', EstimateItem.typeId, "costItemsByCode.Labor.flags");
         tcu.fromValues = { costItemsByCode: {Labor: {flags: 0}}};
         tcu.toValues = { costItemsByCode: {Labor: {flags: 1}}};
         EstimateChangeHelper.beforeUpdateItem(tcu, ei);

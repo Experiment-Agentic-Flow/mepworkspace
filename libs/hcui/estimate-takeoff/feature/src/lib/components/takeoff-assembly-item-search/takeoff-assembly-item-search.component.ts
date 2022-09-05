@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { Catalog, ContentProvider, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateLineItemService,
   EstimateTakeoffFacade,
@@ -16,7 +16,7 @@ import { map, switchMap, take, takeWhile, withLatestFrom } from 'rxjs/operators'
 import { StateService } from '../../application-services/state.service';
 import cloneDeep from 'lodash/cloneDeep';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-assembly-item-search',

@@ -7,7 +7,6 @@ import { Component, OnInit } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import * as $ from 'jquery';
 
 @Component({
   selector: 'mep-sxui-order-list-grid',
@@ -21,6 +20,7 @@ import * as $ from 'jquery';
 export class OrderListGridComponent implements OnInit, OnDestroy {
 
   @Input() orders: OrderViewModel[];
+  @Input() isProductNameVisible = true;
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
 
@@ -33,6 +33,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
       this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
         this.setupGridOptions();
+        this.setupColumnVisibility();
     });
   }
 
@@ -46,6 +47,14 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`
     this.gridOptions.dataSource = this.orders;
+  }
+
+  setupColumnVisibility(): void {
+    this.gridOptions.columns.forEach(column => {
+      if(column.dataField === this.gridConfig.columnDefinitions.projectName.dataField) {
+        column.visible = this.isProductNameVisible;
+      }
+    });
   }
 
   ngOnDestroy(): void {
