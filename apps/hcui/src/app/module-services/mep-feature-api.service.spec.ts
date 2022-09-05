@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MepFeatureApiService } from './mep-feature-api.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EMPTY, of } from 'rxjs';
 
 describe('MepFeatureApiService', () => {

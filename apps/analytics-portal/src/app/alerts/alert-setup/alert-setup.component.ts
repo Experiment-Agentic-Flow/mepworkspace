@@ -467,7 +467,8 @@ export class AlertSetupComponent implements OnInit {
       return;
     }
     const next = this.catalogNumberSelect[this.catalogNumberBuffer.length];
-    const more = this.catalogNumberSelect.filter((x) => x.commodity === next.commodity);
+    const more = this.catalogNumberSelect.slice(this.catalogNumberBuffer.length)
+      .filter((x) => x.commodity === next.commodity);
     this.catalogNumberBuffer = this.catalogNumberBuffer.concat(more);
   }
 }
