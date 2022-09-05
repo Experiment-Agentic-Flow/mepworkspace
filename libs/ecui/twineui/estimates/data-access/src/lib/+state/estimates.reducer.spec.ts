@@ -1,8 +1,8 @@
 import { EstimatesLoaded, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError, ClearCreatedEstimate } from './estimates.actions';
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
 import { MEPEstimateDto } from '../models/dto/estimate';
-import { LaborUnits, PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem, EstimateStatus, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, EstimateStatus, SubJob, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/ecui/utils-common';
 
 describe('Estimates Reducer', () => {

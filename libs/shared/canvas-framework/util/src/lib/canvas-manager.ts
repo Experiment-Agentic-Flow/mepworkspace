@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import {
   ActionType,
   Annotation,
@@ -20,6 +19,7 @@ import {
   CanvasCommand,
   CanvasTool,
   CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID
