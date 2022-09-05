@@ -488,7 +488,9 @@ describe('EstimateComponent', () => {
     component.estimate.typeId = '2';
     const item = new EstimateItem('1', '3');
     item.takeoffQuantity = 5;
+    item.takeoffUnit = "acre";
     component.takeoffCalculatorEstimateItem = item;
+    component.takeoffCalculatorState.result.unit = "acre";
 
     component.onAdd(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
