@@ -24,34 +24,6 @@ describe('CacheInterceptorService', () => {
     expect(interceptor).toBeTruthy();
   });
 
-  // fit('should add to the cache', async () => {
-  //   const mockHttpEvent: HttpEvent<any> = new HttpResponse();
-  //   const testViewName = 'testViewName';
-  //   const req: HttpRequest<any> = new HttpRequest('GET', `http://mock.com/ComponentViews?viewName=${testViewName}`);
-  //   let next: HttpHandler;
-  //   next = {
-  //     handle: () => of(),
-  //   };
-
-  //   const expectedResult = of(mockHttpEvent);
-  //   const responseBody = 'body';
-  //   spyOn(next, 'handle').and.returnValue(expectedResult);
-  //   spyOn(service, 'getItem').and.returnValue(
-  //     new Promise((resolve, reject) => {
-  //       setTimeout(() => {
-  //         resolve(undefined);
-  //       }, 300);
-  //     })
-  //   );
-  //   spyOn(service, 'addItem');
-
-  //   const result = await interceptor.intercept(req, next).toPromise();
-  //   expect(next.handle).toHaveBeenCalledTimes(0);
-  //   expect(service.getItem).toHaveBeenCalledWith(`http://mock.com/ComponentViews?viewName=${testViewName}null`);
-  //   expect(service.addItem).toHaveBeenCalledTimes(0);
-  //   expect((result as any).status).toEqual(200);
-  //   expect((result as any).body).toEqual(responseBody);
-  // });
   [{ urlPart: 'ComponentViews?viewName' }, { urlPart: 'Components?' }, { urlPart: 'ProductClassifications' }].forEach(
     (args) => {
       it('should get from cache', async () => {
