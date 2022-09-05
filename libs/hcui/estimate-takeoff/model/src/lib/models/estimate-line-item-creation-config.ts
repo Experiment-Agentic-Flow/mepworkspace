@@ -1,4 +1,4 @@
-import { ContentProvider } from '../content/content-provider';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 
 export interface EstimateLineItemCreationConfig {
   itemId: string;
