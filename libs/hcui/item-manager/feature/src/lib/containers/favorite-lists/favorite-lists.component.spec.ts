@@ -34,17 +34,18 @@ class BusyStubDirective {
 describe('FavoriteListsComponent', () => {
   let component: FavoriteListsComponent;
   let fixture: ComponentFixture<FavoriteListsComponent>;
-  const itemManagerStateServiceStub = {
-    companySettings$: of(<any>{
-      region: 'CA',
-      industry: 'Electrical',
-      selectedIndustries: [],
-    }),
-    companyIndustry$: of('Electrical'),
-    importFavourites$: of(false),
-  };
 
   beforeEach(() => {
+    const itemManagerStateServiceStub = {
+      companySettings$: of(<any>{
+        region: 'CA',
+        industry: 'Electrical',
+        selectedIndustries: [],
+      }),
+      companyIndustry$: of('Electrical'),
+      importFavourites$: of(false),
+    };
+
     const favouritesGridConfigStub = {
       getGridOptions() {
         return {
