@@ -4,7 +4,7 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-acces
 import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { environment } from '../../environments/environment';
@@ -24,7 +24,7 @@ describe('SharedSettingsStateService', () => {
   }
 
   const applicationSettingsFacadeStub = {
-    companySettings$: of(),
+    applicationSettings$: of(),
     setDefaultMeasurementUnits() {}
   }
 

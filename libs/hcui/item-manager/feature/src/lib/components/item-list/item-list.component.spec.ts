@@ -21,7 +21,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
 import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { MockComponent } from 'ng-mocks';
@@ -108,7 +108,7 @@ describe('ItemManagerListComponent', () => {
   };
 
   const appSettingsFacadeStub = <any>{
-    companySettings$: of(),
+    applicationSettings$: of(),
   };
 
   const itemManagerStateServiceStub = <any>{
@@ -302,7 +302,7 @@ describe('ItemManagerListComponent', () => {
     describe('Region, Industry, Visible Columns', () => {
       it('should set the industry and region', () => {
         const appSettingsFacadeStub: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of(<any>{ industry: 'tourism', region: 'mars' });
+        appSettingsFacadeStub.applicationSettings$ = of(<any>{ industry: 'tourism', region: 'mars' });
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
 
