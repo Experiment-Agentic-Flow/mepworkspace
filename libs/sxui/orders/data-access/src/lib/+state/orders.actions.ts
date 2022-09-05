@@ -28,6 +28,15 @@ export const loadOrderSuccess = createAction(
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
 
+export const loadOrders = createAction('[Orders] Load Orders');
+
+export const loadOrdersSuccess = createAction(
+  '[Orders] Load Orders Success',
+  props<{ orderViews: OrderViewModel[] }>()
+);
+
+export const loadOrdersFailure = createAction('[Orders] Load Ordes Failure');
+
 export const orderSelected = createAction('[Orders] Order Selected', props<{ id: string }>());
 
 export const orderLineQuantityUpdated = createAction(
