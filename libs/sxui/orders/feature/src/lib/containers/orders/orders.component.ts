@@ -100,8 +100,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           } else {
             this.saveOrder();
           }
-        },
-        (e) => console.log(e)
+        }
       );
 
     this.sendOrderButtonDisabledStatus$ = combineLatest([
@@ -281,7 +280,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     result.afterClosed$
       .pipe(
-        filter((isSuccess) => !!isSuccess),
+        filter((isConfirmed) => !!isConfirmed),
         take(1),
         takeUntil(this.unsubscribe$)
       )
@@ -298,7 +297,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
             nextSelectionOrderId = orderIds[selectedOrderIndex - 1];
           }
         }
-
         this.deleteOrder(this.order.id, nextSelectionOrderId);
       });
   }
