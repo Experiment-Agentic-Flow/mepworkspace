@@ -48,7 +48,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
 
   setupColumnVisibility(): void {
     this.gridOptions.columns.forEach(column => {
-      if(column.dataField === "projectName") {
+      if(column.dataField === this.gridConfig.columnDefinitions.projectName.dataField) {
         column.visible = this.isProductNameVisible;
       }
     });
