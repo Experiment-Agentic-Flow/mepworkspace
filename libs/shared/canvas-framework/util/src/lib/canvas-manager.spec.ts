@@ -11,13 +11,13 @@ import {
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import {
   CanvasCommand,
@@ -27,7 +27,7 @@ import {
   CANVAS_OBJECT_TYPE,
   COMMAND,
   ISO_METRIC_SCALE_ID,
-  MultiPageRunInfo
+  MultiPageRunInfo,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
@@ -1235,13 +1235,10 @@ describe('CanvasManager', () => {
   });
 
   describe('fitToViewport()', () => {
-    it('should call fitImageToViewport() with the background image', () => {
-      const expected = { angle: 0, width: 4032, height: 2880 } as any as fabric.Image;
-      ActiveCanvas.backgroundCanvas.backgroundImage = expected;
-
+    it('should call fitToViewport from ActiveCanvas', () => {
       canvasManager.fitToViewport();
 
-      expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(expected);
+      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
     });
   });
 
