@@ -63,7 +63,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
             topazId: item.topazId,
             itemDescription: item.name,
             quantity: 1,
-            size: item.metadata.get('size').toString(),
+            size: item.metadata.get('size')?.toString(),
             base: item.metadata.get('base'),
             price: Number(item.metadata.get('price')),
             labor: Number(item.metadata.get('labor')),
