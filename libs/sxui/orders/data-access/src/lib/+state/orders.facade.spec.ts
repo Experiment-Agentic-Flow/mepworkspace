@@ -28,6 +28,10 @@ describe('OrdersFacade', () => {
     store = TestBed.inject(Store) as MockStore<OrdersPartialState>;
   });
 
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
   describe('orderIds$', () => {
     it('should return order header ids', () => {
       const store = TestBed.inject(Store);
@@ -80,6 +84,37 @@ describe('OrdersFacade', () => {
       subject.order$.subscribe((orderIds) => emits.push(orderIds));
 
       expect(emits[0]).toEqual(orderView);
+    });
+  });
+
+  describe('activeOrderLines$', () => {
+    it('should return the active order lines', () => {
+      const orderLineViews = <OrderLineViewModel[]>[
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
+
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(OrdersSelectors.getActiveOrderLines, orderLineViews);
+
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.activeOrderLines$.subscribe((orderIds) => emits.push(orderIds));
+
+      expect(emits[0]).toEqual(orderLineViews);
     });
   });
 

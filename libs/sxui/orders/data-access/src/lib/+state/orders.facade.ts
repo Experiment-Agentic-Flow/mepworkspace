@@ -7,6 +7,7 @@ import * as OrdersSelectors from './orders.selectors';
 
 import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { mapTo } from 'rxjs/operators';
 
 @Injectable()
 export class OrdersFacade {
@@ -20,8 +21,8 @@ export class OrdersFacade {
   isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
   isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
   isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
-  isSaveOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.saveOrderSuccess));
-  isSaveOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.saveOrderFailure));
+  isSaveOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.saveOrderSuccess), mapTo(true));
+  isSaveOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.saveOrderFailure), mapTo(true));
   isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
   isRecalculateOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.orderLineRecalculateFailure));
 

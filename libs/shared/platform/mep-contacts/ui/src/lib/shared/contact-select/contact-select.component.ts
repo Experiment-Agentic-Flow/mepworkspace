@@ -64,9 +64,8 @@ export class ContactSelectComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(this.contactSelectForm && changes.isRequired) {
-      this.showRequiredValidatorError = !this.contactSelectForm.pristine;
-      this.contactSelectForm.get('selectedContactsFormControl').updateValueAndValidity();
+    if(changes.isRequired && !changes.isRequired.firstChange) {
+      this.validateSelectedContacts();
     }
   }
 

@@ -41,7 +41,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   sendOrderButtonDisabledStatus$: Observable<any>;
   isEmailToSupplierChecked$ = new BehaviorSubject<boolean>(false);
-  hasOrderDetailsValidationError$ = new BehaviorSubject<boolean>(false);
+  isOrderDetailsInvalid$ = new BehaviorSubject<boolean>(false);
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
   saveOrder$ = new Subject<void>();
 
@@ -86,22 +86,27 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.saveOrder$
       .pipe(
-        withLatestFrom(this.isEditingOrderLine$, this.hasOrderDetailsValidationError$),
-        filter(([_, isEditingLine, hasOrderDetailsErrors]) => !isEditingLine && !hasOrderDetailsErrors),
-        switchMapTo(hasZeroQuantityLines$.pipe(take(1))),
+        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
+        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+        switchMap(_ => {
+          return hasZeroQuantityLines$.pipe(take(1))
+        }),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((hasZeroQuantityLines) => {
-        if (hasZeroQuantityLines && this.order.status !== OrderStatusEnum.Draft) {
-          this.showZeroQuantityItemsErrorDialog();
-        } else {
-          this.saveOrder();
-        }
-      });
+      .subscribe(
+        (hasZeroQuantityLines) => {
+          if (hasZeroQuantityLines && this.order.status !== OrderStatusEnum.Draft) {
+            this.showZeroQuantityItemsErrorDialog();
+          } else {
+            this.saveOrder();
+          }
+        },
+        (e) => console.log(e)
+      );
 
     this.sendOrderButtonDisabledStatus$ = combineLatest([
       this.isEmailToSupplierChecked$,
-      this.hasOrderDetailsValidationError$,
+      this.isOrderDetailsInvalid$,
       hasZeroQuantityLines$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
@@ -157,7 +162,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onOrderDetailsValidationChanged(e: { isFormValid: boolean }) {
-    this.hasOrderDetailsValidationError$.next(!e.isFormValid);
+    this.isOrderDetailsInvalid$.next(!e.isFormValid);
   }
 
   calculateSendOrderButtonStatus(
