@@ -1,28 +1,29 @@
+import { HideSystemsService } from '../services/hide-systems.service';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
-import { HideSystemsService } from '../services/hide-systems.service';
 
-import { getCurrencySymbol } from '@angular/common';
-import { Contact, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { LuckinsFacade } from '@hcworkspace/hcui/legacy/luckinsmodule';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { StateService as SummaryStateServiceDataAccess } from '@hcworkspace/hcui/summary/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/summary/feature';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { StateService as SummaryStateServiceDataAccess } from '@hcworkspace/hcui/summary/data-access';
+import { LuckinsFacade } from '@hcworkspace/hcui/legacy/luckinsmodule';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
-import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/contacts/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
-import { environment } from '../../environments/environment';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess {

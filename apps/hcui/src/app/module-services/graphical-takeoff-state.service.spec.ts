@@ -1,24 +1,24 @@
 import { TestBed } from '@angular/core/testing';
-import {
-    Catalog,
-    DiscriminatorIndustry,
-    EstimateLineItemCreationConfig
-} from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import {
+  Catalog,
+  DiscriminatorIndustry,
+} from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -32,44 +32,44 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const estimateTakeoffFacadeStub = {
-      createLineItem(item) { },
-      deleteLineItem(itemId: string) { },
+      createLineItem(item) {},
+      deleteLineItem(itemId: string) {},
       selectedLineItem$: of(),
       isLineItemCreated$: of(),
       isLineItemError$: of(),
-      updateLineItemQuantity(itemId: string, quantity: number) { },
+      updateLineItemQuantity(itemId: string, quantity: number) {},
       isLineItemQuantityUpdated$: of(false),
-      clearSelectedLineItem() { },
-      buildLineItem() { },
-      updateSelectedAssemblyQuantities() { },
+      clearSelectedLineItem() {},
+      buildLineItem() {},
+      updateSelectedAssemblyQuantities() {},
       selectedEstimateIndustry$: EMPTY,
     };
 
     const annotationsFacade = {
       currentAnnotation$: of(),
-      deleteAnnotationGroupByEstimateLineItemId(item) { },
+      deleteAnnotationGroupByEstimateLineItemId(item) {},
       get flattenedAnnotations$() {
         return of({ objects: [{ id: '1234' }] });
       },
       get annotationGroups$() {
         return of({ objects: [{ id: '1234' }] });
       },
-      persistAnnotation(item) { },
-      updateAnnotationGroup(annotationGroup: any) { },
+      persistAnnotation(item) {},
+      updateAnnotationGroup(annotationGroup: any) {},
       isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),
-      deleteAnnotationGroupById() { },
-      cancelTakeoff() { },
-      clearActiveCanvasCommand() { },
-      createAnnotationGroup(payload: any) { },
+      deleteAnnotationGroupById() {},
+      cancelTakeoff() {},
+      clearActiveCanvasCommand() {},
+      createAnnotationGroup(payload: any) {},
     };
 
     const estimateLineItemService = {
-      createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) { },
-      deleteEstimateLineItems(lineItemIds, estimateLineItemId) { },
-      reloadItems() { },
-      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) { },
-      updateEstimateLineItemQuantity(itemId: string, quantity: number) { },
+      createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
+      deleteEstimateLineItems(lineItemIds, estimateLineItemId) {},
+      reloadItems() {},
+      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) {},
+      updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
     };
 
     const licenseFacadeStub = <any>{

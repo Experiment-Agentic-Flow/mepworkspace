@@ -38,6 +38,7 @@ export class AppComponent implements OnInit {
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
   //customerError$ = this.customerFacade.error$;
+  isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   isSignOut = false;
 
   estimateURL: string;
@@ -45,6 +46,7 @@ export class AppComponent implements OnInit {
   drawingsURL: string;
   graphicalTakeoffURL: string;
   settingsURL: string;
+  eulaURL: string;
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -94,10 +96,15 @@ export class AppComponent implements OnInit {
     this.drawingsURL = '/drawings';
     this.graphicalTakeoffURL = '/graphical-takeoff';
     this.settingsURL = '/settings';
+    this.eulaURL = '/eula';
+
+    // Set default
+    this.navigationFacade.setIsSidebarShown(true);
 
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
+      this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
       this.showEstimateHeader(undefined);
     });
     //this.idleTimeout = this.credentialsService.setIdleTimeoutMinutes;
@@ -110,7 +117,6 @@ export class AppComponent implements OnInit {
       // });
     }
     this.removeApstrinic();
-    this.modalUrlService.register(['eula','logout']);
 
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
@@ -252,6 +258,13 @@ export class AppComponent implements OnInit {
     });
   }
 
+  isSidebarShow(event: NavigationEnd): boolean {
+    if (event.url === this.settingsURL || event.url === this.eulaURL) {
+      return false;
+    }
+    return true;
+  }
+
   showEstimateHeader(estimate: Estimate) {
     if (estimate && this.router.url.includes(estimate.id)) {
       // && !this.router.url.includes('addons')) {
@@ -333,6 +346,14 @@ export class AppComponent implements OnInit {
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-takeoff',
+      },
+      {
+        text: this.translation.translate('settings'),
+        link: this.settingsURL,
+        icon: 'settings',
+        selected: false,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-settings',
       },
     ]
   }

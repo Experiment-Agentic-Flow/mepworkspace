@@ -3,11 +3,10 @@ import {
   AuditTrailRecord,
   TakeoffDataModel,
   TakeoffViewModel,
-  CanvasObject,
   CustomSize,
   UniqueTakeoffs,
-} from '@hcworkspace/data-models/estimate-models';
-import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+} from '@hcworkspace/hcui/legacy/takeoff/model';
+import { CanvasCommand, CanvasObject } from '@hcworkspace/shared/canvas-framework/model';
 
 export const TAKEOFF_FEATURE_KEY = 'takeoff';
 
