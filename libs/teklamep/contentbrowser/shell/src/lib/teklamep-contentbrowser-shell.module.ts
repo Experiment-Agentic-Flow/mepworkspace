@@ -25,12 +25,13 @@ import { NavbarSelectorComponent } from './navbar-selector/navbar-selector.compo
 import { NavbarDetailsComponent } from './navbar-details/navbar-details.component';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TeklamepSharedStateModule } from '@hcworkspace/teklamep/shared/state';
 import { TeklamepSharedFiltersModule } from '@hcworkspace/teklamep/shared/filters';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
+import { TeklamepSharedCacheDbModule } from '@hcworkspace/teklamep/shared/cache-db';
 
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
@@ -59,7 +60,8 @@ const routes: Routes = [
     TeklamepSharedStateModule,
     TeklamepSharedFiltersModule,
     TeklamepSharedGainsightModule,
-    TeklamepSharedDataSharingModule
+    TeklamepSharedDataSharingModule,
+    TeklamepSharedCacheDbModule,
   ],
   declarations: [
     ContentBrowserShellComponent,
