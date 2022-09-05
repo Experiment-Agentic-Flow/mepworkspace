@@ -73,7 +73,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {});
+    this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((id) => {
+      this.assembliesFacade.deleteAssemblyItem(id);
+    });
 
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
