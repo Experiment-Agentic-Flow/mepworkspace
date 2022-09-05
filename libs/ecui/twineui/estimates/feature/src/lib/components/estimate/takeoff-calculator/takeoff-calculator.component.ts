@@ -113,7 +113,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   @Output() onSubtract = new EventEmitter();
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onValueChanged = new EventEmitter();
-  @Output() twoDTakeoffButtonClicked = new EventEmitter();
+  @Output() takeoff2DButtonClicked = new EventEmitter();
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
 
@@ -267,7 +267,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     }
   }
 
-  on2DTakeoffClicked(){
-    this.twoDTakeoffButtonClicked.emit(this.variable);
+  onTakeoff2DClicked(){
+    this.takeoff2DButtonClicked.emit(this.variable);
   }
 }
