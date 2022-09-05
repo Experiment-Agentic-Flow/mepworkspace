@@ -234,11 +234,11 @@ describe('AssembliesFacade', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(AssembliesFacade);
-    const folderName = 'name';
+    const name = 'name';
 
-    subject.saveAssembly(folderName);
+    subject.saveAssembly(name);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.saveAssembly({ folderName: folderName }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.saveAssembly({ name }));
   });
 
   it('saveAssembly should dispatch saveAssembly action', () => {

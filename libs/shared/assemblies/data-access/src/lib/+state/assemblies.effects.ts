@@ -62,32 +62,16 @@ export class AssembliesEffects {
     )
   );
 
+
   loadAssemblyItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.loadAssemblyItems),
       withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
       switchMap(([action, sessionToken]) =>
         this.assetManagerService.openAssembly(action.selectedAssemblyId, sessionToken.accessToken).pipe(
-          map((items) => {
-            const assemblyItems: AssemblyItem[] = [];
-
-            // eslint-disable-next-line @typescript-eslint/prefer-for-of
-            // for (let i = 0; i < items.length; i++) {
-            //   const assemblyItem: AssemblyItem = {
-            //     id: items[i].id,
-            //     topazId: items[i].topazId,
-            //     itemDescription: items[i].metadata.get('itemDescription'),
-            //     size: items[i].metadata.get('size').toString(),
-            //     base: items[i].metadata.get('base'),
-            //     quantity: Number(items[i].metadata.get('quantity')),
-            //     price: Number(items[i].metadata.get('price')),
-            //     labor: Number(items[i].metadata.get('labor')),
-            //     priceLaborUnit: Number(items[i].metadata.get('priceLaborUnit')),
-            //   };
-            //   assemblyItems.push(assemblyItem);
-            // }
-            return AssembliesActions.loadAssemblyItemsSuccess({ items: assemblyItems });
-          }),
+           map(() => {
+             return AssembliesActions.loadAssemblyItemsSuccess();
+           }),
           catchError((error) => {
             this.toastService.error(error.message);
             return of(AssembliesActions.loadAssemblyItemsFailure({ error }));
@@ -131,7 +115,7 @@ export class AssembliesEffects {
       withLatestFrom(this.assembliesFacade.selectedFolder$, this.mepAuthenticateFacade.sessionToken$),
       switchMap(([action, selectedFolder, sessionToken]) =>
         this.assetManagerService
-          .saveAssembly(action.folderName, selectedFolder.path, sessionToken.name, sessionToken.accessToken)
+          .saveAssembly(action.name, selectedFolder.path, sessionToken.name, sessionToken.accessToken)
           .pipe(
             map(() => {
               this.toastService.success(
@@ -165,11 +149,11 @@ export class AssembliesEffects {
             metadata as Map<string, string>
           )
           .pipe(
-            map((topazId) => {
-              // this.toastService.success(
-              //   this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
-              // );
-              return AssembliesActions.addAssemblyItemIn3DSuccess({ topazId });
+            map(() => {
+              this.toastService.success(
+                this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
+              );
+              return AssembliesActions.addAssemblyItemIn3DSuccess();
             }),
             catchError((error) => {
               this.toastService.error(
@@ -187,18 +171,11 @@ export class AssembliesEffects {
       ofType(AssembliesActions.deleteAssemblyItem),
       concatMap((action) => {
         return this.assetManagerService.deleteItem(action.id).pipe(
-          map((result) => {
-            //if (result) {
+          map(() => {
             this.toastService.success(
               this.translocoService.translate('assemblies.assemblyDetailsGrid.successDeleteItem')
             );
-            return AssembliesActions.deleteAssemblyItemSuccess({ id: action.id });
-            // } else {
-            //   this.toastService.error(
-            //     this.translocoService.translate('assemblies.assemblyDetailsGrid.failureDeleteItem')
-            //   );
-            //   return AssembliesActions.deleteAssemblyItemFailure({ error: 'failureDeleteItem' });
-            // }
+            return AssembliesActions.deleteAssemblyItemIn3DSuccess({ id: action.id });
           }),
           catchError((error) => {
             this.toastService.error(
