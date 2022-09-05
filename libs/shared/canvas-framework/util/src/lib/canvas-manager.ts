@@ -6,17 +6,15 @@ import {
   AnnotationPropertiesToUpdate,
   CalibrationKnownLength,
   CrudOperation,
-  DrawingCompareConfig,
-  DrawingCompareMode,
-  ImageName,
+  DrawingCompareConfig, ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/annotations/util';
 import {
   CanvasCommand,
@@ -24,7 +22,7 @@ import {
   CANVAS_CALLBACK_NAME,
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
-  ISO_METRIC_SCALE_ID,
+  ISO_METRIC_SCALE_ID
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
@@ -740,23 +738,16 @@ export class CanvasManager {
     fabric.textureSize = size;
   }
 
-  //Returns an annotation Id if a merge has just taken place
-  getMergedAnnotationId() {
-    return this.annotationMergeProcessor.getMergedAnnotationId();
-  }
-
-  clearMergedAnnotationId() {
-    this.annotationMergeProcessor.clearMergedAnnotationId();
-  }
-
-  loadAnnotations(annotations, defaultSelectedId) {
+  loadAnnotations(annotations: { objects: Annotation[] }) {
     if (annotations) {
+      const defaultSelectedIds = this.getActiveObjectIds();
+
+      ActiveCanvas.processEvent.select = false;
       const oldObjects = ActiveCanvas.canvas.getObjects();
       ActiveCanvas.canvas.remove(...oldObjects);
       const enlivenedObjects = this.enlivenObjects(annotations);
       ActiveCanvas.canvas.add(...enlivenedObjects);
 
-      ActiveCanvas.processEvent.select = false;
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = null;
@@ -764,10 +755,7 @@ export class CanvasManager {
       this.bindObjectDecorations();
       this.toggleShadows(Config.renderShadows);
 
-      if (defaultSelectedId) {
-        const groupId = Selector.getObjectGroupIdById(defaultSelectedId);
-        this.selectObjectsByGroupId(groupId, false);
-      }
+      this.selectObjectsByIds(defaultSelectedIds)
 
       if (ActiveCanvas.detached) {
         if (ActiveCanvas.detachedWindowSelect) {
@@ -778,6 +766,42 @@ export class CanvasManager {
         }
       }
     }
+  }
+
+  private getActiveObjectIds(): string[] {
+    return ActiveCanvas.canvas.getActiveObjects().map((x: any) => {
+      // if a polygon circle is selected, we need to select the polygon object
+      if (x.polygon) {
+        return x.polygon.id;
+      }
+      return x.id;
+    });
+  }
+
+  private selectObjectsByIds(ids: string[]) {
+    if (!this.trySelectObjectsByIds(ids)) {
+      ActiveCanvas.canvas.discardActiveObject();
+    }
+  }
+
+  private trySelectObjectsByIds(ids: string[]) {
+    if (!Array.isArray(ids) || ids.length < 1) {
+      return false;
+    }
+
+    const objsToSelect = ActiveCanvas.canvas.getObjects().filter((x: any) => ids.includes(x.id));
+    if (objsToSelect.length < 1) {
+      return false;
+    }
+
+    if (objsToSelect.length === 1) {
+      ActiveCanvas.canvas.setActiveObject(objsToSelect[0]);
+      return true;
+    }
+
+    const activeSelection = new fabric.ActiveSelection(objsToSelect, { canvas: ActiveCanvas.canvas });
+    ActiveCanvas.canvas.setActiveObject(activeSelection);
+    return true;
   }
 
   private removeAnnotationGroupById(groupId: string) {
@@ -791,7 +815,7 @@ export class CanvasManager {
   /**
    * Converts json annotation objects into fabric objects
    */
-  enlivenObjects(annotations: { objects: any[] }) {
+  enlivenObjects(annotations: { objects: Annotation[] }) {
     const enlivenedObjects = [];
     annotations.objects.forEach((obj) => {
       try {
@@ -1918,7 +1942,7 @@ export class CanvasManager {
 
   setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
     // The drawing used to load at the center of the canvas with the size 300 with 150,
-    // see https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/7857/diff#libs/shared/canvas-framework/util/src/lib/canvas-manager.ts?f=855. 
+    // see https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/7857/diff#libs/shared/canvas-framework/util/src/lib/canvas-manager.ts?f=855.
     // We need to keep this center 150 by 75, otherwise the annotations would not be aligned with the drawing.
     const DEFAULT_CENTER_TOP = 75;
     const DEFAULT_CENTER_LEFT = 150;

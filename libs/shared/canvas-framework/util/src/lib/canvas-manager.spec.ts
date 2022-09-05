@@ -2,24 +2,26 @@ import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import {
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
-  CIRCLE_STYLES, LinePatternType,
-  ScaleType
+  CIRCLE_STYLES,
+  LinePatternType,
+  ScaleType,
 } from '@hcworkspace/data-models/estimate-models';
 import {
   ActionType,
+  Annotation,
   CalibrationKnownLength,
   CrudOperation,
   ImageName,
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/annotations/util';
 import {
   CanvasCommand,
@@ -27,7 +29,7 @@ import {
   CANVAS_CALLBACK_NAME,
   COMMAND,
   ISO_METRIC_SCALE_ID,
-  MultiPageRunInfo
+  MultiPageRunInfo,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
@@ -311,7 +313,7 @@ describe('CanvasManager', () => {
       { type: 'line', id: 3 },
       { type: 'circle', id: 4 },
       { type: 'line', id: 5 },
-    ];
+    ] as any as Annotation[];
     if (length) {
       annotationDocuments.length = length;
     }
@@ -462,14 +464,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('getMergedAnnotationId()', () => {
-    it('should return the mergedAnnotationId from the annotationMergeProcessor ', () => {
-      annotationMergeProcessor.getMergedAnnotationId = jasmine.createSpy().and.returnValue('123456');
-
-      expect(canvasManager.getMergedAnnotationId()).toEqual('123456');
-    });
-  });
-
   describe('pauseActiveTool()', () => {
     it('should set the ActiveTool.tool.paused property to true', () => {
       ActiveTool.tool.name = 'linkedView';
@@ -489,14 +483,6 @@ describe('CanvasManager', () => {
       canvasManager.resumeActiveTool();
 
       expect(ActiveTool.tool.paused).toEqual(false);
-    });
-  });
-
-  describe('clearMergedAnnotationId()', () => {
-    it('should call clearMergedAnnotationId on the annotationMergeProcessor ', () => {
-      canvasManager.clearMergedAnnotationId();
-
-      expect(annotationMergeProcessor.clearMergedAnnotationId).toHaveBeenCalled();
     });
   });
 
@@ -1108,7 +1094,7 @@ describe('CanvasManager', () => {
 
   describe('enlivenObjects', () => {
     it('it should enliven annotation objects', () => {
-      const annotationObject = { objects: buildDocs(2) };
+      const annotationObject = { objects: buildDocs(2) as Annotation[] };
       const result = canvasManager.enlivenObjects(annotationObject);
 
       const fromObject0 = spies.fabric.util.getKlass[buildDocs(2)[0].type].fromObject.calls.all();
@@ -4480,6 +4466,120 @@ describe('CanvasManager', () => {
         notify: true,
         context: null,
       });
+    });
+  });
+
+  describe('loadAnnotations', () => {
+    beforeEach(() => {
+      spyOn(fabric.ActiveSelection.prototype, 'initialize').and.callFake(function (objects, options) {
+        Object.assign(this, options);
+        this._objects = objects.length > 1 ? [...objects] : Object.entries(objects);
+      } as any);
+    });
+
+    it('should load new annotations on the canvas and remove old ones', () => {
+      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'tid1',
+      });
+      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
+        takeoffId: 'tid1',
+      });
+      const annotationObject = { objects };
+      const oldCanvasObjects = [oldObjects[0], oldObjects[1], oldObjects[2]];
+
+      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(oldCanvasObjects);
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+
+      canvasManager.loadAnnotations(annotationObject);
+
+      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...oldCanvasObjects);
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
+      expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
+    });
+
+    it('should load annotations on the canvas and select previously selected objects by id', () => {
+      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'tid1',
+      });
+      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
+        takeoffId: 'tid1',
+      });
+      const annotationObject = { objects };
+      const canvasObjects = [objects[0], objects[1], objects[2]];
+
+      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0], oldObjects[1]]);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+
+      const expectedActiveSelection = new fabric.ActiveSelection([objects[0], objects[1]], { canvas: ActiveCanvas.canvas });
+
+      canvasManager.loadAnnotations(annotationObject);
+
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
+
+      expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(expectedActiveSelection);
+    });
+
+    it('should load annotations on the canvas and select only one previously selected object by id', () => {
+      const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
+        takeoffId: 'tid1',
+      });
+      const objects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'ng', {
+        takeoffId: 'tid1',
+      });
+      const annotationObject = { objects };
+      const canvasObjects = [objects[0], objects[1], objects[2]];
+
+      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+
+      canvasManager.loadAnnotations(annotationObject);
+
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
+
+      expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(objects[0]);
+    });
+
+    it('should load polygon annotation on the canvas and select the previously selected polygon', () => {
+      const oldObjects: any[] = [AnnotationsHelper.generateAnnotationObjects.connectedPolygon()];
+      const objects: any[] = [AnnotationsHelper.generateAnnotationObjects.connectedPolygon()];
+      const annotationObject = { objects };
+      const canvasObjects = [objects[0]];
+
+      const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
+
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([{ polygon: oldObjects[0] }]);
+      spyOn(canvasManager, 'bindObjectDecorations');
+      spyOn(canvasManager, 'bindConnectedObjects');
+
+      canvasManager.loadAnnotations(annotationObject);
+
+      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(...canvasObjectsToAdd);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
+
+      expect(ActiveCanvas.canvas.discardActiveObject).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(objects[0]);
     });
   });
 });
