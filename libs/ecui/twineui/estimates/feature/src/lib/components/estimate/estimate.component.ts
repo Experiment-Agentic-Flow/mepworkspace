@@ -2844,6 +2844,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
       }
       else {
+        // TODO: display an error to the user
         result = undefined;
       }
     }
@@ -3450,15 +3451,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.doCalculateQuantityResult(formulas, values);
   }
 
-  show2DTakeoffPopup(variablesList: Variable[]) {
-    const sourceInfo = this.get2DTakeoffModelInfo(variablesList);
-    const data = { sourceInfo: sourceInfo, translationKeyPath: "estimates.estimate.2DTakeoffPopup.", popupMessage: this.translation.translate("estimates.estimate.2DTakeoffPopup.popupDescription") };
-    this.selectDialogComponent.id = '2d-takeoff-popup';
+  showTakeoff2DPopup(variablesList: Variable[]) {
+    const sourceInfo = this.getTakeoff2DModelInfo(variablesList);
+    const data = { sourceInfo: sourceInfo, translationKeyPath: "estimates.estimate.Takeoff2DPopup.", popupMessage: this.translation.translate("estimates.estimate.Takeoff2DPopup.popupDescription") };
+    this.selectDialogComponent.id = 'takeoff-2D-popup';
     this.selectDialogComponent.init(data);
     this.selectModal.show();
   }
 
-  get2DTakeoffModelInfo(variablesList: Variable[]): SourceInfo {
+  getTakeoff2DModelInfo(variablesList: Variable[]): SourceInfo {
     const takeoffToolsList = this.loadTakeoffTools();
     const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
     const sourceInfo = new SourceInfo();
@@ -3480,7 +3481,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       modalAdapter.confirmClicked(event);
       modalAdapter.hide();
     } 
-    if (this.selectDialogComponent.id === '2d-takeoff-popup') {
+    if (this.selectDialogComponent.id === 'takeoff-2D-popup') {
       const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
       window.open(url, '_blank');
       this.selectDialogComponent.id = 'cost-center-dialog';
@@ -3489,13 +3490,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   loadTakeoffTools(): any[] {
     let takeoffToolsList = [];
-    let item: { id: string, name: string } = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.2DTakeoffPopup.takeoffTools.area') };
+    let item: { id: string, name: string } = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.Takeoff2DPopup.takeoffTools.area') };
     takeoffToolsList.push(item);
 
-    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.2DTakeoffPopup.takeoffTools.length') };
+    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.Takeoff2DPopup.takeoffTools.length') };
     takeoffToolsList.push(item);
 
-    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.2DTakeoffPopup.takeoffTools.count') };
+    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.Takeoff2DPopup.takeoffTools.count') };
     takeoffToolsList.push(item);
 
     return takeoffToolsList;

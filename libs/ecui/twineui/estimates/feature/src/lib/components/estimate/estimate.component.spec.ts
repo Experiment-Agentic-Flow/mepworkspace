@@ -1254,8 +1254,8 @@ describe('EstimateComponent', () => {
     let mockVariablesList: Variable[] = [];
     mockVariablesList.push(new Variable('1', 'x', 'cm'));
 
-    component.show2DTakeoffPopup(mockVariablesList);
-    expect(component.selectDialogComponent.id).toBe('2d-takeoff-popup');
+    component.showTakeoff2DPopup(mockVariablesList);
+    expect(component.selectDialogComponent.id).toBe('takeoff-2D-popup');
 
     const router = TestBed.inject(Router);
     const serializeUrlSpy = spyOn(router, 'serializeUrl');
