@@ -40,7 +40,7 @@ export default class PanZoomEventsProcessor {
 
   private resetDoubleClickTimeoutId: number = null;
   private readonly NUMBER_OF_CLICKS_FOR_FIT_TO_WINDOW = 2;
-  private readonly DOUBLE_CLICK_TIMEOUT = 500;
+  private readonly DOUBLE_CLICK_TIMEOUT = 300;
   private middleButtonClicks = 0;
 
   private onMouseDownBeforeDoubleClick(e: MouseEvent) {
@@ -53,7 +53,7 @@ export default class PanZoomEventsProcessor {
         ActiveCanvas.fitToViewport();
       } else {
         clearTimeout(this.resetDoubleClickTimeoutId);
-        this.resetDoubleClickTimeoutId = setTimeout(() => {
+        this.resetDoubleClickTimeoutId = window.setTimeout(() => {
           this.middleButtonClicks = 0;
         }, this.DOUBLE_CLICK_TIMEOUT);
       }

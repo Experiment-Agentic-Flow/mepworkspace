@@ -5,17 +5,15 @@ import {
   AnnotationPropertiesToUpdate,
   CalibrationKnownLength,
   CrudOperation,
-  DrawingCompareConfig,
-  DrawingCompareMode,
-  ImageName,
+  DrawingCompareConfig, ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/annotations/util';
 import {
   CanvasCommand,
@@ -24,7 +22,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
-  ISO_METRIC_SCALE_ID,
+  ISO_METRIC_SCALE_ID
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
