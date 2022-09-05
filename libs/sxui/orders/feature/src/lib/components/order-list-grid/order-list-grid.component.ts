@@ -1,5 +1,6 @@
+import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { OnDestroy } from '@angular/core';
+import { Input, OnDestroy } from '@angular/core';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { Component, OnInit } from '@angular/core';
@@ -19,6 +20,7 @@ import * as $ from 'jquery';
 })
 export class OrderListGridComponent implements OnInit, OnDestroy {
 
+  @Input() orders: OrderViewModel[];
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
 
@@ -43,6 +45,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`
+    this.gridOptions.dataSource = this.orders;
   }
 
   ngOnDestroy(): void {
