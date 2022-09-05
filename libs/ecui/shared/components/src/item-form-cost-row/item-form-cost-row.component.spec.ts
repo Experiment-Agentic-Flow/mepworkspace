@@ -434,7 +434,7 @@ describe(ItemFormCostRowComponent.name, () => {
     component.clearFieldErrors([component.dataEntryLogics[0].dataEntryInfo.fieldName]);
 
     component.fieldChanged = undefined;
-    component.itemServiceUpdateSuccess('',1, new TrackableChangeUpdate('','',''), null);
+    component.itemServiceUpdateSuccess('',1, new TrackableChangeUpdate('','','',''), null);
 
     const costItem = new CostItem();
     costItem.conversionByUnitIsInverted = true;
