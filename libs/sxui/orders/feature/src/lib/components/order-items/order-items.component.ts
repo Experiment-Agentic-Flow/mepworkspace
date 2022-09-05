@@ -26,7 +26,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
 })
 export class OrderItemsComponent implements OnInit, OnDestroy {
-  @Output() orderLineEditingChanged = new EventEmitter<boolean>();
+  @Output() editingChanged = new EventEmitter<boolean>();
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
 
@@ -71,9 +71,9 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
       showCellNotification: this.showCellNotification,
     });
     this.gridOptions.onRowUpdating = this.onRowUpdating;
-    this.gridOptions.onEditCanceled = this.onEditCanceled;
-    this.gridOptions.onEditingStart = () => this.orderLineEditingChanged.emit(true);
-    this.gridOptions.onRowUpdated = () => this.orderLineEditingChanged.emit(false);
+    this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
+    this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
+    this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
   }
 
   onSelectionChanged = (event) => {
@@ -103,7 +103,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
   };
 
   private onEditCanceled = (event) => {
-    this.orderLineEditingChanged.next(false);
+    this.editingChanged.emit(false);
   };
 
   private setupToolbar() {

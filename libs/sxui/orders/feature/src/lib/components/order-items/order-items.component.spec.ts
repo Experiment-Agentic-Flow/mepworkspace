@@ -376,44 +376,6 @@ describe('OrderItemsComponent', () => {
       expect(component.orderLineChanged.emit).toHaveBeenCalledWith('test-id');
     });
 
-    it('should emit the orderLineQuantityValidationChanged event when the quantity cell is validated', () => {
-      spyOn(component.orderLineQuantityValidationChanged, 'emit');
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const rowValidateArgs = <any>{
-        isValid: false,
-        newData: { quantity: 0 },
-        oldData: { quantity: 10 },
-      };
-
-      mepGrid.gridOptions.onRowValidating(rowValidateArgs);
-
-      expect(component.orderLineQuantityValidationChanged.emit).toHaveBeenCalledWith(false);
-    });
-
-    it('should emit the orderLineQuantityValidationChanged event when the quantity cell edit is canceled', () => {
-      spyOn(component.orderLineQuantityValidationChanged, 'emit');
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const rowEditCanceledArgs = <any>{
-        changes: [{ data: { quantity: 0 } }],
-      };
-
-      mepGrid.gridOptions.onEditCanceled(rowEditCanceledArgs);
-
-      expect(component.orderLineQuantityValidationChanged.emit).toHaveBeenCalledWith(true);
-    });
-
-    it('should not emit the orderLineQuantityValidationChanged event when the canceled edit is not on quantity cell', () => {
-      spyOn(component.orderLineQuantityValidationChanged, 'emit');
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const rowEditCanceledArgs = <any>{
-        changes: [{ data: { anotherProperty: 0 } }],
-      };
-
-      mepGrid.gridOptions.onEditCanceled(rowEditCanceledArgs);
-
-      expect(component.orderLineQuantityValidationChanged.emit).not.toHaveBeenCalled();
-    });
-
     describe('Recalculate order line result ', () => {
       
       it('should show toast message when order line recalcullation failed', () => {
@@ -429,6 +391,35 @@ describe('OrderItemsComponent', () => {
         mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
         isRecalculateOrderLineFailureSubject.next();
         expect(toastService.error).toHaveBeenCalledWith('saveOrderQuantityUpdateFailed');
+      });
+    });
+
+    describe('Cell editing changed event', () => {
+      it('should emit an event to notify a cell is editing when a cell edit starts', () => {
+        component.editingChanged.emit =jasmine.createSpy('emit');
+  
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        mepGrid.gridOptions.onEditingStart({} as any);
+  
+        expect(component.editingChanged.emit).toHaveBeenCalledWith(true);
+      });
+  
+      it('should emit an event to notify a cell is no longer being edited when editing is cancelled', () => {
+        component.editingChanged.emit =jasmine.createSpy('emit');
+        
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        mepGrid.gridOptions.onEditCanceled({} as any);
+  
+        expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
+      });
+  
+      it('should emit an event to notify a cell is no longer being edited when editing is complete', () => {
+        component.editingChanged.emit =jasmine.createSpy('emit');
+        
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        mepGrid.gridOptions.onRowUpdated({} as any);
+  
+        expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
       });
     });
   });

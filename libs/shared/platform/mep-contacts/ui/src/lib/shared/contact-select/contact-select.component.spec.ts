@@ -840,4 +840,38 @@ describe('ContactSelectComponent', () => {
     const emailOnlyContact: Contact = component.addTag('test@trimble.com');
     expect(emailOnlyContact).toEqual(expectedContact);
   });
+
+  describe('isRequired validation', () => {
+    it('should NOT validate when other input bindings are changed', () => {
+      component.contactSelectForm.updateValueAndValidity = jasmine.createSpy('updateValueAndValidity');
+      component.ngOnChanges({ hideDropdown: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+
+      expect(component.contactSelectForm.updateValueAndValidity).not.toHaveBeenCalled();
+    });
+
+    it('should display a validation error when the isRequired input property is changed to true and no contact have been inputted', () => {
+      component.isRequired = true;
+      component.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+      let requiredErrorLabel = fixture.debugElement.nativeElement.querySelector("[data-test-error='required']");
+
+      expect(requiredErrorLabel).not.toBeNull();
+    });
+
+    it('should stop displaying a validation error when the isRequired input property is changed to false and no contacts have been inputted', () => {
+      // Arrange (show error)
+      component.isRequired = true;
+      component.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      // Act
+      component.isRequired = false;
+      component.ngOnChanges({ isRequired: { previousValue: true, currentValue: false, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      // Assert
+      let requiredErrorLabel = fixture.debugElement.nativeElement.querySelector("[data-test-error='required']");
+      expect(requiredErrorLabel).toBeNull();
+    });
+  });
 });

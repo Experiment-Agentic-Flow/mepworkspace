@@ -110,7 +110,7 @@ describe('OrderDetailsComponent', () => {
   });
 
   it('should reset form after order details have been received', () => {
-    spyOn(component.orderForm, 'reset');
+    component.orderForm.reset = jasmine.createSpy('reset');
 
     const requiredByDate = new Date();
     orderBehaviorSubject$.next({
@@ -131,8 +131,7 @@ describe('OrderDetailsComponent', () => {
       totalOrderQuantity: 10,
     });
 
-    fixture.whenStable().then(() => {
-      expect(component.orderForm.reset).toHaveBeenCalledWith({
+    expect(component.orderForm.reset).toHaveBeenCalledWith({
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
         contactEmails: ['contact-email-1'],
@@ -140,7 +139,6 @@ describe('OrderDetailsComponent', () => {
         shippingAddress: 'shipping-address-1',
         internalNotes: 'internal-notes-1',
       });
-    });
   });
 
   it('should clear selected contacts after order details have been received', () => {
@@ -264,8 +262,8 @@ describe('OrderDetailsComponent', () => {
       valid: true,
     },
   ].forEach((data) =>
-    it('orderRequiredDetailsValidationChanged event should emit validation status of required order details', () => {
-      const statusChangeSpy = spyOn(component.requiredDetailsValidationChanged, 'emit');
+    it('validationChanged event should emit the correct validation status of the order details form as form values are changed', () => {
+      component.validationChanged.emit = jasmine.createSpy('emit');
 
       component.order.status = data.status;
       component.orderForm.markAsDirty();
@@ -275,7 +273,7 @@ describe('OrderDetailsComponent', () => {
       component.requiredByDateControl.setValue(data.requiredByDate);
       component.shippingAddressControl.setValue(data.shippingAddress);
 
-      expect(statusChangeSpy).toHaveBeenCalledWith(data.valid);
+      expect(component.validationChanged.emit).toHaveBeenCalledWith({ isFormValid: data.valid });
     })
   );
 
