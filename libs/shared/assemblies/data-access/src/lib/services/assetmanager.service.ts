@@ -24,6 +24,7 @@ export class AssetManagerService {
   // the subscribe should be done after createAssembly or openAssembly
   subscribeItemInserted() {
     this.assetManager.subscribeItemInserted((item) => {
+      console.log(item);
       this.addedItemSubject.next(item);
     });
   }
