@@ -4,7 +4,7 @@ import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-mode
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY } from '@hcworkspace/shared/canvas-framework/model';
 import { LegendProcessor } from '../../services/legend.processor';
