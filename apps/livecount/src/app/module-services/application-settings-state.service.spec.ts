@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettingsApiService } from './application-settings-state.service';
 import { EMPTY, of } from 'rxjs';
 import { cold } from 'jasmine-marbles';

@@ -3,10 +3,16 @@ import { Guid } from 'guid-typescript';
 import { of, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { CanvasCommandRequest, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import {
+  CanvasCommand,
+  CanvasCommandRequest,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/canvas-framework/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 
 @Injectable({

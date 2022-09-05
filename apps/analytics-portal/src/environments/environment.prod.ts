@@ -63,7 +63,7 @@ export const environment = {
   portalVersionUrl: 'https://constructionanalytics.trimble.com/version.json',
   notificationVersionUrl: 'https://analyticsnotificationservice.trimbleplatform.net/Service/Health',
   userVersionUrl: 'https://analyticsuserservice.trimbleplatform.net/Service/Health',
-  reportsVersionUrl: 'https://analyticsreportservice.mepdevelopment.net/Service/Health',
+  reportsVersionUrl: 'https://analyticsreportservice.trimbleplatform.net/Service/Health',
 
   //Profile Service Trns
   acceptedConsentTrn: 'trn:profiles:consents:eea6379d-c800-4959-8f4b-0972d0e5aab5',

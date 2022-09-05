@@ -18,6 +18,7 @@ export class WbsEstimateIntersectDto {
   isAlternateChildrenExclusive: boolean = false; // radio button children
 
   // this just an idea - it might be nice for the user if the alternate tree remembers its expand/collapse state
-  isAlternateExpanded: boolean = false;
+  //isAlternateExpanded: boolean = false;
+  // Rich 9/1/2022 I commented the above out. The expand/collapse states would be user-specific, but this class is the data model for records that all users share.
 }
 

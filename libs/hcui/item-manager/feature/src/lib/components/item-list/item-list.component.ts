@@ -24,7 +24,7 @@ import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
@@ -70,7 +70,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   ) {
     this.itemManagerFacade.resetFolderState();
 
-    this.appSettingsFacade.companySettings$.pipe(takeWhile(() => this.alive)).subscribe((companySettings) => {
+    this.appSettingsFacade.applicationSettings$.pipe(takeWhile(() => this.alive)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
     });

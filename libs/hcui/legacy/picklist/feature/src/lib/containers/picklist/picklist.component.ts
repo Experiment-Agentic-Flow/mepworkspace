@@ -4,7 +4,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable, merge } from 'rxjs';
 import { Router } from '@angular/router';
 import { EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   SystemSetupViewModel,
   PickListSetupViewModel,
@@ -48,7 +48,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
     this.canAddNewSystem$ = merge(hasFinishedDeleting$, hasFinishedCreating$, hasUserCancelled$);
 
-    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+    this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((companySettings) => {
       this.isRegionUSCA = companySettings.region === 'US' || companySettings.region === 'CA';
     });
   }

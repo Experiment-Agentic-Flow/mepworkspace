@@ -120,6 +120,7 @@ import { TermsStateService } from './module-services/terms-state.service';
 // import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import {
+  ApplicationSettingsFacade,
   SharedApplicationSettingsDataAccessModule,
   windowProvider,
   WindowToken,
@@ -224,6 +225,7 @@ const env = browserWindow['__environment'] || {};
     },
     translocoLoader,
     OrchestrationFacade,
+    ApplicationSettingsFacade,
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
