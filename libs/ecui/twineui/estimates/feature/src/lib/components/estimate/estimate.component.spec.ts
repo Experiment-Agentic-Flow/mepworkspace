@@ -488,7 +488,9 @@ describe('EstimateComponent', () => {
     component.estimate.typeId = '2';
     const item = new EstimateItem('1', '3');
     item.takeoffQuantity = 5;
+    item.takeoffUnit = "acre";
     component.takeoffCalculatorEstimateItem = item;
+    component.takeoffCalculatorState.result.unit = "acre";
 
     component.onAdd(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
@@ -1252,8 +1254,8 @@ describe('EstimateComponent', () => {
     let mockVariablesList: Variable[] = [];
     mockVariablesList.push(new Variable('1', 'x', 'cm'));
 
-    component.show2DTakeoffPopup(mockVariablesList);
-    expect(component.selectDialogComponent.id).toBe('2d-takeoff-popup');
+    component.showTakeoff2DPopup(mockVariablesList);
+    expect(component.selectDialogComponent.id).toBe('takeoff-2D-popup');
 
     const router = TestBed.inject(Router);
     const serializeUrlSpy = spyOn(router, 'serializeUrl');

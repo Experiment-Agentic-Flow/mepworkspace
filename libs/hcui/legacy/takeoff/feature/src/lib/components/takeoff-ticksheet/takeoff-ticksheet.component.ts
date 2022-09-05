@@ -24,15 +24,11 @@ import * as $ from 'jquery';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import {
   Catalog,
-  AuditTrailRecord,
-  CanvasCommandRequest,
-  UniqueTakeoffs,
   Region,
   DiscriminatorIndustry,
   Discriminator,
   Scale,
 } from '@hcworkspace/data-models/estimate-models';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   StateService,
   TakeoffFacade,
@@ -40,7 +36,7 @@ import {
   CustomMultiSizeDataViewModel,
   CreateJobItemMultiSizeViewModel,
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import {
@@ -52,7 +48,9 @@ import {
   PricingViewModel,
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { AuditTrailRecord, UniqueTakeoffs } from '@hcworkspace/hcui/legacy/takeoff/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -317,7 +315,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       }
     });
 
-    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+    this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
       this.industry = companySettings.industry;
       // HON-5341 show a slightly different column if NA + Electrical

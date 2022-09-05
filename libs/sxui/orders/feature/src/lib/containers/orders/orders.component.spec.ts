@@ -606,14 +606,12 @@ describe('OrdersComponent', () => {
 
   describe('Send Order', () => {
     describe('Buttton', () => {
-      it('should configure a default custom toolbar item as a primary-button', () => {
+      it('should configure a default custom toolbar item primary button', () => {
         const expected = {
           ...defaultCustomButtonToolbarItem,
           id: 'send-order-button',
           text: 'Send Order',
-          templateCssClass: 'theme-button-primary',
-          disableItem$: component.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
-          tooltipText$: component.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
+          templateCssClass: 'theme-button-primary'
         };
 
         mockTranslateObject('en.orders.sendOrder.buttonLabel', 'Send Order');
@@ -625,6 +623,7 @@ describe('OrdersComponent', () => {
         expect(sendOrderButton).toBeDefined();
         expect(sendOrderButton.id).toEqual(expected.id);
         expect(sendOrderButton.text).toEqual(expected.text);
+        expect(sendOrderButton.templateCssClass).toEqual(expected.templateCssClass);
       });
 
       describe('Disabled State and Tooltips', () => {

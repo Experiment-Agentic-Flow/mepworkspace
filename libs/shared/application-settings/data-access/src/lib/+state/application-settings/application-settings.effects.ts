@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom, exhaustMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,7 +16,6 @@ import { RegionalSettingsService } from '../../services/regional-settings.servic
 
 @Injectable()
 export class ApplicationSettingsEffects {
-
   loadApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.loadApplicationSettings),
@@ -67,7 +66,7 @@ export class ApplicationSettingsEffects {
       switchMap(([action, regionSettings]) => {
         return this.regionalSettingsService.buildSettings(action.applicationSettings.region, regionSettings).pipe(
           map((settings) => {
-            const applicationSettings = {...action.applicationSettings};
+            const applicationSettings = { ...action.applicationSettings };
             applicationSettings.regionSettings = settings;
             return ApplicationActions.saveApplicationSettings({ applicationSettings: applicationSettings });
           }),
@@ -90,6 +89,42 @@ export class ApplicationSettingsEffects {
     )
   );
 
+  updateWbsForest$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ApplicationActions.saveApplicationWbsForest),
+      exhaustMap((action) => {
+        return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
+          map((applicationSettings) => {
+            return ApplicationActions.saveApplicationWbsForestSuccess({ applicationSettings: applicationSettings });
+          }),
+          catchError((error) => {
+            this.handleError('Set Wbs Forest Success', error);
+            return of(ApplicationActions.applicationSettingsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  setDefaultMeasurementUnits$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ApplicationActions.setDefaultMeasurementUnits),
+      withLatestFrom(this.applicationSettingsFacade.applicationSettings$),
+      switchMap(([action, applicationSettings]) => {
+        applicationSettings.estimationSettings.defaultMeasurementUnits = action.measurementUnits;
+        return this.applicationSettingsService.saveApplicationSettings(applicationSettings).pipe(
+          map((applicationSettings) => {
+            return ApplicationActions.saveDefaultMeasurementUnitsSuccess({ applicationSettings: applicationSettings });
+          }),
+          catchError((error) => {
+            this.handleError('Set Default Measurement Units', error);
+            return of(ApplicationActions.applicationSettingsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   private handleError(operation, error) {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
   }
@@ -102,5 +137,5 @@ export class ApplicationSettingsEffects {
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade
-  ) { }
+  ) {}
 }

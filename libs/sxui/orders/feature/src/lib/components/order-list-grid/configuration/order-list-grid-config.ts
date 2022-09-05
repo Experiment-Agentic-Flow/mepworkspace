@@ -4,7 +4,7 @@ import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-inte
 
 @Injectable()
 export class OrderListGridConfig {
-  constructor(private columnDefinitions: OrderListGridColumnDefinition) { }
+  constructor(public columnDefinitions: OrderListGridColumnDefinition) { }
 
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
