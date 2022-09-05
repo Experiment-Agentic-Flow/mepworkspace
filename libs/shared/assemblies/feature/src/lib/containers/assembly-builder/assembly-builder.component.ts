@@ -4,7 +4,7 @@ import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies';
@@ -50,21 +50,28 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     });
     this.assetManager.subscribeItemInserted();
     this.assetManager.subscribeItemDeleted();
-    this.assetManager.addedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
-      item.metadata;
-      const assemblyItem: AssemblyItem = {
-        id: item.id,
-        topazId: item.topazId,
-        itemDescription: item.name,
-        quantity: 1,
-        size: item.metadata.get('size').toString(),
-        base: item.metadata.get('base'),
-        price: Number(item.metadata.get('price')),
-        labor: Number(item.metadata.get('labor')),
-        priceLaborUnit: Number(item.metadata.get('priceLaborUnit')),
-      } as AssemblyItem;
-      this.assembliesFacade.addAssemblyItemSuccess(assemblyItem);
-    });
+    this.assetManager.addedItem$
+      .pipe(
+        filter((item) => Boolean(item)),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((item) => {
+        //should remove the if
+        if (item.id) {
+          const assemblyItem: AssemblyItem = {
+            id: item.id,
+            topazId: item.topazId,
+            itemDescription: item.name,
+            quantity: 1,
+            size: item.metadata.get('size').toString(),
+            base: item.metadata.get('base'),
+            price: Number(item.metadata.get('price')),
+            labor: Number(item.metadata.get('labor')),
+            priceLaborUnit: Number(item.metadata.get('priceLaborUnit')),
+          } as AssemblyItem;
+          this.assembliesFacade.addAssemblyItemSuccess(assemblyItem);
+        }
+      });
 
     this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {});
 

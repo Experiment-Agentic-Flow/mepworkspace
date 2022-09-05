@@ -39,8 +39,9 @@ export class AssetManagerService {
     return of(topazItem.id);
   }
 
-  deleteItem(id: string): Observable<void> {
-    return from(this.assetManager.deleteItem(id));
+  deleteItem(id: string): Observable<string> {
+    this.assetManager.deleteItem(id);
+    return of(id);
   }
 
   getItems() {
