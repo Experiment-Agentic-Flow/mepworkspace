@@ -1,10 +1,7 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import {
-  CANVAS_OBJECT_GROUP_TYPE,
-  CANVAS_OBJECT_TYPE,
-  CIRCLE_STYLES,
-  LinePatternType,
-  ScaleType,
+  CIRCLE_STYLES, LinePatternType,
+  ScaleType
 } from '@hcworkspace/data-models/estimate-models';
 import {
   ActionType,
@@ -27,6 +24,8 @@ import {
   CanvasCommand,
   CanvasTool,
   CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  CANVAS_OBJECT_TYPE,
   COMMAND,
   ISO_METRIC_SCALE_ID,
   MultiPageRunInfo,

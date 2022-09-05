@@ -59,4 +59,11 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
     component.findMatch('text');
     expect(component.findMatch('text')).toBeTruthy();
   });
+
+  it('should check the strings are same', () => {
+    const str = 'a';
+    const str1 = 'b';
+    expect(component.sameLocaleLowerCase(str, str1)).toBeFalsy();
+    expect(component.sameLocaleLowerCase(str, str)).toBeTruthy();
+  });
 });

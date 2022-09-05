@@ -64,7 +64,7 @@ export class SimpleTextInputWithAutoSuggestOptionsComponent {
   }
 
   sameLocaleLowerCase(value1: string, value2: string): boolean {
-    return FieldUtils?.sameLocaleLowerCase(value1, value2);
+    return FieldUtils.sameLocaleLowerCase(value1, value2);
   }
 
   // For a simple control, we really don't want to have logic like this not in the template,
