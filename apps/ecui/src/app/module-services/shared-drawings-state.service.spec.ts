@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { of } from 'rxjs';
-import { TakeoffView, TakeoffDataModel } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { hot } from 'jasmine-marbles/es6';
@@ -163,17 +162,6 @@ describe('SharedDrawingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
         const subject = TestBed.inject(SharedDrawingsStateService);
         expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableDetachedWindows$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

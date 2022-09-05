@@ -3,7 +3,8 @@ import { EstimateItem } from '../../data/EstimateItem';
 import { 
     EstimateItemService, MEPEstimateDto, MEPEstimateCustomPayload,
     MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
-    TakeoffServiceEstimateItem
+    TakeoffServiceEstimateItem,
+    EstimateTotalsService
 } from '@hcworkspace/ecui/estimates/data-access';
 import { 
     WbsDto, WbsService, WbsTypeService,
@@ -12,6 +13,8 @@ import {
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 import { ChangeMethod, TrackableChange } from "@hcworkspace/ecui/utils-common";
 import { EstimateDataAccess } from "../../services/EstimateDataAccess";
+import { TotalsPageItem } from "../../data/totalspageitem";
+import { TotalsPageItemDto } from "../../data/totalspageitemdto";
 
 class LevelInfo {
     constructor(public readonly source: WbsTypeDto) {}
@@ -32,7 +35,8 @@ class WtInfo {
 export class EstDataCloner {
     readonly estWts: WbsTypeDto[];
     includeItems = true;
-    includeQuantities = true;
+    includeTotalsPageItems = true;
+    clearQuantities = false;
     includeWbses = true;
   
     private hierInfos: HierInfo[] = [];
@@ -45,12 +49,20 @@ export class EstDataCloner {
     private attrInfos: WtInfo[];
     private alterInfo: WtInfo;
     private weis: WbsEstimateIntersectDto[];
+    private estimateDataAccess: EstimateDataAccess;
 
-    constructor(private readonly oldEst: MEPEstimateDto, private readonly newEst: MEPEstimateDto,
-      private readonly allWbsTypes: WbsTypeDto[], private readonly allWbses: WbsDto[], 
-      private readonly wtSvc: WbsTypeService, private readonly wbsSvc: WbsService, private readonly eiSvc: EstimateItemService,
+    constructor(private readonly oldEst: MEPEstimateDto, 
+      private readonly newEst: MEPEstimateDto,
+      private readonly allWbsTypes: WbsTypeDto[], 
+      private readonly allWbses: WbsDto[], 
+      private readonly wtSvc: WbsTypeService, 
+      private readonly wbsSvc: WbsService, 
+      private readonly eiSvc: EstimateItemService,
+      private readonly estimateTotalsService: EstimateTotalsService,
       private readonly doneHandler: (dirty: boolean) => void) 
     {
+        this.estimateDataAccess = new EstimateDataAccess(this.newEst, undefined, undefined, this.eiSvc, this.estimateTotalsService, undefined);
+      
         this.estWts = this.allWbsTypes.filter(wt => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === this.oldEst.id);
         this.parsePayload();
     }
@@ -82,7 +94,7 @@ export class EstDataCloner {
     duplicate() {
         // Uncomment to trace
         //console.log(`Duplicating estimate data from ${this.oldId} to ${this.newId}`)
-        //console.log(`Including: items=${this.includeItems}, quantities=${this.includeQuantities}, wbses=${this.includeWbses}`)
+        //console.log(`Including: items=${this.includeItems}, clearquantities=${this.clearQuantities}, wbses=${this.includeWbses}`)
         if (this.estWts.length) {
             this.getWtHiers();
         } else {
@@ -264,9 +276,8 @@ export class EstDataCloner {
     private getEstItems() {
         if (this.includeItems)
             this.eiSvc.getByEstimateId(this.oldEst.id).subscribe(data => this.cloneEstItems(data));
-          //this.eiSvc.getById(this.oldId).subscribe(data => this.cloneEstItems(data));/*** Construct Estimate Item Service***/
         else
-            this.doneDuplicate();
+            this.getTotalsPageItems();
     }
 
     private cloneEstItems(data: EstimateItem[]) {
@@ -276,11 +287,13 @@ export class EstDataCloner {
         EstimateItemHelper.parseEstimateItems(this.oldEst.id, data, estimateItems);
       //EstimateItemHelper.parseEstimateItems(this.oldId, data.auditList, estimateItems);/*** Construct Estimate Item Service***/
 
-        if (!this.includeQuantities) {
+        if (this.clearQuantities) {
             estimateItems.forEach(ei => {
-                const oldValue = ei.takeoffQuantity;
-                ei.takeoffQuantity = undefined;
-                ei.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), oldValue, ei.takeoffQuantity);
+                if (ei.takeoffQuantity) {
+                  const oldValue = ei.takeoffQuantity;
+                  ei.takeoffQuantity = 0;
+                  ei.recalcOnFieldChange(EstimateItem.nameof("takeoffQuantity"), oldValue, ei.takeoffQuantity);
+                }
             });
         }
     
@@ -327,17 +340,65 @@ export class EstDataCloner {
         });
 
         if (estimateItems.length) {
-          const eda = new EstimateDataAccess(this.newEst, undefined, undefined, this.eiSvc, undefined, undefined);
-          eda.noUpdatesOnAdd = true;
-          eda.batchAddBegin();
+          this.estimateDataAccess.noUpdatesOnAdd = true;
+          this.estimateDataAccess.batchAddBegin();
           estimateItems.forEach(ei => {
-            eda.addItem(ei.typeId, ei, ChangeMethod.Duplicate);
+            this.estimateDataAccess.addItem(ei.typeId, ei, ChangeMethod.Duplicate);
           });
-          eda.batchAddEnd();
-          this.doneDuplicate();
-        } else {
-            this.doneDuplicate();
+          this.estimateDataAccess.batchAddEnd();
         }
+
+        this.getTotalsPageItems();
+    }
+
+    private getTotalsPageItems() {
+      if (this.includeTotalsPageItems)
+          this.estimateTotalsService.getEstimateTotalsByEstimateId(this.oldEst.id).subscribe(data => this.cloneTotalsPageItems(data));
+      else
+          this.doneDuplicate();
+    }
+
+    private cloneTotalsPageItems(totalsPageItemDtos: TotalsPageItemDto[]) {
+      const totalsPageItems: TotalsPageItem[] = [];
+      const idsMap = {};
+
+      if (totalsPageItemDtos.length) {
+        totalsPageItemDtos.forEach(totalsPageItemDto => {
+          const totalsPageItem = new TotalsPageItem("", "");
+          const newId = Guid.create().toString();
+          const oldId = totalsPageItemDto.id;
+          
+          idsMap[oldId] = newId;
+
+          totalsPageItem.fromDto(totalsPageItemDto);
+          
+          totalsPageItem.id = newId;
+          totalsPageItem.estimateId = this.newEst.id;
+
+          totalsPageItems.push(totalsPageItem);
+        });
+      }
+
+      // fix up ids
+      totalsPageItems.forEach(tpi => {
+        const oldId = tpi.applyToMarkupsAndTotals[0];
+        if (oldId) {
+          const newId = idsMap[oldId];
+          if (newId) {
+            tpi.applyToMarkupsAndTotals[0] = newId;
+          }
+        }
+      });
+
+      if (totalsPageItems.length) {
+        this.estimateDataAccess.batchAddBegin();
+        totalsPageItems.forEach(totalsPageItem => {
+          this.estimateDataAccess.addItem(totalsPageItem.typeId, totalsPageItem, ChangeMethod.Duplicate);
+        });
+        this.estimateDataAccess.batchAddEnd();
+      }
+
+      this.doneDuplicate();
     }
 
     private cloneIntersects() {

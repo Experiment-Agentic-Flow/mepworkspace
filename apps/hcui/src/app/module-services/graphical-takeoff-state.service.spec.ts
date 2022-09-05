@@ -3,9 +3,9 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import {
   Catalog,
   DiscriminatorIndustry,
-  EstimateLineItemCreationConfig,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';

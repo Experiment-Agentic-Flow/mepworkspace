@@ -4,7 +4,6 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { FileUploadComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingGridComponent } from './drawing-grid.component';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
@@ -21,6 +20,7 @@ import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -134,7 +134,6 @@ describe('DrawingGridComponent', () => {
         declarations: [
           DrawingGridComponent,
           MockComponent(MEPGridComponent),
-          MockComponent(FileUploadComponent),
           DxPopupTestDoubleComponent,
           DevExtremeFileUploaderStubComponent,
           DxContextMenuDoubleComponent,
@@ -374,10 +373,10 @@ describe('DrawingGridComponent', () => {
     it('should filter out non physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([
-        { id: 'drawing-id-1', scaleId: 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+        { id: 'drawing-id-1', scaleId: NOT_SET_SCALE_ID, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
         {
           id: 'drawing-id-3',
-          scaleId: 'Not Set',
+          scaleId: NOT_SET_SCALE_ID,
           hasAnnotations: false,
           isConverting: false,
           isDigitalDrawing: false,
@@ -387,7 +386,7 @@ describe('DrawingGridComponent', () => {
       ]);
       drawingsFacade.convertingDrawings$ = <any>(
         of([
-          { id: 'drawing-id-2', scaleId: 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId: NOT_SET_SCALE_ID, hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
         ])
       );
 
@@ -399,8 +398,8 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId: 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId: 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
+          { id: 'drawing-id-1', scaleId: NOT_SET_SCALE_ID, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId: NOT_SET_SCALE_ID, hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
         ],
       ]);
     });
@@ -763,7 +762,7 @@ describe('DrawingGridComponent', () => {
     drawingsFacade.convertingDrawings$ = of([]);
     drawingsFacade.allDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: null, isDigitalDrawing: true },
-      { id: '1', name: 'drawingId', scale: null, scaleId: 'Not Set', isDigitalDrawing: true },
+      { id: '1', name: 'drawingId', scale: null, scaleId: NOT_SET_SCALE_ID, isDigitalDrawing: true },
     ]);
 
     spyOn(component.mepGrid.dxGrid.instance, 'option');
@@ -943,7 +942,7 @@ describe('DrawingGridComponent', () => {
       drawingsFacade.convertingDrawings$ = of([]);
       drawingsFacade.allDrawings$ = of([
         <any>{ id: '1', name: 'drawingId', scale: { id: 'test123' }, scaleId: null, isDigitalDrawing: true },
-        { id: '1', name: 'drawingId', scale: null, scaleId: 'Not Set', isDigitalDrawing: true },
+        { id: '1', name: 'drawingId', scale: null, scaleId: NOT_SET_SCALE_ID, isDigitalDrawing: true },
       ]);
 
       const fixture = TestBed.createComponent(DrawingGridComponent);

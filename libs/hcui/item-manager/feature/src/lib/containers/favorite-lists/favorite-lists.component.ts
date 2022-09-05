@@ -3,13 +3,8 @@ import { ActiveArea, AreaType } from '@hcworkspace/hcui/item-manager/data-access
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { BehaviorSubject, Observable, of } from 'rxjs';
-import {
-  CompanySettings,
-  DiscriminatorIndustry,
-  Region,
-  ContentLanguage,
-} from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
+import { DiscriminatorIndustry, Region, ContentLanguage } from '@hcworkspace/data-models/estimate-models';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,
@@ -82,11 +77,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
 
     this.appSettingsStateService.customerId$.pipe(take(1)).subscribe((customerId: string) => {
       this.companyId = customerId;
-    });
-
-    this.stateService.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
-      this.companyRegion = companySettings.region;
-      this.companyIndustry = companySettings.industry;
     });
 
     this.populateNavItems();
@@ -174,15 +164,34 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       },
     ];
 
-    for (const industry in DiscriminatorIndustry) {
-      const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-      this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
-    }
+    combineLatest([this.stateService.companySettings$, this.appSettingsStateService.improveIndustrySelectionEnabled$])
+      .pipe(take(1))
+      .subscribe(([companySettings, improveIndustrySelectionEnabled]) => {
+        this.companyRegion = companySettings.region;
+
+        if (improveIndustrySelectionEnabled) {
+          for (const industry in DiscriminatorIndustry) {
+            if (companySettings.selectedIndustries.findIndex((si) => si === industry) >= 0) {
+              const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+              this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
+            }
+          }
+
+          this.companyIndustry = this.industryList.length === 0 ? '' : this.industryList[0].industry;
+        } else {
+          for (const industry in DiscriminatorIndustry) {
+            const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+            this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
+          }
+
+          this.companyIndustry = companySettings.industry;
+        }
+      });
 
     this.favouriteLists$.pipe(takeWhile(() => this.isAlive)).subscribe((list) => {
       this.hasFavourites = list?.length > 0;
 
-      // set translated values for display in grid but do not modify original objects
+      // Set translated values for display in grid but do not modify original objects
       const i18nList = list
         ?.filter((item) => {
           if (item.isSeedData) {

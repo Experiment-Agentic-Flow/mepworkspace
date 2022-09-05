@@ -247,7 +247,7 @@ describe(CostLibraryComponent.name, () => {
       get() {
         return of([]);
       },
-      importItems(id: string, formData: FormData) {},
+      importItems(id: string, formData: FormData) {return of({ items: libraryDto });},
 
       removeWbs(id: string, wbsIds: string[]){return of({ items: libraryDto });}
     };
@@ -877,7 +877,7 @@ describe(CostLibraryComponent.name, () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
     component.itemsContainerComponent.expanded = new Expanded();
     component.itemsContainerComponent.expanded.itemRow = new ItemRow(new Item(), undefined, [
-      { id: '1', code: 'code', name: 'name', wbsType: undefined, parentWbsItem: undefined },
+      { id: '1', code: 'code', name: 'name', unit: "", keyQuantityType: "", wbsType: undefined, parentWbsItem: undefined },
     ]);
     component.onSelectWbsHierarchy(selection);
     expect(component.selectedChipWbsHierarchies.length).toBe(1);
@@ -927,7 +927,7 @@ describe(CostLibraryComponent.name, () => {
     component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
     component.itemsContainerComponent.expanded = new Expanded();
     component.itemsContainerComponent.expanded.itemRow = new ItemRow(new Item(), undefined, [
-      { id: '1', code: 'code', name: 'name', wbsType: undefined, parentWbsItem: undefined },
+      { id: '1', code: 'code', name: 'name', unit: "", keyQuantityType: "", wbsType: undefined, parentWbsItem: undefined },
     ]);
     component.onSelectCostCenter(selectedChip);
     expect(spy).toHaveBeenCalled();
@@ -1067,7 +1067,7 @@ describe(CostLibraryComponent.name, () => {
     library.name = 'Library 1';
 
     const itemRow = new ItemRow(item1, library, jobCostCategoryWbsItems);
-    let trackableChangeUpdate = new TrackableChangeUpdate("", "", 'description', item1.description, "hello");
+    let trackableChangeUpdate = new TrackableChangeUpdate("", "", "", 'description', item1.description, "hello");
     let event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
 
     const costCenterService = TestBed.inject(CostLibraryService);
@@ -1081,12 +1081,12 @@ describe(CostLibraryComponent.name, () => {
     let fitem = new FilterItem();
     fitem.value = item1.id;
     component.dataItemCode.dispalySource = [fitem];
-    trackableChangeUpdate = new TrackableChangeUpdate("", "", 'code', item1.code, "123");
+    trackableChangeUpdate = new TrackableChangeUpdate("", "", "", 'code', item1.code, "123");
     event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
     component.onItemFieldChanged(event);
     expect(svc).toHaveBeenCalled();
 
-    trackableChangeUpdate = new TrackableChangeUpdate("", "", 'costTypes', item1.costs, "123");
+    trackableChangeUpdate = new TrackableChangeUpdate("", "", "", 'costTypes', item1.costs, "123");
     event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
     component.onItemFieldChanged(event);
     expect(svc).toHaveBeenCalled();
@@ -1218,7 +1218,7 @@ describe(CostLibraryComponent.name, () => {
     component.dataItemCode.filterComponent = { originalRecordSrc: [{ id: '1' }] };
     fixture.detectChanges();
 
-    let trackableChangeUpdate = new TrackableChangeUpdate("", "", "id", "0", "1");
+    let trackableChangeUpdate = new TrackableChangeUpdate("", "", "", "id", "0", "1");
     let item = new ItemVM();
     item.id = "1";
     let change = { trackableChangeUpdate: trackableChangeUpdate, item: item };
@@ -1444,5 +1444,35 @@ describe(CostLibraryComponent.name, () => {
     expect(component.textInputPositionLeft.length).toBeGreaterThan(0);
     expect(component.textInputPositionTop).toEqual('-156px');
     
-  })
+  });
+
+  it('should import items', () => {
+    const filelist: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
+    const file: File = filelist[0];
+    component.costLibraryItemsImportOptions.file = file;
+    component.importItems(component.costLibraryItemsImportOptions);
+    expect(component.busy).toBeFalsy();
+  });
+
+  it('on match case button Clicked', ()=> {
+    component.onmatchcaseClick();
+    expect(component.findMatchCase).toBeTruthy();
+    expect(component.findMatchWholeWord).toBeFalsy();
+  });
+
+  it('on match wholeword button Clicked', ()=> {
+    component.onmatchwholewordClick();
+    expect(component.findMatchWholeWord).toBeTruthy();
+    expect(component.findMatchCase).toBeFalsy();    
+  });
+  
+  xit('should find the TextIn', ()=> {
+    component.library = new LibraryDataVM();
+    component.library.items = [item];
+    component.findLogic.value = "1"
+    component.findTextOnKeyUp( { key: KeyboardEventKey.Enter } as KeyboardEvent );
+    expect(component.findResultsIndex.length).toBe(1);
+    expect(component.currentSelectionIndex).toBe(0);
+  });
+
 });

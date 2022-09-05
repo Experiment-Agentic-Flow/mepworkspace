@@ -1,9 +1,9 @@
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Pages.Estimates;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
-using MEP.automation.estimate.Helper.Estimates;
 using MEP.automation.project.Helper;
 using Shouldly;
 using System;

@@ -3,7 +3,7 @@
     // Scenario : Properties for creation of a custom Style
     "highlighterWidth": "5",
     "linePattern": "Dashed",
-    "pointSize": "15",
+    "pointSize": "5",
     "pointText": "LCN",
     "pointType": "Cross",
     "strokeWidth": "10",

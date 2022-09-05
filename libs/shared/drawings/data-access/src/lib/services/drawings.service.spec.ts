@@ -1,10 +1,11 @@
 import { TestBed, tick, fakeAsync } from '@angular/core/testing';
-import { DrawingsService } from './drawings.service';
+import { DrawingsService, UploadDocument } from './drawings.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { Drawing, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 
 describe('DrawingService', () => {
   beforeEach(() => {
@@ -12,11 +13,10 @@ describe('DrawingService', () => {
       select: () => { }
     };
 
-    const configStub = <any>{
+    const configStub = {
       get drawingsURI() { return ''; },
-      get drawingsConvertURI() { return ''; },
       get drawingsConvertServerlessURI() { return '' }
-    };
+    } as DrawingsDataAccessConfig;
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -31,61 +31,6 @@ describe('DrawingService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(DrawingsService);
     expect(subject).toBeTruthy();
-  });
-
-  describe('convertDrawing', () => {
-
-    it('should make periodic get requests to the query endpoint with the convert id until the response includes completed !==null', (fakeAsync(() => {
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const configStub = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsConvertURI').and.returnValue('http://service/conversions');
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
-      const subject: DrawingsService = TestBed.inject(DrawingsService);
-      subject.convertDrawing('convert-id', 'filename.pdf', 'estimate-id', 'user-id').subscribe();
-
-      httpTestingController.expectOne({ method: 'PUT', url: 'http://service/drawings/document' }, 'put document').flush({});
-      tick(2000);
-
-      const req = httpTestingController.expectOne({ method: 'POST', url: 'http://service/conversions/convert' }, 'begin query')
-      expect(req.request.body).toEqual({ convertId: 'convert-id', fileName: 'filename', userId: 'user-id' });
-      req.flush({});
-      tick(2000);
-      httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 1').flush({ id: 'convert-id', completed: null, failed: false });
-      tick(2000);
-      httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 2').flush({ id: 'convert-id', completed: null, failed: false });
-      tick(2000)
-      httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 3').flush({ id: 'convert-id', completed: "2019-02-01T09:54:34.265Z", failed: false });
-
-    })));
-
-    it('should throw an error if querying conversion fails', fakeAsync(() => {
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const configStub = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsConvertURI').and.returnValue('http://service/conversions');
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
-      const subject: DrawingsService = TestBed.inject(DrawingsService);
-
-      subject.convertDrawing('convert-id', 'filename.pdf', 'estimate-id', 'user-id').subscribe(() => fail() /*should not emit if there is an error */, ((error) => {
-        expect(error.message).not.toBeUndefined();
-      }));
-
-      httpTestingController.expectOne({ method: 'PUT', url: 'http://service/drawings/document' }, 'put document').flush({});
-      tick(2000);
-
-      httpTestingController.expectOne({ method: 'POST', url: 'http://service/conversions/convert' }, 'begin query').flush({});
-      tick(2000);
-      httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 1').flush({ id: 'convert-id', completed: null, failed: false });
-      tick(2000);
-      httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 2').flush({ id: 'convert-id', completed: null, failed: true });
-
-    }));
-
   });
 
   describe('getDrawingsForEstimate', () => {
@@ -336,6 +281,31 @@ describe('DrawingService', () => {
       });
     });
   })
+
+  describe('saveDocumentToConvert', () => {
+    it('should PUT document to convert', (done) => {
+      const config = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(config, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const subject = TestBed.inject(DrawingsService);
+      subject.saveDocumentToConvert('test-documentId', 'test-estimateId').subscribe((result) => {
+        expect(result).toEqual({ documentId: 'uploaded-test-documentId' } as UploadDocument);
+        done();
+      });
+
+      const httpTestController = TestBed.inject(HttpTestingController);
+      const req = httpTestController.expectOne({
+        url: 'http://service/drawings/document',
+        method: 'PUT',
+      });
+      expect(req.request.body).toEqual({
+        documentId: 'test-documentId',
+        estimateId: 'test-estimateId',
+        scaleId: NOT_SET_SCALE_ID,
+      });
+      req.flush({ documentId: 'uploaded-test-documentId' } as UploadDocument);
+    });
+  });
 
   describe('updateCustomerForDrawingsOfEstimate', () => {
     it('should call update customer endpoint with given estimate id', (done) => {

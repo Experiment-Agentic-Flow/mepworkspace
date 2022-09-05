@@ -262,31 +262,6 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  describe('allNewScales$', () => {
-    const mockScales = of([
-      {
-        id: '132557',
-        name: '1/39 = 1',
-        screenLength: 1,
-        screenLengthUoM: 'Inches',
-        drawingLength: 5,
-        drawingUoM: null,
-        category: 'Imperial',
-        scaleType: ScaleType.Imperial,
-      },
-      {
-        id: '132558',
-        name: '1/39 = 1',
-        screenLength: 1,
-        screenLengthUoM: 'Inches',
-        drawingLength: 5,
-        drawingUoM: null,
-        category: 'Metric',
-        scaleType: ScaleType.Metric,
-      },
-    ]);
-  });
-
   describe('featureAnnotationProperties$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -294,17 +269,6 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AnnotationProperties: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.featureAnnotationProperties$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableDetachedWindows$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

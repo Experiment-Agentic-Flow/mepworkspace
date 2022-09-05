@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, ElementRef, ViewChild } from "@angular/core";
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 /**
  * A simple text input control that provides a list of suggestioned options.
  */
@@ -62,9 +63,13 @@ export class SimpleTextInputWithAutoSuggestOptionsComponent {
     }
   }
 
+  sameLocaleLowerCase(value1: string, value2: string): boolean {
+    return FieldUtils.sameLocaleLowerCase(value1, value2);
+  }
+
   // For a simple control, we really don't want to have logic like this not in the template,
   // but since Angular doesn't support lambdas in template yet, it is what it is.
    findMatch(item: any): boolean {
-    return this.input.nativeElement.value.toLowerCase() === this.formatter(item).toLowerCase();
+    return FieldUtils.sameLocaleLowerCase(this.input.nativeElement.value, this.formatter(item));
   }
 }

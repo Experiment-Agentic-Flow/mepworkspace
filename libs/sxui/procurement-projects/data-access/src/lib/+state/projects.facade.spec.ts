@@ -20,6 +20,10 @@ describe('ProjectsFacade', () => {
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
   });
 
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
   it('should be created', () => {
     const projectsFacade = TestBed.inject(SxuiProjectsFacade);
     expect(projectsFacade).toBeTruthy();

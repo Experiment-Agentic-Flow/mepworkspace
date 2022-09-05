@@ -21,10 +21,18 @@ import {
   SidePanelComponent,
   SnackbarService,
   SnackbarEntryMessageType,
-  SnackbarEntryActionType
+  SnackbarEntryActionType,
+  ImportOptions,
+  ImportPopupComponent,
+  BsComponentModalComponent
 } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils, FileHelper } from '@hcworkspace/ecui/utils-common';
+import { FieldUtils, FileHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from "@hcworkspace/ecui/estimates/feature";
+import { Key } from 'ts-key-enum';
+import { LicenseFacade } from "@hcworkspace/shared/mep-license-v3/data-access";
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
+import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
 
 @Component({
   selector: 'twineworkspace-wbs',
@@ -43,10 +51,20 @@ export class WbsComponent implements OnInit, OnDestroy {
   busy = false;
   private unsubscribe = new Subject<void>();
   title: string = 'Wbs System-Level Table';
+  keyQuantityTypes: KeyQuantityType[] = [];
+  showKeyQuantityTypes: boolean = true;
+  showUnits: boolean = true;
+  featureKeyQtyTypes = false;
+  featureWbsQtyAndUnit = false;
+
   @Output() close = new EventEmitter<WbsType[]>();
 
   @ViewChild('settingsPanel') settingsPanel: SidePanelComponent;
   @ViewChild('wbsSettingsPanel') wbsSettingsPanel: WbsSettingsComponent;
+
+  wbsImportOptions = new ImportOptions();
+  @ViewChild('wbsImportModal') wbsImportModal: BsComponentModalComponent;
+  @ViewChild('wbsImportPopup') wbsImportPopup: ImportPopupComponent;
 
   private _wbsTypeId: string;
   @Input() 
@@ -63,17 +81,85 @@ export class WbsComponent implements OnInit, OnDestroy {
   constructor(
     private systemWbsesFacade: SystemwbsesFacade,
     private wbsTypeService: WbsTypeService,
+    private keyQuantityTypeService: KeyQuantityTypeService,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService,
     private route: ActivatedRoute,
     private router: Router,
+    private licenseFacade: LicenseFacade,
     private wbsItemsFacade: WbsItemsFacade
-  ) {}
+  ) {
+    this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+    this.loadTranslations();
+  }
+
+  private translationLanguageChanged: TranslationLanguageChanged;
+
+  loadTranslations() {
+    this.wbsImportOptions = new ImportOptions();
+    this.wbsImportOptions.title = this.translation.translate("wbs.import.importWBS");
+    this.wbsImportOptions.mapToListLabel = this.translation.translate("wbs.import.columnsFromYourData");
+    this.wbsImportOptions.mappedLabel = this.translation.translate("wbs.import.importFieldLabels");
+    this.wbsImportOptions.availableListLabel = this.translation.translate("wbs.import.fieldLabelOptions");
+  }
+
+  languageChanged() {
+    this.loadTranslations();
+  }
+
+  get nameCssColClass(): string {
+    if (this.showUnits && this.showKeyQuantityTypes)
+      return "col-4";
+      
+    if (this.showUnits && ! this.showKeyQuantityTypes)
+      return "col-6";
+    
+    if ( ! this.showUnits && this.showKeyQuantityTypes)
+      return "col-5";
+  
+    return "col-7";
+  }
+
+  loadFeatureFlags() {
+    if (this.licenseFacade) {
+      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+          if (flagLoaded && data != undefined) {
+            this.featureKeyQtyTypes = data.Twine_KeyQuantities;
+            this.featureWbsQtyAndUnit = data.Twine_WBSQuantities;
+            
+            this.showUnits = this.featureWbsQtyAndUnit;
+            this.showKeyQuantityTypes = this.featureKeyQtyTypes && this.keyQuantityTypes.length > 0
+          }
+        });
+      });
+    }
+  }
+
+
+
+
+  loadKeyQuantityTypes() {
+    this.keyQuantityTypeService.getAllKeyQuantityTypes().subscribe((result: KeyQuantityTypeDto[]) => {
+      this.loadedKeyQuantityTypes(result);
+    },
+    error => {
+      console.log("getAllKeyQuantityTypes error: " + JSON.stringify(error));
+    });
+  }
+
+  loadedKeyQuantityTypes(result: KeyQuantityTypeDto[]) {
+    if (result && result.length)
+      this.keyQuantityTypes = result.map(dto => KeyQuantityType.fromDto(dto));
+
+    //this.keyQuantityTypesAreLoaded = true;
+    this.showKeyQuantityTypes = this.featureKeyQtyTypes && this.keyQuantityTypes.length > 0
+  }
 
   private initWbsItems() {
     EditingWbsRow.errorId = '';
     this.busy = true;
-    
+
     //this.systemWbsesFacade.selectWbsTypes(this.wbsId);
     this.wbsTypeService.getWbsTypesByRootWorkBreakDownTypeId(this.wbsTypeId).subscribe(result => {
       this.selectWbsTypes(result);
@@ -97,8 +183,10 @@ export class WbsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    EditingWbsRow.errorId = '';
+    this.loadFeatureFlags();
+    this.loadKeyQuantityTypes();
 
+    EditingWbsRow.errorId = '';
     if (this.wbsTypeId) {
       this.initWbsItems();
     }
@@ -111,52 +199,7 @@ export class WbsComponent implements OnInit, OnDestroy {
         }
       });
     }
-    
-    // this was moved below to selectWbsTypes(), NGRX concept of "selected" data does not make sense for TWINE  
-    /*
-    this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
-      EditingWbsRow.errorId = '';
-      if (selectedWbsTypes && selectedWbsTypes.length > 0) {
-        //this.wbsLoaded = true;
-        this.busy = false;
-        const selectedWbsTypeDtos = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != undefined);
-
-        this.wbsTypes = selectedWbsTypeDtos.map(dto => WbsType.fromDto(dto));
-
-        const wbsHierarchyDto = selectedWbsTypes.find(f => f.parentWorkBreakDownTypeId == undefined);
-        this.wbsHierarchy = WbsType.fromDto(wbsHierarchyDto);
-        if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.system) {
-          // Fix inconsistent isOnline
-          this.wbsTypes.forEach(wt => wt.isOnline = this.wbsHierarchy.isOnline)
-        }
-        this.setBreadcrumbs(this.wbsHierarchy.name);
-
-        const wbses: WbsDto[] = [];
-        selectedWbsTypeDtos
-          .filter(t => t.wbses != null && t.wbses.length > 0)
-          .forEach(t => {
-            wbses.push(...t.wbses);
-          });
-
-        this.wbses = this.formWbses(wbses.map(dto => WbsVM.fromDto(dto, this.wbsTypes)));
-
-        if (this.wbses.length === 0) {
-          this.addLevel();
-        }
-
-        if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchyDto.clientId) {
-          this.estimatesService
-            .getById(wbsHierarchyDto.clientId)
-            .pipe(takeUntil(this.unsubscribe))
-            .subscribe(estimateData => {
-              this.estimateInfo = estimateData;
-              this.setBreadcrumbs(this.wbsHierarchy.name);
-            });
-        }
-      }
-    });
-    */
-
+   
     this.systemWbsesFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(updatedWbsType => {
       if (this.wbsHierarchy && updatedWbsType) {
         if (this.wbsHierarchy.id === updatedWbsType.id) {
@@ -232,6 +275,20 @@ export class WbsComponent implements OnInit, OnDestroy {
           this.addLevel();
         }
 
+        this.wbsImportOptions.availableFieldDisplayNames = [];
+        this.wbsImportOptions.availableFieldNames = [];
+        this.wbsImportOptions.mappedFieldNames = [];
+        const hierName = this.wbsHierarchy.name;
+        for (let ix = 0; ix < this.wbsTypes.length; ix++) {
+          const wt = this.wbsTypes[ix];
+          this.wbsImportOptions.availableFieldDisplayNames.push(hierName + " " + wt.name + " Code");
+          this.wbsImportOptions.availableFieldDisplayNames.push(hierName + " " + wt.name + " Name");
+          this.wbsImportOptions.availableFieldNames.push(wt.code + ".code");
+          this.wbsImportOptions.availableFieldNames.push(wt.code + ".name");
+          this.wbsImportOptions.mappedFieldNames.push(hierName + " " + wt.name + " Code");
+          this.wbsImportOptions.mappedFieldNames.push(hierName + " " + wt.name + " Name");
+        }
+
         // there is a better way to do this, see clickTitle
         // if (this.wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchyDto.clientId) {
         //   this.estimatesService
@@ -286,18 +343,65 @@ export class WbsComponent implements OnInit, OnDestroy {
     return this.translation.translate('importButton');
   }
 
-  fileBrowse() {
-    const elem = document.getElementById('fileImport') as HTMLInputElement;
-    elem.click();
+  get wbsImportModalStyle(): { [key: string]: string } {
+    let width = 990;
+    let height = 820;
+    return {
+      width: width + 'px',
+      left: 'calc(50% - ' + width / 2 + 'px)',
+      height: height + 'px',
+      top: 'calc(50% - ' + height / 2 + 'px)',
+    };
   }
 
-  setFile(event: any) {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
+  onKeyUpWbsImport(event: KeyboardEvent) {
+    switch (event.key) {
+      case Key.Enter:
+        const ops = this.wbsImportOptions = this.wbsImportPopup.importOptions;
+        this.importWbs(ops);
+        this.wbsImportModal.hide();
+        break;
+      case Key.Escape:
+        this.wbsImportModal.hide();
+        break;
+    }
+  }
 
-    const file: File = event.target.files[0];
+  showWbsImportModal() {
+    this.wbsImportModal.show();
+  }
+
+  closeWbsImportModal(options: ImportOptions) {
+    if (options) {
+      this.wbsImportOptions = options;
+      this.importWbs(options);
+    }
+    this.wbsImportModal.hide();
+  }
+
+  importWbs(options: ImportOptions) {
+    if (!options || ! options.file)
+      return;
+
+    const mappedFieldNames = [];
+    for (let ix = 0; ix < options.mappedFieldNames.length; ix++) {
+      const mf = options.mappedFieldNames[ix];
+      let ixdisplay = -1;
+      if (mf) {
+        ixdisplay = options.availableFieldDisplayNames.findIndex(fdn => fdn === mf);
+      }
+
+      if (ixdisplay >= 0) {
+        mappedFieldNames.push(options.availableFieldNames[ixdisplay]);
+      } else {
+        mappedFieldNames.push(""); // to maintain column order - this means don't import this column
+      }
+    };
+
     const formData: FormData = new FormData();
-    formData.append('file', file, file.name);
+    formData.append('file', options.file, options.file.name);
+    formData.append('columns', mappedFieldNames.join('\t')); //tab separated list of field names. An empty column means don't import that column.
+    formData.append('hasHeaders', options.hasColumnHeadings.toString());
 
     this.busy = true;
     this.systemWbsesFacade.importItems(this.wbsTypeId, formData);
@@ -307,7 +411,7 @@ export class WbsComponent implements OnInit, OnDestroy {
           EditingWbsRow.errorId = '';
           this.showSnackbar(this.translation.translate('wbs.itemsContainer.wbsImported'));
         }
-        else if(data === false){
+        else if (data === false){
           this.showSnackbar(this.translation.translate('wbs.itemsContainer.noWbsImported'), SnackbarEntryMessageType.Error);
         }
     });
@@ -376,16 +480,18 @@ export class WbsComponent implements OnInit, OnDestroy {
       .filter(wbs => wbs.parentWorkBreakDownId == undefined)
       .sort(FieldUtils.compareCodeAndName)
       .forEach(wbs => {
-        const wbsVM = new WbsVM();
-        wbsVM.loadFromDto(wbs);
-        wbsVM.wbsType = this.wbsTypes[0];
+        if ( ! wbs.isUnassigedWbsItem) {
+          const wbsVM = new WbsVM();
+          wbsVM.loadFromDto(wbs);
+          wbsVM.wbsType = this.wbsTypes[0];
 
-        const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
-        wbsRow.levelNo = 1;
-        result.push(wbsRow);
-        this.allWbsRows.push(wbsRow);
+          const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
+          wbsRow.levelNo = 1;
+          result.push(wbsRow);
+          this.allWbsRows.push(wbsRow);
 
-        this.formWbes(wbses, wbsRow);
+          this.formWbes(wbses, wbsRow);
+        }
       });
 
     return result;
