@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';

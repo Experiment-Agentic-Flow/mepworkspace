@@ -15,7 +15,7 @@ import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/user-settings/dat
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
-import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
+import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';

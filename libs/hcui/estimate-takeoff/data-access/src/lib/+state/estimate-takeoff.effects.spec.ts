@@ -13,6 +13,7 @@ import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { TakeoffOrchestratorService } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -44,9 +45,6 @@ describe('EstimateTakeoffEffects', () => {
       updateLineItemQuantities() {
         return EMPTY;
       },
-      saveTakeoff() {
-        return EMPTY;
-      },
     });
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -62,6 +60,12 @@ describe('EstimateTakeoffEffects', () => {
       error(message: string) {},
     };
 
+    const takeoffOrchestratorServiceStub = MockService(TakeoffOrchestratorService, {
+      createLineItemsAnotations() {
+        return EMPTY;
+      },
+    })
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -71,6 +75,7 @@ describe('EstimateTakeoffEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
         { provide: StateService, useValue: stateServiceStub },
+        { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -813,8 +818,8 @@ describe('EstimateTakeoffEffects', () => {
         estimateId: 'estimateId',
         annotations: [],
       };
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'saveTakeoff').and.returnValue(of(<any>{}));
+      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(of(<any>{}));
 
       actions$.next(
         EstimateTakeoffActions.saveTakeoff({

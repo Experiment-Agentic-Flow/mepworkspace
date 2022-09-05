@@ -65,7 +65,7 @@ describe(EstimateDataAccess.name, () => {
 
     it('should update TotalsPageItem', () => {
         let subject = new EstimateDataAccess(undefined, undefined, undefined, undefined, totalSvc);
-        let trackableChangeUpdate = new TrackableChangeUpdate("subtotal3", TotalsPageItem.typeId, "name");
+        let trackableChangeUpdate = new TrackableChangeUpdate("subtotal3", "subtotal3", TotalsPageItem.typeId, "name");
         
         expect(subject).toBeDefined();
 
@@ -81,7 +81,7 @@ describe(EstimateDataAccess.name, () => {
         const totalsPageRowItem = new TotalsPageRowItem(new Estimate('1'),'id','addon');
         totalsPageRowItem.totalsPageItem = new TotalsPageItem(totalsPageRowItem.estimate, totalsPageRowItem.id, 'Total', 1, 0, 0, []);
 
-        trackableChangeUpdate = new TrackableChangeUpdate("id", TotalsPageItem.typeId, "name");
+        trackableChangeUpdate = new TrackableChangeUpdate("id", "id", TotalsPageItem.typeId, "name");
 
         //spyOn(totalsPageRowItem.estimate.totalsPageItems.getAll(),"find").and.returnValue(totalsPageItem);
         subject = new EstimateDataAccess(undefined, undefined, undefined, undefined, undefined);
@@ -205,7 +205,7 @@ describe(EstimateDataAccess.name, () => {
 
     it('should batch update', () => {
         let subject = new EstimateDataAccess(mepEst, estimate, esSvc, eiSvc, undefined);
-        let trackableChangeUpdate = new TrackableChangeUpdate("item", EstimateItem.typeId, "description");
+        let trackableChangeUpdate = new TrackableChangeUpdate("item", "item", EstimateItem.typeId, "description");
 
         expect(subject).toBeDefined();
 
@@ -236,7 +236,7 @@ describe(EstimateDataAccess.name, () => {
 
     it('should batch update - service errors', () => {
         let subject = new EstimateDataAccess(mepEst, estimate, undefined, eiSvc, undefined);
-        let trackableChangeUpdate = new TrackableChangeUpdate("item", EstimateItem.typeId, "description");
+        let trackableChangeUpdate = new TrackableChangeUpdate("item", "item", EstimateItem.typeId, "description");
         expect(subject).toBeDefined();
 
         // eiSvc error
@@ -257,7 +257,7 @@ describe(EstimateDataAccess.name, () => {
     // I am not sure what this is for, it used to use a local copy of trackableChangeUpdate
     xit('Coverage', () => {
         const subject = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined);
-        let trackableChangeUpdate = new TrackableChangeUpdate('1', TypeId.EstimateItem, 'field');
+        let trackableChangeUpdate = new TrackableChangeUpdate('1', '1', TypeId.EstimateItem, 'field');
         trackableChangeUpdate.baseItemId = '1';
         trackableChangeUpdate.fromValues = { costItemsByCode: {}, wbsItemsByCode: {} };
         trackableChangeUpdate.toValues = { costItemsByCode: {}, wbsItemsByCode: {} };
