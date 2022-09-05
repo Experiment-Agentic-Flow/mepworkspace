@@ -1,4 +1,3 @@
-import { DataFilter } from '@hcworkspace/hcui/legacy/content-data';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from "@angular/core";
