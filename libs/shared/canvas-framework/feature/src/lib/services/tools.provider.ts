@@ -3,7 +3,7 @@ import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-mode
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 

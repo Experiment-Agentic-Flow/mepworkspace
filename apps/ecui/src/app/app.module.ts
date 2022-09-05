@@ -163,8 +163,8 @@ import { EcuiGraphicalTakeoffDataAccessStateService } from './module-services/gr
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/user-settings/data-access';
-import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
+} from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/user-settings/feature';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { SharedUserSettingsDataAccessStateService } from './module-services/shared-user-settings-data-access-state.service';
 import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';

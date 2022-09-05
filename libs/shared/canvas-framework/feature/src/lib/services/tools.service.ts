@@ -7,7 +7,7 @@ import { CanvasCommandRequest, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/dat
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
 
 @Injectable({
   providedIn: 'root',
