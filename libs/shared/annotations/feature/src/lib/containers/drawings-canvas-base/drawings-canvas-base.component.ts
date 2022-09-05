@@ -1430,6 +1430,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       contentElement.style.padding = '0 16px';
     } else if (e.element.id === this.autoCountSearchPatternPopupId) {
       contentElement.style.padding = '0';
+      contentElement.parentElement.style.overflow = 'visible';
     }
   }
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -37,10 +37,8 @@ export class NavigationStateService implements StateService {
 
     this.showMyTrimbleAccountMenuLink$ = combineLatest([
       this.licenseFacade.featureLMP$,
-      this.applicationSettingsFacade.companySettings$,
-    ]).pipe(
-      map(([featureLMP, companySettings]) => !(featureLMP && companySettings.region === 'UK'))
-    );
+      this.applicationSettingsFacade.applicationSettings$,
+    ]).pipe(map(([featureLMP, companySettings]) => !(featureLMP && companySettings.region === 'UK')));
 
     this.myTrimbleAccountURI$ = this.licenseFacade.featureLMP$.pipe(
       map((featureLMP) => (featureLMP ? environment.lmpURI : environment.ampURI))

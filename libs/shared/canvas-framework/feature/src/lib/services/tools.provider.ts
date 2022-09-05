@@ -1,7 +1,12 @@
 import { Injectable } from '@angular/core';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import {
+  CanvasCommand,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -762,11 +767,11 @@ export class ToolsProvider {
       state: false,
       invisible: true,
       hotkey: KEY_BINDING_ACTION.previouslySelectedDrawing,
-      callback: this.selectPreviouslySelectedDrawing ,
+      callback: this.selectPreviouslySelectedDrawing,
     };
   }
 
-  private readonly selectPreviouslySelectedDrawing  = () => {
+  private readonly selectPreviouslySelectedDrawing = () => {
     this.stateService.selectPreviouslySelectedDrawing();
   };
 
@@ -783,11 +788,11 @@ export class ToolsProvider {
       state: false,
       invisible: true,
       hotkey: KEY_BINDING_ACTION.nextSelectedDrawing,
-      callback: this.selectNextSelectedDrawing ,
-    }
+      callback: this.selectNextSelectedDrawing,
+    };
   }
 
-  private readonly selectNextSelectedDrawing  = () => {
+  private readonly selectNextSelectedDrawing = () => {
     this.stateService.selectNextSelectedDrawing();
   };
 

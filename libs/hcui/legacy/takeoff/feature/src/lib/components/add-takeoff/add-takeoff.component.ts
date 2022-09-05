@@ -11,7 +11,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
+import { AuditTrailRecord, RunIncludes } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile, map, take } from 'rxjs/operators';

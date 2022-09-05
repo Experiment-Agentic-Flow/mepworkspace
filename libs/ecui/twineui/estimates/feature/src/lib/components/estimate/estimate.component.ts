@@ -2457,7 +2457,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
           if (isLowest && wbsItem.isAlternateActive !== change.checked) {
             updatedWbsItems.push(wbsItem);
-            const tcu = new TrackableChangeUpdate(wbsItem.id, wbsItem.typeId, WbsItem.nameof("isAlternateActive"), wbsItem.isAlternateActive, change.checked);
+            const tcu = new TrackableChangeUpdate(wbsItem.id, wbsItem.id, wbsItem.typeId, WbsItem.nameof("isAlternateActive"), wbsItem.isAlternateActive, change.checked);
             wbsItem.isAlternateActive = change.checked;
             eda.updateItem(TypeId.WbsItem, wbsItem, tcu.baseChangeFieldName, tcu, ChangeMethod.CellEdit);
           }
@@ -2510,6 +2510,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // TODO: Delete when Est CM is ready
     const tcu = new TrackableChangeUpdate(
       this.mepEst.id,
+      this.mepEst.id,
       Estimate.typeId,
       data.fieldName,
       data.oldValue,
@@ -2560,7 +2561,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const totalsPageItem = this.estimate.totalsPageItems.getById(event.id);
     if (totalsPageItem) {
       // this.estimateViewRecManager.fieldWasChanged(totalsPageItem, event.fieldName, event.newValue, ChangeMethod.RowUpdate);
-      const trackableChangeUpdate = new TrackableChangeUpdate(event.id, TotalsPageItem.typeId, event.fieldName);
+      const trackableChangeUpdate = new TrackableChangeUpdate(event.id, event.id, TotalsPageItem.typeId, event.fieldName);
       trackableChangeUpdate.changeMethod = ChangeMethod.RowUpdate;
       trackableChangeUpdate.fromValues[event.fieldName] = event.oldValue;
       trackableChangeUpdate.toValues[event.fieldName] = event.newValue;
@@ -2761,25 +2762,29 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
       const convertedValue = this.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
 
-      if (isSubtract) {
-        newValue = takeoffQuantity - convertedValue;
-      } else {
-        newValue = takeoffQuantity + convertedValue;
+      //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
+      if (convertedValue) {
+        if (isSubtract) {
+          newValue = takeoffQuantity - convertedValue;
+        } else {
+          newValue = takeoffQuantity + convertedValue;
+        }
+        const oldValue = estimateItem.getFieldValue(fieldName);
+        estimateItem.setFieldValue(fieldName, newValue);
+
+        const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+        trackableChangeUpdate.changeMethod = changeMethod;
+        const pass = new Pass(passType);
+        pass.result = new PassValue("", this.takeoffCalculatorState.result.unit, this.takeoffCalculatorState.result.value)
+        this.takeoffCalculatorState.values.forEach(value => {
+          pass.values.push(new PassValue(value.name, value.unit, value.value));
+        });
+
+        trackableChangeUpdate.fromValues["pass"] = pass;
+
+        this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
       }
-      const oldValue = estimateItem.getFieldValue(fieldName);
-      estimateItem.setFieldValue(fieldName, newValue);
 
-      const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
-      trackableChangeUpdate.changeMethod = changeMethod;
-      const pass = new Pass(passType);
-      pass.result = new PassValue("", this.takeoffCalculatorState.result.unit, this.takeoffCalculatorState.result.value)
-      this.takeoffCalculatorState.values.forEach(value => {
-        pass.values.push(new PassValue(value.name, value.unit, value.value));
-      });
-
-      trackableChangeUpdate.fromValues["pass"] = pass;
-
-      this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
       /*
       //TODO:
             const passTable = estimateItem.passTable ?? new PassTable();
@@ -2836,10 +2841,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const unitWithCodeFrom = this.unitByCodeRepository.getByKey(fromUnit);
       const unitWithCodeTo = this.unitByCodeRepository.getByKey(toUnit);
 
-      if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo))
+      if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)){
         result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
+      }
       else {
         // TODO: display an error to the user
+        result = undefined;
       }
     }
 
@@ -3445,14 +3452,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.doCalculateQuantityResult(formulas, values);
   }
 
-  show2DTakeoffPopup(variablesList: Variable[]) {
-    const sourceInfo = this.get2DTakeoffModelInfo(variablesList);
-    const data = { sourceInfo: sourceInfo, translationKeyPath: "estimates.estimate.2DTakeoffPopup.", popupMessage: this.translation.translate("estimates.estimate.2DTakeoffPopup.popupDescription") };
+  showTakeoff2DPopup(variablesList: Variable[]) {
+    const sourceInfo = this.getTakeoff2DModelInfo(variablesList);
+    const data = { sourceInfo: sourceInfo, translationKeyPath: "estimates.estimate.Takeoff2DPopup.", popupMessage: this.translation.translate("estimates.estimate.Takeoff2DPopup.popupDescription") };
+    this.selectDialogComponent.id = 'takeoff-2D-popup';
     this.selectDialogComponent.init(data);
     this.selectModal.show();
   }
 
-  get2DTakeoffModelInfo(variablesList: Variable[]): SourceInfo {
+  getTakeoff2DModelInfo(variablesList: Variable[]): SourceInfo {
     const takeoffToolsList = this.loadTakeoffTools();
     const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
     const sourceInfo = new SourceInfo();
@@ -3472,24 +3480,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
     if (modalAdapter) {
       modalAdapter.confirmClicked(event);
+      modalAdapter.hide();
+    } 
+    if (this.selectDialogComponent.id === 'takeoff-2D-popup') {
       const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-      const opened = window.open(url, '_blank');
-
-      if (opened) {
-        modalAdapter.hide();
-      }
+      window.open(url, '_blank');
+      this.selectDialogComponent.id = 'cost-center-dialog';
     }
   }
 
   loadTakeoffTools(): any[] {
     let takeoffToolsList = [];
-    let item: { id: string, name: string } = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.2DTakeoffPopup.takeoffTools.area') };
+    let item: { id: string, name: string } = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.Takeoff2DPopup.takeoffTools.area') };
     takeoffToolsList.push(item);
 
-    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.2DTakeoffPopup.takeoffTools.length') };
+    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.Takeoff2DPopup.takeoffTools.length') };
     takeoffToolsList.push(item);
 
-    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.2DTakeoffPopup.takeoffTools.count') };
+    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.Takeoff2DPopup.takeoffTools.count') };
     takeoffToolsList.push(item);
 
     return takeoffToolsList;

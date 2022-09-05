@@ -3,7 +3,7 @@ import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
-} from '@hcworkspace/application-settings';
+} from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -85,7 +85,7 @@ export class AppComponent implements OnInit, OnDestroy {
         ]);
       });
 
-    this.appSettingsFacade.companySettings$
+    this.appSettingsFacade.applicationSettings$
       .pipe(
         filter((companySettings) => companySettings != null && companySettings.region !== null),
         takeUntil(this.unsubscribe$)
