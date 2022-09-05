@@ -14,11 +14,11 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { StateService, TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
-import { TakeoffDataModel, CANVAS_OBJECT_TYPE, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffDataModel } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { InstructionsService } from '../../services/instructions.service';
-import { COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommandRequest, CANVAS_OBJECT_TYPE, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent {}
