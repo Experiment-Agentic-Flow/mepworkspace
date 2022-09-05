@@ -23,7 +23,7 @@
   "move": "nl - Move",
   "duplicate": "Dupliceren",
   "default": "nl - Default",
-  "undo": "ONGEDAAN MAKEN",
+  "undo": "Ongedaan Maken",
   "retry": "OPNIEUW",
   "settings": "Instellingen",
   "filterIcon": "Filter",
@@ -121,8 +121,12 @@
     "itemRowHeader": {
       "code": "Code",
       "description": "Beschrijving",
+      "unit": "nl - Unit",
+      "keyQuantityType": "nl - Key Quantity Type",
       "codePlaceholder": "Code opgeven",
       "descriptionPlaceholder": "Beschrijving toevoegen",
+      "unitPlaceholder": "nl - Optional Unit",
+      "keyQuantityTypePlaceholder": "nl - Optional Key Quantity Type",      
       "addSuccess": "WBS-object is toegevoegd.",
       "wbsItemDeleteEstimateItemUpdateFailed": "nl - Updates to estimate items failed after Wbs Item deletion",
       "level": "NIVEAU"
@@ -781,7 +785,7 @@
         "memberItemDeletedOnHeader": "nl - Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "nl - Quantity Result",
         "okButton": "nl - Ok",
-        "2DTakeoff": "nl - 2D Takeoff"
+        "Takeoff2D": "nl - 2D Takeoff"
       },
   "insertColumns": {
     "title": "nl - Select Fields to Insert",
@@ -1007,7 +1011,7 @@
       "deletedItemPopup":{
        "deletedItemMessage":"nl - The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
       },
-      "2DTakeoffPopup":{
+      "Takeoff2DPopup":{
         "title": "nl - 2D Takeoff Variable & Tool",
         "popupDescription": "nl - Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
         "rememberCheckBoxDescription": "nl - Remember My Choice For This Item",

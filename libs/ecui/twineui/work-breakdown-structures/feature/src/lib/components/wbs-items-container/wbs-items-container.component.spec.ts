@@ -21,12 +21,20 @@ import { EstimatesConfig } from '@hcworkspace/ecui/estimates/data-access';
 import { BsConfirmModalComponent, BsSimpleModalComponent, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { WbsServiceStub } from '../../../../../data-access/src/lib/services/wbs.service.spec';
+import { UnitRepository } from "@hcworkspace/ecui/units/data-access";
 
 const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
 describe('WbsItemsContainerComponent', () => {
   let component: WbsItemsContainerComponent;
   let fixture: ComponentFixture<WbsItemsContainerComponent>;
+
+  const unitRepositoryStub = <any>{
+    getUnits: () => {
+      return of([]);
+    }
+  };  
+
   beforeEach(async(() => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
@@ -71,6 +79,7 @@ describe('WbsItemsContainerComponent', () => {
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:60888/wbs' } },
         { provide: TwinePersistConfigService, useValue: {} },
         { provide: WorkBreakdownStructuresConfig, useValue: { wbsURI: 'http://localhost:60888/wbs' } },
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
         { provide: EstimatesConfig, useFactory: () => config }
       ]
     }).compileComponents();
