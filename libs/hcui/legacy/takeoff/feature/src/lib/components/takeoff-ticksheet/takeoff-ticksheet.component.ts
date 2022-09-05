@@ -24,15 +24,11 @@ import * as $ from 'jquery';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import {
   Catalog,
-  AuditTrailRecord,
-  CanvasCommandRequest,
-  UniqueTakeoffs,
   Region,
   DiscriminatorIndustry,
   Discriminator,
   Scale,
 } from '@hcworkspace/data-models/estimate-models';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   StateService,
   TakeoffFacade,
@@ -52,7 +48,9 @@ import {
   PricingViewModel,
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { AuditTrailRecord, UniqueTakeoffs } from '@hcworkspace/hcui/legacy/takeoff/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
