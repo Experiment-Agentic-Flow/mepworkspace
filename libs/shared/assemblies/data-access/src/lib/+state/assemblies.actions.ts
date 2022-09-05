@@ -34,7 +34,7 @@ export const addAssemblyItemSuccess = createAction(
   props<{ assemblyItem: AssemblyItem }>()
 );
 export const addAssemblyItemIn3DSuccess = createAction(
-  '[Assemblies] AddAssemblyItemSuccess',
+  '[Assemblies] AddAssemblyItemIn3DSuccess',
   props<{ topazId: string }>()
 );
 export const addAssemblyItemFailure = createAction('[Assemblies] AddAssemblyItemFailure', props<{ error: any }>());
