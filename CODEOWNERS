@@ -17,6 +17,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Galaxy                 vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com dinesh_chandramohan@trimble.com
 @@@Analytics              andy_seracuse@trimble.com michael_wermert@trimble.com rekha_bhupatiraju@trimble.com ron_niave@trimble.com
 @@@Twine				  gayathri_manivannan@trimble.com dinesh_chandramohan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com daniel_weng@trimble.com sivakumar_seenivasan@trimble.com sabarish_dhandapani@trimble.com vasistan_shakkaravarthi@trimble.com
+@@@Atom                   sergiu_solomon@trimble.com scott_maness@trimble.com christopher_s_johnson@trimble.com rich_olson@trimble.com
 CODEOWNERS               @@OwnersGroup
 *               			   @@OwnersGroup
 
@@ -39,6 +40,8 @@ apps/hcui/src/app/+state/                                         @@Quantum
 apps/livecount/                                                   @@Panthers
 apps/sxui/                                                        @@Beethoven
 apps/ctui/                                                        @@Beethoven
+
+apps/shared-projects-desktop-ui                                   @@Atom
 
 assets/estimation/                                                @@EstimationGroup
 
@@ -107,6 +110,7 @@ libs/shared/util/	                                                @@EstimationGr
 libs/shared/navigation/	                                          @@Beethoven
 libs/shared/projects/	                                            @@Beethoven @@Phoenix
 libs/shared/layers/	                                              @@Panthers @@Phoenix @@Galaxy
+libs/shared-projects-desktop-ui/                                  @@Atom
 libs/takeoff/	                                                    @@EstimationGroup
 libs/ui-common/	                                                  @@EstimationGroup
 libs/utils-common/	                                              @@EstimationGroup

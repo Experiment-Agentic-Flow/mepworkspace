@@ -1,6 +1,10 @@
 import { CostType } from './costtype';
-import { CostCenter, CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCenter, CostCategory, CostCenterDto, Item, Cost } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TestBed } from '@angular/core/testing';
+import { CostTypeDto } from '../dto/costtype';
+import { EditingCostTypeRow } from 'libs/ecui/shared/cost-types/feature/src/lib/editing-cost-type-row';
+import { CostTypeServiceStub } from '../../services/costtypes.service.spec';
+import { CostTypeTemplates } from 'libs/ecui/shared/cost-types/feature/src/lib/cost-type-templates';
 
 
 
@@ -8,6 +12,9 @@ describe('CostType Utils', () => {
   //TODO: Need to fix
   // let allCostTypes: EditingCostTypeRow[] = [];
   // const mockCostTypes = CostTypeTemplates.getMockCostTypes();
+  const allCostTypeDtos: CostTypeDto[] = [];
+  const mockCostTypes = CostTypeTemplates.getMockCostTypes();
+  const systemCostTypes = mockCostTypes; //: CostType[] = [];
 
     beforeEach(() => {
       // allCostTypes = mockCostTypes.map(costTypeDto => {
@@ -17,11 +24,43 @@ describe('CostType Utils', () => {
       //   costTypeVM.isDeleted = false;
       //   return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
       // });
+    let costType = new CostTypeDto();
+    costType.id = '1';
+    costType.code = '';
+    costType.name = 'Labor';
+    costType.order = 1;
+    costType.iconName = 'user';
+    costType.costCategory = 'labor';
+    costType.lastModified = undefined;
+    costType.quantityAdjustmentMethod = 1;
+    costType.costAdjustmentMethod = 1;
+    costType.conversionFlags = 0;
+    costType.displayNameCode = 'Crew';
+    costType.displayNameConversion = 'Productivity';
+    costType.displayNameConversionAdjusted = 'Productivity - Factored';
+    costType.displayNameConversionUnit = 'Productivity Unit';
+    costType.displayNameQuantity = 'Hours';
+    costType.displayNameQuantityAdjustment = 'Factor';
+    costType.displayNameQuantityAdjustmentMethod = '';
+    costType.displayNameQuantityAdjusted = 'Hours - Factored';
+    costType.displayNameUnit = '';
+    costType.displayNameRate = 'Rate';
+    costType.displayNameCostAdjustment = 'Adjustment';
+    costType.displayNameCostAdjustmentMethod = '';
+    costType.displayNameRateAdjusted = 'Rate - Adjusted';
+    costType.displayNameUnitCost = 'Unit Cost';
+    costType.displayNameUnitCostAdjusted = 'Unit Cost - Adjusted';
+    costType.displayNameTotal = 'Total';
+    costType.displayNameTotalAdjusted = 'Total - Adjusted';
+    costType.displayNameGrossUnitCost = 'Gross Unit Cost';
+    costType.displayNameGrossTotal = 'Gross Total';
+    allCostTypeDtos.push(costType);
     });
 
-    xit('should displayNameFromFieldName', () => {
+    it('should displayNameFromFieldName', () => {
        expect(CostType.displayNameFromFieldName({displayNameBook: "hello"}, "Book")).toBe("hello");
        expect(CostType.displayNameFromFieldName({displayNameBook: "hello"}, "House")).toBe(undefined);
+       expect(CostType.displayNameFromFieldName({displayNameBook: 5}, "House")).toBe(undefined);
     });
 
     it('should compose and decompose costcenter', () => {
@@ -59,6 +98,7 @@ describe('CostType Utils', () => {
         expect(CostType.iconNameToCostCategory(CostType.iconNames.Material)).toBe(CostCategory.Material);
         expect(CostType.iconNameToCostCategory(CostType.iconNames.Subcontractor)).toBe(CostCategory.Subcontractor);
         expect(CostType.iconNameToCostCategory(CostType.iconNames.Other)).toBe(CostCategory.Other);
+        expect(CostType.iconNameToCostCategory("Name")).toBe(CostCategory.None);
       });
 
       it('should getCostTypeCodesFromCosts', () => {
@@ -104,15 +144,119 @@ describe('CostType Utils', () => {
         expect(costTypes[2].code).toBe("other");        
       });
 
-      xit('convert vm to dto', () => {
-      // let editingCT = new EditingCostTypeRow();
-      // editingCT.costType = new CostType();
-      // editingCT = allCostTypes[0];
-      // const todo = editingCT.toCostTypeVM().toDto();
-      // expect(todo).toBeDefined();
+      it('convert vm to dto', () => {
+      let editingCT = new EditingCostTypeRow();
+      let costType = new CostType();
+      costType.id = "id";
+      costType.name =  "name";
+      costType.code = "Code";
+      costType.order = 4;
+      costType.iconName = CostType.iconNames.Labor;
+      costType.conversionFlags = 4;
+      const template = allCostTypeDtos.find(x => x.id === '1');
+      editingCT.costType = new CostType();
+      editingCT.costType = costType;
+      editingCT.costTypeTemplate = template;
+      editingCT.nameLogic.value = 'Material';;
+      editingCT.costTypeTemplate = template;
+       let todo = editingCT.toCostTypeVM().toDto();
+      expect(todo).toBeDefined();
+   
 
-      // CostType.fromDto(mockCostTypes[0]);
-      // expect(CostType.fromDto).toBeDefined();
+      let costTypeDto = new CostTypeDto();
+      costTypeDto.code = costType.code;
+      costTypeDto.name =costType.name;
+      costTypeDto.id = costType.id;
+      costTypeDto.order = costType.order;
+      costTypeDto.iconName =costType.iconName;    
+
+      CostType.fromDto(costTypeDto);
+      expect(CostType.fromDto).toBeDefined();
+
+      costTypeDto.costCategory =  "CostCategory";
+      costTypeDto.conversionFlags = 3;
+      costTypeDto.displayNameCode = "displayName";
+      CostType.fromDto(costTypeDto);
+      expect(CostType.fromDto).toBeDefined();
+
     })
+
+     it('should costCenterSwitchInItemCosts',()=>{
+      const ccDto = new CostCenterDto();
+      ccDto.name = "Name";
+      ccDto.libraryId = "LibId";
+      const ccVM = CostCenter.fromDto(ccDto);
+      const costItem = new Cost();
+      costItem.rate = 100;
+      costItem.code = 'code';
+      costItem.costType = systemCostTypes[0];
+      let item = new Item();
+      item.costs = {};
+      item.costs["Labor"] = costItem;
+      CostType.costCenterSwitchInItemCosts(item.costs, ccVM, undefined)
+      expect( CostType.costCenterSwitchInItemCosts).toBeDefined();
+      //CostType.costCenterSwitchInItemCosts(item.costs, ccVM, "Material")
+      // expect( CostType.costCenterSwitchInItemCosts).toBeDefined();
+     })
+     
+     it('should costCenterAddToItemCosts',()=>{
+      const ccDto = new CostCenterDto();
+      ccDto.name = "Name";
+      ccDto.libraryId = "LibId";
+      const ccVM = CostCenter.fromDto(ccDto);
+      const costItem = new Cost();
+      costItem.rate = 100;
+      costItem.code = 'code';
+      costItem.costType = systemCostTypes[0];
+      let item = new Item();
+      item.costs = {};
+      item.costs["Labor"] = costItem;
+      CostType.costCenterAddToItemCosts(item.costs, ccVM, () => new Cost())
+      expect( CostType.costCenterAddToItemCosts).toBeDefined();
+     })
+
+     it('should costCenterRenameInItem',()=>{
+      const ccDto = new CostCenterDto();
+      ccDto.name = "Name";
+      ccDto.libraryId = "LibId";
+      const ccVM = CostCenter.fromDto(ccDto);
+      const costItem = new Cost();
+      costItem.rate = 100;
+      costItem.code = 'code';
+      costItem.costType = systemCostTypes[0];
+      let item = new Item();
+      item.costs = {};
+      item.costs["Labor"] = costItem;
+      CostType.costCenterRenameInItem(item.costs, ccVM, ccVM.name)
+      expect( CostType.costCenterRenameInItem).toBeDefined();
+     })
+
+     it('should costCenterDeleteFromItemCosts',()=>{
+      const ccDto = new CostCenterDto();
+      ccDto.name = "Name";
+      ccDto.libraryId = "LibId";
+      const ccVM = CostCenter.fromDto(ccDto);
+      const costItem = new Cost();
+      costItem.rate = 100;
+      costItem.code = 'code';
+      costItem.costType = systemCostTypes[0];
+      let item = new Item();
+      item.costs = {};
+      item.costs["Labor"] = costItem;
+      CostType.costCenterDeleteFromItemCosts(item.costs, ccVM.name)
+      expect( CostType.costCenterDeleteFromItemCosts).toBeDefined();
+     })
+
+     it('should get hashours',()=>{
+      let costType = new CostType();
+      costType.id = "id";
+      costType.name =  "name";
+      costType.code = "Code";
+      costType.order = 4;
+      costType.iconName = CostType.iconNames.Labor;
+      costType.conversionFlags = 4;
+      costType.hasHours;
+      expect( costType.hasHours).toBeDefined();
+     })
 
 });

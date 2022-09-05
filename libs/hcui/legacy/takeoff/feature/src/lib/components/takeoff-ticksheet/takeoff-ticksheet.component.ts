@@ -40,7 +40,7 @@ import {
   CustomMultiSizeDataViewModel,
   CreateJobItemMultiSizeViewModel,
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import {
@@ -175,7 +175,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   autoAssignedSize: string;
   currentSizeOnEdit = null;
   currentRowIndexOnEdit = 0;
-  showUploadDrawing$: Observable<boolean>;
   searchItemStatus = false;
   isUKLicense = false;
   currentTarget = null;
@@ -242,23 +241,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       .subscribe((size) => {
         this.autoAssignedSize = size;
       });
-
-    //devnote: this could probably be a straight boolean per
-    //activeAuditTrail input var is streaming in from smart container
-    // if the user is doing on screen takeoff always show the upload drawings.  if the user has
-    // chosen to do drawing-less takeoff show upload drawing ONLY if they have not done any takeoff
-    this.showUploadDrawing$ = this.takeoffFacade.auditTrail$.pipe(
-      takeWhile(() => this.alive),
-      switchMap((auditTrail) => {
-        if (this.enableOST) {
-          return of(true);
-        }
-        if (auditTrail && auditTrail.length > 0) {
-          return of(false);
-        }
-        return of(true);
-      })
-    );
 
     this.bindHotkeys();
 
@@ -335,7 +317,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       }
     });
 
-    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+    this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
       this.industry = companySettings.industry;
       // HON-5341 show a slightly different column if NA + Electrical

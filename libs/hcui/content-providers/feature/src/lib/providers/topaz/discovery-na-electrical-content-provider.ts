@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
-import { filter, map, switchMap, take } from 'rxjs/operators';
+import { Inject, Injectable } from '@angular/core';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { map } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
@@ -12,37 +12,56 @@ import {
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { combineLatest } from 'rxjs';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   providerKey = 'discovery-na-electrical';
   contentSearchConfig: ContentSearchProviderConfig;
 
+  private isSplitPriceLaborEnabled = false;
+
   constructor(
     private discoverySearchService: DiscoverySearchService,
-    discoveryContentSearchAdapter: DiscoverySearchAdapter,
+    private discoverySearchAdapter: DiscoverySearchAdapter,
+    private stateService: StateService,
     private translocoService: TranslocoService,
-    private stateService: StateService
+    @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[]
   ) {
-    combineLatest([
-      this.translocoService.events$.pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName)
-      ),
-      this.stateService.isFlagsLoaded$.pipe(
-        filter(Boolean),
-        switchMap((_) => this.stateService.featureFlagData$)
-      ),
-    ])
-      .pipe(take(1))
-      .subscribe(([_, featureFlags]) => {
+    this.stateService.isSplitPriceLaborEnabled$.subscribe((enabled) => (this.isSplitPriceLaborEnabled = enabled));
+
+    const scope = this.translocoScopes.find((scope) => scope.scope === scopeName);
+    const translationKeys = [
+      'providerName',
+      'catalogNumber',
+      'description',
+      'size',
+      'itemType',
+      'manufacturer',
+      'price',
+      'laborHours',
+      'priceUnit',
+      'priceLaborUnit',
+    ];
+    combineLatest(translationKeys.map((key) => this.translocoService.selectTranslate(`topaz.${key}`, {}, scope)))
+      .pipe(
+        map((translatedValues) => {
+          const translation: any = {};
+          translationKeys.forEach((key, index) => (translation[key] = translatedValues[index]));
+
+          return translation;
+        })
+      )
+      .subscribe((translation) => {
+        this.discoverySearchAdapter.isSplitPriceLaborEnabled = this.isSplitPriceLaborEnabled;
         this.contentSearchConfig = {
-          providerName: this.translocoService.translate(`${scopeName}.topaz.providerName`),
+          providerName: translation.providerName,
           providerKey: this.providerKey,
-          searchAdapter: discoveryContentSearchAdapter,
+          searchAdapter: this.discoverySearchAdapter,
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(featureFlags.TruEst_DEV_PriceLabourUnit),
+                columnDefinitions: this.getGridColumns(translation),
               },
             },
           },
@@ -52,20 +71,21 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
 
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
-      map((topazFitting) => {
+      map((response) => {
+        const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response, this.isSplitPriceLaborEnabled);
         const item: ContentItem = {
-          itemDescription: topazFitting.longDescription,
-          size: topazFitting.size,
-          measureType: topazFitting.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
-          laborHours: topazFitting.trimbleLabor || 0,
-          unitPrice: topazFitting.usPrice,
+          itemDescription: discoveryItem.itemDescription,
+          size: discoveryItem.size,
+          measureType: discoveryItem.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
+          laborHours: discoveryItem.laborHours,
+          unitPrice: discoveryItem.unitPrice,
           itemId: itemId,
-          manufacturerName: topazFitting.manufacturerName,
-          catalogNumber: topazFitting.usCatalogueNumber,
-          itemType: topazFitting.product,
-          priceQuantity: topazFitting.priceQuantity || 1,
-          laborQuantity: topazFitting.laborQuantity || 1,
-          priceLaborUnit: parseFloat(topazFitting.pricePerUnit) || 1,
+          manufacturerName: discoveryItem.manufacturerName,
+          catalogNumber: discoveryItem.catalogNumber,
+          itemType: discoveryItem.itemType,
+          priceQuantity: discoveryItem.priceQuantity,
+          laborQuantity: discoveryItem.laborQuantity,
+          priceLaborUnit: discoveryItem.priceLaborUnit,
           priceLaborUnitMeasure: '',
           catalog: Catalog.TopazNaElectrical,
         };
@@ -74,57 +94,42 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(isPriceLabourUnitEnabled: boolean): GridColumn[] {
+  private getGridColumns(translation: any): GridColumn[] {
     return [
       {
-        dataField: 'usCatalogueNumber',
-        caption: this.translocoService.translate(`${scopeName}.topaz.catalogNumber`),
-        allowFiltering: true,
-        allowSorting: true,
+        dataField: 'catalogNumber',
+        caption: translation.catalogNumber,
       },
       {
-        dataField: 'longDescription',
-        caption: this.translocoService.translate(`${scopeName}.topaz.description`),
-        allowSorting: true,
+        dataField: 'itemDescription',
+        caption: translation.description,
       },
       {
         dataField: 'size',
-        caption: this.translocoService.translate(`${scopeName}.topaz.size`),
-        allowFiltering: true,
-        allowSorting: true,
+        caption: translation.size,
       },
       {
         dataField: 'itemType',
-        caption: this.translocoService.translate(`${scopeName}.topaz.itemType`),
-        allowFiltering: true,
-        allowSorting: true,
+        caption: translation.itemType,
       },
       {
         dataField: 'manufacturerName',
-        caption: this.translocoService.translate(`${scopeName}.topaz.manufacturer`),
-        allowFiltering: true,
-        allowSorting: true,
+        caption: translation.manufacturer,
       },
       {
-        dataField: 'usPrice',
-        caption: this.translocoService.translate(`${scopeName}.topaz.price`),
+        dataField: 'unitPrice',
+        caption: translation.price,
         cellTextAlign: 'right',
         precision: 2,
-        allowSorting: true,
       },
       {
-        dataField: 'trimbleLabor',
-        caption: this.translocoService.translate(`${scopeName}.topaz.laborHours`),
+        dataField: 'laborHours',
+        caption: translation.laborHours,
         precision: 3,
-        allowSorting: true,
       },
       {
-        dataField: 'pricePerUnit',
-        caption: this.translocoService.translate(
-          `${scopeName}.topaz.${isPriceLabourUnitEnabled ? 'priceUnit' : 'priceLaborUnit'}`
-        ),
-        cellTextAlign: 'left',
-        allowSorting: true,
+        dataField: this.isSplitPriceLaborEnabled ? 'priceQuantity' : 'priceLaborUnit',
+        caption: this.isSplitPriceLaborEnabled ? translation.priceUnit : translation.priceLaborUnit,
       },
     ];
   }

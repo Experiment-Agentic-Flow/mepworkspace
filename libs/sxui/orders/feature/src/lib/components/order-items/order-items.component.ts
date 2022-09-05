@@ -96,8 +96,10 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
 
   private onRowUpdating = (event) => {
     this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.quantity);
-
     this.orderLineChanged.emit(event.oldData.id);
+    this.ordersFacade.isRecalculateOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(()=>{
+      this.toastService.error(this.translocoService.translateObject('ordersGrid.saveOrderQuantityUpdateFailed'));
+    })
   };
 
   private onRowValidating = (event) => {
