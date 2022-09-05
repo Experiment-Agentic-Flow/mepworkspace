@@ -176,6 +176,10 @@ import { Key } from 'ts-key-enum';
 import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from "../../views/DefaultTwineViews";
 import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
+import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
+
 // = Old TWINE's PageComponent
 @Component({
   // tslint:disable-next-line: component-selector
@@ -223,9 +227,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   showAddItemScreen: boolean;
   
-  featureEnable2DTakeOff: boolean;
+  featureEnableTakeoff2D: boolean = false;
   featureEnableWbsQuantities: boolean = false;
-  featureEnableKeyQuantities: boolean = false;
+  featureEnableKeyQuantityTypes: boolean = false;
   
   includeWbsTableInViewManager: boolean = false;
   includeTotalsByWbsInViewManager: boolean = false;
@@ -251,6 +255,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private translationLanguageChanged: TranslationLanguageChanged;
   private rowNumberPrefix: string;
 
+  keyQuantityTypesExist = true;
+  keyQuantityTypes: KeyQuantityType[] = [];
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   // Deleted estimate
   deleted = false;
@@ -392,6 +398,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimatesService: EstimateService,
     private readonly estimateItemsService: EstimateItemService,
     private readonly costTypeService: CosttypeService,
+    private readonly keyQuantityTypeService: KeyQuantityTypeService,
     private readonly systemWbsService: WbsTypeService,
     private readonly wbsItemsService: WbsService,
     private changeDetectionRef: ChangeDetectorRef,
@@ -416,6 +423,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private costLibraryFacade: CostLibrariesFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
+    // do this first
+    if (this.licenseFacade) {
+      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+          if (flagLoaded && data != undefined) {
+            this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates ?? false;
+            this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;
+            this.featureEnableWbsQuantities = data.Twine_WBSQuantities ?? false;
+            this.featureEnableKeyQuantityTypes = data.Twine_KeyQuantities ?? false;
+            this.includeWbsTableInViewManager = false;//this.featureEnableWbsQuantities;
+            this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
+
+            if (this.estimate) {
+              this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
+              this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
+            }
+          }
+        });
+      });
+    }
 
     this.findState = new FindState(this.viewState);
 
@@ -570,25 +597,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this._itemFieldChangedSubscription = this.viewState.itemFieldChanged$.subscribe(change => this.itemFieldChanged(change.id, change.fieldName, change.method));
-
-    if (this.licenseFacade) {
-      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
-        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-          if (flagLoaded && data != undefined) {
-            this.panelToolbarHelper.panelToolbarItemAlternate.visible = data.TWINE_Alternates;
-            this.featureEnable2DTakeOff = data.Twine_2DTO;
-            this.featureEnableWbsQuantities = data.Twine_WBSQuantities;
-            this.featureEnableKeyQuantities = data.Twine_KeyQuantities;
-            this.includeWbsTableInViewManager = false;//this.featureEnableWbsQuantities;
-            this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
-
-            if (this.estimate)
-              this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
-          }
-        });
-      });
-    }
-
+    
     this.customEditors[DataEntryMode.UnitComboBox] = unitEditor;
 
     const autoComplete = new AutoCompleteComponent();
@@ -934,7 +943,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.views = this.views.filter(vi => vi.key != ViewInfoKeys.ItemTotalsByWbs);
     if (this.estimate) {
       this.estimate.wbsHierarchies.forEach(wbsHierarchy => {
-        const viewInfo = this.transition.defaultTwineViews.createTotalsByWbsView(wbsHierarchy);
+        const viewInfo = this.transition.defaultTwineViews.createTotalsByWbsView(this.estimate.enableKeyQuantityTypes, wbsHierarchy);
         this.views.push(viewInfo);
       });
     }
@@ -1052,6 +1061,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // Somehow, combineLatest doesn't work for facades corresponding to below services, hence using forkJoin w/ services
     forkJoin([
       this.costTypeService.getAllCostTypes(),
+      this.keyQuantityTypeService.getAllKeyQuantityTypes(),
       this.systemWbsService.get<WbsTypeDto[]>(),
       this.wbsItemsService.get<WbsDto[]>(),
       this.wbsItemsService.getAllWbsEstimateIntersects(estimateId),
@@ -1061,14 +1071,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
     ])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([ct, wt, wi, wei, es, ei, et]) => {
+      .subscribe(([ct, kqt, wt, wi, wei, es, ei, et]) => {
        // this.estimateIsLoading = false;
         // es is null for deleted one
         this.deleted = (es == undefined);
 
         if (!this.deleted) {
           CostType.cleanupCostTypes(ct);
-          this.gotEstimateData(ct, wt, wi, wei, es, ei, et);
+          this.gotEstimateData(ct, kqt, wt, wi, wei, es, ei, et);
         }
         setTimeout(() => {
           this.estimateIsLoading = false;
@@ -1110,6 +1120,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   private gotEstimateData(
     costTypes: CostTypeDto[],
+    keyQuantityTypes: KeyQuantityTypeDto[],
     wbsTypes: WbsTypeDto[],
     wbsItems: WbsDto[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
@@ -1117,6 +1128,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     takeoffServiceResults: any,
     totalsPageItemDtos: TotalsPageItemDto[]
   ) {
+    this.keyQuantityTypes = keyQuantityTypes.map(dto => KeyQuantityType.fromDto(dto));
     this.mepEst = mepEstDto;
     if (this.mepEst.modifiedDate == undefined) {
       // New ones have null modifiedDate, so copy createdDate
@@ -1135,6 +1147,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimate = new Estimate(this.mepEst.id, this.mepEst.name);
 
     this.estimate.enableWbsQuantities = this.featureEnableWbsQuantities;
+    this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
 
     this.estimateStatusBar.estimate = this.estimate;
     this.estimateStatusBar.costTypes = costTypes;
@@ -2444,7 +2457,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
           if (isLowest && wbsItem.isAlternateActive !== change.checked) {
             updatedWbsItems.push(wbsItem);
-            const tcu = new TrackableChangeUpdate(wbsItem.id, wbsItem.typeId, WbsItem.nameof("isAlternateActive"), wbsItem.isAlternateActive, change.checked);
+            const tcu = new TrackableChangeUpdate(wbsItem.id, wbsItem.id, wbsItem.typeId, WbsItem.nameof("isAlternateActive"), wbsItem.isAlternateActive, change.checked);
             wbsItem.isAlternateActive = change.checked;
             eda.updateItem(TypeId.WbsItem, wbsItem, tcu.baseChangeFieldName, tcu, ChangeMethod.CellEdit);
           }
@@ -2497,6 +2510,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // TODO: Delete when Est CM is ready
     const tcu = new TrackableChangeUpdate(
       this.mepEst.id,
+      this.mepEst.id,
       Estimate.typeId,
       data.fieldName,
       data.oldValue,
@@ -2547,7 +2561,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const totalsPageItem = this.estimate.totalsPageItems.getById(event.id);
     if (totalsPageItem) {
       // this.estimateViewRecManager.fieldWasChanged(totalsPageItem, event.fieldName, event.newValue, ChangeMethod.RowUpdate);
-      const trackableChangeUpdate = new TrackableChangeUpdate(event.id, TotalsPageItem.typeId, event.fieldName);
+      const trackableChangeUpdate = new TrackableChangeUpdate(event.id, event.id, TotalsPageItem.typeId, event.fieldName);
       trackableChangeUpdate.changeMethod = ChangeMethod.RowUpdate;
       trackableChangeUpdate.fromValues[event.fieldName] = event.oldValue;
       trackableChangeUpdate.toValues[event.fieldName] = event.newValue;
@@ -2748,25 +2762,29 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
       const convertedValue = this.doUnitConversion(resultValue, resultUnit, estimateItem.takeoffUnit);
 
-      if (isSubtract) {
-        newValue = takeoffQuantity - convertedValue;
-      } else {
-        newValue = takeoffQuantity + convertedValue;
+      //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
+      if (convertedValue) {
+        if (isSubtract) {
+          newValue = takeoffQuantity - convertedValue;
+        } else {
+          newValue = takeoffQuantity + convertedValue;
+        }
+        const oldValue = estimateItem.getFieldValue(fieldName);
+        estimateItem.setFieldValue(fieldName, newValue);
+
+        const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
+        trackableChangeUpdate.changeMethod = changeMethod;
+        const pass = new Pass(passType);
+        pass.result = new PassValue("", this.takeoffCalculatorState.result.unit, this.takeoffCalculatorState.result.value)
+        this.takeoffCalculatorState.values.forEach(value => {
+          pass.values.push(new PassValue(value.name, value.unit, value.value));
+        });
+
+        trackableChangeUpdate.fromValues["pass"] = pass;
+
+        this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
       }
-      const oldValue = estimateItem.getFieldValue(fieldName);
-      estimateItem.setFieldValue(fieldName, newValue);
 
-      const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
-      trackableChangeUpdate.changeMethod = changeMethod;
-      const pass = new Pass(passType);
-      pass.result = new PassValue("", this.takeoffCalculatorState.result.unit, this.takeoffCalculatorState.result.value)
-      this.takeoffCalculatorState.values.forEach(value => {
-        pass.values.push(new PassValue(value.name, value.unit, value.value));
-      });
-
-      trackableChangeUpdate.fromValues["pass"] = pass;
-
-      this.viewState.applyUserTrackableChange(estimateItem, trackableChangeUpdate, this.uiContext);
       /*
       //TODO:
             const passTable = estimateItem.passTable ?? new PassTable();
@@ -2823,10 +2841,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const unitWithCodeFrom = this.unitByCodeRepository.getByKey(fromUnit);
       const unitWithCodeTo = this.unitByCodeRepository.getByKey(toUnit);
 
-      if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo))
+      if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)){
         result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
+      }
       else {
         // TODO: display an error to the user
+        result = undefined;
       }
     }
 
@@ -3432,14 +3452,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.doCalculateQuantityResult(formulas, values);
   }
 
-  show2DTakeoffPopup(variablesList: Variable[]) {
-    const sourceInfo = this.get2DTakeoffModelInfo(variablesList);
-    const data = { sourceInfo: sourceInfo, translationKeyPath: "estimates.estimate.2DTakeoffPopup.", popupMessage: this.translation.translate("estimates.estimate.2DTakeoffPopup.popupDescription") };
+  showTakeoff2DPopup(variablesList: Variable[]) {
+    const sourceInfo = this.getTakeoff2DModelInfo(variablesList);
+    const data = { sourceInfo: sourceInfo, translationKeyPath: "estimates.estimate.Takeoff2DPopup.", popupMessage: this.translation.translate("estimates.estimate.Takeoff2DPopup.popupDescription") };
+    this.selectDialogComponent.id = 'takeoff-2D-popup';
     this.selectDialogComponent.init(data);
     this.selectModal.show();
   }
 
-  get2DTakeoffModelInfo(variablesList: Variable[]): SourceInfo {
+  getTakeoff2DModelInfo(variablesList: Variable[]): SourceInfo {
     const takeoffToolsList = this.loadTakeoffTools();
     const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
     const sourceInfo = new SourceInfo();
@@ -3459,24 +3480,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
     if (modalAdapter) {
       modalAdapter.confirmClicked(event);
+      modalAdapter.hide();
+    } 
+    if (this.selectDialogComponent.id === 'takeoff-2D-popup') {
       const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-      const opened = window.open(url, '_blank');
-
-      if (opened) {
-        modalAdapter.hide();
-      }
+      window.open(url, '_blank');
+      this.selectDialogComponent.id = 'cost-center-dialog';
     }
   }
 
   loadTakeoffTools(): any[] {
     let takeoffToolsList = [];
-    let item: { id: string, name: string } = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.2DTakeoffPopup.takeoffTools.area') };
+    let item: { id: string, name: string } = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.Takeoff2DPopup.takeoffTools.area') };
     takeoffToolsList.push(item);
 
-    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.2DTakeoffPopup.takeoffTools.length') };
+    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.Takeoff2DPopup.takeoffTools.length') };
     takeoffToolsList.push(item);
 
-    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.2DTakeoffPopup.takeoffTools.count') };
+    item = { id: Guid.create().toString(), name: this.translation.translate('estimates.estimate.Takeoff2DPopup.takeoffTools.count') };
     takeoffToolsList.push(item);
 
     return takeoffToolsList;
