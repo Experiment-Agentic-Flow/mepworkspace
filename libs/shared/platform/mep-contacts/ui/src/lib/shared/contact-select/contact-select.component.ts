@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/contacts/model';
 
 @Component({
   selector: 'mep-contact-select',
