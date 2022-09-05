@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -33,7 +33,7 @@ describe('NavigationStateService', () => {
         },
         {
           provide: ApplicationSettingsFacade,
-          useFactory: () => MockService(ApplicationSettingsFacade, { companySettings$: EMPTY }),
+          useFactory: () => MockService(ApplicationSettingsFacade, { applicationSettings$: EMPTY }),
         },
         { provide: McaaFacade, useFactory: () => MockService(McaaFacade, { mcaaAuthDetails$: EMPTY }) },
         {
@@ -92,7 +92,7 @@ describe('NavigationStateService', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureLMP$ = cold('a', { a: featureLMP });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = cold('a', {
+      applicationSettingsFacade.applicationSettings$ = cold('a', {
         a: { region } as any,
       });
 

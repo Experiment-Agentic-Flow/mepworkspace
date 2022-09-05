@@ -32,7 +32,7 @@ export class AutomaticFittingsSolverService {
           }
 
           jsonNode.Elements[0].PropertySet.pipeLength = annotationLines[0].rawLength;
-          jsonNode.Elements[1].PropertySet.pipeLength = annotationLines[1].rawLength;   
+          jsonNode.Elements[1].PropertySet.pipeLength = annotationLines[1].rawLength;
         }
       }
     });
@@ -40,9 +40,9 @@ export class AutomaticFittingsSolverService {
     return annotationDetails;
   }
 
-  getAngleFromNodeSolverResult(node: any) {
+  getAngleFromNodeSolverResult(nsResult: any) {
     let angle = null;
-    node?.solution?.forEach((solution) => {
+    nsResult?.solution?.forEach((solution) => {
       solution.elements?.find((element) => {
         if (element?.propertySet?.isMainElement === true && element.propertySet.angle != null) {
           angle = element.propertySet.angle;
@@ -56,7 +56,8 @@ export class AutomaticFittingsSolverService {
     bendAngle: number,
     annotationGroupId: string,
     annotationId: string,
-    estimateLineItem: EstimateLineItem
+    estimateLineItem: EstimateLineItem,
+    isSplitPriceAndLaborUnitEnabled: boolean
   ): EstimateLineItem {
     let itemDescription = `${this.translocoService.translate(
       'graphicalTakeoff.automaticFittings.bend'
@@ -88,9 +89,9 @@ export class AutomaticFittingsSolverService {
       measureType: ItemMeasureType.Count,
       netPrice: 0,
       origin: Origin.Automatic,
-      priceQuantity: 1,
-      laborQuantity: 1,
-      priceLaborUnit: 1,
+      priceQuantity: isSplitPriceAndLaborUnitEnabled ? 1 : 0,
+      laborQuantity: isSplitPriceAndLaborUnitEnabled ? 1 : 0,
+      priceLaborUnit: isSplitPriceAndLaborUnitEnabled ? 0 : 1,
       priceLaborUnitDisplayValue: '1',
       priceTotal: 0,
       quantity: 1,

@@ -25,7 +25,6 @@ import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-
 import {
   Catalog,
   DiscriminatorIndustry,
-  LaborUnits,
   Tier,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
@@ -51,6 +50,7 @@ import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/mod
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -949,7 +949,7 @@ describe('Orchestration effects', () => {
         <any>{ itemDescription: 'Bend 2' },
       ];
       actions$ = hot('a', {
-        a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
+        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
           estimateLineItem: estimateLineItem,
           automaticFittings: automaticFittings,
         }),
@@ -982,7 +982,7 @@ describe('Orchestration effects', () => {
         <any>{ itemDescription: 'Bend 2' },
       ];
       actions$ = hot('a', {
-        a: AutomaticFittingsActions.generateAutomaticFittingsSuccess({
+        a: AutomaticFittingsActions.generateLineItemFittingsSuccess({
           estimateLineItem: estimateLineItem,
           automaticFittings: automaticFittings,
         }),

@@ -37,11 +37,15 @@ export class AssemblyContentSearchComponent implements OnInit {
       this.contentSearchOptions.providers = contentProviders.map((p) => p.contentSearchConfig);
     });
   }
-  
+
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$.subscribe((item: any) => {
       const assemblyItem: AssemblyItem = {
+        //The real id is returned by nmp creator after add
+        //TODO: should discuss after nmp update what do we have to put in the id when we create an assemblyItem
+        //null ? new guid ? should have an other model without id and create the model with id after add ?
         id: item.data.id,
+        topazId: item.data.id,
         itemDescription: item.data.longDescription,
         size: item.data.size,
         base: item.data.measureType,

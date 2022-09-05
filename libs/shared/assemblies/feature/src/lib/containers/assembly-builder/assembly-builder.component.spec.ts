@@ -1,4 +1,3 @@
-import { ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AssembliesFacade,
@@ -12,8 +11,11 @@ import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
+import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
+import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 describe('AssemblyBuilderComponent', () => {
   beforeEach(() => {
@@ -57,8 +59,15 @@ describe('AssemblyBuilderComponent', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      declarations: [AssemblyBuilderComponent, MockComponent(MepBreadcrumbComponent)],
+      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+      declarations: [
+        AssemblyBuilderComponent,
+        MockComponent(MepBreadcrumbComponent),
+        MockComponent(AssemblyDetailsComponent),
+        MockComponent(AssemblyContentSearchComponent),
+      ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
@@ -246,6 +255,7 @@ describe('AssemblyBuilderComponent', () => {
     it('should not set assemblyName if no  assembly is selected', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedAssembly$ = of(null);
+
       const fixture = TestBed.createComponent(AssemblyBuilderComponent);
       const component = fixture.componentInstance;
 
@@ -255,10 +265,11 @@ describe('AssemblyBuilderComponent', () => {
     });
   });
 
-  describe('onAddAssemblyName', () => {
-    it('should set isAssemblyValid on true if the assembly has items added', () => {
-      const assemblyName = 'name';
-      const assemblyItems: AssemblyItem[] = [
+  describe('onChangeAssemblyName', () => {
+    let component;
+    let assemblyItems: AssemblyItem[];
+    beforeEach(() => {
+      assemblyItems = [
         {
           itemDescription: 'description',
           size: 'size',
@@ -271,77 +282,29 @@ describe('AssemblyBuilderComponent', () => {
         } as AssemblyItem,
       ];
       const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
+      component = fixture.componentInstance;
       fixture.detectChanges();
       component.assemblyItems = assemblyItems;
-
-      component.onAddAssemblyName(assemblyName);
-
-      expect(component.isAssemblyValid).toBeTruthy();
-      expect(component.assemblyName).toEqual(assemblyName);
     });
 
-    it('should set isAssemblyValid on true if the assembly has no items and an item has been added', () => {
+    it('should set isAssemblyValid on true if name is valid', () => {
       const assemblyName = 'name';
-      const assemblyItems: AssemblyItem[] = [];
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.assemblyItems = assemblyItems;
-      component.isRowInserted = true;
 
-      component.onAddAssemblyName(assemblyName);
+      component.onChangeAssemblyName(assemblyName);
 
       expect(component.isAssemblyValid).toBeTruthy();
       expect(component.assemblyName).toEqual(assemblyName);
     });
 
-    it('should set isAssemblyValid on false if the assembly has no items and no item has been added', () => {
-      const assemblyName = 'name';
-      const assemblyItems: AssemblyItem[] = [];
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.assemblyItems = assemblyItems;
-      component.isRowInserted = false;
+    [null, undefined, '', '  '].forEach((name) => {
+      it(`should set isAssemblyValid on false if name is ${JSON.stringify(name)}`, () => {
+        const assemblyName = name;
 
-      component.onAddAssemblyName(assemblyName);
+        component.onChangeAssemblyName(assemblyName);
 
-      expect(component.isAssemblyValid).toBeFalsy();
-      expect(component.assemblyName).toEqual(assemblyName);
-    });
-  });
-
-  describe('onRowInserted', () => {
-    it('should set onRowInserted on true if an item has been added', () => {
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onRowInserted(true);
-
-      expect(component.isRowInserted).toBeTruthy();
-    });
-
-    it('should set isAssemblyValid on true if a name has been added for the assembly', () => {
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.assemblyName = 'name';
-
-      component.onRowInserted(true);
-
-      expect(component.isAssemblyValid).toBeTruthy();
-    });
-
-    it('should set isAssemblyValid on false if no name has been added for the assembly', () => {
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onRowInserted(true);
-
-      expect(component.isAssemblyValid).toBeFalsy();
+        expect(component.isAssemblyValid).toBeFalsy();
+        expect(component.assemblyName).toEqual(assemblyName);
+      });
     });
   });
 

@@ -2,6 +2,7 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  applicationHome: 'projects',
   applicationId: 'mep',
   production: false,
   type: 'dev',
@@ -105,7 +106,6 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
-  drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   trimbleConversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
   trimbleNotificationsURI: 'https://dev-portal.mepdevelopment.com/signalr',
   drawingCompareSettings: {
@@ -146,13 +146,13 @@ export const environment: IEnvironment = {
   takeoffOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
   takeoffSagaHubConfig: {
     hubName: 'CreateLineItemsAnnotation',
-    url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrator/createlineitemsannotation',
+    url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/createlineitemsannotation',
   },
   takeoffV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
-  topazDiscoveryURI: 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3',
+  topazDiscoveryURI: 'https://dev-topaz.mepdevelopment.net/discovery/v3',
   topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',

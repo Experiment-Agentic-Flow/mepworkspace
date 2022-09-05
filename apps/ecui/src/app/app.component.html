@@ -1,10 +1,10 @@
 <div *transloco="let tl; read: 'app'" class="row h-100 min-width">
   <div class="col d-flex flex-column h-100">
-    <div id="header" class="row" *ngIf="!isModal" style="background-color: #FFFFFF">
+    <div id="header" class="row" *ngIf="!isModal" style="background-color: #FFFFFF; height: 39px;">
       <div class="col">
         <!-- <twine-header></twine-header> -->
         <div
-          *ngIf="featureFlagLoaded$ | async"
+          *ngIf="(featureFlagLoaded$ | async) && (isSidebarShown$ | async)"
           class="hamburger float-left"
           (click)="clickMenuExpandCollapse()"
           [title]="isMenuExpanded ? tl('collapseNav') : tl('expandNav')"
@@ -20,7 +20,7 @@
         </div>
 
         -->
-        <div style="display: inline-block; padding-top:8px; width: 192px; height: 6px;" class="disableSelection">
+        <div style="display: inline-block; padding-top:10px; width: 192px; margin-left: 8px;" class="disableSelection">
           <img src="../assets/images/estimation-construct.svg" />
         </div>
       </div>
@@ -50,7 +50,7 @@
               aria-haspopup="true"
               aria-expanded="false"
             >
-            <i class="ticons ticons-help_outline" title="{{ tl('help') }}"></i>
+            <i class="ticons ticons-help_outline" style="display: inherit;" title="{{ tl('help') }}"></i>
             </button>
             <button
               class="dropdown-toggle user-icon-button"
@@ -60,7 +60,7 @@
               aria-haspopup="true"
               aria-expanded="false"
             >
-              <i class="ticons ticons-account_circle" title="{{ tl('signOutButton') }}"></i>
+              <i class="ticons ticons-account_circle" style="display: inherit;" title="{{ tl('signOutButton') }}"></i>
             </button>
             <div class="dropdown-menu user-dropdown" aria-labelledby="userDropDownButton">
               <!--<i class="ticons ticons-account_circle float-right" title="Sign out"></i>
@@ -101,7 +101,7 @@
       <div
         id="menu"
         class="col-auto disableSelection"
-        *ngIf="!isModal && (featureFlagLoaded$ | async) && !(this.location.path().indexOf(this.drawingsURL) > -1 || this.location.path().indexOf(this.graphicalTakeoffURL) > -1)"
+        *ngIf="!isModal && (featureFlagLoaded$ | async) && (isSidebarShown$ | async) && !(this.location.path().indexOf(this.drawingsURL) > -1 || this.location.path().indexOf(this.graphicalTakeoffURL) > -1 || this.location.path().indexOf(this.settingsURL) > -1)"
         style="background-color: #0E416C"
         [style.width]="menuWidth"
       >
@@ -143,7 +143,7 @@
       <div
       id="menu"
       class="col-auto disableSelection"
-      *ngIf="!isModal && (this.location.path().indexOf(this.drawingsURL) > -1 || this.location.path().indexOf(this.graphicalTakeoffURL) > -1)"
+      *ngIf="!isModal && (isSidebarShown$ | async) && (this.location.path().indexOf(this.drawingsURL) > -1 || this.location.path().indexOf(this.graphicalTakeoffURL) > -1 || this.location.path().indexOf(this.settingsURL) > -1)"
       style="background-color: #0E416C"
       [style.width]="menuWidth"
     >

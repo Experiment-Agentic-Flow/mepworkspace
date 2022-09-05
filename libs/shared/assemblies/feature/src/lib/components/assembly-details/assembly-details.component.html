@@ -8,9 +8,9 @@
         mepClearButton
         formControlName="assemblyName"
         class="theme-input input-with-clear"
-        (keyup)="onAddAssemblyName(assemblyName.value)"
+        (keyup)="onChangeAssemblyName(assemblyName.value)"
         [placeholder]="t('namePlaceholder')"
-        (clearButtonClicked)="onClearButtonClicked()"
+        (clearButtonClicked)="onChangeAssemblyName('')"
       />
     </form>
   </div>

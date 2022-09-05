@@ -3,11 +3,18 @@ import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { CompanySettings, RegionRecord, DiscriminatorIndustry, Product } from '@hcworkspace/data-models/estimate-models';
+import {
+  CompanySettings,
+  RegionRecord,
+  DiscriminatorIndustry,
+  Product,
+} from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../../application-services/state.service';
-import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
-import { ApplicationSettingsConfig } from '../../config/application-settings.config';
-import { ApplicationSettingsConfigService } from '../../config/application-settings-config.service';
+import {
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
+} from '@hcworkspace/shared/application-settings/data-access';
 
 @Component({
   selector: 'mep-region-selection',
@@ -21,7 +28,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     tenant: null,
     regionSettings: null,
     isEditMode: false,
-    selectedIndustries: []
+    selectedIndustries: [],
   };
 
   mousedownEvent = new Event('mousedown');
@@ -61,18 +68,17 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
-    this.isCompanySettingsPending$ = this.appSettingsFacade.isCompanySettingsPending$.pipe(
+    this.isCompanySettingsPending$ = this.appSettingsFacade.isApplicationSettingsPending$.pipe(
       takeUntil(this.unsubscribe)
     );
   }
 
   ngOnInit() {
-
-    this.appSettingsStateService.improveIndustrySelectionEnabled$.pipe(takeUntil(this.unsubscribe))
-      .subscribe(isEnabled => {
+    this.appSettingsStateService.improveIndustrySelectionEnabled$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isEnabled) => {
         this.improveIndustrySelectionEnabled = isEnabled;
       });
-
 
     for (const industry in DiscriminatorIndustry) {
       const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
@@ -80,9 +86,9 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     }
 
     this.appSettingsStateService.customerId$.pipe(take(1)).subscribe((customerId: string) => {
-        this.companySettingsModel.tenant = customerId;      
+      this.companySettingsModel.tenant = customerId;
     });
-    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
+    this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
       this.companySettingsModel.industry = companySettings.industry;
       this.companySettingsModel.region = companySettings.region;
       this.companySettingsModel.estimationSettings = companySettings.estimationSettings;
@@ -90,18 +96,18 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
       this.isRegionSaved = !!companySettings.region;
       this.isIndustrySaved = !!companySettings.industry;
 
-      if (!this.companySettingsModel.selectedIndustries || this.companySettingsModel.selectedIndustries.length < 1){
-        this.companySettingsModel.selectedIndustries = this.companySettingsModel.industry ? [this.companySettingsModel.industry] : [];
+      if (!this.companySettingsModel.selectedIndustries || this.companySettingsModel.selectedIndustries.length < 1) {
+        this.companySettingsModel.selectedIndustries = this.companySettingsModel.industry
+          ? [this.companySettingsModel.industry]
+          : [];
       }
 
       this.industries.forEach((industry) => {
         industry.checked = this.companySettingsModel.selectedIndustries?.includes(industry.industry);
-      })
-
+      });
     });
 
-
-    this.appSettingsStateService.appUserRoutePath$.pipe(take(1)).subscribe(appRoutePath => {
+    this.appSettingsStateService.appUserRoutePath$.pipe(take(1)).subscribe((appRoutePath) => {
       this.userHome = appRoutePath;
     });
 
@@ -111,7 +117,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     this.appSettingsStateService.productSku$.pipe(take(1)).subscribe((productSku) => {
       this.productSKU = productSku;
       // Restrict region options by product SKU
-      const regionsMatched = this.skuRegionMappings.find(s => s.sku === this.productSKU)?.regions;
+      const regionsMatched = this.skuRegionMappings.find((s) => s.sku === this.productSKU)?.regions;
       if (regionsMatched) {
         this.allowedRegions = regionsMatched;
 
@@ -165,15 +171,16 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
     this.companySettingsModel.isEditMode = this.isEditOrReset;
-    this.appSettingsFacade.buildCompanySettingsByRegion(this.companySettingsModel);
+    this.appSettingsFacade.buildApplicationSettingsByRegion(this.companySettingsModel);
   }
 
-  onSelectedIndustriesChanged(e, industry){   
-    if(e.target.checked){
-      this.companySettingsModel.selectedIndustries.push(industry)
-    }else{
-      this.companySettingsModel.selectedIndustries = 
-        this.companySettingsModel.selectedIndustries.filter(x => x !== industry);
+  onSelectedIndustriesChanged(e, industry) {
+    if (e.target.checked) {
+      this.companySettingsModel.selectedIndustries.push(industry);
+    } else {
+      this.companySettingsModel.selectedIndustries = this.companySettingsModel.selectedIndustries.filter(
+        (x) => x !== industry
+      );
     }
 
     this.isSubmitEnabled = this.companySettingsModel.selectedIndustries.length > 0;
@@ -183,7 +190,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     this.router.navigate([this.userHome]);
   }
 
-  ngOnDestroy(): void {    
+  ngOnDestroy(): void {
     this.unsubscribe.next();
   }
 }

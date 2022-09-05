@@ -6,6 +6,8 @@ import { EstimateValidator } from '../create/create-estimate.component';
 import { BsComboBoxComponent } from 'libs/ecui/ui-common/src/lib/components/bs-combobox/bs-combobox.component';
 import { DropdownItem } from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { TranslocoService } from "@ngneat/transloco";
 
 export class ImportEstimateData {
   sourceProjectId: string;
@@ -13,13 +15,20 @@ export class ImportEstimateData {
   projectId: string;
   name: string;
   includeItems = true;
-  includeQuantities = true;
+  includeTotalsPageItems = true;
+  clearQuantities = false;
   includeWbses = true;
   isImport = true;
+  static readonly panelHeightImportWithSource = 515;
+  static readonly panelHeightImportWithoutSource = 284;
+  static readonly panelHeightNoImport = 197;
 
-  // h0=197px, h1=284px, h2=484px
-  get height() {
-    return (!this.isImport)? 197 : (!this.sourceEstimate ? 284 : 484);
+  // h0=197px, h1=284px, h2=515px
+  get panelHeight() {
+    if (!this.isImport)
+      return ImportEstimateData.panelHeightNoImport;
+    
+    return this.sourceEstimate ? ImportEstimateData.panelHeightImportWithSource : ImportEstimateData.panelHeightImportWithoutSource;
   }
 
   init(pid: string) {
@@ -29,7 +38,8 @@ export class ImportEstimateData {
     this.sourceEstimate = undefined;
     this.name = undefined;
     this.includeItems = true;
-    this.includeQuantities = true;
+    this.includeTotalsPageItems = true;
+    this.clearQuantities = false;
     this.includeWbses = true;
   }
 }
@@ -51,6 +61,9 @@ export class ImportEstimateComponent {
   data: ImportEstimateData = new ImportEstimateData();
   projectItems: DropdownItem[] = [];
   estimateItems: DropdownItem[] = [];
+
+  copyOfTemplate: "";
+  copyCountOfTemplate: "";
 
   // All estimates, not just a project's
   private estimates: MEPEstimateDto[];
@@ -107,7 +120,10 @@ export class ImportEstimateComponent {
     return this.data.isImport? (!this.data.sourceProjectId || !this.data.sourceEstimate || this.name.hasError) : !this.data.sourceProjectId;
   }
 
-  constructor() {
+  constructor(private readonly translation: TranslocoService) {
+    this.copyOfTemplate = this.translation.translate("copyOf");
+    this.copyCountOfTemplate = this.translation.translate("copyCountOf");
+    
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
   }
@@ -143,22 +159,28 @@ export class ImportEstimateComponent {
 
   estimateChanged(id: string) {
     this.data.sourceEstimate = this.estimates.mustFind(es => es.id === id);
-    this.data.name = this.name.value = ImportEstimateComponent.getFreeName(this.data.sourceEstimate, this.estimates);
+    const newName = FieldUtils.getCopyOfName(this.data.sourceEstimate.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
+
+    this.data.name = this.name.value = newName;//ImportEstimateComponent.getFreeName(this.data.sourceEstimate, this.estimates);
   }
 
   checkBoxClicked(key: string) {
     switch (key) {
       case 'item':
         this.data.includeItems = !this.data.includeItems;
-        if (!this.data.includeItems) this.data.includeQuantities = false;
+        //if (!this.data.includeItems) 
+        //  this.data.clearQuantities = false;
         break;
       case 'quant':
-        this.data.includeQuantities = !this.data.includeQuantities;
+        this.data.clearQuantities = !this.data.clearQuantities;
         break;
       case 'wbs':
         this.data.includeWbses = !this.data.includeWbses;
         break;
-    }
+      case 'totalspageitem':
+        this.data.includeTotalsPageItems = !this.data.includeTotalsPageItems;
+        break;
+      }
   }
 
   private validateNameKey(): boolean {
