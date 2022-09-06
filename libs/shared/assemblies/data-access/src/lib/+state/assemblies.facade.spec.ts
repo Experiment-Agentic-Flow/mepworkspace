@@ -272,4 +272,18 @@ describe('AssembliesFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId }));
     });
   });
+
+  describe('deleteAssemblyItemSuccess', () => {
+    it('should dispatch an action to delete assembly item success', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const assemblyId = 'test';
+      subject.deleteAssemblyItemSuccess(assemblyId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItemSuccess({ id: assemblyId }));
+    });
+  });
+
 });

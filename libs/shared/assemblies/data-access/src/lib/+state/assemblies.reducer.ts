@@ -79,10 +79,6 @@ const assembliesReducer = createReducer(
     ...state,
     assemblyItems: [],
   })),
-  // on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
-  //   ...state,
-  //   assemblyItems: [...action.items],
-  // })),
   on(AssembliesActions.createAssembly, (state) => ({
     ...state,
     assemblyItems: [],

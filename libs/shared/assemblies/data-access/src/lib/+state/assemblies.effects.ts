@@ -62,16 +62,15 @@ export class AssembliesEffects {
     )
   );
 
-
   loadAssemblyItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.loadAssemblyItems),
       withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
       switchMap(([action, sessionToken]) =>
         this.assetManagerService.openAssembly(action.selectedAssemblyId, sessionToken.accessToken).pipe(
-           map(() => {
-             return AssembliesActions.loadAssemblyItemsSuccess();
-           }),
+          map(() => {
+            return AssembliesActions.loadAssemblyItemsSuccess();
+          }),
           catchError((error) => {
             this.toastService.error(error.message);
             return of(AssembliesActions.loadAssemblyItemsFailure({ error }));
@@ -117,7 +116,7 @@ export class AssembliesEffects {
         this.assetManagerService
           .saveAssembly(action.name, selectedFolder.path, sessionToken.name, sessionToken.accessToken)
           .pipe(
-            map(() => {
+            map((assembly) => {
               this.toastService.success(
                 this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
               );
