@@ -2,6 +2,7 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  applicationHome: 'projects',
   applicationId: 'mep',
   production: true,
   type: 'prod',
@@ -91,7 +92,6 @@ export const environment: IEnvironment = {
     drawingCompareFeaturePercent: 40,
   },
   drawingConvertServerlessURI: '', // no prod-eu url yet
-  drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
   trimbleConversionURI: 'https://euservices.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://euservices.trimbleplatform.com/signalr',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',

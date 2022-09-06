@@ -1,4 +1,4 @@
-import { KeyQuantityTypeDto, KeyQuantityType as KeyQuantityTypeVM } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { KeyQuantityTypeDto, KeyQuantityType as KeyQuantityTypeVM } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { TextInputLogic } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
 import { TextInputComponent } from "libs/ecui/ui-common/src/lib/components/textinput/textinput.component";
 

@@ -37,6 +37,6 @@
     "emailAddressRequired": "Email address(es) must be entered"
   },
   "ordersGrid": {
-    "saveOrderQuantityUpdateFailed": "[Failed to update order quantity]"
+    "saveOrderQuantityUpdateFailed": "Failed to recalculate edited item values"
   }
 }

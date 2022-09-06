@@ -1,11 +1,11 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/contacts/model';
 
 @Component({
   selector: 'mep-contact-select',
@@ -61,6 +61,12 @@ export class ContactSelectComponent implements OnInit {
         this.customRequiredValidator.bind(this),
       ]),
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if(changes.isRequired && !changes.isRequired.firstChange) {
+      this.validateSelectedContacts();
+    }
   }
 
   onContactSelectorFooterOut() {

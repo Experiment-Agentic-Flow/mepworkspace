@@ -4,18 +4,10 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import {
-  ContentDataService,
-  ContentDataFacade,
-  SearchItemComponent,
-  DataFilter,
-} from '@hcworkspace/hcui/legacy/content-data';
-import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
+import { ContentDataService, ContentDataFacade, SearchItemComponent } from '@hcworkspace/hcui/legacy/content-data';
+import { of, EMPTY } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import {
-  DevextremeTestDoublesModule,
-  DxPopupTestDoubleComponent,
-} from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
@@ -25,14 +17,12 @@ import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import {
   Catalog,
-  AuditTrailRecord,
   Discriminator,
   DiscriminatorIndustry,
 } from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   CreateCustomItemService,
   TakeoffService,
@@ -53,6 +43,8 @@ import {
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { AuditTrailRecord } from '@hcworkspace/hcui/legacy/takeoff/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('TakeoffTicksheetComponent', () => {
   const mockAuditTrail: AuditTrailRecord[] = [
@@ -156,7 +148,7 @@ describe('TakeoffTicksheetComponent', () => {
       };
 
       const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-        companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+        applicationSettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
       };
 
       const takeoffFacadeStub: TakeoffFacade = <any>{
@@ -916,140 +908,6 @@ describe('TakeoffTicksheetComponent', () => {
         .injector.get(DrawingSelectComponent);
 
       expect(drawingSelect.manageDrawings).toBeFalsy();
-    });
-
-    //drawing select has been moved off this component during graphical takeoff
-    // it('should disable the manage drawings options for the drawing selector when in graphical takeoff', async () => {
-    //   const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
-    //   takeoffFacade.isTicksheetCollapsed$ = of(true);
-    //   // takeoffFacade.allTakeoff$ = of(<any>[]);
-
-    //   const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    //   drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: false }]);
-    //   drawingsFacade.selectedDrawing$ = of();
-    //   drawingsFacade.activeDrawingScale$ = of(undefined);
-
-    //   const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    //   testFixture.componentInstance.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-    //   testFixture.componentInstance.enableOST = true;
-    //   testFixture.detectChanges();
-    //   await testFixture.whenStable();
-
-    //   const drawingSelect = testFixture.debugElement
-    //     .query(By.directive(DrawingSelectComponent))
-    //     .injector.get(DrawingSelectComponent);
-
-    //   expect(drawingSelect.manageDrawings).toBeFalsy();
-    // });
-  });
-
-  describe('showUploadDrawing$', () => {
-    it('should emit true if the no drawing option has NO take off and the ticksheet is used in full screen mode', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
-      takeoffFacade.isTicksheetCollapsed$ = of(true);
-      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      testFixture.componentInstance.tickSheetDataGrid = <any>{
-        instance: { height: 0, scrolling: undefined, columnOption: () => {} },
-      };
-      testFixture.componentInstance.enableOST = false; // full screen take off
-      testFixture.detectChanges();
-      await testFixture.whenStable();
-
-      const emits: boolean[] = [];
-
-      testFixture.componentInstance.showUploadDrawing$.subscribe((value) => emits.push(value));
-
-      expect(emits[0]).toBeTruthy();
-    });
-
-    it('should emit true if the no drawing option has take off and the ticksheet is used in OST mode', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
-      takeoffFacade.isTicksheetCollapsed$ = of(true);
-
-      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      testFixture.componentInstance.tickSheetDataGrid = <any>{
-        instance: { height: 0, scrolling: undefined, columnOption: () => {} },
-      };
-      testFixture.componentInstance.enableOST = true;
-      testFixture.detectChanges();
-      await testFixture.whenStable();
-
-      const emits: boolean[] = [];
-
-      testFixture.componentInstance.showUploadDrawing$.subscribe((value) => emits.push(value));
-
-      expect(emits[0]).toBeTruthy();
-    });
-
-    it('should emit false if the no drawing option has take off and the ticksheet is used in full screen mode', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
-
-      spyOnProperty(takeoffFacade, 'auditTrail$').and.returnValue(hot('p', { p: [] }));
-
-      takeoffFacade.isTicksheetCollapsed$ = of(true);
-      // takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'estimate-id' }]);
-
-      // const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      // drawingsFacade.selectedDrawing$ = of(<any>{});
-      // drawingsFacade.activeDrawingScale$ = of(undefined);
-      // drawingsFacade.allDrawings$ = of(<any>[]);
-
-      // const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      // estimatesFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-
-      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      testFixture.componentInstance.tickSheetDataGrid = <any>{
-        instance: { height: 0, scrolling: undefined, columnOption: () => {} },
-      };
-      testFixture.componentInstance.enableOST = false; // full screen take off
-      testFixture.detectChanges();
-      await testFixture.whenStable();
-
-      // const emits: boolean[] = [];
-
-      const expected$ = hot('d', { d: true });
-      expect(testFixture.componentInstance.showUploadDrawing$).toBeObservable(expected$);
-
-      // testFixture.componentInstance.showUploadDrawing$.subscribe((value) => emits.push(value));
-
-      // expect(emits[0]).toBeFalsy();
-    });
-
-    it('should re-evaluate when takeoff changes', async () => {
-      const takeoffFacade = TestBed.inject(TakeoffFacade);
-      takeoffFacade.isTicksheetCollapsed$ = of(true);
-
-      spyOnProperty(takeoffFacade, 'auditTrail$').and.returnValue(hot('pk', { p: true, k: true }));
-
-      // takeoffFacade.auditTrail$ = new BehaviorSubject(<any>[]);
-
-      // const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      // drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: false });
-      // drawingsFacade.activeDrawingScale$ = of(undefined);
-      // drawingsFacade.allDrawings$ = of(<any>[]);
-
-      // const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-      // estimatesFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
-
-      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      testFixture.componentInstance.tickSheetDataGrid = <any>{
-        instance: { height: 0, scrolling: undefined, columnOption: () => {} },
-      };
-      testFixture.componentInstance.enableOST = false; // full screen take off
-      testFixture.detectChanges();
-      await testFixture.whenStable();
-
-      const expected$ = hot('dd', { d: true });
-      expect(testFixture.componentInstance.showUploadDrawing$).toBeObservable(expected$);
-
-      // const emits: boolean[] = [];
-      // testFixture.componentInstance.showUploadDrawing$.subscribe((value) => emits.push(value));
-      // expect(emits[0]).toBeTruthy();
-
-      // takeoffFacade.allTakeoff$.next([{}]);
-
-      // expect(emits[1]).toBeFalsy();
-      // expect(emits.length).toBe(2)
     });
   });
 
@@ -2342,7 +2200,7 @@ describe('TakeoffTicksheetComponent', () => {
     cases.forEach((testData) => {
       it(`should return the expected item price unit value for the region ${testData.region}, industry ${testData.industry} and fitting type`, () => {
         const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacade.companySettings$ = of(<any>{ region: testData.region });
+        appSettingsFacade.applicationSettings$ = of(<any>{ region: testData.region });
         const estimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimate$ = of(<any>{ industry: testData.industry });
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
