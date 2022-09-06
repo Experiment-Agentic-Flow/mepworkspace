@@ -16,7 +16,6 @@ import {
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
-import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/feature';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
@@ -63,7 +62,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     private favouritesGridConfig: FavouritesGridConfig,
     private confirmationDialogService: MepConfirmationDialogService,
     private stateService: StateService,
-    private appSettingsStateService: AppSettingsStateService,
     private router: Router
   ) {
     this.activeArea = { id: '', isItemList: false, type: AreaType.FavoriteLists };
@@ -75,7 +73,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       this.isDataLoaded = isLoaded;
     });
 
-    this.appSettingsStateService.customerId$.pipe(take(1)).subscribe((customerId: string) => {
+    this.stateService.customerId$.pipe(take(1)).subscribe((customerId: string) => {
       this.companyId = customerId;
     });
 
@@ -164,7 +162,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       },
     ];
 
-    combineLatest([this.stateService.companySettings$, this.appSettingsStateService.improveIndustrySelectionEnabled$])
+    combineLatest([this.stateService.companySettings$, this.stateService.improveIndustrySelectionEnabled$])
       .pipe(take(1))
       .subscribe(([companySettings, improveIndustrySelectionEnabled]) => {
         this.companyRegion = companySettings.region;

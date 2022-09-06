@@ -1,45 +1,18 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/feature';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
-import { ROUTE_PATHS } from '../app.constants';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ApplicationSettingsApiService extends AppSettingsStateService {
-  featureFlagsLoaded$: Observable<boolean>;
-  customerId$: Observable<string>;
-  productSku$: Observable<string>;
-  isEUContent$: Observable<boolean>;
-  companyIndustry$: Observable<DiscriminatorIndustry>;
-  isSwissRegion$ = of(false);
-  appUserRoutePath$ = of(ROUTE_PATHS.JOBS);
-  improveIndustrySelectionEnabled$: Observable<boolean>;
-
   selectedCustomer$: Observable<Customer>;
-  license$: Observable<TrimbleLicense>;
 
-  constructor(
-    private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade
-  ) {
+  constructor(private customerFacade: CustomerFacade) {
     super();
-    this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
-    this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
-    this.productSku$ = this.customerFacade.sku$;
-    this.isEUContent$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense)
-    );
-    this.companyIndustry$ = this.applicationSettingsFacade.industry$;
-    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_ImproveIndustrySelection)
-    );
+    this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
   }
 }
