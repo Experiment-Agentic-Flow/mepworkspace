@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import * as OrdersActions from './orders.actions';
 import * as OrdersSelectors from './orders.selectors';
 
-import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, OrderViewModel, SendOrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Injectable()
@@ -43,6 +43,10 @@ export class OrdersFacade {
 
   saveOrder(order: OrderViewModel) {
     this.store.dispatch(OrdersActions.saveOrder({ order }));
+  }
+
+  sendOrder(sendOrder: SendOrderViewModel) {
+    this.store.dispatch(OrdersActions.sendOrder({sendOrder}));
   }
 
   orderLineQuantityUpdated(lineId: string, newQuantity: number) {

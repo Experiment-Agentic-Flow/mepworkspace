@@ -16,7 +16,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
-import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { MantaEmailRequestModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
@@ -29,6 +29,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
   private order: OrderViewModel;
+  private contactEmails: string[];
 
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
@@ -162,6 +163,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.isUserModifiedOrderLineQuantityValid$.next(event);
   }
 
+  onOrderContactEmailsChanged(event) {
+    this.contactEmails = event;
+  }
+
   calculateSaveOrderButtonStatus(areRequiredOrderDetailsValid: boolean, isExistingOrderLinesWithZeroQty: boolean) {
     this.areExistingOrderLinesValid = isExistingOrderLinesWithZeroQty;
     return { isDisabled: !areRequiredOrderDetailsValid || !this.hasUnsavedChanges$.getValue() };
@@ -258,6 +263,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         text: this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
         disableItem$: this.sendOrderButtonStatus$.pipe(map((status) => status.isDisabled)),
         tooltipText$: this.sendOrderButtonStatus$.pipe(map((status) => status.tooltipText)),
+        itemClicked: () => {
+          this.sendOrder();
+        },
       },
     ] as MEPToolbarItem[];
   }
@@ -331,6 +339,24 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isBusy = false;
       this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
     });
+  }
+
+  private sendOrder() {
+    if (!this.areExistingOrderLinesValid && this.order.status !== OrderStatusEnum.Draft) {
+      this.showZeroQuantityItemsErrorDialog();
+      return;
+    }
+
+    this.isBusy = true;
+    const emailRequest: MantaEmailRequestModel = {
+      contactEmails: this.contactEmails,
+      subject: 'Inserted email subject',
+      textContent: 'Inserted text content'
+    };
+
+    this.ordersFacade.sendOrder({order: this.order, emailRequest: emailRequest});
+
+    //handles
   }
 
   private saveOrder() {
