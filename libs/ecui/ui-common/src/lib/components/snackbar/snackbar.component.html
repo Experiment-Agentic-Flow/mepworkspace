@@ -10,8 +10,8 @@
                 {{service.entry.message}}</td>
             <td class="snackbutton" *ngIf="actionTypeIsUndo || actionTypeIsRetry"
                 style="vertical-align: middle; padding-right: 10px; cursor: pointer;" (click)="invokeAction()">
-                <span id="{{id}}-btn-txt" *ngIf="actionTypeIsUndo">{{ 'undo' | transloco }}</span>
-                <span id="{{id}}-btn-txt" *ngIf="actionTypeIsRetry">{{ 'retry' | transloco }}</span>
+                <span class="button centerVertical" id="{{id}}-btn-txt" *ngIf="actionTypeIsUndo">{{ 'undo' | transloco }}</span>
+                <span class="button centerVertical" id="{{id}}-btn-txt" *ngIf="actionTypeIsRetry">{{ 'retry' | transloco }}</span>
             </td>
         </tr>
     </table>

@@ -55,6 +55,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     static nameof = (name: keyof Estimate) => name;
 
     public enableWbsQuantities = true;
+    public enableKeyQuantityTypes = true;
 
     public testAssembly123: boolean;
     public testAssemblyShowEnd: boolean;

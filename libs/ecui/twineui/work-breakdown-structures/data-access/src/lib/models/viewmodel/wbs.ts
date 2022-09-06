@@ -8,6 +8,8 @@ export class Wbs {
   libraryId: string;
   code: string;
   name: string;
+  keyQuantityType: string;
+  unit: string;
   parentWorkBreakDownId: string;
   parent: Wbs;
   wbsType: WbsTypeVM;
@@ -21,6 +23,8 @@ export class Wbs {
   set parentWbsItem(value) { this.parent = value; }
   get parentWbsItemId(): string {return this.parentWorkBreakDownId }
   set parentWbsItemId(value) { this.parentWorkBreakDownId = value; }
+  
+  get isUnassigedWbsItem(): boolean { return ( ! this.code && ! this.name);}
   
   static fromDto(dto: WbsDto, systemWbsTypes: WbsTypeVM[]) {
     const vm = new Wbs();
@@ -70,6 +74,8 @@ export class Wbs {
     this.libraryId = dto.libraryId;
     this.code = dto.code;
     this.name = dto.name;
+    this.keyQuantityType = dto.keyQuantityType ?? "";
+    this.unit = dto.unit ?? "";
     this.parentWorkBreakDownId = dto.parentWorkBreakDownId;
     this.workBreakDownTypeId = dto.workBreakDownTypeId;
     this.rootWorkBreakDownTypeId = dto.rootWorkBreakDownTypeId;
@@ -83,6 +89,9 @@ export class Wbs {
     dto.libraryId = this.libraryId;
     dto.code = this.code != undefined ? this.code.trim() : undefined;
     dto.name = this.name != undefined ? this.name.trim() : undefined;
+    dto.keyQuantityType = this.keyQuantityType != undefined ? this.keyQuantityType.trim() : undefined;
+    dto.unit = this.unit != undefined ? this.unit.trim() : undefined;
+
     dto.parentWorkBreakDownId = this.parentWorkBreakDownId;
     dto.workBreakDownTypeId = this.workBreakDownTypeId;
     dto.rootWorkBreakDownTypeId = this.rootWorkBreakDownTypeId;

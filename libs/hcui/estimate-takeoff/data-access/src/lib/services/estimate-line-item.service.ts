@@ -1,8 +1,7 @@
 import { Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { ContentItem, EstimateLineItemCreationConfig, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
-import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -19,8 +18,7 @@ import { Store } from '@ngrx/store';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 import { AssemblyCalculationService } from './assembly-calculation.service';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { EstimateLineItem, EstimateLineItemCreationConfig, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({
   providedIn: 'root',
@@ -34,7 +32,6 @@ export class EstimateLineItemService {
   constructor(
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
     private auditTrailLoadService: AuditTrailLoadService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade,
     private httpClient: HttpClient,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -42,10 +39,9 @@ export class EstimateLineItemService {
     private assemblyCalculationService: AssemblyCalculationService
   ) {}
 
-  createAssembly(assembly: EstimateLineItem) {
+  createAssembly(assembly: EstimateLineItem, isPriceLaborSplitEnabled: boolean) {
     const assemblyLength = assembly.assemblyLength;
     const assemblyCount = assembly.assemblyCount;
-
     assembly.children = <any>assembly.children.map(
       (child) =>
         <any>{
@@ -53,7 +49,7 @@ export class EstimateLineItemService {
           discountMultiplier: child.discountMultiplier,
           quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
           unitPrice: child.unitPrice,
-          priceLaborUnit: child.priceLaborUnit,
+          priceLaborUnit: isPriceLaborSplitEnabled ? 0 : child.priceLaborUnit,
           labor: child.labor,
         }
     );
@@ -297,16 +293,6 @@ export class EstimateLineItemService {
     };
 
     return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`, httpOptions);
-  }
-
-  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    const request = {
-      correlationId: Guid.create().toString(),
-      estimateLineItemViews: lineItems,
-      annotationDomain: annotationGroup,
-    };
-
-    return this.httpClient.post<any>(this.takeoffConfig.takeoffOrchestratorURI, request);
   }
 
   private isNewCustomItem(estimateLineItem: EstimateLineItem) {

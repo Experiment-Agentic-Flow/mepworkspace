@@ -303,8 +303,8 @@
                       (onAdd)="onAdd($event)"
                       (onSubtract)="onSubtract($event)"
                       (onValueChanged)="onTakeoffCalculatorValueChange($event)"
-                      [enable2DTakeOff]="featureEnable2DTakeOff"
-                      (twoDTakeoffButtonClicked)="show2DTakeoffPopup($event)"
+                      [enableTakeoff2D]="featureEnableTakeoff2D"
+                      (takeoff2DButtonClicked)="showTakeoff2DPopup($event)"
                     ></twineworkspace-takeoff-calculator>
                     <ng-template #noCalculator>
                       <div class="mt-5">

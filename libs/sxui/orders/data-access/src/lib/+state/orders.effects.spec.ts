@@ -203,6 +203,7 @@ describe('OrdersEffects', () => {
         contactEmails: ['contact-email-1'],
         id: 'id-1',
         internalNotes: 'internal-notes-1',
+        isDigital: false,
         isEmailToSupplier: false,
         projectName: 'project-name-1',
         purchaseOrderNo: 'purchase-order-no-1',
@@ -293,6 +294,7 @@ describe('OrdersEffects', () => {
         contactEmails: ['contact-email-1'],
         id: 'id-1',
         internalNotes: 'internal-notes-1',
+        isDigital: false,
         isEmailToSupplier: false,
         projectName: 'project-name-1',
         purchaseOrderNo: 'purchase-order-no-1',
@@ -373,7 +375,7 @@ describe('OrdersEffects', () => {
       spyOn(orderService, 'calculateOrderLineTotalPrice').and.returnValue(of(20));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
-      effects.orderLineRecalculated$.subscribe((result) => emits.push(result));      
+      effects.orderLineRecalculated$.subscribe((result) => emits.push(result));
 
       const orderLineQtyUpdatedParams = {
         lineId: 'item-id-1',

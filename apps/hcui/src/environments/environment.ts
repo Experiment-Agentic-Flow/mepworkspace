@@ -3,6 +3,7 @@ import { IEnvironment } from './ienvironment';
 
 // Note: Kept applicationId as 'mep' for compatibility as this is how it used in APIs for honeycomb
 export const environment: IEnvironment = {
+  applicationHome: 'projects',
   applicationId: 'mep',
   production: false,
   type: 'dev',
@@ -158,9 +159,6 @@ export const environment: IEnvironment = {
   },
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
-  },
-  get drawingConvertURI() {
-    return 'https://dev-services.trimbleplatform.ninja/conversions';
   },
   get trimbleConversionURI() {
     // return 'http://localhost:47162';
