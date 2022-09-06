@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { contactsQuery } from './contacts.selectors';
 
 import { EMPTY } from 'rxjs';
-import { Contact } from '@hcworkspace/shared/contacts/model';
+import { Contact } from '@hcworkspace/shared-platform-mep-contacts-model';
 import * as ContactsActions from './contacts.actions';
 
 describe('ContactsFacade', () => {
