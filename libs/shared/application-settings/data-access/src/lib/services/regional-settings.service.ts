@@ -12,7 +12,7 @@ import {
 import { Injectable } from '@angular/core';
 import { filter, map, switchMap, take } from 'rxjs/operators';
 import { Observable, of, combineLatest } from 'rxjs';
-import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/feature';
+import { StateService as AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
