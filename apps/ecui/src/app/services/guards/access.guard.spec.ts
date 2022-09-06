@@ -112,7 +112,7 @@ describe('AccessGuard', () => {
 
         spyOnProperty(customerFacade, 'customerSelected$').and.returnValue(of(true));
         spyOnProperty(licenseFacade, 'licenseCheckedOut$').and.returnValue(of(true));
-        spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(true));
+        spyOnProperty(authfacade, 'sessionAcquired$').and.returnValue(of(false));
         spyOnProperty(termsFacade, 'isTermsAccepted$').and.returnValue(of(false));
 
         const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
