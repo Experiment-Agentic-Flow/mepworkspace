@@ -406,17 +406,8 @@ describe('TakeoffAddItemComponent', () => {
       expect(spyOnCreateLineItem).toHaveBeenCalledWith(component.estimateLineItem);
     });
 
-    [
-      {
-        shouldSaveAnnotation: true,
-        annotationGroupId: 'annotationGroupId',
-      },
-      {
-        shouldSaveAnnotation: false,
-        annotationGroupId: null,
-      },
-    ].forEach((testCase) => {
-      it(`should set shouldSaveAnnotation based on the existence of an annotation`, () => {
+    ['annotationGroupId', null].forEach((annotationGroupId) => {
+      it(`should call takeoffCommitted with shouldSaveAnnotation on true when isDevAddTakeoffSagaEnabled and generateAutomaticFittings are false and annotationGroupId is ${annotationGroupId}`, () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         const spyOnCreateLineItem = spyOn(estimateTakeoffFacade, 'createLineItem');
         spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(false));
@@ -428,7 +419,7 @@ describe('TakeoffAddItemComponent', () => {
         component.estimateLineItem = <EstimateLineItem>{
           estimateId: '992923',
         };
-        component.annotationGroupId = testCase.annotationGroupId;
+        component.annotationGroupId = annotationGroupId;
         component.itemQuantity = <any>{ quantityForm: { valid: true } };
         component.isDevAddTakeoffSagaEnabled = false;
         component.addTakeoffForm = new FormBuilder().group({
@@ -445,7 +436,7 @@ describe('TakeoffAddItemComponent', () => {
 
         expect(spyOnCreateLineItem).toHaveBeenCalledTimes(1);
         expect(spyOnCreateLineItem).toHaveBeenCalledWith(component.estimateLineItem);
-        expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: testCase.shouldSaveAnnotation });
+        expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: true });
       });
     })
 
