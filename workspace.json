@@ -194,7 +194,6 @@
     "shared-scales-data-access": "libs/shared/scales/data-access",
     "shared-scales-feature": "libs/shared/scales/feature",
     "shared-scales-model": "libs/shared/scales/model",
-    "shared-sites-model": "libs/shared/sites/model",
     "shared-storage-util": "libs/shared/storage/util",
     "shared-styles-data-access": "libs/shared/styles/data-access",
     "shared-styles-feature": "libs/shared/styles/feature",
