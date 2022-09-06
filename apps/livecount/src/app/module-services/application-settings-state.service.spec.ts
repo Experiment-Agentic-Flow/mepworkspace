@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { EMPTY, of } from 'rxjs';
+import { cold } from 'jasmine-marbles';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettingsApiService } from './application-settings-state.service';
-import { EMPTY, of } from 'rxjs';
-import { cold } from 'jasmine-marbles';
 
 describe('ApplicationSettingsApiService', () => {
   const licenseFacade = <any>{
@@ -15,7 +15,6 @@ describe('ApplicationSettingsApiService', () => {
   const applicationSettingsFacade = <any>{
     companyIndustry$: of(),
   };
-  const lauckinsSetupService = <any>{};
   const customerFacadeStub = <any>{
     sku$: EMPTY,
     selectedCustomer$: EMPTY,
@@ -30,22 +29,6 @@ describe('ApplicationSettingsApiService', () => {
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
       ],
     });
-  });
-
-  it('should call createLuckinsCustomer and createContractManagementDb', () => {
-    const subject: ApplicationSettingsApiService = TestBed.inject(ApplicationSettingsApiService);
-    subject.createLuckinsCustomer('customer-name', 'UK');
-
-    expect(subject).toBeTruthy();
-  });
-
-  it('should set companyName to the name of the selected customer', () => {
-    const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = cold('a', { a: { accountName: 'test' } });
-
-    const subject = TestBed.inject(ApplicationSettingsApiService);
-
-    expect(subject.customerName$).toBeObservable(cold('a', { a: 'test' }));
   });
 
   it('should set customerId to the name of the selected customer', () => {
