@@ -4,7 +4,7 @@ import { fakeAsync, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -438,27 +438,21 @@ describe('AssembliesEffects', () => {
   });
 
   describe('save', () => {
-    // fit('should call saveAssembly in assetManagerService and dispatch saveAssemblySuccess action assembly was saved', fakeAsync(() => {
-    //   const serviceStub = TestBed.inject(AssetManagerService);
-    //   const serviceSpy = spyOn(serviceStub, 'saveAssembly');
+    it('should call saveAssembly in assetManagerService and dispatch saveAssemblySuccess action assembly was saved', () => {
+      const serviceStub = TestBed.inject(AssetManagerService);
+      const serviceSpy = spyOn(serviceStub, 'saveAssembly').and.returnValue(of({ id: '1' } as Assembly));
 
-    //   const toastServiceStub = TestBed.inject(ToastService);
-    //   const createToastSpy = spyOn(toastServiceStub, 'success');
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'success');
 
-    //   //actions$ = of(AssembliesActions.saveAssembly({ name: 'assemblyName' }));
-    //   actions$ = hot('a', { a: AssembliesActions.saveAssembly({ name: 'assemblyName' }) });
+      actions$ = hot('a', { a: AssembliesActions.saveAssembly({ name: 'assemblyName' }) });
 
-    //   const effect = TestBed.inject(AssembliesEffects);
-    //   // const resultData = [];
-    //   // effect.saveAssembly$.subscribe((result) => {
-    //   //   resultData.push(result);
-    //   // });
-
-    //   //expect(resultData[0]).toEqual(AssembliesActions.saveAssemblySuccess());
-    //   expect(effect.saveAssembly$).toBeObservable(hot('a', { a: AssembliesActions.saveAssemblySuccess() }));
-    //   expect(serviceSpy).toHaveBeenCalledTimes(1);
-    //   expect(createToastSpy).toHaveBeenCalledTimes(1);
-    // }));
+      const effect = TestBed.inject(AssembliesEffects);
+      
+      expect(effect.saveAssembly$).toBeObservable(hot('a', { a: AssembliesActions.saveAssemblySuccess() }));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
+    });
 
     it('should call saveAssembly in assetManagerService and dispatch saveAssemblyFailure action on error from server', () => {
       const serviceStub = TestBed.inject(AssetManagerService);

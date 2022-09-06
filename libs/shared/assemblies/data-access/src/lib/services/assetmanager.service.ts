@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { Assembly } from '@hcworkspace/shared/assemblies/model';
 import { IAssetManager, Item, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { BehaviorSubject, from, Observable, of } from 'rxjs';
+import { Subject, from, Observable, of } from 'rxjs';
 
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 
@@ -9,10 +9,10 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
   providedIn: 'root',
 })
 export class AssetManagerService {
-  private addedItemSubject = new BehaviorSubject<Item>(null);
+  private addedItemSubject = new Subject<Item>();
   addedItem$ = this.addedItemSubject.asObservable();
 
-  private deletedItemSubject = new BehaviorSubject<string>(null);
+  private deletedItemSubject = new Subject<string>();
   deletedItem$ = this.deletedItemSubject.asObservable();
 
   constructor(@Inject(AssetManagerConfig) private assetManager: IAssetManager) {}
@@ -54,8 +54,7 @@ export class AssetManagerService {
     return of(this.assetManager.getCurrentAssemblyFromInMemoryDB(name, 'userName'));
   }
 
-  saveAssembly(name: string, folderPath: string, userName: string, accessToken: string) {
-    //: Observable<Assembly>
+  saveAssembly(name: string, folderPath: string, userName: string, accessToken: string): Observable<Assembly> {    
     return from(this.assetManager.saveAssembly(name, folderPath, userName, accessToken));
   }
 
