@@ -11,6 +11,14 @@ module.exports = function (config) {
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-mep-license-v3-feature/coverage'),
+      check: {
+        global: {
+          statements: 100,
+          branches: 90,
+          functions: 100,
+          lines: 100,
+        },
+      },
     },
   });
 };
