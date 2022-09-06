@@ -1,4 +1,4 @@
-import { Site } from '@hcworkspace/shared/sites/model';
+import { Site } from '@hcworkspace/shared-platform-mep-sites-model';
 import { sitesQuery } from './sites.selectors';
 
 describe('Sites Selectors', () => {
