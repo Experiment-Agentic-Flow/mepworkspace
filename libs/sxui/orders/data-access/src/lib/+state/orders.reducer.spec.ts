@@ -151,6 +151,7 @@ describe('Orders Reducer', () => {
         contactEmails: ['contact-email-1'],
         id: 'id-1',
         internalNotes: 'internal-notes-1',
+        isDigital: false,
         isEmailToSupplier: false,
         projectName: 'project-name-1',
         purchaseOrderNo: 'purchase-order-no-1',
