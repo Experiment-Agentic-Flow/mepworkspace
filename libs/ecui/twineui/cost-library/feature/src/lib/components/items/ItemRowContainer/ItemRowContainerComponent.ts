@@ -529,7 +529,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, recalcedChanges: RecalcedChanges) {
     itemRow.costItemUpdated(costItem, recalcedChanges);
 
-    const trackableChangeUpdate = new TrackableChangeUpdate(itemRow.id, itemRow.typeId, recalcedChanges.fieldName);
+    const trackableChangeUpdate = new TrackableChangeUpdate(itemRow.id, itemRow.id, itemRow.typeId, recalcedChanges.fieldName);
     trackableChangeUpdate.toValues = recalcedChanges.values;
 
     this.fieldChanged.emit({ itemRow: itemRow, item: costItem, trackableChangeUpdate: trackableChangeUpdate });
@@ -758,7 +758,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     const oldValue = FieldUtils.getFieldValue(this.item, fieldName);
     const newValue = this.itemRow.memo;
     if (oldValue !== newValue) {
-      const trackableChangeUpdate = new TrackableChangeUpdate(this.item.id, this.itemRow.typeId, fieldName, oldValue, newValue);
+      const trackableChangeUpdate = new TrackableChangeUpdate(this.item.id, this.item.id, this.itemRow.typeId, fieldName, oldValue, newValue);
       this.updateItem(fieldName, this.itemRow.memo, trackableChangeUpdate);
     }
   }

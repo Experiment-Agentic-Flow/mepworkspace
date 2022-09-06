@@ -3,9 +3,8 @@ import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
-} from '@hcworkspace/application-settings';
+} from '@hcworkspace/shared/application-settings/data-access';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
@@ -37,7 +36,7 @@ describe('EstimatesStateService', () => {
       get industry$() {
         return EMPTY;
       },
-      companySettings$: of(),
+      applicationSettings$: of(),
     };
 
     const projectsFacadeStub: ProjectsFacade = <any>{
