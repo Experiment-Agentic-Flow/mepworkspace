@@ -1,3 +1,4 @@
+import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -164,6 +165,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     NgbTooltipModule,
     HcuiSharedFeatureModule,
     SharedUserInterfaceMepDialogUiModule,
+    DxSelectBoxModule,
   ],
   declarations: [
     EstimateTakeoffComponent,
