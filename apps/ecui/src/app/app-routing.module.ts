@@ -21,11 +21,39 @@ import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
+import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 
 const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
 
 const appRoutes: Routes = [
   { path: ROUTE_PATHS.EXTERNAL_REDIRECT, component: RedirectGuard, canActivate: [RedirectGuard] },
+  {
+    path: ROUTE_PATHS.LOGOUT,
+    component: LogoutComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.EULA,
+    loadChildren: () =>
+      import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
   { path: ROUTE_PATHS.ACCESS_FORBIDDEN, component: AccessForbiddenComponent },
   { path: '', redirectTo: ROUTE_PATHS.LIBRARIES, pathMatch: 'full' },
   { path: ROUTE_PATHS.LOGIN, component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -71,7 +99,7 @@ const appRoutes: Routes = [
   {
     path: ROUTE_PATHS.SETTINGS,
     loadChildren: () =>
-      import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+      import('@hcworkspace/shared/estimating/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       topBarElements: <TopBarElements>{

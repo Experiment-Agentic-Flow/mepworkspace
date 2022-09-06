@@ -8,13 +8,13 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import * as OrchestrationActions from '../orchestration.actions';
 import { ROUTE_PATHS } from '../../app.constants';
 
 @Injectable()
 export class LoginOrchestrationEffects {
-  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade) {}
+  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade) { }
 
   sameCustomerSelection$ = createEffect(
     () =>
@@ -38,9 +38,29 @@ export class LoginOrchestrationEffects {
   //   )
   // );
 
-  checkSessionAcquired$ = createEffect(() =>
+  getAcceptanceTermsStatus$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicenseSuccess),
+      withLatestFrom(this.customerFacade.customer$),
+      map(([_, customer]) => {
+        return TermsActions.getAcceptanceTermsStatus(customer.sku, true);
+      })
+    )
+  );
+
+  loadLicense$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomerActions.CustomerSelected),
+      withLatestFrom(this.customerFacade.customer$),
+      map(([_, customer]) => {
+        return LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType });
+      })
+    )
+  );
+
+  getSession$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
       map(() => new GetSession())
     )
   );
@@ -48,7 +68,10 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      mergeMap(() => [LicenseActions.loadInitialFeatureFlags(), new RequestLoadUserSettings(), loadScales()])
+      mergeMap(() => [
+        LicenseActions.loadInitialFeatureFlags(), 
+        new RequestLoadUserSettings(), 
+        loadScales()])
     )
   );
 
@@ -66,27 +89,10 @@ export class LoginOrchestrationEffects {
         // ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
         LicenseActions.loadInitialFeatureFlagsSuccess
       ),
-      mergeMap((action) => [LoginOrchestrationActions.sendGainsightInfo(), OrchestrationActions.doWorkBehindFeatureFlag()])
-    )
-  );
-
-  loadLicense$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
-      withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) =>
-        LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
-      )
-    )
-  );
-  getAcceptanceTermsStatus$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CustomerActions.CustomerSelected),
-      withLatestFrom(this.customerFacade.customer$),
-      // map(([_, customer]) => TermsActions.getAcceptanceTermsStatus(customer.sku, true))
-      map(([_, customer]) =>
-        LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
-      )
+      mergeMap((action) => [
+        LoginOrchestrationActions.sendGainsightInfo(),
+        OrchestrationActions.doWorkBehindFeatureFlag(),
+      ])
     )
   );
 }

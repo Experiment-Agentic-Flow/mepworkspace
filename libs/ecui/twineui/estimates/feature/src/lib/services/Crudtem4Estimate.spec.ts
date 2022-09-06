@@ -40,7 +40,7 @@ describe('Crudtem4Estimate', () => {
     it('updateItem', () => {
         const svc = TestBed.inject(EstimateItemService);
         const spy = EstimateItemServiceStub.spyAdd(svc, 'add');
-        let trackableChangeUpdate = new TrackableChangeUpdate("item", EstimateItem.typeId, "fieldName");
+        let trackableChangeUpdate = new TrackableChangeUpdate("item", "item", EstimateItem.typeId, "fieldName");
         
         const subject = new EstimateDataAccess(undefined, estimate, undefined, svc, undefined, undefined);
         subject.updateItem(EstimateItem.typeId, entity, "fieldName", trackableChangeUpdate, ChangeMethod.RowPaste);
