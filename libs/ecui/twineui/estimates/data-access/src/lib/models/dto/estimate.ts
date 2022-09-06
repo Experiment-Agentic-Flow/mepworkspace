@@ -1,7 +1,6 @@
-import { DiscriminatorIndustry, LaborUnits, PhysicalDrawing, Region } from "@hcworkspace/data-models/estimate-models";
+import { DiscriminatorIndustry, PhysicalDrawing, Region } from "@hcworkspace/data-models/estimate-models";
 import { Currency, FormatParse } from "@hcworkspace/ecui/utils-common";
-import { EstimateStatus, MeasurementSystem, SubJob } from "@hcworkspace/shared/estimating/estimates/model";
-
+import { EstimateStatus, LaborUnits, MeasurementSystem, SubJob } from "@hcworkspace/shared/estimating/estimates/model";
 // Shared estimate model
 export class SharedEstimate {
   estimateid: string; // the end user creates this value, it's for their use only and it's not to be confused with an identifier

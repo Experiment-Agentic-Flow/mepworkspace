@@ -6,7 +6,7 @@ import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estim
 import { ContentSearchComponent, ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TakeoffAssemblyItemSearchComponent } from './takeoff-assembly-item-search.component';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, ContentProvider, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { of, EMPTY, Subject, throwError } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
@@ -16,6 +16,7 @@ import {
   FilterOptions,
   RequestOptions,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';

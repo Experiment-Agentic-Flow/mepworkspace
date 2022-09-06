@@ -9,8 +9,8 @@ import {
   Catalog,
   ContentItem,
   ItemMeasureType,
-  EstimateLineItemCreationConfig,
 } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
@@ -24,7 +24,6 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { using } from 'jasmine-test-cases';
 import { AssemblyCalculationService } from './assembly-calculation.service';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateLineItemService', () => {
