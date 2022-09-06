@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ApplicationSettingsFacade } from'@hcworkspace/shared/application-settings/data-access';
-import { LuckinsSetupService } from '@hcworkspace/hcui/legacy/luckinsmodule';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettingsApiService } from './application-settings-state.service';
 import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles/es6';
@@ -13,14 +12,10 @@ describe('ApplicationSettingsApiService', () => {
     isEUContent$: of(),
     isCHLicenseFlag$: of(),
     featureProjects$: of(false),
-    featureFlagData$: of()
+    featureFlagData$: of(),
   };
   const applicationSettingsFacade = <any>{
     companyIndustry$: of(),
-  };
-  const lauckinsSetupService = <any>{
-    createCustomer() {},
-    createContractManagementDb() {},
   };
   const customerFacade = <any>{
     selectedCustomer$: of(),
@@ -32,34 +27,12 @@ describe('ApplicationSettingsApiService', () => {
         ApplicationSettingsApiService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
-        { provide: LuckinsSetupService, useFactory: () => lauckinsSetupService },
         { provide: CustomerFacade, useFactory: () => customerFacade },
       ],
     });
   });
 
-  it('should call createLuckinsCustomer', () => {
-    const luckinsSetupService: LuckinsSetupService = TestBed.inject(LuckinsSetupService);
-    const luckinsSetupServiceSpy = spyOn(luckinsSetupService, 'createCustomer');
-    const subject: ApplicationSettingsApiService = TestBed.inject(ApplicationSettingsApiService);
-
-    subject.createLuckinsCustomer('customer-name', 'UK');
-
-    expect(luckinsSetupServiceSpy).toHaveBeenCalled();
-  });
-
   describe('selectedCustomer$', () => {
-    it('should set "customerName" to value of "accountName" on customer facade', () => {
-      const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.selectedCustomer$ = of(<any>{ accountName: 'Account Name' });
-
-      const emits = [];
-      const subject = TestBed.inject(ApplicationSettingsApiService);
-      subject.customerName$.subscribe((e) => emits.push(e));
-
-      expect(emits[0]).toEqual('Account Name');
-    });
-
     it('should set "customerId" to value of "accountId" on customer facade', () => {
       const customerFacade = TestBed.inject(CustomerFacade);
       customerFacade.selectedCustomer$ = of(<any>{ accountId: 'Account Id' });
