@@ -286,9 +286,9 @@ export class NotificationsHandler {
       case 'Count': {
         return this.toolsProvider.pointGroup;
       }
-      // case 'Area': {
-      //   return this.toolsProvider.area;
-      // }
+      case 'Area': {
+        return this.toolsProvider.area;
+      }
       default: {
         throw new Error(`Failed to handle "addTakeoff": takeoffMode="${takeoffMode} not supported`);
       }

@@ -3,7 +3,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { hot } from 'jasmine-marbles';
 import { ItemManagerStateService } from './item-manager-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { of, EMPTY } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -17,7 +17,7 @@ describe('ItemManagerStateService', () => {
 
   const appSettingsFacadeStub = {
     region$: EMPTY,
-    get companySettings$() {
+    get applicationSettings$() {
       return of(<any>{ region: null });
     },
   };

@@ -6,7 +6,7 @@ import { MenuDefinition } from './menu-definition';
 import { MenuProjectsConfig } from './menu-projects-config';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { using } from 'jasmine-test-cases';
-import { ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
+import { ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/shared/application-settings/data-access';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule } from '@angular/common/http/testing';

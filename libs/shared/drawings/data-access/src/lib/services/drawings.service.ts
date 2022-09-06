@@ -38,40 +38,6 @@ export class DrawingsService {
     });
   }
 
-  convertDrawing(convertId: string, fileName: string, estimateId: string, userId: string) {
-    fileName = fileName.replace(/\.pdf$/i, '');
-
-    // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
-    type beginConversion = { convertId: string; fileName: string; userId: string };
-    // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
-    type queryConversion = { completed: boolean; failed: boolean };
-
-    const createDocument$ = this.saveDocumentToConvert(convertId, estimateId);
-
-    const beginConvert = () =>
-      this.httpClient.post<beginConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert`, {
-        convertId,
-        fileName,
-        userId,
-      });
-
-    const query$ = this.httpClient.get<queryConversion>(
-      `${this.drawingsConfig.drawingsConvertURI}/convert/query/${convertId}`
-    );
-
-    return createDocument$.pipe(
-      switchMap(beginConvert),
-      switchMapTo(
-        interval(2000).pipe(
-          concatMapTo(query$),
-          filter((data) => data.completed !== null || data.failed === true)
-        )
-      ),
-      take(1),
-      switchMap((data) => (data.failed === true ? throwError(new Error('drawing conversion failed')) : of(true)))
-    );
-  }
-
   deleteDrawing(drawingId: string) {
     return this.httpClient.delete(`${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`);
   }

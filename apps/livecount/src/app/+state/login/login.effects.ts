@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { AppSettingsActionTypes, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
+import {
+  updateApplicationSettingsLoading,
+  applicationSettingsFailure,
+} from '@hcworkspace/shared/application-settings/data-access';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -36,8 +39,8 @@ export class LoginEffects {
 
   applicationSettingsError$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActions.loadFeatureFlagsFailure, AppSettingsActionTypes.ApplicationSettingsError),
-      switchMap(() => [new UpdateCompanySettingsLoading(false)]),
+      ofType(LicenseActions.loadFeatureFlagsFailure, applicationSettingsFailure),
+      switchMap(() => [updateApplicationSettingsLoading({ isApplicationSettingsPending: false })]),
       tap(() => this.router.navigate(['apiError']))
     )
   );
@@ -51,8 +54,6 @@ export class LoginEffects {
     { dispatch: false }
   );
 
-  //Note: this actually needed to be navigated to create trial page
-  //this should be taken care while we implementing LC SKU
   noCustomers$ = createEffect(
     () =>
       this.actions$.pipe(
