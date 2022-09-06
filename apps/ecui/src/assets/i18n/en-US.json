@@ -1191,6 +1191,7 @@
       "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
       "takeoffQuantityMultiplier": "Takeoff Multiplier",
       "takeoffUnit": "Takeoff Unit",
+      "keyQuantityType": "Key Quantity Type",      
       "isTaxable": "Taxable",
       "description": "Description",
       "code": "Code",
