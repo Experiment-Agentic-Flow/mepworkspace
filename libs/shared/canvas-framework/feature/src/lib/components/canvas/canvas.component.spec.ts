@@ -283,7 +283,6 @@ describe('CanvasComponent', () => {
       fixture.detectChanges();
 
       expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemDeleted);
-      expect(component.canvasManager.clearSelection).toHaveBeenCalled();
     }));
 
     it('should not call clearSelection during activeAnnotations changes if there is a selected Item', fakeAsync(() => {
