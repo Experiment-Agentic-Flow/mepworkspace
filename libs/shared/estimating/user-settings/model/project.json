@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/user-settings/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/user-settings/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-user-settings-model"]
+      "outputs": ["testreports/shared-estimating-user-settings-model"]
     }
   },
   "generators": {
