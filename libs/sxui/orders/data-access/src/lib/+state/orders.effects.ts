@@ -8,7 +8,6 @@ import { TranslocoService } from '@ngneat/transloco';
 
 import * as OrdersActions from './orders.actions';
 import { OrdersFacade } from './orders.facade';
-import { SaveOrderRequest } from '@hcworkspace/sxui/orders/model';
 
 @Injectable()
 export class OrdersEffects {
@@ -101,6 +100,32 @@ export class OrdersEffects {
       })
     )
   );
+
+  sendOrder$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(OrdersActions.sendOrder),
+    withLatestFrom(this.ordersFacade.orderLines$),
+    switchMap(([action, orderLines]) => {
+      return this.orderService
+        .sendOrder(
+          action.sendOrder,
+          orderLines,
+        )
+        .pipe(
+          map((isSaved) => {
+            if (isSaved) {
+              return OrdersActions.sendOrderSuccess();
+            } else {
+              return OrdersActions.sendOrderFailure();
+            }
+          }),
+          catchError(() => {
+            return of(OrdersActions.sendOrderFailure());
+          })
+        );
+    })
+  )
+);
 
   orderSelected$ = createEffect(() =>
     this.actions$.pipe(

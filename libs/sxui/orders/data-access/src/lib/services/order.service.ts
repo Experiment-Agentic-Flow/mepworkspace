@@ -7,6 +7,7 @@ import {
   OrderLineViewModel,
   OrderViewModel,
   SaveOrderRequest,
+  SendOrderViewModel,
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
@@ -40,6 +41,10 @@ export class OrderService {
       orderLines,
     } as SaveOrderRequest;
     return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/saveorder`, saveOrderRequest);
+  }
+
+  sendOrder(sendOrder: SendOrderViewModel, orderLines: OrderLineViewModel[]) {
+    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/sendorder`, {sendOrder, orderLines});
   }
 
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {
