@@ -12,6 +12,7 @@ using System.Threading;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Assist;
 using Xunit;
+using hcui_e2e.Helper.CustomItemHelper;
 
 namespace hcui_e2e.Steps.TakeoffSteps
 {
@@ -25,8 +26,8 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private CreateAndTakeoffItemSliderPage _createAndTakeoffItemSliderPage;
     private CustomItemPage _customItemPage;
     public string ScenarioRegionIndustry;
-    CustomItemHelper _customLengthItem = JsonConvert.DeserializeObject<List<CustomItemHelper>>(File.ReadAllText(@"TestData/CustomItems.json"))[0];
-    CustomItemHelper _customCountItem = JsonConvert.DeserializeObject<List<CustomItemHelper>>(File.ReadAllText(@"TestData/CustomItems.json"))[1];
+    CustomItem _customLengthItem = JsonConvert.DeserializeObject<List<CustomItem>>(File.ReadAllText(@"TestData/CustomItems.json"))[0];
+    CustomItem _customCountItem = JsonConvert.DeserializeObject<List<CustomItem>>(File.ReadAllText(@"TestData/CustomItems.json"))[1];
 
     public CustomItemSteps(ScenarioContext scenarioContext, TakeoffOptionsPage takeoffOptionsPage, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage, CustomItemPage customItemPage)
     {
