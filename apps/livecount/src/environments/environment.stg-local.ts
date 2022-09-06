@@ -3,6 +3,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   envType: 'stg',
+  applicationHome: 'assemblies',
   applicationId: 'livecount-next',
   production: false,
   productId: '77a8fe40-dd4b-4c02-b800-2deae40086f5',

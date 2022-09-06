@@ -3,7 +3,7 @@ import { ContactsPartialState } from './contacts.reducer';
 import { Store } from '@ngrx/store';
 import { contactsQuery } from './contacts.selectors';
 import * as ContactsActions from './contacts.actions';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/contacts/model';
 
 @Injectable()
 export class ContactsFacade {
