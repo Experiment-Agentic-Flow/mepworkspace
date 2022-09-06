@@ -10,7 +10,7 @@ import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access';
-import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/user-settings/data-access';
+import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types

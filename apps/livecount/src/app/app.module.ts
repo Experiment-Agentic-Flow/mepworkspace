@@ -1,10 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import {
-  ApplicationSettingsModule,
-  AppSettingsStateService as AppSettingsStateServiceInterface,
-} from '@hcworkspace/application-settings';
+import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiEstimatesFeatureModule,
@@ -67,8 +65,8 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/user-settings/data-access';
-import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
+} from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/user-settings/feature';
 import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
@@ -150,6 +148,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { SharedEstimatesDataAccessStateService } from './module-services/shared-estimates-data-access-state.service';
 import { StateService as SharedEstimatesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { NothingComponent } from './nothing/nothing.component';
+
 @NgModule({
   declarations: [AppComponent, SetJobComponent, ApierrorComponent, NothingComponent],
   imports: [
@@ -188,7 +187,7 @@ import { NothingComponent } from './nothing/nothing.component';
     StoreRouterConnectingModule.forRoot(),
     // initilize DevTools -> Redux
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
-    ApplicationSettingsModule.forRoot(applicationSettingsConfig),
+    SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),

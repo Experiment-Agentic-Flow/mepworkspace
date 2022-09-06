@@ -16,7 +16,7 @@ import * as $ from 'jquery';
 import cloneDeep from 'lodash/cloneDeep';
 import { TranslocoService } from '@ngneat/transloco';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import {
   PricedItem,
@@ -190,7 +190,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+    this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((companySettings) => {
       this.companySettings = companySettings;
     });
 

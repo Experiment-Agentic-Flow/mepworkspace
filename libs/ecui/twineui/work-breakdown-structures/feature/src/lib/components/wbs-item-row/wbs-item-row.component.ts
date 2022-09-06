@@ -374,6 +374,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       if (!value) {
         this.wbsRow.unitLogic.errorCode = "noMatchesFound";
       }
+    } else {
+      if (this.wbsRow.wbs.unit)
+        this.wbsRow.unitLogic.dirty = true;
     }
 
     if ( ! this.wbsRow.unitLogic.errorCode) {
@@ -391,11 +394,15 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   onKeyQuantityTypeEntered() {
     this.wbsRow.keyQuantityTypeLogic.errorCode = "";
+
     if (this.wbsRow.keyQuantityTypeLogic.hasValue) {
       const value = this.keyQuantityTypeSearchProvider.getEnteredValue(this.wbsRow.keyQuantityTypeLogic.value);
       if (!value) {
         this.wbsRow.keyQuantityTypeLogic.errorCode = "noMatchesFound";
       }
+    } else {
+      if (this.wbsRow.wbs.keyQuantityType)
+        this.wbsRow.keyQuantityTypeLogic.dirty = true;
     }
 
     if ( ! this.wbsRow.keyQuantityTypeLogic.errorCode) {

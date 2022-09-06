@@ -11,6 +11,7 @@ export const ROUTE_PATHS = {
     LOGIN: 'login',
     LOGOUT: 'logout',
     EXTERNAL_REDIRECT: 'externalRedirect',
-    ACCESS_FORBIDDEN: 'AccessForbidden'
+    ACCESS_FORBIDDEN: 'AccessForbidden',
+    EULA: 'eula'
   };
   
