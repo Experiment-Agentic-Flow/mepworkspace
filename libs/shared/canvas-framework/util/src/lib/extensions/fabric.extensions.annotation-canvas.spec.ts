@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CanvasRenderSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/user-settings/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
