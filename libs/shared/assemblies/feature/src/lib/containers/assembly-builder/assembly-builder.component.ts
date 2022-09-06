@@ -51,7 +51,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.assetManager.subscribeItemInserted();
     this.assetManager.subscribeItemDeleted();
     this.assetManager.addedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
-      
       const assemblyItem: AssemblyItem = {
         id: item.id,
         topazId: item.topazId,
@@ -62,7 +61,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         price: Number(item.metadata.get('price')),
         labor: Number(item.metadata.get('labor')),
         priceLaborUnit: Number(item.metadata.get('priceLaborUnit')),
-      } as AssemblyItem;
+      };
       this.assembliesFacade.addAssemblyItemSuccess(assemblyItem);
     });
 
