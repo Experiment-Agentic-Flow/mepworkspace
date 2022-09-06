@@ -117,7 +117,6 @@
     "shared-canvas-framework-feature": "libs/shared/canvas-framework/feature",
     "shared-canvas-framework-model": "libs/shared/canvas-framework/model",
     "shared-canvas-framework-util": "libs/shared/canvas-framework/util",
-    "shared-contacts-model": "libs/shared/contacts/model",
     "shared-content-distributor-management-data-access": "libs/shared/content/distributor/management/data-access",
     "shared-content-distributor-management-feature": "libs/shared/content/distributor/management/feature",
     "shared-content-distributor-management-model": "libs/shared/content/distributor/management/model",

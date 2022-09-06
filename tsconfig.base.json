@@ -140,7 +140,6 @@
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],
-      "@hcworkspace/shared/contacts/model": ["libs/shared/contacts/model/src/index.ts"],
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
       "@hcworkspace/shared/content-providers/building-data/data-access": [
         "libs/shared/content-providers/building-data/data-access/src/index.ts"
