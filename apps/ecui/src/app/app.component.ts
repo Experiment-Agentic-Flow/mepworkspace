@@ -48,6 +48,7 @@ export class AppComponent implements OnInit {
   drawingsURL: string;
   graphicalTakeoffURL: string;
   settingsURL: string;
+  eulaURL: string;
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -97,6 +98,7 @@ export class AppComponent implements OnInit {
     this.drawingsURL = '/drawings';
     this.graphicalTakeoffURL = '/graphical-takeoff';
     this.settingsURL = '/settings';
+    this.eulaURL = '/eula';
 
     // Set default
     this.navigationFacade.setIsSidebarShown(true);
@@ -104,7 +106,7 @@ export class AppComponent implements OnInit {
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
-      this.navigationFacade.setIsSidebarShown(event.url !== this.settingsURL);
+      this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
       this.showEstimateHeader(undefined);
     });
     //this.idleTimeout = this.credentialsService.setIdleTimeoutMinutes;
@@ -117,7 +119,6 @@ export class AppComponent implements OnInit {
       // });
     }
     this.removeApstrinic();
-    this.modalUrlService.register(['eula','logout']);
 
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
@@ -257,6 +258,13 @@ export class AppComponent implements OnInit {
         this.signOut();
       }
     });
+  }
+
+  isSidebarShow(event: NavigationEnd): boolean {
+    if (event.url === this.settingsURL || event.url === this.eulaURL) {
+      return false;
+    }
+    return true;
   }
 
   showEstimateHeader(estimate: Estimate) {
