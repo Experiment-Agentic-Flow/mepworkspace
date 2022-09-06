@@ -1,13 +1,11 @@
 import { waitForAsync, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-
 import { ContactSelectComponent } from './contact-select.component';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/contacts/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { getTestScheduler, hot } from 'jasmine-marbles';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { By } from '@angular/platform-browser';
 
@@ -839,5 +837,39 @@ describe('ContactSelectComponent', () => {
     };
     const emailOnlyContact: Contact = component.addTag('test@trimble.com');
     expect(emailOnlyContact).toEqual(expectedContact);
+  });
+
+  describe('isRequired validation', () => {
+    it('should NOT validate when other input bindings are changed', () => {
+      component.contactSelectForm.updateValueAndValidity = jasmine.createSpy('updateValueAndValidity');
+      component.ngOnChanges({ hideDropdown: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+
+      expect(component.contactSelectForm.updateValueAndValidity).not.toHaveBeenCalled();
+    });
+
+    it('should display a validation error when the isRequired input property is changed to true and no contact have been inputted', () => {
+      component.isRequired = true;
+      component.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+      let requiredErrorLabel = fixture.debugElement.nativeElement.querySelector("[data-test-error='required']");
+
+      expect(requiredErrorLabel).not.toBeNull();
+    });
+
+    it('should stop displaying a validation error when the isRequired input property is changed to false and no contacts have been inputted', () => {
+      // Arrange (show error)
+      component.isRequired = true;
+      component.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      // Act
+      component.isRequired = false;
+      component.ngOnChanges({ isRequired: { previousValue: true, currentValue: false, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      // Assert
+      let requiredErrorLabel = fixture.debugElement.nativeElement.querySelector("[data-test-error='required']");
+      expect(requiredErrorLabel).toBeNull();
+    });
   });
 });

@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
+import { OrderListGridComponent } from '../../components/order-list-grid/order-list-grid.component';
 
 import { MyOrdersComponent } from './my-orders.component';
 
@@ -8,9 +11,9 @@ describe('MyOrdersComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ MyOrdersComponent ]
-    })
-    .compileComponents();
+      imports: [TranslocoTestingModule],
+      declarations: [MyOrdersComponent, MockComponent(OrderListGridComponent)],
+    }).compileComponents();
   });
 
   beforeEach(() => {

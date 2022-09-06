@@ -2,6 +2,7 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  applicationHome: 'projects',
   applicationId: 'mep',
   production: true,
   type: 'stg',
@@ -105,7 +106,6 @@ export const environment: IEnvironment = {
   distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '',
-  drawingConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
   trimbleConversionURI: 'https://stg-services.trimbleplatform.ninja/conversion',
   trimbleNotificationsURI: 'https://stg-services.trimbleplatform.ninja/signalr',
   drawingCompareSettings: {

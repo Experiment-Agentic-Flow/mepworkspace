@@ -16,7 +16,6 @@
                 <div class="drawing-select-holder">
                   <mep-drawing-select
                     (drawingSelectedEvent)="onDrawingSelected($event)"
-                    [showUploadDrawing]="showUploadDrawing$ | async"
                     [isDisabled]="runActive$ | async"
                     [manageDrawings]="isManageDrawingsAllowed$ | async"
                   >

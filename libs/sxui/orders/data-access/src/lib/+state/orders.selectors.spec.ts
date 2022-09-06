@@ -40,6 +40,7 @@ describe('Orders Selectors', () => {
         contactEmails: ['contact-email-1'],
         id: 'id-1',
         internalNotes: 'internal-notes-1',
+        isDigital: false,
         isEmailToSupplier: false,
         projectName: 'project-name-1',
         purchaseOrderNo: 'purchase-order-no-1',
@@ -92,6 +93,55 @@ describe('Orders Selectors', () => {
       const result = OrdersSelectors.getOrderLines(storeState);
 
       expect(result).toEqual(orderLineViews);
+    });
+  });
+
+  describe('getActiveOrderLines', () => {
+    it('should return order lines that have not been deleted', () => {
+      const orderLineViews = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+          isDeleted: true
+        },
+        {
+          bomLineId: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          currency: 'USD',
+          description: 'description-2',
+          id: 'id-2',
+          manufacturer: 'manufacturer-2',
+          orderId: 'order-id-1',
+          quantity: 20,
+          size: 'size-2',
+          totalPrice: 200,
+          unitPrice: 20,
+          uom: 1,
+        },
+      ] as OrderLineViewModel[];
+      
+      storeState = {
+        orders: {
+          ...storeState.orders,
+          orderLines: orderLineViews
+        }
+      }
+      const result = OrdersSelectors.getActiveOrderLines(storeState);
+
+      expect(result.length).toEqual(1);
+      expect(result[0].bomLineId).toEqual('bom-line-id-2');
     });
   });
 

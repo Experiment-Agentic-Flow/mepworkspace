@@ -1,12 +1,11 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { OnDestroy } from '@angular/core';
+import { Input, OnDestroy } from '@angular/core';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { Component, OnInit } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import * as $ from 'jquery';
 
 @Component({
   selector: 'mep-sxui-order-list-grid',
@@ -19,6 +18,7 @@ import * as $ from 'jquery';
 })
 export class OrderListGridComponent implements OnInit, OnDestroy {
 
+  @Input() isProductNameVisible = true;
   private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
 
@@ -31,6 +31,7 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
       this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
         this.setupGridOptions();
+        this.setupColumnVisibility();
     });
   }
 
@@ -42,25 +43,15 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-    }
+    this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`
   }
 
-  private addNoDataText(event: any) {
-    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
-
-    if (noDataSpan.length > 0) {
-      const replaceNoDataSpan = document.createElement('span');
-      replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(
-        `${this.translocoService.translate('orders.orderListGrid.noData')}`
-      );
-
-      setTimeout(() => {
-        noDataSpan.html(replaceNoDataSpan);
-      }, 100);
-    }
+  setupColumnVisibility(): void {
+    this.gridOptions.columns.forEach(column => {
+      if(column.dataField === this.gridConfig.columnDefinitions.projectName.dataField) {
+        column.visible = this.isProductNameVisible;
+      }
+    });
   }
 
   ngOnDestroy(): void {

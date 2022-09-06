@@ -67,6 +67,7 @@
       {{ t('oneOrMoreContactsHasInvalidEmail') }}
     </label>
     <label
+      data-test-error="required"
       *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.required && showRequiredValidatorError && isRequired"
       class="t-input-error-message"
     >

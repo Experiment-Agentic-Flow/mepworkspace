@@ -7,12 +7,14 @@ import * as OrdersSelectors from './orders.selectors';
 
 import { CreateOrdersRequest, OrderViewModel, SendOrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { mapTo } from 'rxjs/operators';
 
 @Injectable()
 export class OrdersFacade {
   orderIds$ = this.store.select(OrdersSelectors.getOrderIds);
   order$ = this.store.select(OrdersSelectors.getOrder);
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
+  activeOrderLines$ = this.store.select(OrdersSelectors.getActiveOrderLines);
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
 
   isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
@@ -22,6 +24,7 @@ export class OrdersFacade {
   isSaveOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.saveOrderSuccess));
   isSaveOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.saveOrderFailure));
   isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
+  isRecalculateOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.orderLineRecalculateFailure));
 
   constructor(private store: Store, private actions$: Actions) {}
 

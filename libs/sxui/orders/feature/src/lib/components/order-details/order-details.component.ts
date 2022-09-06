@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { of, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -18,10 +18,10 @@ import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contact
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
-  @Output() orderDetailsChanged = new EventEmitter();
-  @Output() orderStatusChanged = new EventEmitter<OrderStatusEnum>();
-  @Output() orderEmailToSupplierCheckChanged = new EventEmitter<boolean>();
-  @Output() orderRequiredDetailsValidationChanged = new EventEmitter<boolean>();
+  @Output() detailsChanged = new EventEmitter();
+  @Output() statusChanged = new EventEmitter<OrderStatusEnum>();
+  @Output() emailToSupplierCheckChanged = new EventEmitter<boolean>();
+  @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
   @Output() orderContactEmailsChanged = new EventEmitter<string[]>();
 
   contacts$ = of([]);
@@ -29,6 +29,7 @@ export class OrderDetailsComponent implements OnInit {
   orderForm: FormGroup;
   order = <OrderViewModel>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
+  OrderStatus = OrderStatusEnum;
 
   private unsubscribe$ = new Subject();
 
@@ -46,6 +47,9 @@ export class OrderDetailsComponent implements OnInit {
   }
   get internalNotesControl() {
     return this.orderForm?.get('internalNotes');
+  }
+  get orderStatus() {
+    return this.order.status;
   }
 
   constructor(
@@ -74,38 +78,27 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onStatusChanged(event) {
-    this.order.status = event.key;
-    this.orderForm.markAsDirty();
-    this.orderForm.get('status').setValue(event.key);
-
-    this.forceRevalidation();
-
-    this.orderStatusChanged.emit(this.order.status);
+    this.validate();
+    this.statusChanged.emit(this.order.status);
   }
 
-  private isEmailRequired() {
-    return this.isEmailToSupplierControl?.value;
-  }
-
-  private forceRevalidation() {
+  private validate() {
     this.contactEmailsControl.updateValueAndValidity();
     this.requiredByDateControl.updateValueAndValidity();
     this.shippingAddressControl.updateValueAndValidity();
   }
 
-  onSelectedContactsChange(event) {
-    const contactEmails = event.map((contact) => contact.email);
+  onSelectedContactsChange(contacts) {
+    const contactEmails = contacts.map((contact) => contact.email);
     this.order.contactEmails = contactEmails;
-    const contactEmailsControl = this.contactEmailsControl;
-    contactEmailsControl.markAsDirty();
-    contactEmailsControl.setValue(contactEmails);
+    this.contactEmailsControl.markAsDirty();
+    this.contactEmailsControl.setValue(contactEmails);
     this.orderContactEmailsChanged.emit(contactEmails);
   }
 
   onIsEmailToSupplierCheckChange(event) {
-    this.forceRevalidation();
-
-    this.orderEmailToSupplierCheckChanged.emit(event.value);
+    this.contactEmailsControl.updateValueAndValidity();
+    this.emailToSupplierCheckChanged.emit(event.value);
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -117,7 +110,7 @@ export class OrderDetailsComponent implements OnInit {
   contactEmailsValidator(control: AbstractControl) {
     const value = control?.value || [];
     const isEmpty = value.length === 0;
-    if (this.isEmailRequired() && !this.contactSelectComponent?.validateSelectedContacts()) {
+    if (this.isEmailToSupplierControl?.value && !this.contactSelectComponent?.validateSelectedContacts()) {
       return isEmpty ? { required: true } : null;
     }
     return null;
@@ -172,7 +165,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.shippingAddress = this.shippingAddressControl.value;
         this.order.internalNotes = this.internalNotesControl.value;
 
-        this.orderDetailsChanged.emit(this.order);
+        this.detailsChanged.emit(this.order);
       });
 
     this.orderForm.statusChanges
@@ -180,8 +173,8 @@ export class OrderDetailsComponent implements OnInit {
         filter(() => !this.orderForm.pristine),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(() => {
-        this.orderRequiredDetailsValidationChanged.emit(this.orderForm.valid);
+      .subscribe(_ => {
+        this.validationChanged.emit({ isFormValid: this.orderForm.valid });
       });
   }
 

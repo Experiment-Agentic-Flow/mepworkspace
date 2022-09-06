@@ -1,17 +1,17 @@
 import { Injectable } from '@angular/core';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { StateService } from '@hcworkspace/shared/user-settings/feature';
 import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SharedUserSettingsStateService extends StateService {
   allSymbolPoints$;
@@ -34,24 +34,40 @@ export class SharedUserSettingsStateService extends StateService {
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private sharedUserSettingsDataAccessStateService: SharedUserSettingsDataAccessStateService
   ) {
-  super();
+    super();
     const environmentFeatures = environment.features;
 
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
-    this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
-    this.enableShowOnDrawingFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_ShowOnDrawing || environmentFeatures.showOnDrawing));
-    this.enablePolarModeSettingsfeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings));
-    this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints));
-    this.enableStylesFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
-    this.enablePerformanceFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_CanvasRendering || environmentFeatures.canvasRendering));
+    this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
+    );
+    this.enableShowOnDrawingFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_ShowOnDrawing || environmentFeatures.showOnDrawing)
+    );
+    this.enablePolarModeSettingsfeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
+    );
+    this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints)
+    );
+    this.enableStylesFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Styles || environmentFeatures.styles)
+    );
+    this.enablePerformanceFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_CanvasRendering || environmentFeatures.canvasRendering)
+    );
     this.isEUContent$ = licenseFacade.isEUContent$;
-    this.defaultMeasurementUnits$ = this.applicationSettingsFacade.companySettings$.pipe(
+    this.defaultMeasurementUnits$ = this.applicationSettingsFacade.applicationSettings$.pipe(
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
-    this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts));
+    this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts)
+    );
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
-    this.enableSelectionOutlineFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SelectionOutline || environmentFeatures.selectionOutline));
+    this.enableSelectionOutlineFeature$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_SelectionOutline || environmentFeatures.selectionOutline)
+    );
   }
   public loadAllSymbolPoints() {
     this.symbolPointsFacade.loadSymbolPoints();
