@@ -68,10 +68,13 @@ import { StateService as SharedAssembliesStateServiceInterface } from '@hcworksp
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
-import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
+import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
+import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -112,6 +115,8 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     EstimateModelsModule,
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
+    CtuiContentProvidersFeatureModule,
   ],
   providers: [
     {
