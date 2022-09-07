@@ -86,7 +86,7 @@ const appRoutes: Routes = [
   {
     path: ROUTE_PATHS.DRAWINGS,
     children: [...drawingRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [...authGuards],
     resolve: [DrawingsResolver]
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
@@ -94,13 +94,13 @@ const appRoutes: Routes = [
     path: ROUTE_PATHS.GRAPHICAL_TAKEOFF,
     loadChildren: () =>
       import('@hcworkspace/ecui/graphical-takeoff/feature').then((m) => m.EcuiGraphicalTakeoffFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard]
+    canActivate: [...authGuards]
   },
   {
     path: ROUTE_PATHS.SETTINGS,
     loadChildren: () =>
       import('@hcworkspace/shared/estimating/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [...authGuards],
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
