@@ -148,7 +148,8 @@ export class AlertSetupComponent implements OnInit {
       x.catalogKeys.forEach((y) => {
         selectedCatalogs.push({
           catalogCode: y,
-          commodity: x.name
+          commodity: x.name,
+          uniqueId: x.name + y
         });
       });
     });
@@ -191,6 +192,7 @@ export class AlertSetupComponent implements OnInit {
             if(!a.commodity){
               a.commodity = 'No Commodity';
             }
+            a.uniqueId = a.commodity + a.catalogCode;
           });
           this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
           this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
