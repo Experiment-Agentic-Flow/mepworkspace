@@ -36,6 +36,8 @@ export class OrderStatusCellTemplateComponent {
 
       case OrderStatusEnum.ChangesPending.toLocaleLowerCase():
         return 'changesPending';
+      default:
+        return 'unknown';
     }
   }
 }
