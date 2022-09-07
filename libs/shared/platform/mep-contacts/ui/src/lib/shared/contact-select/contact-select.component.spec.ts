@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, fakeAsync, TestBed, tick } from '@angul
 import { ContactSelectComponent } from './contact-select.component';
 import { Contact } from '@hcworkspace/shared/contacts/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
@@ -121,6 +121,17 @@ describe('ContactSelectComponent', () => {
     }));
   });
 
+  describe('Selected Contacts', () => {
+    it('should display the selected contacts when specified', () => {
+      const expected =  [{ id: '1', email: 'contact-a@email.com' }, { id: '2', email: 'contact-a@email.com' }] as any;
+      component.selectedContacts = expected;
+      fixture.detectChanges();
+
+      const selectComponent = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
+      expect(selectComponent.selectedValues).toEqual(expected);
+    });
+  });
+
   using
     .cases(
       [
@@ -129,7 +140,8 @@ describe('ContactSelectComponent', () => {
       ],
       [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, '(Trimble)'],
-      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'mike.ralph@trimble.com']
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'mike.ralph@trimble.com'],
+      [{ id: undefined, firstName: undefined, lastName: undefined, email: 'mike.ralph@trimble.com', company: undefined }, 'mike.ralph@trimble.com'],
     )
     .it(
       'getContactFormattedName should retrieve formatted name of a contact',
