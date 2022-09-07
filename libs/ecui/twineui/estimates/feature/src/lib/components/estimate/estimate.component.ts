@@ -3480,7 +3480,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
     if (modalAdapter) {
       modalAdapter.confirmClicked(event);
-     // modalAdapter.hide();
     } 
     if (this.selectDialogComponent.id === 'takeoff-2D-popup') {
       const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
