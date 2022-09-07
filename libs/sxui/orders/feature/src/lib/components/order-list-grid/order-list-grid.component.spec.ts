@@ -1,5 +1,5 @@
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { MockService, MockComponent } from 'ng-mocks';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
@@ -7,9 +7,10 @@ import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angul
 import { OrderListGridComponent } from './order-list-grid.component';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
@@ -62,6 +63,19 @@ describe('OrderListGridComponent', () => {
         isTranslationLoaded$: of(true),
       });
 
+      const ordersFacadeStub = MockService(OrdersFacade, {
+        order$: EMPTY,
+        orders$: EMPTY,
+        orderLines$: EMPTY,
+        isLoadOrder$: EMPTY,
+        orderIds$: EMPTY,
+        ordersBreadcrumbs$: EMPTY,
+        orderSelected: () => {},
+        deleteOrder: () => {},
+        isDeleteOrderSuccess$: EMPTY,
+        isDeleteOrderFailure$: EMPTY,
+      });
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [OrderListGridComponent, MockComponent(MEPGridComponent)],
@@ -69,7 +83,8 @@ describe('OrderListGridComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: OrderListGridColumnDefinition, useFactory: () => gridColumnDefinitionStub },
           { provide: OrderListGridConfig, useFactory: () => gridConfigFactoryStub },
-          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub }
+          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+          { provide: OrdersFacade, useFactory: () => ordersFacadeStub }
         ]
       }).compileComponents();
 
