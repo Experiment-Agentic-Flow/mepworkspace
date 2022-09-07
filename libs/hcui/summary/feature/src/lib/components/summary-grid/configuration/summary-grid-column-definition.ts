@@ -9,7 +9,6 @@ import { StateService } from '../../../application-services/state.service';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 import { SummaryWbsGroupingTemplateComponent } from '../templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
-import { SummaryNetPriceCellTemplateComponent } from '../templates/summary-net-price-cell-template.component';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
@@ -197,17 +196,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         templateName: 'summaryNotificationTemplate',
         component: SummaryNotficationCellTemplateComponent,
       },
-    //   cellTemplate: function (cellElement, cellInfo) {  
-    //     if (cellInfo.row.isEditing && cellInfo.row.inserted)  
-    //     console.log(cellInfo.row.)
-    //         // cellElement.text($("#gridContainer").dxDataGrid("instance").totalCount() + 1)  
-    //     // else  
-    //     //     cellElement.text(cellInfo.row.rowIndex + 1)  
-    // } ,
-      // customEditCellTemplate: {
-      //   templateName: 'summaryNetPriceCellTemplate',
-      //   component: SummaryNetPriceCellTemplateComponent,
-      // },
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
       allowEditing: true,
@@ -221,7 +209,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       ],
       allowFiltering: true,
       minWidth: 80,
-      
     });
   }
 
