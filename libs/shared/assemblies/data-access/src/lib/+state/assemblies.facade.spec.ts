@@ -131,7 +131,7 @@ describe('AssembliesFacade', () => {
       labor: 12,
       priceLaborUnit: 10,
       id: '11',
-      topazId:'11topazId'
+      topazId: '11topazId',
     };
 
     subject.addAssemblyItem(assemblyItem);
@@ -286,4 +286,16 @@ describe('AssembliesFacade', () => {
     });
   });
 
+  describe('addAssemblyItemSuccess', () => {
+    it('should dispatch an action to add assembly item success', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const assemblyItem = { id: 'test' } as AssemblyItem;
+      subject.addAssemblyItemSuccess(assemblyItem);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addAssemblyItemSuccess({assemblyItem}));
+    });
+  });
 });

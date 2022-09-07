@@ -130,7 +130,7 @@ describe('AssetManagerService', () => {
     );
 
     assembliesService.saveAssembly('name', 'folderPath', 'username', 'accessToken');
-    expect(saveAssemblySpy).toHaveBeenCalled();
+    expect(saveAssemblySpy).toHaveBeenCalledWith('name', 'folderPath', 'username', 'accessToken');
   }));
 
   it('should open assembly when openAssembly is called', fakeAsync(function () {
@@ -185,22 +185,6 @@ describe('AssetManagerService', () => {
 
       expect(spy).toHaveBeenCalled();
     });
-
-    // fit('should call assetManager and subscribe to item deleted', (done) => {
-    //   const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
-    //   const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      
-    //   spyOn(assetManagerConfig, 'subscribeItemDeleted').and.callFake((id) => {
-    //     return '1';
-    //   });
-
-    //   assembliesService.subscribeItemDeleted();
-    //   assembliesService.deletedItem$.subscribe((data)=> {
-    //     expect(data).toEqual('1');
-    //     done();
-    //   })
-      
-    // });
   });
 
   describe('clearInMemoryDatabase', () => {
@@ -214,5 +198,4 @@ describe('AssetManagerService', () => {
       expect(spy).toHaveBeenCalled();
     });
   });
-
 });
