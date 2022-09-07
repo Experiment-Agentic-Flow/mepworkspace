@@ -57,14 +57,12 @@ describe('ReplaceSizeEditCellTemplateComponent', () => {
 
     const fixture = TestBed.createComponent(ReplaceSizeEditCellTemplateComponent);
     const component = fixture.componentInstance;
-    component.selectedItemData = { id: '1', sizeString: '' } as EstimateLineItem;
     fixture.detectChanges();
 
     component.onSizeChanged(size);
 
     expect(setSelectedLineItemSizeSpy).toHaveBeenCalledTimes(1);
     expect(setSelectedLineItemSizeSpy).toHaveBeenCalledWith(size.value);
-    expect(component.selectedItemData.sizeString).toEqual(size.value);
   });
 
   [
