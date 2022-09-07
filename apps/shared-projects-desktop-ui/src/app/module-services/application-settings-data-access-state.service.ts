@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { EMPTY, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/data-access';
+import { StateService } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ApplicationSettingsDataAccessStateService extends AppSettingsStateService {
+export class ApplicationSettingsDataAccessStateService extends StateService {
   customerName$: Observable<string>;
   applicationId$: Observable<string>;
 
@@ -18,7 +18,7 @@ export class ApplicationSettingsDataAccessStateService extends AppSettingsStateS
     this.applicationId$ = of(environment.applicationId);
   }
 
-  createLuckinsCustomer(name: string, region): Observable<string> {
+  createLuckinsCustomer(): Observable<string> {
     return EMPTY;
   }
 }
