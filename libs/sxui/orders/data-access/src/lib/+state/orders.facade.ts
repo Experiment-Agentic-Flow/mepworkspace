@@ -21,6 +21,7 @@ export class OrdersFacade {
   isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
   isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
   isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
+  isLoadOrders$ = this.actions$.pipe(ofType(OrdersActions.loadOrders));
   isRecalculateOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.orderLineRecalculateFailure));
 
   constructor(private store: Store, private actions$: Actions) {}
