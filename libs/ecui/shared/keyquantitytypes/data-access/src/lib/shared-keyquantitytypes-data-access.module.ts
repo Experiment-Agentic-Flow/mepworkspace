@@ -1,11 +1,11 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CosttypeService } from './services/costtypes.service';
+import { KeyQuantityTypeService } from "./services/keyquantitytype.service";
 
 @NgModule({
   imports: [CommonModule],
   providers: [
-    CosttypeService
+    KeyQuantityTypeService
   ]
 })
 export class SharedCostTypesDataAccessModule {}
