@@ -16,7 +16,6 @@ export class ReplaceSizeEditCellTemplateComponent extends BaseCellTemplateCompon
   isGroupingApplied: boolean;
   selectedItemData: EstimateLineItem;
   showMultipleSizes: boolean;
-  selectedSize: string;
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private estimateTakeoffFacade: EstimateTakeoffFacade) {
@@ -37,7 +36,7 @@ export class ReplaceSizeEditCellTemplateComponent extends BaseCellTemplateCompon
 
   onSizeChanged(size) {
     this.estimateTakeoffFacade.setSelectedLineItemSize(size.value);
-    this.selectedSize = size.value;
+    this.selectedItemData.sizeString = size.value;
   }
 
   ngOnDestroy(): void {
