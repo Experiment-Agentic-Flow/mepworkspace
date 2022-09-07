@@ -1715,6 +1715,7 @@ describe('SummaryGridComponent', () => {
     });
 
     describe('Item Clicked', () => {
+
       it('should show a page overlayed spinner while clicking get prices button', () => {
         getPricesToolbarItem.itemClicked({});
         fixture.detectChanges();
@@ -1726,6 +1727,12 @@ describe('SummaryGridComponent', () => {
       });
 
       describe('Pricing Item Mapping', () => {
+
+      beforeEach(() => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isSplitPriceLabourUnitEnabled$ = of(false);
+
+      });
         cases = [
           {
             item: { itemDescription: 'description', priceLaborUnitDisplayValue: '' },
@@ -1738,6 +1745,8 @@ describe('SummaryGridComponent', () => {
         ].forEach((testCase) => {
           it(`should map item property '${testCase.item[0]}' when publishing`, () => {
             const stateService = TestBed.inject(StateService);
+            stateService.isSplitPriceLabourUnitEnabled$ = of(false);
+
             spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
               jasmine.anything(),
               jasmine.anything(),
@@ -1770,8 +1779,10 @@ describe('SummaryGridComponent', () => {
             expected: { identifier: 'topaz-001', source: IdentifierSource.TOPAZID },
           },
         ].forEach((testCase) => {
-          it(`should map the correct identifier and source properties based on the catalog item originated'${testCase.item.catalog}' when publishing`, () => {
+          fit(`should map the correct identifier and source properties based on the catalog item originated'${testCase.item.catalog}' when publishing`, () => {
             const stateService = TestBed.inject(StateService);
+            stateService.isSplitPriceLabourUnitEnabled$ = of(false);
+
             spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
               jasmine.anything(),
               jasmine.anything(),
@@ -1782,10 +1793,17 @@ describe('SummaryGridComponent', () => {
                 }),
               ])
             );
-            fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [testCase.item] });
+            const fixture = TestBed.createComponent(SummaryGridComponent);
+            const component = fixture.componentInstance;
+            fixture.detectChanges();
 
+            
+            component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [testCase.item] });
+         
             // Act
+
             getPricesToolbarItem.itemClicked({});
+            // fixture.detectChanges();
 
             expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
           });
