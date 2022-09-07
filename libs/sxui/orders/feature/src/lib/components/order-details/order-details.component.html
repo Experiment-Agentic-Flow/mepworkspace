@@ -68,9 +68,10 @@
         
         <mep-contact-select
           class="contact-select"
-          [contacts$]="contacts$"
+          [contacts$]="orderContacts$"
           [allowMultipleSelection]="true"
           placeholder="{{ t('contactEmailPlaceholder') }}"
+          [selectedContacts]="orderContacts$ | async"
           (selectedContactsChange)="onSelectedContactsChange($event)"
           [hideDropdown]="true"
           [isRequired]="orderForm.get('isEmailToSupplier').value"

@@ -1,14 +1,15 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
-import { of, Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { Contact } from '@hcworkspace/shared/contacts/model';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -23,7 +24,7 @@ export class OrderDetailsComponent implements OnInit {
   @Output() emailToSupplierCheckChanged = new EventEmitter<boolean>();
   @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
 
-  contacts$ = of([]);
+  orderContacts$: Observable<Partial<Contact>[]>;
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
   orderForm: FormGroup;
   order = <OrderViewModel>{};
@@ -64,6 +65,12 @@ export class OrderDetailsComponent implements OnInit {
     });
 
     this.setupOrderForm();
+
+    this.orderContacts$ = this.ordersFacade.order$
+      .pipe(
+        filter((order) => !!order),
+        map(order => order.contactEmails ? order.contactEmails.map(email => ({ id: email, email: email})) : [])
+      )
 
     this.ordersFacade.order$
       .pipe(
@@ -163,7 +170,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.requiredByDate = this.requiredByDateControl.value;
         this.order.shippingAddress = this.shippingAddressControl.value;
         this.order.internalNotes = this.internalNotesControl.value;
-
+        
         this.detailsChanged.emit(this.order);
       });
 
@@ -179,6 +186,7 @@ export class OrderDetailsComponent implements OnInit {
 
   private resetForm() {
     this.contactSelectComponent?.clearSelectedContacts();
+    this.orderForm.markAsPristine()
     this.orderForm.reset({
       status: this.order.status,
       isEmailToSupplier: this.order.isEmailToSupplier,
@@ -186,7 +194,7 @@ export class OrderDetailsComponent implements OnInit {
       requiredByDate: this.order.requiredByDate,
       shippingAddress: this.order.shippingAddress,
       internalNotes: this.order.internalNotes,
-    });
+    }, { emitEvent: false});
   }
 
   ngOnDestroy() {
