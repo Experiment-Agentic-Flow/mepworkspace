@@ -38,7 +38,8 @@
     "draft": "In Bearbeitung",
     "submitted": "Abschicken",
     "ordered": "Bestellt",
-    "declined": "Abgelehnt"
+    "declined": "Abgelehnt",
+    "changesPending": "Anstehende Änderungen"
   },
   "orderItems": {
     "title": "Artikel in Bestellung",

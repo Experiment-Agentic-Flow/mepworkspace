@@ -38,7 +38,8 @@
     "draft": "En traitement",
     "submitted": "Soumis(e)",
     "ordered": "Commandé(e)",
-    "declined": "Refusé(e)"
+    "declined": "Refusé(e)",
+    "changesPending": "Modifications en attente"
   },
   "orderItems": {
     "title": "Articles de la commande",
