@@ -107,7 +107,7 @@ export class OrdersEffects {
       return this.orderService
         .sendOrder(
           action.sendOrder,
-          orderLines,
+          orderLines
         )
         .pipe(
           map((isSaved) => {

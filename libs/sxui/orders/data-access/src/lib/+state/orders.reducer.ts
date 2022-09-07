@@ -75,6 +75,12 @@ const ordersReducer = createReducer(
       orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
     };
   }),
+  on(OrdersActions.sendOrderSuccess, (state) => {
+    return {
+      ...state,
+      orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted)
+    }
+  }),
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
     ...state,
     ordersBreadcrumbs,

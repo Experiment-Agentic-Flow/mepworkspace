@@ -5,7 +5,6 @@ export class FromDetails {
 }
 
 export class MantaEmailRequestModel {
-  contactEmails: string[];
   subject: string;
   textContent: string;
   fromDetails?: FromDetails;
