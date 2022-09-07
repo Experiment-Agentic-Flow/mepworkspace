@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { RegionSelectionComponent } from '@hcworkspace/application-settings';
+import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import {
   MepAuthenticateGuard,
