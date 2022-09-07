@@ -72,6 +72,7 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature'
 
 @NgModule({
   declarations: [AppComponent],
@@ -112,6 +113,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     EstimateModelsModule,
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    CtuiContentProvidersFeatureModule
   ],
   providers: [
     {
