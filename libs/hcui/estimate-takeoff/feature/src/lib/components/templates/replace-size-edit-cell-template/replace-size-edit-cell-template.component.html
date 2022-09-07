@@ -13,9 +13,8 @@
         name="sizeString"
         [items]="selectedItemData.sizes"
         (onValueChanged)="onSizeChanged($event)"
-        [(value)]="selectedSize"
+        [value]="selectedItemData.sizeString"
       >
-       
       </dx-select-box>
     </div>
     <ng-template #nonMultipleSizes>
