@@ -35,9 +35,4 @@ describe('ApplicationSettingsDataAccessStateService', () => {
 
     expect(emits[0]).toEqual(environment.applicationId);
   });
-
-  it('should stub the luckins requirement', () => {
-    const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);
-    expect(() => subject.createLuckinsCustomer('', '').subscribe()).not.toThrow();
-  });
 });
