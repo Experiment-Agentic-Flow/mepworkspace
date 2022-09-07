@@ -24,7 +24,6 @@ export class AssetManagerService {
   // the subscribe should be done after createAssembly or openAssembly
   subscribeItemInserted() {
     this.assetManager.subscribeItemInserted((item) => {
-      console.log(item);
       this.addedItemSubject.next(item);
     });
   }
@@ -54,7 +53,7 @@ export class AssetManagerService {
     return of(this.assetManager.getCurrentAssemblyFromInMemoryDB(name, 'userName'));
   }
 
-  saveAssembly(name: string, folderPath: string, userName: string, accessToken: string): Observable<Assembly> {    
+  saveAssembly(name: string, folderPath: string, userName: string, accessToken: string): Observable<Assembly> {
     return from(this.assetManager.saveAssembly(name, folderPath, userName, accessToken));
   }
 
