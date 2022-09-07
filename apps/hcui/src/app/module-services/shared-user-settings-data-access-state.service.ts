@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { StateService } from '@hcworkspace/shared/user-settings/data-access';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { StateService } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
 import { of } from 'rxjs';
 
 @Injectable({
