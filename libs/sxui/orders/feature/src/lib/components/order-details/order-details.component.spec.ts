@@ -128,6 +128,90 @@ describe('OrderDetailsComponent', () => {
       }, jasmine.anything());
   });
 
+  it('should show status as label for digital orders', () => {
+    const orderSubject = new Subject<OrderViewModel>();
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    ordersFacade.order$ = orderSubject.asObservable();
+    fixture = TestBed.createComponent(OrderDetailsComponent);
+    fixture.detectChanges();
+
+    spyOn(fixture.componentInstance.orderForm, 'reset');
+
+    const requiredByDate = new Date();
+    orderSubject.next({
+      accountNo: 'account-no-2',
+      billingAddress: 'billing-address-2',
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-2'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-2',
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      purchaseOrderNo: 'purchase-order-no-2',
+      requiredByDate,
+      shippingAddress: 'shipping-address-2',
+      status: OrderStatusEnum.Draft,
+      supplierName: 'Trimble Dev Testing - Distributor 4',
+      totalOrderCost: 1000,
+      totalOrderQuantity: 10,
+      isDigital: true,
+    });
+
+    const statusElement = fixture.debugElement.query(By.css('.order-field-value'));
+    expect(statusElement).toBeDefined();
+
+    expect(fixture.componentInstance.orderForm.reset).toHaveBeenCalledWith({
+      status: OrderStatusEnum.Draft,
+      isEmailToSupplier: false,
+      contactEmails: ['contact-email-2'],
+      requiredByDate,
+      shippingAddress: 'shipping-address-2',
+      internalNotes: 'internal-notes-2',
+    });
+  });
+
+  it('should show status as combo for non-digital orders', () => {
+    const orderSubject = new Subject<OrderViewModel>();
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    ordersFacade.order$ = orderSubject.asObservable();
+    fixture = TestBed.createComponent(OrderDetailsComponent);
+    fixture.detectChanges();
+
+    spyOn(fixture.componentInstance.orderForm, 'reset');
+
+    const requiredByDate = new Date();
+    orderSubject.next({
+      accountNo: 'account-no-3',
+      billingAddress: 'billing-address-3',
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-3'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-3',
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      purchaseOrderNo: 'purchase-order-no-3',
+      requiredByDate,
+      shippingAddress: 'shipping-address-3',
+      status: OrderStatusEnum.Draft,
+      supplierName: 'Trimble Dev Testing - Distributor 3',
+      totalOrderCost: 1000,
+      totalOrderQuantity: 10,
+      isDigital: false,
+    });
+
+    const statusElement = fixture.debugElement.query(By.css('#orderStatus'));
+    expect(statusElement).toBeDefined();
+
+    expect(fixture.componentInstance.orderForm.reset).toHaveBeenCalledWith({
+      status: OrderStatusEnum.Draft,
+      isEmailToSupplier: false,
+      contactEmails: ['contact-email-3'],
+      requiredByDate,
+      shippingAddress: 'shipping-address-3',
+      internalNotes: 'internal-notes-3',
+    });
+  });
+
   it('should clear selected contacts after order details have been received', () => {
     component.contactSelectComponent = {
       clearSelectedContacts: jasmine.createSpy('clearSelectedContacts'),
@@ -423,6 +507,41 @@ describe('OrderDetailsComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeNull();
+    });
+  });
+
+  describe('getStatusTranslation', () => {
+    beforeEach(() => {
+      component.orderStatuses = [
+        { key: OrderStatusEnum.Draft, translation: 'Draft' },
+        { key: OrderStatusEnum.Submitted, translation: 'Submitted' },
+        { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
+        { key:OrderStatusEnum.Declined, translation: 'Declined' },
+      ];
+    });
+
+    it('should return translated text when order status is draft', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Draft);
+
+      expect(result).toEqual(OrderStatusEnum.Draft);
+    });
+
+    it('should return translated text when order status is submitted', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Submitted);
+
+      expect(result).toEqual(OrderStatusEnum.Submitted);
+    });
+
+    it('should return translated text when order status is ordered', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Ordered);
+
+      expect(result).toEqual(OrderStatusEnum.Ordered);
+    });
+
+    it('should return translated text when order status is declined', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Declined);
+
+      expect(result).toEqual(OrderStatusEnum.Declined);
     });
   });
 });
