@@ -3,7 +3,6 @@ import { UniqueItemNameStubDirective } from '../../components/item-manager-modal
 import { FavoriteListsComponent } from './favorite-lists.component';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
-import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
@@ -44,6 +43,8 @@ describe('FavoriteListsComponent', () => {
       }),
       companyIndustry$: of('Electrical'),
       importFavourites$: of(false),
+      customerId$: of('testId123'),
+      improveIndustrySelectionEnabled$: of(false),
     };
 
     const favouritesGridConfigStub = {
@@ -103,15 +104,6 @@ describe('FavoriteListsComponent', () => {
       langChanges$: of(),
     };
 
-    const appSettingsStateServiceStub: AppSettingsStateService = <any>{
-      customerId$: of('testId123'),
-      isIndustryRequired$: of(true),
-      license$: of({
-        productSku: '', // Empty productSku should not restrict the region options at all
-      }),
-      improveIndustrySelectionEnabled$: of(false),
-    };
-
     const confirmationDialogStub: MepConfirmationDialogService = <any>{
       deleteConfirmation() {},
     };
@@ -133,7 +125,6 @@ describe('FavoriteListsComponent', () => {
         { provide: StateService, useFactory: () => itemManagerStateServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: FavouritesGridConfig, useFactory: () => favouritesGridConfigStub },
-        { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
         { provide: MepConfirmationDialogService, useValue: confirmationDialogStub },
         {
           provide: TRANSLOCO_LOADER,
@@ -257,8 +248,8 @@ describe('FavoriteListsComponent', () => {
 
   describe('ngOnInit', () => {
     it('should create an array of industries when TruEstImproveIndustrySelection flag is off', () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
-      appSettingsStateService.improveIndustrySelectionEnabled$ = of(false);
+      const stateService = TestBed.inject(StateService);
+      stateService.improveIndustrySelectionEnabled$ = of(false);
 
       component.ngOnInit();
 
@@ -269,10 +260,8 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should create array of industries matching selected company ones when TruEstImproveIndustrySelection flag is on (single)', () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
-      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
-
       const stateService = TestBed.inject(StateService);
+      stateService.improveIndustrySelectionEnabled$ = of(true);
       stateService.companySettings$ = of(<any>{
         region: 'CA',
         industry: 'Electrical',
@@ -285,10 +274,8 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should create array of industries matching selected company ones when TruEstImproveIndustrySelection flag is on (multiple)', () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
-      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
-
       const stateService = TestBed.inject(StateService);
+      stateService.improveIndustrySelectionEnabled$ = of(true);
       stateService.companySettings$ = of(<any>{
         region: 'CA',
         industry: 'Electrical',

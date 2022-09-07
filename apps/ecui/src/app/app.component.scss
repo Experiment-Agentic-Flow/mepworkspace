@@ -129,3 +129,8 @@
   bottom: 0;
   width: 100%;
 }
+
+#content{
+  overflow: auto; 
+  min-height: 100px; 
+}

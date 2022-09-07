@@ -288,6 +288,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   saveOrUpdate(wbs: EditingWbsRow) {
+    if (!wbs.code && !wbs.name)
+      return;
     if (wbs.isNewParentWbs) {
       wbs.isCreateSave = true;
       this.wbsItemsFacade.createWbsItem(wbs.toWbsVM().toDto());
@@ -601,7 +603,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   checkCodeAndDescriptionEmpty() {
-    if (!this.wbsRow.codeLogic.hasValue && !this.wbsRow.nameLogic.hasValue) {
+    if (!this.wbsRow.isNewParentWbs && !this.wbsRow.codeLogic.hasValue && !this.wbsRow.nameLogic.hasValue) {
       this.wbsRow.nameLogic.errorCode = 'eitherWbsItemCodeOrItemDescriptionIsRequried';
     }
   }
@@ -686,15 +688,16 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   get isDisabled(): boolean {
-    if (this.wbsRow.wbsHasError) {
-      return false;
-    }
+    return false;
+    // if (this.wbsRow.wbsHasError) {
+    //   return false;
+    // }
 
-    if (this.wbsRow.isNewParentWbs) {
-      return this.wbsRow.isCreateSave;
-    }
+    // if (this.wbsRow.isNewParentWbs) {
+    //   return this.wbsRow.isCreateSave;
+    // }
 
-    return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== this.wbsRow.wbs.id;
+    // return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== this.wbsRow.wbs.id;
   }
 
   showWbsItemsDeleteConfirmModal() {
