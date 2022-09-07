@@ -135,7 +135,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private isColumnFilterActive = false;
   private allDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
-
+  isNetPriceEditing = false;
   constructor(
     private stateService: StateService,
     private gridConfigFactory: SummaryGridConfigFactory,
@@ -330,7 +330,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       'en'
     )}`;
   };
-
+  // onEditingStart(e) {
+  //   console.log('editstart', e)
+  //   if (e.dataField === 'netPrice') {
+  //     this.isNetPriceEditing = true;
+  //   this.showCellNotification( e);
+  //     }
+  //   }
   private onEditorPreparing = (event) => {
     if (event.dataField === 'discountMultiplier' && event.row?.data.unitPrice === 0) {
       event.component.cancelEditData();
@@ -345,6 +351,14 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       });
     } else if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
+    }
+    if (event?.name === 'editing') {
+      if (event.value?.length === 1 && event.value[0].data?.netPrice) {
+       console.log('optionschange', event.value)
+       console.log('optionschanged22', this.summaryGridColumnDefinition.netPrice.dataField)
+       this.showNetPriceCellNotification();
+      // this.showCellNotification(event);
+      } 
     }
   };
 
@@ -378,7 +392,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       setTimeout(() => noDataSpan.html(replaceNoDataSpan), 100);
     }
   }
-
+ 
   private showCellNotification = (cell: { data?: any; column?: Column }) => {
     switch (cell.column.dataField) {
       case this.summaryGridColumnDefinition.unitPrice.dataField:
@@ -388,6 +402,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         return this.showMissingValueCellNotification(cell);
 
       case this.summaryGridColumnDefinition.netPrice.dataField: {
+        console.log('showexell', cell.data)
+        if(cell.data.priceOrigin === PriceOrigin.UserDefined){
+          return this.showNetPriceCellNotification();
+        }
         if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
           return this.showSupplierPricedCellNotification();
         }
@@ -413,6 +431,16 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       iconMode: 'image',
       iconImageUrl: './assets/images/truck.svg',
       tooltip: this.translocoService.translateObject('newSummary.notifications.supplierPriceTooltip'),
+      visible: true,
+    });
+  }
+
+  private showNetPriceCellNotification() {
+   // this.isNetPriceEditing = false;
+    return createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: './assets/images/net-price-cell-notification.svg',
+      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
       visible: true,
     });
   }
@@ -497,9 +525,23 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onSelectionChanged = this.onSelectionChanged;
+   // this.gridOptions.onEditingStart = this.onEditingStart;
+  //  this.gridOptions.onCellPrepared = this.onCellPrepared;
     this.gridOptions.grouping.onGroupingSelectionChanged = this.onGroupingSelectionChanged.bind(this);
   }
-
+  
+  // onCellPrepared(e) {
+  //     if (e.rowType === 'group') {
+  //       // Set group vendor dropdown
+  //       if (
+  //         e.column &&
+  //         !e.column.command &&
+  //         e.column.dataField === 'netPrice'
+  //       ) {
+  //         console.log(e)
+  //       }
+  //     }
+  // }
   private setupToolbarOptions() {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnGrouping = true;
