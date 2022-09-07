@@ -653,24 +653,15 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
-      [
-        {
-          shouldSaveAnnotation: true,
-          annotationGroupId: 'annotationGroupId',
-        },
-        {
-          shouldSaveAnnotation: false,
-          annotationGroupId: null,
-        },
-      ].forEach((testCase) => {
-        it(`onSubmit() should set shouldSaveAnnotation based on the existence of an annotation`, () => {
+      ['annotationGroupId', null].forEach((annotationGroupId) => {
+        it(`onSubmit() should call takeoffCommitSuccess with shouldSaveAnnotation on true when isDevAddTakeoffSagaEnabled and generateAutomaticFittings are false and annotationGroupId is ${annotationGroupId}`, () => {
           const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
           spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(false));
           estimateTakeoffFacade.isLineItemCreated$ = of(true);
 
           setupFixture();
 
-          component.annotationGroupId = testCase.annotationGroupId;
+          component.annotationGroupId = annotationGroupId;
           component.isDevAddTakeoffSagaEnabled = false;
 
           spyOn(component.takeoffCommitSuccess, 'emit');
@@ -678,9 +669,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
           const commitButton = fixture.debugElement.query(By.css('#submitButton'));
           commitButton.nativeElement.click(new Event('click'));
 
-          expect(component.takeoffCommitSuccess.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: testCase.shouldSaveAnnotation });
+          expect(component.takeoffCommitSuccess.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: true });
         });
-      })
+      });
 
       it('should call generateAutoFittingsWithLineItems when generateAutomaticFittings is true', () => {
         const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
