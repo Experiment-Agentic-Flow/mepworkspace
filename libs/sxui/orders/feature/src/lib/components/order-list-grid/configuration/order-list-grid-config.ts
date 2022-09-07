@@ -1,14 +1,19 @@
 import { Injectable } from "@angular/core";
 import { OrderListGridColumnDefinition } from './order-list-grid-column-definition';
 import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Pager, PagingBase } from "devextreme/ui/data_grid";
 
 @Injectable()
 export class OrderListGridConfig {
   constructor(public columnDefinitions: OrderListGridColumnDefinition) { }
 
+  private allowedPageSizes: number[] = [25, 50, 100];
+
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
-      columns: this.getGridColumns()
+      columns: this.getGridColumns(),
+      paging: this.getPagingConfig(),
+      pager: this.getPagerConfig()
     });
 
   private getGridColumns() {
@@ -23,5 +28,20 @@ export class OrderListGridConfig {
       this.columnDefinitions.totalOfItems,
       this.columnDefinitions.status
     ];
+  }
+
+  private getPagingConfig() {
+    return {
+      enable: true,
+      pageIndex: 0,
+      pageSize: this.allowedPageSizes[0]
+    }
+  }
+
+  private getPagerConfig() {
+    return {
+      allowedPageSizes: this.allowedPageSizes,
+      showPageSizeSelector: true
+    }
   }
 }
