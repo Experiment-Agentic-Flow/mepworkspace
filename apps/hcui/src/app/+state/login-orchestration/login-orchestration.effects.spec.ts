@@ -57,7 +57,7 @@ import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
