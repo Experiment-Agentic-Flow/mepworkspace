@@ -53,9 +53,11 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.assetManager.addedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
       const assemblyItem: AssemblyItem = {
         id: item.id,
-        topazId: item.topazId,
+        topazId: item.topazId, 
+        //TODO: should be creator       
+        quantity: item.metadata.get('quantity'),
+        //TODO: should be taken for topaz
         itemDescription: item.name,
-        quantity: 1,
         size: item.metadata.get('size')?.toString(),
         base: item.metadata.get('base'),
         price: Number(item.metadata.get('price')),
