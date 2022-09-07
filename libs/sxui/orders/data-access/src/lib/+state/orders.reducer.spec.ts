@@ -269,8 +269,23 @@ describe('Orders Reducer', () => {
   });
 
   describe('Save order success', () => {
-    it('should remove all items with isDeleted is true when save order success', () => {
+    it('should remove all items with isDeleted true when save order success', () => {
       const action = OrdersActions.saveOrderSuccess();
+
+      const result = reducer(
+        {
+          orderLines: [{ id: '1' }, { id: '2', isDeleted: true }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.orderLines).toEqual([{ id: '1' }] as OrderLineViewModel[]);
+    });
+  });
+
+  describe('Send order success', () => {
+    it('should remove all items with isDeleted true when send order success', () => {
+      const action = OrdersActions.sendOrderSuccess();
 
       const result = reducer(
         {

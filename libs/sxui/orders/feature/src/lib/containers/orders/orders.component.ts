@@ -33,7 +33,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
   private order: OrderViewModel;
-  private contactEmails: string[];
 
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
@@ -163,10 +162,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderDetailsValidationChanged(e: { isFormValid: boolean }) {
     this.isOrderDetailsInvalid$.next(!e.isFormValid);
-  }
-
-  onOrderContactEmailsChanged(event) {
-    this.contactEmails = event;
   }
 
   calculateSendOrderButtonStatus(
@@ -332,14 +327,22 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private sendOrder() {
     this.isBusy = true;
     const emailRequest: MantaEmailRequestModel = {
-      contactEmails: this.contactEmails,
       subject: 'Inserted email subject',
       textContent: 'Inserted text content'
     };
 
     this.ordersFacade.sendOrder({order: this.order, emailRequest: emailRequest});
 
-    //handles
+    this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.hasUnsavedChanges$.next(false);
+      this.toastService.success(this.translocoService.translateObject('orders.sedOrderSuccess'));
+    });
+
+    this.ordersFacade.isSendOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.toastService.error(this.translocoService.translateObject('orders.sendOrderSavingFailure'));
+    });
   }
 
   private saveOrder() {

@@ -22,7 +22,6 @@ export class OrderDetailsComponent implements OnInit {
   @Output() statusChanged = new EventEmitter<OrderStatusEnum>();
   @Output() emailToSupplierCheckChanged = new EventEmitter<boolean>();
   @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
-  @Output() orderContactEmailsChanged = new EventEmitter<string[]>();
 
   contacts$ = of([]);
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
@@ -93,7 +92,6 @@ export class OrderDetailsComponent implements OnInit {
     this.order.contactEmails = contactEmails;
     this.contactEmailsControl.markAsDirty();
     this.contactEmailsControl.setValue(contactEmails);
-    this.orderContactEmailsChanged.emit(contactEmails);
   }
 
   onIsEmailToSupplierCheckChange(event) {
