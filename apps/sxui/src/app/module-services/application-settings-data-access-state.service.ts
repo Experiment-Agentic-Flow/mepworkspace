@@ -2,9 +2,7 @@ import { Injectable } from '@angular/core';
 import { EMPTY, Observable, of } from 'rxjs';
 
 import { StateService } from '@hcworkspace/shared/application-settings/data-access';
-import { RegionLanguage } from '@hcworkspace/data-models/estimate-models';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Region } from '@hcworkspace/shared/application-settings/model';
 import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
 
@@ -21,7 +19,7 @@ export class ApplicationSettingsDataAccessStateService extends StateService {
     this.applicationId$ = of(environment.applicationId);
   }
 
-  createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {
+  createLuckinsCustomer(name: string, region): Observable<string> {
     return EMPTY;
   }
 }

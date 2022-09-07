@@ -149,6 +149,14 @@ export class AnnotationFiltersService {
                 isChecked: index > -1 ? annotationFilterState.layers[index].isChecked : true,
               };
               newStateLayers.push(layerFilter);
+            } else {
+              foundLayers.push({ id: tempLayer, nodeName: tempLayer } as LayerNode);
+              console.error("Annotation layer not found id: " + tempLayer);
+              newStateLayers.push({
+                id: tempLayer,
+                name: tempLayer,
+                isChecked: true,
+              });
             }
           }
         }
