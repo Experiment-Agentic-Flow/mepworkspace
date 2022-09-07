@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { linePatternMap, Style } from '@hcworkspace/data-models/estimate-models';
-import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { Style } from '@hcworkspace/data-models/estimate-models';
+import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
 
 @Injectable({
   providedIn: 'root'
