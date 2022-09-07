@@ -3,7 +3,7 @@ import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
-} from '@hcworkspace/application-settings';
+} from '@hcworkspace/shared/application-settings/data-access';
 import {
   CompanySettings,
   DiscriminatorIndustry,
@@ -68,9 +68,9 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
-    this.companySettings$ = applicationSettingsFacade.companySettings$;
+    this.companySettings$ = applicationSettingsFacade.applicationSettings$;
     this.userName$ = mepAuthenticateFacade.userName$;
-    this.regionLocales = appSettingsConfig.regionLocales;
+    this.regionLocales = environment.regionLocales;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
@@ -97,7 +97,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
         return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter);
       })
     );
-    this.defaultMeasurementUnits$ = applicationSettingsFacade.companySettings$.pipe(
+    this.defaultMeasurementUnits$ = applicationSettingsFacade.applicationSettings$.pipe(
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
     this.applicationId$ = of(environment.applicationId);

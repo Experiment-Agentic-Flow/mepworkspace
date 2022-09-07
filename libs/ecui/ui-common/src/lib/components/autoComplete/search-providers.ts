@@ -142,13 +142,18 @@ export class NameSearchProvider<T> extends SearchProvider {
             this.items.push(nst);
             this.suggestions.push(nst);
         });
-        if(!noSortNeeded) this.sortSuggestions();
+
+        if (!noSortNeeded) 
+          this.sortSuggestions();
     }
     
     matchItem(name: string): NameSearchType<T> {
+        if ( ! this.items)
+          return undefined;
+
         // It returns the matched item
         let text = name.toString().trim().trimExtraSpaces();
-        let match= this.items.firstOrDefault(i => i.toString().trim().trimExtraSpaces() === text);
+        let match = this.items.firstOrDefault(i => i.toString().trim().trimExtraSpaces() === text);
         return match;
     }
 
@@ -185,7 +190,8 @@ export class NameSearchProvider<T> extends SearchProvider {
     reloadSuggestions( noSortNeeded: boolean = false) {
         this.suggestions.clear();
         this.items.forEach(item => this.suggestions.push(item));
-        if(!noSortNeeded) this.sortSuggestions();
+        if (!noSortNeeded) 
+          this.sortSuggestions();
     }
 
     get canEdit() { return true; }
@@ -317,7 +323,9 @@ export class FormulaSearchType implements ISearchType {
         return this.text;
     }
 
-    getValue() { return this.namedValue; }
+    getValue() { 
+      return this.namedValue; 
+    }
 }
 
 export class FormulaSearchProvider extends SearchProvider {

@@ -2,8 +2,9 @@ import { NgModule } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { SharedLegacyUiCommonModule } from '@hcworkspace/shared/legacy/ui-common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import {
@@ -140,7 +141,18 @@ export const itemManagerRoutes: Route[] = [
     AngularSvgIconModule,
     SharedUserInterfaceMepDialogUiModule,
   ],
-  providers: [DecimalPipe, FavouritesGridConfig],
+  providers: [
+    DecimalPipe, 
+    FavouritesGridConfig,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader,
+      },
+      multi: true,
+    },
+  ],
   declarations: [
     ItemManagerComponent,
     ContentPaneComponent,
@@ -160,4 +172,8 @@ export const itemManagerRoutes: Route[] = [
   ],
   exports: [ItemListQuantityIsCellTemplateComponent],
 })
-export class HcuiItemManagerFeatureModule {}
+export class HcuiItemManagerFeatureModule {
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
+  }
+}

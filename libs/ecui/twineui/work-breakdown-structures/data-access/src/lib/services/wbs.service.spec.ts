@@ -18,6 +18,7 @@ describe(WbsService.name, () => {
     libraryId: string = '',
     quantity: string = '',
     unit: string = '',
+    keyQuantityType: string = '',    
     parentWorkBreakDownId: string = '',
     workBreakDownTypeId: string = '',
     lastModified: Date = undefined,
@@ -27,6 +28,8 @@ describe(WbsService.name, () => {
     id,
     code: code || `code-${id}`,
     name: name || `name-${id}`,
+    unit: unit || `unit-${id}`,
+    keyQuantityType: keyQuantityType || `keyqtytype-${id}`,
     libraryId,
     parentWorkBreakDownId,
     workBreakDownTypeId,
@@ -52,7 +55,7 @@ describe(WbsService.name, () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
-    const wbses = [wbs('1','','','1','','','','',new Date(),'',''), wbs('2', 'code', 'name','1','','','','',new Date(),'','')];
+    const wbses = [wbs('1','','','','1','','','','',new Date(),'',''), wbs('2', 'code', 'name','','1','','','','',new Date(),'','')];
     service.getWbses().subscribe(result => {
       results.push(result);
     });
