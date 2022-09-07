@@ -39,7 +39,8 @@
     "submitted": "Submitted",
     "ordered": "Ordered",
     "declined": "Declined",
-    "changesPending": "Changes Pending"
+    "changesPending": "Changes Pending",
+    "unknown": "Unknown"
   },
   "orderItems": {
     "title": "Items in Order",

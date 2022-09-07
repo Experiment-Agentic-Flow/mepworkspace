@@ -39,7 +39,8 @@
     "submitted": "Abschicken",
     "ordered": "Bestellt",
     "declined": "Abgelehnt",
-    "changesPending": "Anstehende Änderungen"
+    "changesPending": "Anstehende Änderungen",
+    "unknown": "Unbekannt"
   },
   "orderItems": {
     "title": "Artikel in Bestellung",

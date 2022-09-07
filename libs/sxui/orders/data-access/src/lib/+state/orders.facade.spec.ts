@@ -276,18 +276,6 @@ describe('OrdersFacade', () => {
     });
   });
 
-  describe('isLoadOrders$', () => {
-    it('should capture load orders action', () => {
-      const subject = TestBed.inject(OrdersFacade);
-      const emit = [];
-      subject.isLoadOrders$.subscribe((action) => emit.push(action));
-
-      actions$.next(OrdersActions.loadOrders());
-
-      expect(emit[0]).toEqual(OrdersActions.loadOrders());
-    });
-  });
-
   describe('deleteOrderLine', () => {
     it('should dispatch an action to delete order line', () => {
       const storeMock = TestBed.inject(Store);
