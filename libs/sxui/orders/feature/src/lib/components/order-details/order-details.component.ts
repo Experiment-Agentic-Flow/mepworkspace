@@ -197,6 +197,11 @@ export class OrderDetailsComponent implements OnInit {
     }, { emitEvent: false});
   }
 
+  getStatusTranslation(statusKey) {
+    const orderStatus = this.orderStatuses.find((obj) => obj.key === statusKey);
+    return orderStatus.translation;
+  }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }

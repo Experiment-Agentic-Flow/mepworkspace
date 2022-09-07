@@ -21,7 +21,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
-import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
+import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/estimating/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -243,18 +243,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
         if (propName === 'activeAnnotations') {
           this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
-            const selectedId = this.canvasManager.getMergedAnnotationId();
-            const clearSelection = !selectedId;
-
-            this.canvasManager.loadAnnotations(changedProp.currentValue, selectedId);
+            this.canvasManager.loadAnnotations(changedProp.currentValue);
             this.refreshLegend();
-            if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length && clearSelection) {
-              // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
-              this.canvasManager.clearSelection();
-            }
-
-            //Make sure that only selected after a merge
-            this.canvasManager.clearMergedAnnotationId();
           });
         }
 

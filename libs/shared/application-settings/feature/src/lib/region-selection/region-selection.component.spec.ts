@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
@@ -55,12 +55,7 @@ describe('RegionSelectionComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: StateService,
-          useFactory: () =>
-            MockService(StateService, {
-              selectedCustomer$: of(<any>{ accountId: 'testId123' }),
-              featureFlagsLoaded$: of(false),
-              license$: EMPTY,
-            }),
+          useFactory: () => MockService(StateService, { selectedCustomer$: of(<any>{ accountId: 'testId123' }) }),
         },
         {
           provide: ApplicationSettingsFacade,
