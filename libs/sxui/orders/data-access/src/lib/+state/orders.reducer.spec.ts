@@ -8,6 +8,68 @@ import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
 
 describe('Orders Reducer', () => {
+
+  const mockOrder1: OrderViewModel = {
+    accountNo: 'account-no-1',
+    billingAddress: 'billing-address-1',
+    bomName: 'bom-name-1',
+    contactEmails: ['contact-email-1'],
+    id: 'id-1',
+    internalNotes: 'internal-notes-1',
+    isDigital: false,
+    isEmailToSupplier: false,
+    projectName: 'project-name-1',
+    purchaseOrderNo: 'purchase-order-no-1',
+    requiredByDate: new Date(),
+    shippingAddress: 'shipping-address-1',
+    status: OrderStatusEnum.Draft,
+    supplierName: 'supplier-name-1',
+    totalOrderCost: 1000,
+    totalOrderQuantity: 10
+  };
+
+  const mockOrder2: OrderViewModel = {
+    accountNo: 'account-no-2',
+    billingAddress: 'billing-address-2',
+    bomName: 'bom-name-2',
+    contactEmails: ['contact-email-2'],
+    id: 'id-2',
+    internalNotes: 'internal-notes-2',
+    isDigital: false,
+    isEmailToSupplier: false,
+    projectName: 'project-name-2',
+    purchaseOrderNo: 'purchase-order-no-2',
+    requiredByDate: new Date(),
+    shippingAddress: 'shipping-address-2',
+    status: OrderStatusEnum.Draft,
+    supplierName: 'supplier-name-2',
+    totalOrderCost: 1000,
+    totalOrderQuantity: 10
+  };
+
+  const mockOrderViews: OrderViewModel[] = [
+    mockOrder1,
+    mockOrder2
+  ];
+
+  const mockOrderLineViews: OrderLineViewModel[] = [
+    {
+      bomLineId: 'bom-line-id-1',
+      catalogNumber: 'catalog-number-1',
+      componentId: 'component-id-1',
+      currency: 'USD',
+      description: 'description-1',
+      id: 'id-1',
+      manufacturer: 'manufacturer-1',
+      orderId: 'order-id-1',
+      quantity: 10,
+      size: 'size-1',
+      totalPrice: 100,
+      unitPrice: 10,
+      uom: 1,
+    },
+  ];
+
   describe('Create Orders', () => {
     it('should clear order id(s) when creating orders', () => {
       const action = OrdersActions.createOrders({ createOrdersRequest: <CreateOrdersRequest>{} });
@@ -101,40 +163,8 @@ describe('Orders Reducer', () => {
 
       const result = reducer(
         <OrdersState>{
-          order: {
-            accountNo: 'account-no-1',
-            billingAddress: 'billing-address-1',
-            bomName: 'bom-name-1',
-            contactEmails: ['contact-email-1'],
-            id: 'id-1',
-            internalNotes: 'internal-notes-1',
-            isEmailToSupplier: false,
-            projectName: 'project-name-1',
-            purchaseOrderNo: 'purchase-order-no-1',
-            requiredByDate: new Date(),
-            shippingAddress: 'shipping-address-1',
-            status: OrderStatusEnum.Draft,
-            supplierName: 'supplier-name-1',
-            totalOrderCost: 1000,
-            totalOrderQuantity: 10,
-          },
-          orderLines: [
-            {
-              bomLineId: 'bom-line-id-1',
-              catalogNumber: 'catalog-number-1',
-              componentId: 'component-id-1',
-              currency: 'USD',
-              description: 'description-1',
-              id: 'id-1',
-              manufacturer: 'manufacturer-1',
-              orderId: 'order-id-1',
-              quantity: 10,
-              size: 'size-1',
-              totalPrice: 100,
-              unitPrice: 10,
-              uom: 1,
-            },
-          ],
+          order: mockOrder1,
+          orderLines: mockOrderLineViews
         },
         action
       );
@@ -144,47 +174,34 @@ describe('Orders Reducer', () => {
     });
 
     it('should assign order and order lines when load order got success', () => {
-      const orderView: OrderViewModel = {
-        accountNo: 'account-no-1',
-        billingAddress: 'billing-address-1',
-        bomName: 'bom-name-1',
-        contactEmails: ['contact-email-1'],
-        id: 'id-1',
-        internalNotes: 'internal-notes-1',
-        isDigital: false,
-        isEmailToSupplier: false,
-        projectName: 'project-name-1',
-        purchaseOrderNo: 'purchase-order-no-1',
-        requiredByDate: new Date(),
-        shippingAddress: 'shipping-address-1',
-        status: OrderStatusEnum.Draft,
-        supplierName: 'supplier-name-1',
-        totalOrderCost: 1000,
-        totalOrderQuantity: 10,
-      };
-      const orderLineViews: OrderLineViewModel[] = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          description: 'description-1',
-          id: 'id-1',
-          manufacturer: 'manufacturer-1',
-          orderId: 'order-id-1',
-          quantity: 10,
-          size: 'size-1',
-          totalPrice: 100,
-          unitPrice: 10,
-          uom: 1,
-        },
-      ];
-      const action = OrdersActions.loadOrderSuccess({ orderView, orderLineViews });
+      const action = OrdersActions.loadOrderSuccess({ orderView: mockOrder1, orderLineViews: mockOrderLineViews });
 
       const result = reducer(initialState, action);
 
-      expect(result.order).toEqual(orderView);
-      expect(result.orderLines).toEqual(orderLineViews);
+      expect(result.order).toEqual(mockOrder1);
+      expect(result.orderLines).toEqual(mockOrderLineViews);
+    });
+  });
+
+  describe('Load Orders', () => {
+    it('should clear list of orders when load orders', () => {
+      const action = OrdersActions.loadOrders();
+
+      const result = reducer(
+        <OrdersState> {
+          orders: mockOrderViews
+        },
+        action
+      );
+
+      expect(result.orders).toEqual([]);
+    });
+
+    it('should assign list of orders when load orders got succss', () => {
+      const action = OrdersActions.loadOrdersSuccess({ orderViews: mockOrderViews });
+      const result = reducer(initialState, action);
+
+      expect(result.orders).toEqual(mockOrderViews);
     });
   });
 

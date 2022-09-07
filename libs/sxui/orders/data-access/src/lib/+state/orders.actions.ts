@@ -35,7 +35,7 @@ export const loadOrdersSuccess = createAction(
   props<{ orderViews: OrderViewModel[] }>()
 );
 
-export const loadOrdersFailure = createAction('[Orders] Load Ordes Failure');
+export const loadOrdersFailure = createAction('[Orders] Load Orders Failure');
 
 export const orderSelected = createAction('[Orders] Order Selected', props<{ id: string }>());
 
