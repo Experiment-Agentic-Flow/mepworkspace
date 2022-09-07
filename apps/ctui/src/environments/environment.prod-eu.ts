@@ -28,4 +28,5 @@ export const environment: IEnvironment = {
   tpassUrl: '',
   type: 'prod',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
+  topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz/discovery/v3',
 };

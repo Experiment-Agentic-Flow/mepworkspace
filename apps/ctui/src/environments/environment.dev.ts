@@ -28,4 +28,5 @@ export const environment: IEnvironment = {
   tpassUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_dev&response_type=code&redirect_uri=',
   type: 'dev',
   topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
+  topazDiscoveryURI: 'https://dev-topaz.mepdevelopment.net/discovery/v3',
 };

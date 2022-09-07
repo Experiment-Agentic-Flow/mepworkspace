@@ -1,30 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { TopazCaElectricalContentProvider, TopazUsElectricalContentProvider } from '@hcworkspace/hcui/content-providers/feature';
-import { TopazSearchAdapter } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { of } from 'rxjs';
+import { DiscoveryElectricalContentProvider } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProviderFactory } from './content-provider.factory';
-
 
 describe('ContentProviderFactory', () => {
   beforeEach(() => {
-
-    const topazUsEleContentProvider = {
-      getGridColumns() { },
-    };
-    const topazCaEleContentProvider = {};
-    const topazSearchAdapterStub = {};
-    const appSettingsFacadeStub = {
-      region$: of(<any>{}),
-    };
+    const discoveryElectricalContentProviderStub = {};
 
     TestBed.configureTestingModule({
       providers: [
         ContentProviderFactory,
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: TopazUsElectricalContentProvider, useFactory: () => topazUsEleContentProvider },
-        { provide: TopazCaElectricalContentProvider, useFactory: () => topazCaEleContentProvider },
-        { provide: TopazSearchAdapter, useFactory: () => topazSearchAdapterStub },
+        { provide: DiscoveryElectricalContentProvider, useFactory: () => discoveryElectricalContentProviderStub },
       ]
     });
   });
@@ -34,16 +19,16 @@ describe('ContentProviderFactory', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should return the Topaz Electrical (US) provider', () => {
+  it('should return the Discovery Electrical provider', () => {
 
-    const topazElecContentProvider = TestBed.inject(TopazUsElectricalContentProvider);
-    topazElecContentProvider.providerKey = 'Topaz Electrical (US)';
+    const discoveryContentProvider = TestBed.inject(DiscoveryElectricalContentProvider);
+    discoveryContentProvider.providerKey = 'discovery-electrical';
 
     const subject = TestBed.inject(ContentProviderFactory);
 
     let provider;
     subject.contentProviders$.subscribe((p) => (provider = p));
 
-    expect(provider).toEqual([topazElecContentProvider]);
+    expect(provider).toEqual([discoveryContentProvider]);
   });
 });
