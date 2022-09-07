@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { SitesConfig } from './config/sitesConfig';
 import { Observable } from 'rxjs';
-import { Site } from '@hcworkspace/shared-platform-mep-sites-model';
+import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
 
 @Injectable()
 export class SitesService {
