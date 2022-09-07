@@ -70,7 +70,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.companySettings$ = applicationSettingsFacade.applicationSettings$;
     this.userName$ = mepAuthenticateFacade.userName$;
-    this.regionLocales = appSettingsConfig.regionLocales;
+    this.regionLocales = environment.regionLocales;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
