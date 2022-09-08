@@ -135,6 +135,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private isColumnFilterActive = false;
   private allDrawings: Drawing[] = [];
   private estimatePhysicalDrawings: PhysicalDrawing[] = [];
+
   constructor(
     private stateService: StateService,
     private gridConfigFactory: SummaryGridConfigFactory,
@@ -170,7 +171,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.setupGetPriceButtonOptions();
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
-      
+
       if (this.isSplitPriceLabourUnitEnabled) {
         this.gridOptions.columns = this.gridOptions.columns.filter(
           (obj) => obj.dataField !== 'priceLaborUnitDisplayValue'
@@ -387,7 +388,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         return this.showMissingValueCellNotification(cell);
 
       case this.summaryGridColumnDefinition.netPrice.dataField: {
-        if(cell.data.priceOrigin === PriceOrigin.UserDefined){
+        if (cell.data.priceOrigin === PriceOrigin.UserDefined) {
           return this.showNetPriceCellNotification();
         }
         if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
@@ -728,7 +729,11 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     const itemIds: string[] = [];
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
 
-    combineLatest([this.stateService.isSplitPriceLabourUnitEnabled$, this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
+    combineLatest([
+      this.stateService.isSplitPriceLabourUnitEnabled$,
+      this.stateService.selectedCustomer$,
+      this.stateService.selectedEstimate$,
+    ])
       .pipe(
         take(1),
         map(([isSplitPriceLabourUnitEnabledFlag, customer, estimate]) => {
