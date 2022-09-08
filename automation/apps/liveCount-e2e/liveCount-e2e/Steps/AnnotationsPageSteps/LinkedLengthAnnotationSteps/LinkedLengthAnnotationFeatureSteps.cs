@@ -12,6 +12,7 @@ using Shouldly;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using liveCount_e2e.Helper;
 
 namespace liveCount_e2e.Steps.AnnotationsPageSteps.LinkedLengthAnnotationSteps
 {
@@ -38,6 +39,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.LinkedLengthAnnotationSteps
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSnackbarPage _canvasSnackbarPage;
     private CanvasToasterPage _canvasToasterPage;
+    private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private HeaderPage _headerPage;
@@ -55,6 +57,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.LinkedLengthAnnotationSteps
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSnackbarPage canvasSnackbarPage,
       CanvasToasterPage canvasToasterPage,
+      DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       HeaderPage headerpage,
@@ -71,6 +74,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.LinkedLengthAnnotationSteps
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSnackbarPage = canvasSnackbarPage;
       _canvasToasterPage = canvasToasterPage;
+      _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _headerPage = headerpage;
@@ -94,7 +98,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.LinkedLengthAnnotationSteps
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
@@ -115,11 +119,10 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.LinkedLengthAnnotationSteps
         xy250CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
       };
-
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
