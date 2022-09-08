@@ -39,6 +39,7 @@ describe('AlertSetupComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AlertSetupComponent);
     component = fixture.componentInstance;
+    component.alert = new AlertViewModel();
     fixture.detectChanges();
   });
 
@@ -496,6 +497,7 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should return false from disableFilterSelection if ads are selected', () => {
+    component.alertForm.value.catalogNumbers = [];
     component.alertForm.value.selectedAds = [1, 2, 3];
 
     expect(component.disableFilterSelection()).toEqual(false);

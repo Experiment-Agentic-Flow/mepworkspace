@@ -205,7 +205,7 @@ export class AlertSetupComponent implements OnInit {
           this.stateService.hideModalProgress();
           this.errorService.navigateToErrorPage();
         });
-        if(this.alert.commodities){
+        if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
           if(this.alert.commodities.length === 0){
             this.selectAllCatalogs();
           }
