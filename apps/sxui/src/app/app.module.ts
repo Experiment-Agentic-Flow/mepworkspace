@@ -8,7 +8,9 @@ import {
   HttpInterceptService, MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
+
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
@@ -73,6 +75,7 @@ import { ordersDataAccessConfig } from './module-configs/orders-data-access.conf
 import { projectsConfig } from './module-configs/projects.config';
 import { termsConfig } from './module-configs/terms.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
+import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
@@ -91,7 +94,8 @@ import { TranslocoRootModule } from './transloco-root.module';
       useClass: HttpInterceptService,
       multi: true,
     },
-    { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },

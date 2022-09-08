@@ -99,7 +99,7 @@ export class AppComponent implements OnInit {
     this.eulaURL = '/eula';
 
     // Set default
-    this.navigationFacade.setIsSidebarShown(true);
+    this.navigationFacade.setIsSidebarShown(false);
 
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
@@ -117,6 +117,10 @@ export class AppComponent implements OnInit {
       // });
     }
     this.removeApstrinic();
+
+    this.mepAuthenticateFacade.sessionAcquired$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((status)=> this.navigationFacade.setIsSidebarShown(status));
 
     this.mepAuthenticateFacade.sessionToken$
       .pipe(

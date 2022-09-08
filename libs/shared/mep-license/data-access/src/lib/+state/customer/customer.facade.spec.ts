@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 
+import { CustomerFacade } from './customer.facade';
+import { customerQuery } from './customer.selectors';
+import * as CustomerActions from './customer.actions';
+import * as LicenseActions from './../license/license.actions';
+import { CustomerState, CustomerPartialState } from './customer.reducer';
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license/model';
-import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
+import { Store } from '@ngrx/store';
 import { MepLicenseConfig } from '../../config/mep-license.config';
-import * as LicenseActions from './../license/license.actions';
-import * as CustomerActions from './customer.actions';
-import { CustomerFacade } from './customer.facade';
-import { CustomerPartialState, CustomerState } from './customer.reducer';
-import { customerQuery } from './customer.selectors';
 
 describe('CustomerFacade', () => {
   const initialState: CustomerState = {
@@ -72,7 +72,7 @@ describe('CustomerFacade', () => {
       return EMPTY;
     });
 
-    facade = new CustomerFacade(store, configStub);
+    facade = new CustomerFacade(store);
     expect(facade.allCustomer$).toBeDefined();
 
     const emits = [];
@@ -84,14 +84,24 @@ describe('CustomerFacade', () => {
     expect(emits.length).toEqual(1);
   });
 
-  it('loadAll() should dispatch a LoadCustomer action when the loadAll method is called', () => {
+  it('loadCustomers() should dispatch a LoadCustomers', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-    facade = new CustomerFacade(store, configStub);
-    facade.loadAll();
+    facade = new CustomerFacade(store);
+    facade.loadCustomers();
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(CustomerActions.LoadCustomer());
+    expect(action).toEqual(CustomerActions.LoadCustomers());
+  });
+
+  it('loadCustomersToSelect() should dispatch a LoadCustomersToSelect', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new CustomerFacade(store);
+    facade.loadCustomersToSelect();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(CustomerActions.LoadCustomersToSelect());
   });
 
   it('selectCustomer() should dispatch a loadLicense action', () => {
@@ -99,7 +109,7 @@ describe('CustomerFacade', () => {
     const customerId = 'CUSTOMER_ID_1';
     const licenseType = 1;
 
-    facade = new CustomerFacade(store, configStub);
+    facade = new CustomerFacade(store);
     facade.selectCustomer(customerId, licenseType);
 
     const action = dispatchSpy.calls.first().args[0];

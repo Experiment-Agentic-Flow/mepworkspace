@@ -4,42 +4,39 @@ import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
-import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import {
   AssembliesConfigService,
   AssetManagerConfig,
-  SharedAssembliesDataAccessModule
+  SharedAssembliesDataAccessModule,
 } from '@hcworkspace/shared/assemblies/data-access';
 import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/assemblies/feature';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { AssetManager } from '@trimble-creator/creator-craft-table';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
-import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
-import {
-  HttpInterceptService,
-  MepAuthenticateEffects,
-  SharedMepAuthenticateDataAccessModule
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/assemblies/feature';
-import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
-  SharedFeatureFlagsDataAccessModule
+  SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { SharedLoginOrchestrationDataAccessModule, StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import {
+  HttpInterceptService,
+  MepAuthenticateEffects,
+  SharedMepAuthenticateDataAccessModule,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/mep-license/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import {
   SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface
+  StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -60,16 +57,22 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { termsConfig } from './module-configs/terms.config';
-import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
-import { ContentProvidersStateService } from './module-services/content-providers-state.service';
-import { CtuiAssembliesStateService } from './module-services/ctui-assemblies-state.service';
+import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
+import { CtuiAssembliesStateService } from './module-services/ctui-assemblies-state.service';
+import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/assemblies/feature';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
+import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
+import { ContentProvidersStateService } from './module-services/content-providers-state.service';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -117,7 +120,8 @@ import { TranslocoRootModule } from './transloco-root.module';
       useClass: HttpInterceptService,
       multi: true,
     },
-    { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

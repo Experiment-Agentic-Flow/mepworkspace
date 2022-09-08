@@ -15,6 +15,8 @@ import {
 } from '@hcworkspace/shared-projects-desktop-ui/projects/feature';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { StateService as ApplicationSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
@@ -79,6 +81,7 @@ import { TranslocoRootModule } from './transloco-root.module';
       multi: true,
     },
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: ApplicationSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     {

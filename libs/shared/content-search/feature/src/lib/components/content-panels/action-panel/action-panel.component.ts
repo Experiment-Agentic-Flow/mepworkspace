@@ -13,7 +13,7 @@ export class ActionPanelComponent {
   @Input() options: ActionsOptions = new ActionsOptions();
   @Output() actionClicked = new EventEmitter<any>();
   enableAddSearchItemButton$;
-
+  
   constructor(private searchFacade: SearchFacade, private searchProviderFacade: SearchProviderFacade) {
     this.enableAddSearchItemButton$ = searchFacade.selectedSearchResults$.pipe(
       map(selected => selected.length === 1)

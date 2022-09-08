@@ -1,21 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import {
-    GetSession,
-    MepAuthenticateFacade,
-    SessionAcquired
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license/data-access';
-import { Customer, LicenseType } from '@hcworkspace/shared/mep-license/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
+import {
+  GetSession,
+  MepAuthenticateFacade,
+  SessionAcquired,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerFacade, CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license/data-access';
+import { Customer, LicenseType } from '@hcworkspace/shared/mep-license/model';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import * as OrchestrationActions from '../orchestration.actions';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
