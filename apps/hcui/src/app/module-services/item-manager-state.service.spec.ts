@@ -7,6 +7,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { of, EMPTY } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('ItemManagerStateService', () => {
   const mepAuthenticateFacadeStub = <any>{ token$: EMPTY };
@@ -26,6 +27,10 @@ describe('ItemManagerStateService', () => {
     clearSelectedEstimate() {},
   };
 
+  const customerFacade = <any>{
+    selectedCustomer$: of(),
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -35,6 +40,7 @@ describe('ItemManagerStateService', () => {
         { provide: ContentProviderFactory, useValue: {} },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: CustomerFacade, useFactory: () => customerFacade },
       ],
     });
   });
