@@ -19,6 +19,7 @@
     "TotalLaborHrs": "0.600",
     "EditedNetPrice": "6.66",
     "EditedDiscountMultiplier": "2",
+    "EditedNetlabor": "2",
     "UpdatedDM": "0.064",
     "UpdatedTotalPrice": "0.67",
     "UpdatedTotalPriceOnFooter": "0.67",
@@ -30,8 +31,12 @@
     "UpdatedTotalPriceOnFooterNPCI": "510.53",
     "UpdatedNP": "206.80",
     "UpdatedTotalPriceNP": "20.68",
-    "UpdatedTotalPriceOnFooterNP": "20.68"
-   },
+    "UpdatedTotalPriceOnFooterNP": "20.68",
+    "UpdatedTotalLabor": "0.200",
+    "UpdatedTotalLaborOnFooter": "0.200",
+    "UpdatedTotalLaborCI": "6.660",
+    "UpdatedTotalLaborOnFooterCI": "1,006.560"
+  },
   {
     // CAMech Trade Service
     // USMech Trade Service
@@ -53,6 +58,7 @@
     "EditedNetPrice": "6.66",
     "UpdatedDM": "",
     "EditedDiscountMultiplier": "2",
+    "EditedNetlabor": "2",
     "UpdatedTotalPrice": "66.60",
     "UpdatedTotalPriceOnFooter": "66.60",
     "UpdatedNPCI": "19.98",
@@ -60,9 +66,13 @@
     "UpdatedTotalPriceOnFooterNPCI": "510.53",
     "UpdatedNP": "206.80",
     "UpdatedTotalPriceNP": "20.68",
-    "UpdatedTotalPriceOnFooterNP": "20.68"
- 
-    },
+    "UpdatedTotalPriceOnFooterNP": "20.68",
+    "UpdatedTotalLabor": "0.200",
+    "UpdatedTotalLaborOnFooter": "0.200",
+    "UpdatedTotalLaborCI": "6.660",
+    "UpdatedTotalLaborOnFooterCI": "1,006.560"
+
+  },
   {
     //CHElec IGH
     //CHMech IGH
@@ -128,6 +138,8 @@
     "WorkBreakdown": "",
     "UpdatedANP": "65.01",
     "UpdatedTotalPriceANP": "26.00",
-    "UpdatedTotalPriceOnFooterANP": "5,212.10"
+    "UpdatedTotalPriceOnFooterANP": "5,212.10",
+    "UpdatedTotalALabor": "0.800",
+    "UpdatedTotalLaborOnAFooter": "13.000"
   }
 ]
