@@ -71,8 +71,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
 
     combineLatest([this.assemblyBuilderService.restoreAssembliesSelection$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([close, selectedAssembly]) => {
-        if (close) {
+      .subscribe(([restoreAssembliesSelection, selectedAssembly]) => {
+        if (restoreAssembliesSelection) {
           this.selectedAssemblyId = selectedAssembly.id;
           this.assemblyBuilderService.needToRestoreAssembliesSelection(false);
         }

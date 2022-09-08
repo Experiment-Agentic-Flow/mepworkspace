@@ -49,6 +49,14 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     this.isSpinnerVisible = true;
     this.noDataText = this.translocoService.translate('assemblies.assembliesFoldersTree.noData');
     this.assembliesFacade.loadFolders('');
+    this.assembliesFacade.folders$.pipe(takeUntil(this.unsubscribe$)).subscribe((folders) => {
+      this.assembliesFoldersDataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: folders,
+        }),
+      });
+    });
 
     this.setToolbarItems();
 
@@ -59,12 +67,6 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     ])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([restoreFolderTreeSelection, folders, selectedFolder]) => {
-        this.assembliesFoldersDataSource = new DataSource({
-          store: new ArrayStore({
-            key: 'id',
-            data: folders,
-          }),
-        });
         if (restoreFolderTreeSelection) {
           this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
           this.selectedFolderId = selectedFolder.id;
