@@ -138,7 +138,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     {
       provide: AssetManagerConfig,
       //just for testing purposes (needs to be replaced with stg after AssetService is deployed)
-      useFactory: () => new AssetManager('local'),
+      useFactory: () => new AssetManager('stg'),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
