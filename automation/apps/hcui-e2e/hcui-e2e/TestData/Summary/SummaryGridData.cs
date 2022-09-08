@@ -41,8 +41,7 @@ namespace hcui_e2e.TestData.Summary
     public string UpdatedTotalLaborOnFooterCI { get; set; }
     public string UpdatedTotalLaborCI { get; set; }
     public string UpdatedTotalLaborOnAFooter { get; set; }
-    public string UpdatedTotalALabor { get; set; }
-    
+    public string UpdatedTotalALabor { get; set; } 
 
   }
 }
