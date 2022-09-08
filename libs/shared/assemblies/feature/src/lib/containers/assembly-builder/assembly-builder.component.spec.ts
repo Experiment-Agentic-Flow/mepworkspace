@@ -24,6 +24,7 @@ describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
   let assembliesFacade: AssembliesFacade;
+  let assemblyBuilderService: AssemblyBuilderService;
 
   const router: Router = <any>{
     navigate() {},
@@ -97,7 +98,7 @@ describe('AssemblyBuilderComponent', () => {
     }).compileComponents();
   });
 
-  function initializeComponent() {
+  function initComponent() {
     fixture = TestBed.createComponent(AssemblyBuilderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -426,7 +427,7 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('onCloseAssembly', () => {
     it('should navigate to assemblies', () => {
-      initializeComponent();
+      initComponent();
 
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
@@ -437,7 +438,7 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should restore selection for folders and assemblies', () => {
-      initializeComponent();
+      initComponent();
 
       component.onCloseAssembly();
 
