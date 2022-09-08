@@ -124,4 +124,13 @@ describe('OrderListGridComponent', () => {
       expect(mepGrid.gridOptions.noDataText).toEqual('en.orders.orderListGrid.noData');
     });
   });
+
+  describe('ngOnChanges', () => {
+    it('should set isBusy to false', ()=> {
+      component.isBusy = true;
+      component.ngOnChanges();
+
+      expect(component.isBusy).toBe(false);
+    });
+  });
 });

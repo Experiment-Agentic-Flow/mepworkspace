@@ -8,14 +8,13 @@ import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
   templateUrl: './my-orders.component.html',
   styleUrls: ['./my-orders.component.scss']
 })
-export class MyOrdersComponent implements OnInit, OnDestroy, AfterContentChecked {
+export class MyOrdersComponent implements OnInit, OnDestroy {
 
   private unsubscribe = new Subject();
   public orders: OrderViewModel[];
 
   constructor(
-    private ordersFacade: OrdersFacade,
-    private ref: ChangeDetectorRef
+    private ordersFacade: OrdersFacade
     ) { }
 
   ngOnInit(): void {
@@ -23,13 +22,11 @@ export class MyOrdersComponent implements OnInit, OnDestroy, AfterContentChecked
   }
 
   getOrders() {
+    this.ordersFacade.loadOrders();
+
     this.ordersFacade.orders$.pipe(takeUntil(this.unsubscribe)).subscribe((orders) => {
       this.orders = [...orders];
     });
-  }
-
-  ngAfterContentChecked() {
-    this.ref.detectChanges();
   }
 
   ngOnDestroy(): void {
