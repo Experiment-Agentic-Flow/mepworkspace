@@ -1219,7 +1219,7 @@ export class CostItem extends CostItemBase {
 
                 default:
                   console.log("recalcCostItemValueChange() - fieldName did not match anything: " + fieldName);
-                  return new TrackableChangeUpdate(estimateItem.id, estimateItem.typeId, "");
+                  return new TrackableChangeUpdate(estimateItem.id, estimateItem.id, estimateItem.typeId, "");
 
             }
         } catch (error) {
@@ -1289,7 +1289,7 @@ export class CostItem extends CostItemBase {
     // }
 
     public getChanges(id: string, typeId: string, fieldNameChanged: string, costItem: CostItem, fieldNameExclude?: string): TrackableChangeUpdate {
-        const trackableChangeUpdate = new TrackableChangeUpdate(id, typeId, fieldNameChanged);
+        const trackableChangeUpdate = new TrackableChangeUpdate(id, id, typeId, fieldNameChanged);
         const combined = { ...this, ...costItem };
         const defaultKeys = this.defaultObjectKeys();
         const keys = Object.keys(combined).filter(k => defaultKeys.includes(k));

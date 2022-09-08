@@ -3,7 +3,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -145,7 +145,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         environment.features.areaTool = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation : value } });
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
       })
@@ -154,7 +154,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
   describe('enableLegend$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend : value } });
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
       })

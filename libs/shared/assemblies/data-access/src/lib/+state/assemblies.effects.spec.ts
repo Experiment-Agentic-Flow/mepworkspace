@@ -315,21 +315,7 @@ describe('AssembliesEffects', () => {
 
       expect(subject.loadAssemblyItems$).toBeObservable(
         hot('-a', {
-          a: AssembliesActions.loadAssemblyItemsSuccess({
-            items: [
-              {
-                itemDescription: 'Item description 1',
-                id: '123',
-                size: '1/2',
-                base: 'Cnt',
-                quantity: 5,
-                price: 250,
-                labor: 12,
-                priceLaborUnit: 10,
-                topazId: '123topazId',
-              },
-            ],
-          }),
+          a: AssembliesActions.loadAssemblyItemsSuccess(),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -394,23 +380,10 @@ describe('AssembliesEffects', () => {
   });
 
   describe('addAssemblyItem$', () => {
-    it('should dispatch an action to addAssemblyItemSuccess after added item ', () => {
+    it('should dispatch an action to addAssemblyItemIn3DSuccess after added item ', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
-      const folderServiceResponse = cold('a', {
-        a: {
-          itemDescription: 'Item description 1',
-          size: '1/2',
-          id: '122',
-          base: 'Cnt',
-          quantity: 5,
-          price: 250,
-          labor: 12,
-          priceLaborUnit: 10,
-          topazId: '122topazId',
-        },
-      });
-      const serviceSpy = spyOn(serviceStub, 'addItem').and.returnValue(folderServiceResponse);
+      const serviceSpy = spyOn(serviceStub, 'addItem').and.returnValue(of(true));
       const item: AssemblyItem = {
         itemDescription: 'Item description 1',
         size: '1/2',
@@ -427,9 +400,7 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.addAssemblyItem({ item }),
       });
 
-      expect(subject.addAssemblyItem$).toBeObservable(
-        hot('-a', { a: AssembliesActions.addAssemblyItemSuccess({ item }) })
-      );
+      expect(subject.addAssemblyItem$).toBeObservable(hot('-a', { a: AssembliesActions.addAssemblyItemIn3DSuccess() }));
       expect(serviceSpy).toHaveBeenCalled();
     });
 
@@ -467,30 +438,21 @@ describe('AssembliesEffects', () => {
   });
 
   describe('save', () => {
-    it('should call saveAssembly in assetManagerService and dispatch saveAssemblySuccess action assembly was saved', fakeAsync(() => {
+    it('should call saveAssembly in assetManagerService and dispatch saveAssemblySuccess action assembly was saved', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
-      const serviceSpy = spyOn(serviceStub, 'saveAssembly').and.returnValue(of(true));
+      const serviceSpy = spyOn(serviceStub, 'saveAssembly').and.returnValue(of({ id: '1' } as Assembly));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'success');
 
-      actions$ = of(AssembliesActions.saveAssembly({ folderName: 'folderName' }));
+      actions$ = hot('a', { a: AssembliesActions.saveAssembly({ name: 'assemblyName' }) });
 
       const effect = TestBed.inject(AssembliesEffects);
-      const resultData = [];
-      effect.saveAssembly$.subscribe((result) => {
-        resultData.push(result);
-      });
-
-      // should be replace with the assembly returned by save assembly
-      const assembly = {
-        id: 'idAfterSave',
-      } as Assembly;
-
-      expect(resultData[0]).toEqual(AssembliesActions.saveAssemblySuccess({assembly}));
+      
+      expect(effect.saveAssembly$).toBeObservable(hot('a', { a: AssembliesActions.saveAssemblySuccess() }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(createToastSpy).toHaveBeenCalledTimes(1);
-    }));
+    });
 
     it('should call saveAssembly in assetManagerService and dispatch saveAssemblyFailure action on error from server', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
@@ -500,7 +462,7 @@ describe('AssembliesEffects', () => {
 
       const error = { message: '404 error', status: 404 };
       const serviceSpy = spyOn(serviceStub, 'saveAssembly').and.returnValue(throwError(error));
-      actions$ = of(AssembliesActions.saveAssembly({ folderName: 'folderName' }));
+      actions$ = of(AssembliesActions.saveAssembly({ name: 'assemblyName' }));
 
       const effect = TestBed.inject(AssembliesEffects);
       const resultData = [];
@@ -536,9 +498,7 @@ describe('AssembliesEffects', () => {
   describe('deleteAssemblyItem', () => {
     it('should dispatch deleteAssemblyItemSuccess on success of delete item', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
-      spyOn(serviceStub, 'deleteItem').and.callFake(() => {
-        return of(true);
-      });
+      spyOn(serviceStub, 'deleteItem').and.returnValue(of(true));
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'success');
 
@@ -546,26 +506,9 @@ describe('AssembliesEffects', () => {
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.deleteAssemblyItem$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.deleteAssemblyItemSuccess({ id: 'idToDelete' }) })
+        hot('-a-|', { a: AssembliesActions.deleteAssemblyItemIn3DSuccess({ id: 'idToDelete' }) })
       );
       expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.successDeleteItem');
-    });
-
-    it('should dispatch deleteAssemblyItemFailure on failure of delete item', () => {
-      const serviceStub = TestBed.inject(AssetManagerService);
-      spyOn(serviceStub, 'deleteItem').and.callFake(() => {
-        return of(false);
-      });
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
-
-      actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
-
-      const effect = TestBed.inject(AssembliesEffects);
-      expect(effect.deleteAssemblyItem$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'failureDeleteItem' }) })
-      );
-      expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.failureDeleteItem');
     });
 
     it('should dispatch deleteAssemblyItemFailure on error', () => {
