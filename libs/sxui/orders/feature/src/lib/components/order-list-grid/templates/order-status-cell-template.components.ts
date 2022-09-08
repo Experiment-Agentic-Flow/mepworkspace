@@ -11,6 +11,7 @@ import { OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
       <mep-chip *transloco="let t; read: 'orders.orderStatuses'"
         id="order-status-{{ cell.rowIndex }}"
         text="{{ t(getTranslation(cell.data.status)) }}"
+        [backgroundColor]="'#FFFFFF'"
         [showClearButton]="false"
       >
       </mep-chip>
