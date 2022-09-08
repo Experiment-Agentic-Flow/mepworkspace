@@ -31,7 +31,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
-  @Input() showBusy$ = new BehaviorSubject(false);
+  @Input() showBusy = true;
   @Input() showAutomaticFittings = false;
 
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
@@ -128,7 +128,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         //retry the current takeoff in case of an error
-        this.showBusy$.next(false);
+        this.showBusy = false;
         this.estimateTakeoffFacade.retryStateForSagaTakeoff();
       });
 
@@ -149,7 +149,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe)
       )
       .subscribe((lineItem) => {
-        this.showBusy$.next(false);
+        this.showBusy = false;
         this.estimateLineItem = cloneDeep(lineItem);
         this.updateLaborAndPriceModel();
       });
@@ -258,7 +258,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.showBusy$.next(true);
+    this.showBusy = true;
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
 
@@ -294,7 +294,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
     } else {
-      this.shouldSaveAnnotation = this.annotationGroupId != null ? true : false;
+      this.shouldSaveAnnotation = true;
       this.estimateTakeoffFacade.createLineItem(this.estimateLineItem);
     }
   }
