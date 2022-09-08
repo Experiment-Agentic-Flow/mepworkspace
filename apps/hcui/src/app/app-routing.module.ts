@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Route, RouterModule, Routes } from '@angular/router';
-import { RegionSelectionComponent } from '@hcworkspace/application-settings';
+import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import {
   closeoutRoutes,
@@ -424,7 +424,7 @@ const appRoutes: Routes = [
   {
     path: 'settings',
     loadChildren: () =>
-      import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+      import('@hcworkspace/shared/estimating/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

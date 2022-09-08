@@ -3,12 +3,12 @@ import { LoginOrchestrationStateService } from './login-ochestration-state.servi
 import { TestBed } from '@angular/core/testing';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { of } from 'rxjs';
-import { ApplicationSettingsFacade } from'@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 
 describe('LoginOrchestrationStateService', () => {
   beforeEach(() => {
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      companySettings$: of(<any>{ region: 'region', industry: 'industry' }),
+      applicationSettings$: of(<any>{ region: 'region', industry: 'industry' }),
     };
 
     const customerFacadeStub = {
