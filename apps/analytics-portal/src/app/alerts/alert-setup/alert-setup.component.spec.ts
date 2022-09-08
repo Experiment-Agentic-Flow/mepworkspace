@@ -17,6 +17,7 @@ import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { CustomerRole } from '../../models/customer-role';
 import { CompanyRole } from '../../models/company-role';
+import { AlertViewModel } from '../../models/alert-view-model';
 
 describe('AlertSetupComponent', () => {
   let component: AlertSetupComponent;
@@ -38,6 +39,7 @@ describe('AlertSetupComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AlertSetupComponent);
     component = fixture.componentInstance;
+    component.alert = new AlertViewModel();
     fixture.detectChanges();
   });
 
@@ -190,8 +192,54 @@ describe('AlertSetupComponent', () => {
     expect(createSpy).toHaveBeenCalled();
   });
 
+  it('should call edit on submit if editing', () => {
+    component.alert.name = 'Alert Name';
+    const editSpy = spyOn(component.alertsService, 'editAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(editSpy).toHaveBeenCalled();
+  });
+
+  it('should call create on submit when the trigger is daily', () => {
+    component.alertForm.get('triggerSelection').patchValue('Daily');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call create on submit when the trigger is monthly', () => {
+    component.alertForm.get('triggerSelection').patchValue('Monthly');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call create on submit when the trigger is weekly', () => {
+    component.alertForm.get('triggerSelection').patchValue('Weekly');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
   it('should call navigateToErrorPage', () => {
     const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(throwError('error'));
+    const errorSpy = spyOn(component.errorService, 'navigateToErrorPage');
+
+    component.submit();
+
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
+  it('should call navigateToErrorPage if editAlert returns an error', () => {
+    component.alert.name = 'Alert Name';
+    const editSpy = spyOn(component.alertsService, 'editAlert').and.returnValue(throwError('error'));
     const errorSpy = spyOn(component.errorService, 'navigateToErrorPage');
 
     component.submit();
@@ -222,6 +270,41 @@ describe('AlertSetupComponent', () => {
   it('should not return text for filterInfoText when the filter is not ads', () => {
     component.alertForm.value.monitorSelection = 'ItemSearches';
     expect(component.filterInfoText).toBeNull();
+  });
+
+  it('should sort commodities to catalogs if an existing search alert is being edited', () => {
+    component.alert.commodities = [
+      {
+        name: 'commodity1',
+        catalogKeys: [
+          'key1',
+          'key2'
+        ]
+      },
+      {
+        name: 'commodity2',
+        catalogKeys: [
+          'key3',
+          'key4'
+        ]
+      }
+    ];
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
+    const sortSpy = spyOn(component, 'commoditiesToCatalogs');
+    component.proceedToNextStep(2);
+    expect(sortSpy).toHaveBeenCalled();
+  });
+
+  it('should select all catalogs if an existing search alert with all commodities selected is being edited', () => {
+    component.alert.commodities = [];
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
+    const sortSpy = spyOn(component, 'selectAllCatalogs').and.callThrough();
+    component.proceedToNextStep(2);
+    expect(sortSpy).toHaveBeenCalled();
   });
 
   it('should return all the catalog numbers for the commodiities in a preexisting alert', () => {
@@ -414,6 +497,7 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should return false from disableFilterSelection if ads are selected', () => {
+    component.alertForm.value.catalogNumbers = [];
     component.alertForm.value.selectedAds = [1, 2, 3];
 
     expect(component.disableFilterSelection()).toEqual(false);
@@ -523,18 +607,25 @@ describe('AlertSetupComponent', () => {
 
   it('should add more values to catalogNumberBuffer onScroll if end is nearing fetchMore', () => {
     for(let i = 0; i < 100; i++){
+      let commodityName = 'com';
+      if(i > 10 && i < 30) {
+        commodityName = 'com2';
+      }
+      else if(i >= 30){
+        commodityName = 'com3';
+      }
       component.catalogNumberSelect = component.catalogNumberSelect.concat([{
         catalogCode: 'abc' + i.toString,
-        commodity: 'com'
+        commodity: commodityName
       }]);
     }
-    component.buffersize =  10;
+    component.initialBuffer =  10;
     component.fetchMore = 2;
-    component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
+    component.catalogNumberBuffer = component.catalogNumberSelect.slice(0, 11);
 
-    component.onScroll({end: 9});
+    component.onScroll({end: 10});
 
-    expect(component.catalogNumberBuffer.length).toEqual(20);
+    expect(component.catalogNumberBuffer.length).toEqual(30);
   });
 
   it('should not add more values to catalogNumberBuffer onScroll if end is not nearing fetchMore', () => {
@@ -544,7 +635,7 @@ describe('AlertSetupComponent', () => {
         commodity: 'com'
       }]);
     }
-    component.buffersize =  10;
+    component.initialBuffer =  10;
     component.fetchMore = 2;
     component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
 
@@ -560,7 +651,7 @@ describe('AlertSetupComponent', () => {
         commodity: 'com'
       }]);
     }
-    component.buffersize =  10;
+    component.initialBuffer =  10;
     component.fetchMore = 2;
     component.catalogNumberBuffer = component.catalogNumberSelect;
 

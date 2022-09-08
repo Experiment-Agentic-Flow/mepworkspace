@@ -17,6 +17,8 @@ export interface WbsItem {
   libraryId: string;
   code: string;
   name: string;
+  unit: string;
+  keyQuantityType: string;
   parentWorkBreakDownId: string;
   workBreakDownTypeId: string;
   lastModified: Date;

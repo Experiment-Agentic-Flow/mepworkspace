@@ -1,13 +1,11 @@
 import { waitForAsync, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-
 import { ContactSelectComponent } from './contact-select.component';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { getTestScheduler, hot } from 'jasmine-marbles';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { By } from '@angular/platform-browser';
 

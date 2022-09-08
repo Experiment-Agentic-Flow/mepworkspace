@@ -9,8 +9,8 @@ import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 
 export class Item {
   static readonly KeyCostCenterId = 'costs.costCenterId';
-  static readonly updateableFieldNames = ["code", "description", "takeoffUnit", "partNumber", "priceCode", "note", "memo", "imageName", "formulaName", "isTaxable"];
-  static readonly importableFieldNames = ["code", "description", "takeoffUnit", "partNumber", "priceCode", "note", "memo", "imageName", "formulaName", "isTaxable"];
+  static readonly updateableFieldNames = ["code", "description", "takeoffUnit", "keyQuantityType", "partNumber", "priceCode", "note", "memo", "imageName", "formulaName", "isTaxable"];
+  static readonly importableFieldNames = ["code", "description", "takeoffUnit", "keyQuantityType", "partNumber", "priceCode", "note", "memo", "imageName", "formulaName", "isTaxable"];
 
   id: string;
   libraryId: string;
@@ -18,6 +18,7 @@ export class Item {
   code: string;
   description: string;
   takeoffUnit: string;
+  keyQuantityType: string;  
   partNumber: string;
   priceCode: string;
   note: string;
@@ -55,6 +56,7 @@ export class Item {
     vm.imageId = dto.imageId;
     vm.imageName = dto.imageName;
     vm.partNumber = dto.partNumber;
+    vm.keyQuantityType = dto.keyQuantityType;
     vm.priceCode = dto.priceCode;
     vm.takeoffUnit = dto.takeoffUnit;
     vm.isDeleted = dto.isDeleted;

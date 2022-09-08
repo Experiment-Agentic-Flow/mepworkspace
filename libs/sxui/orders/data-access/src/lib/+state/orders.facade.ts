@@ -12,6 +12,7 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 export class OrdersFacade {
   orderIds$ = this.store.select(OrdersSelectors.getOrderIds);
   order$ = this.store.select(OrdersSelectors.getOrder);
+  orders$ = this.store.select(OrdersSelectors.getOrders);
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
 
@@ -20,6 +21,7 @@ export class OrdersFacade {
   isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
   isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
   isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
+  isRecalculateOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.orderLineRecalculateFailure));
 
   constructor(private store: Store, private actions$: Actions) {}
 
@@ -45,5 +47,9 @@ export class OrdersFacade {
 
   setOrdersBreadcrumbs(ordersBreadcrumbs: Breadcrumb[]) {
     this.store.dispatch(OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs }));
+  }
+
+  loadOrders() {
+    this.store.dispatch(OrdersActions.loadOrders());
   }
 }

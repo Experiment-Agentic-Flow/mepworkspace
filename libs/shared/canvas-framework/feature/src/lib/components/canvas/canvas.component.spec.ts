@@ -9,11 +9,11 @@ import {
   CANVAS_CALLBACK_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE,
+  TOOL_TYPE
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
-import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
+import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/estimating/user-settings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
@@ -247,20 +247,22 @@ describe('CanvasComponent', () => {
       expect(canvasManager.loadDrawing).toHaveBeenCalled();
     });
 
-    it('should handle activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
+    it('should handle activeAnnotations changes (even if first change)', fakeAsync(() => {
+      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+        callback();
+      });
       component.activeDrawing = { id: 'test-drawing' } as Drawing;
       component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
-      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue('');
 
       const oldAnnotations = { objects: [{ id: 'foo' }] };
       const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       component.ngOnChanges({
-        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false),
+        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
       });
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded, '');
+      expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
       expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
         { id: 'test-drawing' } as Drawing,
         [{ id: 'test-aid' }] as Annotation[]
@@ -268,9 +270,11 @@ describe('CanvasComponent', () => {
     }));
 
     it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
+      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+        callback();
+      });
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
-      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue('');
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -278,15 +282,15 @@ describe('CanvasComponent', () => {
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemDeleted, '');
-      expect(component.canvasManager.clearSelection).toHaveBeenCalled();
-      expect(component.canvasManager.clearMergedAnnotationId).toHaveBeenCalled();
+      expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemDeleted);
     }));
 
     it('should not call clearSelection during activeAnnotations changes if there is a selected Item', fakeAsync(() => {
+      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
+        callback();
+      });
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
       const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
-      component.canvasManager.getMergedAnnotationId = jasmine.createSpy().and.returnValue('123456');
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -294,9 +298,8 @@ describe('CanvasComponent', () => {
       flush();
       fixture.detectChanges();
 
-      expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemDeleted, '123456');
+      expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemDeleted);
       expect(component.canvasManager.clearSelection).not.toHaveBeenCalled();
-      expect(component.canvasManager.clearMergedAnnotationId).toHaveBeenCalled();
     }));
 
     it('should handle adderValue changes', () => {

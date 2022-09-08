@@ -1,9 +1,9 @@
+import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { OrderService } from '../services/order.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 
 import * as OrdersActions from './orders.actions';
@@ -75,6 +75,22 @@ export class OrdersEffects {
     )
   );
 
+  loadOrders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.loadOrders),
+      switchMap((_) =>
+        this.orderService.getOrders().pipe(
+          map((orderViews: OrderViewModel[]) =>
+            OrdersActions.loadOrdersSuccess({ orderViews: orderViews })
+          ),
+          catchError(() => {
+            return of(OrdersActions.loadOrdersFailure());
+          })
+        )
+      )
+    )
+  );
+
   orderSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.orderSelected),
@@ -92,12 +108,11 @@ export class OrdersEffects {
           map((totalPrice) =>
             OrdersActions.orderLineRecalculateSuccess({
               lineId: action.lineId,
-              newQuantity: action.newQuantity, 
+              newQuantity: action.newQuantity,
               newTotalPrice: totalPrice,
             })
           ),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('ordersGrid.saveOrderQuantityUpdateFailed'));
             return of(
               OrdersActions.orderLineRecalculateFailure({ lineId: action.lineId, oldQuantity: orderLineItem.quantity })
             );
@@ -110,7 +125,6 @@ export class OrdersEffects {
   constructor(
     private actions$: Actions,
     private orderService: OrderService,
-    protected toastService: ToastService,
     protected translocoService: TranslocoService,
     private ordersFacade: OrdersFacade
   ) {}

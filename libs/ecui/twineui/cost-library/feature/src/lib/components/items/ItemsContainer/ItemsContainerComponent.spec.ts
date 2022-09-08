@@ -440,7 +440,7 @@ describe(ItemsContainerComponent.name, () => {
       comp.itemRows.push(itemr);
     }
     spyOn(comp.fieldChanged, 'emit');
-    let trackableChangeUpdate = new TrackableChangeUpdate("", "", "id", "0", "1");
+    let trackableChangeUpdate = new TrackableChangeUpdate("", "", "", "id", "0", "1");
     const fieldItem = { itemRow: itemRow, item: item, trackableChangeUpdate: trackableChangeUpdate };
     comp.onItemFieldChanged(fieldItem);
 
