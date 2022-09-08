@@ -2,7 +2,7 @@
   <div class="order-details">
     <div fxLayout="row" fxLayoutAlign="space-between center" class="order-details-header-container">
       <h3 id="order-details-header">{{ t('orderDetails') }}</h3>
-      <ng-select
+      <ng-select  *ngIf="!order.isDigital else showStatusAsLabel"
         id="orderStatus"
         class="order-status-select"
         [items]="orderStatuses"
@@ -17,6 +17,9 @@
         (change)="onStatusChanged($event)"
       >
       </ng-select>
+      <ng-template #showStatusAsLabel>
+        <label class="order-field-value">{{ getStatusTranslation(order.status) }}</label>
+      </ng-template>
     </div>
 
     <div fxLayout="column" fxLayoutGap="13px" class="order-details-content-container">
@@ -68,9 +71,10 @@
         
         <mep-contact-select
           class="contact-select"
-          [contacts$]="contacts$"
+          [contacts$]="orderContacts$"
           [allowMultipleSelection]="true"
           placeholder="{{ t('contactEmailPlaceholder') }}"
+          [selectedContacts]="orderContacts$ | async"
           (selectedContactsChange)="onSelectedContactsChange($event)"
           [hideDropdown]="true"
           [isRequired]="orderForm.get('isEmailToSupplier').value"

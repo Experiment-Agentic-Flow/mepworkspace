@@ -38,6 +38,7 @@ export class ContactSelectComponent implements OnInit {
       this.contactSelectForm?.get('selectedContactsFormControl')?.setValue([contact]);
     }
   }
+  @Input() selectedContacts: Contact[] = [];
   @Input() hideDropdown = false;
   @Input() isRequired = true;
 
@@ -56,7 +57,7 @@ export class ContactSelectComponent implements OnInit {
       map((data) => cloneDeep(data).sort((a, b) => this.compareContacts(a, b)))
     );
     this.contactSelectForm = this.formBuilder.group({
-      selectedContactsFormControl: new FormControl(null, [
+      selectedContactsFormControl: new FormControl([], [
         this.chipsValidator.bind(this),
         this.customRequiredValidator.bind(this),
       ]),
@@ -78,7 +79,7 @@ export class ContactSelectComponent implements OnInit {
   }
 
   getContactFormattedName(contact: Contact) {
-    if (contact.firstName === '' && contact.lastName === '' && contact.company === '') {
+    if (!contact.firstName && !contact.lastName && !contact.company) {
       return contact.email;
     }
     const fullName = [contact.firstName, contact.lastName].join(' ');
@@ -185,7 +186,7 @@ export class ContactSelectComponent implements OnInit {
   }
 
   onContactOnTheFlyCreated(contact) {
-    const contactsFromControl = (this.contactSelectForm.get('selectedContactsFormControl').value || []) as Contact[];
+    const contactsFromControl = (this.contactSelectForm.get('selectedContactsFormControl').value) as Contact[];
     const selectedContacts = [...contactsFromControl, contact];
     this.contactSelectForm.setValue({ selectedContactsFormControl: selectedContacts });
     this.selectedContactsChange.emit(selectedContacts);

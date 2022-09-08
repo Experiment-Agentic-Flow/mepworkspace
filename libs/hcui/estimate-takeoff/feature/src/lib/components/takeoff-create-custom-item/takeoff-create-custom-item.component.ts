@@ -267,7 +267,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
     if (this.generateAutomaticFittings) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
     } else {
-      this.shouldSaveAnnotation = this.annotationGroupId != null ? true : false;
+      this.shouldSaveAnnotation = true;
       this.estimateTakeoffFacade.createLineItem(customLineItem);
     }
   }

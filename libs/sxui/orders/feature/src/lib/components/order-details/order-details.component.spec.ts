@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
@@ -9,7 +9,7 @@ import { OrderDetailsComponent } from './order-details.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DxCheckBoxModule, DxDateBoxModule } from 'devextreme-angular';
-import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
+import { ContactSelectComponent, SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { By } from '@angular/platform-browser';
@@ -21,7 +21,6 @@ describe('OrderDetailsComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
-
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
         isTranslationLoaded$: of(true),
       });
@@ -126,7 +125,91 @@ describe('OrderDetailsComponent', () => {
         requiredByDate,
         shippingAddress: 'shipping-address-1',
         internalNotes: 'internal-notes-1',
-      });
+      }, jasmine.anything());
+  });
+
+  it('should show status as label for digital orders', () => {
+    const orderSubject = new Subject<OrderViewModel>();
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    ordersFacade.order$ = orderSubject.asObservable();
+    fixture = TestBed.createComponent(OrderDetailsComponent);
+    fixture.detectChanges();
+
+    spyOn(fixture.componentInstance.orderForm, 'reset');
+
+    const requiredByDate = new Date();
+    orderSubject.next({
+      accountNo: 'account-no-2',
+      billingAddress: 'billing-address-2',
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-2'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-2',
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      purchaseOrderNo: 'purchase-order-no-2',
+      requiredByDate,
+      shippingAddress: 'shipping-address-2',
+      status: OrderStatusEnum.Draft,
+      supplierName: 'Trimble Dev Testing - Distributor 4',
+      totalOrderCost: 1000,
+      totalOrderQuantity: 10,
+      isDigital: true,
+    });
+
+    const statusElement = fixture.debugElement.query(By.css('.order-field-value'));
+    expect(statusElement).toBeDefined();
+
+    expect(fixture.componentInstance.orderForm.reset).toHaveBeenCalledWith({
+      status: OrderStatusEnum.Draft,
+      isEmailToSupplier: false,
+      contactEmails: ['contact-email-2'],
+      requiredByDate,
+      shippingAddress: 'shipping-address-2',
+      internalNotes: 'internal-notes-2',
+    });
+  });
+
+  it('should show status as combo for non-digital orders', () => {
+    const orderSubject = new Subject<OrderViewModel>();
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    ordersFacade.order$ = orderSubject.asObservable();
+    fixture = TestBed.createComponent(OrderDetailsComponent);
+    fixture.detectChanges();
+
+    spyOn(fixture.componentInstance.orderForm, 'reset');
+
+    const requiredByDate = new Date();
+    orderSubject.next({
+      accountNo: 'account-no-3',
+      billingAddress: 'billing-address-3',
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-3'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-3',
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      purchaseOrderNo: 'purchase-order-no-3',
+      requiredByDate,
+      shippingAddress: 'shipping-address-3',
+      status: OrderStatusEnum.Draft,
+      supplierName: 'Trimble Dev Testing - Distributor 3',
+      totalOrderCost: 1000,
+      totalOrderQuantity: 10,
+      isDigital: false,
+    });
+
+    const statusElement = fixture.debugElement.query(By.css('#orderStatus'));
+    expect(statusElement).toBeDefined();
+
+    expect(fixture.componentInstance.orderForm.reset).toHaveBeenCalledWith({
+      status: OrderStatusEnum.Draft,
+      isEmailToSupplier: false,
+      contactEmails: ['contact-email-3'],
+      requiredByDate,
+      shippingAddress: 'shipping-address-3',
+      internalNotes: 'internal-notes-3',
+    });
   });
 
   it('should clear selected contacts after order details have been received', () => {
@@ -169,7 +252,7 @@ describe('OrderDetailsComponent', () => {
     expect(statusChangeSpy).toHaveBeenCalled();
   });
 
-  it('should not emit order details changed event when the form is changed but is pristine', () => {
+  it('should NOT emit order details changed event when the form is changed but is pristine', () => {
     const statusChangeSpy = spyOn(component.detailsChanged, 'emit');
 
     component.internalNotesControl.setValue('x');
@@ -299,6 +382,72 @@ describe('OrderDetailsComponent', () => {
     });
   });
 
+  describe('Load Order', () => {
+    it('should populate the order form with the values from the order model', () => {
+      component.orderForm.reset = jasmine.createSpy('reset');
+      
+      const expected = { 
+        id:'order-2', 
+        status: OrderStatusEnum.Draft,
+        isEmailToSupplier: true,
+        contactEmails: ['contact-1@email.com'],
+        requiredByDate: new Date(),
+        shippingAddress: 'shipping',
+        internalNotes: 'notes',
+      } as OrderViewModel;
+
+      // Act
+      orderBehaviorSubject$.next(expected);
+      
+      // Assert
+      expect(component.orderForm.reset).toHaveBeenCalledWith({
+        status: expected.status,
+        isEmailToSupplier: expected.isEmailToSupplier,
+        contactEmails: expected.contactEmails,
+        requiredByDate: expected.requiredByDate,
+        shippingAddress: expected.shippingAddress,
+        internalNotes: expected.internalNotes,
+      }, jasmine.anything())
+    });
+
+    it('should populate the order contacts', () => {
+      component.orderForm.reset = jasmine.createSpy('reset');
+      
+      const expected = { 
+        id:'order-2', 
+        status: OrderStatusEnum.Draft,
+        contactEmails: ['contact-1@email.com', 'contact-2@email.com'],
+      } as OrderViewModel;
+
+      let actualContacts;
+      component.orderContacts$.subscribe(contacts => actualContacts = contacts);
+
+      // Act
+      orderBehaviorSubject$.next(expected);
+
+      // Assert
+      expect(actualContacts).toEqual([
+        { id: 'contact-1@email.com', email: 'contact-1@email.com' }, 
+        { id: 'contact-2@email.com', email: 'contact-2@email.com'}]
+      );
+    });
+
+    it('should NOT trigger order details changed events', () => {
+      component.orderForm.reset = jasmine.createSpy('reset');
+      component.orderForm.markAsPristine = jasmine.createSpy('markAsPristine');
+  
+      component.orderForm.markAsDirty();
+      component.isEmailToSupplierControl.setValue(false);
+      
+      // Act
+      orderBehaviorSubject$.next({ id:'order-2', isEmailToSupplier: true } as any);
+      
+      // Assert
+      expect(component.orderForm.markAsPristine).toHaveBeenCalledTimes(1);
+      expect(component.orderForm.reset).toHaveBeenCalledWith(jasmine.anything(), { emitEvent: false});
+    });
+  });
+
   describe(' - Non Digital order - ', () => {
     [{ isDigital: false }, { isDigital: undefined }, { isDigital: null }].forEach((data) => {
       it('Email order supplier checkbox details should be available', () => {
@@ -308,25 +457,7 @@ describe('OrderDetailsComponent', () => {
         fixture = TestBed.createComponent(OrderDetailsComponent);
         fixture.detectChanges();
 
-        const requiredByDate = new Date();
-        orderSubject.next({
-          accountNo: 'account-no-1',
-          billingAddress: 'billing-address-1',
-          bomName: 'bom-name-1',
-          contactEmails: ['contact-email-1'],
-          id: 'id-1',
-          internalNotes: 'internal-notes-1',
-          isDigital: data.isDigital,
-          isEmailToSupplier: false,
-          projectName: 'project-name-1',
-          purchaseOrderNo: 'purchase-order-no-1',
-          requiredByDate,
-          shippingAddress: 'shipping-address-1',
-          status: OrderStatusEnum.Draft,
-          supplierName: 'supplier-name-1',
-          totalOrderCost: 1000,
-          totalOrderQuantity: 10,
-        });
+        orderSubject.next({ isDigital: data.isDigital } as any);
         fixture.detectChanges();
 
         expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeDefined();
@@ -341,31 +472,12 @@ describe('OrderDetailsComponent', () => {
         fixture.detectChanges();
         spyOn(fixture.componentInstance.orderForm, 'reset');
 
-        const requiredByDate = new Date();
-        orderSubject.next({
-          accountNo: 'account-no-1',
-          billingAddress: 'billing-address-1',
-          bomName: 'bom-name-1',
-          contactEmails: ['contact-email-1'],
-          id: 'id-1',
-          internalNotes: 'internal-notes-1',
-          isDigital: data.isDigital,
-          isEmailToSupplier: false,
-          projectName: 'project-name-1',
-          purchaseOrderNo: 'purchase-order-no-1',
-          requiredByDate,
-          shippingAddress: 'shipping-address-1',
-          status: OrderStatusEnum.Draft,
-          supplierName: 'supplier-name-1',
-          totalOrderCost: 1000,
-          totalOrderQuantity: 10,
-        });
+        orderSubject.next({ isDigital: data.isDigital } as any);
         fixture.detectChanges();
 
         expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeDefined();
       });
     });
-
   });
 
   describe(' - Digital order - ', () => {
@@ -376,25 +488,7 @@ describe('OrderDetailsComponent', () => {
       fixture = TestBed.createComponent(OrderDetailsComponent);
       fixture.detectChanges();
 
-      const requiredByDate = new Date();
-      orderSubject.next({
-        accountNo: 'account-no-1',
-        billingAddress: 'billing-address-1',
-        bomName: 'bom-name-1',
-        contactEmails: ['contact-email-1'],
-        id: 'id-1',
-        internalNotes: 'internal-notes-1',
-        isDigital: true,
-        isEmailToSupplier: false,
-        projectName: 'project-name-1',
-        purchaseOrderNo: 'purchase-order-no-1',
-        requiredByDate,
-        shippingAddress: 'shipping-address-1',
-        status: OrderStatusEnum.Draft,
-        supplierName: 'supplier-name-1',
-        totalOrderCost: 1000,
-        totalOrderQuantity: 10,
-      });
+      orderSubject.next({ isDigital: true } as any);
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeNull();
@@ -409,28 +503,45 @@ describe('OrderDetailsComponent', () => {
       fixture.detectChanges();
       spyOn(fixture.componentInstance.orderForm, 'reset');
 
-      const requiredByDate = new Date();
-      orderSubject.next({
-        accountNo: 'account-no-1',
-        billingAddress: 'billing-address-1',
-        bomName: 'bom-name-1',
-        contactEmails: ['contact-email-1'],
-        id: 'id-1',
-        internalNotes: 'internal-notes-1',
-        isDigital: true,
-        isEmailToSupplier: false,
-        projectName: 'project-name-1',
-        purchaseOrderNo: 'purchase-order-no-1',
-        requiredByDate,
-        shippingAddress: 'shipping-address-1',
-        status: OrderStatusEnum.Draft,
-        supplierName: 'supplier-name-1',
-        totalOrderCost: 1000,
-        totalOrderQuantity: 10,
-      });
+      orderSubject.next({ isDigital: true } as any);
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeNull();
+    });
+  });
+
+  describe('getStatusTranslation', () => {
+    beforeEach(() => {
+      component.orderStatuses = [
+        { key: OrderStatusEnum.Draft, translation: 'Draft' },
+        { key: OrderStatusEnum.Submitted, translation: 'Submitted' },
+        { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
+        { key:OrderStatusEnum.Declined, translation: 'Declined' },
+      ];
+    });
+
+    it('should return translated text when order status is draft', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Draft);
+
+      expect(result).toEqual(OrderStatusEnum.Draft);
+    });
+
+    it('should return translated text when order status is submitted', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Submitted);
+
+      expect(result).toEqual(OrderStatusEnum.Submitted);
+    });
+
+    it('should return translated text when order status is ordered', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Ordered);
+
+      expect(result).toEqual(OrderStatusEnum.Ordered);
+    });
+
+    it('should return translated text when order status is declined', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.Declined);
+
+      expect(result).toEqual(OrderStatusEnum.Declined);
     });
   });
 });
