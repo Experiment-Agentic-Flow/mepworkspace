@@ -34,8 +34,16 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ item: assemblyItem }));
   }
 
+  addAssemblyItemSuccess(assemblyItem) {
+    this.store.dispatch(AssembliesActions.addAssemblyItemSuccess({ assemblyItem }));
+  }
+
   deleteAssemblyItem(id: string) {
     this.store.dispatch(AssembliesActions.deleteAssemblyItem({ id }));
+  }
+
+  deleteAssemblyItemSuccess(id: string) {
+    this.store.dispatch(AssembliesActions.deleteAssemblyItemSuccess({ id }));
   }
 
   loadAssemblyItems(selectedAssemblyId) {
@@ -63,7 +71,7 @@ export class AssembliesFacade {
   }
 
   saveAssembly(name: string) {
-    this.store.dispatch(AssembliesActions.saveAssembly({ folderName: name }));
+    this.store.dispatch(AssembliesActions.saveAssembly({ name }));
   }
 
   selectAssembly(selectedAssembly: Assembly) {
