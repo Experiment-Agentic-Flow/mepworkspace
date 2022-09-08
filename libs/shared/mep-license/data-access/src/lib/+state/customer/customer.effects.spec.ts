@@ -6,7 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { CustomerEffects } from './customer.effects';
 import { LicenseService } from '../../services/license.service';
 import * as CustomerActions from './customer.actions';
-import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer, LicenseType } from '@hcworkspace/shared/mep-license/model';
 import { cold, hot } from 'jasmine-marbles';
 
 describe('CustomerEffects', () => {

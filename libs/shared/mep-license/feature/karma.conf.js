@@ -18,10 +18,10 @@ module.exports = function (config) {
       dir: join(__dirname, '../../../../testreports/shared-mep-license-data-access/coverage'),
       check: {
         global: {
-          statements: 95,
+          statements: 100,
           branches: 90,
-          functions: 95,
-          lines: 95
+          functions: 100,
+          lines: 100,
         }
       }
     },

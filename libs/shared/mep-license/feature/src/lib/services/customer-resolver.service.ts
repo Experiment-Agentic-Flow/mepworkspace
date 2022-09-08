@@ -12,7 +12,7 @@ export class CustomerResolverService implements Resolve<boolean> {
   //resolver used to load customer list on route navigation
   //filter is used for showing the customer page when this flow occurs LoadCustomer>CustomerLoaded>ShowCustomerSelection>showCustomerSelection=true;
   resolve(): boolean | Observable<boolean> | Promise<boolean> {
-    this.customerFacade.loadAll();
+    this.customerFacade.loadCustomersToSelect();
     return this.customerFacade.showCustomerSelection$.pipe(
       filter(showCustomerSelection => showCustomerSelection === true),
       take(1),
