@@ -2484,41 +2484,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(showPaneSpy).not.toHaveBeenCalled();
       });
     });
-
-    //!MW! - Move these 3 tests to after 'should call toggleAdderElevationPane when the command is toggleAddersAndElevations'
-    xit(`should toggle the adder-elevation pane visibility`, () => {
-      const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
-      component.activeTool = 'connectedLine';
-      component.isAddersAndElevationsEnabled = true;
-      component.showAdderElevationPane = false;
-
-      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', cancelable: true }));
-
-      expect(showPaneSpy).toHaveBeenCalledWith(true);
-    });
-
-    xit('should toggle the adder mode if Adder Mode', () => {
-      const adderModeSpy = spyOn(component, 'toggleAdderMode');
-      component.activeTool = 'connectedLine';
-      component.isAddersAndElevationsEnabled = true;
-      component.adderElevationMode = 'Adder';
-      component.isInAdderMode = false;
-
-      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', cancelable: true }));
-
-      expect(adderModeSpy).toHaveBeenCalledWith(true);
-    });
-
-    xit('should set adder mode to false if in Elevation Mode', () => {
-      const adderModeSpy = spyOn(component, 'toggleAdderMode');
-      component.activeTool = 'connectedLine';
-      component.isAddersAndElevationsEnabled = true;
-      component.adderElevationMode = 'Elevation';
-
-      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', cancelable: true }));
-
-      expect(adderModeSpy).toHaveBeenCalledWith(false);
-    });
   });
 
   describe('toggleAdderMode', () => {

@@ -136,7 +136,7 @@ describe('LayersOrganizerService', () => {
 
     expect(results[0]).toEqual(expectedServiceResponse);
     expect(orgClientSpy).toHaveBeenCalledTimes(1);
-    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes, fields: 'metadata' });
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes, fields: 'metadata', top: 500 });
   }));
 
   it('createNode should create a new node using a layerNode as parameter', fakeAsync(() => {
