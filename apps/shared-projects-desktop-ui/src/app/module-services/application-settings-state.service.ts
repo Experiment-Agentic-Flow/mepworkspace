@@ -3,19 +3,15 @@ import { Observable } from 'rxjs';
 
 import { StateService } from '@hcworkspace/shared/application-settings/feature';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ApplicationSettingsStateService extends StateService {
   selectedCustomer$: Observable<Customer>;
-  featureFlagsLoaded$: Observable<boolean>;
-  license$: Observable<TrimbleLicense>;
 
-  constructor(
-    private customerFacade: CustomerFacade,
-  ) {
+  constructor(private customerFacade: CustomerFacade) {
     super();
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
   }

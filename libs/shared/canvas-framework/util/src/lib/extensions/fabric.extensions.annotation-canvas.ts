@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { CanvasRenderSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasRenderSettings } from '@hcworkspace/shared/estimating/user-settings/model';
 import { fabric } from 'fabric';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';

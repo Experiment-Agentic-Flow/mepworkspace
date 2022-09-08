@@ -15,8 +15,8 @@ import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access'
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { combineLatest, Observable, of } from 'rxjs';

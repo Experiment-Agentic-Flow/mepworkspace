@@ -1,11 +1,21 @@
-import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { createAction, props } from '@ngrx/store';
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 
-export const LoadCustomer = createAction('[Customer] Load Customer');
+export const LoadCustomers = createAction(
+  '[Customer] Load Customers'
+);
 
-export const LoadCustomerSuccess = createAction('[Customer] Load Customer Success', props<{ customers: Customer[] }>());
+export const LoadCustomersSuccess = createAction('[Customer] Load Customers Success', props<{ customers: Customer[] }>());
 
-export const LoadCustomerFailure = createAction('[Customer] Load Customer Failure', props<{ error: any }>());
+export const LoadCustomersFailure = createAction('[Customer] Load Customer sFailure', props<{ error: any }>());
+
+export const LoadCustomersToSelect = createAction(
+  '[Customer] Load Customers To Select'
+);
+
+export const LoadCustomersToSelectSuccess = createAction('[Customer] Load Customers To Select Success', props<{ customers: Customer[] }>());
+
+export const LoadCustomersToSelectFailure = createAction('[Customer] Load Customers To Select Failure', props<{ error: any }>());
 
 export const CustomerSelected = createAction('[Customer] Customer Selected', props<{ customer: Customer }>());
 

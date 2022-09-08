@@ -1,11 +1,11 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { RegionSelectionComponent } from '@hcworkspace/application-settings';
+import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import {
-    MepAuthenticateGuard,
-    MepLoginAuthenticateGuard
+  MepAuthenticateGuard,
+  MepLoginAuthenticateGuard
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
@@ -17,6 +17,7 @@ import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { NothingComponent } from './nothing/nothing.component';
 import { AccessGuard } from './services/guards/access.guard';
+import { CustomerSelectionGuard } from './services/guards/customer-selection.guard';
 import { JobsGuard } from './services/guards/jobs.guard';
 import { SetJobComponent } from './set-job/set-job.component';
 
@@ -40,7 +41,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.CUSTOMERS,
     component: MepCustomerComponent,
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, CustomerSelectionGuard],
     resolve: { CustomerResolverService },
     data: {
       topBarElements: <TopBarElements>{
@@ -100,7 +101,7 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.SETTINGS,
     loadChildren: () =>
-      import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+      import('@hcworkspace/shared/estimating/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       topBarElements: <TopBarElements>{

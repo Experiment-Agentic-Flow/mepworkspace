@@ -1,7 +1,6 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { LicenseType } from '@hcworkspace/shared/mep-license/model';
 import { Store } from '@ngrx/store';
-import { MepLicenseConfig } from '../../config/mep-license.config';
 import * as LicenseActions from './../license/license.actions';
 import * as CustomerActions from './customer.actions';
 import * as fromCustomer from './customer.reducer';
@@ -19,15 +18,14 @@ export class CustomerFacade {
   sku$ = this.store.select(customerQuery.getSku);
   selectedCustomerId$ = this.store.select(customerQuery.getSelectedId);
 
-  constructor(
-    private store: Store<fromCustomer.CustomerPartialState>,
-    @Inject(MepLicenseConfig) private config: MepLicenseConfig
-  ) { }
+  constructor(private store: Store<fromCustomer.CustomerPartialState>) {}
 
-  loadAll() {
-    this.store.dispatch(
-      CustomerActions.LoadCustomer()
-    );
+  loadCustomers() {
+    this.store.dispatch(CustomerActions.LoadCustomers());
+  }
+
+  loadCustomersToSelect() {
+    this.store.dispatch(CustomerActions.LoadCustomersToSelect());
   }
 
   selectCustomer(customerId: string, licenseType: LicenseType) {
