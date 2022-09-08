@@ -1,20 +1,17 @@
+using hcui_e2e.Helpers.Takeoff;
 using hcui_e2e.Pages.FavoritesLists;
-using MEP.automation.project.Pages;
+using hcui_e2e.Pages.Takeoff;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using Newtonsoft.Json;
+using OpenQA.Selenium;
+using Shouldly;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using Shouldly;
-using System.Threading;
-using TechTalk.SpecFlow;
-using OpenQA.Selenium;
-using OpenQA.Selenium.Interactions;
 using System.Linq;
-using System.Collections;
-using hcui_e2e.Pages.Takeoff;
-using MEP.automation.core.Values;
-using hcui_e2e.Helpers.Takeoff;
+using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Helpers.FavoritesLists
 {
@@ -37,16 +34,17 @@ namespace hcui_e2e.Helpers.FavoritesLists
       favoritesListsPage = new FavoritesListsPage(_webDriverManager);
       addItemsPage = new AddItemsPage(_webDriverManager);
     }
+
     public void CreateFavoritesList(string regionIndustry, string FavoritesListName)
     {
-
       NavigateToFavoritesHelper();
-
+      favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       favoritesListsPage.ClickCreateListButton();
+      favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       favoritesListsPage.WaitForFavoritesNameInputToBeVisible();
       favoritesListsPage.EnterName(FavoritesListName);
       favoritesListsPage.ClickIndustySelect();
-      if (regionIndustry == "CHMech" || regionIndustry == "CAMech" || regionIndustry == "USMech" || regionIndustry == "UKMech ")
+      if (regionIndustry == "CHMech" || regionIndustry == "CAMech" || regionIndustry == "USMech" || regionIndustry == "UKMech")
       {
         favoritesListsPage.SelectIndustry("Mechanical");
       }
@@ -54,24 +52,22 @@ namespace hcui_e2e.Helpers.FavoritesLists
       {
         favoritesListsPage.SelectIndustry("Electrical");
       }
+
       if (regionIndustry == "CHMech" || regionIndustry == "CHElec")
       {
         favoritesListsPage.SelectContentLanguage("French (Switzerland)");
       }
       favoritesListsPage.ClickCreateButton();
+      favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
     }
 
     public bool CheckFavoritesListCreated(string regionIndustry, string favoritesListName)
     {
       NavigateToFavoritesHelper();
-
+      favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       var count = favoritesListsPage.CountNameDisplayed();
       string industry;
-
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-
-
-      if (regionIndustry == "CHMech" || regionIndustry == "CAMech" || regionIndustry == "USMech" || regionIndustry == "UKMech ")
+      if (regionIndustry == "CHMech" || regionIndustry == "CAMech" || regionIndustry == "USMech" || regionIndustry == "UKMech")
       {
         industry = "Mechanical";
       }
@@ -79,13 +75,10 @@ namespace hcui_e2e.Helpers.FavoritesLists
       {
         industry = "Electrical";
       }
-
-      Thread.Sleep(500);
-
       for (int i = 0; i < count; i++)
       {
         favoritesListsPage.ClickNameDisplayed(i);
-
+        favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
         try
         {
           favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesListName);
@@ -94,27 +87,19 @@ namespace hcui_e2e.Helpers.FavoritesLists
         }
         catch (System.Exception)
         {
-
           continue;
         }
       }
       return false;
-
     }
+
     public void DeleteAFavoritesList(string favoritesLstName)
     {
       NavigateToFavoritesHelper();
-
       var count = favoritesListsPage.CountNameDisplayed();
-
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-
-      Thread.Sleep(500);
-
       for (int i = 0; i < count; i++)
       {
         favoritesListsPage.ClickNameDisplayed(i);
-
         try
         {
           favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesLstName);
@@ -129,26 +114,16 @@ namespace hcui_e2e.Helpers.FavoritesLists
       }
     }
 
-
     public void FindAFavoritesList(string favoritesListName)
     {
       NavigateToFavoritesHelper();
-
       var count = favoritesListsPage.CountNameDisplayed();
-      bool listFound = false;
-
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-
-      Thread.Sleep(500);
-
       for (int i = 0; i < count; i++)
       {
         favoritesListsPage.ClickNameDisplayed(i);
-
         try
         {
           favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesListName);
-          listFound = true;
           break;
         }
         catch (System.Exception)
@@ -156,26 +131,17 @@ namespace hcui_e2e.Helpers.FavoritesLists
           continue;
         }
       }
-      if (listFound == true)
-      {
-      }
     }
 
     public void CheckFavoritesListDeleted(string favoritesListName)
     {
       NavigateToFavoritesHelper();
-
+      favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       var count = favoritesListsPage.CountNameDisplayed();
       bool listDeleted = true;
-
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-
-      Thread.Sleep(500);
-
       for (int i = 0; i < count; i++)
       {
         favoritesListsPage.ClickNameDisplayed(i);
-
         try
         {
           favoritesListsPage.ClickDeleteButton();
@@ -189,8 +155,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
           continue;
         }
       }
-
-      _ = Equals(listDeleted, true);
+      Equals(listDeleted, true);
     }
 
 
@@ -198,19 +163,14 @@ namespace hcui_e2e.Helpers.FavoritesLists
     public void DeleteAllFavoritesLists()
     {
       NavigateToFavoritesHelper();
-
+      favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       var count = favoritesListsPage.CountNameDisplayed();
-
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-      Thread.Sleep(500);
-
       for (int i = 0; i < count; i++)
       {
-        Thread.Sleep(100);
         favoritesListsPage.WaitForNameToExist();
         favoritesListsPage.WaitForNameToBeClickable(i);
         favoritesListsPage.ClickNameDisplayed(i);
-
+        favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
         try
         {
           favoritesListsPage.ClickDeleteButton();
@@ -228,22 +188,16 @@ namespace hcui_e2e.Helpers.FavoritesLists
       }
     }
 
-
     public void EditAFavoritesList(string favoritesListName, string favoritesListNameEdited)
     {
       NavigateToFavoritesHelper();
-
+      favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       var count = favoritesListsPage.CountNameDisplayed();
       bool listFound = false;
-
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-
-      Thread.Sleep(500);
-
       for (int i = 0; i < count; i++)
       {
         favoritesListsPage.ClickNameDisplayed(i);
-
+        favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
         try
         {
           favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesListName);
@@ -255,31 +209,28 @@ namespace hcui_e2e.Helpers.FavoritesLists
           continue;
         }
       }
+
       if (listFound == true)
       {
         favoritesListsPage.ClickEditButton();
+        favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
         favoritesListsPage.ClearName();
         favoritesListsPage.EnterName(favoritesListNameEdited);
         favoritesListsPage.ClickSaveButton();
+        favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       }
     }
 
     public bool CheckFavoritesListEdited(string favoritesListNameEdited)
     {
       NavigateToFavoritesHelper();
-
+      favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       var count = favoritesListsPage.CountNameDisplayed();
       bool listEdited = false;
-
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-
-      Thread.Sleep(500);
-
       for (int i = 0; i < count; i++)
       {
         favoritesListsPage.ClickNameDisplayed(i);
         listEdited = true;
-
         try
         {
           favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesListNameEdited);
@@ -292,7 +243,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
           continue;
         }
       }
-      return _ = Equals(listEdited, true);
+      return Equals(listEdited, true);
     }
 
     public void CheckNoItemsMessage()
@@ -301,60 +252,49 @@ namespace hcui_e2e.Helpers.FavoritesLists
       favoritesListsPage.NoItemsMessageValue().ShouldBe("There are no items here! Click \"Add Item\" to add your first item to this list.");
     }
 
-
     public void AddItemsToAFavoritesList(string regionIndustry)
     {
       SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[GetRegionIndex(regionIndustry)];
-
       favoritesListsPage.ClickAddItemsButton();
+      favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       favoritesListsPage.WaitForClosePanelToBeVisible();
       favoritesListsPage.WaitForContentSourcesToBeVisible();
       addItemsPage.WaitForBeginYourSearchIconToBeVisible();
       addItemsPage.WaitForContentSourcesToBeVisible();
       addItemsPage.ClickContentSourcesDropdownArrow();
-      addItemsPage.SelectContentSource("Item Library");
-      addItemsPage.EnterItemSearchText(searchItem.SearchKey);
-      addItemsPage.ClickSearchButton();
-      addItemsPage.WaitForSpinnerIconToBeInvisible();
-      addItemsPage.ClickContentSourcesDropdownArrow();
       addItemsPage.SelectContentSource(searchItem.ItemSource);
+      addItemsPage.WaitForSpinnerIconToBeInvisible();
       addItemsPage.EnterItemSearchText(searchItem.SearchKey);
-      addItemsPage.ClickSearchTextBox();
       addItemsPage.ClickSearchButton();
       addItemsPage.WaitForSpinnerIconToBeInvisible();
-      addItemsPage.ClickSearchButton();
-      addItemsPage.WaitForSpinnerIconToBeInvisible();
-
       if (regionIndustry == "USElec")
       {
-        addItemsPage.ClickUSListAt(0);
+        addItemsPage.WaitForUSCatalogNumberToBeVisible();
+        addItemsPage.ClickUSListAt(searchItem.CatalogNumber);
       }
       else if (regionIndustry == "CAElec")
       {
-        addItemsPage.ClickCAListAt(0);
+        addItemsPage.WaitForCanCatalogNumberToBeVisible();
+        addItemsPage.ClickCAListAt(searchItem.CatalogNumber);
       }
       else
       {
-        addItemsPage.ClickListAt(0);
+        addItemsPage.WaitForCatalogNumberToBeVisible();
+        addItemsPage.ClickListAt(searchItem.CatalogNumber);
       }
-
-
+      addItemsPage.WaitForAddToListButtonDisabledToBeInvisible();
       addItemsPage.ClickAddToListButton();
+      addItemsPage.WaitForToastMessageToBeVisible();
+      addItemsPage.WaitForToastMessageToNotBeVisible();
       addItemsPage.clickCloseIcon();
     }
 
     public void DeleteItemsFromAFavoritesList(string regionIndustry)
     {
-      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[GetRegionIndex(regionIndustry)];
-
       favoritesListsPage.WaitCatalogNumberExists();
       favoritesListsPage.ClickFavoriteItemAt(0);
-      Thread.Sleep(100);
       favoritesListsPage.ClickDeleteButton();
-
     }
-
-
 
     public int GetRegionIndex(string regionIndustry)
     {
@@ -377,30 +317,20 @@ namespace hcui_e2e.Helpers.FavoritesLists
         default:
           return 7;
       }
-
     }
+
     public void SelectAFavoritesList(string favoritesListName)
     {
       NavigateToFavoritesHelper();
-
+      favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       var count = favoritesListsPage.CountNameDisplayed();
-      bool listFound = false;
-
-      Actions actions = new Actions(_webDriverManager.WebDriver);
-
-      Thread.Sleep(500);
-
       for (int i = 0; i < count; i++)
       {
-        Thread.Sleep(500);
         favoritesListsPage.ClickNameDisplayed(i);
-
         try
         {
           favoritesListsPage.NameDisplayedValue().ShouldBe(favoritesListName);
-          listFound = true;
           favoritesListsPage.DoubleClickListAt(i);
-
           break;
         }
         catch (System.Exception)
@@ -408,29 +338,22 @@ namespace hcui_e2e.Helpers.FavoritesLists
           continue;
         }
       }
-
-      if (listFound == true)
-      {
-      }
     }
-
 
     private void NavigateToFavoritesHelper()
     {
       favoritesListsPage.WaitForMyContentToBeVisible();
       favoritesListsPage.ClickMenuMyContent();
+      favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       waitHelper.WaitUntilUrlContains("mycontent");
       favoritesListsPage.WaitForMyContentToBeVisible();
       favoritesListsPage.WaitForFavoritesListToExist();
       favoritesListsPage.WaitForFavoritesListsToBeVisible();
       favoritesListsPage.WaitForFavoritesListsToBeDisplayed();
-      Thread.Sleep(500);
       favoritesListsPage.ClickFavoritesListsLink();
       waitHelper.WaitUntilUrlContains("favorites");
       favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       favoritesListsPage.WaitForHeaderNameToBeVisible();
     }
-
   }
-
 }

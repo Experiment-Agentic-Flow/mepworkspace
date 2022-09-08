@@ -6,8 +6,6 @@ using Newtonsoft.Json;
 using Shouldly;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Threading;
 using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Steps.FavoritesListsSteps
@@ -21,7 +19,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     private FavoritesListsHelper _favoritesListsSetup;
     public string favoritesListName = "TestFirstListName";
     public string favoritesListNameEdited = "TestFirstListNameEdited";
-
 
     public FavoritesListsSteps(WebDriverManager webDriverManager, FavoritesListsHelper favoritesListsHelper, FavoritesListsPage favoritesListsPage, ScenarioContext scenarioContext)
     {
@@ -37,7 +34,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
-
     }
 
     [Then(@"the favorites list is created")]
@@ -70,7 +66,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void ThenAllTheFavoritesListsAreDeleted()
     {
       _favoritesListsHelper.CheckFavoritesListDeleted(favoritesListName);
-
     }
 
     [When(@"the estimator searches for a Favorites List")]
@@ -112,7 +107,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void ThenTheItemsAreAddedToTheFavoritesList()
     {
       SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[_favoritesListsHelper.GetRegionIndex(_favoritesListsSetup.ScenarioRegionIndustry)];
-      Thread.Sleep(3000);
+      _favoritesListsPage.WaitForSpinnerIconToBeInvisible();
       _favoritesListsPage.ClickFirstInFavoritesList();
       _favoritesListsPage.CatalogNumberDisplayed(0).ShouldBe(searchItem.CatalogNumber);
       _favoritesListsPage.DescriptionDisplayed(0).ShouldBe(searchItem.SearchKey);
@@ -120,34 +115,34 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsPage.ItemTypeDisplayed(0).ShouldBe(searchItem.ItemType);
       _favoritesListsPage.ManufacturerDisplayed(0).ShouldBe(searchItem.Manufacturer);
       _favoritesListsPage.SourceDisplayed(0).ShouldBe(searchItem.ItemSource);
-
     }
 
     [Given(@"the estimator adds items to a Favorites List")]
     public void GivenTheEstimatorAddsItemsToAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
+      _favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
+      _favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       _favoritesListsHelper.SelectAFavoritesList(favoritesListName);
+      _favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       _favoritesListsHelper.AddItemsToAFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry);
+      _favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       _favoritesListsPage.ClickFavoritesListsLink();
     }
 
     [When(@"the estimator deletes items from a Favorites List")]
     public void WhenTheEstimatorDeletesItemsFromAFavoritesList()
-    {
-    
+    {    
       _favoritesListsHelper.SelectAFavoritesList(favoritesListName);
-      
+      _favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
       _favoritesListsHelper.DeleteItemsFromAFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry);
     }
 
     [Then(@"the items are deleted from the Favorites List")]
     public void ThenTheItemsAreDeletedFromTheFavoritesList()
     {
-      _favoritesListsHelper.CheckNoItemsMessage();
-     
+      _favoritesListsHelper.CheckNoItemsMessage();     
     }
-
   }
 }
