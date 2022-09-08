@@ -94,12 +94,12 @@ namespace hcui_e2e.Pages.Summary
     public string TotalPriceOnFooter()
     {
       return this._totalPriceOnFooter.Text.Substring(1);
-      
+
     }
 
     public string TotalLaborOnFooter()
     {
-      
+
       return this._totalLaborOnFooter.Text;
     }
     public string GetExpectedCellValue(string scenarioRegionIndustry, string summaryData, SummaryGridColumns column)

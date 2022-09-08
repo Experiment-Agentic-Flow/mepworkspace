@@ -14,9 +14,9 @@ using Xunit;
 
 namespace hcui_e2e.Steps.SummarySteps
 {
-    [Binding]
-    public class EditItemLaborSteps
-    {
+  [Binding]
+  public class EditItemLaborSteps
+  {
     private AuditTrailPage _auditTrailPage;
     private CustomItemHelper _customItemHelper;
     private ScenarioContext _scenarioContext;
@@ -40,8 +40,8 @@ namespace hcui_e2e.Steps.SummarySteps
     }
 
     [When(@"the estimator edits labor for the item")]
-        public void WhenTheEstimatorEditsLaborForTheItem()
-        {
+    public void WhenTheEstimatorEditsLaborForTheItem()
+    {
       _summaryPage.EnterNewValueInGridCell(_scenarioRegionIndustry, summaryData, 0, SummaryGridColumns.labor);
     }
 
@@ -60,14 +60,14 @@ namespace hcui_e2e.Steps.SummarySteps
 
 
     [Then(@"the total labor for the item is correct")]
-        public void ThenTheTotalLaborForTheItemIsCorrect()
-        {
+    public void ThenTheTotalLaborForTheItemIsCorrect()
+    {
       Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalLabor), _summaryPage.GetGridCellValue(0, SummaryGridColumns.laborTotal));
     }
 
     [Then(@"the total labor on the footer of the page is correct")]
-        public void ThenTheTotalLaborOnTheFooterOfThePageIsCorrect()
-        {
+    public void ThenTheTotalLaborOnTheFooterOfThePageIsCorrect()
+    {
       Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalLaborOnFooter), _summaryPage.TotalLaborOnFooter());
 
     }
