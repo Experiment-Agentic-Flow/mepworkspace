@@ -89,7 +89,7 @@ describe('MyOrdersComponent', () => {
 
       fixture = TestBed.createComponent(MyOrdersComponent);
       const component = fixture.componentInstance;
-      component['getOrders']();
+      component.getOrders();
 
       expect(component.orders).toEqual(orderViews);
     });

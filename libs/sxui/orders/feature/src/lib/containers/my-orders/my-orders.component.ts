@@ -22,7 +22,7 @@ export class MyOrdersComponent implements OnInit, OnDestroy, AfterContentChecked
     this.getOrders();
   }
 
-  private getOrders() {
+  getOrders() {
     this.ordersFacade.orders$.pipe(takeUntil(this.unsubscribe)).subscribe((orders) => {
       this.orders = [...orders];
     });

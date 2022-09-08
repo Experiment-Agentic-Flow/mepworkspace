@@ -74,7 +74,8 @@ export class OrderListGridColumnDefinition {
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOrderAmount`),
       dataField: 'totalOrderCost',
-      name: 'totalOrderAmount'
+      name: 'totalOrderAmount',
+      format: 'currency'
     });
   }
 

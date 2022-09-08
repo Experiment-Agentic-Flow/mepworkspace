@@ -32,7 +32,7 @@ export class OrderListGridConfig {
 
   private getPagingConfig() {
     return {
-      enable: true,
+      enabled: true,
       pageIndex: 0,
       pageSize: this.allowedPageSizes[0]
     }
