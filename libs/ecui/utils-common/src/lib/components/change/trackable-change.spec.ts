@@ -4,21 +4,21 @@ import { TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeU
 describe('TrackableChange', () => {
 
   it('TrackableChangeUpdate', () => {
-    let subject = new TrackableChangeUpdate("1", "item", "code");
+    let subject = new TrackableChangeUpdate("1", "1", "item", "code");
     expect(subject.changeType).toBe(ChangeType.Update);
     expect(Object.keys(subject.toValues).length).toBe(0);
-    subject = new TrackableChangeUpdate("1", "item", "code", "a", "b");
+    subject = new TrackableChangeUpdate("1", "1", "item", "code", "a", "b");
     expect(Object.keys(subject.toValues).length).toBe(1);
-    subject = new TrackableChangeUpdate("1", "item", "code", "a", "a");
+    subject = new TrackableChangeUpdate("1", "1", "item", "code", "a", "a");
     expect(Object.keys(subject.toValues).length).toBe(0);
   });
 
   it('combine', () => {
-    let subject = new TrackableChangeUpdate("1", "item", "code");
+    let subject = new TrackableChangeUpdate("1", "1", "item", "code");
     subject.addFieldChange("code", "a", "b");
     expect(Object.keys(subject.toValues).length).toBe(1);
 
-    let subject1 = new TrackableChangeUpdate("1", "item", "code1");
+    let subject1 = new TrackableChangeUpdate("1", "1", "item", "code1");
     subject1.addFieldChange("code1", "c", "d");
 
     subject.combine(subject1);
@@ -55,7 +55,7 @@ describe('TrackableChange', () => {
   });
 
   it('Coverage', () => {
-    const subject = new TrackableChangeUpdate('id', 'typeId', '');
+    const subject = new TrackableChangeUpdate("id", 'id', 'typeId', '');
     expect(subject.baseChangeFieldName).toBeDefined();
 
     subject.addFieldChange('code1', undefined, 'a');

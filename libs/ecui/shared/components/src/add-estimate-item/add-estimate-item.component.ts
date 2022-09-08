@@ -723,7 +723,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.wbses = [];
     this.flatWbses = [];
 
-    if (wbsHierarchyId) {
+    if (wbsHierarchyId !== this.noneWbsId) {
       const wbsHierarchy = this.wbsHierarchiesAndNone.find((wh) => wh.id === wbsHierarchyId);
       if (wbsHierarchy) {
         const selectedWbsTypes = wbsHierarchy.wbsTypes;//this.allWbsTypes.filter(wt => wt.rootWorkBreakDownTypeId == wbsType.rootWorkBreakDownTypeId);
@@ -733,9 +733,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         });
         this.organizeByWbsSetSelectedWbsTypes(selectedWbsTypes);
         this.subjectCount.next(++this.count);
-      } else {
-        this.filterCostLibraryItemsOrAssemblies();
       }
+    } else {
+      this.filterCostLibraryItemsOrAssemblies();
     }
 
     // write out the change to this.selectedWbsHierarchyId

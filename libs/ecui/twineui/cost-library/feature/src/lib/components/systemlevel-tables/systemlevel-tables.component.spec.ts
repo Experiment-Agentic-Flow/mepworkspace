@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { SystemlevelTablesComponent, LibraryType, LibraryElement } from './systemlevel-tables.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -20,6 +20,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { WbsComponent } from 'libs/ecui/twineui/work-breakdown-structures/feature/src/lib/containers/wbs/wbs.component';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
@@ -50,6 +51,11 @@ const costLibraryServiceStub = <any>{
   checkWbsTypeIsInUse() { return of([]); },
   checkWbsTypeIsInUseAndOnline() { return of([]); }
 }
+
+const licenseFacadeStub = {
+  get featureFlagData$() { return of({ Twine_WIP: true }) },
+  get flagsLoaded$() { return of(true) }
+};
 
 //TODO: Random build failure issue
 describe('SystemlevelTablesComponent', () => {
@@ -142,7 +148,7 @@ describe('SystemlevelTablesComponent', () => {
       ]
     }
   ]
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [
         SystemlevelTablesComponent,
@@ -170,6 +176,7 @@ describe('SystemlevelTablesComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } }]
     }).compileComponents();
