@@ -189,9 +189,6 @@ export class EntityDetailsComponent implements OnInit {
    * Instantiates web 3D viewer
    */
   private instantiateWeb3DViewer() {
-    // we disable console logs, when we make a new istance of plugin, as we don't want any logs from that package
-    const consoleLog = console.log;
-    console.log = () => {};
     const settings = {
       background: {
         topColor: new Color(0xffeeeeee),
@@ -211,8 +208,6 @@ export class EntityDetailsComponent implements OnInit {
 
     viewer.addPlugin(new TrimbimPlugin({ workerUrl: '/dist/workers/' }));
 
-    // we enable consolelog once again
-    console.log = consoleLog;
 
     this.viewer = viewer;
   }
