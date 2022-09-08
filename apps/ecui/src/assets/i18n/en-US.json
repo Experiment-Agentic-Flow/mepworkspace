@@ -786,7 +786,7 @@
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "Quantity Result",
         "okButton": "Ok",
-        "2DTakeoff": "2D Takeoff"
+        "Takeoff2D": "2D Takeoff"
       },
   "insertColumns": {
     "title": "Select Fields to Insert",
@@ -1012,7 +1012,7 @@
       "deletedItemPopup":{
        "deletedItemMessage":"The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
       },
-      "2DTakeoffPopup":{
+      "Takeoff2DPopup":{
         "title": "2D Takeoff Variable & Tool",
         "popupDescription": "Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
         "rememberCheckBoxDescription": "Remember My Choice For This Item",
@@ -1191,6 +1191,7 @@
       "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
       "takeoffQuantityMultiplier": "Takeoff Multiplier",
       "takeoffUnit": "Takeoff Unit",
+      "keyQuantityType": "Key Quantity Type",      
       "isTaxable": "Taxable",
       "description": "Description",
       "code": "Code",

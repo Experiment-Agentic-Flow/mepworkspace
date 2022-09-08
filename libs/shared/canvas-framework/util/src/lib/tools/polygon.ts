@@ -1,4 +1,5 @@
-import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -32,7 +33,8 @@ export default class PolygonTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return super.isActive() && (
+    return (
+      super.isActive() &&
       ActiveTool.tool &&
       (ActiveTool.tool.name === GROUP_TYPE.connectedPolygon || ActiveTool.tool.name === GROUP_TYPE.areaAnnotation)
     );

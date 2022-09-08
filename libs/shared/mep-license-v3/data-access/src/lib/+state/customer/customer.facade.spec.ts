@@ -26,14 +26,19 @@ describe('CustomerFacade', () => {
   let configStub: MepLicenseConfig;
 
   beforeEach(() => {
-    createCustomer = (id: string, name = '', licenseType: LicenseType = LicenseType.EmsNamed, sku: string): Customer => ({
+    createCustomer = (
+      id: string,
+      name = '',
+      licenseType: LicenseType = LicenseType.EmsNamed,
+      sku: string
+    ): Customer => ({
       accountId: id,
       accountName: name || `name-${id}`,
       licenseType: licenseType,
       ebsAccountNumber: '',
       sku: sku,
       expiration: null,
-      uuid: ''
+      uuid: '',
     });
 
     configStub = <any>{
@@ -67,7 +72,7 @@ describe('CustomerFacade', () => {
       return EMPTY;
     });
 
-    facade = new CustomerFacade(store, configStub);
+    facade = new CustomerFacade(store);
     expect(facade.allCustomer$).toBeDefined();
 
     const emits = [];
@@ -79,15 +84,24 @@ describe('CustomerFacade', () => {
     expect(emits.length).toEqual(1);
   });
 
-  it('loadAll() should dispatch a LoadCustomer action when the loadAll method is called', () => {
+  it('loadCustomers() should dispatch a LoadCustomers', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-    facade = new CustomerFacade(store, configStub);
-    facade.loadAll();
-
+    facade = new CustomerFacade(store);
+    facade.loadCustomers();
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(CustomerActions.LoadCustomer());
+    expect(action).toEqual(CustomerActions.LoadCustomers());
+  });
+
+  it('loadCustomersToSelect() should dispatch a LoadCustomersToSelect', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade = new CustomerFacade(store);
+    facade.loadCustomersToSelect();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(CustomerActions.LoadCustomersToSelect());
   });
 
   it('selectCustomer() should dispatch a loadLicense action', () => {
@@ -95,10 +109,10 @@ describe('CustomerFacade', () => {
     const customerId = 'CUSTOMER_ID_1';
     const licenseType = 1;
 
-    facade = new CustomerFacade(store, configStub);
+    facade = new CustomerFacade(store);
     facade.selectCustomer(customerId, licenseType);
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(LicenseActions.loadLicense({ customerId ,licenseType}));
+    expect(action).toEqual(LicenseActions.loadLicense({ customerId, licenseType }));
   });
 });

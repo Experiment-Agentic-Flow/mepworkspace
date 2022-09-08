@@ -5,6 +5,7 @@ import { environment as prodEnvironment } from './environment.prod';
 
 export const environment: IEnvironment = {
   ...prodEnvironment,
+  applicationHome: 'projects',
   applicationId: 'mep',
   production: true,
   type: 'prod',
