@@ -7,7 +7,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { of, EMPTY } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 describe('ItemManagerStateService', () => {
   const mepAuthenticateFacadeStub = <any>{ token$: EMPTY };
