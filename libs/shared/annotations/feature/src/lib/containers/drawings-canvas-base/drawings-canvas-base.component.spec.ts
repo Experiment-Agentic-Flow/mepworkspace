@@ -318,6 +318,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.currentAnnotation$ = of();
     annotationsFacade.activeCanvasCommand$ = of();
     annotationsFacade.isAnnotationScaleUpdated$ = of();
+    annotationsFacade.showRenameCurrentDrawingForm$ = of();
 
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = of([
@@ -1319,6 +1320,18 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onToolSelected(dummyCanvasCommand);
 
         expect(component.canvasToolbar.openLayerSelector).toHaveBeenCalledTimes(1);
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      it(`should call toggleRenameCurrentDrawingWindow when the command is renameCurrentDrawing`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.renameCurrentDrawing,
+        };
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
     });
@@ -4794,6 +4807,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
         });
+      });
+    });
+  });
+
+  describe('showRenameCurrentDrawingForm', () => {
+    [true, false].forEach((value) => {
+      it(`should set the showRenameCurrentDrawingForm to ${value} when state is ${value}`, () => {
+        annotationsFacade.showRenameCurrentDrawingForm$ = of(value);
+        component.startSubscriptions();
+        expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
     });
   });
