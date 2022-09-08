@@ -52,6 +52,29 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         this.viewerParent.nativeElement.appendChild(this.viewer);
       }
     });
+    this.assetManager.subscribeItemInserted();
+    this.assetManager.subscribeItemDeleted();
+    this.assetManager.addedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
+      const assemblyItem: AssemblyItem = {
+        id: item.id,
+        topazId: item.topazId, 
+        //TODO: should be creator       
+        quantity: item.metadata.get('quantity'),
+        //TODO: should be taken for topaz
+        itemDescription: item.name,
+        size: item.metadata.get('size')?.toString(),
+        base: item.metadata.get('base'),
+        price: Number(item.metadata.get('price')),
+        labor: Number(item.metadata.get('labor')),
+        priceLaborUnit: Number(item.metadata.get('priceLaborUnit')),
+      };
+      this.assembliesFacade.addAssemblyItemSuccess(assemblyItem);
+    });
+
+    this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((id) => {
+      this.assembliesFacade.deleteAssemblyItemSuccess(id);
+    });
+
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
@@ -106,6 +129,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.assetManager.clearInMemoryDatabase();
     this.unsubscribe$.next();
   }
 }

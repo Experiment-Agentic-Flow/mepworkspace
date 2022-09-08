@@ -17,7 +17,6 @@ export class AnnotationMergeProcessor {
   subscription;
   listenerDeregisterers = [];
   pendingSelection;
-  private _mergedAnnotationId = '';
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -27,14 +26,6 @@ export class AnnotationMergeProcessor {
     private translocoService: TranslocoService,
     private utilities: Utilities
   ) {}
-
-  getMergedAnnotationId() {
-    return this._mergedAnnotationId;
-  }
-
-  clearMergedAnnotationId() {
-    this._mergedAnnotationId = '';
-  }
 
   startMerge(firstItemSelection) {
     this.subscription = this.pendingSelectionManager.annotationsSelected$.subscribe((selections) => {
@@ -167,7 +158,6 @@ export class AnnotationMergeProcessor {
         context: null,
         actionType: ActionType.merge,
       });
-      this._mergedAnnotationId = lastPointOfStartGroup.id;
     }
   }
 }
