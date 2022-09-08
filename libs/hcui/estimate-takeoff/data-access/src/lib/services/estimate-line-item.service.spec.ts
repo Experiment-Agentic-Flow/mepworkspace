@@ -9,8 +9,8 @@ import {
   Catalog,
   ContentItem,
   ItemMeasureType,
-  EstimateLineItemCreationConfig,
 } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItemCreationConfig } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
@@ -24,7 +24,6 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { using } from 'jasmine-test-cases';
 import { AssemblyCalculationService } from './assembly-calculation.service';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateLineItemService', () => {
@@ -1230,39 +1229,5 @@ describe('EstimateLineItemService', () => {
       expect(estimateLineItem).toEqual(jasmine.objectContaining(expectedEstimateLineItem));
       expect(mockCreationConfig.contentProvider.getContentDetails).toHaveBeenCalledWith(mockCreationConfig.itemId);
     });
-  });
-
-  it('should saveTakeoff to save the EstimateLineItem with annotations', () => {
-    const lineItems: EstimateLineItem[] = [
-      <EstimateLineItem>{
-        id: '100',
-        estimateId: '1888',
-      },
-      <EstimateLineItem>{
-        id: '200',
-        estimateId: '1888',
-      },
-    ];
-
-    const annotation = {
-      drawingId: 'drawingId',
-      estimateId: 'estimateId',
-      annotations: [],
-    } as AnnotationGroup;
-
-    const config = TestBed.inject(EstimateTakeoffConfig);
-    config.takeoffOrchestratorURI = 'http://estimatelineitem.service';
-
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    subject.saveTakeoff(lineItems, annotation).subscribe();
-
-    const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI);
-    expect(requestResult.request.method).toEqual('POST');
-
-    expect(requestResult.request.body.correlationId).toBeDefined();
-    expect(requestResult.request.body.estimateLineItemViews).toEqual(lineItems);
-    expect(requestResult.request.body.annotationDomain).toEqual(annotation);
   });
 });

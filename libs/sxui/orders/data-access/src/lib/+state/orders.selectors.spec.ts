@@ -40,6 +40,7 @@ describe('Orders Selectors', () => {
         contactEmails: ['contact-email-1'],
         id: 'id-1',
         internalNotes: 'internal-notes-1',
+        isDigital: false,
         isEmailToSupplier: false,
         projectName: 'project-name-1',
         purchaseOrderNo: 'purchase-order-no-1',
@@ -50,7 +51,7 @@ describe('Orders Selectors', () => {
         totalOrderCost: 1000,
         totalOrderQuantity: 10,
       };
-      
+
       storeState = {
         orders: {
           ...storeState.orders,
@@ -82,7 +83,7 @@ describe('Orders Selectors', () => {
           uom: 1,
         },
       ];
-      
+
       storeState = {
         orders: {
           ...storeState.orders,
