@@ -21,7 +21,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
-import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
+import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/estimating/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -241,22 +241,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           });
         }
 
-        if (propName === 'activeAnnotations' && !changedProp.isFirstChange() && changedProp.currentValue !== null) {
-          if (JSON.stringify(changedProp.previousValue) !== JSON.stringify(changedProp.currentValue)) {
-            // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
-            const selectedId = this.canvasManager.getMergedAnnotationId();
-            const clearSelection = !selectedId;
-
-            this.canvasManager.loadAnnotations(changedProp.currentValue, selectedId);
+        if (propName === 'activeAnnotations') {
+          this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+            this.canvasManager.loadAnnotations(changedProp.currentValue);
             this.refreshLegend();
-            if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length && clearSelection) {
-              // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
-              this.canvasManager.clearSelection();
-            }
-
-            //Make sure that only selected after a merge
-            this.canvasManager.clearMergedAnnotationId();
-          }
+          });
         }
 
         if (propName === 'runValid') {

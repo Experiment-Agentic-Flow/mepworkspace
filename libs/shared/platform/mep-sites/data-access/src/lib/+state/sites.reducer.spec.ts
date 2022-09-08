@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
-import { Site } from '@hcworkspace/data-models/estimate-models';
-import { closePanel, deleteSiteSuccess, SitesActionTypes } from './sites.actions';
+import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
+import { deleteSiteSuccess, SitesActionTypes } from './sites.actions';
 import { SitesState, sitesReducer } from './sites.reducer';
 
 describe('Sites Reducer', () => {

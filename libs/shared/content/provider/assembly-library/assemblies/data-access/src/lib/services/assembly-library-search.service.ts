@@ -1,12 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
-import { SearchResponse, LengthCountAssemblyDetail, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { take, concatMap, map, switchMap } from 'rxjs/operators';
-import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { LengthCountAssemblyDetail, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
+import { map, switchMap } from 'rxjs/operators';
 import { AssemblyLibrarySearchResponse } from '../models/AssemblyLibrarySearchResponse';
-import { DiscoveryItemViewModel, DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 @Injectable({
   providedIn: 'root',
 })

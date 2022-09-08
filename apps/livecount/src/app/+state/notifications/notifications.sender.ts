@@ -43,12 +43,17 @@ export class NotificationsSender implements OnDestroy {
         });
     });
 
-    this.drawingsFacade.selectedId$.pipe(takeUntil(this.unsubscribe)).subscribe((drawingId) => {
-      sendMessageCallback({
-        action: NOTIFICATION_COMMANDS.setDrawingActive,
-        actionParams: { drawingId },
+    this.drawingsFacade.selectedId$
+      .pipe(
+        filter((drawingId) => Boolean(drawingId)),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((drawingId) => {
+        sendMessageCallback({
+          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          actionParams: { drawingId },
+        });
       });
-    });
 
     this.activeCanvasService.cancelRun$.pipe(takeUntil(this.unsubscribe)).subscribe((isExternal) => {
       if (!isExternal) {
@@ -110,7 +115,7 @@ export class NotificationsSender implements OnDestroy {
                 segmentCount: qty.countedSegments,
                 length: qty.countedLength,
                 uom: uom,
-                area: 0,
+                area: qty.totalArea,
               };
             });
 

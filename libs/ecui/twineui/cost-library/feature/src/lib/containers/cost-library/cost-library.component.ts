@@ -374,7 +374,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           });
 
           const af = this.costLibraryItemsImportOptions.availableFieldDisplayNames = [];
-          const afi = this.costLibraryItemsImportOptions.availableFieldnames = [];
+          const afi = this.costLibraryItemsImportOptions.availableFieldNames = [];
 
           orderedFieldInfos.forEach(ofi => {
             af.push(ofi.fieldDisplayName);
@@ -642,15 +642,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       return;
 
     const mappedFieldnames = [];
-    for (let ix = 0; ix < options.mappedFields.length; ix++) {
-      const mf = options.mappedFields[ix];
+    for (let ix = 0; ix < options.mappedFieldNames.length; ix++) {
+      const mf = options.mappedFieldNames[ix];
       let ixdisplay = -1;
       if (mf) {
         ixdisplay = options.availableFieldDisplayNames.findIndex(fdn => fdn === mf);
       }
 
       if (ixdisplay >= 0) {
-        mappedFieldnames.push(options.availableFieldnames[ixdisplay]);
+        mappedFieldnames.push(options.availableFieldNames[ixdisplay]);
       }
       else {
         mappedFieldnames.push(""); // to maintain column order - this means don't import this column
@@ -1491,16 +1491,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryItemsImportModal.hide();
   }
 
-  onCostLibraryKeyUp(event: KeyboardEvent) {
-    if (event.ctrlKey) {
-      switch (event.key) {
-        case "i":
-          //this.showCostLibraryImportModal();
-          break;
-      }
-    }
-  }
-
   get costLibraryItemsImportModalStyle(): { [key: string]: string } {
     let width = 990;
     let height = 820;
@@ -1551,7 +1541,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           data.forEach((item,i) => {
             if(this.findTextIn(item.code, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
             this.findTextIn(item.description, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
-            this.findTextIn(item.takeoffUnit, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord)) {
+            this.findTextIn(item.takeoffUnit, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+            this.findTextIn(this.getFormulaName(item.formulaId), this.findLogic.value, this.findMatchCase, this.findMatchWholeWord)) {
               this.findResultsIndex.push(i);
             }
             if(this.findResultsIndex.length > 0) {
@@ -1567,6 +1558,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
+  getFormulaName(formulaID): string {
+    let formula = this.library.formulas.find(f=> f.id === formulaID);
+    return formula.name;
+  }
+  
   toggleFind() {
     this.showFind = !this.showFind;
   }
