@@ -40,6 +40,7 @@ apps/hcui/src/app/+state/                                         @@Quantum
 apps/livecount/                                                   @@Panthers
 apps/sxui/                                                        @@Beethoven
 apps/ctui/                                                        @@Beethoven
+libs/ctui/                                                        @@Beethoven
 
 apps/shared-projects-desktop-ui                                   @@Atom
 

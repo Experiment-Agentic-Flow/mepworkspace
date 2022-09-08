@@ -7,6 +7,7 @@
     "contentbrowser": "apps/contentbrowser",
     "contentbrowser-e2e": "apps/contentbrowser-e2e",
     "ctui": "apps/ctui",
+    "ctui-content-providers-feature": "libs/ctui/content-providers/feature",
     "ctui-e2e": "apps/ctui-e2e",
     "ecui": "apps/ecui",
     "ecui-application-settings": "libs/ecui/application-settings",
