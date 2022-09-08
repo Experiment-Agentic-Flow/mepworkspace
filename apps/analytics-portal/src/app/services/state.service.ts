@@ -266,7 +266,7 @@ export class StateService {
 
   public deleteAlert(alert: AlertViewModel){
     let alertList = this.alerts;
-    alertList = alertList.filter((x) =>  x.name !== alert.name);
+    alertList = alertList.filter((x) =>  x.alertDefinitionId !== alert.alertDefinitionId);
     this.setAlerts(alertList);
   }
 

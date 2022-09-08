@@ -1,12 +1,12 @@
 <div class="panel-toolbar" [style.width]="expanded?'175px':'45px'">
     <div class="columnIcon">
         <icon-button [id]="'ptb-chevron'" fontIcon="true" [icon]="expanded? 'chevron_right':'chevron_left'" (onButton)="toolbarClick('toggle')"
-            [title]="expandCollapseTitles[0]" [pressedTitle]="expandCollapseTitles[1]"></icon-button>
+            [title]="expandCollapseTitles[0]" [pressedTitle]="expandCollapseTitles[1]" [squareBackground]="true"></icon-button>
     </div>
 
     <div *ngFor="let item of visibleItems" id="toolbar-icons" class="centerVertical columnIcon" [ngClass]="[item.selected? 'selected': '']"
         (click)="toolbarClick(item.name)" (keyup)="onKeyUpItem($event, item.name)">
-        <icon-button *ngIf="item.icon != 'calculate' && item.icon != 'add_circle' && item.icon != 'alternate'" [id]="'ptb-' + item.name" fontIcon="true" [icon]="item.icon" [disabled]="item.disabled" [title]="item.caption"></icon-button>
+        <icon-button *ngIf="item.icon != 'calculate' && item.icon != 'add_circle' && item.icon != 'alternate'" [id]="'ptb-' + item.name" fontIcon="true" [icon]="item.icon" [disabled]="item.disabled" [title]="item.caption" [squareBackground]="true"></icon-button>
         <div *ngIf="item.icon === 'calculate'" id="takeoffcalculator" class="takeoff-button"  [title]="item.caption" [ngStyle]="{'opacity': item.disabled===true ? '0.15':''}" tabindex="0">
             <mat-icon id="takeoff-calculator-mat-icon" svgIcon="common:takeoffcalculator" inline="true" style="height: 26px; width: 26px; opacity: 0.50"></mat-icon>
         </div>

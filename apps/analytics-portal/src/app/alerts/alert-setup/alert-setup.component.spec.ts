@@ -200,7 +200,34 @@ describe('AlertSetupComponent', () => {
     expect(editSpy).toHaveBeenCalled();
   });
 
-  it('should call navigateToErrorPage if createAlert returns an error', () => {
+  it('should call create on submit when the trigger is daily', () => {
+    component.alertForm.get('triggerSelection').patchValue('Daily');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call create on submit when the trigger is monthly', () => {
+    component.alertForm.get('triggerSelection').patchValue('Monthly');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call create on submit when the trigger is weekly', () => {
+    component.alertForm.get('triggerSelection').patchValue('Weekly');
+    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(createSpy).toHaveBeenCalled();
+  });
+
+  it('should call navigateToErrorPage', () => {
     const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(throwError('error'));
     const errorSpy = spyOn(component.errorService, 'navigateToErrorPage');
 
@@ -578,18 +605,25 @@ describe('AlertSetupComponent', () => {
 
   it('should add more values to catalogNumberBuffer onScroll if end is nearing fetchMore', () => {
     for(let i = 0; i < 100; i++){
+      let commodityName = 'com';
+      if(i > 10 && i < 30) {
+        commodityName = 'com2';
+      }
+      else if(i >= 30){
+        commodityName = 'com3';
+      }
       component.catalogNumberSelect = component.catalogNumberSelect.concat([{
         catalogCode: 'abc' + i.toString,
-        commodity: 'com'
+        commodity: commodityName
       }]);
     }
-    component.buffersize =  10;
+    component.initialBuffer =  10;
     component.fetchMore = 2;
-    component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
+    component.catalogNumberBuffer = component.catalogNumberSelect.slice(0, 11);
 
-    component.onScroll({end: 9});
+    component.onScroll({end: 10});
 
-    expect(component.catalogNumberBuffer.length).toEqual(20);
+    expect(component.catalogNumberBuffer.length).toEqual(30);
   });
 
   it('should not add more values to catalogNumberBuffer onScroll if end is not nearing fetchMore', () => {
@@ -599,7 +633,7 @@ describe('AlertSetupComponent', () => {
         commodity: 'com'
       }]);
     }
-    component.buffersize =  10;
+    component.initialBuffer =  10;
     component.fetchMore = 2;
     component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
 
@@ -615,7 +649,7 @@ describe('AlertSetupComponent', () => {
         commodity: 'com'
       }]);
     }
-    component.buffersize =  10;
+    component.initialBuffer =  10;
     component.fetchMore = 2;
     component.catalogNumberBuffer = component.catalogNumberSelect;
 

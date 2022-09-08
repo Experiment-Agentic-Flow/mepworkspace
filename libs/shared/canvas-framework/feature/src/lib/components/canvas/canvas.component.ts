@@ -7,17 +7,23 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  SimpleChange
+  SimpleChange,
 } from '@angular/core';
-import { linePatternMap } from '@hcworkspace/data-models/estimate-models';
 import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
-import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK_NAME, CANVAS_CALLBACK_TYPE, COMMAND, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_CALLBACK_TYPE,
+  COMMAND,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
-import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/user-settings/model';
+import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/estimating/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
+import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
@@ -65,10 +71,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() appSettings: any;
   @Input() activeAnnotations: { objects?: Annotation[] };
   @Input() activeDrawing: Drawing;
-  @Input() rotationChange: any;
   @Input() tempAnnotations: any;
   @Input() runValid: boolean;
-  @Input() isCanvasRefreshEnabled: boolean;
   @Input() isInAdderMode: boolean;
   @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
@@ -80,7 +84,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
-  @Output() toggleCanvasRefresh = new EventEmitter<any>();
   @Output() canvasResized = new EventEmitter<any>();
 
   changeLog: string[] = [];
@@ -102,7 +105,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   ngOnInit() {
     let showVerticalLength;
     let showPointText;
-    this.isCanvasRefreshEnabled = true;
     this.stateService.showSegmentLength$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedSegmentLength) => {
       this.canvasManager.setShowSegmentLength(selectedSegmentLength);
     });
@@ -148,9 +150,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.canvasManager.bindObjectDecorations();
     });
 
-    if (this.activeAnnotations) {
-      this.processAnnotationsChange();
-    }
     this.canvasManager.changeMode({ name: MODES.select });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile((_) => this.isAlive)).subscribe((selectedStyle) => {
@@ -236,43 +235,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.processStateChange(changedProp.currentValue);
         }
 
-        if (propName === 'activeAnnotations' && !changedProp.isFirstChange() && changedProp.currentValue !== null) {
-          if (JSON.stringify(changedProp.previousValue) !== JSON.stringify(changedProp.currentValue)) {
-            if (this.isCanvasRefreshEnabled) {
-              // This is the old takeoff behavior to handle annotation changes (new graphical takeoff does need this for drawing change/load annotations)
-              this.currentRotation = 0;
-              this.processAnnotationsChange();
-              if (!this.detachedMode) {
-                this.canvasManager.changeMode({ name: MODES.select });
-              }
-            } else {
-              // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
-              const selectedId = this.canvasManager.getMergedAnnotationId();
-              const clearSelection = !selectedId;
-
-              this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, selectedId);
-              this.refreshLegend();
-              if (
-                changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length &&
-                clearSelection
-              ) {
-                // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
-                this.canvasManager.clearSelection();
-              }
-
-              //Make sure that only selected after a merge
-              this.canvasManager.clearMergedAnnotationId();
-
-              setTimeout(() => {
-                this.toggleCanvasRefresh.emit();
-              });
-            }
-          }
+        if (propName === 'activeDrawing') {
+          this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+            this.canvasManager.loadDrawing({ ...this.activeDrawing });
+          });
         }
 
-        if (propName === 'rotationChange' && !changedProp.isFirstChange()) {
-          // this.currentRotation = 0;
-          this.processDrawingChange(this.activeDrawing);
+        if (propName === 'activeAnnotations') {
+          this.activeCanvasService.whenCanvasManagerIsInitialized(() => {
+            this.canvasManager.loadAnnotations(changedProp.currentValue);
+            this.refreshLegend();
+          });
         }
 
         if (propName === 'runValid') {
@@ -382,27 +355,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.legendProcessor.saveLegendPosition(legendPosition, this.activeDrawing);
   }
 
-  clearAnnotations() {
-    this.canvasManager.clearAnnotations();
-  }
-
-  loadAnnotations() {
-    this.canvasManager.loadAnnotations(this.activeAnnotations, null, null);
-    this.refreshLegend();
-  }
-
-  processAnnotationsChange() {
-    this.clearAnnotations();
-  }
-
-  processDrawingChange(drawing) {
-    if (drawing.rotation !== this.currentRotation && (!this.tempAnnotations || this.tempAnnotations.length === 0)) {
-      this.currentRotation = drawing.rotation;
-      this.activeAnnotations = { objects: [] };
-      this.clearAnnotations();
-    }
-  }
-
   processStateChange(change) {
     // console.log(
     //   'settings change handler'
@@ -423,13 +375,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
 
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.unloadAnnotationsCallback) {
-            this.loadAnnotations();
-          }
-          if (callbackEvent.name === CANVAS_CALLBACK_NAME.annotationsLoadedCallback) {
-            const activeDrawingClone = { ...this.activeDrawing };
-            this.canvasManager.loadDrawing(activeDrawingClone);
-          }
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.drawingLoadedCallback) {
             this.setCanvasViewPort();
           }

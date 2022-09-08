@@ -134,7 +134,7 @@ describe('RepriceCostLibraryItem', () => {
       expect(spy2).toHaveBeenCalled();
       expect(subject.itemsToUpdate).toBeDefined();
     });
-    expect(subject.itemRepriced).toBeTruthy();
+    expect(subject.itemRepriced).toBeFalsy();
   });
 
   it('repriceCostLibraryItem with CL Item Cost', () => {
