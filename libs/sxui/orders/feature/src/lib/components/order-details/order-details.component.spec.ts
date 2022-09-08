@@ -167,7 +167,7 @@ describe('OrderDetailsComponent', () => {
       requiredByDate,
       shippingAddress: 'shipping-address-2',
       internalNotes: 'internal-notes-2',
-    });
+    }, jasmine.anything());
   });
 
   it('should show status as combo for non-digital orders', () => {
@@ -209,7 +209,7 @@ describe('OrderDetailsComponent', () => {
       requiredByDate,
       shippingAddress: 'shipping-address-3',
       internalNotes: 'internal-notes-3',
-    });
+    }, jasmine.anything());
   });
 
   it('should clear selected contacts after order details have been received', () => {
@@ -457,7 +457,7 @@ describe('OrderDetailsComponent', () => {
         fixture = TestBed.createComponent(OrderDetailsComponent);
         fixture.detectChanges();
 
-        orderSubject.next({ isDigital: data.isDigital } as any);
+        orderSubject.next({ isDigital: data.isDigital, status: OrderStatusEnum.Draft } as any);
         fixture.detectChanges();
 
         expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeDefined();
@@ -472,7 +472,7 @@ describe('OrderDetailsComponent', () => {
         fixture.detectChanges();
         spyOn(fixture.componentInstance.orderForm, 'reset');
 
-        orderSubject.next({ isDigital: data.isDigital } as any);
+        orderSubject.next({ isDigital: data.isDigital, status: OrderStatusEnum.Draft } as any);
         fixture.detectChanges();
 
         expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeDefined();
@@ -488,7 +488,7 @@ describe('OrderDetailsComponent', () => {
       fixture = TestBed.createComponent(OrderDetailsComponent);
       fixture.detectChanges();
 
-      orderSubject.next({ isDigital: true } as any);
+      orderSubject.next({ isDigital: true, status: OrderStatusEnum.Draft } as any);
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('#email-order-to-supplier-checkbox'))).toBeNull();
@@ -503,7 +503,7 @@ describe('OrderDetailsComponent', () => {
       fixture.detectChanges();
       spyOn(fixture.componentInstance.orderForm, 'reset');
 
-      orderSubject.next({ isDigital: true } as any);
+      orderSubject.next({ isDigital: true, status: OrderStatusEnum.Draft } as any);
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeNull();
