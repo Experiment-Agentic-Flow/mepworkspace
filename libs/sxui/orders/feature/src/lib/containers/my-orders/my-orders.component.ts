@@ -21,7 +21,7 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
     this.getOrders();
   }
 
-  getOrders() {
+  private getOrders() {
     this.ordersFacade.loadOrders();
 
     this.ordersFacade.orders$.pipe(takeUntil(this.unsubscribe)).subscribe((orders) => {
