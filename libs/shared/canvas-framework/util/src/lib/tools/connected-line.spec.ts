@@ -1307,6 +1307,59 @@ describe('ConnectedLineTool', () => {
         expect(continueRunInvokeArgs).toBeDefined();
         expect(continueRunInvokeArgs.data.runInfo.isNew).toBe(false);
       });
+
+      it('should add distinct AllCounts on drawingCount from first circle on "Add To Run" for multi page annotations', () => {
+        ActiveTool.tool.isAddition = true;
+        ActiveTool.tool.continuedRun = false;
+        ActiveTool.tool.runInfo = undefined;
+
+        const existFirstCircle = spyResults.Selector.getObjectGroup[0];
+        const existingFirstCircleAllCounts = [
+          {
+            revisionId: 'drawing_A-Id',
+            linkPointId: 'drawing_B-link-point-Id',
+            groupId: 'drawing_A-group-Id',
+            drawingName: 'Drawing_A',
+            length: 10,
+            count: 2,
+            segment: 1,
+          },
+          {
+            revisionId: 'drawing_B-Id',
+            linkPointId: 'drawing_A-link-point-Id',
+            groupId: 'drawing_B-group-Id',
+            drawingName: 'Drawing_B',
+            length: 17,
+            count: 3,
+            segment: 2,
+          },
+        ];
+
+        existFirstCircle.multiDrawingLink = {
+          LinkRevisionId: 'drawing_A-Id',
+          linkDrawingName: 'Drawing_A',
+          linkPointId: 'drawing_A-link-point-Id',
+          linkGroupId: 'drawing_A-group-Id',
+          thisRevisionId: 'drawing_B-Id',
+          thisDrawingName: 'drawing_B-Id',
+          allCounts: existingFirstCircleAllCounts,
+        };
+
+        connectedLineTool.onMouseMove({ e: new MouseEvent('test') });
+        connectedLineTool.onMouseUp({ e: new MouseEvent('test') });
+        connectedLineTool.endRun({ continueRun: true });
+
+        const continueRunCallBack = (CallbackInvoker.invoke as jasmine.Spy).calls
+          .all()
+          .map((call) => call.args[0])
+          .find(c => c.name === CANVAS_CALLBACK_NAME.continueRunCallBack);
+
+        const runInfo = continueRunCallBack.data.runInfo as MultiPageRunInfo;
+        expect(runInfo).not.toBeNull();
+        expect(runInfo.drawingCounts.length).toEqual(3);
+        expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[0])).toEqual(true);
+        expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[1])).toEqual(true);
+      });
     });
 
     it('should invoke runContinuedSuccessfullyCallBack if ending continued run', () => {

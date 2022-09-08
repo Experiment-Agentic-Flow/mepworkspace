@@ -35,7 +35,6 @@ export const environment = {
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
-  drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   azureSignalRConnectionInfoURI: 'https://dev-mepplatform.azure-api.net/notificationserverless/RequestConnection',
@@ -82,8 +81,7 @@ export const environment = {
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
   licenseFeatures: [
-    <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed },
-    <Feature>{ coreFeature: 'FEA-CANVAS-BASE', licenseType: LicenseType.EmsNamed },
+    <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
   ],
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' },

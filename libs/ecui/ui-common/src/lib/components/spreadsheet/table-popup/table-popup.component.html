@@ -1,6 +1,10 @@
 <div class="w-100 h-100" style="padding: 16px" id="table-popup">
   <div class="row">
     <div class="modal-title">{{ titleText }}</div>
+    <div>
+    <i id="cancel" class="ticons ticons-content_close" tabindex="0" (click)="onCancel()" click-on-enter-or-space
+    style="left: 95%;position:absolute;color:#252A2E;font-size: 24px; cursor: pointer;"></i>
+  </div>
   </div>
 
   <div class="row">
@@ -11,14 +15,14 @@
 
   <div class="mt-3" style="height: 240px; overflow-y: auto !important">
     <table class="table">
-      <thead id="{{ id }}Table">
+      <thead id="Table">
         <tr class ="headerRow">
           <td *ngFor="let columnInfo of columnInfos" [style.width.px]="columnInfo.width" data-placement="top">
             {{ columnInfo.fieldDisplayName }}
           </td>
         </tr>
       </thead>
-      <tbody id="{{ id }}Table">
+      <tbody id="Table">
         <tr
           *ngFor="let row of columnHeadersLogic.rows"
           style="line-height: 2.5; cursor: pointer; overflow-y: visible; color: #212529"
@@ -36,7 +40,7 @@
     </table>
   </div>
 
-  <div id="{{ id }}-buttons" class="modal-footer flex-row d-flex mt-3">
+  <div  class="modal-footer flex-row d-flex mt-3">
     <div class="mr-3">
       <primary-button
         [text]="cancelText"
@@ -46,20 +50,19 @@
         height="32px"
         borderRadius="2px"
         isColorChanged="true"
-        [id]="id + '-cancel'"
+        [id]="'cancel'"
       ></primary-button>
     </div>
 
     <div>
       <primary-button
         [text]="confirmText"
-        [disabled]="okDisabled"
         (onButton)="onConfirm()"
         isButtonMedium="true"
         width="112px"
         height="32px"
         borderRadius="2px"
-        [id]="id + '-ok'"
+        [id]="'confirm'"
       ></primary-button>
     </div>
   </div>

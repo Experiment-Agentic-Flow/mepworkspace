@@ -59,8 +59,6 @@
                 </section-header>
                 <div id="wbs-hierarchy-levels-applied" class="hierarchy-levels-label pl-1">
                   {{ tl('numberOfLevelsInHierarchyTitle') }}<span class="levels-applied">: {{ wbsTypes?.length }}</span>
-                  <!-- Can't put file right after import -->
-                  <input type="file" id="fileImport" [accept]="accept" hidden="hidden" (change)="setFile($event)" (click)="$event.target.value=null"/>
                 </div>
               </div>
             </div>
@@ -70,32 +68,49 @@
           <div class="col">
             <div class="row">
               <div class="col-3"></div>
-              <div class="col-3 pl-3">
+              <div class="col-2 pl-2">
                 <div
                   id="code"
-                  class="col-3 column-header"
+                  class="column-header"
                   data-toggle="tooltip"
                   data-placement="top"
                   title="{{ tl('itemRowHeader.code') }}"
                   transloco="wbs.itemRowHeader.code"
                 ></div>
               </div>
-              <div class="col-6 pl-3">
+              <div [ngClass]="nameCssColClass + ' pl-3'">
                 <div
                   id="description"
-                  class="col-3 column-header"
+                  class="column-header"
                   data-toggle="tooltip"
                   data-placement="top"
                   title="{{ tl('itemRowHeader.description') }}"
+                  transloco="wbs.itemRowHeader.description"
                 >
-                  {{ 'wbs.itemRowHeader.description' | transloco }}
                 </div>
               </div>
-              <!-- <div class="col-3 pl-2">
-                <div id="unit" class="col-2 column-header" data-toggle="tooltip" data-placement="top" title="Unit">
-                  Unit
+              <div *ngIf="showUnits" class="col-1 pl-2">
+                <div
+                  id="unit"
+                  class="column-header"
+                  data-toggle="tooltip"
+                  data-placement="top"
+                  title="{{ tl('itemRowHeader.unit') }}"
+                  transloco="wbs.itemRowHeader.unit"
+                  >
                 </div>
-              </div> -->
+              </div>
+              <div *ngIf="showKeyQuantityTypes" class="col-2 pl-2">
+                <div
+                  id="keyqtytype"
+                  class="column-header"
+                  data-toggle="tooltip"
+                  data-placement="top"
+                  title="{{ tl('itemRowHeader.keyQuantityType') }}"
+                  transloco="wbs.itemRowHeader.keyQuantityType"
+                  >
+                </div>
+              </div>
             </div>
           </div>
           <div class="col-auto" style="width: 130px"></div>
@@ -118,6 +133,9 @@
             [estimateDataAccess]="estimateDataAccess"
             [allWbses]="allWbsRows"
             [showSettingsPanel]="showSettings"
+            [keyQuantityTypes]="keyQuantityTypes"            
+            [showKeyQuantityTypes]="showKeyQuantityTypes"
+            [showUnits]="showUnits" 
             (wbsDelete)="busy = $event.showLoader"
           ></wbs-items-container>
         </div>

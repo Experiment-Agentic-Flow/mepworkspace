@@ -1,9 +1,12 @@
 import { Action, createReducer, on, State } from '@ngrx/store';
 import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import {
-  LoadCustomer,
-  LoadCustomerFailure,
-  LoadCustomerSuccess,
+  LoadCustomers,
+  LoadCustomersSuccess,
+  LoadCustomersFailure,
+  LoadCustomersToSelect,
+  LoadCustomersToSelectFailure,
+  LoadCustomersToSelectSuccess,
   CustomerSelected,
   ClearCustomerState,
   ShowCustomerSelection,
@@ -34,13 +37,35 @@ export interface CustomerPartialState {
 
 const reducer = createReducer(
   initialCustomerState,
-  on(LoadCustomer, (state) => ({ ...state, loaded: false, error: null, showCustomerSelection: false })),
-  on(LoadCustomerSuccess, (state, action) => ({
+  on(LoadCustomers, (state) => ({
+    ...state,
+    loaded: false,
+    error: null,
+  })),
+  on(LoadCustomersToSelect, (state) => ({
+    ...state,
+    loaded: false,
+    error: null,
+    showCustomerSelection: false,
+  })),
+  on(LoadCustomersSuccess, (state, action) => ({
     ...state,
     list: action.customers || [],
     loaded: true,
   })),
-  on(LoadCustomerFailure, (state, { error }) => ({ ...state, error })),
+  on(LoadCustomersToSelectSuccess, (state, action) => ({
+    ...state,
+    list: action.customers || [],
+    loaded: true,
+  })),
+  on(LoadCustomersFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
+  on(LoadCustomersToSelectFailure, (state, { error }) => ({
+    ...state,
+    error,
+  })),
   on(CustomerSelected, (state, action) => ({
     ...state,
     loaded: true,

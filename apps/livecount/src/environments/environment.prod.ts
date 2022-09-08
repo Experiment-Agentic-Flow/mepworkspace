@@ -4,6 +4,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   envType: 'prod',
+  applicationHome: 'assemblies',
   applicationId: 'livecount-next',
   production: true,
   productId: '2b3c583c-73ce-4470-9cb5-97f3f533c781',
@@ -30,7 +31,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40
   },
-  drawingConvertURI: '',
   trimbleConversionURI: 'https://services.trimbleplatform.com/conversion',
   trimbleNotificationsURI: 'https://services.trimbleplatform.com/signalr',
   drawingScalesURI: 'https://services.trimbleplatform.com/canvasutilities',

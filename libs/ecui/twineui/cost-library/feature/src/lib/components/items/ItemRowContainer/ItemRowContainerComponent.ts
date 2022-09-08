@@ -54,6 +54,12 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Input() selectedChipCostCenter: CostCenter[];
   @Input() imgSrc: string | ArrayBuffer;
 
+  @Input("highlightRow") set setHighlightRow(item: Item) {
+    if (item) {
+      this.onHighlightRow(item);
+    }
+  }
+
   @Output() fieldChanged = new EventEmitter<{
     itemRow: ItemRow;
     item: Item | CostItem | GrandCostItem;
@@ -523,7 +529,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, recalcedChanges: RecalcedChanges) {
     itemRow.costItemUpdated(costItem, recalcedChanges);
 
-    const trackableChangeUpdate = new TrackableChangeUpdate(itemRow.id, itemRow.typeId, recalcedChanges.fieldName);
+    const trackableChangeUpdate = new TrackableChangeUpdate(itemRow.id, itemRow.id, itemRow.typeId, recalcedChanges.fieldName);
     trackableChangeUpdate.toValues = recalcedChanges.values;
 
     this.fieldChanged.emit({ itemRow: itemRow, item: costItem, trackableChangeUpdate: trackableChangeUpdate });
@@ -628,6 +634,14 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
 
   onMouseLeave() {
     if (!this.isExpanded) this.rowHelper.hoveringRow = undefined;
+  }
+
+  onHighlightRow(row: Item) {
+    if(row) {
+      this.rowHelper.hoveringRow = row;
+    } else {
+      this.rowHelper.hoveringRow = undefined;
+    }
   }
 
   get bgColor() {
@@ -744,7 +758,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     const oldValue = FieldUtils.getFieldValue(this.item, fieldName);
     const newValue = this.itemRow.memo;
     if (oldValue !== newValue) {
-      const trackableChangeUpdate = new TrackableChangeUpdate(this.item.id, this.itemRow.typeId, fieldName, oldValue, newValue);
+      const trackableChangeUpdate = new TrackableChangeUpdate(this.item.id, this.item.id, this.itemRow.typeId, fieldName, oldValue, newValue);
       this.updateItem(fieldName, this.itemRow.memo, trackableChangeUpdate);
     }
   }

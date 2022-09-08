@@ -1,4 +1,4 @@
-using hcui_e2e.Helper.Contacts;
+using hcui_e2e.Helpers.Contacts;
 using hcui_e2e.Pages.Contacts;
 using MEP.automation.core;
 using Newtonsoft.Json;
