@@ -2,13 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Store, select } from '@ngrx/store';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { Fly, Orbit, Pan, QualityPreset, SelectionTool, Web3DViewer, Zoom } from '@technology/web3d';
-import { TrimbimPlugin } from '@technology/web3d-plugin-trimbim';
-import { Color } from 'three/src/math/Color';
+import { Store, select } from '@ngrx/store';
 
-import { NodeSolution } from '../util/element-model';
+import { TrimbimPlugin } from '@technology/web3d-plugin-trimbim';
+import { Fly, Orbit, Pan, QualityPreset, SelectionTool, Web3DViewer, Matrix4, Zoom, Color } from '@technology/web3d';
+
+import { NodeSolution, Transform } from '../util/element-model';
 import * as fromQCState from '../+state/quick-connector-shell.reducer';
 
 @Component({
@@ -19,9 +19,10 @@ import * as fromQCState from '../+state/quick-connector-shell.reducer';
 export class SolutionDetailsComponent implements OnInit {
   selectedSolutionLabel = 'selectedSolution';
   selectSolutionLabel = 'selectSolution';
-  selectedSolution: NodeSolution;
+  trbExtension = '.trb';
 
-  private loadedTrmbs: string[] = [];
+  selectedSolution: NodeSolution;
+  deserializedSolution: any;
 
   private readonly unknown = 'Unknown';
 
@@ -42,7 +43,7 @@ export class SolutionDetailsComponent implements OnInit {
   /**
    * Sets entity and selects tab
    */
-  private setViewer() {
+  setViewer() {
     if (this.selectedSolution != null) {
       this.unloadWeb3DViewer();
       if (this.selectedSolution.uniqueArticleData != null) {
@@ -63,8 +64,8 @@ export class SolutionDetailsComponent implements OnInit {
       this.viewerParent.nativeElement.children &&
       this.viewerParent.nativeElement.children.length > 0
     ) {
-      this.loadedTrmbs.forEach((trb) => {
-        this.viewer.unload(trb).catch(() => {});
+      this.viewer.getModels().forEach((trb) => {
+        this.viewer.unload(trb.modelId).catch(() => {});
       });
     }
   }
@@ -76,25 +77,38 @@ export class SolutionDetailsComponent implements OnInit {
     if (this.selectedSolution.uniqueArticleData[0].trimbnail === this.unknown) {
       return;
     }
+
     if (this.viewerParent && this.viewerParent.nativeElement) {
-      // we take our trimbim file and load it into plugin
       this.viewerParent.nativeElement.appendChild(this.viewer);
     }
-    this.selectedSolution.uniqueArticleData.forEach((articleData) => {
-      this.getGeometryAsFile(articleData.trimbnail, articleData.trimbleId + '.trb').then(async (file) => {
-        await this.viewer.load(file, { fitToView: true });
-        await this.loadedTrmbs.push(articleData.trimbleId + '.trb');
+
+    this.deserializedSolution = JSON.parse(this.selectedSolution.nodeSolutionJson);
+    if (this.deserializedSolution != null) {
+      this.deserializedSolution.elements.forEach((element) => {
+        this.selectedSolution.uniqueArticleData.forEach((articleData) => {
+          if (element.propertySet.trimbleId == articleData.trimbleId) {
+            var matrixTransform = this.convertVector3AxisToMatrix4(element.propertySet.transform);
+            if (matrixTransform != null) {
+              this.getGeometryAsFile(articleData.trimbnail, element.id + this.trbExtension).then(async (file) => {
+                this.viewer.load(file, { transform: matrixTransform });
+                this.viewer.camera.fitToView();
+              });
+            }
+          }
+        });
       });
-    });
+
+    }
   }
 
   /**
-   * Instantiates web 3D viewer
+   * Instantiates web 3d viewer
    */
   private instantiateWeb3DViewer() {
     // we disable console logs, when we make a new istance of plugin, as we don't want any logs from that package
     const consoleLog = console.log;
     console.log = () => {};
+
     const settings = {
       background: {
         topColor: new Color(0xffeeeeee),
@@ -136,5 +150,24 @@ export class SolutionDetailsComponent implements OnInit {
    */
   private geoViewerBlob(trimBimUrl: string): Promise<Blob> {
     return fetch(trimBimUrl).then((response) => response.blob());
+  }
+
+  public convertVector3AxisToMatrix4(transform: Transform): Matrix4 {
+    if (transform == null) {
+      return null;
+    }
+
+    //Convert from mm (Tekla) to meters (Web3D)
+    transform.Origin.X /= 1000;
+    transform.Origin.Y /= 1000;
+    transform.Origin.Z /= 1000;
+
+    var matrix4 = new Matrix4();
+    matrix4.set(
+      transform.AxisX.X, transform.AxisY.X, transform.AxisZ.X, transform.Origin.X,
+      transform.AxisX.Y, transform.AxisY.Y, transform.AxisZ.Y, transform.Origin.Y,
+      transform.AxisX.Z, transform.AxisY.Z, transform.AxisZ.Z, transform.Origin.Z,
+      0,      0,      0,      1);
+    return matrix4;
   }
 }

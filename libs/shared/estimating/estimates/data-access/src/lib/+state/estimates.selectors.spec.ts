@@ -1,9 +1,9 @@
 import {
   Estimate,
-  LaborUnits,
   MeasurementSystem,
   DRAFT,
   EstimateWithCustomerId,
+  LaborUnits,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
