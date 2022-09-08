@@ -54,7 +54,7 @@ export class EstimateLineItemSummaryService {
   getNotifications(estimateId: string): Observable<SummaryNotification> {
     return this.httpClient.get<SummaryNotification>(
       this.summaryConfig.estimateLineItemURI +
-        '/estimatelineitem/records/summary/notifications?estimateID=' +
+        '/summary/records/notifications?estimateID=' +
         estimateId
     );
   }
