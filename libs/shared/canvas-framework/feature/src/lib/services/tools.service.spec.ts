@@ -525,6 +525,7 @@ describe('ToolsService', () => {
         toolsProvider.nextSelectedDrawing,
         toolsProvider.openLayerSelector,
         toolsProvider.openStyleSelector,
+        toolsProvider.toggleAddersAndElevations,
       ]);
     });
 
