@@ -6,10 +6,11 @@ import { Injectable } from '@angular/core';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { StateService } from '../application-services/state.service';
 import { TakeoffOrchestratorService } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -254,8 +255,15 @@ export class EstimateTakeoffEffects {
     () =>
       this.actions$.pipe(
         ofType(EstimateTakeoffActions.saveTakeoff),
-        switchMap((action) => this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems, action.annotationGroup))
-      ),
-    { dispatch: false }
+        switchMap((action) => this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems, action.annotationGroup).pipe(
+          switchMap(() => {
+            return EMPTY;
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            return of(TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: null }));
+          })
+        ))
+      )
   );
 }

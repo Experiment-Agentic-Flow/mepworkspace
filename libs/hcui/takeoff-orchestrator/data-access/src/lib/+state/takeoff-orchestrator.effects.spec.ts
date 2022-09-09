@@ -150,8 +150,10 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffErrorInformation: {
         descriptionNotUniqueError?: boolean;
+        errorMessage?: string
       } = {
         descriptionNotUniqueError: false,
+        errorMessage: "Null property"
       };
 
       const hub = {
