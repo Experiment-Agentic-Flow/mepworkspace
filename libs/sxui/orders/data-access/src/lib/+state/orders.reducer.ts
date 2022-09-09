@@ -10,6 +10,7 @@ export const ORDERS_FEATURE_KEY = 'orders';
 export interface OrdersState {
   orderIds: string[];
   order: OrderViewModel;
+  orders: OrderViewModel[];
   orderLines: OrderLineViewModel[];
   ordersBreadcrumbs: Breadcrumb[];
 }
@@ -21,6 +22,7 @@ export interface OrdersPartialState {
 export const initialState: OrdersState = {
   orderIds: [],
   order: undefined,
+  orders: [],
   orderLines: [],
   ordersBreadcrumbs: [],
 };
@@ -44,6 +46,11 @@ const ordersReducer = createReducer(
     ...state,
     order: orderView,
     orderLines: orderLineViews,
+  })),
+  on(OrdersActions.loadOrders, (state) => ({ ...state, orders: [] })),
+  on(OrdersActions.loadOrdersSuccess, (state, action) => ({
+    ...state,
+    orders: action.orderViews
   })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
     const orderLines = cloneDeep(state.orderLines);
