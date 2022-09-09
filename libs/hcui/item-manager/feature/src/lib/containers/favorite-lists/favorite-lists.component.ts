@@ -174,7 +174,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
           for (const industry in DiscriminatorIndustry) {
             const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
             this.allIndustriesList.push(<any>{ industry: industry, localisedIndustry: localised });
-            
+
             if (companySettings.selectedIndustries.findIndex((si) => si === industry) >= 0) {
               this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
             }
@@ -262,8 +262,9 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.modalHeight = 232;
 
     // Map the currently selected favorite industry (localized) back to the original industry
+    // Utilizes allIndustriesList if improveIndustrySelectionEnabled
     let industryLookup;
-    if (this.appSettingsStateService.improveIndustrySelectionEnabled$) {
+    if (this.allIndustriesList.length > 0) {
       industryLookup = this.allIndustriesList.find((i) => i.localisedIndustry === this.selectedFavoriteList.industry);
     } else {
       industryLookup = this.industryList.find((i) => i.localisedIndustry === this.selectedFavoriteList.industry);
