@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
-import { getEffectsMetadata } from '@ngrx/effects';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -14,6 +13,7 @@ import { StateService } from '../application-services/state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { TakeoffOrchestratorService } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -832,9 +832,39 @@ describe('EstimateTakeoffEffects', () => {
       const emits = [];
       effect.saveTakeoff$.subscribe((x) => emits.push(x));
 
-      expect(emits[0]).toEqual(<any>{});
-      expect(getEffectsMetadata(effect).saveTakeoff$.dispatch).toBe(false);
+      expect(emits.length).toEqual(0);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createLineItemsAnotations()', () => {
+      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      };
+
+      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const errorMessage = { message: 'Server error' };
+      spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(throwError(errorMessage));
+
+
+      actions$.next(
+        EstimateTakeoffActions.saveTakeoff({
+          lineItems: lineItems,
+          annotationGroup: annotation as AnnotationGroup,
+        })
+      );
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.saveTakeoff$.subscribe((x) => emits.push(x));
+
+      expect(emits[0]).toEqual(TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: null }));
+      expect(createToastSpy).toHaveBeenCalled();
     });
   });
 });

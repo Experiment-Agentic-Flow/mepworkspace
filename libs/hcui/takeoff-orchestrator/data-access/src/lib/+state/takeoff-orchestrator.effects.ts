@@ -67,7 +67,7 @@ export class TakeoffOrchestratorEffects {
             })
           );
         const onTakeoffError$ = hub
-          .on<{ descriptionNotUniqueError?: boolean; error?: string }>('CreateLineItemsAnnotationError')
+          .on<{ descriptionNotUniqueError?: boolean; errorMessage?: string }>('CreateLineItemsAnnotationError')
           .pipe(
             map((takeoffErrorInformation) => {
               this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
