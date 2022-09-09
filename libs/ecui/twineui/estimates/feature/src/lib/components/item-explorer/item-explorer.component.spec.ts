@@ -33,6 +33,7 @@ import { CostType as MockCostType } from '@hcworkspace/ecui/shared/cost-types/da
 import { CostItem } from '../../data/CostItem'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
 import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 describe('ItemExplorerComponent', () => {
   let estimate: Estimate;
@@ -152,6 +153,7 @@ describe('ItemExplorerComponent', () => {
     EstimateDataSource.buildMockEstimate(estimate);
     const item = new Item();
     const wbsTypes = [];
+    const keyQuantityTypes = [];
     const costCenters = [];
     const formulas = [];
     const units = [];
@@ -160,12 +162,14 @@ describe('ItemExplorerComponent', () => {
       wbsTypes: WbsType[];
       costCenters: CostCenter[];
       systemCostTypes: MockCostType[];
+      keyQuantityTypes: KeyQuantityType[];
       formulas: Formula[];
       units: UnitWithCode[];
     } = {
       wbsTypes: wbsTypes,
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
+      keyQuantityTypes: keyQuantityTypes,
       formulas: formulas,
       units: units
     };
