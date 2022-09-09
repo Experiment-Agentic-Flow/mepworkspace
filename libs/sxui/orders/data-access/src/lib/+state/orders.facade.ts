@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import * as OrdersActions from './orders.actions';
 import * as OrdersSelectors from './orders.selectors';
 
-import { CreateOrdersRequest, OrderViewModel, SendOrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, MantaEmailRequestModel, OrderViewModel, SendOrderRequest } from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Injectable()
@@ -49,8 +49,8 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.saveOrder({ order }));
   }
 
-  sendOrder(sendOrder: SendOrderViewModel) {
-    this.store.dispatch(OrdersActions.sendOrder({sendOrder}));
+  sendOrder(order: OrderViewModel, emailRequest: MantaEmailRequestModel) {
+    this.store.dispatch(OrdersActions.sendOrder({order, emailRequest}));
   }
 
   orderLineQuantityUpdated(lineId: string, newQuantity: number) {

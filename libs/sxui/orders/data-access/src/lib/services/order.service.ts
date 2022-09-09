@@ -4,10 +4,11 @@ import { Observable } from 'rxjs';
 
 import {
   CreateOrdersRequest,
+  MantaEmailRequestModel,
   OrderLineViewModel,
   OrderViewModel,
   SaveOrderRequest,
-  SendOrderViewModel,
+  SendOrderRequest,
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
@@ -43,8 +44,13 @@ export class OrderService {
     return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/saveorder`, saveOrderRequest);
   }
 
-  sendOrder(sendOrder: SendOrderViewModel, orderLines: OrderLineViewModel[]) {
-    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/sendorder`, {sendOrder, orderLines});
+  sendOrder(order: OrderViewModel, orderLines: OrderLineViewModel[], emailRequest: MantaEmailRequestModel) {
+    const sendOrderRequest = {
+      order,
+      orderLines,
+      emailRequest
+    } as SendOrderRequest;
+    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/sendorder`, sendOrderRequest);
   }
 
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {

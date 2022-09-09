@@ -88,20 +88,18 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       .pipe(
         withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
         filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
-        switchMap(_ => {
-          return hasZeroQuantityLines$.pipe(take(1))
+        switchMap((_) => {
+          return hasZeroQuantityLines$.pipe(take(1));
         }),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(
-        (hasZeroQuantityLines) => {
-          if (hasZeroQuantityLines && this.order.status !== OrderStatusEnum.Draft) {
-            this.showZeroQuantityItemsErrorDialog();
-          } else {
-            this.saveOrder();
-          }
+      .subscribe((hasZeroQuantityLines) => {
+        if (hasZeroQuantityLines && this.order.status !== OrderStatusEnum.Draft) {
+          this.showZeroQuantityItemsErrorDialog();
+        } else {
+          this.saveOrder();
         }
-      );
+      });
 
     this.sendOrderButtonDisabledStatus$ = combineLatest([
       this.isEmailToSupplierChecked$,
@@ -327,11 +325,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private sendOrder() {
     this.isBusy = true;
     const emailRequest: MantaEmailRequestModel = {
+      htmlContent: '<br>',
       subject: 'Inserted email subject',
-      textContent: 'Inserted text content'
+      textContent: 'Inserted text content',
     };
 
-    this.ordersFacade.sendOrder({order: this.order, emailRequest: emailRequest});
+    this.ordersFacade.sendOrder(this.order, emailRequest);
 
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;

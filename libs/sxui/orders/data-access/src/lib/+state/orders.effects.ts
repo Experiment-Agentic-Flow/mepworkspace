@@ -106,8 +106,9 @@ export class OrdersEffects {
     switchMap(([action, orderLines]) => {
       return this.orderService
         .sendOrder(
-          action.sendOrder,
-          orderLines
+          action.order,
+          orderLines,
+          action.emailRequest
         )
         .pipe(
           map((isSaved) => {
