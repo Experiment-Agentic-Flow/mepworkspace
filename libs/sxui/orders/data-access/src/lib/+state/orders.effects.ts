@@ -1,3 +1,4 @@
+import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
@@ -74,6 +75,22 @@ export class OrdersEffects {
     )
   );
 
+  loadOrders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.loadOrders),
+      switchMap((_) =>
+        this.orderService.getOrders().pipe(
+          map((orderViews: OrderViewModel[]) =>
+            OrdersActions.loadOrdersSuccess({ orderViews: orderViews })
+          ),
+          catchError(() => {
+            return of(OrdersActions.loadOrdersFailure());
+          })
+        )
+      )
+    )
+  );
+
   orderSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.orderSelected),
@@ -91,7 +108,7 @@ export class OrdersEffects {
           map((totalPrice) =>
             OrdersActions.orderLineRecalculateSuccess({
               lineId: action.lineId,
-              newQuantity: action.newQuantity, 
+              newQuantity: action.newQuantity,
               newTotalPrice: totalPrice,
             })
           ),

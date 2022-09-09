@@ -4,7 +4,8 @@
     id="projectsGrid"
     (rowDbClickEvent)="onChildGridRowDblClick($event)"
     (editClickEvent)="onEditClick($event)"
-  >
+    [isDeleteHidden]="true"
+    >
     <mep-manage-project
       manageProjectComponent
       (close)="onCloseManageProjectPopup()"
