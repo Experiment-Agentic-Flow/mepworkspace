@@ -61,7 +61,7 @@ export class RenameDrawingComponent implements OnInit, OnDestroy {
         if (this.duplicateName) return;
 
         // If input value is not duplicated, the current drawing is renamed and the window is closed
-        this.stateService.renameCurrentDrawing(
+        this.stateService.renameDrawing(
           this.selectedDrawing.id,
           newDrawingName,
           this.selectedDrawing.name

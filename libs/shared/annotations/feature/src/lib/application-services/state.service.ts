@@ -57,5 +57,5 @@ export abstract class StateService {
   abstract loadViewsForEstimate(estimateId);
   abstract getDrawingsForEstimate(estimateId: string);
   abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
-  abstract renameCurrentDrawing(drawingId: string, newName: string, oldName: string);
+  abstract renameDrawing(drawingId: string, newName: string, oldName: string);
 }
