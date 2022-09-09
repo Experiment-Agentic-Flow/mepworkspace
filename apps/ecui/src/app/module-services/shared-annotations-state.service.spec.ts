@@ -100,6 +100,7 @@ describe('SharedAnnotationStateService', () => {
 
   const drawingsService = {
     getDrawingsForEstimate() {},
+    drawingNameExists() {},
   };
 
   beforeEach(() => {
@@ -647,7 +648,7 @@ describe('SharedAnnotationStateService', () => {
     const editDrawingNameSpy = spyOn(drawingFacadeStub, 'editDrawingName');
     
     const subject = TestBed.inject(SharedAnnotationStateService);
-    subject.renameCurrentDrawing('drawingId','drawing1','drawing2');
+    subject.renameDrawing('drawingId','drawing1','drawing2');
 
     expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
   });
