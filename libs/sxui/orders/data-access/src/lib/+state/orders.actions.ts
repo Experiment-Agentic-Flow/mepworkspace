@@ -28,6 +28,15 @@ export const loadOrderSuccess = createAction(
 
 export const loadOrderFailure = createAction('[Orders] Load Order Failure');
 
+export const loadOrders = createAction('[Orders] Load Orders');
+
+export const loadOrdersSuccess = createAction(
+  '[Orders] Load Orders Success',
+  props<{ orderViews: OrderViewModel[] }>()
+);
+
+export const loadOrdersFailure = createAction('[Orders] Load Orders Failure');
+
 export const saveOrder = createAction('[Orders] Save Order', props<{ order: OrderViewModel }>());
 
 export const sendOrder = createAction('[Orders] Send Order', props<{ order: OrderViewModel, emailRequest: MantaEmailRequestModel }>());
