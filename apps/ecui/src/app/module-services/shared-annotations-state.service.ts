@@ -200,4 +200,11 @@ export class SharedAnnotationStateService extends StateService {
   getDrawingsForEstimate(estimateId: string) {
     return this.drawingService.getDrawingsForEstimate(estimateId);
   }
+
+  checkDrawingNameExistance = (estimateId: string, drawingName: string): Observable<boolean> =>
+    this.drawingService.drawingNameExists(estimateId, drawingName);
+
+  renameCurrentDrawing(drawingId: string, newName: string, oldName: string) {
+    this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
+  }
 }
