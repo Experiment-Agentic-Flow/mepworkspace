@@ -67,8 +67,6 @@ import { TranslocoRootModule } from './transloco-root.module';
 import { CtuiAssembliesStateService } from './module-services/ctui-assemblies-state.service';
 import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/assemblies/feature';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
-import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
@@ -115,7 +113,6 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     SharedAssembliesFeatureModule,
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     EstimateModelsModule,
-    SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     CtuiContentProvidersFeatureModule,
   ],
@@ -143,7 +140,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
       useValue: assembliesConfig,
     },
     {
-      provide: AssetManagerConfig,      
+      provide: AssetManagerConfig,
       useFactory: () => new AssetManager('stg'),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
