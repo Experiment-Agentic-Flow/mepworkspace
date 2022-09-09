@@ -17,10 +17,72 @@ import { OrdersFacade } from './orders.facade';
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
 
+  const mockOrder1: OrderViewModel = {
+    accountNo: 'account-no-1',
+    billingAddress: 'billing-address-1',
+    bomName: 'bom-name-1',
+    contactEmails: ['contact-email-1'],
+    id: 'id-1',
+    internalNotes: 'internal-notes-1',
+    isDigital: false,
+    isEmailToSupplier: false,
+    projectName: 'project-name-1',
+    purchaseOrderNo: 'purchase-order-no-1',
+    requiredByDate: new Date(),
+    shippingAddress: 'shipping-address-1',
+    status: OrderStatusEnum.Draft,
+    supplierName: 'supplier-name-1',
+    totalOrderCost: 1000,
+    totalOrderQuantity: 10
+  };
+
+  const mockOrder2: OrderViewModel = {
+    accountNo: 'account-no-2',
+    billingAddress: 'billing-address-2',
+    bomName: 'bom-name-2',
+    contactEmails: ['contact-email-2'],
+    id: 'id-2',
+    internalNotes: 'internal-notes-2',
+    isDigital: false,
+    isEmailToSupplier: false,
+    projectName: 'project-name-2',
+    purchaseOrderNo: 'purchase-order-no-2',
+    requiredByDate: new Date(),
+    shippingAddress: 'shipping-address-2',
+    status: OrderStatusEnum.Draft,
+    supplierName: 'supplier-name-2',
+    totalOrderCost: 1000,
+    totalOrderQuantity: 10
+  };
+
+  const mockOrderViews: OrderViewModel[] = [
+    mockOrder1,
+    mockOrder2
+  ];
+
+  const mockOrderLineViews: OrderLineViewModel[] = [
+    {
+      bomLineId: 'bom-line-id-1',
+      catalogNumber: 'catalog-number-1',
+      componentId: 'component-id-1',
+      currency: 'USD',
+      description: 'description-1',
+      id: 'id-1',
+      manufacturer: 'manufacturer-1',
+      orderId: 'order-id-1',
+      quantity: 10,
+      size: 'size-1',
+      totalPrice: 100,
+      unitPrice: 10,
+      uom: 1,
+    },
+  ];
+
   beforeEach(() => {
     const orderServiceStub = MockService(OrderService, {
       createOrders: () => EMPTY,
       getOrderById: () => EMPTY,
+      getOrders: () => EMPTY,
       getOrderLinesByOrderId: () => EMPTY,
       calculateOrderLineTotalPrice: () => EMPTY,
       deleteOrder: () => EMPTY,
@@ -196,44 +258,9 @@ describe('OrdersEffects', () => {
 
   describe('loadOrder$', () => {
     it('should return an action when load order got success', () => {
-      const orderView: OrderViewModel = {
-        accountNo: 'account-no-1',
-        billingAddress: 'billing-address-1',
-        bomName: 'bom-name-1',
-        contactEmails: ['contact-email-1'],
-        id: 'id-1',
-        internalNotes: 'internal-notes-1',
-        isDigital: false,
-        isEmailToSupplier: false,
-        projectName: 'project-name-1',
-        purchaseOrderNo: 'purchase-order-no-1',
-        requiredByDate: new Date(),
-        shippingAddress: 'shipping-address-1',
-        status: OrderStatusEnum.Draft,
-        supplierName: 'supplier-name-1',
-        totalOrderCost: 1000,
-        totalOrderQuantity: 10,
-      };
-      const orderLineViews: OrderLineViewModel[] = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          description: 'description-1',
-          id: 'id-1',
-          manufacturer: 'manufacturer-1',
-          orderId: 'order-id-1',
-          quantity: 10,
-          size: 'size-1',
-          totalPrice: 100,
-          unitPrice: 10,
-          uom: 1,
-        },
-      ];
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'getOrderById').withArgs('1').and.returnValue(of(orderView));
-      spyOn(orderService, 'getOrderLinesByOrderId').withArgs('1').and.returnValue(of(orderLineViews));
+      spyOn(orderService, 'getOrderById').withArgs('1').and.returnValue(of(mockOrder1));
+      spyOn(orderService, 'getOrderLinesByOrderId').withArgs('1').and.returnValue(of(mockOrderLineViews));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.loadOrder$.subscribe((result) => emits.push(result));
@@ -246,33 +273,16 @@ describe('OrdersEffects', () => {
 
       expect(emits[0]).toEqual(
         OrdersActions.loadOrderSuccess({
-          orderView,
-          orderLineViews,
+          orderView: mockOrder1,
+          orderLineViews: mockOrderLineViews,
         })
       );
     });
 
     it('should return failure action when get order by id got failure', () => {
-      const orderLineViews: OrderLineViewModel[] = [
-        {
-          bomLineId: 'bom-line-id-1',
-          catalogNumber: 'catalog-number-1',
-          componentId: 'component-id-1',
-          currency: 'USD',
-          description: 'description-1',
-          id: 'id-1',
-          manufacturer: 'manufacturer-1',
-          orderId: 'order-id-1',
-          quantity: 10,
-          size: 'size-1',
-          totalPrice: 100,
-          unitPrice: 10,
-          uom: 1,
-        },
-      ];
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'getOrderById').withArgs('1').and.returnValue(throwError('error'));
-      spyOn(orderService, 'getOrderLinesByOrderId').withArgs('1').and.returnValue(of(orderLineViews));
+      spyOn(orderService, 'getOrderLinesByOrderId').withArgs('1').and.returnValue(of(mockOrderLineViews));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.loadOrder$.subscribe((result) => emits.push(result));
@@ -287,26 +297,8 @@ describe('OrdersEffects', () => {
     });
 
     it('should return failure action when get order line by headerid got failure', () => {
-      const orderView: OrderViewModel = {
-        accountNo: 'account-no-1',
-        billingAddress: 'billing-address-1',
-        bomName: 'bom-name-1',
-        contactEmails: ['contact-email-1'],
-        id: 'id-1',
-        internalNotes: 'internal-notes-1',
-        isDigital: false,
-        isEmailToSupplier: false,
-        projectName: 'project-name-1',
-        purchaseOrderNo: 'purchase-order-no-1',
-        requiredByDate: new Date(),
-        shippingAddress: 'shipping-address-1',
-        status: OrderStatusEnum.Draft,
-        supplierName: 'supplier-name-1',
-        totalOrderCost: 1000,
-        totalOrderQuantity: 10,
-      };
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'getOrderById').withArgs('1').and.returnValue(of(orderView));
+      spyOn(orderService, 'getOrderById').withArgs('1').and.returnValue(of(mockOrder1));
       spyOn(orderService, 'getOrderLinesByOrderId').withArgs('1').and.returnValue(throwError('error'));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
@@ -319,6 +311,40 @@ describe('OrdersEffects', () => {
       );
 
       expect(emits[0]).toEqual(OrdersActions.loadOrderFailure());
+    });
+  });
+
+  describe('loadOrders$', () => {
+    it('should return an action when load orders got success', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'getOrders').and.returnValues(of(mockOrderViews))
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.loadOrders$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.loadOrders()
+      );
+
+      expect(emits[0]).toEqual(
+        OrdersActions.loadOrdersSuccess({ orderViews: mockOrderViews })
+      );
+    });
+
+    it('should return failure action when get orders got failure', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'getOrders').and.returnValue(throwError('error'));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.loadOrders$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.loadOrders()
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.loadOrdersFailure());
     });
   });
 
