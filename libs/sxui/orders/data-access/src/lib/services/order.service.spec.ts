@@ -6,7 +6,6 @@ import {
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
-  SendOrderViewModel,
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
@@ -110,10 +109,8 @@ describe('OrderService', () => {
       config.procurementOrderURI = 'http://procurementorderuri';
       const httpTestingController = TestBed.inject(HttpTestingController);
 
-      const sendOrder: SendOrderViewModel = {
-        order: { id: '1' } as OrderViewModel,
-        emailRequest: { subject: 'testSubject' } as MantaEmailRequestModel
-      }
+      const order = { id: '1' } as OrderViewModel;
+      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
       const orderLines = [
         {
           id: '1',
@@ -127,7 +124,7 @@ describe('OrderService', () => {
       const subject = TestBed.inject(OrderService);
       const results = [];
       subject
-        .sendOrder(sendOrder, orderLines)
+        .sendOrder(order, orderLines, emailRequest)
         .subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne('http://procurementorderuri/order/sendorder');
