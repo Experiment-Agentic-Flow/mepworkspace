@@ -1,13 +1,5 @@
 @import 'theme.scss';
 
-::ng-deep .ng-placeholder {
-  color: $col_gray_5;
-  font-family: $primary-font;
-  font-weight: $font-weight-regular;
-  font-style: $font-style-italic;
-  font-size: $font-size-regular;
-}
-
 #replaceSizeCellTemplate {
   margin: -9px;
 }
