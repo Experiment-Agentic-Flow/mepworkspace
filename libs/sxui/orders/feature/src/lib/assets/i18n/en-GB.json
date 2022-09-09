@@ -40,7 +40,9 @@
     "draft": "Draft",
     "submitted": "Submitted",
     "ordered": "Ordered",
-    "declined": "Declined"
+    "declined": "Declined",
+    "changesPending": "Changes Pending",
+    "unknown": "Unknown"
   },
   "orderItems": {
     "title": "Items in Order",
