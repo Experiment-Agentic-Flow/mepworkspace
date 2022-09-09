@@ -11,8 +11,6 @@ import {
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
-  SaveOrderRequest,
-  SendOrderViewModel,
 } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
@@ -273,10 +271,8 @@ describe('OrdersEffects', () => {
 
   describe('sendOrder$', () => {
     it('should return an action when send order succeeds', () => {
-      const sendOrder: SendOrderViewModel = {
-        order: { id: '1' } as OrderViewModel,
-        emailRequest: { subject: 'testSubject' } as MantaEmailRequestModel
-      }
+      const order = { id: '1' } as OrderViewModel;
+      const emailRequest =  { subject: 'testSubject' } as MantaEmailRequestModel;
       const orderLines = [
         {
           id: '1',
@@ -288,23 +284,21 @@ describe('OrdersEffects', () => {
       ] as OrderLineViewModel[];
 
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(sendOrder, orderLines).and.returnValue(of(true));
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(true));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.sendOrder({ sendOrder }));
+      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
 
       expect(emits[0]).toEqual(OrdersActions.sendOrderSuccess());
     });
 
     it('should return an action when send order fails', () => {
-      const sendOrder: SendOrderViewModel = {
-        order: { id: '1' } as OrderViewModel,
-        emailRequest: { subject: 'testSubject' } as MantaEmailRequestModel
-      }
+      const order = { id: '1' } as OrderViewModel;
+      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
       const orderLines = [
         {
           id: '1',
@@ -316,23 +310,21 @@ describe('OrdersEffects', () => {
       ] as OrderLineViewModel[];
 
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(sendOrder, orderLines).and.returnValue(of(false));
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(false));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.sendOrder({ sendOrder }));
+      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
 
       expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
     });
 
     it('should return an action when send order throws an error', () => {
-      const sendOrder: SendOrderViewModel = {
-        order: { id: '1' } as OrderViewModel,
-        emailRequest: { subject: 'testSubject' } as MantaEmailRequestModel
-      }
+      const order = { id: '1' } as OrderViewModel;
+      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
       const orderLines = [
         {
           id: '1',
@@ -344,14 +336,14 @@ describe('OrdersEffects', () => {
       ] as OrderLineViewModel[];
 
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(sendOrder, orderLines).and.returnValue(throwError('error'));
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(throwError('error'));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.sendOrder$.subscribe((result) => emits.push(result));
 
-      actions$.next(OrdersActions.sendOrder({ sendOrder }));
+      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
 
       expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
     });

@@ -1,4 +1,3 @@
-import { SendOrderViewModel } from './../../../../model/src/lib/models/send-order-view-model';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
@@ -299,13 +298,12 @@ describe('OrdersFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      const sendOrder: SendOrderViewModel = {
-        order: { id: '1' } as OrderViewModel,
-        emailRequest: { subject: 'testSubject' } as MantaEmailRequestModel
-      }
-      subject.sendOrder(sendOrder);
+      const order =  { id: '1' } as OrderViewModel;
+      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.sendOrder({ sendOrder }));
+      subject.sendOrder(order, emailRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.sendOrder({ order, emailRequest }));
     });
   });
 
