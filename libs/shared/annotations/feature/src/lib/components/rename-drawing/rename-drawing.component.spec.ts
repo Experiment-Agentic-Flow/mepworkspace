@@ -124,7 +124,7 @@ describe('RenameDrawingComponent', () => {
 
       expect(component.duplicateName).toBeFalsy();
       expect(component.submitted).toBeTruthy();
-      expect(stateService.renameCurrentDrawing).toHaveBeenCalledTimes(1);
+      expect(stateService.renameDrawing).toHaveBeenCalledTimes(1);
       expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(false);
     });
