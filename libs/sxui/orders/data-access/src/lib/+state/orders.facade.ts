@@ -13,6 +13,7 @@ import { mapTo } from 'rxjs/operators';
 export class OrdersFacade {
   orderIds$ = this.store.select(OrdersSelectors.getOrderIds);
   order$ = this.store.select(OrdersSelectors.getOrder);
+  orders$ = this.store.select(OrdersSelectors.getOrders);
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
   activeOrderLines$ = this.store.select(OrdersSelectors.getActiveOrderLines);
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
@@ -54,5 +55,9 @@ export class OrdersFacade {
 
   setOrdersBreadcrumbs(ordersBreadcrumbs: Breadcrumb[]) {
     this.store.dispatch(OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs }));
+  }
+
+  loadOrders() {
+    this.store.dispatch(OrdersActions.loadOrders());
   }
 }

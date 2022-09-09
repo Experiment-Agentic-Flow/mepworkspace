@@ -55,6 +55,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   filesLoadCompleted$ = new BehaviorSubject<FavoriteViewModel[]>([]);
   menuItemDisabled$ = new BehaviorSubject(true);
   activeArea: ActiveArea;
+  improveIndustrySelectionEnabled = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -166,7 +167,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       .pipe(take(1))
       .subscribe(([companySettings, improveIndustrySelectionEnabled]) => {
         this.companyRegion = companySettings.region;
-
+        this.improveIndustrySelectionEnabled = improveIndustrySelectionEnabled;
         if (improveIndustrySelectionEnabled) {
           for (const industry in DiscriminatorIndustry) {
             if (companySettings.selectedIndustries.findIndex((si) => si === industry) >= 0) {
@@ -174,8 +175,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
               this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
             }
           }
-
-          this.companyIndustry = this.industryList.length === 0 ? '' : this.industryList[0].industry;
         } else {
           for (const industry in DiscriminatorIndustry) {
             const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
@@ -207,6 +206,19 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     });
   }
 
+  private storeSelectedIndustry() {
+    localStorage.setItem('lastFavIndustrySelected', this.modalParameters.industry.value.industry);
+  }
+
+  private loadPreviousIndustry() {
+    const previousIndustry = localStorage.getItem('lastFavIndustrySelected');
+    if (previousIndustry && this.industryList.findIndex((il) => il.industry === previousIndustry) >= 0) {
+      this.companyIndustry = previousIndustry;
+    } else {
+      this.companyIndustry = this.industryList.length === 0 ? '' : this.industryList[0].industry;
+    }
+  }
+
   onRowDblClick = (e) => {
     //Make sure the existing selected favourite is cleared to stop the current selected favourite from being read by mistake.
     this.itemManagerFacade.clearSelectedFavorite();
@@ -223,6 +235,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   addItem(itemType) {
     this.modalParameters = null;
     this.modalHeight = 232;
+
+    if (this.improveIndustrySelectionEnabled) {
+      this.loadPreviousIndustry();
+    }
 
     this.modalParameters = {
       action: 'create',
@@ -328,6 +344,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       favorite = this.editFavorite(data);
     } else {
       favorite = this.createFavorite(data);
+
+      if (this.improveIndustrySelectionEnabled) {
+        this.storeSelectedIndustry();
+      }
     }
     this.itemManagerFacade.addFavoriteList(favorite);
     this.modal.instance.hide();
