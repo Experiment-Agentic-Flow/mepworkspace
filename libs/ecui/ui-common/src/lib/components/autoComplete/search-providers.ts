@@ -37,7 +37,7 @@ export class PlaceSearchType implements ISearchType {
 
 // TName must have name and id props
 export class NameSearchType<T> implements ISearchType {
-    private readonly namedValue: T;
+    public readonly namedValue: T;
 
     constructor(namedValue: T) {
         this.namedValue = namedValue;
@@ -62,7 +62,7 @@ export class SearchProvider {
     // Get suggestions given an input and sender ID
     suggest(input: string, id?: string) { return 0; }
 
-    reloadSuggestions(noSortNeeded: boolean) {}
+    reloadSuggestions(noSortNeeded: boolean = false) {}
 
     protected suggestImpl(input: string, id?: string) {}
 
@@ -177,6 +177,11 @@ export class NameSearchProvider<T> extends SearchProvider {
         return (selected.suggestion as NameSearchType<T>).getValue();
     }
 
+    getSelectedObject(selected: SuggestionSelection): any {
+      // return the formula
+      return (selected.suggestion as NameSearchType<T>).namedValue;
+    }
+
     addItem(entry: T) {
         this.items.push(new NameSearchType(entry));
     }
@@ -274,7 +279,7 @@ export class UnitSearchProvider extends SearchProvider {
     }
 
     // Reload suggestions for showing them all
-    reloadSuggestions() {
+    reloadSuggestions(noSortNeeded: boolean = false) {
         this.suggestions.clear();
         this.items.forEach(item => this.suggestions.push(item));
         // And there
@@ -356,7 +361,7 @@ export class FormulaSearchProvider extends SearchProvider {
     }
 
     // Reload suggestions for showing them all
-    reloadSuggestions() {
+    reloadSuggestions(noSortNeeded: boolean = false) {
         this.suggestions.clear();
         this.items.forEach(item => this.suggestions.push(item));
         // And there
