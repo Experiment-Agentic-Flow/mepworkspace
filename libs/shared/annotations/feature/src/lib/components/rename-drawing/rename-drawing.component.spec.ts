@@ -1,22 +1,29 @@
+import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule, FormBuilder } from '@angular/forms';
+import { FormsModule, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { RenameDrawingComponent } from './rename-drawing.component';
 
+@Directive({ selector: '[formGroup]' })
+class FormGroupStubDirective {
+  @Input() formGroup;
+}
+
 describe('RenameDrawingComponent', () => {
   let component: RenameDrawingComponent;
   let fixture: ComponentFixture<RenameDrawingComponent>;
-  const formBuilder: FormBuilder = new FormBuilder();
   let annotationsFacade: AnnotationsFacade;
   let stateService: StateService;
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade);
+
+    const formBuilder: FormBuilder = new FormBuilder();
 
     stateService = <any>{
       selectedDrawing$: of({
@@ -48,12 +55,13 @@ describe('RenameDrawingComponent', () => {
       checkDrawingNameExistance: (drawingId: string, newName: string): Observable<boolean> => of(false),
       renameCurrentDrawing(drawingId: string, newName: string, oldName: string) {},
     };
+    spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
       imports: [
-        FormsModule, TranslocoTestingModule, MockModule(DxPopupModule) 
+        FormsModule, TranslocoTestingModule, ReactiveFormsModule 
       ],
-      declarations: [RenameDrawingComponent],
+      declarations: [RenameDrawingComponent, FormGroupStubDirective],
       providers: [
         FormBuilder,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
@@ -101,9 +109,7 @@ describe('RenameDrawingComponent', () => {
   });
 
   describe('onClose', () =>{
-    it('Get selected drawing and set value on input',()=> {
-      spyOn(annotationsFacade,'toggleRenameCurrentDrawingForm').and.callFake(()=> {});
-      
+    it('Get selected drawing and set value on input',()=> {   
       component.onClose();
 
       expect(component.submitted).toBeFalsy();
@@ -114,8 +120,7 @@ describe('RenameDrawingComponent', () => {
 
   describe('onCommit', () =>{
     it('Toggle rename current drawing form and proceed with renaming',()=> {
-      spyOn(annotationsFacade,'toggleRenameCurrentDrawingForm').and.callFake(()=> {});
-      spyOn(stateService,'renameCurrentDrawing');
+      stateService.checkDrawingNameExistance = (estimateId, newName) => of(false);
       component.renameDrawingForm.patchValue({ name: 'Value' });
       
       component.onCommit();
@@ -129,7 +134,6 @@ describe('RenameDrawingComponent', () => {
 
     it('Set duplicate name flag up',()=> {
       stateService.checkDrawingNameExistance = (estimateId, newName) => of(true);
-      spyOn(annotationsFacade,'toggleRenameCurrentDrawingForm').and.callFake(()=> {});
       component.renameDrawingForm.patchValue({ name: 'Value' });
       
       component.onCommit();

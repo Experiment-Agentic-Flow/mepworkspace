@@ -559,7 +559,7 @@ describe('ToolsService', () => {
 
     it('should include rename drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).toContain(toolsProvider.drawingCompare);
+      expect(tools).toContain(toolsProvider.renameCurrentDrawing);
     });
   });
 

@@ -2,7 +2,8 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { Subscription } from 'rxjs';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -11,12 +12,11 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./rename-drawing.component.scss'],
 })
 export class RenameDrawingComponent implements OnInit, OnDestroy {
+  readonly unsubscribe$ = new Subject();
   renameDrawingForm: FormGroup;
   submitted = false;
   duplicateName = false;
   selectedDrawing: Drawing;
-  checkNameDuplicateSubscription$: Subscription;
-  selectedDrawingSubscription$: Subscription;
 
   constructor(
     public formBuilder: FormBuilder,
@@ -29,14 +29,14 @@ export class RenameDrawingComponent implements OnInit, OnDestroy {
       drawingName: ['', [Validators.required]],
     });
     // Populating the input value with the selected drawing's name
-    this.selectedDrawingSubscription$ = this.stateService.selectedDrawing$.subscribe((drawing) => {
+    this.stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawing) => {
       this.selectedDrawing = drawing;
       this.renameDrawingForm.patchValue({ drawingName: this.selectedDrawing?.name });
     });
   }
 
   ngOnDestroy() {
-    this.selectedDrawingSubscription$.unsubscribe();
+    this.unsubscribe$.next();
   }
 
   get formControls(): { [key: string]: AbstractControl } {

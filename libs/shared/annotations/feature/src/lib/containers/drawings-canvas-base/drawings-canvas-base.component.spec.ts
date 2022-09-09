@@ -89,6 +89,7 @@ import {
   NotifyHandlerOptions,
 } from '../../services/canvas-callback.handler';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -370,6 +371,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(HoverPanelComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
         MockComponent(MepInfographicComponent),
+        MockComponent(RenameDrawingComponent),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule],
       providers: [
