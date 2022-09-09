@@ -30,6 +30,10 @@ export class OrderService {
     return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/order/${id}`);
   }
 
+  getOrders(): Observable<OrderViewModel[]> {
+    return this.httpClient.get<OrderViewModel[]>(`${this.config.procurementOrderURI}/order`);
+  }
+
   getOrderLinesByOrderId(orderId: string): Observable<OrderLineViewModel[]> {
     return this.httpClient.get<OrderLineViewModel[]>(
       `${this.config.procurementOrderURI}/orderline/getorderlinesbyorderid/${orderId}`

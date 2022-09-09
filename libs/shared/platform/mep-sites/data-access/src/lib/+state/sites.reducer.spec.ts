@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Site } from '@hcworkspace/shared/sites/model';
+import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
 import { deleteSiteSuccess, SitesActionTypes } from './sites.actions';
 import { SitesState, sitesReducer } from './sites.reducer';
 

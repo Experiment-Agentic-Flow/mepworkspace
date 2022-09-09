@@ -1175,6 +1175,7 @@
       "takeoffQuantityAdjusted": "nl - Takeoff Quantity - Adjusted",
       "takeoffQuantityMultiplier": "nl - Takeoff Multiplier",
       "takeoffUnit": "nl - Takeoff Unit",
+      "keyQuantityType": "nl - Key Quantity Type",      
       "isTaxable": "nl - Taxable",
       "description": "nl - Description",
       "code": "nl - Code",
