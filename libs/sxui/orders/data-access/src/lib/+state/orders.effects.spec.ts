@@ -18,7 +18,7 @@ import { OrdersFacade } from './orders.facade';
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
 
-  const mockOrder1: OrderViewModel = {
+  const mockOrder1 = {
     accountNo: 'account-no-1',
     billingAddress: 'billing-address-1',
     bomName: 'bom-name-1',
@@ -34,10 +34,10 @@ describe('OrdersEffects', () => {
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-1',
     totalOrderCost: 1000,
-    totalOrderQuantity: 10
-  };
+    totalOrderQuantity: 10,
+  } as OrderViewModel;
 
-  const mockOrder2: OrderViewModel = {
+  const mockOrder2 = {
     accountNo: 'account-no-2',
     billingAddress: 'billing-address-2',
     bomName: 'bom-name-2',
@@ -53,15 +53,12 @@ describe('OrdersEffects', () => {
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-2',
     totalOrderCost: 1000,
-    totalOrderQuantity: 10
-  };
+    totalOrderQuantity: 10,
+  } as OrderViewModel;
 
-  const mockOrderViews: OrderViewModel[] = [
-    mockOrder1,
-    mockOrder2
-  ];
+  const mockOrderViews = [mockOrder1, mockOrder2] as OrderViewModel[];
 
-  const mockOrderLineViews: OrderLineViewModel[] = [
+  const mockOrderLineViews = [
     {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
@@ -77,7 +74,7 @@ describe('OrdersEffects', () => {
       unitPrice: 10,
       uom: 1,
     },
-  ];
+  ] as OrderLineViewModel[];
 
   beforeEach(() => {
     const orderServiceStub = MockService(OrderService, {
@@ -443,19 +440,15 @@ describe('OrdersEffects', () => {
   describe('loadOrders$', () => {
     it('should return an action when load orders got success', () => {
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'getOrders').and.returnValues(of(mockOrderViews))
+      spyOn(orderService, 'getOrders').and.returnValues(of(mockOrderViews));
 
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.loadOrders$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        OrdersActions.loadOrders()
-      );
+      actions$.next(OrdersActions.loadOrders());
 
-      expect(emits[0]).toEqual(
-        OrdersActions.loadOrdersSuccess({ orderViews: mockOrderViews })
-      );
+      expect(emits[0]).toEqual(OrdersActions.loadOrdersSuccess({ orderViews: mockOrderViews }));
     });
 
     it('should return failure action when get orders got failure', () => {
@@ -466,9 +459,7 @@ describe('OrdersEffects', () => {
       const emits = [];
       effects.loadOrders$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        OrdersActions.loadOrders()
-      );
+      actions$.next(OrdersActions.loadOrders());
 
       expect(emits[0]).toEqual(OrdersActions.loadOrdersFailure());
     });
