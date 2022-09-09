@@ -626,7 +626,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.applicationId,
       this.estimate?.id,
       <PricingItem[]>(
-        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
+        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem.bind(this))
       )
     );
 
