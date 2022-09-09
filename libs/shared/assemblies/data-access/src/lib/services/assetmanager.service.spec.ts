@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { IAssetManager, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { IAssetManager, Item, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssetManagerService } from './assetmanager.service';
@@ -8,8 +8,8 @@ import { AssetManagerService } from './assetmanager.service';
 describe('AssetManagerService', () => {
   beforeEach(() => {
     const config: AssembliesConfig = {} as any;
+
     const assetManager: IAssetManager = {
-      init() {},
       createAssembly() {},
       addItem(topazItem: TopazItem, metadata?: Map<string, string>) {},
       updateItem(itemId: string, metadata: Map<string, string>) {},
@@ -22,6 +22,8 @@ describe('AssetManagerService', () => {
       clearInMemoryDatabase() {},
       initWeb3d() {},
       fitGridToView() {},
+      subscribeItemDeleted(callback: (id: string) => void) {},
+      subscribeItemInserted(callback: (assemblyItem: Item) => void) {},
     } as IAssetManager;
 
     TestBed.configureTestingModule({
@@ -66,26 +68,14 @@ describe('AssetManagerService', () => {
   it('should add the item', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-    spyOn(assetManagerConfig, 'addItem').and.returnValue('id');
+    const spy = spyOn(assetManagerConfig, 'addItem').and.returnValue(Promise.resolve());
 
-    const result = [];
     const topazItem = {
       binaryUrl: 'binaryUrl',
       id: '121',
       name: 'name',
       owner: 'owner',
       creationDate: new Date().toDateString(),
-    };
-    const item = {
-      itemDescription: 'Item description 1',
-      id: '123',
-      size: '1/2',
-      base: 'Cnt',
-      quantity: 5,
-      price: 250,
-      labor: 12,
-      priceLaborUnit: 10,
-      topazId: '121',
     };
     const metadata: Map<string, any> = new Map();
     metadata.set('itemDescription', 'Item description 1');
@@ -97,9 +87,9 @@ describe('AssetManagerService', () => {
     metadata.set('priceLaborUnit', 10);
     metadata.set('topazId', '121');
 
-    assembliesService.addItem(topazItem, item, metadata).subscribe((res) => result.push(res));
-    const expectedResult = {...item, id:'id'}
-    expect(result[0]).toEqual(expectedResult);
+    assembliesService.addItem(topazItem, metadata);
+
+    expect(spy).toHaveBeenCalledWith(topazItem, metadata);
   });
 
   it('should return the assembly when getAssembly is called', () => {
@@ -125,42 +115,29 @@ describe('AssetManagerService', () => {
   it('should delete item in the assembly when deleteItem is called', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-    const deleteItemSpy = spyOn(assetManagerConfig, 'deleteItem').and.returnValue(true);
+    const deleteItemSpy = spyOn(assetManagerConfig, 'deleteItem').and.returnValue(Promise.resolve());
 
     assembliesService.deleteItem('id');
-    expect(deleteItemSpy).toHaveBeenCalled();
+    expect(deleteItemSpy).toHaveBeenCalledWith('id');
   });
 
   it('should save assembly when saveAssembly is called', fakeAsync(function () {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
 
-    const saveAssemblySpy = spyOn(assetManagerConfig, 'saveAssembly').and.returnValue(Promise.resolve(true));
+    const saveAssemblySpy = spyOn(assetManagerConfig, 'saveAssembly').and.returnValue(
+      Promise.resolve({ id: '1' } as any)
+    );
 
     assembliesService.saveAssembly('name', 'folderPath', 'username', 'accessToken');
-    expect(saveAssemblySpy).toHaveBeenCalled();
+    expect(saveAssemblySpy).toHaveBeenCalledWith('name', 'folderPath', 'username', 'accessToken');
   }));
 
   it('should open assembly when openAssembly is called', fakeAsync(function () {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
 
-    const items: any[] = [
-      {
-        id: '1',
-        name: 'Item description 1',
-        count: 5,
-        metadata: {},
-      },
-      {
-        id: '2',
-        name: 'Item description 2',
-        count: 1,
-        metadata: {},
-      },
-    ];
-
-    const openAssemblySpy = spyOn(assetManagerConfig, 'openAssembly').and.returnValue(Promise.resolve(items));
+    const openAssemblySpy = spyOn(assetManagerConfig, 'openAssembly').and.returnValue(Promise.resolve());
 
     assembliesService.openAssembly('id', 'accessToken');
     expect(openAssemblySpy).toHaveBeenCalled();
@@ -172,8 +149,7 @@ describe('AssetManagerService', () => {
     let web3DViewer: any = {};
     spyOn(assetManagerConfig, 'initWeb3d').and.returnValue(web3DViewer as any);
 
-    let result;
-    result = assembliesService.getViewer();
+    const result = assembliesService.getViewer();
     expect(result).toEqual(web3DViewer);
   });
 
@@ -183,8 +159,43 @@ describe('AssetManagerService', () => {
 
     const fitGridToViewSpy = spyOn(assetManagerConfig, 'fitGridToView').and.returnValue(Promise.resolve());
 
-    let result;
-    result = assembliesService.fitGridToView();
+    assembliesService.fitGridToView();
     expect(fitGridToViewSpy).toHaveBeenCalled();
   }));
+
+  describe('subscribeItemInserted', () => {
+    it('should call assetManager and subscribe to item inserted', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spy = spyOn(assetManagerConfig, 'subscribeItemInserted');
+
+      assembliesService.subscribeItemInserted();
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('subscribeItemDeleted', () => {
+    it('should call assetManager and subscribe to item deleted', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spy = spyOn(assetManagerConfig, 'subscribeItemDeleted');
+
+      assembliesService.subscribeItemDeleted();
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('clearInMemoryDatabase', () => {
+    it('should call assetManager to clear in memory database', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spy = spyOn(assetManagerConfig, 'clearInMemoryDatabase');
+
+      assembliesService.clearInMemoryDatabase();
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
 });
