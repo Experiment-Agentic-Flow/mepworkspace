@@ -40,6 +40,7 @@ describe('OrdersComponent', () => {
 
       const ordersFacadeStub = MockService(OrdersFacade, {
         order$: EMPTY,
+        orders$: EMPTY,
         orderLines$: EMPTY,
         isLoadOrder$: EMPTY,
         orderIds$: EMPTY,

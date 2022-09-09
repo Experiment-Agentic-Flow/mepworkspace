@@ -33,8 +33,20 @@ describe('Orders Actions', () => {
     expect(OrdersActions.loadOrderSuccess.type).toEqual('[Orders] Load Order Success');
   });
 
-  it('should return load orders failure action', () => {
+  it('should return load order failure action', () => {
     expect(OrdersActions.loadOrderFailure.type).toEqual('[Orders] Load Order Failure');
+  });
+
+  it('should return load orders action', () => {
+    expect(OrdersActions.loadOrders.type).toEqual('[Orders] Load Orders');
+  })
+
+  it('should return load orders success action', () => {
+    expect(OrdersActions.loadOrdersSuccess.type).toEqual('[Orders] Load Orders Success');
+  });
+
+  it('should return load orders failure action', () => {
+    expect(OrdersActions.loadOrdersFailure.type).toEqual('[Orders] Load Orders Failure');
   });
 
   it('should return order selected action', () => {
