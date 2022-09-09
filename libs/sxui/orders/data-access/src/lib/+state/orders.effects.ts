@@ -79,7 +79,7 @@ export class OrdersEffects {
     this.actions$.pipe(
       ofType(OrdersActions.loadOrders),
       switchMap((_) =>
-        this.orderService.getOrders().pipe(
+        this.orderService.getOrders('').pipe(
           map((orderViews: OrderViewModel[]) =>
             OrdersActions.loadOrdersSuccess({ orderViews: orderViews })
           ),
