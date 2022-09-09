@@ -5,8 +5,9 @@ import { Store } from '@ngrx/store';
 import * as OrdersActions from './orders.actions';
 import * as OrdersSelectors from './orders.selectors';
 
-import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { mapTo } from 'rxjs/operators';
 
 @Injectable()
 export class OrdersFacade {
@@ -14,12 +15,15 @@ export class OrdersFacade {
   order$ = this.store.select(OrdersSelectors.getOrder);
   orders$ = this.store.select(OrdersSelectors.getOrders);
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
+  activeOrderLines$ = this.store.select(OrdersSelectors.getActiveOrderLines);
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
 
   isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
   isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
   isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
   isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
+  isSaveOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.saveOrderSuccess));
+  isSaveOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.saveOrderFailure));
   isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
   isRecalculateOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.orderLineRecalculateFailure));
 
@@ -39,6 +43,10 @@ export class OrdersFacade {
 
   orderSelected(id: string) {
     this.store.dispatch(OrdersActions.orderSelected({ id }));
+  }
+
+  saveOrder(order: OrderViewModel) {
+    this.store.dispatch(OrdersActions.saveOrder({ order }));
   }
 
   orderLineQuantityUpdated(lineId: string, newQuantity: number) {

@@ -7,7 +7,7 @@ describe('Orders Selectors', () => {
     orders: OrdersState;
   };
 
-  const mockOrder1: OrderViewModel = {
+  const mockOrder1 = {
     accountNo: 'account-no-1',
     billingAddress: 'billing-address-1',
     bomName: 'bom-name-1',
@@ -24,9 +24,9 @@ describe('Orders Selectors', () => {
     supplierName: 'supplier-name-1',
     totalOrderCost: 1000,
     totalOrderQuantity: 10
-  };
+  } as OrderViewModel;
 
-  const mockOrder2: OrderViewModel = {
+  const mockOrder2 = {
     accountNo: 'account-no-2',
     billingAddress: 'billing-address-2',
     bomName: 'bom-name-2',
@@ -43,14 +43,14 @@ describe('Orders Selectors', () => {
     supplierName: 'supplier-name-2',
     totalOrderCost: 1000,
     totalOrderQuantity: 10
-  };
+  } as OrderViewModel;
 
-  const mockOrderViews: OrderViewModel[] = [
+  const mockOrderViews = [
     mockOrder1,
     mockOrder2
-  ];
+  ] as OrderViewModel[];
 
-  const mockOrderLineViews: OrderLineViewModel[] = [
+  const mockOrderLineViews = [
     {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
@@ -66,7 +66,7 @@ describe('Orders Selectors', () => {
       unitPrice: 10,
       uom: 1,
     },
-  ];
+  ] as OrderLineViewModel[];
 
   beforeEach(() => {
     storeState = {
@@ -133,6 +133,55 @@ describe('Orders Selectors', () => {
       const result = OrdersSelectors.getOrderLines(storeState);
 
       expect(result).toEqual(mockOrderLineViews);
+    });
+  });
+
+  describe('getActiveOrderLines', () => {
+    it('should return order lines that have not been deleted', () => {
+      const orderLineViews = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+          isDeleted: true
+        },
+        {
+          bomLineId: 'bom-line-id-2',
+          catalogNumber: 'catalog-number-2',
+          componentId: 'component-id-2',
+          currency: 'USD',
+          description: 'description-2',
+          id: 'id-2',
+          manufacturer: 'manufacturer-2',
+          orderId: 'order-id-1',
+          quantity: 20,
+          size: 'size-2',
+          totalPrice: 200,
+          unitPrice: 20,
+          uom: 1,
+        },
+      ] as OrderLineViewModel[];
+      
+      storeState = {
+        orders: {
+          ...storeState.orders,
+          orderLines: orderLineViews
+        }
+      }
+      const result = OrdersSelectors.getActiveOrderLines(storeState);
+
+      expect(result.length).toEqual(1);
+      expect(result[0].bomLineId).toEqual('bom-line-id-2');
     });
   });
 
