@@ -7,11 +7,11 @@
         id="drawingName"
         type="text"
         class="theme-input"
-        [ngClass]="{ 'invalid-input': this.duplicateName }"
+        [ngClass]="{ 'invalid-input': duplicateName }"
         formControlName="drawingName"
         trim="blur"
       />
-      <label *ngIf="this.duplicateName" class="theme-input-error-message">
+      <label *ngIf="duplicateName" class="theme-input-error-message">
         {{ t('duplicateDrawingName') }}
       </label>
     </div>
@@ -20,7 +20,7 @@
       <button type="button" class="btn btn-secondary" (click)="onClose()">
         {{ t('cancel') }}
       </button>
-      <button class="btn btn-primary" (click)="onCommit()" [disabled]="this.formControls.drawingName.errors?.required">
+      <button class="btn btn-primary" (click)="onCommit()" [disabled]="formControls.drawingName.errors?.required">
         {{ t('commit') }}
       </button>
     </div>
