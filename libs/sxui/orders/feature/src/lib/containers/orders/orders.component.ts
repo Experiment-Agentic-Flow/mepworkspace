@@ -335,12 +335,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.hasUnsavedChanges$.next(false);
-      this.toastService.success(this.translocoService.translateObject('orders.sendOrderSuccess'));
+      this.toastService.success(this.translocoService.translateObject('orders.sendOrder.sendOrderSuccess'));
     });
 
     this.ordersFacade.isSendOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.toastService.error(this.translocoService.translateObject('orders.sendOrderFailure'));
+      this.toastService.error(this.translocoService.translateObject('orders.sendOrder.sendOrderFailure'));
     });
   }
 
