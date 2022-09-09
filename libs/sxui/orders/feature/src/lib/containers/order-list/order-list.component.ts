@@ -4,6 +4,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   templateUrl: './order-list.component.html',
@@ -12,12 +14,14 @@ import { map, takeUntil } from 'rxjs/operators';
 export class OrderListComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
+  public orders: OrderViewModel[];
   breadCrumbs$: Observable<Breadcrumb[]>;
   readonly translationBaseSelector = 'orders';
 
   constructor(
     private translocoService: TranslocoService,
-    private projectsFacade: SxuiProjectsFacade
+    private projectsFacade: SxuiProjectsFacade,
+    private ordersFacade: OrdersFacade
   ) {}
 
   ngOnInit(): void {
@@ -25,6 +29,10 @@ export class OrderListComponent implements OnInit, OnDestroy {
       map((project) => this.setupBreadCrumb(project)),
       takeUntil(this.unsubscribe$)
     );
+
+    this.projectsFacade.selectedProjectId$.pipe(takeUntil(this.unsubscribe$)).subscribe((projectId) => {
+      this.getOrdersByProjectId(projectId);
+    });
   }
 
   private setupBreadCrumb(project) {
@@ -42,6 +50,14 @@ export class OrderListComponent implements OnInit, OnDestroy {
         path: '/orderlist',
       },
     ];
+  }
+
+  private getOrdersByProjectId(projectId: string) {
+    this.ordersFacade.loadOrdersByProjectId(projectId);
+
+    this.ordersFacade.orders$.pipe(takeUntil(this.unsubscribe$)).subscribe((orders) => {
+      this.orders = [...orders];
+    });
   }
 
   ngOnDestroy(): void {

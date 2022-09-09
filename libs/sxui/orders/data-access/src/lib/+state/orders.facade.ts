@@ -52,4 +52,8 @@ export class OrdersFacade {
   loadOrders() {
     this.store.dispatch(OrdersActions.loadOrders());
   }
+
+  loadOrdersByProjectId(projectId: string) {
+    this.store.dispatch(OrdersActions.loadOrdersByProjectId({ projectId }));
+  }
 }
