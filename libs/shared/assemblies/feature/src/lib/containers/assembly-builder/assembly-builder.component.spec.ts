@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   AssembliesFacade,
   AssembliesService,
+  AssemblyBuilderService,
   AssetManagerConfig,
   AssetManagerService,
 } from '@hcworkspace/shared/assemblies/data-access';
@@ -17,7 +18,6 @@ import { AssemblyContentSearchComponent } from '../../components/assembly-conten
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { AssemblyBuilderService } from '../../services/assembly-builder.service';
 import { Router } from '@angular/router';
 
 describe('AssemblyBuilderComponent', () => {
@@ -442,8 +442,8 @@ describe('AssemblyBuilderComponent', () => {
 
       component.onCloseAssembly();
 
-      expect(assemblyBuilderService.needToRestoreFolderTreeSelection).toHaveBeenCalledWith(true);
-      expect(assemblyBuilderService.needToRestoreAssembliesSelection).toHaveBeenCalledWith(true);
+      expect(assemblyBuilderService.restoreFolderTreeSelection).toHaveBeenCalledWith(true);
+      expect(assemblyBuilderService.restoreAssembliesSelection).toHaveBeenCalledWith(true);
     });
   });
 });

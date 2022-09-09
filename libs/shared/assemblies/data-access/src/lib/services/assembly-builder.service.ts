@@ -5,16 +5,15 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class AssemblyBuilderService {
   private restoreFolderTreeSelectionSubject = new BehaviorSubject<boolean>(false);
-  restoreFolderTreeSelection$ = this.restoreFolderTreeSelectionSubject.asObservable();
+  private restoreAssembliesSelectionSubject = new BehaviorSubject<boolean>(false);
 
-  needToRestoreFolderTreeSelection(status: boolean) {
+  restoreFolderTreeSelection$ = this.restoreFolderTreeSelectionSubject.asObservable();
+  restoreFolderTreeSelection(status: boolean) {
     this.restoreFolderTreeSelectionSubject.next(status);
   }
 
-  private restoreAssembliesSelectionSubject = new BehaviorSubject<boolean>(false);
   restoreAssembliesSelection$ = this.restoreAssembliesSelectionSubject.asObservable();
-
-  needToRestoreAssembliesSelection(status: boolean) {
+  restoreAssembliesSelection(status: boolean) {
     this.restoreAssembliesSelectionSubject.next(status);
   }
 }
