@@ -1,6 +1,10 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { Router } from '@angular/router';
-import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import {
+  AssembliesFacade,
+  AssembliesService,
+  AssemblyBuilderService,
+} from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -14,8 +18,6 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { AssemblyBuilderService } from '../../services/assembly-builder.service';
-
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { take } from 'rxjs/operators';
 
@@ -74,7 +76,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
       .subscribe(([restoreAssembliesSelection, selectedAssembly]) => {
         if (restoreAssembliesSelection) {
           this.selectedAssemblyId = selectedAssembly.id;
-          this.assemblyBuilderService.needToRestoreAssembliesSelection(false);
+          this.assemblyBuilderService.restoreAssembliesSelection(false);
         }
       });
   }

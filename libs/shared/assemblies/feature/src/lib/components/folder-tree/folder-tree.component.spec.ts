@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesConfig, AssembliesFacade, AssemblyBuilderService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -8,7 +8,6 @@ import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-tool
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
-import { AssemblyBuilderService } from '../../services/assembly-builder.service';
 
 import { ManageFolderComponent } from '../manage-folder/manage-folder.component';
 import { FolderTreeComponent } from './folder-tree.component';
@@ -696,7 +695,7 @@ describe('FolderTreeComponent', () => {
       (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next([{ id: '10' } as AssemblyFolder]);
       (assemblyBuilderService.restoreFolderTreeSelection$ as Subject<boolean>).next(true);
 
-      expect(assemblyBuilderService.needToRestoreFolderTreeSelection).toHaveBeenCalledWith(false);
+      expect(assemblyBuilderService.restoreFolderTreeSelection).toHaveBeenCalledWith(false);
     });
 
     it('should not call assemblyBuilderService.needToRestoreFolderTreeSelection when needToRestoreAssembliesSelection was set on false', () => {
@@ -706,7 +705,7 @@ describe('FolderTreeComponent', () => {
       (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next([{ id: '10' } as AssemblyFolder]);
       (assemblyBuilderService.restoreFolderTreeSelection$ as Subject<boolean>).next(false);
 
-      expect(assemblyBuilderService.needToRestoreFolderTreeSelection).not.toHaveBeenCalled();
+      expect(assemblyBuilderService.restoreFolderTreeSelection).not.toHaveBeenCalled();
     });
 
     it('should set folderIdsToExpand and selectedFolderId when restoreFolderTreeSelection was set on true', () => {

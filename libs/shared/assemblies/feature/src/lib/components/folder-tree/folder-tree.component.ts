@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade, AssemblyBuilderService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import {
@@ -15,7 +15,6 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { AssemblyBuilderService } from '../../services/assembly-builder.service';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -70,7 +69,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
         if (restoreFolderTreeSelection) {
           this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
           this.selectedFolderId = selectedFolder.id;
-          this.assemblyBuilderService.needToRestoreFolderTreeSelection(false);
+          this.assemblyBuilderService.restoreFolderTreeSelection(false);
         }
       });
   }

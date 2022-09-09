@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade, AssembliesService, AssemblyBuilderService } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -10,8 +10,6 @@ import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-tool
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject, throwError } from 'rxjs';
-import { AssemblyBuilderService } from '../../services/assembly-builder.service';
-
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -154,7 +152,7 @@ describe('AssembliesGridComponent', () => {
       (assembliesFacade.selectedAssembly$ as Subject<Assembly>).next({ id: '10' } as Assembly);
       (assemblyBuilderService.restoreAssembliesSelection$ as Subject<boolean>).next(true);
 
-      expect(assemblyBuilderService.needToRestoreAssembliesSelection).toHaveBeenCalledWith(false);
+      expect(assemblyBuilderService.restoreAssembliesSelection).toHaveBeenCalledWith(false);
     });
 
     it('should not call assemblyBuilderService.needToRestoreAssembliesSelection when needToRestoreAssembliesSelection was set on false', () => {
@@ -163,7 +161,7 @@ describe('AssembliesGridComponent', () => {
       (assembliesFacade.selectedAssembly$ as Subject<Assembly>).next({ id: '10' } as Assembly);
       (assemblyBuilderService.restoreAssembliesSelection$ as Subject<boolean>).next(false);
 
-      expect(assemblyBuilderService.needToRestoreAssembliesSelection).not.toHaveBeenCalled();
+      expect(assemblyBuilderService.restoreAssembliesSelection).not.toHaveBeenCalled();
     });
   });
 
