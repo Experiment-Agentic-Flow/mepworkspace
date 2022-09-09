@@ -9,7 +9,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { Contact } from '@hcworkspace/shared/contacts/model';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 
 @Component({
   selector: 'mep-sxui-order-details',
