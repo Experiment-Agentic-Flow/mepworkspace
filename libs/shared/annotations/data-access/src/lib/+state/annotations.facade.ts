@@ -148,6 +148,10 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.cancelTakeoff());
   }
 
+  cancelRun() {
+    this.store.dispatch(AnnotationActions.cancelRun());
+  }
+
   persistAnnotation(annotation: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.saveAnnotationGroupSuccess(annotation));
   }

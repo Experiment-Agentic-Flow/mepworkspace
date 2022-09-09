@@ -198,6 +198,10 @@
     (viewsSelected)="onViewsSelected($event)"
   ></mep-drawing-view-toolbar>
 
+  <div id="annotation-flyout-container" [class]="(isAnnotationPropertiesOpen$ | async)?'properties-panel-open':''">
+    <mep-annotation-flyout></mep-annotation-flyout>
+  </div>
+  
   <mep-canvas
     *ngIf="!isPhysicalDrawing"
     id="canvas"
