@@ -205,6 +205,28 @@ describe('Orders Reducer', () => {
     });
   });
 
+  describe('Load Orders by projectId', () => {
+    it('should clear list of orders when load orders by projectId', () => {
+      const action = OrdersActions.loadOrdersByProjectId({ projectId: '1' });
+
+      const result = reducer(
+        <OrdersState> {
+          orders: mockOrderViews
+        },
+        action
+      );
+
+      expect(result.orders).toEqual([]);
+    });
+
+    it('should assign list of orders when load orders by projectId got success', () => {
+      const action = OrdersActions.loadOrdersByProjectIdSuccess({ orderViews: mockOrderViews });
+      const result = reducer(initialState, action);
+
+      expect(result.orders).toEqual(mockOrderViews);
+    });
+  });
+
   describe('Set Orders Breadcrumbs', () => {
     it('should set orders breadcrumbs', () => {
       const action = OrdersActions.setOrdersBreadcrumbs({ ordersBreadcrumbs: [{ name: 'orders', path: '/orders' }] });
