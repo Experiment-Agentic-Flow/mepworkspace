@@ -188,7 +188,7 @@ export class AlertSetupComponent implements OnInit {
 
         this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
           //this.companySelect = response.data.companies;
-          this.catalogNumberSelect = response? response.data.catalogs : [];
+          this.catalogNumberSelect = response.data? response.data.catalogs : [];
           // Need to sort so that all values of a commodity are loaded into the buffer
           this.catalogNumberSelect.forEach((a) => {
             if(!a.commodity){
