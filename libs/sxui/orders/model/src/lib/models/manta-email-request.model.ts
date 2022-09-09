@@ -7,5 +7,6 @@ export class FromDetails {
 export class MantaEmailRequestModel {
   subject: string;
   textContent: string;
+  htmlContent: string;
   fromDetails?: FromDetails;
 }
