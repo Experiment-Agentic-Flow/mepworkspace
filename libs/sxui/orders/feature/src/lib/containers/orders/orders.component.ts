@@ -328,6 +328,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       htmlContent: '<br>',
       subject: 'Inserted email subject',
       textContent: 'Inserted text content',
+      fromDetails: {
+        fromAddress: 'noreply@trimble.com',
+        fromName: 'No Reply Test Mail',
+        tenantName: 'Tenant Name Example'
+      }
     };
 
     this.ordersFacade.sendOrder(this.order, emailRequest);
