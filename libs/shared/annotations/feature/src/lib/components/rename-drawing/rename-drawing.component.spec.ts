@@ -2,10 +2,12 @@ import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { MockDeclaration, MockInstance, MockService } from 'ng-mocks';
+import { Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { RenameDrawingComponent } from './rename-drawing.component';
 
 @Directive({ selector: '[formGroup]' })
@@ -25,34 +27,36 @@ describe('RenameDrawingComponent', () => {
 
     const formBuilder: FormBuilder = new FormBuilder();
 
-    stateService = MockService(StateService);
-    const drawing: any  = {
-      id: 'mockDrawingId1',
-      name: 'MockSVGDrawing',
-      scale: {
-        id: 'scale1',
-        name: "1' = 10 feet",
-        screenLength: 1.0,
-        screenUoM: {
-          id: '5786b056abcf3357ba547080',
-          name: 'Inches',
-          abbreviation: 'In',
-          isMetric: false,
+    stateService = <any>{
+      selectedDrawing$: of({
+        id: 'mockDrawingId1',
+        name: 'MockSVGDrawing',
+        scale: {
+          id: 'scale1',
+          name: "1' = 10 feet",
+          screenLength: 1.0,
+          scaleType: 'Engineering',
+          screenUoM: {
+            id: '5786b056abcf3357ba547080',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false,
+          },
+          drawingLength: 10.0,
+          drawingUoM: {
+            id: '57868145abcf3357ba547073',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false,
+          },
+          order: 200,
         },
-        drawingLength: 10.0,
-        drawingUoM: {
-          id: '57868145abcf3357ba547073',
-          name: 'Feet',
-          abbreviation: 'ft',
-          isMetric: false,
-        },
-      },
-      imagePath: 'mock-image-path',
-      pngPath: 'mock-png-path',
-    }; 
-
-    stateService.selectedDrawing$ = of(drawing);
-    spyOnAllFunctions(stateService);
+        imagePath: 'mock-image-path',
+        pngPath: 'mock-png-path',
+      }),
+      checkDrawingNameExistance: of(false),
+      renameDrawing: jasmine.createSpy('renameDrawing'),
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -118,20 +122,21 @@ describe('RenameDrawingComponent', () => {
   describe('onCommit', () =>{
     it('Toggle rename current drawing form and proceed with renaming',()=> {
       stateService.checkDrawingNameExistance = (estimateId, newName) => of(false);
-      component.renameDrawingForm.patchValue({ name: 'Value' });
-      
+      component.renameDrawingForm.patchValue({ drawingName: 'Value' });
+
       component.onCommit();
 
       expect(component.duplicateName).toBeFalsy();
       expect(component.submitted).toBeTruthy();
       expect(stateService.renameDrawing).toHaveBeenCalledTimes(1);
+      expect(stateService.renameDrawing).toHaveBeenCalledWith(component.selectedDrawing.id, 'Value', component.selectedDrawing.name);
       expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       expect(annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(false);
     });
 
     it('Set duplicate name flag up',()=> {
       stateService.checkDrawingNameExistance = (estimateId, newName) => of(true);
-      component.renameDrawingForm.patchValue({ name: 'Value' });
+      component.renameDrawingForm.patchValue({ drawingName: 'Value' });
       
       component.onCommit();
 
