@@ -21,7 +21,7 @@ describe('OrdersFacade', () => {
   let store: MockStore<OrdersPartialState>;
   let actions$: ReplaySubject<any>;
 
-  const mockOrder1: OrderViewModel = {
+  const mockOrder1 = {
     accountNo: 'account-no-1',
     billingAddress: 'billing-address-1',
     bomName: 'bom-name-1',
@@ -37,10 +37,10 @@ describe('OrdersFacade', () => {
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-1',
     totalOrderCost: 1000,
-    totalOrderQuantity: 10
-  };
+    totalOrderQuantity: 10,
+  } as OrderViewModel;
 
-  const mockOrder2: OrderViewModel = {
+  const mockOrder2 = {
     accountNo: 'account-no-2',
     billingAddress: 'billing-address-2',
     bomName: 'bom-name-2',
@@ -56,15 +56,12 @@ describe('OrdersFacade', () => {
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-2',
     totalOrderCost: 1000,
-    totalOrderQuantity: 10
-  };
+    totalOrderQuantity: 10,
+  } as OrderViewModel;
 
-  const mockOrderViews: OrderViewModel[] = [
-    mockOrder1,
-    mockOrder2
-  ];
+  const mockOrderViews = [mockOrder1, mockOrder2] as OrderViewModel[];
 
-  const mockOrderLineViews: OrderLineViewModel[] = [
+  const mockOrderLineViews = [
     {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
@@ -80,7 +77,7 @@ describe('OrdersFacade', () => {
       unitPrice: 10,
       uom: 1,
     },
-  ];
+  ] as OrderLineViewModel[];
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -136,7 +133,7 @@ describe('OrdersFacade', () => {
     it('should return orders', () => {
       const store = TestBed.inject(Store);
       spyOn(store, 'select').and.callFake((selector) => {
-        if(selector === OrdersSelectors.getOrders){
+        if (selector === OrdersSelectors.getOrders) {
           return of(mockOrderViews);
         }
 
