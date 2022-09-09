@@ -23,6 +23,17 @@
   position: relative;
 }
 
+#annotation-flyout-container {
+  position: absolute;
+  z-index: 1500;
+  top: 0;
+  right: 30px;
+}
+
+.properties-panel-open {
+  right: 412px !important;
+}
+
 ::ng-deep .graphical-takeoff-dialog {
   & .dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-inherit-height {
     box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
@@ -57,6 +68,7 @@
   & .dx-popup-content {
     max-width: none;
   }
+
   & .dx-popup-normal {
     padding: 1rem 0;
   }
@@ -93,7 +105,8 @@
 .canvas-alert-container {
   position: absolute;
   width: inherit;
-  z-index: 1100; /* in front of .side-panel */
+  z-index: 1100;
+  /* in front of .side-panel */
 
   padding: $spacing-02;
 }
@@ -120,7 +133,8 @@
     background-color: $col_gray_light;
     height: 38px;
   }
-  #closePanel{
+
+  #closePanel {
     margin: 2px 0px 0 0;
     background-color: $col_gray_light;
   }
