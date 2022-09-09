@@ -4,7 +4,7 @@ import { FormsModule, FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { RenameDrawingComponent } from './rename-drawing.component';
 
@@ -25,36 +25,33 @@ describe('RenameDrawingComponent', () => {
 
     const formBuilder: FormBuilder = new FormBuilder();
 
-    stateService = <any>{
-      selectedDrawing$: of({
-        id: 'mockDrawingId1',
-        name: 'MockSVGDrawing',
-        scale: {
-          id: 'scale1',
-          name: "1' = 10 feet",
-          screenLength: 1.0,
-          scaleType: 'Engineering',
-          screenUoM: {
-            id: '5786b056abcf3357ba547080',
-            name: 'Inches',
-            abbreviation: 'In',
-            isMetric: false,
-          },
-          drawingLength: 10.0,
-          drawingUoM: {
-            id: '57868145abcf3357ba547073',
-            name: 'Feet',
-            abbreviation: 'ft',
-            isMetric: false,
-          },
-          order: 200,
+    stateService = MockService(StateService);
+    const drawing: any  = {
+      id: 'mockDrawingId1',
+      name: 'MockSVGDrawing',
+      scale: {
+        id: 'scale1',
+        name: "1' = 10 feet",
+        screenLength: 1.0,
+        screenUoM: {
+          id: '5786b056abcf3357ba547080',
+          name: 'Inches',
+          abbreviation: 'In',
+          isMetric: false,
         },
-        imagePath: 'mock-image-path',
-        pngPath: 'mock-png-path',
-      }),
-      checkDrawingNameExistance: (drawingId: string, newName: string): Observable<boolean> => of(false),
-      renameCurrentDrawing(drawingId: string, newName: string, oldName: string) {},
-    };
+        drawingLength: 10.0,
+        drawingUoM: {
+          id: '57868145abcf3357ba547073',
+          name: 'Feet',
+          abbreviation: 'ft',
+          isMetric: false,
+        },
+      },
+      imagePath: 'mock-image-path',
+      pngPath: 'mock-png-path',
+    }; 
+
+    stateService.selectedDrawing$ = of(drawing);
     spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
@@ -64,9 +61,9 @@ describe('RenameDrawingComponent', () => {
       declarations: [RenameDrawingComponent, FormGroupStubDirective],
       providers: [
         FormBuilder,
-        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: StateService, useFactory: () => stateService },
-        { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: StateService, useValue: stateService },
+        { provide: FormBuilder, useValue: formBuilder },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
