@@ -16,7 +16,7 @@ export class LoginOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(LicenseActions.sameCustomerSelection),
-        tap(() => this.router.navigate(['projects']))
+        tap(() => this.router.navigate(['']))
       ),
     { dispatch: false }
   );
