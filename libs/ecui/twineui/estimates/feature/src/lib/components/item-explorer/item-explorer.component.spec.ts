@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemExplorerComponent } from './item-explorer.component';
 import {
-  GrandCostItem, ItemRow
+  GrandCostItem, ItemRow, ItemRowCollections
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -158,14 +158,7 @@ describe('ItemExplorerComponent', () => {
     const formulas = [];
     const units = [];
 
-    const collections: {
-      wbsTypes: WbsType[];
-      costCenters: CostCenter[];
-      systemCostTypes: MockCostType[];
-      keyQuantityTypes: KeyQuantityType[];
-      formulas: Formula[];
-      units: UnitWithCode[];
-    } = {
+    const collections: ItemRowCollections = {
       wbsTypes: wbsTypes,
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
