@@ -87,7 +87,7 @@ export class ItemRow {
   public typeId = TypeId.CostLibraryItem;
 
   public jobCostCategoryWbsItems: WbsItem[];
-  public keyQuantityTypes: KeyQuantityType[]
+  public keyQuantityTypes: KeyQuantityType[];
   //public wbsTypes: WbsType[];
   //public costTypes: CostType[];
   //public formulas: FormulaDto[];
@@ -121,7 +121,7 @@ export class ItemRow {
 
     // TODO: rather then pass these separately as @Inputs, easier to just pu them here
     this.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
-    this.keyQuantityTypes = collections.keyQuantityTypes;
+    this.keyQuantityTypes = collections ? collections.keyQuantityTypes : [];
     //this.formulas = collections.formulas;
     //this.costCenters = costCenters;
     this.memo = item.memo;

@@ -160,13 +160,13 @@ export class NameSearchProvider<T> extends SearchProvider {
     getEnteredValue(entered: string): string {
         // const found = this.findItem(entered);
         const found = this.matchItem(entered);
-        return found? found.toString() : undefined;
+        return found ? found.toString() : undefined;
     }
 
     getEnteredId(entered: string): string {
         const found = this.matchItem(entered);
         // return the id
-        return found  ? found.getValue()['id'] : undefined;
+        return found ? found.getValue()['id'] : undefined;
     }
     
     getSelectedValue(selected: SuggestionSelection): string {

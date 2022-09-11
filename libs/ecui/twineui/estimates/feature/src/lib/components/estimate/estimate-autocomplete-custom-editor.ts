@@ -30,7 +30,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   private showingDropdowns: {[key: string]: boolean} = {};
   
   constructor(public viewState: ViewState, public translation: TranslocoService) {
-    this.textLogics["formulaName"] = this.formulaLogic;
+    this.textLogics[this.fieldNameFormulaName] = this.formulaLogic;
     this.textLogics[this.fieldNameFormulaId] = this.formulaLogic;
     this.textLogics[this.fieldNameKeyQuantityType] = this.keyQuantityTypeLogic;
 
@@ -38,9 +38,9 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
     this.searchProviders[this.fieldNameFormulaId] = this.formulaSearchProvider;
     this.searchProviders[this.fieldNameKeyQuantityType] = this.keyQuantityTypeSearchProvider;
 
-    this.placeholders[this.fieldNameFormulaName] = this.translation.translate("itemsContainer.placeHolders.formulaName");
+    this.placeholders[this.fieldNameFormulaName] = this.translation ? this.translation.translate("itemsContainer.placeHolders.formulaName") : "Choose...";
     this.placeholders[this.fieldNameFormulaId] = this.placeholders[this.fieldNameFormulaName];
-    this.placeholders[this.fieldNameKeyQuantityType] = this.translation.translate("itemsContainer.placeHolders.keyQuantityType");
+    this.placeholders[this.fieldNameKeyQuantityType] = this.translation ? this.translation.translate("itemsContainer.placeHolders.keyQuantityType") : "Choose...";
 
     this.disableds[this.fieldNameFormulaName] = false;
     this.disableds[this.fieldNameFormulaId] = false;
@@ -83,7 +83,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   }
 
   getInitialValue(item: {id: string}, fieldName: string): string | number | undefined {
-    if (fieldName == this.fieldNameFormulaName ) {
+    if (fieldName == this.fieldNameFormulaName || fieldName == this.fieldNameFormulaId ) {
       let formula = this.formulas.firstOrDefault(f => f.id === FieldPath.getValueFromPropertyPath(item, this.fieldNameFormulaId))
       return formula ? formula.name: "";
     }
@@ -96,7 +96,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   }
 
   setInitialValue(item: {id: string}, fieldName: string): void {
-    if (fieldName == this.fieldNameFormulaName ) {
+    if (fieldName == this.fieldNameFormulaName || fieldName == this.fieldNameFormulaId ) {
       const formula = this.formulas.find(f => f.id === FieldPath.getValueFromPropertyPath(item, this.fieldNameFormulaId));
       const formulaName = formula ? formula.name : "";
       this.formulaLogic.setInitialValue(formulaName);
@@ -111,7 +111,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   }
 
   onAutoCompleteSelected(selected: SuggestionSelection, item: {id: string}, fieldName: string): void {
-    if (fieldName == this.fieldNameFormulaName ) {
+    if (fieldName == this.fieldNameFormulaName || fieldName == this.fieldNameFormulaId  ) {
       this.onAutoCompleteSelectedFormulas(selected, item);
     } else if (fieldName == this.fieldNameKeyQuantityType ) {
       this.onAutoCompleteSelectedKeyQuantityType(selected, item);
@@ -119,7 +119,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   }
 
   onAutoCompleteEntered(item: {id: string}, fieldName: string): void {
-    if (fieldName == this.fieldNameFormulaName ) {
+    if (fieldName == this.fieldNameFormulaName || fieldName == this.fieldNameFormulaId) {
       this.onAutoCompleteEnteredFormulas(item);
     } else if (fieldName == this.fieldNameKeyQuantityType ) {
       this.onAutoCompleteEnteredKeyQuantityType(item);
@@ -127,8 +127,9 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
   }
 
   onAutoCompleteEnteredFormulas(item: {id: string}): void {
+
     if (this.formulaLogic.hasValue) {
-      const formulaName = this.formulaSearchProvider.getEnteredValue(this.formulaLogic.value);
+      const formulaName = this.formulaLogic.value;
       if (formulaName) {
         let match = this.formulas.firstOrDefault(f => f.name === formulaName);
         if (match) {
@@ -146,7 +147,7 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
 
   onAutoCompleteEnteredKeyQuantityType(item: {id: string}): void {
     if (this.keyQuantityTypeLogic.hasValue) {
-      const keyQuantityTypeName = this.keyQuantityTypeSearchProvider.getEnteredValue(this.keyQuantityTypeLogic.value);
+      const keyQuantityTypeName = this.keyQuantityTypeLogic.value;
       if (keyQuantityTypeName) {
         let match = this.keyQuantityTypes.firstOrDefault(kqt => kqt.name === keyQuantityTypeName);
         if (match) {
