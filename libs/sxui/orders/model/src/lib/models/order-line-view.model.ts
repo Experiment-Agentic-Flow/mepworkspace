@@ -12,4 +12,5 @@ export class OrderLineViewModel {
   totalPrice: number;
   unitPrice: number;
   uom: number;
+  isDeleted: boolean;
 }
