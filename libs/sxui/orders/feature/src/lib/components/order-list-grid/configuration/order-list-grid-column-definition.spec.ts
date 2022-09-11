@@ -19,7 +19,7 @@ describe('OrderListGridColumnDefinition', () => {
       {
         propertyName: 'po',
         expectec: {
-          dataField: 'po',
+          dataField: 'purchaseOrderNo',
           name: 'po',
           sortOrder: 'asc',
           allowResizing: true,
@@ -29,7 +29,7 @@ describe('OrderListGridColumnDefinition', () => {
       {
         propertyName: 'supplier',
         expectec: {
-          dataField: 'supplier',
+          dataField: 'supplierName',
           name: 'supplier',
           allowResizing: true
         }
@@ -53,7 +53,7 @@ describe('OrderListGridColumnDefinition', () => {
       {
         propertyName: 'needByDate',
         expectec: {
-          dataField: 'needByDate',
+          dataField: 'requiredByDate',
           name: 'needByDate',
           allowResizing: true,
           dataType: 'date'
@@ -71,7 +71,7 @@ describe('OrderListGridColumnDefinition', () => {
       {
         propertyName: 'totalOrderAmount',
         expectec: {
-          dataField: 'totalOrderAmount',
+          dataField: 'totalOrderCost',
           name: 'totalOrderAmount',
           allowResizing: true
         }
@@ -79,7 +79,7 @@ describe('OrderListGridColumnDefinition', () => {
       {
         propertyName: 'totalOfItems',
         expectec: {
-          dataField: 'totalOfItems',
+          dataField: 'totalOrderQuantity',
           name: 'totalOfItems',
           allowResizing: true
         }
