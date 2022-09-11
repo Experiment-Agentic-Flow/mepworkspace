@@ -4,7 +4,7 @@ import { OrderItemsGridColumnDefinitions } from './order-items-grid-column-defin
 
 @Injectable()
 export class OrderItemsGridConfig {
-  constructor(private columnDefinitions: OrderItemsGridColumnDefinitions) {}
+  constructor(public columnDefinitions: OrderItemsGridColumnDefinitions) {}
 
   getGridOptions = (): MEPGridOptions =>
     createGridOptions({
