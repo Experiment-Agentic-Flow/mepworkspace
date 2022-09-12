@@ -54,10 +54,24 @@ describe('ChipComponent', () => {
       expect(chip.style.backgroundColor).toEqual('green');
     });
 
-    it('should display the chip using the correct border color', () => {
+    it('should display the chip using the correct border when the borderColor input is empty', () => {
       const fixture = TestBed.createComponent(ChipComponent);
       const component = fixture.componentInstance;
       component.id = 'chip1';
+      component.borderColor = '';
+      component.backgroundColor = 'green';
+      fixture.detectChanges();
+
+      const chip = fixture.debugElement.query(By.css('#chip1_chip')).nativeElement;
+
+      expect(chip.style.borderColor).toEqual('green');
+    });
+
+    it('should display the chip using the correct border when the borderColor input is not empty', () => {
+      const fixture = TestBed.createComponent(ChipComponent);
+      const component = fixture.componentInstance;
+      component.id = 'chip1';
+      component.borderColor = 'green';
       component.backgroundColor = 'green';
       fixture.detectChanges();
 
