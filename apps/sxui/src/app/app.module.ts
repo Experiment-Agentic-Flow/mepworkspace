@@ -14,6 +14,8 @@ import {
   ManageProcurementProjectService,
   StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/sxui/procurement-projects/feature';
+import { StateService as OrdersStateServiceInterface } from '@hcworkspace/sxui/orders/feature'
+import { OrdersStateService } from './module-services/orders-state.service';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
@@ -144,6 +146,10 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
       useValue: bomConfig,
     },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
+    {
+      provide: OrdersStateServiceInterface,
+      useExisting: OrdersStateService
+    },
   ],
   imports: [
     BrowserModule,
