@@ -108,8 +108,13 @@ export class IconButtonComponent extends BaseButton implements OnInit{
         if (this.hovering) {
            this.pressedCircle = !this.pressedCircle;
         }
+        else if (this.pressedCircle) {
+          this.focusing = !this.focusing;
+          this.pressedSquare = !this.pressedSquare;
+        }
       }
       else {
+        this.hovering = !this.hovering
         if (!this.focusing) {
           this.focusing = !this.focusing;
         }
