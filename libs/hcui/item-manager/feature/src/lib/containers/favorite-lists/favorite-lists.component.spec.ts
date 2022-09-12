@@ -572,7 +572,7 @@ describe('FavoriteListsComponent', () => {
   describe('editItem', () => {
     it('should set the modal parameters with TruEstImproveIndustrySelection flag off', () => {
       const fixture = TestBed.createComponent(FavoriteListsComponent);
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(false);
@@ -606,7 +606,7 @@ describe('FavoriteListsComponent', () => {
 
     it('should set the modal parameters with TruEstImproveIndustrySelection flag on', () => {
       const fixture = TestBed.createComponent(FavoriteListsComponent);
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
