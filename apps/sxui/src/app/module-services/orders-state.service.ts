@@ -8,7 +8,6 @@ import { ProjectResponse } from '@hcworkspace/shared/projects/model';
   providedIn: 'root',
 })
 export class OrdersStateService extends StateService {
-  selectedProjectId$: Observable<string>;
   selectedProject$: Observable<ProjectResponse>;
 
   constructor (
@@ -16,6 +15,5 @@ export class OrdersStateService extends StateService {
   ) {
     super();
     this.selectedProject$ = this.projectsFacade.selectedProject$;
-    this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
   }
 }

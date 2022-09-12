@@ -14,7 +14,7 @@ import { StateService } from '../../application-services/state.service';
 export class OrderListComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
-  public orders: OrderViewModel[];
+  orders$: Observable<OrderViewModel[]>;
   breadCrumbs$: Observable<Breadcrumb[]>;
   readonly translationBaseSelector = 'orders';
 
@@ -30,8 +30,8 @@ export class OrderListComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$)
     );
 
-    this.stateService.selectedProjectId$.pipe(takeUntil(this.unsubscribe$)).subscribe((projectId) => {
-      this.getOrdersByProjectId(projectId);
+    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
+      this.getOrdersByProjectId(project.id);
     });
   }
 
@@ -54,10 +54,7 @@ export class OrderListComponent implements OnInit, OnDestroy {
 
   private getOrdersByProjectId(projectId: string) {
     this.ordersFacade.loadOrdersByProjectId(projectId);
-
-    this.ordersFacade.orders$.pipe(takeUntil(this.unsubscribe$)).subscribe((orders) => {
-      this.orders = [...orders];
-    });
+    this.orders$ = this.ordersFacade.orders$;
   }
 
   ngOnDestroy(): void {

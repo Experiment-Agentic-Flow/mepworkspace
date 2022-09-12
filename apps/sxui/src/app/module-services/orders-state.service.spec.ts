@@ -1,4 +1,3 @@
-import { id } from './../../../../../libs/teklamep/shared/content-service/src/lib/services/content-service-attributes';
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
@@ -24,34 +23,6 @@ describe('Service: OrdersStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(OrdersStateService);
     expect(subject).toBeTruthy();
-  });
-
-  describe('selectedProjectId$', () => {
-    it('should provide the selectedProjectId$', () => {
-      const projectId = '1' ;
-      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-
-      projectsFacadeStub.selectedProjectId$ = of(projectId);
-
-      const emits = [];
-      const subject = TestBed.inject(OrdersStateService);
-
-      subject.selectedProjectId$.subscribe((e) => emits.push(e));
-
-      expect(emits[0]).toEqual(projectId);
-    });
-
-    it('should provide undefinde selectedProjectId$ when selectedProjectId is undefinde', () => {
-      const projectsFacadeStub = TestBed.inject(ProjectsFacade);
-      projectsFacadeStub.selectedProjectId$ = of(null);
-
-      const emits = [];
-      const subject = TestBed.inject(OrdersStateService);
-
-      subject.selectedProjectId$.subscribe((e) => emits.push(e));
-
-      expect(emits[0]).toEqual(null);
-    });
   });
 
   describe('selectedProject$', () => {
