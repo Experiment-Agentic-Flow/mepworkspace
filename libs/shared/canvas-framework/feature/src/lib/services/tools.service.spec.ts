@@ -556,6 +556,11 @@ describe('ToolsService', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).not.toContain(toolsProvider.drawingCompare);
     });
+
+    it('should include rename drawing tool', () => {
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.renameCurrentDrawing);
+    });
   });
 
   describe('getTextEditableObjectTypes()', () => {

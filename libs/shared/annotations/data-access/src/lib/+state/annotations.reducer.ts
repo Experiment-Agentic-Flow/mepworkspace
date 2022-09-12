@@ -52,7 +52,8 @@ import {
   saveLinkedViewAnnotationsSuccess,
   deleteLinkedViewAnnotationsSuccess,
   updateDescriptionsByTakeoffIdsSuccess,
-  saveAnnotationGroupBySagaSuccess  
+  saveAnnotationGroupBySagaSuccess,
+  toggleRenameCurrentDrawingForm
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -79,6 +80,7 @@ export interface AnnotationsState {
   currentDrawingCompareMatrix: TransformMatrix | {};
   isCloneAndUnlinkAnnotationsComplete: boolean;
   isCloneAndUnlinkAnnotationsError: boolean;
+  showRenameCurrentDrawingForm: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -100,6 +102,7 @@ export const initialState: AnnotationsState = {
   currentDrawingCompareMatrix: null,
   isCloneAndUnlinkAnnotationsComplete: false,
   isCloneAndUnlinkAnnotationsError: false,
+  showRenameCurrentDrawingForm: false,
 };
 
 export interface AnnotationsPartialState {
@@ -610,6 +613,13 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: annotationsGroups,
+      };
+      break;
+    }
+    case toggleRenameCurrentDrawingForm.type: {
+      state = {
+        ...state,
+        showRenameCurrentDrawingForm: action.showRenameCurrentDrawingForm,
       };
       break;
     }

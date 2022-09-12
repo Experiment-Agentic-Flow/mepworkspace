@@ -2128,4 +2128,10 @@ describe('Annotations Reducer', () => {
     expect(result.annotationGroups[1]).toEqual(newAnnotationGroup);
     expect(result.currentAnnotation).toBeNull();
   });
+
+  it('toggleRenameCurrentDrawingForm should set showRenameCurrentDrawingForm to true', () => {
+    const action = annotationsActions.toggleRenameCurrentDrawingForm(true);
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.showRenameCurrentDrawingForm).toBe(true);
+  });
 });
