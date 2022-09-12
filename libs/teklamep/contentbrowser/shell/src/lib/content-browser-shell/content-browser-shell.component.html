@@ -1,5 +1,19 @@
 <ng-container *transloco="let t">
-  <div class="shell-container">
+  <div
+    class="shell-container"
+    [style.grid-template-rows]="showSearchBar ? '150px 18px minmax(0, 1fr) 24px' : '18px minmax(0, 1fr) 24px'"
+    [style.grid-template-areas]="showSearchBar ? gridAreaSearchBar : gridArea"
+  >
+    <div class="search-bar-container" *ngIf="showSearchBar">
+      <div class="search-bar-area">
+        <mep-search-bar
+          [letterCountForSearch]="3"
+          (selectedValue)="selectSearchOption($event)"
+          [getSuggestionsFunction]="search"
+          [searchFilters]="searchFilters"
+        ></mep-search-bar>
+      </div>
+    </div>
     <div class="navbar-area">
       <mep-navbar-selector
         class="navbar-selector"
