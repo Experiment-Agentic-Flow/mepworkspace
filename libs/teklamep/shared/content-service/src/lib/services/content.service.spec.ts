@@ -259,6 +259,101 @@ describe('ContentService', () => {
     expect(result).toEqual([tee]);
   });
 
+  it('getAllSearchComponents - null result', async () => {
+    const searchValue = 'searchValue';
+
+    const viewBodyFilters: ViewBodyFilter[] = [
+      {
+        property: 'Property',
+        values: ['value'],
+      },
+    ];
+
+    spyOn((service as any).helpers, 'httpPost').and.returnValue(of(undefined));
+    spyOn((service as any).helpers, 'getComponentsSearchUrl').and.callFake(() => {});
+    spyOn((service as any).helpers, 'getBatchData');
+    spyOn((service as any).helpers, 'batchGetJoinedRequests');
+
+    const result = await service.getAllSearchComponents(searchValue, viewBodyFilters).toPromise();
+
+    expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(1);
+    expect((service as any).helpers.getComponentsSearchUrl).toHaveBeenCalledTimes(1);
+    expect((service as any).helpers.getBatchData).toHaveBeenCalledTimes(0);
+    expect((service as any).helpers.batchGetJoinedRequests).toHaveBeenCalledTimes(0);
+    expect(result).toEqual([]);
+  });
+
+  it('getAllSearchComponents - single page result', async () => {
+    const searchValue = 'searchValue';
+
+    const viewBodyFilters: ViewBodyFilter[] = [
+      {
+        property: 'Property',
+        values: ['value'],
+      },
+    ];
+
+    spyOn((service as any).helpers, 'httpPost').and.returnValue(of({ items: ['item'], totalPages: 1 }));
+    spyOn((service as any).helpers, 'getComponentsSearchUrl').and.callFake(() => {});
+    spyOn((service as any).helpers, 'getBatchData');
+    spyOn((service as any).helpers, 'batchGetJoinedRequests');
+
+    const result = await service.getAllSearchComponents(searchValue, viewBodyFilters).toPromise();
+
+    expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(1);
+    expect((service as any).helpers.getComponentsSearchUrl).toHaveBeenCalledTimes(1);
+    expect((service as any).helpers.getBatchData).toHaveBeenCalledTimes(0);
+    expect((service as any).helpers.batchGetJoinedRequests).toHaveBeenCalledTimes(0);
+    expect(result).toEqual(['item']);
+  });
+
+  it('getAllSearchComponents - too many pages result', async () => {
+    const searchValue = 'searchValue';
+
+    const viewBodyFilters: ViewBodyFilter[] = [
+      {
+        property: 'Property',
+        values: ['value'],
+      },
+    ];
+
+    spyOn((service as any).helpers, 'httpPost').and.returnValue(of({ items: ['item'], totalPages: 31 }));
+    spyOn((service as any).helpers, 'getComponentsSearchUrl').and.callFake(() => {});
+    spyOn((service as any).helpers, 'getBatchData');
+    spyOn((service as any).helpers, 'batchGetJoinedRequests');
+
+    const result = await service.getAllSearchComponents(searchValue, viewBodyFilters).toPromise();
+
+    expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(1);
+    expect((service as any).helpers.getComponentsSearchUrl).toHaveBeenCalledTimes(1);
+    expect((service as any).helpers.getBatchData).toHaveBeenCalledTimes(0);
+    expect((service as any).helpers.batchGetJoinedRequests).toHaveBeenCalledTimes(0);
+    expect(result).toEqual(['item']);
+  });
+
+  it('getAllSearchComponents - multiple pages result', async () => {
+    const searchValue = 'searchValue';
+    const viewBodyFilters: ViewBodyFilter[] = [
+      {
+        property: 'Property',
+        values: ['value'],
+      },
+    ];
+
+    spyOn((service as any).helpers, 'httpPost').and.returnValue(of({ items: ['item'], totalPages: 2 }));
+    spyOn((service as any).helpers, 'getComponentsSearchUrl').and.callFake(() => {});
+    spyOn((service as any).helpers, 'getBatchData').and.returnValue(of({ items: ['item1, item2'] }));
+    spyOn((service as any).helpers, 'batchGetJoinedRequests').and.callFake(() => {});
+
+    const result = await service.getAllSearchComponents(searchValue, viewBodyFilters).toPromise();
+
+    expect((service as any).helpers.httpPost).toHaveBeenCalledTimes(2);
+    expect((service as any).helpers.getComponentsSearchUrl).toHaveBeenCalledTimes(2);
+    expect((service as any).helpers.getBatchData).toHaveBeenCalledTimes(1);
+    expect((service as any).helpers.batchGetJoinedRequests).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ items: ['item1, item2'] });
+  });
+
   it('getAllComponents', async () => {
     const viewData = {
       viewId: 'viewId',

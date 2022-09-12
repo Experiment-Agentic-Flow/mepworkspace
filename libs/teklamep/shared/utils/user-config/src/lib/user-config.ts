@@ -56,6 +56,7 @@ export class UserConfig {
   ];
 
   public static showBendablePipes = 'ShowBendablePipes';
+  public static showSearchBar = 'ShowSearchBar';
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -175,6 +176,7 @@ export class UserConfig {
    */
   private static getParametersFromURL(params: URL): void {
     const showbendablepipes = 'showbendablepipes';
+    const showSearchBar = 'showsearchbar';
     const inputObjectParameter = 'input_object_name';
     const e2eTrimbleId = 'e2etrimbleid';
     const e2eAccessToken = 'e2etoken';
@@ -239,6 +241,9 @@ export class UserConfig {
 
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
+    }
+    if (params.searchParams.get(showSearchBar)) {
+      this.featureFlags[UserConfig.showSearchBar] = params.searchParams.get(showSearchBar) === 'true';
     }
   }
 

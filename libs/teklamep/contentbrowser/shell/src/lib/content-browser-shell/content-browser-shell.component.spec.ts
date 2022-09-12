@@ -16,7 +16,10 @@ import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { EntityState, TreeViewState } from '../+state/content-browser.reducer';
 import { ContentBrowserShellComponent } from './content-browser-shell.component';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
+import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { SearchFilter } from '@hcworkspace/teklamep/shared/search-bar';
 describe('ContentBrowserShellComponent', () => {
   let component: ContentBrowserShellComponent;
   let fixture: ComponentFixture<ContentBrowserShellComponent>;
@@ -132,10 +135,12 @@ describe('ContentBrowserShellComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TeklamepSharedDataSharingModule],
+      imports: [RouterTestingModule, TeklamepSharedDataSharingModule, HttpClientTestingModule],
       declarations: [ContentBrowserShellComponent],
       providers: [
         ErrorHandlerService,
+        ContentDataService,
+        { provide: 'topazV3ApiUrl', useValue: 'mockedURL' },
         provideMockStore({ initialState: mockedState }),
         {
           provide: AptrinsicService,
@@ -428,6 +433,114 @@ describe('ContentBrowserShellComponent', () => {
     expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
     expect(contentBrowserFacade.changeSelectedEntity).toHaveBeenCalledWith({});
     expect((component as any).router.navigate).toHaveBeenCalledWith(['/selector']);
+  });
+
+  [
+    { index: 0, facadeFunction: 'LoadPreselectedManufacturer' },
+    { index: 1, facadeFunction: 'LoadPreselectedProductType' },
+    { index: 2, facadeFunction: 'LoadPreselectedComponentGroup' },
+  ].forEach((args) => {
+    it('test group function', () => {
+      const input = 'input';
+
+      const spy = spyOn((component as any).contentBrowserFacade, args.facadeFunction);
+
+      component.groups[args.index].callFunction(input);
+
+      expect(spy).toHaveBeenCalledWith(input);
+    });
+  });
+
+  it('search without filters and emptySearch results', async () => {
+    const searchValue = 'search';
+    const searchItems: SearchFilter[] = [];
+
+    spyOn((component as any).dataService, 'getAllSearchComponents').and.returnValue(of([]));
+
+    const result = await component.search(searchValue, searchItems).toPromise();
+
+    expect((component as any).dataService.getAllSearchComponents).toHaveBeenCalledWith(searchValue, []);
+    expect(result).toEqual([]);
+  });
+
+  it('search without filters and valid results', async () => {
+    const searchValue = 'manu';
+    const searchItems: SearchFilter[] = [];
+    const searchComponents = [
+      {
+        product: {
+          manufacturerName: 'manufacturer',
+        },
+      },
+      {
+        product: {
+          manufacturerName: 'otherManufacturer',
+        },
+      },
+      {
+        product: {
+          manufacturerName: 'otherManufacturer',
+        },
+      },
+      {
+        product: {
+          manufacturerName: 'notValid',
+        },
+      },
+    ];
+
+    spyOn((component as any).dataService, 'getAllSearchComponents').and.returnValue(of(searchComponents));
+
+    const result = await component.search(searchValue, searchItems).toPromise();
+
+    expect((component as any).dataService.getAllSearchComponents).toHaveBeenCalledWith(searchValue, []);
+    expect(result.length).toEqual(1);
+    expect(result[0].values.length).toEqual(2);
+    expect(result[0].values[0].value).toEqual('manufacturer');
+    expect(result[0].values[1].value).toEqual('otherManufacturer');
+  });
+
+  it('search with filters', async () => {
+    const searchValue = 'manu';
+    const searchItems: SearchFilter[] = [
+      {
+        filterProperty: 'property',
+        selectedValue: 'selectedValue',
+        items: [],
+        placeholder: 'placeholder',
+      },
+      {
+        filterProperty: 'property',
+        selectedValue: undefined,
+        items: [],
+        placeholder: 'placeholder',
+      },
+    ];
+
+    spyOn((component as any).dataService, 'getAllSearchComponents').and.returnValue(of([]));
+
+    const result = await component.search(searchValue, searchItems).toPromise();
+
+    expect((component as any).dataService.getAllSearchComponents).toHaveBeenCalledWith(searchValue, [
+      { property: 'property', values: ['selectedValue'] },
+    ]);
+    expect(result).toEqual([]);
+  });
+
+  it('select search option', () => {
+    const event = {
+      callFunction: (string: string) => {
+        return string;
+      },
+      value: 'test',
+    };
+
+    spyOn(event, 'callFunction');
+
+    component.selectSearchOption(event);
+
+    expect(event.callFunction).toHaveBeenCalledTimes(1);
+    expect(event.callFunction).toHaveBeenCalledWith(event.value);
   });
 
   it('close window', () => {

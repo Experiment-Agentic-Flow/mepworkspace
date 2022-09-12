@@ -136,7 +136,7 @@ describe('UserConfig', () => {
         featureFlags,
         commonProperties,
         inputObjectName,
-        isDisciplineGiven, 
+        isDisciplineGiven,
         isShapeGiven,
         isEditMode,
         consent,
@@ -266,6 +266,15 @@ describe('UserConfig', () => {
       const params = new URL(`http://test.com/?showbendablepipes=${showBendablePipes}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.FeatureFlags[UserConfig.showBendablePipes]).toEqual(expectedShowBendablePipes);
+    });
+
+  using
+    .cases(['true', true], ['', undefined])
+    .it('Set show search bar from URL', (showSearchBar, expectedShowSearchBar) => {
+      (UserConfig as any).featureFlags = {};
+      const params = new URL(`http://test.com/?showsearchbar=${showSearchBar}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.FeatureFlags[UserConfig.showSearchBar]).toEqual(expectedShowSearchBar);
     });
 
   using
