@@ -41,10 +41,10 @@ export class AnnotationFlyoutComponent implements OnDestroy {
         this.countedLength = quantities.countedLength;
         this.totalLength = quantities.totalLength;
       }
-    
-      this.stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe(activeDrawing => {
-        this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
-      });
+    });
+
+    this.stateService.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeDrawing) => {
+      this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
     });
   }
 
@@ -53,12 +53,11 @@ export class AnnotationFlyoutComponent implements OnDestroy {
   }
 
   canDisplay() {
-    return (
-      this.currentRunAnnotationGroup &&
-      this.currentRunAnnotationGroup.annotations.length > 0 &&
-      [CANVAS_OBJECT_GROUP_TYPE.connectedLine.toString(), CANVAS_OBJECT_GROUP_TYPE.pointGroup.toString()].includes(
-        this.currentRunAnnotationGroup.annotations[0].groupType
-      )
+    return Boolean(
+      this.currentRunAnnotationGroup?.annotations?.length > 0 &&
+        [CANVAS_OBJECT_GROUP_TYPE.connectedLine.toString(), CANVAS_OBJECT_GROUP_TYPE.pointGroup.toString()].includes(
+          this.currentRunAnnotationGroup.annotations[0].groupType
+        )
     );
   }
 }
