@@ -3,7 +3,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
-import { Site } from '@hcworkspace/data-models/estimate-models';
+import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
 import { SitesFacade } from './sites.facade';
 import { SitesService } from '../sites.service';
 import * as SitesActions from './sites.actions';

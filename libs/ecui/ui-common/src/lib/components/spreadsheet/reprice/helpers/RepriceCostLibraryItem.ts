@@ -52,8 +52,8 @@ export class RepriceCostLibraryItem {
   repriceCostLibraryItem(data: RepriceDetails) {
     this.estimateItemIndex = 0;
     this.getToRepriceCLItemDetails(data);
-    this.selectedItemIds = this.estimateItems.map((x) => {
-      return x.costLibraryItemId;
+    this.selectedItemIds = this.estimateItems.map((estItem) => {
+      return estItem.costLibraryItemId;
     });
     this.estimateItems =
       this.libraryId !== this.originalCLId
@@ -110,13 +110,14 @@ export class RepriceCostLibraryItem {
             columnHeadersLogic: this.deletedItemColumnHeadersLogic,
             deletedItemMessage: this.translation.translate<string>("estimates.estimate.deletedItemPopup.deletedItemMessage"),
             titleText: this.translation.translate<string>("insertColumns.repriceCostLibraryItemTitle"),
-            confirmButton:"Continue",cancelButton:"Cancel"
+            confirmButton:this.translation.translate<string>("continueButton"),
+            cancelButton:this.translation.translate<string>("cancelButton")
           };
         modalAdapter.init(deletedData);
         modalAdapter.show();
         modalAdapter.confirmClicked = ()=>{
           modalAdapter.hide();
-          this.updateItems(data);
+          if (this.items) this.updateItems(data);
         }
         modalAdapter.cancelClicked=()=>{
           modalAdapter.hide();
@@ -143,7 +144,7 @@ export class RepriceCostLibraryItem {
     }
 
     if (wbsItemFieldNames.length > 0 || otherFieldNames.length > 0) {
-      if (this.items) {
+    //  if (this.items) {
         for (let ei = 0; ei < this.estimateItems.length; ei++) {
           this.itemPatches = new JsonPatch();
           this.itemRepriced = false;
@@ -174,14 +175,21 @@ export class RepriceCostLibraryItem {
           }
         
         }
-      }
+      //}
     }
     this.estimateItemIndexObservable$.subscribe((index) => {
       if (this.estimateItems && this.estimateItems[index]) {
         this.itemPatches = new JsonPatch();
         const estimateItem = this.estimateItems[index];
         const item = this.items.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
+        if(item) {
         this.checkClItemCostTypeForUpdate(item, estimateItem, costItemFieldNames);
+        }
+        else{        
+        this.repricedCLItems(this.itemRepriced, estimateItem);        
+        this.getNextEstimateItem();
+        }
+
       }
     });
     if (costItemFieldNames.length > 0) {
@@ -196,15 +204,21 @@ export class RepriceCostLibraryItem {
     const fields: string[] = costItemFieldNames[0].split('.');
     this.costTypesPatches = new JsonPatch();
     this.isItemCostCenterDeleted = false;
-    const clItemUpdateCostType: { costTypeCode: string; costItem: CostDto } = this.getCLItemCostsDetail(
+    let clItemUpdateCostType: { costTypeCode: string; costItem: CostDto; };
+    if(clItemToUpdate){
+      clItemUpdateCostType = this.getCLItemCostsDetail(
       clItemToUpdate,
       fields[1],
       estimateItem
     );
+    }
     if (!clItemUpdateCostType) {
       const costCenterSelectionInfo = this.costCenterSelectionInfoList.find(entry => entry.sourceId === clItemToUpdate.libraryId);
       if (costCenterSelectionInfo && costCenterSelectionInfo.selectedId && costCenterSelectionInfo.applyForAll) {
-        const updatedEstimateItem = this.updateEstimateItemCostCenter(estimateItem, fields[1], costCenterSelectionInfo?.selectedId);
+        let updatedEstimateItem = estimateItem;
+        if(costCenterSelectionInfo){
+          updatedEstimateItem = this.updateEstimateItemCostCenter(estimateItem, fields[1], costCenterSelectionInfo?.selectedId);
+        }
         costItemFieldNames.forEach(fieldName => {
           this.costsUpdate(clItemToUpdate, updatedEstimateItem, fieldName);
         });
@@ -284,7 +298,11 @@ export class RepriceCostLibraryItem {
 
   costsUpdate(clItemToUpdate: ItemDto, estimateItem: EstimateItem, fieldName: string) {
     const fields: string[] = fieldName.split('.');
-    const clItemUpdateCostType = this.getCLItemCostsDetail(clItemToUpdate, fields[1], estimateItem);
+    let clItemUpdateCostType;
+    
+    if(clItemToUpdate){
+      clItemUpdateCostType = this.getCLItemCostsDetail(clItemToUpdate, fields[1], estimateItem);
+    }
 
     const updateFieldDetail = this.updateFieldDetail(fields[2], fieldName, estimateItem);
     const propertyName = updateFieldDetail.propertyName;
@@ -303,11 +321,12 @@ export class RepriceCostLibraryItem {
 
   repricedCLItems(itemRepriced, estimateItem) {
     if (itemRepriced) {
+      this.itemRepriced = false;
       if (!this.itemsToUpdate) {
         this.itemsToUpdate = {};
       }
-      if (this.repricedItemIds.indexOf(estimateItem.costLibraryItemId) === -1) {
-        this.repricedItemIds.push(estimateItem.costLibraryItemId);
+      if (this.repricedItemIds.indexOf(estimateItem.id) === -1) {
+        this.repricedItemIds.push(estimateItem.id);
       }
       if (this.itemsToUpdate[estimateItem.costLibraryItemId]) {
         this.itemsToUpdate[estimateItem.costLibraryItemId].push(...this.itemPatches.items);
@@ -444,7 +463,7 @@ export class RepriceCostLibraryItem {
       }
     }
 
-    if (!costCenterId) {
+    if (!costCenterId && !isCostCenterValid) {
       result = undefined;
     }
     return result;

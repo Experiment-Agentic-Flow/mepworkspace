@@ -36,9 +36,6 @@ export const environment = {
   get drawingConvertServerlessURI() {
     return '';
   },
-  get drawingConvertURI() {
-    return 'https://stg-services.trimbleplatform.ninja/conversions';
-  },
   get drawingScalesURI() {
     return 'https://stg-services.trimbleplatform.ninja/canvasutilities';
   },
@@ -84,8 +81,7 @@ export const environment = {
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
   licenseFeatures: [
-    <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed },
-    <Feature>{ coreFeature: 'FEA-CANVAS-BASE', licenseType: LicenseType.EmsNamed },
+    <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
   ],
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US',CA: '', UK: '', CH: '' },

@@ -316,7 +316,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.annotationGroups$ = of([]);
     annotationsFacade.takeoffActive$ = of();
     annotationsFacade.currentAnnotation$ = of();
-    annotationsFacade.isCanvasRefreshEnabled$ = of();
     annotationsFacade.activeCanvasCommand$ = of();
     annotationsFacade.isAnnotationScaleUpdated$ = of();
 
@@ -416,20 +415,17 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.ngOnInit();
 
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('1234');
-      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
     });
 
-    it('should reset and refresh annotations if drawing id changed', () => {
+    it('should reset annotations if drawing id changed', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
 
       component.ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
-      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
     });
 
     it('should not reset annotations if legend changed but drawing id or scale did not change', () => {
@@ -439,11 +435,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({ id: 'drawingId-1', scale, legend: { active: true } } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
-      expect(annotationsFacade.toggleCanvasRefresh).not.toHaveBeenCalled();
     });
 
     it('should cancel run when scale changed and a scale was previously set', () => {
@@ -457,7 +451,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
       (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({
@@ -480,7 +473,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
       (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({
@@ -500,12 +492,10 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-      (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
       (canvasManager.cancelRun as jasmine.Spy).calls.reset();
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
-      expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
 
       expect(canvasManager.cancelRun).not.toHaveBeenCalled();
     });
@@ -2770,27 +2760,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('isCanvasRefreshEnabled$ subscribe in ngOnInit', () => {
-    it('should set value for canvasRefreshEnabled when alive is true', () => {
-      annotationsFacade.isCanvasRefreshEnabled$ = of(true);
-      component.alive = true;
-
-      component.ngOnInit();
-
-      expect(component.canvasRefreshEnabled).toBe(true);
-    });
-
-    it('should not set value for canvasRefreshEnabled when alive is false', () => {
-      annotationsFacade.isCanvasRefreshEnabled$ = of(true);
-      component.canvasRefreshEnabled = false;
-      component.alive = false;
-
-      component.ngOnInit();
-
-      expect(component.canvasRefreshEnabled).toBe(false);
-    });
-  });
-
   describe('allLayers$ subscribe in ngOnInit', () => {
     it('should set value for layers when alive is true', () => {
       const layers = new Object() as LayerNode[];
@@ -3079,12 +3048,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         takeoffIdsToDelete: ['123', '456'],
       });
     });
-  });
-
-  it('toggleCanvasRefresh() should invoke toggleCanvasRefresh(true) of annotationsFacade', () => {
-    fixture.detectChanges();
-    component.toggleCanvasRefresh();
-    expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(true);
   });
 
   describe('onFilterSelected', () => {
@@ -3849,6 +3812,21 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(contentElement.style.padding).toEqual(parameter.result);
       });
+    });
+
+    it('it should set the overflow visible for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+      const contentElement = { style: { padding: undefined }, parentElement: { style: { overflow: undefined } } };
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'autoCountSearchPatternPopup' },
+      };
+
+      popup.onContentReady.emit(args);
+
+      expect(contentElement.parentElement.style.overflow).toEqual('visible');
+      expect(contentElement.style.padding).toEqual('0');
     });
   });
 
@@ -4795,7 +4773,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       describe('event = "annotationsUpdated"', () => {
         it('should reload annotations if activeDrawing == activeDrawing from secondary window', () => {
           (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-          (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
 
           component.ngOnInit();
           detachedMessageSubject.next({
@@ -4804,12 +4781,10 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
 
           expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('mockDrawingId1');
-          expect(annotationsFacade.toggleCanvasRefresh).toHaveBeenCalledWith(false);
         });
 
         it('should NOT reload annotations if activeDrawing != activeDrawing from secondary window', () => {
           (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
-          (annotationsFacade.toggleCanvasRefresh as jasmine.Spy).calls.reset();
 
           component.ngOnInit();
           detachedMessageSubject.next({
@@ -4818,7 +4793,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           });
 
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
-          expect(annotationsFacade.toggleCanvasRefresh).not.toHaveBeenCalled();
         });
       });
     });

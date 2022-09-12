@@ -82,6 +82,8 @@ import { EstimateFieldInfoTemplates } from "libs/ecui/twineui/estimates/feature/
 import { ImportOptions, ImportPopupComponent } from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
 import { Key } from 'ts-key-enum';
 import { CostLibrary } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
+import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -114,6 +116,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   readonly costCenterChipConfig = new FilterChipConfig();
   readonly costCenterInput = new TextInputLogic();
 
+  findLogic = new TextInputLogic();
+  showFind = false;
+  findMatchCase = true;
+  findMatchWholeWord = false;
+
   showFilter = false;
   filterSource: FilterSource[];
   filterSourceComp = new Array<any>();
@@ -143,6 +150,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private dataDescription: FilterSource;
   // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
   private costTypesWithNone: CostTypeVM[] = [];
+  scrollTo: number;
+  findResultsIndex = [];
+  currentSelectionIndex: number;
+  highlightRow: ItemVM;
 
   // Cost center stuff
   addingCostCenter: boolean;
@@ -220,6 +231,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private costLibraryService: CostLibraryService,
     private costCenterService: CostCenterService,
     private costTypeService: CosttypeService,
+    private keyQuantityTypeService: KeyQuantityTypeService,
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
     //private unitService: UnitService,
@@ -295,6 +307,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       allWbsTypes: this.wbsTypeService.get<WbsTypeDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
       wbsItems: this.wbsService.get<WbsDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
       costTypeDtos: this.costTypeService.getAllCostTypes(),
+      keyQuantityTypeDtos: this.keyQuantityTypeService.getAllKeyQuantityTypes(),
       units: this.unitRepository.getUnits(),
       formulas: this.formulaRepository.getFormulas(),
       assemblies: this.costLibraryService.getCostLibraryAssemblies(this.costLibraryId),
@@ -318,6 +331,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           allWbsTypes: allWbsTypes,
           wbsItems: wbsitems,
           costTypeDtos: costTypeDtos,
+          keyQuantityTypeDtos: keyQuantityTypeDtos,
           units,
           formulas,
           assemblies,
@@ -330,10 +344,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
           const costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
           CostTypeVM.cleanupCostTypes(costTypes);
+          const keyQuantityTypes = keyQuantityTypeDtos.map((kqtDto) => KeyQuantityType.fromDto(kqtDto));
+          
           const uom = units; //units.uom;
           const libraryItems = library.items.filter((item) => !item.isDeleted);
           library.items = libraryItems;
-          this.library = LibraryDataVM.fromDto(library, systemWbsTypes, systemWbses, costTypes, formulas, uom);
+          this.library = LibraryDataVM.fromDto(library, systemWbsTypes, systemWbses, costTypes, keyQuantityTypes, formulas, uom);
           this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice();//.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
           this.assemblies = assemblies;
@@ -365,7 +381,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           });
 
           const af = this.costLibraryItemsImportOptions.availableFieldDisplayNames = [];
-          const afi = this.costLibraryItemsImportOptions.availableFieldnames = [];
+          const afi = this.costLibraryItemsImportOptions.availableFieldNames = [];
 
           orderedFieldInfos.forEach(ofi => {
             af.push(ofi.fieldDisplayName);
@@ -633,15 +649,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       return;
 
     const mappedFieldnames = [];
-    for (let ix = 0; ix < options.mappedFields.length; ix++) {
-      const mf = options.mappedFields[ix];
+    for (let ix = 0; ix < options.mappedFieldNames.length; ix++) {
+      const mf = options.mappedFieldNames[ix];
       let ixdisplay = -1;
       if (mf) {
         ixdisplay = options.availableFieldDisplayNames.findIndex(fdn => fdn === mf);
       }
 
       if (ixdisplay >= 0) {
-        mappedFieldnames.push(options.availableFieldnames[ixdisplay]);
+        mappedFieldnames.push(options.availableFieldNames[ixdisplay]);
       }
       else {
         mappedFieldnames.push(""); // to maintain column order - this means don't import this column
@@ -1482,16 +1498,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryItemsImportModal.hide();
   }
 
-  onCostLibraryKeyUp(event: KeyboardEvent) {
-    if (event.ctrlKey) {
-      switch (event.key) {
-        case "i":
-          //this.showCostLibraryImportModal();
-          break;
-      }
-    }
-  }
-
   get costLibraryItemsImportModalStyle(): { [key: string]: string } {
     let width = 990;
     let height = 820;
@@ -1502,6 +1508,104 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       top: 'calc(50% - ' + height / 2 + 'px)',
     };
   }
+  
+  
+  findTextIn(findIn: string, textToFind: string, findMatchCase: boolean, findMatchWholeWord: boolean): boolean {
+
+    if (!findMatchCase) {
+      findIn = findIn.toLowerCase();
+    }
+
+    // for case-insensitive, textToFind must already have been converted to lower case when passed in (for efficiency)
+    const ix = findIn.indexOf(textToFind);
+
+    if (!findMatchWholeWord) return ix >= 0;
+
+    if (ix < 0) return false;
+
+    //whole word
+    if(findMatchWholeWord) {
+      const lengthOfFind = textToFind.length;
+      const lengthOfFindIn = findIn.length;
+      const before = ix === 0 || !findIn[ix - 1].isAlphaNumeric();
+      const after = ix + lengthOfFind === lengthOfFindIn || !findIn[ix + lengthOfFind].isAlphaNumeric();
+      return before && after;
+    }
+  }
+
+  findTextOnKeyUp(event: KeyboardEvent) {
+    const key = event.key;
+    const shift = event.shiftKey;
+
+    switch (key) {
+      case KeyboardEventKey.F3:
+      case KeyboardEventKey.Enter:
+        if (shift) {
+        } else {
+          let data: any[] = [];
+          Object.assign(data, this.existingItems);
+          this.findResultsIndex = [];
+          data.forEach((item,i) => {
+            if(this.findTextIn(item.code, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+            this.findTextIn(item.description, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+            this.findTextIn(item.takeoffUnit, this.findLogic.value, this.findMatchCase, this.findMatchWholeWord) ||
+            this.findTextIn(this.getFormulaName(item.formulaId), this.findLogic.value, this.findMatchCase, this.findMatchWholeWord)) {
+              this.findResultsIndex.push(i);
+            }
+            if(this.findResultsIndex.length > 0) {
+              this.currentSelectionIndex = 0;
+              this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];   
+              this.highlightRow = this.existingItems[this.scrollTo];
+            }
+          });
+        }
+        event.stopPropagation();
+        event.preventDefault();
+        break;
+    }
+  }
+
+  getFormulaName(formulaID): string {
+    let formula = this.library.formulas.find(f=> f.id === formulaID);
+    return formula.name;
+  }
+  
+  toggleFind() {
+    this.showFind = !this.showFind;
+  }
+
+  onmatchcaseClick() {
+    this.findMatchCase = true;
+    this.findMatchWholeWord = false;
+  }
+
+  onmatchwholewordClick() {
+    this.findMatchWholeWord = true;
+    this.findMatchCase = false;
+  }  
+
+  onFindNext() {
+    if(this.findResultsIndex.length >= this.currentSelectionIndex) {
+      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex+1];
+      this.currentSelectionIndex = this.currentSelectionIndex+1;   
+    } else {
+      this.currentSelectionIndex = 0;  
+      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];
+    }
+    this.highlightRow = this.existingItems[this.scrollTo];
+  }
+
+  onFindPrevious() {
+    if(this.findResultsIndex.length >= this.currentSelectionIndex && this.currentSelectionIndex > 0) {      
+      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex-1];
+      this.currentSelectionIndex = this.currentSelectionIndex-1;   
+    } else {
+      this.currentSelectionIndex = this.findResultsIndex.length - 1;  
+      this.scrollTo = this.findResultsIndex[this.currentSelectionIndex];
+    }
+    this.highlightRow = this.existingItems[this.scrollTo];
+  }
+
 }
 
 export enum importStatus {

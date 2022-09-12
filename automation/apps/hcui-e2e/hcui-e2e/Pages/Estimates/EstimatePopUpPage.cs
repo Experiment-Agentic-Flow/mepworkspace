@@ -1,10 +1,9 @@
 using MEP.automation.core;
-using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 
-namespace hcui_e2e.Pages
+namespace hcui_e2e.Pages.Estimates
 {
   public class CreateEstimateDataModel
   {
@@ -17,7 +16,7 @@ namespace hcui_e2e.Pages
   }
 
   public class EstimatePopUpPage : BasePageModel
-  { 
+  {
     public EstimatePopUpPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
@@ -40,7 +39,7 @@ namespace hcui_e2e.Pages
     public IWebElement _selectCreateNewProjectOption => WebDriver.FindElement(By.Id("btnCreateNewProjectOption"));
     private IReadOnlyCollection<IWebElement> _projectsOptions => WebDriver.FindElements(By.CssSelector("div[class^='ng-option']"));
 
-  //Methods
+    //Methods
     public bool IsCreateEstimatePopUpDisplayed()
     {
       ActionsHelper.MoveToElement(_createEstimatePopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
@@ -61,7 +60,7 @@ namespace hcui_e2e.Pages
     public void EnterDataInSubmitByDateTimeTextbox(string estimateDueDate)
     {
       ActionsHelper.SendKeys(_bidDateCombobox, estimateDueDate);
-    } 
+    }
     public void ClickStatusDropdown()
     {
       ActionsHelper.Click(_statusDropdown);
@@ -70,7 +69,7 @@ namespace hcui_e2e.Pages
     {
       ActionsHelper.Click(_contentLanguageDropdown);
     }
-    public void ClickLaborUnitsDropdown()                     
+    public void ClickLaborUnitsDropdown()
     {
       ActionsHelper.Click(_laborUnitsDropdown);
     }
@@ -113,11 +112,11 @@ namespace hcui_e2e.Pages
     {
       ClickSelectProjectDropdown();
       ActionsHelper.ClickSpecificRecord(_projectsOptions, projectname, Times.MINUTE);
-         }
+    }
     public void SelectCreatNewProject()
-      {
-        ClickSelectProjectDropdown();
-        ActionsHelper.Click(_selectCreateNewProjectOption);     
+    {
+      ClickSelectProjectDropdown();
+      ActionsHelper.Click(_selectCreateNewProjectOption);
     }
   }
 }

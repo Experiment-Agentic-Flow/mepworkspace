@@ -2,6 +2,7 @@ import { createAction, union } from '@ngrx/store';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
   MultiPageRunProperties,
   TakeOffIdsByDrawingId,
@@ -107,11 +108,6 @@ export const updateAnnotationGroupSuccess = createAction(
   '[Annotations] Update Annotation Group Success',
   (payload: AnnotationGroup) => ({payload})
 );
-
-export const toggleCanvasRefresh = createAction(
-  '[Annotations] Toggle Canvas Refresh',
-  (payload: boolean) => ({payload})
-)
 
 export const setActiveCanvasCommand = createAction(
   '[Annotations] Set Active Canvas Command',
@@ -384,6 +380,11 @@ export const saveAnnotationGroupBySagaSuccess = createAction(
   (payload: AnnotationGroup) => ({payload})
 );
 
+export const updateAnnotationProperties= createAction(
+  '[Annotations] Update Annotation Properties',
+  (payload: AnnotationPropertiesToUpdate) => ({payload})
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -406,7 +407,6 @@ const allAnnotationActions = union({
   saveNonTakeoffAnnotations,
   saveNonTakeoffAnnotationsSuccess,
   saveNonTakeoffAnnotationsError,
-  toggleCanvasRefresh,
   setActiveCanvasCommand,
   clearActiveCanvasCommand,
   updateAnnotationScale,

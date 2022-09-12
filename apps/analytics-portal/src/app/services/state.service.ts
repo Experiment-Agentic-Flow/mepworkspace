@@ -266,7 +266,16 @@ export class StateService {
 
   public deleteAlert(alert: AlertViewModel){
     let alertList = this.alerts;
-    alertList = alertList.filter((x) =>  x.name !== alert.name);
+    alertList = alertList.filter((x) =>  x.alertDefinitionId !== alert.alertDefinitionId);
+    this.setAlerts(alertList);
+  }
+
+  public editAlert(alert: AlertViewModel){
+    const alertList = this.alerts;
+    const index = alertList.indexOf(
+      alertList.find((x) => x.alertDefinitionId === alert.alertDefinitionId)
+    );
+    alertList[index] = alert;
     this.setAlerts(alertList);
   }
 

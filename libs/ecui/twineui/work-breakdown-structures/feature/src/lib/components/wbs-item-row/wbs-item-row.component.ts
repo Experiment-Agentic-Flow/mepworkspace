@@ -13,7 +13,7 @@ import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-a
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { ChangeMethod,WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
+import { AutoCompleteComponent, ChangeMethod,NameSearchProvider,SuggestionSelection,UnitSearchProvider,WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import {
   SharedEstimateService,
@@ -35,6 +35,8 @@ import { EstimateDataAccess } from '@hcworkspace/ecui/estimates/feature';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
 import { WbsItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/WbsItem';
 import { EstimateChangeHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/helpers/EstimateChangeHelper';
+import { UnitRepository } from "@hcworkspace/ecui/units/data-access";
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -57,6 +59,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   
   private unsubscribe = new Subject<void>();
   deleteWbsId: string;
+  keyQuantityTypes: KeyQuantityType[] = [];
+  showUnit = false;
+  showKeyQuantityType = false;
 
   // wbs type
   wbsRow: EditingWbsRow;
@@ -72,6 +77,20 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
   @Input() allWbses: EditingWbsRow[];
   @Input() parentWbses: EditingWbsRow[];
+
+  @Input("showKeyQuantityType") set setShowKeyQuantityType(value: boolean) {
+    this.showKeyQuantityType = value ?? false;
+  } 
+
+  @Input("showUnit") set setShowUnit(value: boolean) {
+    this.showUnit = value ?? false;
+  } 
+
+  @Input("keyQuantityTypes") set setkeyQuantityTypes(value: KeyQuantityType[]) {
+    this.keyQuantityTypes = value ?? [];
+    this.keyQuantityTypeSearchProvider.setItems(this.keyQuantityTypes);
+  }  
+
   @Output() wbsDelete = new EventEmitter<{ showLoader: boolean }>();
 
   @ViewChild('textCode')
@@ -80,12 +99,25 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       this.wbsRow.codeInput = value;
     }
   }
-  @ViewChild('textDescription')
+  @ViewChild('textDescription') textDescription;
+
   set setTextDescription(value: TextInputComponent) {
     if (this.wbsRow) {
       this.wbsRow.nameInput = value;
     }
   }
+  @ViewChild('autoCompleteKeyQuantityType')
+  set setAutoCompleteKeyQuantityType(value: AutoCompleteComponent) {
+    if (this.wbsRow) {
+      this.wbsRow.keyQuantityTypeAutoComplete = value;
+    }
+  }
+  @ViewChild('autoCompleteUnit')  
+  set setAutoCompleteUnit(value: AutoCompleteComponent) {
+    if (this.wbsRow) {
+      this.wbsRow.unitAutoComplete = value;
+    }
+  }  
   @ViewChild('wbsItemsDeleteConfirmModal') wbsItemsDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('wbsItemsCantDeleteModal') wbsItemsCantDeleteModal: BsSimpleModalComponent;
   @ViewChild('wbsRowItem') wbsRowItem: ElementRef;
@@ -96,6 +128,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   public wbsDescriptionMinLength = WbsDto.constraints.name.minLength;
   public wbsCodeMaxLength = WbsDto.constraints.code.maxLength;
   public wbsCodeMinLength = WbsDto.constraints.code.minLength;
+  public unitSearchProvider = new UnitSearchProvider();
+  public keyQuantityTypeSearchProvider = new NameSearchProvider<KeyQuantityType>();
 
   moreMenuItems: DropdownItem[] = [];
   backgroundColor: string;
@@ -104,13 +138,14 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   focusHelper: FocusHelper;
   private translationLanguageChanged: TranslationLanguageChanged;
 
- constructor(
+  constructor(
     private wbsItemsFacade: WbsItemsFacade,
     //private wbsService: WbsService,
     private readonly _snackbarService: SnackbarService,
     //private costLibraryItemService: CostLibraryItemService,
     private costLibraryService: CostLibraryService,
     private translation: TranslocoService,
+    private unitRepository: UnitRepository,
     private changeHelper: EstimateChangeHelper,
     private wbsItemNotifier: WbsItemNotifier,
     private sharedEstimateService: SharedEstimateService,
@@ -130,7 +165,25 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.changeHelper.languageChanged();
   }  
 
+  get nameCssColClass(): string {
+    if (this.showUnit && this.showKeyQuantityType)
+      return "col-4";
+      
+    if (this.showUnit && ! this.showKeyQuantityType)
+      return "col-6";
+    
+    if ( ! this.showUnit && this.showKeyQuantityType)
+      return "col-5";
+  
+    return "col-7";
+  }
+
   ngOnInit() {
+    this.unitRepository.getUnits().subscribe(units => this.unitSearchProvider.setItems(units) );
+
+    //this.keyQuantityTypeSearchProvider.setItems([new KeyQuantityType("KQT test 1"), new KeyQuantityType("KQT test 2")]);
+    //this.keyQuantityTypeSearchProvider.setItems(this.keyQuantityTypes);
+    
     // NOTE: SetTimeout is not reliable for setting focus in Angular.  Use focusHelper and ngAfterViewChecked
     //setTimeout(() => {
         const element = this.wbsRow.codeInput?.input.nativeElement;
@@ -165,6 +218,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
         }, 0);
 
         this.showSnackbar(this.translation.translate('wbs.itemRowHeader.addSuccess'));
+        this.focusDescription();
       }
 
       this.wbsItemsFacade.clearCreatedWbsItem();
@@ -207,6 +261,14 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.focusHelper.setFocus();
   }
 
+  focusDescription() {
+    setTimeout(() => {
+      if (this.textDescription && this.textDescription.input) {
+        this.textDescription.input.nativeElement.focus();
+      }
+    }, 0);
+  }
+
   loadMoreMenu() {
     this.moreMenuItems.clear();
 
@@ -226,6 +288,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   saveOrUpdate(wbs: EditingWbsRow) {
+    if (!wbs.code && !wbs.name)
+      return;
     if (wbs.isNewParentWbs) {
       wbs.isCreateSave = true;
       this.wbsItemsFacade.createWbsItem(wbs.toWbsVM().toDto());
@@ -243,6 +307,14 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     if (wbs.nameLogic.dirty) {
       patch.replace('name', wbs.name);
+    }
+
+    if (wbs.unitLogic.dirty) {
+      patch.replace('unit', wbs.unit);
+    }
+
+    if (wbs.keyQuantityTypeLogic.dirty) {
+      patch.replace('keyQuantityType', wbs.keyQuantityType);
     }
 
     if (patch.items.length > 0) {
@@ -285,6 +357,58 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     this.setErrorId();
     return true;
+  }
+
+
+  onUnitSelected(selected: SuggestionSelection) {
+    const newValue = this.unitSearchProvider.getSelectedValue(selected);
+    this.wbsRow.unitLogic.value = newValue;
+    this.wbsRow.dirty = false;
+    this.saveOrUpdate(this.wbsRow);
+}
+
+  onUnitEntered() {
+    this.wbsRow.unitLogic.errorCode = "";
+    if (this.wbsRow.unitLogic.hasValue) {
+      const value = this.unitSearchProvider.getEnteredValue(this.wbsRow.unitLogic.value);
+      if (!value) {
+        this.wbsRow.unitLogic.errorCode = "noMatchesFound";
+      }
+    } else {
+      if (this.wbsRow.wbs.unit)
+        this.wbsRow.unitLogic.dirty = true;
+    }
+
+    if ( ! this.wbsRow.unitLogic.errorCode) {
+      this.wbsRow.dirty = false;
+      this.saveOrUpdate(this.wbsRow);
+    }
+  }
+
+  onKeyQuantityTypeSelected(selected: SuggestionSelection) {
+    const newValue = this.keyQuantityTypeSearchProvider.getSelectedValue(selected);
+    this.wbsRow.keyQuantityTypeLogic.value = newValue;
+    this.wbsRow.dirty = false;
+    this.saveOrUpdate(this.wbsRow);
+}
+
+  onKeyQuantityTypeEntered() {
+    this.wbsRow.keyQuantityTypeLogic.errorCode = "";
+
+    if (this.wbsRow.keyQuantityTypeLogic.hasValue) {
+      const value = this.keyQuantityTypeSearchProvider.getEnteredValue(this.wbsRow.keyQuantityTypeLogic.value);
+      if (!value) {
+        this.wbsRow.keyQuantityTypeLogic.errorCode = "noMatchesFound";
+      }
+    } else {
+      if (this.wbsRow.wbs.keyQuantityType)
+        this.wbsRow.keyQuantityTypeLogic.dirty = true;
+    }
+
+    if ( ! this.wbsRow.keyQuantityTypeLogic.errorCode) {
+      this.wbsRow.dirty = false;
+      this.saveOrUpdate(this.wbsRow);
+    }
   }
 
   codeEditComplete(event: boolean): boolean {
@@ -346,7 +470,10 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   hasDuplication(): boolean {
     const siblingWbses: EditingWbsRow[] = this.getSiblingWbses();
-    return siblingWbses.filter((wbs) => wbs.wbs.id !== this.wbsRow.wbs.id).any((wbs) => this.checkDuplication(wbs));
+    if (siblingWbses)
+      return siblingWbses.filter((wbs) => wbs.wbs.id !== this.wbsRow.wbs.id).any((wbs) => this.checkDuplication(wbs));
+    
+    return false;
   }
 
   checkDuplication(wbs: EditingWbsRow): boolean {
@@ -476,7 +603,7 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   checkCodeAndDescriptionEmpty() {
-    if (!this.wbsRow.codeLogic.hasValue && !this.wbsRow.nameLogic.hasValue) {
+    if (!this.wbsRow.isNewParentWbs && !this.wbsRow.codeLogic.hasValue && !this.wbsRow.nameLogic.hasValue) {
       this.wbsRow.nameLogic.errorCode = 'eitherWbsItemCodeOrItemDescriptionIsRequried';
     }
   }
@@ -561,15 +688,16 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   get isDisabled(): boolean {
-    if (this.wbsRow.wbsHasError) {
-      return false;
-    }
+    return false;
+    // if (this.wbsRow.wbsHasError) {
+    //   return false;
+    // }
 
-    if (this.wbsRow.isNewParentWbs) {
-      return this.wbsRow.isCreateSave;
-    }
+    // if (this.wbsRow.isNewParentWbs) {
+    //   return this.wbsRow.isCreateSave;
+    // }
 
-    return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== this.wbsRow.wbs.id;
+    // return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== this.wbsRow.wbs.id;
   }
 
   showWbsItemsDeleteConfirmModal() {

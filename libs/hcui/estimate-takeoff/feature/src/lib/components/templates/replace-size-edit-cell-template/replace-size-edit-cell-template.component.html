@@ -6,21 +6,16 @@
 >
   <div class="size-string" id="sizeString" *transloco="let t; read: 'estimateTakeoff.replaceItem'">
     <div *ngIf="this.showMultipleSizes; else nonMultipleSizes">
-      <ng-select
+      <dx-select-box
         id="sizeSelect"
         class="replace-size-select"
-        [clearable]="false"
-        [searchable]="false"
         placeholder="{{ t('selectSizePlaceholder') }}"
         name="sizeString"
-        [(ngModel)]="selectedItemData.sizeString"
-        (change)="onSizeChanged($event)"
-        appendTo="body"
+        [items]="selectedItemData.sizes"
+        (onValueChanged)="onSizeChanged($event)"
+        [value]="selectedItemData.sizeString"
       >
-        <ng-option *ngFor="let size of selectedItemData.sizes" [value]="size">
-          {{ size }}
-        </ng-option>
-      </ng-select>
+      </dx-select-box>
     </div>
     <ng-template #nonMultipleSizes>
       <div>

@@ -3,10 +3,11 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 
-namespace MEP.automation.core.Helper
+namespace MEP.automation.core.Helpers
 {
   public class ActionsHelper
   {
@@ -72,7 +73,7 @@ namespace MEP.automation.core.Helper
     public void SendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Click(elementName, maxWaitMs);
-      elementName.SendKeys(Text);
+      elementName.SendKeys(Text); 
     }
 
     public void ClearAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
@@ -143,6 +144,12 @@ namespace MEP.automation.core.Helper
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.GetAttribute(attributeName);
+    }
+
+    public string ReturnCssValue(IWebElement elementName, By locator, string propName, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.GetCssValue(propName);
     }
 
     public int ReturnCount(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
@@ -248,6 +255,18 @@ namespace MEP.automation.core.Helper
 
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       actions.MoveToElement(elementName, x, y).Click().Build().Perform();
+    }
+
+    public void UploadFile(IWebElement elementName, string filePath)
+    {
+      var absolutePath = Path.GetFullPath(filePath);
+      elementName.SendKeys(absolutePath);
+    }
+
+    public bool ReturnIsElementSelected(IWebElement elementName, By locator,  double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.Selected;
     }
   }
 }

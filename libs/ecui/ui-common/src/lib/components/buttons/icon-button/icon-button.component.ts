@@ -22,7 +22,7 @@ export class IconButtonComponent extends BaseButton implements OnInit{
   @Input() shouldShowCircle = true;
   @Input() disabled = false;
 
-  private readonly defaultColor = '#7B7A86';
+  private readonly defaultColor = '#464B52';
   private _title = '';
   @Input() set title(value: string) {
     this._title = value;
@@ -35,6 +35,8 @@ export class IconButtonComponent extends BaseButton implements OnInit{
   @Input() pressed = false;
   @Input() fontColor: string;
   @Input() fontIcon = false;
+  @Input() squareBackground = false;
+  @Input() pressedSquare = false;
 
   hovering = false;
   focusing = false;
@@ -68,6 +70,14 @@ export class IconButtonComponent extends BaseButton implements OnInit{
     return this.hovering ? 0.15 : 1;
   }
 
+  get squareColorGreyBg() {
+    return this.hovering ? '#B7B9C3' : '#CBCDD6';
+  }
+  //TODO
+  get squareColorWhiteBg() {
+    return this.hovering ? '#177DB6' : '';
+  }
+
   ngOnInit() {
     // Uncomment when needed
     //if (!this.id)
@@ -93,6 +103,23 @@ export class IconButtonComponent extends BaseButton implements OnInit{
   buttonClicked() {
     if (!this.disabled) {
       this.pressed = !this.pressed;
+      if (!this.pressedSquare) {
+      this.hovering = !this.hovering;
+        if (this.hovering) {
+           this.pressedCircle = !this.pressedCircle;
+        }
+        else if (this.pressedCircle) {
+          this.focusing = !this.focusing;
+          this.pressedSquare = !this.pressedSquare;
+        }
+      }
+      else {
+        this.hovering = !this.hovering
+        if (!this.focusing) {
+          this.focusing = !this.focusing;
+        }
+        this.focusing = !this.focusing;
+      }
       super.buttonClicked();
     }
   }

@@ -865,6 +865,46 @@ describe('SummaryGridComponent', () => {
     });
   });
 
+  describe('Net Price Cell Icon Notifications', () => {
+    it('should show when the net price is user-defined', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.netPrice.dataField = 'netPrice';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.netPrice.dataField },
+        data: {
+          netPrice: 1.23,
+          priceOrigin: 'UserDefined',
+        },
+      });
+
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should NOT show when the net price is not user-defined', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.netPrice.dataField = 'netPrice';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.netPrice.dataField },
+        data: {
+          netPrice: 1.23,
+          priceOrigin: undefined,
+        },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+  });
+
   describe('Pricing Update Notification', () => {
     it('should show the price update notification if item(s) have updated price', () => {
       const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
@@ -2007,6 +2047,7 @@ describe('SummaryGridComponent', () => {
             name: 'estimate-name-1',
             estimateid: 'estimate-id-id-1',
           });
+          stateService.isSplitPriceLabourUnitEnabled$ = of(true);
         });
         it('should reload grid after create and send quote is success', () => {
           const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
@@ -2014,6 +2055,7 @@ describe('SummaryGridComponent', () => {
             .withArgs(<QuoteCreateRequestModel>{
               attachments: [],
               customerName: 'Account Name',
+              isSplitPriceLabourUnitEnabled: true,
               dueDate: new Date(1970, 1, 1),
               estimateId: 'estimate-id-1',
               estimateLineItemIds: ['1', '2'],
@@ -2067,6 +2109,7 @@ describe('SummaryGridComponent', () => {
             .withArgs(<QuoteCreateRequestModel>{
               attachments: [],
               customerName: 'Account Name',
+              isSplitPriceLabourUnitEnabled: true,
               dueDate: new Date(1970, 1, 1),
               estimateId: 'estimate-id-1',
               estimateLineItemIds: ['1', '2'],

@@ -25,6 +25,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _unlinkedState = By.CssSelector(".annotation-badge");
     private By _newSearchAutoCountButton = By.Id("newSearchButton");
     private By _byAdderValueField = By.Id("editAdderElevation");
+    private By _byIncludeInCheckBox = By.CssSelector(".include-in-checkbox");
 
     // IWebElement elements
     private IWebElement styleDropdown => WebDriver.FindElement(_styleDropdown);
@@ -39,6 +40,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement unlinkedState => WebDriver.FindElement(_unlinkedState);
     private IWebElement newSearchAutoCountButton => WebDriver.FindElement(_newSearchAutoCountButton);
     private IWebElement AdderValueField => WebDriver.FindElement(_byAdderValueField);
+    private IWebElement IncludeInCheckBox => WebDriver.FindElement(_byIncludeInCheckBox);
 
     // Methods
     public string ReturnTextStyleDropdown() => ActionsHelper.ReturnText(styleDropdown, _styleDropdown);
@@ -53,5 +55,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextUnlinkedState() => ActionsHelper.ReturnText(unlinkedState, _unlinkedState);
     public void NewSearchAutoCountButton() => ActionsHelper.Click(newSearchAutoCountButton);
     public string ReturnTextAdderValueField() => ActionsHelper.ReturnAttributeValue(AdderValueField, _byAdderValueField, "value");
+    public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(IncludeInCheckBox, _byIncludeInCheckBox);
+    public void ClickIncludeInCheckBox() => ActionsHelper.Click(IncludeInCheckBox);
   }
 }
