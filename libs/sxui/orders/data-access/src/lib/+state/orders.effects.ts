@@ -80,7 +80,7 @@ export class OrdersEffects {
       switchMap((_) =>
         this.orderService.getOrders().pipe(
           map((orderViews: OrderViewModel[]) =>
-            OrdersActions.loadOrdersSuccess({ orderViews: orderViews })
+            OrdersActions.loadOrdersSuccess({ orderViews })
           ),
           catchError(() => {
             return of(OrdersActions.loadOrdersFailure());
@@ -142,6 +142,22 @@ export class OrdersEffects {
     })
   )
 );
+
+  loadOrdersByProjectId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.loadOrdersByProjectId),
+      switchMap((action) => {
+        return this.orderService.getOrders(action.projectId).pipe(
+          map((orderViews: OrderViewModel[]) =>
+            OrdersActions.loadOrdersByProjectIdSuccess({ orderViews })
+          ),
+          catchError(() => {
+            return of(OrdersActions.loadOrdersByProjectIdFailure());
+          })
+        );
+      })
+    )
+  );
 
   orderSelected$ = createEffect(() =>
     this.actions$.pipe(

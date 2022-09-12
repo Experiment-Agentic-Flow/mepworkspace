@@ -215,22 +215,29 @@ describe('OrderService', () => {
   });
 
   describe('getOrders', () => {
-    it('should get orders', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.procurementOrderURI = 'http://procurementorderuri';
+    ['', '1'].forEach((projectId) => {
+      it('should get orders', () => {
+        const config = TestBed.inject(OrdersDataAccessConfig);
+        config.procurementOrderURI = 'http://procurementorderuri';
 
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(OrderService);
+        const httpTestingController = TestBed.inject(HttpTestingController);
+        const subject = TestBed.inject(OrderService);
 
-      const results = [];
-      subject.getOrders().subscribe((result) => results.push(result));
+        const results = [];
 
-      const request = httpTestingController.expectOne('http://procurementorderuri/order');
-      request.flush(mockOrderViews);
+        if(projectId === ''){
+          subject.getOrders().subscribe((result) => results.push(result));
+        } else {
+          subject.getOrders(projectId).subscribe((result) => results.push(result));
+        }
 
-      expect(results[0]).toEqual(mockOrderViews);
-      expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual('http://procurementorderuri/order');
+        const request = httpTestingController.expectOne(`http://procurementorderuri/order?projectId=${projectId}`);
+        request.flush(mockOrderViews);
+
+        expect(results[0]).toEqual(mockOrderViews);
+        expect(request.request.method).toEqual('GET');
+        expect(request.request.url).toEqual(`http://procurementorderuri/order?projectId=${projectId}`);
+      });
     });
   });
 
