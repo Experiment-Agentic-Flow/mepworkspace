@@ -30,8 +30,10 @@ export class OrderListComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$)
     );
 
+    this.orders$ = this.ordersFacade.orders$;
+
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-      this.getOrdersByProjectId(project.id);
+      this.ordersFacade.loadOrdersByProjectId(project.id);
     });
   }
 
@@ -50,11 +52,6 @@ export class OrderListComponent implements OnInit, OnDestroy {
         path: '/orderlist',
       },
     ];
-  }
-
-  private getOrdersByProjectId(projectId: string) {
-    this.ordersFacade.loadOrdersByProjectId(projectId);
-    this.orders$ = this.ordersFacade.orders$;
   }
 
   ngOnDestroy(): void {
