@@ -48,6 +48,15 @@ describe(IconButtonComponent.name, () => {
     component.buttonClicked();
     fixture.detectChanges();
     expect(component.pressed).toBeTruthy();
+
+    component.pressedCircle = true;
+    component.buttonClicked();
+    expect(component.focusing).toBeTruthy();
+    expect(component.pressedSquare).toBeTruthy();
+
+    component.pressedCircle = false;
+    component.buttonClicked();
+    expect(component.focusing).toBeFalsy();
     
     component.pressedSquare = true;
     component.buttonClicked();
