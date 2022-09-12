@@ -213,14 +213,15 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     );
     this.subscriptions.push(
     this.bsModalRef.content.confirmEvent.subscribe(() => {
+      this.reportService.resetHtmlElement(this.report.nativeElement);
       this.deleteEvent.emit();
       this.modalService.hide(this.bsModalRef);
-      this.reportService.resetHtmlElement(this.report.nativeElement);
     })
     );
   }
 
   public editAlert(){
+    this.reportService.resetHtmlElement(this.report.nativeElement);
     this.editEvent.emit();
   }
 
