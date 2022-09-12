@@ -139,7 +139,7 @@ export class AssembliesEffects {
         return this.assetManagerService
           .addItem(
             {
-              id: action.item.topazId,
+              id: action.item.id,
               binaryUrl: '',
               name: action.item.itemDescription,
               owner: '',

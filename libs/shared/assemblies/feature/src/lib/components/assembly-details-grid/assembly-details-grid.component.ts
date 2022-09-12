@@ -4,12 +4,12 @@ import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItem, AssemblyItemDomain, AssemblyItemView, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -24,7 +24,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
   private selectedRow = new BehaviorSubject<AssemblyItem>(undefined);
-  private assemblyItems: AssemblyItem[];
+  private assemblyItems: AssemblyItemView[];
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
@@ -35,10 +35,26 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupGridOptions();
 
-    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
-      this.assemblyItems = assemblyItems;
-      this.gridOptions.dataSource = assemblyItems;
-    });
+    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe(([assemblyItems, topazItems]) => {
+      const items = assemblyItems.map(item => ({
+        ...item,
+        ...(topazItems?.find(i => i.id === item.topazId) ?? {})
+      }))
+      this.assemblyItems = items.map(item=>{return {
+        id: item.id,
+        topazId: item.topazId,
+        itemDescription: item.itemDescription,
+        size: item.size,
+        base: item.base,
+        quantity: item.quantity,
+        price: item.price,
+        labor: item.labor,
+        priceLaborUnit: item.priceLaborUnit
+    }});
+    this.gridOptions.dataSource = this.assemblyItems;
+  });
 
     window.onresize = () => {
       this.addNoDataText({
