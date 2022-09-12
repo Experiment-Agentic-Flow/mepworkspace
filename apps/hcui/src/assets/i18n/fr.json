@@ -214,7 +214,8 @@
       "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
       "itemsFilteredOn": "Articles filtrés par",
       "clear": "Supprimer",
-      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur"
+      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
+      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
