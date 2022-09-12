@@ -214,7 +214,8 @@
       "showOnlyRowsWithThisNotification": "Nur Zeilen mit dieser Benachrichtigung anzeigen",
       "itemsFilteredOn": "Artikel gefiltert nach",
       "clear": "Löschen",
-      "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung"
+      "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung",
+      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -1029,6 +1030,7 @@
     "calibratedScaleName": "Kalibriert",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "drawingCompare": "Zeichnung vergleichen",
+    "renameDrawing":"Zeichnung umbenennen",
     "selection": {
       "onlyPoints": "Es können nur Punkte ausgewählt werden",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"
