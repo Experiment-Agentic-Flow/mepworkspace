@@ -156,5 +156,17 @@ describe('OrderListComponent', () => {
         expect(orders).toEqual(orderViews);
       });
     });
+
+    it('should orderFacade.loadOrdersByProjectId called with the expected value', () => {
+      const ordersFcade = TestBed.inject(OrdersFacade);
+      const stateService = TestBed.inject(StateService);
+
+      stateService.selectedProject$ = of({ id: '1', name: 'test-project' } as ProjectResponse);
+      spyOn(ordersFcade, 'loadOrdersByProjectId');
+
+      component.ngOnInit();
+
+      expect(ordersFcade.loadOrdersByProjectId).toHaveBeenCalledWith('1');
+    });
   });
 });
