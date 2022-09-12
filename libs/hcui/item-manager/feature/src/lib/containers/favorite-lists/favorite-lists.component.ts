@@ -178,8 +178,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
           this.industryList = companySettings.selectedIndustries.map((selectedIndustry) => {
             return this.allIndustriesList.find((industry) => industry.industry === selectedIndustry);
           })
-
-          this.companyIndustry = this.industryList.length === 0 ? '' : this.industryList[0].industry;
+          
         } else {
           for (const industry in DiscriminatorIndustry) {
             const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
