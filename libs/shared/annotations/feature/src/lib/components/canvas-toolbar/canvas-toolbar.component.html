@@ -92,6 +92,7 @@
       <canvas-toolbar
         [readOnly]="!_selectedScaleId"
         [tools]="drawingTools"
+        [isRenameDrawingEnabled]="isRenameDrawingEnabled"
         (toolSelectedEvent)="onToolSelected($event)"
       >
       </canvas-toolbar>
@@ -116,4 +117,3 @@
     </canvas-toolbar>
   </div>
  </div>
-

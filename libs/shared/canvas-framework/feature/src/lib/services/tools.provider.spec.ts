@@ -199,4 +199,11 @@ describe('ToolsProvider', () => {
       expect(stateService.selectNextSelectedDrawing).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('rename current drawing', () => {
+    it('should define COMMAND.renameCurrentDrawing', () => {
+      const canvasCommand = toolsProvider.renameCurrentDrawing;
+      expect(canvasCommand.command).toEqual(COMMAND.renameCurrentDrawing);
+    });
+  });
 });

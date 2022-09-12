@@ -22,6 +22,7 @@ import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "./totalspagerowitem";
 import { TotalsPageItem, TotalsPageItemCalculatedValue } from "./totalspageitem";
 import { Formula } from '@hcworkspace/ecui/twine-persist';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 // tslint:disable: member-ordering
 
 export class EstimateBase extends TwineRec {
@@ -73,6 +74,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public wbsItems: RepositoryById<WbsItem>;
     public costTypes: RepositoryById<CostType>;
     public costCenters: RepositoryById<CostCenter>;
+    public keyQuantityTypes: RepositoryById<KeyQuantityType>;
     public units: RepositoryByKey<UnitWithCode>;
     public totalsPageItems: RepositoryById<TotalsPageItem>;
     
@@ -178,6 +180,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this.wbsItems = new RepositoryById<WbsItem>(entity => this.addWbsItem(this, entity), entity => this.removeWbsItem(entity));
         this.costCenters = new RepositoryById<CostCenter>(entity => this.addCostCenter(this, entity), undefined);
         this.costTypes = new RepositoryById<CostType>(entity => this.addCostType(this, entity), undefined);
+        this.keyQuantityTypes = new RepositoryById<KeyQuantityType>(undefined, undefined);
         //this.costItems = new RepositoryById<CostItem>(entity => this.addEstimatingEntity(this, entity), entity => this.removeCostItem(entity));
 
         this.totalsPageItems = new RepositoryById<TotalsPageItem>(undefined, undefined);
