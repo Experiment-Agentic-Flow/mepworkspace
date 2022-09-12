@@ -40,7 +40,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void ThenTheFavoritesListIsCreated()
     {
       _favoritesListsHelper.CheckFavoritesListCreated(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName).ShouldBeTrue();
-      _favoritesListsHelper.DeleteAllFavoritesLists();
     }
 
     [When(@"the estimator deletes a favorites list")]
