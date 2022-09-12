@@ -292,8 +292,8 @@ describe('FavoriteListsComponent', () => {
       component.ngOnInit();
 
       expect(component.industryList).toEqual([
-        { industry: 'Electrical', localisedIndustry: 'region.electrical' },
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
+        { industry: 'Electrical', localisedIndustry: 'region.electrical' },
       ]);
       expect(component.allIndustriesList).toEqual([
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
