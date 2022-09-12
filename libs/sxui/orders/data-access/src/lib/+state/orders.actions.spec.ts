@@ -25,6 +25,18 @@ describe('Orders Actions', () => {
     expect(OrdersActions.deleteOrderFailure.type).toEqual('[Orders] Delete Order Failure');
   });
 
+  it('should return save order action', () => {
+    expect(OrdersActions.saveOrder.type).toEqual('[Orders] Save Order');
+  });
+
+  it('should return save order success action', () => {
+    expect(OrdersActions.saveOrderSuccess.type).toEqual('[Orders] Save Order Success');
+  });
+
+  it('should return save orders failure action', () => {
+    expect(OrdersActions.saveOrderFailure.type).toEqual('[Orders] Save Order Failure');
+  });
+
   it('should return load order action', () => {
     expect(OrdersActions.loadOrder.type).toEqual('[Orders] Load Order');
   });
@@ -47,6 +59,18 @@ describe('Orders Actions', () => {
 
   it('should return load orders failure action', () => {
     expect(OrdersActions.loadOrdersFailure.type).toEqual('[Orders] Load Orders Failure');
+  });
+
+  it('should return load orders by projectId action', () => {
+    expect(OrdersActions.loadOrdersByProjectId.type).toEqual('[Orders] Load Orders By ProjectId');
+  });
+
+  it('should return load orders by projectId success action', () => {
+    expect(OrdersActions.loadOrdersByProjectIdSuccess.type).toEqual('[Orders] Load Orders By ProjectId Success');
+  });
+
+  it('should return load orders by projectId failure action', () => {
+    expect(OrdersActions.loadOrdersByProjectIdFailure.type).toEqual('[Orders] Load Orders By ProjectId Failure');
   });
 
   it('should return order selected action', () => {
