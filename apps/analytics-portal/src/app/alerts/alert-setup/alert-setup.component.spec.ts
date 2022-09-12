@@ -39,8 +39,8 @@ describe('AlertSetupComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AlertSetupComponent);
     component = fixture.componentInstance;
-    component.alert = new AlertViewModel();
     fixture.detectChanges();
+    component.alert = new AlertViewModel();
   });
 
   it('should create', () => {
