@@ -122,7 +122,7 @@ export class OrdersEffects {
       switchMap((action) => {
         return this.orderService.getOrders(action.projectId).pipe(
           map((orderViews: OrderViewModel[]) =>
-            OrdersActions.loadOrdersByProjectIdSuccess({ orderViews: orderViews })
+            OrdersActions.loadOrdersByProjectIdSuccess({ orderViews })
           ),
           catchError(() => {
             return of(OrdersActions.loadOrdersByProjectIdFailure());
