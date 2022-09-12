@@ -615,7 +615,10 @@ export class CanvasManager {
     });
 
     if (originalImageConfig.transformMatrix){
-      this.applyTransform(originalImage,originalImageConfig.transformMatrix);
+      this.applyTransform(originalImage,originalImageConfig.transformMatrix, true);
+      
+      revisedImageConfig.transformMatrix.tx = originalImageConfig.transformMatrix.tx + revisedImageConfig.transformMatrix.tx;
+      revisedImageConfig.transformMatrix.ty = originalImageConfig.transformMatrix.ty + revisedImageConfig.transformMatrix.ty;
     }
 
     const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {
@@ -636,14 +639,15 @@ export class CanvasManager {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
 
+     
       this.applyTransform(revisedImage,revisedImageConfig.transformMatrix);
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
       // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
       // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
-      //use the larger of the two images height and width, so the whole of both images are shown in the viewport and not cropped
-      const width = revisedImage.width > originalImage.width ? revisedImage.width : originalImage.width;
-      const height = revisedImage.height > originalImage.height ? revisedImage.height : originalImage.height;
+     //Use the combined width and height of both drawings to allow for them not overlapping during an auto compare and cutting off part of the drawing
+      const width = revisedImage.width +  originalImage.width;
+      const height = revisedImage.height + originalImage.height;
       const dimensionToUse = width > height ? width : height;
       if (dimensionToUse > fabric.textureSize) {
         this.setTextureSize(dimensionToUse);
@@ -677,36 +681,38 @@ export class CanvasManager {
     var options = fabric.util.qrDecompose(mT);
  
     return options;
- }
+  }
 
- getTransformMatrixAsArray(transformMatrix: TransformMatrix){
-  const { a, b, c, d, tx, ty } = transformMatrix;
-  const transformMatrixArray = [a, b, c, d, tx, ty];
+  getTransformMatrixAsArray(transformMatrix: TransformMatrix){
+    const { a, b, c, d, tx, ty } = transformMatrix;
+    
+    return [a, b, c, d, tx, ty];
+  }
 
-  return transformMatrixArray;
- }
+  applyTransform(image, transformMatrix: TransformMatrix, setPosition = true){
+    const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
+    let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
 
- applyTransform(image, transformMatrix: TransformMatrix){
-  const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
-  let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
+    if (Math.abs(options.angle).toFixed(0) === '0'){
+      const newCenter = { x: options.translateX, y: options.translateY };
+      image.set(options);
 
-   if (Math.abs(options.angle).toFixed(0) === '0'){
-     const newCenter = { x: options.translateX, y: options.translateY };
-     image.set(options);
-     image.setPositionByOrigin(newCenter, 'center', 'center');
-   }
-   else{
-     const existingLeft = image.left;
-     const existingTop = image.top;
-     
-     //Apply transform when the drawing has been rotated.
-     image.set(options);
-     
-     //reset the top and left back to its current position
-     image.left = existingLeft;
-     image.top = existingTop;
-   }
- }
+      if(setPosition){
+        image.setPositionByOrigin(newCenter, 'center', 'center');
+      }
+    }
+    else{
+      const existingLeft = image.left;
+      const existingTop = image.top;
+      
+      //Apply transform when the drawing has been rotated.
+      image.set(options);
+      
+      //reset the top and left back to its current position
+      image.left = existingLeft;
+      image.top = existingTop;
+    }
+  }
 
   setTextureSize(size: number) {
     fabric.textureSize = size;
@@ -1921,9 +1927,12 @@ export class CanvasManager {
     const DEFAULT_CENTER_TOP = 75;
     const DEFAULT_CENTER_LEFT = 150;
 
+    let adjustedTop = DEFAULT_CENTER_TOP;
+    let adjustedLeft = DEFAULT_CENTER_LEFT;
+
     const imageOptions = {
-      top: DEFAULT_CENTER_TOP,
-      left: DEFAULT_CENTER_LEFT,
+      top: adjustedTop,
+      left: adjustedLeft,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
@@ -1934,6 +1943,9 @@ export class CanvasManager {
       imageUrl,
       () => {
         const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+        image.left = adjustedLeft;
+        image.top = adjustedTop;
+
         if (transformMatrix) {
           this.applyTransform(image,transformMatrix);
           delete imageOptions.angle;
