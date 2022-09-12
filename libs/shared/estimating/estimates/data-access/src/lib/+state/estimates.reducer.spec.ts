@@ -1,11 +1,11 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   Estimate,
-  LaborUnits,
   MeasurementSystem,
   DRAFT,
   SubJob,
   EstimateWithCustomerId,
+  LaborUnits,
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 

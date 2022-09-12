@@ -436,7 +436,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(subject.queryClipboardPasteInsert(new CommandState())).toBeTruthy();
     });
 
-    it('should Query Clipboard Paste Insert', () => {
+    it('should Query Clipboard Paste Insert 2', () => {
         let clipRow = new SpreadsheetClipboardRow();
         clipRow.entity = new EstimateItem('1', '1');
         let clipRows = [];

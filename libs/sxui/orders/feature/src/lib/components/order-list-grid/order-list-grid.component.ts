@@ -1,12 +1,14 @@
+import { OnChanges, SimpleChanges } from '@angular/core';
+import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { OnDestroy } from '@angular/core';
+import { Input, OnDestroy } from '@angular/core';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { Component, OnInit } from '@angular/core';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultMEPGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import * as $ from 'jquery';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 @Component({
   selector: 'mep-sxui-order-list-grid',
@@ -17,20 +19,25 @@ import * as $ from 'jquery';
     OrderListGridColumnDefinition
   ]
 })
-export class OrderListGridComponent implements OnInit, OnDestroy {
+export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
 
+  @Input() orders: OrderViewModel[];
+  @Input() isProductNameVisible = true;
   private unsubscribe$ = new Subject();
-  gridOptions: MEPGridOptions;
+  gridOptions: MEPGridOptions = defaultMEPGridOptions;
+  isBusy: boolean;
 
   constructor(
     private gridConfig: OrderListGridConfig,
     private translocoService: TranslocoService,
-    private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService
   ) { }
 
   ngOnInit(): void {
       this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
+        this.isBusy = true;
         this.setupGridOptions();
+        this.setupColumnVisibility();
     });
   }
 
@@ -42,25 +49,20 @@ export class OrderListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.onContentReady = (event) => {
-      this.addNoDataText(event);
-    }
+    this.gridOptions.noDataText = `${this.translocoService.translate('orders.orderListGrid.noData')}`
   }
 
-  private addNoDataText(event: any) {
-    const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
+  setupColumnVisibility(): void {
+    this.gridOptions.columns.forEach(column => {
+      if(column.dataField === this.gridConfig.columnDefinitions.projectName.dataField) {
+        column.visible = this.isProductNameVisible;
+      }
+    });
+  }
 
-    if (noDataSpan.length > 0) {
-      const replaceNoDataSpan = document.createElement('span');
-      replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(
-        `${this.translocoService.translate('orders.orderListGrid.noData')}`
-      );
-
-      setTimeout(() => {
-        noDataSpan.html(replaceNoDataSpan);
-      }, 100);
-    }
+  ngOnChanges(): void {
+      this.isBusy = false;
+      this.gridOptions.dataSource = this.orders;
   }
 
   ngOnDestroy(): void {

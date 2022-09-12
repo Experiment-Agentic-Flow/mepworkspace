@@ -7,6 +7,10 @@ export const getOrderIds = createSelector(getOrdersState, (state: OrdersState) =
 
 export const getOrder = createSelector(getOrdersState, (state: OrdersState) => state.order);
 
+export const getOrders = createSelector(getOrdersState, (state: OrdersState) => state.orders);
+
 export const getOrderLines = createSelector(getOrdersState, (state: OrdersState) => state.orderLines);
+
+export const getActiveOrderLines = createSelector(getOrdersState, (state: OrdersState) => state.orderLines.filter(line => !line.isDeleted));
 
 export const getOrdersBreadcrumbs = createSelector(getOrdersState, (state: OrdersState) => state.ordersBreadcrumbs);

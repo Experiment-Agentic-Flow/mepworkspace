@@ -3,7 +3,7 @@ using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using System;
 
-namespace MEP.automation.core.Helper
+namespace MEP.automation.core.Helpers
 {
   public class WaitHelper
   {

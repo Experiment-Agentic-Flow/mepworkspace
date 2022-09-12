@@ -16,20 +16,27 @@ namespace ecui_e2e.Pages.Common
     }
 
     private By _bySnackbar = By.Id("snackbar");
+    private By _bySnackbarUndo = By.Id("snackbar-btn-txt");
     private By _bySnackbarText = By.Id("snackbar-text");
 
     private IWebElement _snackbar => WebDriver.FindElement(_bySnackbar);
     private IWebElement _snackbarText => WebDriver.FindElement(_bySnackbarText);
-    private IWebElement _snackbarUndo => WebDriver.FindElement(By.Id("snackbar-btn-txt"));
+    private IWebElement _snackbarUndo => WebDriver.FindElement(_bySnackbarUndo);
 
-    public void WaitForSnackbarToBeVisible() => ActionsHelper.IsElementVisible(_bySnackbar);
+    public void WaitForSnackbarToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySnackbar);
 
-    public void WaitForSnackbarToBeInvisible() => ActionsHelper.IsElementInvisible(_bySnackbar);
+    public void WaitForSnackbarToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySnackbar);
 
     public string GetSnackbarText()
     {
       WaitForSnackbarToBeVisible();
       return ActionsHelper.ReturnText(_snackbarText, _bySnackbarText);
+    }
+
+    public void ClickSnackbarUndo()
+    {
+      WaitForSnackbarToBeVisible();
+      ActionsHelper.Click(_bySnackbarUndo);
     }
   }
 }

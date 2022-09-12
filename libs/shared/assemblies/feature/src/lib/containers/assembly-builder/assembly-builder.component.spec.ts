@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   AssembliesFacade,
   AssembliesService,
@@ -7,31 +7,34 @@ import {
 } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { IAssetManager } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
-import { AngularSplitModule } from 'angular-split';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 
 describe('AssemblyBuilderComponent', () => {
+  let component: AssemblyBuilderComponent;
+  let fixture: ComponentFixture<AssemblyBuilderComponent>;
+  let assembliesFacade: AssembliesFacade;
+
   beforeEach(() => {
-    const assembliesFacadeStub = {
-      selectedFolder$: of({ id: '', path: '' } as AssemblyFolder),
-      selectedAssembly$: of({ id: '', path: '' } as Assembly),
-      assemblyItems$: of([]),
-      saveAssembly: {},
-    } as AssembliesFacade;
+    assembliesFacade = MockService(AssembliesFacade);
+    spyOnAllFunctions(assembliesFacade);
+    assembliesFacade.assemblyItems$ = of([]);
+    assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
+    assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
 
     const stateServiceStub = {
       selectedCustomerId$: of(''),
     } as StateService;
 
-    const assetManager: IAssetManager = {
+    const assetManager: AssetManagerService = {
       addItem() {
         return '';
       },
@@ -57,10 +60,13 @@ describe('AssemblyBuilderComponent', () => {
         return null;
       },
       init() {},
+      subscribeItemDeleted() {},
+      subscribeItemInserted() {},
     } as any;
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DevextremeTestDoublesModule, AngularSplitModule],
+      imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [
         AssemblyBuilderComponent,
         MockComponent(MepBreadcrumbComponent),
@@ -69,13 +75,19 @@ describe('AssemblyBuilderComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+        { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: AssetManagerConfig, useFactory: () => assetManager },
       ],
     }).compileComponents();
   });
+
+  function initComponent() {
+    fixture = TestBed.createComponent(AssemblyBuilderComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AssemblyBuilderComponent);
@@ -264,6 +276,84 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(component.assemblyName).toEqual(undefined);
     });
+
+    it('should subscribe to item inserted', () => {
+      const assetManagerService = TestBed.inject(AssetManagerService);
+      const spy = spyOn(assetManagerService, 'subscribeItemInserted');
+
+      initComponent();
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should subscribe to item deleted', () => {
+      const assetManagerService = TestBed.inject(AssetManagerService);
+      const spy = spyOn(assetManagerService, 'subscribeItemDeleted');
+
+      initComponent();
+
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should call assembliesFacade to add assembly item', () => {
+      const metadata: Map<string, any> = new Map();
+      metadata.set('size', '1/2');
+      metadata.set('base', 'Cnt');
+      metadata.set('quantity', 1);
+      metadata.set('price', 250);
+      metadata.set('labor', 12);
+      metadata.set('priceLaborUnit', 10);
+
+      const item: Item = {
+        id: '1',
+        topazId: '2',
+        name: 'itemDescription',
+        metadata,
+      };
+
+      const assemblyItem: AssemblyItem = {
+        id: '1',
+        topazId: '2',
+        itemDescription: 'itemDescription',
+        quantity: 1,
+        size: '1/2',
+        base: 'Cnt',
+        price: 250,
+        labor: 12,
+        priceLaborUnit: 10,
+      };
+
+      const assetManagerService = TestBed.inject(AssetManagerService);
+      assetManagerService.addedItem$ = new Subject<Item>();
+
+      initComponent();
+      (assetManagerService.addedItem$ as Subject<Item>).next(item);
+
+      expect(assembliesFacade.addAssemblyItemSuccess).toHaveBeenCalledWith(assemblyItem);
+    });
+
+    it('should call assembliesFacade to delete assembly item', () => {
+      const assetManagerService = TestBed.inject(AssetManagerService);
+      assetManagerService.deletedItem$ = new Subject<string>();
+
+      initComponent();
+      (assetManagerService.deletedItem$ as Subject<string>).next('test');
+
+      expect(assembliesFacade.deleteAssemblyItemSuccess).toHaveBeenCalledWith('test');
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call clearInMemoryDatabase', () => {
+      const assetManagerService = TestBed.inject(AssetManagerService);
+      const spy = spyOn(assetManagerService, 'clearInMemoryDatabase');
+
+      initComponent();
+
+      component.ngOnDestroy();
+
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
   describe('onChangeAssemblyName', () => {
@@ -311,14 +401,12 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('onSaveAssembly', () => {
     it('should call  saveAssembly on assembliesFacade when assembly is saved', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const spyAssemblyFacade = spyOn(assembliesFacade, 'saveAssembly');
       const fixture = TestBed.createComponent(AssemblyBuilderComponent);
       const component = fixture.componentInstance;
 
       component.onSaveAssembly();
 
-      expect(spyAssemblyFacade).toHaveBeenCalled();
+      expect(assembliesFacade.saveAssembly).toHaveBeenCalled();
     });
   });
 });

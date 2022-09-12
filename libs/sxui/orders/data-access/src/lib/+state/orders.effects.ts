@@ -1,11 +1,10 @@
+import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { OrderService } from '../services/order.service';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-
 import * as OrdersActions from './orders.actions';
 import { OrdersFacade } from './orders.facade';
 
@@ -75,6 +74,48 @@ export class OrdersEffects {
     )
   );
 
+  loadOrders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.loadOrders),
+      switchMap((_) =>
+        this.orderService.getOrders().pipe(
+          map((orderViews: OrderViewModel[]) =>
+            OrdersActions.loadOrdersSuccess({ orderViews: orderViews })
+          ),
+          catchError(() => {
+            return of(OrdersActions.loadOrdersFailure());
+          })
+        )
+      )
+    )
+  );
+
+  saveOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.saveOrder),
+      withLatestFrom(this.ordersFacade.orderLines$),
+      switchMap(([action, orderLines]) => {
+        return this.orderService
+          .saveOrder(
+            action.order,
+            orderLines
+          )
+          .pipe(
+            map((isSaved) => {
+              if (isSaved) {
+                return OrdersActions.saveOrderSuccess();
+              } else {
+                return OrdersActions.saveOrderFailure();
+              }
+            }),
+            catchError(() => {
+              return of(OrdersActions.saveOrderFailure());
+            })
+          );
+      })
+    )
+  );
+
   orderSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.orderSelected),
@@ -87,22 +128,26 @@ export class OrdersEffects {
       ofType(OrdersActions.orderLineQuantityUpdated),
       withLatestFrom(this.ordersFacade.orderLines$),
       switchMap(([action, orderLines]) => {
-        let orderLineItem = orderLines.find(ol => ol.id === action.lineId);
-        return this.orderService.calculateOrderLineTotalPrice(orderLineItem.unitPrice, orderLineItem.uom, action.newQuantity).pipe(
-          map((totalPrice) =>
-            OrdersActions.orderLineRecalculateSuccess({
-              lineId: action.lineId,
-              newQuantity: action.newQuantity, 
-              newTotalPrice: totalPrice,
+        let orderLineItem = orderLines.find((ol) => ol.id === action.lineId);
+        return this.orderService
+          .calculateOrderLineTotalPrice(orderLineItem.unitPrice, orderLineItem.uom, action.newQuantity)
+          .pipe(
+            map((totalPrice) =>
+              OrdersActions.orderLineRecalculateSuccess({
+                lineId: action.lineId,
+                newQuantity: action.newQuantity,
+                newTotalPrice: totalPrice,
+              })
+            ),
+            catchError(() => {
+              return of(
+                OrdersActions.orderLineRecalculateFailure({
+                  lineId: action.lineId,
+                  oldQuantity: orderLineItem.quantity,
+                })
+              );
             })
-          ),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('ordersGrid.saveOrderQuantityUpdateFailed'));
-            return of(
-              OrdersActions.orderLineRecalculateFailure({ lineId: action.lineId, oldQuantity: orderLineItem.quantity })
-            );
-          })
-        );
+          );
       })
     )
   );
@@ -110,7 +155,6 @@ export class OrdersEffects {
   constructor(
     private actions$: Actions,
     private orderService: OrderService,
-    protected toastService: ToastService,
     protected translocoService: TranslocoService,
     private ordersFacade: OrdersFacade
   ) {}

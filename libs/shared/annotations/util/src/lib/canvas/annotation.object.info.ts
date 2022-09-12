@@ -51,12 +51,16 @@ export class AnnotationObjectInfo {
     }
 
     const { groupType } = obj;
+
     switch (estimatingGroupType) {
       case GROUP_TYPE.connectedLine: {
         return groupType === GROUP_TYPE.connectedLine;
       }
       case GROUP_TYPE.pointGroup: {
         return groupType === GROUP_TYPE.pointGroup || groupType === GROUP_TYPE.searchResults;
+      }
+      case GROUP_TYPE.areaAnnotation: {
+        return groupType === GROUP_TYPE.areaAnnotation;
       }
       default: {
         return false;

@@ -33,9 +33,10 @@
     "today": "Aujourd'hui"
   },
   "contacts": {
-    "oneOrMoreContactsHasInvalidEmail": "Une ou plusieurs adresses mails ne sont pas valides"
+    "oneOrMoreContactsHasInvalidEmail": "Une ou plusieurs adresses mails ne sont pas valides",
+    "emailAddressRequired": "L'adresse ou les adresses mails doivent être saisies"
   },
   "ordersGrid": {
-    "saveOrderQuantityUpdateFailed": "[Failed to update order quantity]"
+    "saveOrderQuantityUpdateFailed": "Erreur lors du recalcul des valeurs des articles modifiés"
   }
 }

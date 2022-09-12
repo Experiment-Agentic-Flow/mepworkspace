@@ -214,7 +214,8 @@
       "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
       "itemsFilteredOn": "Articles filtrés par",
       "clear": "Supprimer",
-      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur"
+      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
+      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -917,7 +918,7 @@
     "contentLanguage": "Langue du catalogue",
     "select": "Sélectionner...",
     "namePlaceholder": "Entrer un nom",
-    "industry": "Secteur",
+    "industry": "Secteur industriel",
     "addFavoriteListError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "editCustomItemError": "An error occured while editing a custom item. Please try again.",
@@ -997,22 +998,6 @@
     "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments.",
     "noFavoritesMessage": "Il n'y a pas de listes ici! Cliquez sur «Créer une liste» pour ajouter votre première liste préférée.",
     "noFavoriteItemsMessage": "Il n'y a pas d'articles ici! Cliquez sur «Ajouter un article» pour ajouter votre premier article à cette liste."
-  },
-  "itemList": {
-    "description": "Description de l'article",
-    "material": "Matériel",
-    "itemType": "Type d'article",
-    "sizeString": "Taille",
-    "manufacturer": "Fabricant",
-    "price": "Prix",
-    "labor": "Main d'œuvre",
-    "pricePer": "Unité Main d'œuvre / Prix",
-    "quantityIs": "La quantité est",
-    "catalogNumber": " Référence catalogue",
-    "itemSource": "Source de l'article",
-    "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste d'articles.",
-    "priceUnit": "Unité de prix",
-    "laborUnit": "Unité de travail"
   },
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
@@ -1112,7 +1097,7 @@
     "lastNameRequired": "Le nom de famille est requis",
     "emailIsInvalid": "L'e-mail est invalide",
     "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide",
-    "pleaseAddContact": "Veuillez ajouter tout d'abord un contact",
+    "emailAddressRequired": "Veuillez ajouter tout d'abord un contact",
     "sidePanelButton": "Créer un contact",
     "contactsPanel": {
       "titleForCreate": "Créer un contact",

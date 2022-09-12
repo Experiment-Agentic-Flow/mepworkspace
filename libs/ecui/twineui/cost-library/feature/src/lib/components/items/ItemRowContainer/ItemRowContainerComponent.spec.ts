@@ -10,7 +10,7 @@ import { CostCenter as CostCenterVM, Item as CLItem } from '@hcworkspace/ecui/sh
 //import { WizardSvgIconCollection } from 'apps/ecui/src/assets/images/WizardSvgIconCollection';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { ItemRowContainerComponent } from './ItemRowContainerComponent';
-import { ItemRow, Item, ItemUpdate, GrandCostItem } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { ItemRow, Item, ItemUpdate, GrandCostItem, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Expanded } from '../ItemsContainer/ItemsContainerComponent';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { LibraryData as LibraryDataVM, CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
@@ -178,18 +178,12 @@ describe(ItemRowContainerComponent.name, () => {
     const formulas = [];
     const units = [];
 
-    const collections: {
-      wbsTypes: WbsTypeVM[];
-      costCenters: CostCenterVM[];
-      systemCostTypes: CostTypeVM[];
-      wbses: WbsVM[];
-      formulas: Formula[];
-      units: UnitWithCode[];
-    } = {
+    const collections: ItemRowCollections = {
       wbsTypes: wbsTypes,
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
-      wbses: wbses,
+      //wbses: wbses,
+      keyQuantityTypes: [],
       formulas: formulas,
       units: units
     };
@@ -699,14 +693,14 @@ describe(ItemRowContainerComponent.name, () => {
     const cost = new GrandCostItem();
     cost.total = 100;
     spyOn(comp.fieldChanged, 'emit');
-    const trackableChangeUpdate = new TrackableChangeUpdate("","", "", "");
+    const trackableChangeUpdate = new TrackableChangeUpdate("", "", "", "", "");
     comp.grandCostItemFieldChanged(comp.itemRow, cost, trackableChangeUpdate);
     expect(comp.fieldChanged.emit).toHaveBeenCalled();
   });
 
   it('should change item field', () => {
     spyOn(comp.fieldChanged, 'emit');
-    let trackableChangeUpdate = new TrackableChangeUpdate("", TypeId.CostLibraryItem, "id", "1");
+    let trackableChangeUpdate = new TrackableChangeUpdate("", "", TypeId.CostLibraryItem, "id", "1");
     const item = new CLItem();
     item.code = '';
     let fieldItem = { itemRow: comp.itemRow, item: item, trackableChangeUpdate: trackableChangeUpdate };
@@ -714,16 +708,16 @@ describe(ItemRowContainerComponent.name, () => {
     expect(comp.fieldChanged.emit).toHaveBeenCalled();
 
     comp.expanded.itemRow = comp.itemRow;
-    trackableChangeUpdate = new TrackableChangeUpdate("","", TypeId.CostLibraryItem, "costTypes");
+    trackableChangeUpdate = new TrackableChangeUpdate("", "", TypeId.CostLibraryItem, "costTypes");
     fieldItem = { itemRow: comp.itemRow, item: item, trackableChangeUpdate: trackableChangeUpdate };
     comp.itemFieldChanged(fieldItem);
 
-    trackableChangeUpdate = new TrackableChangeUpdate("","", TypeId.CostLibraryItem, "unit");
+    trackableChangeUpdate = new TrackableChangeUpdate("", "", TypeId.CostLibraryItem, "unit");
     fieldItem = { itemRow: comp.itemRow, item: item, trackableChangeUpdate: trackableChangeUpdate };
     comp.itemFieldChanged(fieldItem);
     expect(comp.fieldChanged.emit).toHaveBeenCalled();
 
-    trackableChangeUpdate = new TrackableChangeUpdate("", TypeId.CostLibraryItem, "costTypes", "1");
+    trackableChangeUpdate = new TrackableChangeUpdate("", "", TypeId.CostLibraryItem, "costTypes", "1");
     fieldItem = { itemRow: comp.itemRow, item: item, trackableChangeUpdate: trackableChangeUpdate };
     comp.expanded = new Expanded();
     comp.expanded.itemRow = comp.itemRow;
