@@ -133,6 +133,7 @@ describe('Estimates Reducer', () => {
       const clearCreateResult: EstimatesState = estimatesReducer(createErrorResult1, clearCreateAction);
 
       expect(clearCreateResult.createdEstimateId).toBeUndefined();
+      expect(clearCreateResult.error).toBeUndefined();
 
       //update
       const updateEstimate = estimates[0];

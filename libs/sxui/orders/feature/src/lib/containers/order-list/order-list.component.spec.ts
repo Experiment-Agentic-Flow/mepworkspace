@@ -8,6 +8,7 @@ import { EMPTY, of } from 'rxjs';
 
 import { OrderListComponent } from './order-list.component';
 import { By } from '@angular/platform-browser';
+import { OrderListGridComponent } from '../../components/order-list-grid/order-list-grid.component';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
@@ -43,7 +44,8 @@ describe('OrderListComponent', () => {
         ],
         declarations: [
           OrderListComponent,
-          MockComponent(MepBreadcrumbComponent)
+          MockComponent(MepBreadcrumbComponent),
+        MockComponent(OrderListGridComponent)
         ],
         providers: [
           { provide: StateService, useFactory: () => stateServiceStub },
