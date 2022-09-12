@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Values;
+using MEP.automation.project.Pages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System.Collections.Generic;
@@ -21,9 +22,11 @@ namespace hcui_e2e.Pages.Estimates
 
     public string estimateName;
 
+    private By _byEstimatesMenu = By.Id("menuEstimates");
+    private By _byCreateEstimateButton = By.Id("createEstimate");
+
     //Elements
     private IWebElement _createEstimateButton => WebDriver.FindElement(By.Id("createEstimate"));
-
     private IWebElement _createEstimateButtonFromProjectPage => WebDriver.FindElement(By.Id("createEstimateFromProjectsPage"));
     private IWebElement _editEstimateButton => WebDriver.FindElement(By.Id("editButton"));
     private IWebElement _deleteEstimateButton => WebDriver.FindElement(By.Id("deleteButton"));
@@ -79,9 +82,12 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickEstimatesLink()
     {
-      WaitHelper.WaitUntilElementIsVisible(By.CssSelector("#menuEstimates > div > span.menu-text"), Times.MINUTE);
+      WaitHelper.WaitUntilElementIsVisible(_byEstimatesMenu);
       NavigationHelper.ClickOnNavigationLink(_estimatesMenu);
+      ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
+      projectsPage.WaitUntilSpinnerIsNotVisible();
       WaitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
+      WaitHelper.WaitUntilElementExists(_byCreateEstimateButton);
     }
 
     public void EnterValueInFilterEstimatesTextbox(string value)
