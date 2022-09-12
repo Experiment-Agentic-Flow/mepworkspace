@@ -4,6 +4,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   envType: 'dev',
+  applicationHome: 'assemblies',
   applicationId: 'livecount-next',
   production: false,
   productId: '7aac7237-b154-4263-85c4-c432e633792e',
@@ -41,7 +42,6 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   get trimbleConversionURI() {
     // return 'http://localhost:47162';
     return 'https://dev-portal.mepdevelopment.com/conversion';

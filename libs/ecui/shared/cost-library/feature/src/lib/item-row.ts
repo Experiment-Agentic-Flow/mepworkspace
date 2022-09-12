@@ -10,6 +10,7 @@ import { Subject } from 'rxjs';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { TypeId } from 'libs/ecui/twineui/estimates/feature/src/lib/data/TypeId';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 //import { EstimateItem } from '@hcworkspace/ecui/twineui/estimates/feature';
 //import { Item as CostLibraryItem } from "@hcworkspace/ecui/twineui/cost-library/data-access";
 //import { FieldPath } from '@hcworkspace/ecui/utils-common';
@@ -31,6 +32,8 @@ export interface CostItem {
 export interface WbsItem {
   id: string;
   name: string;
+  unit: string;
+  keyQuantityType: string;  
   wbsType: WbsType;
   parentWbsItem: WbsItem;
 }
@@ -40,6 +43,7 @@ export interface ItemRowCollections {
   wbsTypes: WbsType[];
   costCenters: CostCenter[];
   systemCostTypes: CostType[];
+  keyQuantityTypes: KeyQuantityType[];  
   formulas: Formula[];
   units: UnitWithCode[];
 }
@@ -49,6 +53,7 @@ export interface Item {
   code: string;
   formulaId: string;
   takeoffUnit: string;
+  keyQuantityType: string;
   description: string;
   memo:string;
   imageId: string;
@@ -82,6 +87,7 @@ export class ItemRow {
   public typeId = TypeId.CostLibraryItem;
 
   public jobCostCategoryWbsItems: WbsItem[];
+  public keyQuantityTypes: KeyQuantityType[];
   //public wbsTypes: WbsType[];
   //public costTypes: CostType[];
   //public formulas: FormulaDto[];
@@ -107,7 +113,7 @@ export class ItemRow {
       return this.item && this.item.code === undefined;
   }
 
-  constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: {id: string, code: string, name: string, wbsType: WbsType, parentWbsItem: WbsItem}[]) {
+  constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: {id: string, code: string, name: string, unit: string, keyQuantityType: string, wbsType: WbsType, parentWbsItem: WbsItem}[]) {
     this.item = item;
     //this.costItems = [];
     //this.grandCostItems = [];
@@ -115,6 +121,7 @@ export class ItemRow {
 
     // TODO: rather then pass these separately as @Inputs, easier to just pu them here
     this.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
+    this.keyQuantityTypes = collections ? collections.keyQuantityTypes : [];
     //this.formulas = collections.formulas;
     //this.costCenters = costCenters;
     this.memo = item.memo;

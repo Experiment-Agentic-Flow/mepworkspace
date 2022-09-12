@@ -8,6 +8,8 @@ export class WbsDto {
     libraryId: string;
     code: string;
     name: string;
+    keyQuantityType: string;
+    unit: string;    
     parentWorkBreakDownId: string;
     workBreakDownTypeId: string;
     rootWorkBreakDownTypeId: string;

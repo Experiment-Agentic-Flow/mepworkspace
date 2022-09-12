@@ -82,6 +82,8 @@ import { EstimateFieldInfoTemplates } from "libs/ecui/twineui/estimates/feature/
 import { ImportOptions, ImportPopupComponent } from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
 import { Key } from 'ts-key-enum';
 import { CostLibrary } from 'libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
+import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -229,6 +231,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private costLibraryService: CostLibraryService,
     private costCenterService: CostCenterService,
     private costTypeService: CosttypeService,
+    private keyQuantityTypeService: KeyQuantityTypeService,
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
     //private unitService: UnitService,
@@ -304,6 +307,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       allWbsTypes: this.wbsTypeService.get<WbsTypeDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
       wbsItems: this.wbsService.get<WbsDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
       costTypeDtos: this.costTypeService.getAllCostTypes(),
+      keyQuantityTypeDtos: this.keyQuantityTypeService.getAllKeyQuantityTypes(),
       units: this.unitRepository.getUnits(),
       formulas: this.formulaRepository.getFormulas(),
       assemblies: this.costLibraryService.getCostLibraryAssemblies(this.costLibraryId),
@@ -327,6 +331,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           allWbsTypes: allWbsTypes,
           wbsItems: wbsitems,
           costTypeDtos: costTypeDtos,
+          keyQuantityTypeDtos: keyQuantityTypeDtos,
           units,
           formulas,
           assemblies,
@@ -339,10 +344,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
           const costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
           CostTypeVM.cleanupCostTypes(costTypes);
+          const keyQuantityTypes = keyQuantityTypeDtos.map((kqtDto) => KeyQuantityType.fromDto(kqtDto));
+          
           const uom = units; //units.uom;
           const libraryItems = library.items.filter((item) => !item.isDeleted);
           library.items = libraryItems;
-          this.library = LibraryDataVM.fromDto(library, systemWbsTypes, systemWbses, costTypes, formulas, uom);
+          this.library = LibraryDataVM.fromDto(library, systemWbsTypes, systemWbses, costTypes, keyQuantityTypes, formulas, uom);
           this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice();//.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
           this.assemblies = assemblies;
@@ -374,7 +381,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           });
 
           const af = this.costLibraryItemsImportOptions.availableFieldDisplayNames = [];
-          const afi = this.costLibraryItemsImportOptions.availableFieldnames = [];
+          const afi = this.costLibraryItemsImportOptions.availableFieldNames = [];
 
           orderedFieldInfos.forEach(ofi => {
             af.push(ofi.fieldDisplayName);
@@ -642,15 +649,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       return;
 
     const mappedFieldnames = [];
-    for (let ix = 0; ix < options.mappedFields.length; ix++) {
-      const mf = options.mappedFields[ix];
+    for (let ix = 0; ix < options.mappedFieldNames.length; ix++) {
+      const mf = options.mappedFieldNames[ix];
       let ixdisplay = -1;
       if (mf) {
         ixdisplay = options.availableFieldDisplayNames.findIndex(fdn => fdn === mf);
       }
 
       if (ixdisplay >= 0) {
-        mappedFieldnames.push(options.availableFieldnames[ixdisplay]);
+        mappedFieldnames.push(options.availableFieldNames[ixdisplay]);
       }
       else {
         mappedFieldnames.push(""); // to maintain column order - this means don't import this column

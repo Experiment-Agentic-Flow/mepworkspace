@@ -23,7 +23,7 @@
   "move": "Move",
   "duplicate": "Duplicate",
   "default": "Default",
-  "undo": "UNDO",
+  "undo": "Undo",
   "retry": "RETRY",
   "settings": "Settings",
   "filterIcon": "Filter",
@@ -123,8 +123,12 @@
     "itemRowHeader": {
       "code": "Code",
       "description": "Description",
+      "unit": "Unit",
+      "keyQuantityType": "Key Quantity Type",
       "codePlaceholder": "Enter a code",
       "descriptionPlaceholder": "Enter a description",
+      "unitPlaceholder": "Optional Unit",
+      "keyQuantityTypePlaceholder": "Optional Key Quantity Type",
       "addSuccess": "WBS Item successfully added.",
       "wbsItemDeleteEstimateItemUpdateFailed": "Updates to estimate items failed after WBS Item deletion.",
       "level": "LEVEL"
@@ -616,6 +620,7 @@
     "takeoffQuantityMultiplier": "Multiplier",
     "takeoffQuantityAdjusted": "Adjusted Quantity",
     "takeoffUnit": "Unit",
+    "keyQuantityType": "Key Quantity Type",
     "formulaId": "Formula Name",
     "costTypes": "Cost Types",
     "wbs": "WBS",
@@ -625,6 +630,7 @@
       "description": "Optional",
       "takeoffUnit": "Choose",
       "formulaName": "Choose",
+      "keyQuantityType": "Choose",
       "costTypes": "Select",
       "wbs": "Select one or more WBS"
     },
@@ -782,7 +788,7 @@
         "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
         "quantityResult": "Quantity Result",
         "okButton": "Ok",
-        "2DTakeoff": "2D Takeoff"
+        "Takeoff2D": "2D Takeoff"
       },
   "insertColumns": {
     "title": "Select Fields to Insert",
@@ -1008,7 +1014,7 @@
       "deletedItemPopup":{
        "deletedItemMessage":"The following could not be found in the chosen cost library,if you choose to continue these items will be skipped during this update."
       },
-      "2DTakeoffPopup":{
+      "Takeoff2DPopup":{
         "title": "2D Takeoff Variable & Tool",
         "popupDescription": "Choose a single dimension variable to takeoff and the annotation tool you would like to use for that takeoff.",
         "rememberCheckBoxDescription": "Remember My Choice For This Item",
@@ -1187,6 +1193,7 @@
       "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
       "takeoffQuantityMultiplier": "Takeoff Multiplier",
       "takeoffUnit": "Takeoff Unit",
+      "keyQuantityType": "Key Quantity Type",
       "isTaxable": "Taxable",
       "description": "Description",
       "code": "Code",

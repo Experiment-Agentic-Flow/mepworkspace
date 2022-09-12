@@ -92,7 +92,7 @@
           </bs-combo-box>
         </div>
         <icon-button *ngFor="let item of toolbarHelper.items" 
-            [fontIcon]="true" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled" [squareBackground]="true"
+            [fontIcon]="true" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled" [squareBackground]="true" [pressedSquare]="'true'" 
             (onButton)="onToolbarButton(item.id)">
         </icon-button>
         <icon-button 
@@ -124,7 +124,7 @@
           </div>
             <icon-button *ngFor="let item of toolbarHelper.findItems" 
                 [fontIcon]="item.fontIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
-                (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)" [pressedCircle]="item.icon === 'common:matchcase' || item.icon === 'common:matchwholeword'? true : false" [squareBackground]="true" [pressedColor]="'#444444'">
+                (onButton)="executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)" [pressedSquare]="item.icon === 'common:matchcase' || item.icon === 'common:matchwholeword'? false : true" [pressedCircle]="item.icon === 'common:matchcase' || item.icon === 'common:matchwholeword'? true : false" [squareBackground]="true" [pressedColor]="'#444444'">
             </icon-button>
         </ng-container>
         <div class="row" style="position: absolute; right: 5px;">
@@ -194,7 +194,8 @@
             <!-- [commandExecuter]="commandExecuter" -->
             <twine-spreadsheet
             #spreadsheet
-            [customEditors]="customEditors"
+            [customUnitEditor]="customUnitEditor"
+            [customAutoCompleteEditor]="customAutoCompleteEditor"
             [viewState]="viewState"
             (gridSelectionChanged)="spreadSheetSelectionChanged()"
             (commandExecuted)="spreadSheetSelectionChanged()"
@@ -303,8 +304,8 @@
                       (onAdd)="onAdd($event)"
                       (onSubtract)="onSubtract($event)"
                       (onValueChanged)="onTakeoffCalculatorValueChange($event)"
-                      [enable2DTakeOff]="featureEnable2DTakeOff"
-                      (twoDTakeoffButtonClicked)="show2DTakeoffPopup($event)"
+                      [enableTakeoff2D]="featureEnableTakeoff2D"
+                      (takeoff2DButtonClicked)="showTakeoff2DPopup($event)"
                     ></twineworkspace-takeoff-calculator>
                     <ng-template #noCalculator>
                       <div class="mt-5">

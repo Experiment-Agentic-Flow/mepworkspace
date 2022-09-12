@@ -1,4 +1,4 @@
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import{ Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import * as ContactsActions from './contacts.actions';
 import { on, createReducer, Action } from '@ngrx/store';
 

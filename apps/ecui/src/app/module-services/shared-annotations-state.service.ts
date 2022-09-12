@@ -15,8 +15,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { combineLatest, Observable, of } from 'rxjs';
@@ -199,5 +199,12 @@ export class SharedAnnotationStateService extends StateService {
 
   getDrawingsForEstimate(estimateId: string) {
     return this.drawingService.getDrawingsForEstimate(estimateId);
+  }
+
+  checkDrawingNameExistance = (estimateId: string, drawingName: string): Observable<boolean> =>
+    this.drawingService.drawingNameExists(estimateId, drawingName);
+
+  renameDrawing(drawingId: string, newName: string, oldName: string) {
+    this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
   }
 }

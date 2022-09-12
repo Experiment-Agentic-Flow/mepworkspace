@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { FileUploadComponent } from './components/file-upload/file-upload.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import {
   DxFileUploaderModule,
@@ -78,7 +77,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
   declarations: [
     DrawingScaleComponent,
     DrawingRotationComponent,
-    FileUploadComponent,
     DrawingListActionsComponent,
     UniqueDrawingNameValidatorDirective,
     DrawingListComponent,
@@ -95,7 +93,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
   exports: [
     DrawingScaleComponent,
     DrawingRotationComponent,
-    FileUploadComponent,
     DrawingListActionsComponent,
     UniqueDrawingNameValidatorDirective,
     DrawingListComponent,

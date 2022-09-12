@@ -17,6 +17,8 @@ export interface WbsItem {
     id: string;
     code: string;
     name: string;
+    unit: string;
+    keyQuantityType: string;    
     wbsType: WbsType;
     parent: WbsItem;
 }

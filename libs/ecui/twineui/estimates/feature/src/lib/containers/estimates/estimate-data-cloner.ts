@@ -359,16 +359,40 @@ export class EstDataCloner {
     }
 
     private cloneTotalsPageItems(totalsPageItemDtos: TotalsPageItemDto[]) {
+      const totalsPageItems: TotalsPageItem[] = [];
+      const idsMap = {};
 
       if (totalsPageItemDtos.length) {
-        this.estimateDataAccess.batchAddBegin();
         totalsPageItemDtos.forEach(totalsPageItemDto => {
           const totalsPageItem = new TotalsPageItem("", "");
+          const newId = Guid.create().toString();
+          const oldId = totalsPageItemDto.id;
+          
+          idsMap[oldId] = newId;
 
           totalsPageItem.fromDto(totalsPageItemDto);
-          totalsPageItem.id = Guid.create().toString();
-          totalsPageItem.estimateId = this.newEst.id;
           
+          totalsPageItem.id = newId;
+          totalsPageItem.estimateId = this.newEst.id;
+
+          totalsPageItems.push(totalsPageItem);
+        });
+      }
+
+      // fix up ids
+      totalsPageItems.forEach(tpi => {
+        const oldId = tpi.applyToMarkupsAndTotals[0];
+        if (oldId) {
+          const newId = idsMap[oldId];
+          if (newId) {
+            tpi.applyToMarkupsAndTotals[0] = newId;
+          }
+        }
+      });
+
+      if (totalsPageItems.length) {
+        this.estimateDataAccess.batchAddBegin();
+        totalsPageItems.forEach(totalsPageItem => {
           this.estimateDataAccess.addItem(totalsPageItem.typeId, totalsPageItem, ChangeMethod.Duplicate);
         });
         this.estimateDataAccess.batchAddEnd();
