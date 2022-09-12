@@ -53,8 +53,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.assetManager.addedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
       const assemblyItem: AssemblyItem = {
         id: item.id,
-        topazId: item.topazId, 
-        //TODO: should be creator       
+        topazId: item.topazId,
+        //TODO: should be creator
         quantity: item.metadata.get('quantity'),
         //TODO: should be taken for topaz
         itemDescription: item.name,
@@ -75,7 +75,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
         this.assemblyItems = items;
-        this.assemblyName = this.assemblyName || assembly?.assemblyDescription;
+        this.assemblyName = this.assemblyName || (assembly?.assetName || assembly?.assemblyDescription);
         this.isAssemblyValid = this.isValidAssembly();
       });
   }

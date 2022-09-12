@@ -146,6 +146,7 @@ describe('AssembliesGridComponent', () => {
             createdBy: 'createdBy',
             modifiedDate: null,
             modifiedBy: 'modifiedBy',
+            assetName:'name'
           },
         ])
       );
@@ -285,6 +286,7 @@ describe('AssembliesGridComponent', () => {
           createdBy: 'createdBy',
           modifiedDate: null,
           modifiedBy: 'modifiedBy',
+          assetName:'name'
         },
       ])
     );
