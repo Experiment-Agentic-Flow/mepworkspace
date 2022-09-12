@@ -175,10 +175,12 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
         this.companyRegion = companySettings.region;
         this.improveIndustrySelectionEnabled = improveIndustrySelectionEnabled;
         if (improveIndustrySelectionEnabled) {
-          this.industryList = companySettings.selectedIndustries.map((selectedIndustry) => {
-            return this.allIndustriesList.find((industry) => industry.industry === selectedIndustry);
-          })
-          
+          for (const industry in DiscriminatorIndustry) {
+            if (companySettings.selectedIndustries.findIndex((si) => si === industry) >= 0) {
+              const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+              this.industryList.push(<any>{ industry: industry, localisedIndustry: localised });
+            }
+          }
         } else {
           for (const industry in DiscriminatorIndustry) {
             const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
