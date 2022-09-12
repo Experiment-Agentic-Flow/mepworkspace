@@ -992,7 +992,7 @@ describe('Orchestration effects', () => {
 
       expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
         cold('b', {
-          b: EstimateTakeoffActions.saveTakeoff({
+          b: TakeoffOrchestratorActions.saveTakeoff({
             lineItems: [estimateLineItem, ...automaticFittings],
             annotationGroup: currentAnnotationGroup,
           }),

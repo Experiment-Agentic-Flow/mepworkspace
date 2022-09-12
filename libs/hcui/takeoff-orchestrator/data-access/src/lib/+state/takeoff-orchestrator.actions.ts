@@ -20,11 +20,17 @@ export const takeoffError = createAction(
   }>()
 );
 
+export const saveTakeoff = createAction(
+  '[TakeoffOrchestrator] Save Takeoff',
+  props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
+);
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
   takeoffCreated,
   takeoffError,
+  saveTakeoff
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

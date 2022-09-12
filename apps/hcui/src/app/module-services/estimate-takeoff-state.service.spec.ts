@@ -1,3 +1,4 @@
+import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -14,7 +15,8 @@ import { Currency } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{
@@ -97,6 +99,10 @@ describe('EstimateTakeoffStateService', () => {
     getTreeIdColors() {},
   };
 
+  const takeoffOrchestratorFacadeStub = <any> {
+    saveTakeoff() {}
+  }
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
@@ -133,6 +139,10 @@ describe('EstimateTakeoffStateService', () => {
           provide: AnnotationsFacade,
           useFactory: () => annotationsFacadeStub,
         },
+        {
+          provide: TakeoffOrchestratorFacade,
+          useFactory: () => takeoffOrchestratorFacadeStub
+        }
       ],
     })
   );
@@ -522,5 +532,23 @@ describe('EstimateTakeoffStateService', () => {
     service.userName$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
+  });
+
+  it('should call saveTakeoff on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'saveTakeoff');
+    const lineItems: EstimateLineItem[] = [
+      <any>{ itemDescription: 'Bend 1' },
+      <any>{ itemDescription: 'Bend 2' },
+    ];
+    const annotationGroup = <AnnotationGroup>{
+      id: '1',
+      annotations: [<Annotation>{ id: '111', type: 'circle' }],
+    };
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.saveTakeoff(lineItems, annotationGroup)
+
+    expect(takeoffOrchestratorFacade.saveTakeoff).toHaveBeenCalledWith(lineItems, annotationGroup);
   });
 });

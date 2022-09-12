@@ -12,8 +12,6 @@ import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { TakeoffOrchestratorService } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
-import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -60,11 +58,6 @@ describe('EstimateTakeoffEffects', () => {
       error(message: string) {},
     };
 
-    const takeoffOrchestratorServiceStub = MockService(TakeoffOrchestratorService, {
-      createLineItemsAnotations() {
-        return EMPTY;
-      },
-    })
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -75,7 +68,6 @@ describe('EstimateTakeoffEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
         { provide: StateService, useValue: stateServiceStub },
-        { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -806,64 +798,6 @@ describe('EstimateTakeoffEffects', () => {
       );
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      expect(createToastSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('saveTakeoff$', () => {
-    it('should trigger the saga orchestration workflow by performing a request using saveTakeoff() method', () => {
-      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
-      const annotation = {
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      };
-      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(of(<any>{}));
-
-      actions$.next(
-        EstimateTakeoffActions.saveTakeoff({
-          lineItems: lineItems,
-          annotationGroup: annotation as AnnotationGroup,
-        })
-      );
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.saveTakeoff$.subscribe((x) => emits.push(x));
-
-      expect(emits.length).toEqual(0);
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createLineItemsAnotations()', () => {
-      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
-      const annotation = {
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      };
-
-      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
-
-      const errorMessage = { message: 'Server error' };
-      spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(throwError(errorMessage));
-
-
-      actions$.next(
-        EstimateTakeoffActions.saveTakeoff({
-          lineItems: lineItems,
-          annotationGroup: annotation as AnnotationGroup,
-        })
-      );
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.saveTakeoff$.subscribe((x) => emits.push(x));
-
-      expect(emits[0]).toEqual(TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: null }));
       expect(createToastSpy).toHaveBeenCalled();
     });
   });
