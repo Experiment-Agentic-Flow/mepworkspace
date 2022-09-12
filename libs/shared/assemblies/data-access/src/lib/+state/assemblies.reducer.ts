@@ -1,4 +1,4 @@
-import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, AssemblyItemDomain, FolderStatusMode, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -7,11 +7,12 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
   folders: AssemblyFolder[];
-  assemblyItems: AssemblyItem[];
+  assemblyItems: AssemblyItemDomain[];
   selectedFolder: AssemblyFolder;
   selectedAssembly: Assembly;
   error: any;
   saveFolderStatus: string;
+  topazItems: TopazItemDomain[];
 }
 
 export interface AssembliesPartialState {
@@ -25,6 +26,7 @@ export const initialState: AssembliesState = {
   selectedAssembly: null,
   error: null,
   saveFolderStatus: null,
+  topazItems: [],
 };
 
 const assembliesReducer = createReducer(
@@ -71,17 +73,15 @@ const assembliesReducer = createReducer(
     }),
   })),
 
-  on(AssembliesActions.addAssemblyItemSuccess, (state, action) => ({
-    ...state,
-    assemblyItems: [action.assemblyItem, ...state.assemblyItems],
-  })),
   on(AssembliesActions.loadAssemblyItems, (state) => ({
     ...state,
     assemblyItems: [],
+    topazItems:[]
   })),
   on(AssembliesActions.createAssembly, (state) => ({
     ...state,
     assemblyItems: [],
+    topazItems:[],
     selectedAssembly: null,
   })),
   on(AssembliesActions.deleteFolderSuccess, (state, action) => {
@@ -123,13 +123,21 @@ const assembliesReducer = createReducer(
     selectedAssembly: action.assembly,
   })),
   on(AssembliesActions.deleteAssemblyItemSuccess, (state, action) => {
-    const assemblyItemsWithoutDeleted: AssemblyItem[] = state.assemblyItems.filter((item) => item.id !== action.id);
+    const assemblyItemsWithoutDeleted: AssemblyItemDomain[] = state.assemblyItems.filter((item) => item.id !== action.id);
 
     return {
       ...state,
       assemblyItems: assemblyItemsWithoutDeleted,
     };
-  })
+  }),
+  on(AssembliesActions.addTopazItemDomain, (state, action) => ({
+    ...state,
+    topazItems: [action.topazItem, ...state.topazItems],
+  })),
+  on(AssembliesActions.addAssemblyItemDomain, (state, action) => ({
+    ...state,
+    assemblyItems: [action.assemblyItem, ...state.assemblyItems],
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

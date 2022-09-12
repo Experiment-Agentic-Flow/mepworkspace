@@ -2,12 +2,12 @@ import { takeUntil } from 'rxjs/operators';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItem, AssemblyItemDomain, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
 import { createScrollOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { filter } from 'rxjs/operators';
 import { AssemblyPriceLaborGridColumnDefinition } from './configuration/assembly-price-labor-grid-column-definition';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-assembly-price-labor-grid',
@@ -47,17 +47,24 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
       rowRenderingMode: 'virtual',
     });
 
-    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
-      this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems);
-    });
+    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([assemblyItems, topazItems]) => {
+        this.gridOptions.dataSource = this.calculatePriceAndLabor(assemblyItems, topazItems);
+      });
   }
 
   // there does not appear to be a reason to save the total price/labor for each item at this point
   // so the individual values are used to calculate the totals
   // we have the calculation controller in the estimate item service, needs discussions if this should be used
-  calculatePriceAndLabor(items: AssemblyItem[]) {
+  calculatePriceAndLabor(assemblyItems: AssemblyItemDomain[], topazItems: TopazItemDomain[]) {
     let assemblyUnitPrice = 0;
     let assemblyUnitLabor = 0;
+
+    const items = assemblyItems.map(item => ({
+      ...item,
+      ...(topazItems.find(i => i.id === item.topazId) ?? {})
+    }))
 
     for (const item of items) {
       assemblyUnitPrice += (item.price / item.priceLaborUnit) * item.quantity;

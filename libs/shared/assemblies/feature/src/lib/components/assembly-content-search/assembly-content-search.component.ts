@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
@@ -40,22 +40,17 @@ export class AssemblyContentSearchComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$.subscribe((item: any) => {
-      const assemblyItem: AssemblyItem = {
-        //The real id is returned by nmp creator after add
-        //TODO: should discuss after nmp update what do we have to put in the id when we create an assemblyItem
-        //null ? new guid ? should have an other model without id and create the model with id after add ?
+      const topazItemDomain: TopazItemDomain = {
         id: item.data.id,
-        topazId: item.data.id,
         itemDescription: item.data.longDescription,
         size: item.data.size,
-        base: item.data.measureType,
-        quantity: 1,
         price: item.data.usPrice ?? 0,
         labor: item.data.trimbleLabor ?? 0,
         priceLaborUnit: item.data.pricePerUnit || 1,
       };
 
-      this.assembliesFacade.addAssemblyItem(assemblyItem);
+      this.assembliesFacade.addTopazItemDomain(topazItemDomain);
+      this.assembliesFacade.addAssemblyItem(topazItemDomain);
       this.rowInserted.emit(true);
     });
   }
