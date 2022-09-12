@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -14,13 +14,24 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 
 @Injectable()
 export class AssembliesEffects {
+  constructor(
+    private readonly actions$: Actions,
+    private assetManagerService: AssetManagerService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+    private assembliesService: AssembliesService,
+    private assembliesFacade: AssembliesFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private router: Router
+  ) {}
+
   loadFolders$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.loadFolders),
       switchMap((action) =>
         this.assembliesService.getFoldersByParentId(action.parentFolderId).pipe(
           map((folders) => {
-            return AssembliesActions.loadFoldersSuccess({ folders: folders });
+            return AssembliesActions.loadFoldersSuccess({ folders });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
@@ -120,7 +131,7 @@ export class AssembliesEffects {
               this.toastService.success(
                 this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
               );
-              return AssembliesActions.saveAssemblySuccess();
+              return AssembliesActions.saveAssemblySuccess({ assembly });
             }),
             catchError((error) => {
               this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
@@ -207,15 +218,4 @@ export class AssembliesEffects {
       })
     )
   );
-
-  constructor(
-    private readonly actions$: Actions,
-    private assetManagerService: AssetManagerService,
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private assembliesService: AssembliesService,
-    private assembliesFacade: AssembliesFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private router: Router
-  ) {}
 }

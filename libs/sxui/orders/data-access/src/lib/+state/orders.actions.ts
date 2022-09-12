@@ -45,6 +45,18 @@ export const saveOrderSuccess = createAction('[Orders] Save Order Success');
 
 export const saveOrderFailure = createAction('[Orders] Save Order Failure');
 
+export const loadOrdersByProjectId = createAction(
+  '[Orders] Load Orders By ProjectId',
+  props<{ projectId: string }>()
+  );
+
+export const loadOrdersByProjectIdSuccess = createAction(
+  '[Orders] Load Orders By ProjectId Success',
+  props<{ orderViews: OrderViewModel[] }>()
+);
+
+export const loadOrdersByProjectIdFailure = createAction('[Orders] Load Orders By ProjectId Failure');
+
 export const sendOrderSuccess = createAction('[Orders] Send Order Success');
 
 export const sendOrderFailure = createAction('[Orders] Send Order Failure');
