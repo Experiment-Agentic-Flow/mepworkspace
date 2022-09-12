@@ -1,7 +1,7 @@
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, EMPTY } from 'rxjs';
+import { Observable, of, EMPTY, ReplaySubject, throwError } from 'rxjs';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ngrxSignalr, TakeoffOrchestratorEffects } from './takeoff-orchestrator.effects';
@@ -12,11 +12,14 @@ import { createAction } from '@ngrx/store';
 import { hot } from 'jasmine-marbles';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { provideMockStore } from '@ngrx/store/testing';
+import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
+  let orchestratorActions$: ReplaySubject<any>;
 
   beforeEach(() => {
+    orchestratorActions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -207,5 +210,63 @@ describe('TakeoffOrchestratorEffects', () => {
         b: TakeoffOrchestratorActions.takeoffOrchestratorDisconnected(),
       })
     );
+  });
+
+  describe('saveTakeoff$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using saveTakeoff() method', () => {
+      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      };
+      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(of(<any>{}));
+
+      orchestratorActions$.next(
+        TakeoffOrchestratorActions.saveTakeoff({
+          lineItems: lineItems,
+          annotationGroup: annotation as AnnotationGroup,
+        })
+      );
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      const emits = [];
+      effect.saveTakeoff$.subscribe((x) => emits.push(x));
+
+      expect(emits.length).toEqual(0);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createLineItemsAnotations()', () => {
+      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      };
+
+      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const errorMessage = { message: 'Server error' };
+      spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(throwError(errorMessage));
+
+
+      orchestratorActions$.next(
+        TakeoffOrchestratorActions.saveTakeoff({
+          lineItems: lineItems,
+          annotationGroup: annotation as AnnotationGroup,
+        })
+      );
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      const emits = [];
+      effect.saveTakeoff$.subscribe((x) => emits.push(x));
+
+      expect(emits[0]).toEqual(TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: null }));
+      expect(createToastSpy).toHaveBeenCalled();
+    });
   });
 });

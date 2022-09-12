@@ -11,6 +11,7 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
@@ -51,4 +52,5 @@ export abstract class StateService {
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleAttachmentsSlider(isOpened: boolean);
+  abstract saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
 }
