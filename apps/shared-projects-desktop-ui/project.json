@@ -22,6 +22,11 @@
           "apps/shared-projects-desktop-ui/src/assets",
           {
             "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
             "input": "assets/shared",
             "output": "/assets/shared"
           }

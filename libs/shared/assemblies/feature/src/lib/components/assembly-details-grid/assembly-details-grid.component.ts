@@ -9,7 +9,12 @@ import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItem, AssemblyItemDomain, AssemblyItemView, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
+import {
+  AssemblyItem,
+  AssemblyItemDomain,
+  AssemblyItemView,
+  TopazItemDomain,
+} from '@hcworkspace/shared/assemblies/model';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -36,25 +41,27 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.setupGridOptions();
 
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(([assemblyItems, topazItems]) => {
-      const items = assemblyItems.map(item => ({
-        ...item,
-        ...(topazItems?.find(i => i.id === item.topazId) ?? {})
-      }))
-      this.assemblyItems = items.map(item=>{return {
-        id: item.id,
-        topazId: item.topazId,
-        itemDescription: item.itemDescription,
-        size: item.size,
-        base: item.base,
-        quantity: item.quantity,
-        price: item.price,
-        labor: item.labor,
-        priceLaborUnit: item.priceLaborUnit
-    }});
-    this.gridOptions.dataSource = this.assemblyItems;
-  });
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([assemblyItems, topazItems]) => {
+        const items = assemblyItems.map((item) => ({
+          ...item,
+          ...(topazItems?.find((i) => i.id === item.topazId) ?? {}),
+        }));
+        this.assemblyItems = items.map((item) => {
+          return {
+            id: item.id,
+            topazId: item.topazId,
+            itemDescription: item.itemDescription,
+            size: item.size,
+            base: item.base,
+            quantity: item.quantity,
+            price: item.price,
+            labor: item.labor,
+            priceLaborUnit: item.priceLaborUnit,
+          };
+        });
+        this.gridOptions.dataSource = this.assemblyItems;
+      });
 
     window.onresize = () => {
       this.addNoDataText({

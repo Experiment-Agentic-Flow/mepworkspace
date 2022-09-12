@@ -32,6 +32,8 @@ import { TotalsPageItemDto } from "../../../data/totalspageitemdto";
 import { CostType } from "../../../data/CostType";
 import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { WbsEstimateIntersectDto } from "libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect";
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed
@@ -52,6 +54,7 @@ export class Transition {
     private _mepEstimateDto: MEPEstimateDto;
     private wbsTypeDtos: WbsTypeDto[];
     private costTypeDtos: CostTypeDto[];
+    private keyQuantityTypeDtos: KeyQuantityTypeDto[];
     private wbsItemDtos: WbsItemDto[];
     private wbsEstimateIntersectDtos: WbsEstimateIntersectDto[];
     private translationLanguageChanged: TranslationLanguageChanged;
@@ -194,6 +197,7 @@ export class Transition {
         this.estimateDataSourceParts.totalsPageItems = undefined;
         this.estimateDataSourceParts.wbsItems = undefined;
         this.estimateDataSourceParts.wbsEstimateIntersectDtos = undefined;
+        this.estimateDataSourceParts.keyQuantityTypes = undefined;
         this.estimateDataSourceParts.costTypes = undefined;
         this.estimateDataSourceParts.systemWbsTypes = undefined;
     }
@@ -347,6 +351,7 @@ export class Transition {
             this.estimate.totalsPageItems && this.estimate.totalsPageItems.length &&
             this.wbsItemDtos &&
             this.costTypeDtos &&
+            this.keyQuantityTypeDtos &&
             this.wbsTypeDtos &&
             this.wbsEstimateIntersectDtos) {
             this.estimateDataIsReady();
@@ -368,6 +373,7 @@ export class Transition {
             this.viewState.clearGridRows();
 
             this.estimateDataSourceParts.costTypes = this.getCostTypes(estimate);
+            this.estimateDataSourceParts.keyQuantityTypes = this.getKeyQuantityTypes(estimate);
             this.estimateDataSourceParts.wbsTypes = this.getWbsTypes(estimate);
             this.estimateDataSourceParts.wbsItems = this.getWbsItems(estimate);
             this.estimateDataSourceParts.totalsPageItems = estimate.totalsPageItems.getAll();
@@ -661,6 +667,15 @@ export class Transition {
             TotalsPageItem.loadItemsIntoEstimate(this.estimate, totalsPageItemDtos, costTypeCodes, this.estimateViewRecManager.estimateDataAccess, this.translation);
         // }
         this.estimatePartAdded();
+    }
+
+    setKeyQuantityTypes(keyQuantityDtos: KeyQuantityTypeDto[]) {
+      this.keyQuantityTypeDtos = keyQuantityDtos;
+      this.estimatePartAdded();
+    }
+
+    getKeyQuantityTypes(estimate: Estimate): KeyQuantityType[] {
+      return this.keyQuantityTypeDtos.map(dto => KeyQuantityType.fromDto(dto));
     }
 
     setCostTypes(costTypeDtos: CostTypeDto[]) {
