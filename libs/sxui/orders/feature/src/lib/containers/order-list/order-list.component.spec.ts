@@ -1,5 +1,4 @@
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -11,6 +10,7 @@ import { OrderListComponent } from './order-list.component';
 import { By } from '@angular/platform-browser';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('OrderListComponent', () => {
   let component: OrderListComponent;
@@ -18,7 +18,7 @@ describe('OrderListComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
-      const projectsFacadeStub = {
+      const stateServiceStub = {
         selectedProject$: of({}),
         selectedProjectId$: of({})
       }
@@ -46,7 +46,7 @@ describe('OrderListComponent', () => {
           MockComponent(MepBreadcrumbComponent)
         ],
         providers: [
-          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
         ]
@@ -64,7 +64,7 @@ describe('OrderListComponent', () => {
   });
 
   it('should set this.breadCrumbs$, when project is selected', () => {
-    const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+    const projectsFacade = TestBed.inject(StateService);
     projectsFacade.selectedProject$ = of({ name: 'test-project' } as ProjectResponse);
 
     fixture = TestBed.createComponent(OrderListComponent);
@@ -79,7 +79,7 @@ describe('OrderListComponent', () => {
   });
 
   it('should set this.breadCrumbs$ without projects link, when project is not selected', async () => {
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const projectsFacade = TestBed.inject(StateService);
       projectsFacade.selectedProject$ = of(undefined);
 
       fixture = TestBed.createComponent(OrderListComponent);
@@ -136,7 +136,7 @@ describe('OrderListComponent', () => {
         }
       ];
 
-      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      const projectsFacade = TestBed.inject(StateService);
       const ordersFcade = TestBed.inject(OrdersFacade);
 
       projectsFacade.selectedProjectId$ = of('1');

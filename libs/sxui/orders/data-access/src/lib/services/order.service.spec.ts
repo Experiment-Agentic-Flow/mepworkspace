@@ -174,7 +174,12 @@ describe('OrderService', () => {
         const subject = TestBed.inject(OrderService);
 
         const results = [];
-        subject.getOrders(projectId).subscribe((result) => results.push(result));
+
+        if(projectId === ''){
+          subject.getOrders().subscribe((result) => results.push(result));
+        } else {
+          subject.getOrders(projectId).subscribe((result) => results.push(result));
+        }
 
         const request = httpTestingController.expectOne(`http://procurementorderuri/order?projectId=${projectId}`);
         request.flush(mockOrderViews);
