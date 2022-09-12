@@ -12,20 +12,9 @@
       (onCellPrepared)="onScroll()"
       (onContentReady)="onContentReady()"
     >
-      <dxi-column
-        dataField="image"
-        [allowFiltering]="false"
-        [allowSorting]="false"
-        cellTemplate="cellTemplateName"
-        [width]="110"
-      ></dxi-column>
-      <dxi-column dataField="uniqueArticleData" cellTemplate="cellTemplateName2"></dxi-column>
+      <dxi-column dataField="uniqueArticleData" cellTemplate="articleDataTemplate"></dxi-column>
 
-      <div *dxTemplate="let data of 'cellTemplateName'" class="image-container">
-        <img [src]="data.value" alt="no image" />
-      </div>
-
-      <div *dxTemplate="let data of 'cellTemplateName2'" class="desc-container">
+      <div *dxTemplate="let data of 'articleDataTemplate'" class="desc-container">
         <div *ngFor="let element of data.value">
           {{ element.descriptionToDisplay }}
         </div>
