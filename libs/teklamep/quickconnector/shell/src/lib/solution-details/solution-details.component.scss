@@ -11,7 +11,7 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  margin: 23px 22px 16px 12px;
+  margin: 0;
 
   .selected-label {
     height: 16px;
@@ -33,24 +33,24 @@
       .container-width {
         width: 100%;
         border-bottom: 1px solid $col_gray_1;
-        .img-div {
-          min-height: 267px;
-          min-width: 267px;
-          height: 33.39vh;
+        .web3d-div {
+          min-height: 323px;
+          height: 100%;
+          margin: 16px;
           background-color: $col_white;
           margin: 10px;
           text-align: center;
           .component-view {
             min-height: 60px;
             min-width: 60px;
-            height: 33.39vh;
+            height: 323px;
+            width: 323px;
             align-content: center;
           }
         }
       }
 
       .properties-div {
-        width: 320px;
         font-size: 12px;
         margin-top: 6px;
         .flex-row {
