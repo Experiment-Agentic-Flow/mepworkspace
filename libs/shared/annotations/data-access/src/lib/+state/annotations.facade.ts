@@ -121,6 +121,7 @@ export class AnnotationsFacade {
   selectedAnnotationSegmentDetails$ = this.store.select(annotationsQuery.getselectedAnnotationSegmentDetails);
   isCloneAndUnlinkAnnotationsComplete$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete);
   isCloneAndUnlinkAnnotationsError$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsError);
+  showRenameCurrentDrawingForm$ = this.store.select(annotationsQuery.getShowRenameCurrentDrawingForm);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -315,6 +316,10 @@ export class AnnotationsFacade {
 
   updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds: DescriptionByTakeoffIds[]) {
     this.store.dispatch(AnnotationActions.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds));
+  }
+
+  toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm: boolean) {
+    this.store.dispatch(AnnotationActions.toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm));
   }
 
   saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {

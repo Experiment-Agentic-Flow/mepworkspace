@@ -106,7 +106,12 @@
       "labelMetric": "Distance en mètres",
       "placeholder": "Entrer la distance",
       "setScale": "Configurer l'échelle"
-    }
+    },
+    "renameCurrentDrawing": "Renommer le dessin courant",
+    "nameRequired": "Le nom est requis",
+    "duplicateDrawingName": "Veuillez entrer un nom de dessin unique",
+    "cancel": "Annuler",
+    "commit": "Valider"
   },
   "workspaceProperties": {
     "createWorkspace": "Créer l'espace de travail",

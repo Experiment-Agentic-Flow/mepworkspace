@@ -389,6 +389,11 @@ export const updateAnnotationProperties= createAction(
   (payload: AnnotationPropertiesToUpdate) => ({payload})
 );
 
+export const toggleRenameCurrentDrawingForm = createAction(
+  '[Annotations] Toggle rename current drawing window',
+  (showRenameCurrentDrawingForm: boolean) => ({showRenameCurrentDrawingForm})
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -469,7 +474,8 @@ const allAnnotationActions = union({
   updateDescriptionsByTakeoffIds,
   updateDescriptionsByTakeoffIdsSuccess,
   updateDescriptionsByTakeoffIdsError,
-  saveAnnotationGroupBySagaSuccess
+  saveAnnotationGroupBySagaSuccess,
+  toggleRenameCurrentDrawingForm,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

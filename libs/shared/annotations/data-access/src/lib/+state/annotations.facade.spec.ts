@@ -1185,4 +1185,15 @@ describe('AnnotationsFacade', () => {
       );
     });
   });
+
+  describe('toggleRenameCurrentDrawingForm', () => {
+    it('should dispatch action to toggle rename current drawing form', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.toggleRenameCurrentDrawingForm(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleRenameCurrentDrawingForm(true));
+    });
+  });
 });
