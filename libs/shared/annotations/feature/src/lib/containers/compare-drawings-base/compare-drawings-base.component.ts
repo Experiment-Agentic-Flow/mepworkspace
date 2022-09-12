@@ -63,6 +63,12 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
         returnedMatrix = null;
       }
 
+      //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction
+      if (this.drawingCompareMode === DrawingCompareMode.manual) {
+        returnedMatrix.b = -(returnedMatrix.b);
+        returnedMatrix.c = -(returnedMatrix.c);
+      }
+  
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
       this.currentMatrix = returnedMatrix;
 
@@ -156,10 +162,10 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
     const points = [];
 
-    const originalDrawingCoordsPoint1 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep1Annotations[0].left,this.manualAlignStep1Annotations[0].top,ImageName.original)
-    const originalDrawingCoordsPoint2 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep1Annotations[1].left,this.manualAlignStep1Annotations[1].top,ImageName.original);
-    const revisedDrawingCoordsPoint1 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep2Annotations[0].left,this.manualAlignStep2Annotations[0].top,ImageName.revised);
-    const revisedDrawingCoordsPoint2 = Calculate.getCoordinatesWithOriginTopLeft(this.manualAlignStep2Annotations[1].left,this.manualAlignStep2Annotations[1].top,ImageName.revised);
+    const originalDrawingCoordsPoint1 = {x:this.manualAlignStep1Annotations[0].left,y:this.manualAlignStep1Annotations[0].top}
+    const originalDrawingCoordsPoint2 = {x: this.manualAlignStep1Annotations[1].left,y: this.manualAlignStep1Annotations[1].top}
+    const revisedDrawingCoordsPoint1 = {x:this.manualAlignStep2Annotations[0].left,y:this.manualAlignStep2Annotations[0].top}
+    const revisedDrawingCoordsPoint2 = {x:this.manualAlignStep2Annotations[1].left,y:this.manualAlignStep2Annotations[1].top}
 
     points.push({key: "a",value: originalDrawingCoordsPoint1.x});
     points.push({key: "b",value: originalDrawingCoordsPoint1.y});
