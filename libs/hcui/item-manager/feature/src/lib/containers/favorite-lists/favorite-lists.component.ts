@@ -16,7 +16,6 @@ import {
 import { StateService } from '../../application-services/state.service';
 import { take, takeWhile } from 'rxjs/operators';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
-import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { Router } from '@angular/router';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
@@ -57,6 +56,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   filesLoadCompleted$ = new BehaviorSubject<FavoriteViewModel[]>([]);
   menuItemDisabled$ = new BehaviorSubject(true);
   activeArea: ActiveArea;
+  improveIndustrySelectionEnabled = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -64,7 +64,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     private favouritesGridConfig: FavouritesGridConfig,
     private confirmationDialogService: MepConfirmationDialogService,
     private stateService: StateService,
-    private appSettingsStateService: AppSettingsStateService,
     private router: Router
   ) {
     this.activeArea = { id: '', isItemList: false, type: AreaType.FavoriteLists };
@@ -76,7 +75,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       this.isDataLoaded = isLoaded;
     });
 
-    this.appSettingsStateService.customerId$.pipe(take(1)).subscribe((customerId: string) => {
+    this.stateService.customerId$.pipe(take(1)).subscribe((customerId: string) => {
       this.companyId = customerId;
     });
 
@@ -170,11 +169,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       },
     ];
 
-    combineLatest([this.stateService.companySettings$, this.appSettingsStateService.improveIndustrySelectionEnabled$])
+    combineLatest([this.stateService.companySettings$, this.stateService.improveIndustrySelectionEnabled$])
       .pipe(take(1))
       .subscribe(([companySettings, improveIndustrySelectionEnabled]) => {
         this.companyRegion = companySettings.region;
-
+        this.improveIndustrySelectionEnabled = improveIndustrySelectionEnabled;
         if (improveIndustrySelectionEnabled) {
           this.industryList = companySettings.selectedIndustries.map((selectedIndustry) => {
             return this.allIndustriesList.find((industry) => industry.industry === selectedIndustry);
@@ -212,6 +211,19 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     });
   }
 
+  private storeSelectedIndustry() {
+    localStorage.setItem('lastFavIndustrySelected', this.modalParameters.industry.value.industry);
+  }
+
+  private loadPreviousIndustry() {
+    const previousIndustry = localStorage.getItem('lastFavIndustrySelected');
+    if (previousIndustry && this.industryList.findIndex((il) => il.industry === previousIndustry) >= 0) {
+      this.companyIndustry = previousIndustry;
+    } else {
+      this.companyIndustry = this.industryList.length === 0 ? '' : this.industryList[0].industry;
+    }
+  }
+
   onRowDblClick = (e) => {
     //Make sure the existing selected favourite is cleared to stop the current selected favourite from being read by mistake.
     this.itemManagerFacade.clearSelectedFavorite();
@@ -228,6 +240,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   addItem(itemType) {
     this.modalParameters = null;
     this.modalHeight = 232;
+
+    if (this.improveIndustrySelectionEnabled) {
+      this.loadPreviousIndustry();
+    }
 
     this.modalParameters = {
       action: 'create',
@@ -333,6 +349,10 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       favorite = this.editFavorite(data);
     } else {
       favorite = this.createFavorite(data);
+
+      if (this.improveIndustrySelectionEnabled) {
+        this.storeSelectedIndustry();
+      }
     }
     this.itemManagerFacade.addFavoriteList(favorite);
     this.modal.instance.hide();

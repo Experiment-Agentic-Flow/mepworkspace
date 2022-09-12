@@ -17,7 +17,7 @@
   "billingAddress": "Billing Address",
   "internalNotes": "Internal Notes",
   "save": "Save",
-  "sendOrder" :{
+  "sendOrder": {
     "buttonLabel": "Send Order",
     "enabledButtonTooltip": "Send Order",
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Email order to supplier\" needs to be set to send an order",
@@ -34,11 +34,15 @@
     "continue": "Yes, Delete",
     "cancel": "Cancel"
   },
+  "saveOrderSuccess": "The order was successfully saved",
+  "saveOrderFailure": "Failed to save the order",
   "orderStatuses": {
     "draft": "Draft",
     "submitted": "Submitted",
     "ordered": "Ordered",
-    "declined": "Declined"
+    "declined": "Declined",
+    "changesPending": "Changes Pending",
+    "unknown": "Unknown"
   },
   "orderItems": {
     "title": "Items in Order",
@@ -81,9 +85,16 @@
     "totalOrderAmount": "Total Cost of Order",
     "totalOfItems": "Total Quantity of Order",
     "status": "Status",
-    "dateFormat": "dd/MM/yyyy",
+    "dateFormat": "MM/dd/yyyy",
     "noData": "No data"
   },
   "projects": "Projects",
-  "orders": "Orders"
+  "orders": "Orders",
+  "zeroQtyItemsDialog": {
+    "title": "Zero Quantity Items",
+    "message": "The purchase order can not be saved with zero quantity items included, please remove or amend them",
+    "ok": "OK"
+  },
+  "requiredByDateWarning": "A Need By Date must be entered",
+  "shippingAddressWarning": "A shipping address must be entered"
 }

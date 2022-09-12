@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { from } from 'rxjs';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
@@ -14,7 +13,8 @@ import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/assemblies/fe
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { AssetManager } from '@trimble-creator/creator-craft-table';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 
 import {
   MepFeatureApi,
@@ -58,6 +58,7 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { termsConfig } from './module-configs/terms.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
+import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
@@ -72,6 +73,7 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature'
 
 @NgModule({
   declarations: [AppComponent],
@@ -112,6 +114,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     EstimateModelsModule,
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    CtuiContentProvidersFeatureModule
   ],
   providers: [
     {
@@ -119,7 +122,8 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
       useClass: HttpInterceptService,
       multi: true,
     },
-    { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
@@ -136,7 +140,7 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
       useValue: assembliesConfig,
     },
     {
-      provide: AssetManagerConfig,
+      provide: AssetManagerConfig,      
       useFactory: () => new AssetManager('stg'),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },

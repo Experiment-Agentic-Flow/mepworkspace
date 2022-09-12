@@ -22,6 +22,7 @@ describe('Annotations Selectors', () => {
         isMultiPageRunPropertiesLoading: false,
         isCloneAndUnlinkAnnotationsComplete: true,
         isCloneAndUnlinkAnnotationsError: false,
+        showRenameCurrentDrawingForm: true,
       } as AnnotationsState,
     };
   });
@@ -106,6 +107,11 @@ describe('Annotations Selectors', () => {
     it('getIsCloneAndUnlinkAnnotationsError() should return isCloneAndUnlinkAnnotationsError value', () => {
       const result = annotationsQuery.getIsCloneAndUnlinkAnnotationsError(storeState);
       expect(result).toBe(false);
+    });
+
+    it('getShowRenameCurrentDrawingForm() should return showRenameCurrentDrawingForm value', () => {
+      const result = annotationsQuery.getShowRenameCurrentDrawingForm(storeState);
+      expect(result).toBe(true);
     });
   });
 
