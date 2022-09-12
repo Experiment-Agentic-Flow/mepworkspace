@@ -579,7 +579,10 @@ describe('FavoriteListsComponent', () => {
 
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
       component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
-      component.allIndustriesList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
+      component.allIndustriesList = [
+        { industry: 'Electrical', localisedIndustry: 'Électricité' }, 
+        { industry: 'Mechanical', localisedIndustry: 'CVS' }
+      ];
 
       component.editItem();
       fixture.detectChanges();
