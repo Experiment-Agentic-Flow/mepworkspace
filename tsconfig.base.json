@@ -15,7 +15,7 @@
     "baseUrl": ".",
     "module": "esnext",
     "paths": {
-      "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
+      "@hcworkspace/ctui/content-providers/feature": ["libs/ctui/content-providers/feature/src/index.ts"],
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
       "@hcworkspace/ecui/application-settings": ["libs/ecui/application-settings/src/index.ts"],
       "@hcworkspace/ecui/cost-library/data-access": ["libs/ecui/twineui/cost-library/data-access/src/index.ts"],
@@ -115,13 +115,13 @@
         "libs/shared/platform/mep-contacts/data-access/src/index.ts"
       ],
       "@hcworkspace/shared-platform-mep-contacts-feature": ["libs/shared/platform/mep-contacts/feature/src/index.ts"],
-      "@hcworkspace/shared-platform-mep-contacts-model": ["libs/shared/platform/mep-contacts/model/src/index.ts"],
+      "@hcworkspace/shared/platform/mep-contacts/model": ["libs/shared/platform/mep-contacts/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-contacts-ui": ["libs/shared/platform/mep-contacts/ui/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-data-access": ["libs/shared/platform/mep-email/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-model": ["libs/shared/platform/mep-email/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-data-access": ["libs/shared/platform/mep-sites/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-feature": ["libs/shared/platform/mep-sites/feature/src/index.ts"],
-      "@hcworkspace/shared-platform-mep-sites-model": ["libs/shared/platform/mep-sites/model/src/index.ts"],
+      "@hcworkspace/shared/platform/mep-sites/model": ["libs/shared/platform/mep-sites/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-ui": ["libs/shared/platform/mep-sites/ui/src/index.ts"],
       "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
       "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
@@ -140,7 +140,6 @@
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],
-      "@hcworkspace/shared/contacts/model": ["libs/shared/contacts/model/src/index.ts"],
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
       "@hcworkspace/shared/content-providers/building-data/data-access": [
         "libs/shared/content-providers/building-data/data-access/src/index.ts"
@@ -248,7 +247,6 @@
       "@hcworkspace/shared/scales/data-access": ["libs/shared/scales/data-access/src/index.ts"],
       "@hcworkspace/shared/scales/feature": ["libs/shared/scales/feature/src/index.ts"],
       "@hcworkspace/shared/scales/model": ["libs/shared/scales/model/src/index.ts"],
-      "@hcworkspace/shared/sites/model": ["libs/shared/sites/model/src/index.ts"],
       "@hcworkspace/shared/storage/util": ["libs/shared/storage/util/src/index.ts"],
       "@hcworkspace/shared/styles/data-access": ["libs/shared/styles/data-access/src/index.ts"],
       "@hcworkspace/shared/styles/feature": ["libs/shared/styles/feature/src/index.ts"],

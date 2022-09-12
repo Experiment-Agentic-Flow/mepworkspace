@@ -1,7 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Observable } from 'rxjs';
+
+import {
+  CreateOrdersRequest,
+  OrderLineViewModel,
+  OrderViewModel,
+  SaveOrderRequest,
+} from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
 @Injectable({
@@ -22,10 +28,22 @@ export class OrderService {
     return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/order/${id}`);
   }
 
+  getOrders(projectId = ''): Observable<OrderViewModel[]> {
+    return this.httpClient.get<OrderViewModel[]>(`${this.config.procurementOrderURI}/order?projectId=${projectId}`);
+  }
+
   getOrderLinesByOrderId(orderId: string): Observable<OrderLineViewModel[]> {
-    return this.httpClient.get<OrderLineViewModel[]>(  
+    return this.httpClient.get<OrderLineViewModel[]>(
       `${this.config.procurementOrderURI}/orderline/getorderlinesbyorderid/${orderId}`
     );
+  }
+
+  saveOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]): Observable<boolean> {
+    const saveOrderRequest = {
+      order,
+      orderLines,
+    } as SaveOrderRequest;
+    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/saveorder`, saveOrderRequest);
   }
 
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {
@@ -34,6 +52,6 @@ export class OrderService {
       uom: uom,
       quantity: newQuantity,
     };
-    return this.httpClient.post<number>(`${this.config.procurementOrderURI}/orderline/calculateTotalPrice`, request);
+    return this.httpClient.post<number>(`${this.config.procurementOrderURI}/orderline/calculatetotalprice`, request);
   }
 }
