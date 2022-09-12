@@ -266,7 +266,10 @@ describe('FavoriteListsComponent', () => {
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
         { industry: 'Electrical', localisedIndustry: 'region.electrical' },
       ]);
-      expect(component.allIndustriesList).toEqual([]);
+      expect(component.allIndustriesList).toEqual([
+        { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
+        { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+      ]);
     });
 
     it('should create array of industries matching selected company ones when TruEstImproveIndustrySelection flag is on (single)', () => {
@@ -299,8 +302,8 @@ describe('FavoriteListsComponent', () => {
       component.ngOnInit();
 
       expect(component.industryList).toEqual([
-        { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
         { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+        { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
       ]);
       expect(component.allIndustriesList).toEqual([
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
@@ -534,7 +537,7 @@ describe('FavoriteListsComponent', () => {
 
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
       component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
-      component.allIndustriesList = [];
+      component.allIndustriesList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
 
       component.editItem();
       fixture.detectChanges();
