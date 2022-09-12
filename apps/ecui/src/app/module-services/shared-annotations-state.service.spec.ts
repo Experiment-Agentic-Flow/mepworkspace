@@ -11,11 +11,11 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { LinePatternType, Scale, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -70,6 +70,7 @@ describe('SharedAnnotationStateService', () => {
     setSelectedDrawingIds() {},
     clearSelectedDrawingIds() {},
     swapDrawings() {},
+    drawingNameExists() {},
   };
 
   const scalesFacadeStub = {
@@ -99,6 +100,7 @@ describe('SharedAnnotationStateService', () => {
 
   const drawingsService = {
     getDrawingsForEstimate() {},
+    drawingNameExists() {},
   };
 
   beforeEach(() => {
@@ -639,5 +641,25 @@ describe('SharedAnnotationStateService', () => {
     subject.getDrawingsForEstimate('drawing1');
 
     expect(drawingsServiceSpy).toHaveBeenCalled();
+  });
+
+  it('Should call editDrawingName and rename drawing through drawings service', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    const editDrawingNameSpy = spyOn(drawingFacadeStub, 'editDrawingName');
+    
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    subject.renameDrawing('drawingId','drawing1','drawing2');
+
+    expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('Should get drawingNameExists observable from drawings service', () => {
+    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
+    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
+    
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    subject.checkDrawingNameExistance('drawingId','drawing1');
+
+    expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
 });

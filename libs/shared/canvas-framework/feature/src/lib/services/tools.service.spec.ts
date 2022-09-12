@@ -2,12 +2,17 @@ import { TestBed, inject } from '@angular/core/testing';
 import { ToolsService } from './tools.service';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 
 import { ToolsProvider } from './tools.provider';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import {
+  CanvasCommand,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/canvas-framework/model';
 
 describe('ToolsService', () => {
   const translocoServiceStub: TranslocoService = <any>{
@@ -550,6 +555,11 @@ describe('ToolsService', () => {
       stateService.enableDrawingCompare$ = of(false);
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).not.toContain(toolsProvider.drawingCompare);
+    });
+
+    it('should include rename drawing tool', () => {
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.renameCurrentDrawing);
     });
   });
 

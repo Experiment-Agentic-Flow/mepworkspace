@@ -1,9 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { FavoriteListsComponent } from './favorite-lists.component';
-import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
-import { AppSettingsStateService } from '@hcworkspace/application-settings';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
@@ -34,13 +33,20 @@ class BusyStubDirective {
 describe('FavoriteListsComponent', () => {
   let component: FavoriteListsComponent;
   let fixture: ComponentFixture<FavoriteListsComponent>;
-  const itemManagerStateServiceStub = {
-    companySettings$: of(<any>{ region: 'CA', industry: 'Electrical' }),
-    companyIndustry$: of('Electrical'),
-    importFavourites$: of(false),
-  };
 
   beforeEach(() => {
+    const itemManagerStateServiceStub = {
+      companySettings$: of(<any>{
+        region: 'CA',
+        industry: 'Electrical',
+        selectedIndustries: [],
+      }),
+      companyIndustry$: of('Electrical'),
+      importFavourites$: of(false),
+      customerId$: of('testId123'),
+      improveIndustrySelectionEnabled$: of(false),
+    };
+
     const favouritesGridConfigStub = {
       getGridOptions() {
         return {
@@ -98,14 +104,6 @@ describe('FavoriteListsComponent', () => {
       langChanges$: of(),
     };
 
-    const appSettingsStateServiceStub: AppSettingsStateService = <any>{
-      customerId$: of('testId123'),
-      isIndustryRequired$: of(true),
-      license$: of({
-        productSku: '', // Empty productSku should not restrict the region options at all
-      }),
-    };
-
     const confirmationDialogStub: MepConfirmationDialogService = <any>{
       deleteConfirmation() {},
     };
@@ -127,7 +125,6 @@ describe('FavoriteListsComponent', () => {
         { provide: StateService, useFactory: () => itemManagerStateServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: FavouritesGridConfig, useFactory: () => favouritesGridConfigStub },
-        { provide: AppSettingsStateService, useFactory: () => appSettingsStateServiceStub },
         { provide: MepConfirmationDialogService, useValue: confirmationDialogStub },
         {
           provide: TRANSLOCO_LOADER,
@@ -141,12 +138,15 @@ describe('FavoriteListsComponent', () => {
         },
       ],
     });
-
-    fixture = TestBed.createComponent(FavoriteListsComponent);
-    component = fixture.componentInstance;
   });
 
-  beforeEach(() => {});
+  beforeEach(() => {
+    fixture = TestBed.createComponent(FavoriteListsComponent);
+    component = fixture.componentInstance;
+
+    window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(undefined);
+    window.localStorage.setItem = jasmine.createSpy('setItem');
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -154,10 +154,12 @@ describe('FavoriteListsComponent', () => {
 
   describe('Constructor', () => {
     it('should set the companyIndustry', () => {
+      fixture.detectChanges();
       expect(component.companyIndustry).toBe('Electrical');
     });
 
     it('should set the companyRegion', () => {
+      fixture.detectChanges();
       expect(component.companyRegion).toBe('CA');
     });
 
@@ -248,7 +250,10 @@ describe('FavoriteListsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('Should create an array of industries', () => {
+    it('should create an array of industries when TruEstImproveIndustrySelection flag is off', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.improveIndustrySelectionEnabled$ = of(false);
+
       component.ngOnInit();
 
       expect(component.industryList).toEqual([
@@ -257,7 +262,38 @@ describe('FavoriteListsComponent', () => {
       ]);
     });
 
-    it('Should set hasFavourites to true if the favourites list is greater or equal to one', () => {
+    it('should create array of industries matching selected company ones when TruEstImproveIndustrySelection flag is on (single)', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.improveIndustrySelectionEnabled$ = of(true);
+      stateService.companySettings$ = of(<any>{
+        region: 'CA',
+        industry: 'Electrical',
+        selectedIndustries: ['Electrical'],
+      });
+
+      component.ngOnInit();
+
+      expect(component.industryList).toEqual([{ industry: 'Electrical', localisedIndustry: 'region.electrical' }]);
+    });
+
+    it('should create array of industries matching selected company ones when TruEstImproveIndustrySelection flag is on (multiple)', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.improveIndustrySelectionEnabled$ = of(true);
+      stateService.companySettings$ = of(<any>{
+        region: 'CA',
+        industry: 'Electrical',
+        selectedIndustries: ['Electrical', 'Mechanical'],
+      });
+
+      component.ngOnInit();
+
+      expect(component.industryList).toEqual([
+        { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
+        { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+      ]);
+    });
+
+    it('should set hasFavourites to true if the favourites list is greater or equal to one', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.favoriteLists$ = of(<any>[{ id: '12346', industry: 'Electrical' }]);
       const fixture = TestBed.createComponent(FavoriteListsComponent);
@@ -269,7 +305,7 @@ describe('FavoriteListsComponent', () => {
       expect(component.hasFavourites).toBe(true);
     });
 
-    it('Should set hasFavourites to false if the favourites list is empty', () => {
+    it('should set hasFavourites to false if the favourites list is empty', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.favoriteLists$ = of(<any>[]);
 
@@ -281,7 +317,7 @@ describe('FavoriteListsComponent', () => {
       expect(component.hasFavourites).toBe(false);
     });
 
-    it('Should set hasFavourites to false if the favourites list is null', () => {
+    it('should set hasFavourites to false if the favourites list is null', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.favoriteLists$ = of(null);
 
@@ -293,7 +329,7 @@ describe('FavoriteListsComponent', () => {
       expect(component.hasFavourites).toBe(false);
     });
 
-    it('Should set gridOptions datasource to the favoriteLists and isDataLoaded to true', () => {
+    it('should set gridOptions datasource to the favoriteLists and isDataLoaded to true', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.favoriteLists$ = of(<any>[{ id: '12346', industry: 'Electrical' }]);
       const fixture = TestBed.createComponent(FavoriteListsComponent);
@@ -306,13 +342,20 @@ describe('FavoriteListsComponent', () => {
       expect(component.gridOptions.dataSource).toEqual(<any>[{ id: '12346', industry: 'region.electrical' }]);
     });
 
-    it('Should set gridOptions datasource to include seed lists with matching companyRegion', () => {
+    it('should set gridOptions datasource to include seed lists with matching companyRegion', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.favoriteLists$ = of(<any>[
         { id: '12346', industry: 'Electrical', region: 'UK', isSeedData: true },
       ]);
       const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      stateService.companySettings$ = of(<any>{
+        region: 'UK',
+        industry: 'Electrical',
+        selectedIndustries: ['Electrical'],
+      });
       component.companyRegion = 'UK';
       component.hasFavourites = false;
 
@@ -324,7 +367,7 @@ describe('FavoriteListsComponent', () => {
       ]);
     });
 
-    it('Should set gridOptions datasource to exclude seed lists without matching companyRegion', () => {
+    it('should set gridOptions datasource to exclude seed lists without matching companyRegion', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.favoriteLists$ = of(<any>[
         { id: '12346', industry: 'Electrical', region: 'US', isSeedData: true },
@@ -402,7 +445,7 @@ describe('FavoriteListsComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('Should set isAlive to false on destroy', () => {
+    it('should set isAlive to false on destroy', () => {
       const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -464,6 +507,58 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();
     });
+
+    it(`should set companyIndustry to the 1st value in industryList when selectIndustryEnabled is true AND not found in local storage`, () => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
+
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.industryList = [
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+      ];
+      fixture.detectChanges();
+      component.addItem('');
+
+      expect(component.companyIndustry).toEqual('Electrical');
+    });
+
+    it(`should set companyIndustry to the previously used industry when selectIndustryEnabled is true`, () => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
+
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.industryList = [
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+      ];
+
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Mechanical');
+      fixture.detectChanges();
+      component.addItem('');
+
+      expect(component.companyIndustry).toEqual('Mechanical');
+    });
+
+    it(`should set companyIndustry to the 1st value in industryList when selectIndustryEnabled is true BUT previously used industry isn't available`, () => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
+
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.industryList = [
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+      ];
+
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Another');
+      fixture.detectChanges();
+      component.addItem('');
+
+      expect(component.companyIndustry).toEqual('Electrical');
+    });
   });
 
   describe('editItem', () => {
@@ -521,6 +616,44 @@ describe('FavoriteListsComponent', () => {
       expect(addFavoriteSpy).toHaveBeenCalledWith(mockFavorite);
       expect(hideSpy).toHaveBeenCalled();
       expect(clearSpy).toHaveBeenCalled();
+    });
+
+    it('should store the selected industry in local storage if TruEst_ImproveIndustrySelection is true', () => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.companyIndustry = 'Electrical';
+      fixture.detectChanges();
+
+      component.modalParameters = { industry: { value: { industry: component.companyIndustry } } };
+      const mockData = {
+        action: 'create',
+        name: { value: 'asdf' },
+        industry: { value: { industry: 'Electrical' } },
+      };
+      component.modalCallback(mockData);
+
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('lastFavIndustrySelected', component.companyIndustry);
+    });
+
+    it('should not store the selected industry in local storage if TruEst_ImproveIndustrySelection is false', () => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(false);
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.companyIndustry = 'Electrical';
+      fixture.detectChanges();
+
+      component.modalParameters = { industry: { value: { industry: component.companyIndustry } } };
+      const mockData = {
+        action: 'create',
+        name: { value: 'asdf' },
+        industry: { value: { industry: 'Electrical' } },
+      };
+      component.modalCallback(mockData);
+
+      expect(window.localStorage.setItem).not.toHaveBeenCalled();
     });
   });
 

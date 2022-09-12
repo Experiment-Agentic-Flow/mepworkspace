@@ -36,6 +36,7 @@ import {
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 export class Expanded {
   itemRow: ItemRow = null;
@@ -112,15 +113,19 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   public itemRows: ItemRow[] = [];
   public testItemUniqueItemCode: TestCollectionField<Item>;
   public jobCostCategoryWbsItems: WbsItem[] = [];
+  public keyQuantityTypes: KeyQuantityType[];
+
   // Total width = 1300px; paddings include 40 (left) and 36 (right)
-  public itemColumnInfos: { fieldName: string; fieldDisplayName: string; width: string; align?: string }[] = [
-    //{fieldName: "id", fieldDisplayName: "id", width: 100},
-    { fieldName: FieldPath.nameof<Item>('code'), fieldDisplayName: 'Item Code', width: '12%' }, //150
-    { fieldName: FieldPath.nameof<Item>('description'), fieldDisplayName: 'Description', width: '30%' }, //500
-    { fieldName: FieldPath.nameof<Item>('takeoffUnit'), fieldDisplayName: 'Unit', width: '12%' }, //150
-    { fieldName: FieldPath.nameof<Item>('formulaId'), fieldDisplayName: 'Formula', width: '18%' }, //250
-    { fieldName: FieldPath.nameof<Item>('isTaxable'), fieldDisplayName: 'Taxable', width: '10%', align: 'center' }, //150
-    { fieldName: ItemFieldNames.costTypes, fieldDisplayName: 'Cost Type', width: '18%' }, //250
+  public itemColumnInfos: { fieldName: string; fieldDisplayName: string; width: string; align?: string }[] = [];
+  public allItemColumnInfos: { fieldName: string; fieldDisplayName: string; width: string; align?: string }[] = [
+      //{fieldName: "id", fieldDisplayName: "id", width: 100},
+    { fieldName: FieldPath.nameof<Item>("code"), fieldDisplayName: "Item Code", width: "12%" }, //150
+    { fieldName: FieldPath.nameof<Item>("description"), fieldDisplayName: "Description", width: "30%" }, //500
+    { fieldName: FieldPath.nameof<Item>("takeoffUnit"), fieldDisplayName: "Unit", width: "8%" }, //150
+    { fieldName: FieldPath.nameof<Item>("keyQuantityType"), fieldDisplayName: "Unit", width: "12%" }, //150
+    { fieldName: FieldPath.nameof<Item>("formulaId"), fieldDisplayName: "Formula", width: "12%" }, //250
+    { fieldName: FieldPath.nameof<Item>("isTaxable"), fieldDisplayName: "Taxable", width: "8%", align: "center" }, //150
+    { fieldName: ItemFieldNames.costTypes, fieldDisplayName: "Cost Type", width: "18%" }, //250
   ];
 
   public focusHelper = new FocusHelper();
@@ -142,6 +147,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     private readonly translation: TranslocoService,
     private readonly router?: Router
   ) {
+    this.itemColumnInfos = [...this.allItemColumnInfos];
     this.rowHelper.reset();
   }
 
@@ -152,6 +158,13 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
     if (jobCostCategoryWbsType) 
         this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
+
+
+    this.keyQuantityTypes = this.library.keyQuantityTypes ?? [];        
+    if (this.keyQuantityTypes.length === 0)
+      this.itemColumnInfos = this.allItemColumnInfos.filter(ci => ci.fieldName !== FieldPath.nameof<Item>("keyQuantityType"));
+    else
+      this.itemColumnInfos = [...this.allItemColumnInfos];
 
     /*
     if (!this.library.formulas || this.library.formulas.length === 0) {
@@ -175,7 +188,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   translate(key: string): string {
-    return this.translation.translate('itemsContainer.' + key);
+    return this.translation.translate("itemsContainer." + key);
   }
 
   waitFormulas() {
@@ -195,16 +208,17 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.waitFormulas();
 
     //this.initializeForNewLibrary();
-    const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
+    const elems = document.getElementsByClassName("cdk-virtual-scroll-content-wrapper");
     this.contentWrapper = elems[0] as HTMLDivElement;
     this.padContentWrapper();
 
     const holders: { [key: string]: string } = {};
-    holders[FieldPath.nameof<Item>('code')] = this.translate('placeHolders.code');
-    holders[FieldPath.nameof<Item>('description')] = this.translate('placeHolders.description');
-    holders[FieldPath.nameof<Item>('formulaId')] = this.translate('placeHolders.formulaName');
-    holders[FieldPath.nameof<Item>('takeoffUnit')] = this.translate('placeHolders.takeoffUnit');
-    holders[ItemFieldNames.costTypes] = this.translate('placeHolders.costTypes');
+    holders[FieldPath.nameof<Item>("code")] = this.translate("placeHolders.code");
+    holders[FieldPath.nameof<Item>("description")] = this.translate("placeHolders.description");
+    holders[FieldPath.nameof<Item>("formulaId")] = this.translate("placeHolders.formulaName");
+    holders[FieldPath.nameof<Item>("takeoffUnit")] = this.translate("placeHolders.takeoffUnit");
+    holders[FieldPath.nameof<Item>("keyQuantityType")] = this.translate("placeHolders.keyQuantityType");
+    holders[ItemFieldNames.costTypes] = this.translate("placeHolders.costTypes");
     ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
   }
 
@@ -821,6 +835,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   scrollTo(index: number) {
+    console.log("scrollTo",index);
     this.viewPort.scrollToIndex(index, "smooth");
   }
 

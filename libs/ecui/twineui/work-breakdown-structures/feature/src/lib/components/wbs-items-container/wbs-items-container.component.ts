@@ -26,8 +26,10 @@ export class WbsItemsContainerComponent {
   @Input() parentWbses: EditingWbsRow[];
   @Input() allWbses: EditingWbsRow[];
   @Input() showSettingsPanel = false;
+  @Input() keyQuantityTypes: object[] = [];
+  @Input() showKeyQuantityTypes: boolean = false;
+  @Input() showUnits: boolean = false;
   @Input() estimateDataAccess: EstimateDataAccess;
-  
 
   deleteAlert(event: { showLoader: boolean }) {
     this.wbsDelete.emit({ showLoader: event.showLoader });

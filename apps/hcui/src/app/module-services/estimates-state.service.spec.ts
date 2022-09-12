@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry, LocalesRecord, Tier, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
@@ -33,7 +33,7 @@ describe('EstimatesStateService', () => {
       get industry$(){
         return EMPTY;
       },
-      companySettings$: of()
+      applicationSettings$: of()
     };
 
     const projectsFacadeStub: ProjectsFacade = <any>{

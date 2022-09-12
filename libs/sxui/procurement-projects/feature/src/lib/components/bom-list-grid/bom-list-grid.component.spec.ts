@@ -77,56 +77,10 @@ describe('BomListGridComponent', () => {
       });
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
     });
-  });
 
-
-  describe('OnContentReady', () => {
-    it('should prepare no data text on content ready', fakeAsync(() => {
-      const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('procurementProjects.projectDetails.bomListGrid.noData').and.returnValue('noData');
-      translateSpy.and.callThrough();
-
-      const grid = document.createElement('div');
-      const noDataSpan = document.createElement('span');
-      noDataSpan.className = 'dx-datagrid-nodata';
-      grid.append(noDataSpan);
-      const contentReadyEventArgs = <any>{
-        component: {
-          element() {
-            return grid;
-          },
-        },
-      };
-
-      const fixture = TestBed.createComponent(BomListGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
-
-      tick(100);
-
-      expect(noDataSpan.innerText).toEqual('noData');
-    }));
-
-    it('should not show the no data text when grid have items', () => {
-      const grid = document.createElement('div');
-      const contentReadyEventArgs = <any>{
-        component: {
-          element() {
-            return grid;
-          },
-        },
-      };
-
-      const fixture = TestBed.createComponent(BomListGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
-
-      expect(grid.innerHTML).toEqual('');
+    it('should set the "No Data" message when there is no data available', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataText).toEqual('en.procurementProjects.projectDetails.bomListGrid.noData');
     });
   });
 });

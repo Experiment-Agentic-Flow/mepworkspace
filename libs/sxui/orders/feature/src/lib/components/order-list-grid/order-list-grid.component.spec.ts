@@ -1,5 +1,5 @@
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { OrderListGridColumnDefinition } from './configuration/order-list-grid-column-definition';
 import { MockService, MockComponent } from 'ng-mocks';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
@@ -7,9 +7,10 @@ import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angul
 import { OrderListGridComponent } from './order-list-grid.component';
 import { OrderListGridConfig } from './configuration/order-list-grid-config';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 
 describe('OrderListGridComponent', () => {
   let component: OrderListGridComponent;
@@ -62,6 +63,19 @@ describe('OrderListGridComponent', () => {
         isTranslationLoaded$: of(true),
       });
 
+      const ordersFacadeStub = MockService(OrdersFacade, {
+        order$: EMPTY,
+        orders$: EMPTY,
+        orderLines$: EMPTY,
+        isLoadOrder$: EMPTY,
+        orderIds$: EMPTY,
+        ordersBreadcrumbs$: EMPTY,
+        orderSelected: () => {},
+        deleteOrder: () => {},
+        isDeleteOrderSuccess$: EMPTY,
+        isDeleteOrderFailure$: EMPTY,
+      });
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [OrderListGridComponent, MockComponent(MEPGridComponent)],
@@ -69,7 +83,8 @@ describe('OrderListGridComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: OrderListGridColumnDefinition, useFactory: () => gridColumnDefinitionStub },
           { provide: OrderListGridConfig, useFactory: () => gridConfigFactoryStub },
-          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub }
+          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+          { provide: OrdersFacade, useFactory: () => ordersFacadeStub }
         ]
       }).compileComponents();
 
@@ -103,55 +118,19 @@ describe('OrderListGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     });
+
+    it('should set the "No Data" message when there is no data available', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataText).toEqual('en.orders.orderListGrid.noData');
+    });
   });
 
-  describe('OnContentReady', () => {
-    it('should prepare no data text on content ready', fakeAsync(() => {
-      const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('orders.orderListGrid.noData').and.returnValue('noData');
-      translateSpy.and.callThrough();
+  describe('ngOnChanges', () => {
+    it('should set isBusy to false', ()=> {
+      component.isBusy = true;
+      component.ngOnChanges();
 
-      const grid = document.createElement('div');
-      const noDataSpan = document.createElement('span');
-      noDataSpan.className = 'dx-datagrid-nodata';
-      grid.append(noDataSpan);
-      const contentReadyEventArgs = <any>{
-        component: {
-          element() {
-            return grid;
-          },
-        },
-      };
-
-      const fixture = TestBed.createComponent(OrderListGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
-
-      tick(100);
-
-      expect(noDataSpan.innerText).toEqual('noData');
-    }));
-
-    it('should not show the no data text when grid have items', () => {
-      const grid = document.createElement('div');
-      const contentReadyEventArgs = <any>{
-        component: {
-          element() {
-            return grid;
-          },
-        },
-      };
-
-      const fixture = TestBed.createComponent(OrderListGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
-
-      expect(grid.innerHTML).toEqual('');
+      expect(component.isBusy).toBe(false);
     });
   });
 });

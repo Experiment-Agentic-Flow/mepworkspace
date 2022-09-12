@@ -4,8 +4,9 @@
 
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TeklamepSharedCacheDbModule } from '@hcworkspace/teklamep/shared/cache-db';
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [CommonModule, TeklamepSharedCacheDbModule],
 })
 export class TeklamepSharedContentServiceModule {}

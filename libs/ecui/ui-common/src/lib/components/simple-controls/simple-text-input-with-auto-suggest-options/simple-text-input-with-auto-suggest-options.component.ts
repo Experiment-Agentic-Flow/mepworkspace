@@ -63,6 +63,10 @@ export class SimpleTextInputWithAutoSuggestOptionsComponent {
     }
   }
 
+  sameLocaleLowerCase(value1: string, value2: string): boolean {
+    return FieldUtils.sameLocaleLowerCase(value1, value2);
+  }
+
   // For a simple control, we really don't want to have logic like this not in the template,
   // but since Angular doesn't support lambdas in template yet, it is what it is.
    findMatch(item: any): boolean {
