@@ -253,6 +253,9 @@ export class AlertSetupComponent implements OnInit {
           default:
             break;
         }
+        const alerts = this.stateService.alerts;
+        alerts.push(alert);
+        this.stateService.setAlerts(alerts);
         this.returnEvent.emit(alert);
       },
       (err) => this.errorService.navigateToErrorPage());
