@@ -23,15 +23,15 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
   }
 
-  createFolder(newFolderName, parentFolderId, addToState = true) {
+  createFolder(newFolderName: string, parentFolderId: string, addToState = true) {
     this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId, addToState }));
   }
 
-  unloadFolders(parentFolderId) {
+  unloadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.unloadFolders({ parentFolderId }));
   }
 
-  addAssemblyItem(assemblyItem) {
+  addAssemblyItem(assemblyItem: TopazItemDomain) {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ item: assemblyItem }));
   }
 
@@ -43,15 +43,15 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.deleteAssemblyItemSuccess({ id }));
   }
 
-  loadAssemblyItems(selectedAssemblyId) {
+  loadAssemblyItems(selectedAssemblyId: string) {
     this.store.dispatch(AssembliesActions.loadAssemblyItems({ selectedAssemblyId }));
   }
 
-  getAssembly(name) {
+  getAssembly(name: string) {
     this.store.dispatch(AssembliesActions.getAssembly({ name }));
   }
 
-  deleteFolder(folderId) {
+  deleteFolder(folderId: string) {
     this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
   }
 
