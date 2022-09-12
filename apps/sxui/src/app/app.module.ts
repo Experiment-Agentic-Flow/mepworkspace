@@ -1,12 +1,22 @@
 import { CommonModule } from '@angular/common';
-import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import {
-  HttpInterceptService, MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+  BomConfig,
+  SxuiProcurementProjectsDataAccessModule,
+  ProcurementProjectsService,
+} from '@hcworkspace/sxui/procurement-projects/data-access';
+import {
+  SxuiProcurementProjectsFeatureModule,
+  ManageProcurementProjectService,
+  StateService as ProjectFeatureStateServiceInterface,
+} from '@hcworkspace/sxui/procurement-projects/feature';
+import { StateService as OrdersStateServiceInterface } from '@hcworkspace/sxui/orders/feature'
+import { OrdersStateService } from './module-services/orders-state.service';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
@@ -16,33 +26,30 @@ import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/sh
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
-  SharedFeatureFlagsDataAccessModule
+  SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import {
+  HttpInterceptService,
+  SharedMepAuthenticateDataAccessModule,
+  MepAuthenticateEffects,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/mep-license/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
-import {
-  SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface
-} from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/projects/data-access';
 import {
   ManageProjectService,
-  StateService as ProjectSharedFeatureStateServiceInterface
+  StateService as ProjectSharedFeatureStateServiceInterface,
 } from '@hcworkspace/shared/projects/feature';
+import {
+  SharedTermsOfServiceDataAccessModule,
+  StateService as TermsStateServiceInterface,
+} from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import {
-  BomConfig, ProcurementProjectsService, SxuiProcurementProjectsDataAccessModule
-} from '@hcworkspace/sxui/procurement-projects/data-access';
-import {
-  ManageProcurementProjectService,
-  StateService as ProjectFeatureStateServiceInterface, SxuiProcurementProjectsFeatureModule
-} from '@hcworkspace/sxui/procurement-projects/feature';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
@@ -50,11 +57,6 @@ import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DataPersistence } from '@nrwl/angular';
 
-import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
-import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
-import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
@@ -64,27 +66,32 @@ import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { bomConfig } from './module-configs/bom.config';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
-import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
-import { ordersDataAccessConfig } from './module-configs/orders-data-access.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { termsConfig } from './module-configs/terms.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
-import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
-import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
+import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
+import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
+import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { SharedContentDistributorManagementStateService } from './module-services/shared-content-distributor-management-state.service';
+import { StateService as SharedContentDistributorManagementStateServiceInterface } from '@hcworkspace/shared/content/distributor/management/feature';
+import { ordersDataAccessConfig } from './module-configs/orders-data-access.config';
+import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
+import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -139,6 +146,10 @@ import { TranslocoRootModule } from './transloco-root.module';
       useValue: bomConfig,
     },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
+    {
+      provide: OrdersStateServiceInterface,
+      useExisting: OrdersStateService
+    },
   ],
   imports: [
     BrowserModule,
@@ -184,4 +195,4 @@ import { TranslocoRootModule } from './transloco-root.module';
 
   bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

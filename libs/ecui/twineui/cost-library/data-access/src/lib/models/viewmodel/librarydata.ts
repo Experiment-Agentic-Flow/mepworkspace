@@ -10,13 +10,16 @@ import { LibraryDataDto } from '../dto/costlibraries/librarydata';
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 export class LibraryData {
   id: string;
   name: string;
   notes: string;
   items: ItemVM[];
-  
+  keyQuantityTypes: KeyQuantityType[];
+
+
   // These are the available wbsTypes for this cost library, and do not include 
   // any isJobCostCategory wbsTypes (so we can stop filtering them everywhere).  Note that these
   // are proper WbsTypes and not the wbsHierarchy.  So these would be things like BNi Level 1, BNi Level 2, Uniformat Level 1, etc.
@@ -58,6 +61,7 @@ export class LibraryData {
     systemWbsTypes: WbsTypeVM[],
     systemWbses: WbsVM[],
     systemCostTypes: CostTypeVM[],
+    keyQuantityTypes: KeyQuantityType[],
     formulas: Formula[],
     units: UnitWithCode[]
   ): LibraryData {
@@ -121,6 +125,7 @@ export class LibraryData {
 
     vm.systemWbses = systemWbses ?? [];
     vm.systemCostTypes = systemCostTypes ?? [];
+    vm.keyQuantityTypes = keyQuantityTypes ?? [];
 
     // TODO: remove this temp code when we have displayNameConversionUnit established
     vm.systemCostTypes.forEach(ct => {

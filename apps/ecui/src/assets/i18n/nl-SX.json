@@ -619,6 +619,7 @@
     "takeoffQuantityMultiplier": "nl - Multiplier",
     "takeoffQuantityAdjusted": "nl - Adjusted Quantity",
     "takeoffUnit": "Eenheid",
+    "keyQuantityType": "nl - Key Quantity Type",
     "formulaId": "nl - Formula Name",
     "costTypes": "Kostentype",
     "wbs": "nl - WBS",
@@ -628,6 +629,7 @@
       "description": "nl - Optional",
       "takeoffUnit": "nl - Choose",
       "formulaName": "nl - Choose",
+      "keyQuantityType": "nl - Choose",
       "costTypes": "nl - Select",
       "wbs": "nl - Select one or more WBS"
     },
