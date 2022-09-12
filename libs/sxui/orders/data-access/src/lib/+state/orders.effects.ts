@@ -80,7 +80,7 @@ export class OrdersEffects {
       switchMap((_) =>
         this.orderService.getOrders().pipe(
           map((orderViews: OrderViewModel[]) =>
-            OrdersActions.loadOrdersSuccess({ orderViews: orderViews })
+            OrdersActions.loadOrdersSuccess({ orderViews })
           ),
           catchError(() => {
             return of(OrdersActions.loadOrdersFailure());

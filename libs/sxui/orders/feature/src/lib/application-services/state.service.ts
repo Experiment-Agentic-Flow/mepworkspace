@@ -3,5 +3,4 @@ import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 export abstract class StateService {
   abstract selectedProject$: Observable<ProjectResponse>;
-  abstract selectedProjectId$: Observable<string>;
 }

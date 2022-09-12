@@ -28,7 +28,7 @@ export class OrderService {
     return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/order/${id}`);
   }
 
-  getOrders(projectId: string = ''): Observable<OrderViewModel[]> {
+  getOrders(projectId = ''): Observable<OrderViewModel[]> {
     return this.httpClient.get<OrderViewModel[]>(`${this.config.procurementOrderURI}/order?projectId=${projectId}`);
   }
 
