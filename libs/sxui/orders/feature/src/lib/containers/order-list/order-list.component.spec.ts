@@ -20,7 +20,7 @@ describe('OrderListComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const stateServiceStub = {
-        selectedProject$: of()
+        selectedProject$: of({ id: '1', name: 'test-project' } as ProjectResponse)
       }
 
       const ordersFacadeStub = MockService(OrdersFacade, {
