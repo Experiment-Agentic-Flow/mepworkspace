@@ -219,7 +219,7 @@ describe(ItemsContainerComponent.name, () => {
       wbsTypes.push(wbs);
     }
 
-    const collection = { wbsTypes, costCenters, systemCostTypes: null, formulas: null, units: null };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: null, keyQuantityTypes: null, formulas: null, units: null };
     let itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
 
     comp.itemRows = new Array();
@@ -388,7 +388,7 @@ describe(ItemsContainerComponent.name, () => {
       wbsTypes.push(wbs);
     }
 
-    const collection = { wbsTypes, costCenters, systemCostTypes: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], formulas: [], units: [] };
 
     for (let i = 1; i < 4; i++) {
       const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -530,6 +530,7 @@ describe(ItemsContainerComponent.name, () => {
       wbsTypes,
       costCenters,
       systemCostTypes: null,
+      keyQuantityTypes: null,
       formulas: null,
       units: null
     };
@@ -592,7 +593,7 @@ describe(ItemsContainerComponent.name, () => {
       wbsType.order = i;
       wbsTypes.push(wbsType);
     }
-    const collection = { wbsTypes, costCenters, systemCostTypes: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], formulas: [], units: [] };
     comp.itemRows = new Array<ItemRow>();
     const itemRow = new ItemRow(item, collection, jobCostCategoryWbsItems);
     comp.itemRows.push(itemRow);
@@ -654,7 +655,7 @@ describe(ItemsContainerComponent.name, () => {
       jobCostCategoryWbsItems.push(wbs);
     }
 
-    const collection = { wbsTypes, costCenters, systemCostTypes: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], formulas: [], units: [] };
     comp.itemRows = new Array();
     for (let i = 1; i < 4; i++) {
       const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -706,7 +707,7 @@ describe(ItemsContainerComponent.name, () => {
     wbsType.parentId = 'P1';
     wbsType.order = 1;
     wbsTypes.push(wbsType);
-    const collection = { wbsTypes, costCenters, systemCostTypes: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], formulas: [], units: [] };
 
     comp.itemRows = new Array<ItemRow>();
     const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);

@@ -12,6 +12,7 @@ import { WbsTypeClients } from '@hcworkspace/ecui/work-breakdown-structures/data
 import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageItem } from './totalspageitem'
 import { WbsEstimateIntersectDto } from "libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect"
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype"
 
 export class EstimateDataSourceParts {
     estimateItems: Array<EstimateItem>;
@@ -21,6 +22,7 @@ export class EstimateDataSourceParts {
     wbsItems: Array<WbsItem>;
     wbsEstimateIntersectDtos: Array<WbsEstimateIntersectDto>;
     wbsLinks: Array<WbsLink>;
+    keyQuantityTypes: Array<KeyQuantityType>;    
     costTypes: Array<CostType>;
     costCenters: Array<CostCenter>;
     costItems: Array<CostItem>;
@@ -36,6 +38,7 @@ export class EstimateDataSourceParts {
       this.systemWbsTypes = [];
       this.wbsItems = [];
       this.wbsLinks = [];
+      this.keyQuantityTypes = [];
       this.costCenters = [];
       this.costTypes = [];
       this.costItems = [];
@@ -122,6 +125,8 @@ export class EstimateDataSource {
             //timeStart2 = timeEnd;
 
             EstimateDataSource.connectWbsParts(estimate, parts);
+
+            parts.keyQuantityTypes.forEach((keyQuantityType) => estimate.keyQuantityTypes.add(keyQuantityType));
 
             //timeEnd = Date.now();
             //secondsPassed = ((timeEnd - timeStart) / 1000);
@@ -271,6 +276,8 @@ export class EstimateDataSource {
             //timeStart2 = timeEnd;
 
             EstimateDataSource.connectWbsParts(estimate, parts);
+
+            parts.keyQuantityTypes.forEach((keyQuantityType) => estimate.keyQuantityTypes.add(keyQuantityType));
 
             //timeEnd = Date.now();
             //secondsPassed = ((timeEnd - timeStart) / 1000);

@@ -173,7 +173,8 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
     case EstimatesActionTypes.ClearCreatedEstimate: {
       state = {
         ...state,
-        createdEstimateId: undefined
+        createdEstimateId: undefined,
+        error: undefined
       };
       break;
     }

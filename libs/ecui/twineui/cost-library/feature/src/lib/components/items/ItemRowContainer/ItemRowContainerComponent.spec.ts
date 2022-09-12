@@ -10,7 +10,7 @@ import { CostCenter as CostCenterVM, Item as CLItem } from '@hcworkspace/ecui/sh
 //import { WizardSvgIconCollection } from 'apps/ecui/src/assets/images/WizardSvgIconCollection';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
 import { ItemRowContainerComponent } from './ItemRowContainerComponent';
-import { ItemRow, Item, ItemUpdate, GrandCostItem } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { ItemRow, Item, ItemUpdate, GrandCostItem, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Expanded } from '../ItemsContainer/ItemsContainerComponent';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { LibraryData as LibraryDataVM, CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
@@ -178,18 +178,12 @@ describe(ItemRowContainerComponent.name, () => {
     const formulas = [];
     const units = [];
 
-    const collections: {
-      wbsTypes: WbsTypeVM[];
-      costCenters: CostCenterVM[];
-      systemCostTypes: CostTypeVM[];
-      wbses: WbsVM[];
-      formulas: Formula[];
-      units: UnitWithCode[];
-    } = {
+    const collections: ItemRowCollections = {
       wbsTypes: wbsTypes,
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
-      wbses: wbses,
+      //wbses: wbses,
+      keyQuantityTypes: [],
       formulas: formulas,
       units: units
     };
