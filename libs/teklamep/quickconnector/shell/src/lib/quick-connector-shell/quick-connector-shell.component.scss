@@ -7,7 +7,6 @@
 }
 
 .qc-row {
-  height: fit-content;
   flex-wrap: nowrap;
   margin-right: 0;
   margin-left: 0;
@@ -16,6 +15,10 @@
     padding-left: 0;
     padding-right: 0;
   }
+}
+
+.solutions-container {
+  height: 95%;
 }
 
 .qc-solution-list {
@@ -30,8 +33,12 @@
   min-height: 630px;
 }
 
+.buttons-container {
+  height: 5%;
+}
+
+
 ::ng-deep.selector-buttons {
-  flex: 0 1 auto;
   padding-bottom: 22px;
   .qc-buttons {
     padding-left: 22px;
