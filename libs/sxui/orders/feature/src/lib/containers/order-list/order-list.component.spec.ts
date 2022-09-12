@@ -20,8 +20,7 @@ describe('OrderListComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const stateServiceStub = {
-        selectedProject$: of({}),
-        selectedProjectId$: of({})
+        selectedProject$: of()
       }
 
       const ordersFacadeStub = MockService(OrdersFacade, {
@@ -61,13 +60,18 @@ describe('OrderListComponent', () => {
     })
   );
 
+  afterEach(() => {
+    fixture.destroy();
+    TestBed.resetTestingModule();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
   it('should set this.breadCrumbs$, when project is selected', () => {
-    const projectsFacade = TestBed.inject(StateService);
-    projectsFacade.selectedProject$ = of({ name: 'test-project' } as ProjectResponse);
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedProject$ = of({ id: '1', name: 'test-project' } as ProjectResponse);
 
     fixture = TestBed.createComponent(OrderListComponent);
     component = fixture.componentInstance;
@@ -81,8 +85,8 @@ describe('OrderListComponent', () => {
   });
 
   it('should set this.breadCrumbs$ without projects link, when project is not selected', async () => {
-      const projectsFacade = TestBed.inject(StateService);
-      projectsFacade.selectedProject$ = of(undefined);
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedProject$ = of(undefined);
 
       fixture = TestBed.createComponent(OrderListComponent);
       component = fixture.componentInstance;
@@ -138,17 +142,19 @@ describe('OrderListComponent', () => {
         }
       ];
 
-      const projectsFacade = TestBed.inject(StateService);
+      const stateService = TestBed.inject(StateService);
       const ordersFcade = TestBed.inject(OrdersFacade);
 
-      projectsFacade.selectedProjectId$ = of('1');
+      stateService.selectedProject$ = of({ id: '1', name: 'test-project' } as ProjectResponse);
       ordersFcade.orders$ = of(orderViews);
 
       fixture = TestBed.createComponent(OrderListComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.orders).toEqual(orderViews);
+      component.orders$.subscribe(orders => {
+        expect(orders).toEqual(orderViews);
+      });
     });
   });
 });
