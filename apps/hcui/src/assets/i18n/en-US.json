@@ -214,7 +214,8 @@
       "showOnlyRowsWithThisNotification": "Show Only Rows With This Notification",
       "itemsFilteredOn": "Items filtered on",
       "clear": "Clear",
-      "supplierPriceTooltip": "Net Price set by Supplier Pricing"
+      "supplierPriceTooltip": "Net Price set by Supplier Pricing",
+      "summaryNetPriceTooltip": "Net Price set by user"
     },
     "sendQuote": {
       "quoteNameRequired": "Quote name is required",
