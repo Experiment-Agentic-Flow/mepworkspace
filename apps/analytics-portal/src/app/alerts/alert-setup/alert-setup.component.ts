@@ -228,6 +228,7 @@ export class AlertSetupComponent implements OnInit {
     if(editing){
       this.alertsService.editAlert(alert).subscribe((response: ResponseModel<string>) => {
         this.stateService.hideModalProgress();
+        this.setDateRange(alert);
         this.stateService.editAlert(alert);
         this.returnEvent.emit(alert);
       },
@@ -237,28 +238,32 @@ export class AlertSetupComponent implements OnInit {
       this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
         alert.alertDefinitionId = response.data;
         this.stateService.hideModalProgress();
-        switch (alert.trigger) {
-          case AlertTrigger.Daily:
-            alert.dataStartDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
-            alert.dataEndDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
-            break;
-          case AlertTrigger.Weekly:
-            alert.dataStartDate = new Date(moment().add(-1, 'weeks').startOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
-            alert.dataEndDate = new Date(moment().add(-1, 'weeks').endOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
-            break;
-          case AlertTrigger.Monthly:
-            alert.dataStartDate = new Date(moment().add(-1, 'months').startOf('month').format('YYYY-MM-DD z')).toDateString();
-            alert.dataEndDate = new Date(moment().add(-1, 'months').endOf('month').format('YYYY-MM-DD z')).toDateString();
-            break;
-          default:
-            break;
-        }
+        this.setDateRange(alert);
         const alerts = this.stateService.alerts;
         alerts.push(alert);
         this.stateService.setAlerts(alerts);
         this.returnEvent.emit(alert);
       },
       (err) => this.errorService.navigateToErrorPage());
+    }
+  }
+
+  setDateRange(alert){
+    switch (alert.trigger) {
+      case AlertTrigger.Daily:
+        alert.dataStartDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
+        alert.dataEndDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
+        break;
+      case AlertTrigger.Weekly:
+        alert.dataStartDate = new Date(moment().add(-1, 'weeks').startOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
+        alert.dataEndDate = new Date(moment().add(-1, 'weeks').endOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
+        break;
+      case AlertTrigger.Monthly:
+        alert.dataStartDate = new Date(moment().add(-1, 'months').startOf('month').format('YYYY-MM-DD z')).toDateString();
+        alert.dataEndDate = new Date(moment().add(-1, 'months').endOf('month').format('YYYY-MM-DD z')).toDateString();
+        break;
+      default:
+        break;
     }
   }
 
