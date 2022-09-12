@@ -200,21 +200,22 @@ export class AlertSetupComponent implements OnInit {
           this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
           this.loadMore();
           this.stateService.hideModalProgress();
+          if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
+            if(this.alert.commodities.length === 0){
+              console.log('selecting all');
+              this.selectAllCatalogs();
+            }
+            else{
+              this.alertForm.patchValue({
+                catalogNumbers: this.commoditiesToCatalogs()
+              });
+            }
+          }
         },
         (err) => {
           this.stateService.hideModalProgress();
           this.errorService.navigateToErrorPage();
         });
-        if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
-          if(this.alert.commodities.length === 0){
-            this.selectAllCatalogs();
-          }
-          else{
-            this.alertForm.patchValue({
-              catalogNumbers: this.commoditiesToCatalogs()
-            });
-          }
-        }
       }
     };
     this.step = nextstep;
