@@ -89,6 +89,7 @@ import {
   NotifyHandlerOptions,
 } from '../../services/canvas-callback.handler';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -369,6 +370,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(HoverPanelComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
         MockComponent(MepInfographicComponent),
+        MockComponent(AnnotationFlyoutComponent),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule],
       providers: [
