@@ -143,6 +143,9 @@ describe('FavoriteListsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(FavoriteListsComponent);
     component = fixture.componentInstance;
+
+    window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(undefined);
+    window.localStorage.setItem = jasmine.createSpy('setItem');
   });
 
   it('should create', () => {
@@ -504,6 +507,58 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();
     });
+
+    it(`should set companyIndustry to the 1st value in industryList when selectIndustryEnabled is true AND not found in local storage`, () => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
+
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.industryList = [
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+      ];
+      fixture.detectChanges();
+      component.addItem('');
+
+      expect(component.companyIndustry).toEqual('Electrical');
+    });
+
+    it(`should set companyIndustry to the previously used industry when selectIndustryEnabled is true`, () => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
+
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.industryList = [
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+      ];
+
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Mechanical');
+      fixture.detectChanges();
+      component.addItem('');
+
+      expect(component.companyIndustry).toEqual('Mechanical');
+    });
+
+    it(`should set companyIndustry to the 1st value in industryList when selectIndustryEnabled is true BUT previously used industry isn't available`, () => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
+
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.industryList = [
+        { industry: DiscriminatorIndustry.Electrical, localisedIndustry: 'en.mepEstimates.industry.electrical' },
+        { industry: DiscriminatorIndustry.Mechanical, localisedIndustry: 'en.mepEstimates.industry.mechanical' },
+      ];
+
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('Another');
+      fixture.detectChanges();
+      component.addItem('');
+
+      expect(component.companyIndustry).toEqual('Electrical');
+    });
   });
 
   describe('editItem', () => {
@@ -561,6 +616,44 @@ describe('FavoriteListsComponent', () => {
       expect(addFavoriteSpy).toHaveBeenCalledWith(mockFavorite);
       expect(hideSpy).toHaveBeenCalled();
       expect(clearSpy).toHaveBeenCalled();
+    });
+
+    it('should store the selected industry in local storage if TruEst_ImproveIndustrySelection is true', () => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.companyIndustry = 'Electrical';
+      fixture.detectChanges();
+
+      component.modalParameters = { industry: { value: { industry: component.companyIndustry } } };
+      const mockData = {
+        action: 'create',
+        name: { value: 'asdf' },
+        industry: { value: { industry: 'Electrical' } },
+      };
+      component.modalCallback(mockData);
+
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('lastFavIndustrySelected', component.companyIndustry);
+    });
+
+    it('should not store the selected industry in local storage if TruEst_ImproveIndustrySelection is false', () => {
+      const appSettingsStateService = TestBed.inject(StateService);
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(false);
+      fixture = TestBed.createComponent(FavoriteListsComponent);
+      component = fixture.componentInstance;
+      component.companyIndustry = 'Electrical';
+      fixture.detectChanges();
+
+      component.modalParameters = { industry: { value: { industry: component.companyIndustry } } };
+      const mockData = {
+        action: 'create',
+        name: { value: 'asdf' },
+        industry: { value: { industry: 'Electrical' } },
+      };
+      component.modalCallback(mockData);
+
+      expect(window.localStorage.setItem).not.toHaveBeenCalled();
     });
   });
 

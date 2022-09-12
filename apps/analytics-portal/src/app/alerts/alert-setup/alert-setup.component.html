@@ -1,5 +1,6 @@
-<h1>Alerts Setup</h1>
-<p>Create and manage alerts to receive an email notification for product-related activity.</p>
+<h1 *ngIf="alert">{{alert.name ? alert.name : "Alerts Setup"}}</h1>
+<p *ngIf="alert.name">Currently editing alert.</p>
+<p *ngIf="!alert.name">Create and manage alerts to receive an email notification for product-related activity.</p>
 <hr class="divider">
 <div id="step-1" *ngIf="step===1">
     <p class="info-text">Details <span class="step-text"><em>Step 1 of 4</em></span></p>
@@ -361,9 +362,9 @@
                </div>
               </div>
             </div>
-            <button class="btn btn-outline-dark next-button" (click)="cancel()" type="button">Cancel</button>
-            <button class="btn btn-primary next-button" type="submit">Submit</button>
             <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="button">Back</button>
+            <button class="btn btn-primary next-button" type="submit">{{alert.name ? "Save" : "Submit"}}</button>
+            <button class="btn btn-outline-dark next-button" (click)="cancel()" type="button">Cancel</button>
         </form>
     </div>
 </div>

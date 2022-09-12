@@ -131,6 +131,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsometric = false;
   quantityEventData;
   canRotate = true;
+  showRenameCurrentDrawingForm = false;
 
   filterAndViewsPanelTitleText: string;
 
@@ -628,6 +629,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
+
+    this.annotationsFacade.showRenameCurrentDrawingForm$.pipe(takeUntil(this.unsubscribe)).subscribe((showRenameDrawingWindow) => {
+      this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
+    });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -775,6 +780,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (command.command === COMMAND.openLayerSelector) {
       this.openLayerSelector();
+      return;
+    }
+
+    if (command.command === COMMAND.renameCurrentDrawing) {
+      this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
 
