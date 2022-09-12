@@ -123,5 +123,6 @@ export enum COMMAND {
   nextSelectedDrawing = 'nextSelectedDrawing',
   openStyleSelector = 'openStyleSelector',
   openLayerSelector = 'openLayerSelector',
-  updateAnnotationProperties = 'updateAnnotationProperties',
+  updateAnnotationProperties = "updateAnnotationProperties",
+  renameCurrentDrawing = 'renameCurrentDrawing',
 }

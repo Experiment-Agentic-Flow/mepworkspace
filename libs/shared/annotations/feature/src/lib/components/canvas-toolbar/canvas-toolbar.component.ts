@@ -44,6 +44,7 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() disabled = false;
   @Input() isAutoCountResultsEnabled: boolean;
   @Input() isDebugToolsEnabled: boolean;
+  @Input() isRenameDrawingEnabled: boolean;
   @Input() styles: any;
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();

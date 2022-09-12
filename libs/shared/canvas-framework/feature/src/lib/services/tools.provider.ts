@@ -586,6 +586,21 @@ export class ToolsProvider {
     };
   }
 
+  get renameCurrentDrawing() {
+    return {
+      id: 'canvasRenameCurrentDrawing',
+      type: TOOL_TYPE.drawing,
+      command: COMMAND.renameCurrentDrawing,
+      category: TOOL_CATEGORY.drawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.renameDrawing'),
+      svgIcon: this.assetPath('rename-drawing.svg'),
+      enabled: true,
+      active: false,
+      state: false
+    };
+  }
+
   get debugTool() {
     return {
       id: 'canvasToolDebugTool',
