@@ -17,26 +17,17 @@
   }
 }
 
-.solutions-container {
-  height: 95%;
-}
-
 .qc-solution-list {
   margin: 19px 6px 16px 17px;
-  min-width: 384px;
-  min-height: 630px;
+  min-width: 305px;
+  min-height: 580px;
 }
 
 .qc-solution-details {
   margin: 19px 17px 16px 6px;
-  min-width: 334px;
-  min-height: 630px;
+  min-width: 355px;
+  min-height: 580px;
 }
-
-.buttons-container {
-  height: 5%;
-}
-
 
 ::ng-deep.selector-buttons {
   padding-bottom: 22px;
