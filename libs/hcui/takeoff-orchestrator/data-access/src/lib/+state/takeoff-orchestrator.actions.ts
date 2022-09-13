@@ -16,7 +16,7 @@ export const takeoffCreated = createAction(
 export const takeoffError = createAction(
   '[TakeoffOrchestrator] Takeoff Error',
   props<{
-    takeoffErrorInformation: { descriptionNotUniqueError?: boolean };
+    takeoffErrorInformation: { descriptionNotUniqueError?: boolean, errorMessage?: string };
   }>()
 );
 

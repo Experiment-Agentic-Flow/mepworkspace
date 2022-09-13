@@ -95,7 +95,7 @@ export class TakeoffOrchestratorEffects {
             }),
             catchError((error) => {
               this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-              return of(TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: error }));
+              return of(TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: {descriptionNotUniqueError: false, errorMessage: error} }));
             })
           ))
       )
