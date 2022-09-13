@@ -75,7 +75,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
         this.assemblyItems = items;
-        this.assemblyName = this.assemblyName || (assembly?.assetName || assembly?.assemblyDescription);
+        this.assemblyName = this.assemblyName || assembly?.assetName;
         this.isAssemblyValid = this.isValidAssembly();
       });
   }

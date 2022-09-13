@@ -219,6 +219,7 @@ describe('Assemblies Reducer', () => {
       modifiedDate: new Date(),
       modifiedBy: 'somebody',
       path: 'path',
+      assetName:'name',
     };
     initialState.assemblyItems = [
       {
