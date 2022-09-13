@@ -1,4 +1,3 @@
-import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Assembly, AssemblyFolder, AssemblyItemDomain, FolderStatusMode, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 

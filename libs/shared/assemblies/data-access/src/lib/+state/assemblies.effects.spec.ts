@@ -4,7 +4,7 @@ import { fakeAsync, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Assembly, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -384,16 +384,13 @@ describe('AssembliesEffects', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
       const serviceSpy = spyOn(serviceStub, 'addItem').and.returnValue(of(true));
-      const item: AssemblyItem = {
+      const item: TopazItemDomain = {
         itemDescription: 'Item description 1',
         size: '1/2',
         id: '122',
-        base: 'Cnt',
-        quantity: 5,
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
-        topazId: '122topazId',
       };
 
       actions$ = hot('-a', {
@@ -415,16 +412,13 @@ describe('AssembliesEffects', () => {
 
       const folderServiceResponse = cold('#', null, errorResponse);
       const serviceSpy = spyOn(serviceStub, 'addItem').and.returnValue(folderServiceResponse);
-      const item: AssemblyItem = {
+      const item: TopazItemDomain = {
         itemDescription: 'Item description 1',
         size: '1/2',
         id: '122',
-        base: 'Cnt',
-        quantity: 5,
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
-        topazId: '122topazId',
       };
       actions$ = hot('-a', {
         a: AssembliesActions.addAssemblyItem({ item }),
