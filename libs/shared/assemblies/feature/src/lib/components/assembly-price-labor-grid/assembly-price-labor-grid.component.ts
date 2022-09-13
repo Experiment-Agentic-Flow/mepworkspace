@@ -2,7 +2,7 @@ import { takeUntil } from 'rxjs/operators';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyItem, AssemblyItemDomain, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItemDomain, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
 import { createScrollOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { filter } from 'rxjs/operators';
 import { AssemblyPriceLaborGridColumnDefinition } from './configuration/assembly-price-labor-grid-column-definition';

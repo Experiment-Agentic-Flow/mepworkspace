@@ -1,4 +1,5 @@
-import { Assembly, AssemblyFolder, AssemblyItem, AssemblyItemDomain, FolderStatusMode, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
+import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Assembly, AssemblyFolder, AssemblyItemDomain, FolderStatusMode, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -130,10 +131,14 @@ const assembliesReducer = createReducer(
       assemblyItems: assemblyItemsWithoutDeleted,
     };
   }),
-  on(AssembliesActions.addTopazItemDomain, (state, action) => ({
-    ...state,
-    topazItems: [action.topazItem, ...state.topazItems],
-  })),
+  on(AssembliesActions.addTopazItemDomain, (state, action) => {
+    const allTopazItems: TopazItemDomain[] = [action.topazItem, ...state.topazItems];
+    const uniqueTopazItems = [...new Map(allTopazItems.map((item) => [item.id, item])).values()];
+    return {
+      ...state,
+      topazItems: [...uniqueTopazItems],
+    };
+  }),
   on(AssembliesActions.addAssemblyItemDomain, (state, action) => ({
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],

@@ -1,4 +1,4 @@
-import { Assembly, AssemblyFolder, AssemblyItem, AssemblyItemDomain, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItemDomain, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadFolders = createAction('[Assemblies] Load Folders', props<{ parentFolderId: string }>());
@@ -29,10 +29,7 @@ export const createFolderStructure = createAction('[Assemblies] CreateFolderStru
 export const createFolderStructureSuccess = createAction('[Assemblies] CreateFolderStructureSuccess');
 
 export const addAssemblyItem = createAction('[Assemblies] AddAssemblyItem', props<{ item: TopazItemDomain }>());
-export const addAssemblyItemSuccess = createAction(
-  '[Assemblies] AddAssemblyItemSuccess',
-  props<{ assemblyItem: AssemblyItem }>()
-);
+
 export const addAssemblyItemIn3DSuccess = createAction(
   '[Assemblies] AddAssemblyItemIn3DSuccess'
 );

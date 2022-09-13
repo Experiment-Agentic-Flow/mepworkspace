@@ -31,8 +31,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.unloadFolders({ parentFolderId }));
   }
 
-  addAssemblyItem(assemblyItem: TopazItemDomain) {
-    this.store.dispatch(AssembliesActions.addAssemblyItem({ item: assemblyItem }));
+  addAssemblyItem(item: TopazItemDomain) {
+    this.store.dispatch(AssembliesActions.addAssemblyItem({ item: item }));
   }
 
   deleteAssemblyItem(id: string) {
