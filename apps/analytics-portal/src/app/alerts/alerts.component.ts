@@ -27,6 +27,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
   public selectedItem: AlertViewModel = null;
   public hasItems = false;
   public isCreating = false;
+  public editing = false;
   public subscriptions: Subscription[] = [];
 
   constructor(public stateService: StateService,
@@ -98,6 +99,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
   }
 
   public editAlert() {
+    this.editing = true;
     this.isCreating = true;
   }
 
@@ -111,13 +113,15 @@ export class AlertsComponent implements OnInit, OnDestroy {
   }
 
   disableEditorComponent(alert: AlertViewModel){
+    let successMsg = 'Alert successfully created!';
+    if(this.editing) {
+      successMsg = 'Alert changes saved!';
+    }
     this.isCreating = false;
+    this.editing = false;
     this.selectedItem = alert;
     if (alert !== null){
-      const alerts = this.stateService.alerts;
-      alerts.push(alert);
-      this.stateService.setAlerts(alerts);
-      this.toastService.success('Alert successfully created!');
+      this.toastService.success(successMsg);
     }
   }
 }

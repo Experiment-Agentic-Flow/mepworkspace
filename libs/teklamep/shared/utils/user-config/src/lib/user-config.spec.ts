@@ -136,7 +136,7 @@ describe('UserConfig', () => {
         featureFlags,
         commonProperties,
         inputObjectName,
-        isDisciplineGiven, 
+        isDisciplineGiven,
         isShapeGiven,
         isEditMode,
         consent,
@@ -284,6 +284,14 @@ describe('UserConfig', () => {
       const params = new URL(`http://test.com/?editmode=${editMode}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.IsEditMode).toEqual(expectedEditMode);
+    });
+
+  using
+    .cases(['true', true], ['false', false], ['', false])
+    .it('Set clearCache mode from URL', (clearCache, expectedClearCache) => {
+      const params = new URL(`http://test.com/?clearcache=${clearCache}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.ClearCache).toEqual(expectedClearCache);
     });
 
   it('resetEditTrimbleId', () => {
