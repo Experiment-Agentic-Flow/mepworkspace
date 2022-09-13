@@ -9,17 +9,21 @@ import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ISignalRHub, SIGNALR_DISCONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr-core';
 import { createAction } from '@ngrx/store';
-import { hot } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
-  let orchestratorActions$: ReplaySubject<any>;
 
   beforeEach(() => {
-    orchestratorActions$ = new ReplaySubject(1);
+    const takeoffOrchestratorServiceStub = MockService(TakeoffOrchestratorService, {
+      createLineItemsAnotations() {
+        return EMPTY;
+      },
+    }) 
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -28,6 +32,7 @@ describe('TakeoffOrchestratorEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore({}),
         { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
       ],
     });
   });
@@ -220,21 +225,20 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateId: 'estimateId',
         annotations: [],
       };
-      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(of(<any>{}));
 
-      orchestratorActions$.next(
-        TakeoffOrchestratorActions.saveTakeoff({
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.saveTakeoff({
           lineItems: lineItems,
           annotationGroup: annotation as AnnotationGroup,
         })
-      );
+      });
+
+      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(of(<any>{}));
+
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
-      const emits = [];
-      effect.saveTakeoff$.subscribe((x) => emits.push(x));
-
-      expect(emits.length).toEqual(0);
+      expect(effect.saveTakeoff$).toBeObservable(cold(''));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -246,26 +250,29 @@ describe('TakeoffOrchestratorEffects', () => {
         annotations: [],
       };
 
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.saveTakeoff({
+          lineItems: lineItems,
+          annotationGroup: annotation as AnnotationGroup,
+        })
+      });
+
       const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'error');
 
-      const errorMessage = { message: 'Server error' };
+      const errorMessage = <any>{ message: 'Server error' };
       spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(throwError(errorMessage));
 
-
-      orchestratorActions$.next(
-        TakeoffOrchestratorActions.saveTakeoff({
-          lineItems: lineItems,
-          annotationGroup: annotation as AnnotationGroup,
-        })
-      );
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
-      const emits = [];
-      effect.saveTakeoff$.subscribe((x) => emits.push(x));
-
-      expect(emits[0]).toEqual(TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: null }));
+      expect(effect.saveTakeoff$).toBeObservable(
+        hot('a',
+          {
+            a: TakeoffOrchestratorActions.takeoffError(
+              { takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: errorMessage } })
+          })
+      );
       expect(createToastSpy).toHaveBeenCalled();
     });
   });
