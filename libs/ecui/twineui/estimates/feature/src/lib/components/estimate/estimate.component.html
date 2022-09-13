@@ -194,7 +194,8 @@
             <!-- [commandExecuter]="commandExecuter" -->
             <twine-spreadsheet
             #spreadsheet
-            [customEditors]="customEditors"
+            [customUnitEditor]="customUnitEditor"
+            [customAutoCompleteEditor]="customAutoCompleteEditor"
             [viewState]="viewState"
             (gridSelectionChanged)="spreadSheetSelectionChanged()"
             (commandExecuted)="spreadSheetSelectionChanged()"

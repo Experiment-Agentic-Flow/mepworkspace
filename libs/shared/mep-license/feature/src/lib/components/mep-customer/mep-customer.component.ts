@@ -1,54 +1,52 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { takeWhile, filter, first } from 'rxjs/operators';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 import cloneDeep from 'lodash/cloneDeep';
+import { Subject } from 'rxjs';
+import { filter, first, takeUntil } from 'rxjs/operators';
 
 @Component({
-  selector: 'mep-mep-customer',
+  selector: 'mep-customer',
   templateUrl: './mep-customer.component.html',
   styleUrls: ['./mep-customer.component.scss'],
 })
 export class MepCustomerComponent implements OnInit, OnDestroy {
-  alive = true;
   selectedCustomer: Customer;
   customers: Customer[];
   customers$ = this.customerFacade.allCustomer$;
+  trimbleLicense: TrimbleLicense;
   selectedCustomer$ = this.customerFacade.selectedCustomer$;
   previousCustomer: Customer;
   showBusy = false;
-
   mousedownEvent = new Event('mousedown');
+  unsubscribe$ = new Subject();
 
   constructor(private customerFacade: CustomerFacade, private licenseFacade: LicenseFacade) {
     this.onValueChanged = this.onValueChanged.bind(this);
 
     this.customerFacade.allCustomer$
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntil(this.unsubscribe$),
         filter((x) => x.length > 0),
         first()
       )
       .subscribe((data) => {
-        this.customers =  cloneDeep(data);
+        this.customers = cloneDeep(data);
+
+        this.customers = this.customers.sort((a, b) =>
+          a.accountName.toLowerCase().trim() > b.accountName.toLowerCase().trim() ? 1 : -1
+        );
+        if (!this.selectedCustomer) {
+          this.selectedCustomer = this.customers[0];
+        }
       });
 
     this.customerFacade.selectedCustomer$
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((currentCustomer) => (this.previousCustomer = currentCustomer));
   }
 
-  ngOnInit() {
-    if (this.customers) {
-      this.customers = this.customers.sort((a, b) =>
-        a.accountName.toLowerCase().trim() > b.accountName.toLowerCase().trim() ? 1 : -1
-      );
-
-      if (!this.selectedCustomer) {
-        this.selectedCustomer = this.customers[0];
-      }
-    }
-  }
+  ngOnInit() {}
 
   onValueChanged(e) {
     this.selectedCustomer = e;
@@ -62,7 +60,13 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
 
   onCompanySelectionFormSubmit(e) {
     if (this.previousCustomer != null && this.previousCustomer.accountId === this.selectedCustomer.accountId) {
-      this.licenseFacade.sameCustomerSelection();
+      this.licenseFacade.license$.pipe(takeUntil(this.unsubscribe$)).subscribe((license) => {
+        if (license == null) {
+          this.licenseFacade.newCustomerSelection(this.selectedCustomer);
+        } else {
+          this.licenseFacade.sameCustomerSelection();
+        }
+      });
     } else {
       this.showBusy = true;
       this.licenseFacade.newCustomerSelection(this.selectedCustomer);
@@ -70,6 +74,6 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.alive = false;
+    this.unsubscribe$.next();
   }
 }
