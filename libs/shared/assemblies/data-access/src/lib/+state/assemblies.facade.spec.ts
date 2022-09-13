@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
-import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyItemDomain,
+  FolderStatusMode,
+  TopazItemDomain,
+} from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -17,6 +23,7 @@ describe('AssembliesFacade', () => {
     selectedAssembly: undefined,
     error: null,
     saveFolderStatus: null,
+    topazItems: [],
   };
   const router: Router = {
     navigate: () => {},
@@ -122,16 +129,13 @@ describe('AssembliesFacade', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(AssembliesFacade);
-    const assemblyItem: AssemblyItem = {
+    const assemblyItem: TopazItemDomain = {
       itemDescription: 'Item description 1',
       size: '1/2',
-      base: 'Cnt',
-      quantity: 5,
       price: 250,
       labor: 12,
       priceLaborUnit: 10,
       id: '11',
-      topazId: '11topazId',
     };
 
     subject.addAssemblyItem(assemblyItem);
@@ -286,16 +290,43 @@ describe('AssembliesFacade', () => {
     });
   });
 
-  describe('addAssemblyItemSuccess', () => {
-    it('should dispatch an action to add assembly item success', () => {
+  describe('addTopazItemDomain', () => {
+    it('should dispatch an action to add a topazItemDomain ', () => {
       const storeMock = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(AssembliesFacade);
 
-      const assemblyItem = { id: 'test' } as AssemblyItem;
-      subject.addAssemblyItemSuccess(assemblyItem);
+      const topazItemDomain: TopazItemDomain = {
+        id: '1',
+        itemDescription: 'description',
+        size: '12',
+        price: 10,
+        labor: 1,
+        priceLaborUnit: 1,
+      };
+      subject.addTopazItemDomain(topazItemDomain);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addAssemblyItemSuccess({assemblyItem}));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addTopazItemDomain({ topazItem: topazItemDomain }));
+    });
+  });
+
+  describe('addAssemblyItemDomain', () => {
+    it('should dispatch an action to add a assemblyItemDomain ', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const assemblyItemDomain: AssemblyItemDomain = {
+        id: '1',
+        topazId: '12',
+        quantity: 1,
+        base: 'Count',
+      };
+      subject.addAssemblyItemDomain(assemblyItemDomain);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssembliesActions.addAssemblyItemDomain({ assemblyItem: assemblyItemDomain })
+      );
     });
   });
 });
