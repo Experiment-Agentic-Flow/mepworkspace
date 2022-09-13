@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ContentProvidersStateService } from './content-providers-state.service';
 
 describe('ContentProvidersStateService', () => {

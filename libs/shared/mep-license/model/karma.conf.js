@@ -11,7 +11,7 @@ module.exports = function (config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../../../testreports/shared-mep-license-model',
-      outputFile: 'shared-mep-license-model.xml'
+      outputFile: 'shared-mep-license-model.xml',
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
