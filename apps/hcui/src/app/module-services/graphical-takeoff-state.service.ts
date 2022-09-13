@@ -6,7 +6,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { map, takeWhile } from 'rxjs/operators';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
