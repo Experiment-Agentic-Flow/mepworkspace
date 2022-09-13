@@ -14,7 +14,7 @@ import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 export enum ButtonTypes {
   None = "None",
   Primary = "Primary", 
-  Dropdown = "DropDown"
+  Dropdown = "Dropdown"
 }
 
 @Component({
@@ -69,7 +69,7 @@ export class TableComponent implements OnInit {
     if (Array.isArray(columnInfos)) {
       this.columnInfos = columnInfos;
       if (this.initialSortFieldName)
-        this.initializeSortHeader();
+        this.initializeSortHeader(true);
       if (this.textInputFieldName)
         this.initializeTextInputRows();
     }
@@ -381,10 +381,10 @@ export class TableComponent implements OnInit {
     return cursor;
   }
 
-  initializeSortHeader() {
+  initializeSortHeader(reSort = false) {
     if (this._rowCollection && this.columnInfos && this.initialSortFieldName) {
       let columnInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.initialSortFieldName);
-      if (columnInfo) {
+      if (columnInfo && reSort) {
         this.columnHeadersLogic.addSort(columnInfo.fieldName, columnInfo.dataType);
         this.columnHeadersLogic.sortRows();
       }

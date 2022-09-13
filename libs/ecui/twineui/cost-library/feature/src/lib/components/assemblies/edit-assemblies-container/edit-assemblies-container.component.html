@@ -12,7 +12,7 @@
             buttonText="{{ tl('costLibrary.createAssembly.addMemberButtonText') }}"
             [columnInfos]="membersColumnInfos"
             [rowCollection]="assemblyMembers"
-            buttonType="Primary"
+            buttonType="Dropdown"
             [addOptions]="memberTypeTextMap"
             [isDisableButton]="isDisableButton || isVariableAddDisabled"
             (newEntryEvent)="addNewAssemblyMember($event)"
@@ -29,6 +29,7 @@
             [showDragVertIcon]="true"
             showRowNumberColumn="true"
             [getIconInfo]="formulaMemberIconInfo"
+            [notSortable]="true"               
           ></twineworkspace-table>
         </div>
       </div>
@@ -43,7 +44,7 @@
             [columnInfos]="variablesColumnInfos"
             [rowCollection]="assemblyVariables"
             [isDisableButton]="isDisableButton || isVariableAddDisabled"
-            buttonType="DropDown"
+            buttonType="Primary"
             [selectedRow]="selectedVariableRow"
             (newEntryEvent)="addNewVariable()"
             (rowClick)="onVariableRowClick($event)"
@@ -57,6 +58,7 @@
             [iconSize]="'120px'"
             [showDragVertIcon]="true"
             showRowNumberColumn="true"
+            [notSortable]="true"               
           >
             <!-- 
             buttonType="1"

@@ -11,7 +11,7 @@ import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
-import { SortingColumnHeadersLogic } from "@hcworkspace/ecui/ui-common";
+//import { SortingColumnHeadersLogic } from "@hcworkspace/ecui/ui-common";
 import { DropdownItem } from "@hcworkspace/ecui/ui-common";
 import { MoreKeys } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper } from "@hcworkspace/ecui/utils-common";
@@ -523,7 +523,8 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
     let index = this.formula.variables.indexOf(variable);
     this.formula.variables.remove(this.deleteDefinedVariable);
-    this.variablesColumnHeadersLogic.rows = this.formula.variables;
+    //this.variablesColumnHeadersLogic.rows = this.formula.variables;
+    this.formula.variables = [...this.formula.variables];
     if (this.formula.variables.length === 0) {
       this.selectedVariable = undefined;
       this.showEditVariablePanel = false;
