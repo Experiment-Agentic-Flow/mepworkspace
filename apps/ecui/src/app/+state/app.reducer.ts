@@ -3,7 +3,7 @@ import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import { AppAction, AppActionTypes } from './app.actions';
 import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license/data-access';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/ecui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';

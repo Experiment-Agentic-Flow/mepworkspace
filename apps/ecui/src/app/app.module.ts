@@ -106,8 +106,8 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DataPersistence } from '@nrwl/angular';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/mep-license/feature';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { loggerConfig } from './module-configs/logger.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
@@ -354,8 +354,8 @@ const env = browserWindow['__environment'] || {};
     WjInputModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
     EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
-    SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
-    SharedMepLicenseV3FeatureModule,
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseFeatureModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
