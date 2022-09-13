@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -20,7 +20,7 @@ export const environment: IEnvironment = {
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
   copyJobOrchestratorURI: 'https://services.trimbleplatform.com/copyjoborchestrators',
-  
+
   licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
   estimateDataURI: 'https://services.trimbleplatform.com/estimatedata/estimate',
   estimateURI: 'https://services.trimbleplatform.com/estimates/estimate',

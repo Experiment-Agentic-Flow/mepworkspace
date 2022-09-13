@@ -20,7 +20,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { WbsComponent } from 'libs/ecui/twineui/work-breakdown-structures/feature/src/lib/containers/wbs/wbs.component';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
@@ -158,7 +158,7 @@ describe('SystemlevelTablesComponent', () => {
         BsConfirmModalComponent,
         TextInputErrorComponent,
         PrimaryButtonComponent,
-        
+
       ],
       imports: [
         RouterTestingModule,
@@ -171,7 +171,7 @@ describe('SystemlevelTablesComponent', () => {
         RouterTestingModule.withRoutes([
           { path: 'libraries/wbs/wbsType', component: WbsComponent }
         ])
-        
+
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -189,7 +189,7 @@ describe('SystemlevelTablesComponent', () => {
     costLibraryService = TestBed.inject(CostLibraryService);
     showCalled = false;
     initCalled = false;
-  
+
     // let route = new ActivatedRoute();
     // route.snapshot.url.last().path = 'wbsType';
     fixture.detectChanges();
@@ -228,7 +228,7 @@ describe('SystemlevelTablesComponent', () => {
     helper.mustHaveIds(['grid-icon-button']);
   });
 
-  it('showDeleteConfirmModalData', () => { 
+  it('showDeleteConfirmModalData', () => {
 
     component.wbsTypeDeleteConfirmModal = undefined;
     component.showDeleteConfirmModalData();
@@ -238,7 +238,7 @@ describe('SystemlevelTablesComponent', () => {
     component.wbsTypeDeleteConfirmModal = new BsConfirmModalComponent();
     component.showDeleteConfirmModalData();
     expect(component.wbsTypeDeleteConfirmModal.validatorBlur({value: 'new'})).toBeTruthy();
-    
+
     component.wbsTypeDeleteConfirmModal.show = showStub;
     component.wbsTypeDeleteConfirmModal.init = initStub;
     component.showDeleteConfirmModalData();
