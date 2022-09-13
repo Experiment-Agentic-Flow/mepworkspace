@@ -1,4 +1,4 @@
-import { CreateOrderLineViewModel } from "./create-order-line-view-model";
+import { CreateOrderLineViewModel } from "./create-order-line-view.model";
 
 export interface CreateOrdersRequest {
     projectId: string;
