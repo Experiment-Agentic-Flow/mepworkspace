@@ -2,7 +2,7 @@
   <div
     id="{{ id }}_chip"
     class="colored-chip"
-    style="color:{{ color }}; background-color:{{ backgroundColor }}; border-color:{{ setupBorderColor() }};"
+    style="color:{{ color }}; background-color:{{ backgroundColor }}; border-color:{{ borderColor || backgroundColor }};"
   >
     <div id="chipText" class="chip-text text-truncate">
       {{ text }}
