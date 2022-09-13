@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
 import { SharedAssembliesModelModule } from '@hcworkspace/shared/assemblies/model';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -48,7 +47,6 @@ import { QuantityCellTemplateComponent } from './components/assembly-details-gri
     SharedContentSearchFeatureModule,
     DxToolbarModule,
     AngularSvgIconModule,
-    HcuiContentProvidersFeatureModule,
     FlexLayoutModule,
     DxTooltipModule
   ],

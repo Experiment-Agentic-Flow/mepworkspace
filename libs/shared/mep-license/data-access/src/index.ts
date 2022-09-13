@@ -1,19 +1,11 @@
+export * as CustomerActions from './lib/+state/customer/customer.actions';
+export * from './lib/+state/customer/customer.facade';
+export * from './lib/+state/customer/customer.reducer';
+export * as LicenseActions from './lib/+state/license/license.actions';
+export * from './lib/+state/license/license.facade';
+export * from './lib/+state/license/license.reducer';
+export * from './lib/+state/license/license.selectors';
+export * from './lib/config/mep-license.config';
+export * from './lib/services/license.service';
 export * from './lib/shared-mep-license-data-access.module';
 
-export * from './lib/config/mep-license.config';
-export * from './lib/config/mep-license-config-service'
-
-export * from './lib/services/rest-license.service';
-
-
-export * from './lib/+state/customer.actions';
-export * from './lib/+state/customer.effects';
-export * from './lib/+state/customer.facade';
-export * from './lib/+state/customer.reducer';
-export * from './lib/+state/customer.selectors';
-
-export * from './lib/+state/license.actions';
-export * from './lib/+state/license.effects';
-export * from './lib/+state/license.facade';
-export * from './lib/+state/license.reducer';
-export * from './lib/+state/license.selectors';

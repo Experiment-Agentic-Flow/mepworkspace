@@ -15,5 +15,5 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "../model/src/lib/customer.model.ts", "../model/src/lib/license.model.ts"]
 }
