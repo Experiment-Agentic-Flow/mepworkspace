@@ -8,7 +8,6 @@ import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class DistributorManagementFeatureStateService extends StateService {
-  isRecommendDistributorsEnabled$: Observable<boolean>;
   companyName$: Observable<string>;
 
   requestSupplierFromAddress: string;
@@ -22,7 +21,6 @@ export class DistributorManagementFeatureStateService extends StateService {
   constructor(licenseFacade: LicenseFacade, customerFacade: CustomerFacade) {
     super();
 
-    this.isRecommendDistributorsEnabled$ = licenseFacade.featureRecommendDistributor$;
     this.companyName$ = customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 
     this.requestSupplierFromAddress = environment.requestSupplierFromAddress;

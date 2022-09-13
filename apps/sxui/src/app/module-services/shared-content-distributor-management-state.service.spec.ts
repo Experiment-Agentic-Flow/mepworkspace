@@ -13,12 +13,4 @@ describe('SharedContentDistributorManagementStateService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should disable "recommend distributors" functionality', () => {
-    const subject = TestBed.inject(SharedContentDistributorManagementStateService);
-    const emits = [];
-
-    subject.isRecommendDistributorsEnabled$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toBeFalsy();
-  });
 });
