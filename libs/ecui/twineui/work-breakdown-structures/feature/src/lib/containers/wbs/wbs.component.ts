@@ -29,7 +29,7 @@ import {
 import { FieldUtils, FileHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from "@hcworkspace/ecui/estimates/feature";
 import { Key } from 'ts-key-enum';
-import { LicenseFacade } from "@hcworkspace/shared/mep-license-v3/data-access";
+import { LicenseFacade } from "@hcworkspace/shared/mep-license/data-access";
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
@@ -67,7 +67,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   @ViewChild('wbsImportPopup') wbsImportPopup: ImportPopupComponent;
 
   private _wbsTypeId: string;
-  @Input() 
+  @Input()
   set wbsTypeId(id: string) {
     this._wbsTypeId = id;
     this.initWbsItems();
@@ -110,13 +110,13 @@ export class WbsComponent implements OnInit, OnDestroy {
   get nameCssColClass(): string {
     if (this.showUnits && this.showKeyQuantityTypes)
       return "col-4";
-      
+
     if (this.showUnits && ! this.showKeyQuantityTypes)
       return "col-6";
-    
+
     if ( ! this.showUnits && this.showKeyQuantityTypes)
       return "col-5";
-  
+
     return "col-7";
   }
 
@@ -127,7 +127,7 @@ export class WbsComponent implements OnInit, OnDestroy {
           if (flagLoaded && data != undefined) {
             this.featureKeyQtyTypes = data.Twine_KeyQuantities;
             this.featureWbsQtyAndUnit = data.Twine_WBSQuantities;
-            
+
             this.showUnits = this.featureWbsQtyAndUnit;
             this.showKeyQuantityTypes = this.featureKeyQtyTypes && this.keyQuantityTypes.length > 0
           }
@@ -199,7 +199,7 @@ export class WbsComponent implements OnInit, OnDestroy {
         }
       });
     }
-   
+
     this.systemWbsesFacade.getUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(updatedWbsType => {
       if (this.wbsHierarchy && updatedWbsType) {
         if (this.wbsHierarchy.id === updatedWbsType.id) {
@@ -433,7 +433,7 @@ export class WbsComponent implements OnInit, OnDestroy {
       const intervalId = window.setInterval(() => {
         --maxWaitLoops;
         if (maxWaitLoops <= 0 || ! this.waitingForService()) {
-          window.clearInterval(intervalId);    
+          window.clearInterval(intervalId);
           this.exitPanel();
         }
       }, millisecondDelay);

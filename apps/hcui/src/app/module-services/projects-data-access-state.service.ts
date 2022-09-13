@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
-import { ProjectsStateService } from '@hcworkspace/shared/projects/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { ProjectsStateService } from '@hcworkspace/shared/projects/data-access';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ProjectsDataAccessStateService extends ProjectsStateService {

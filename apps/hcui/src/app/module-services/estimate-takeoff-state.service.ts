@@ -1,28 +1,28 @@
 import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
-import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { Injectable, OnDestroy } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map, takeWhile, filter } from 'rxjs/operators';
-import {
-  ContentProvider,
-  DiscriminatorIndustry,
-  PhysicalDrawing,
-  WbsNode,
-  WorkBreakdownTree,
-} from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
+import { Injectable, OnDestroy } from '@angular/core';
+import {
+    ContentProvider,
+    DiscriminatorIndustry,
+    PhysicalDrawing,
+    WbsNode,
+    WorkBreakdownTree
+} from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { ContentViewTypeService } from '../services/content-view-type.service';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { combineLatest, Observable } from 'rxjs';
+import { filter, map, takeWhile } from 'rxjs/operators';
+import { ContentViewTypeService } from '../services/content-view-type.service';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({ providedIn: 'root' })
