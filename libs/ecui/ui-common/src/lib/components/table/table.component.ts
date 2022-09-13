@@ -35,6 +35,7 @@ export class TableComponent implements OnInit {
   @Input() primaryButtonHeight = '40px';
   @Input() dropdownButtonHeight = '40px';
   @Input() moreMenuItems: DropdownItem[] = [];
+  @Input() moreMenuAsToolbarButtons = false;
   @Input() customGetFieldValue: (dataItem: object, fieldName: string) => any;
   @Input() leftIcon: string;
   @Input() emptyTableTitle: string;
@@ -45,7 +46,7 @@ export class TableComponent implements OnInit {
   @Input() showDragVertIcon = false;
   @Input() getIconInfo: (args: any) => { iconName: string; iconColor: string; };
   @Input() notSortable = false; // if true, this will prevent focusing or sorting of the header
-
+  @Input() notDraggable = false; // if true, this will prevent notDraggable
   @Input() showRowToggleColumn: boolean;
   @Input() rowToggleColumnName = "";
   @Input() getRowToggleInfo: (args: any) => { hideToggle: boolean; disableToggle: boolean; state: boolean; };
@@ -303,7 +304,27 @@ export class TableComponent implements OnInit {
     this.rowClick.emit(row);
   }
 
+  moreMenuItemIsDisabled(key: string) {
+    let disabled = false;
+    if (this.moreMenuItems) {
+      // catch case where we have toolbar buttons and ther eis no selected row
+      if (this.moreMenuAsToolbarButtons && !this._selectedRow)
+        disabled = true;
+      else {
+        let item = this.moreMenuItems.firstOrDefault(mmi => mmi.key == key);
+        if (item)
+          disabled = item.disabled;
+      }
+    }
+    
+    return disabled;
+  }
+
   onMoreMenu(menuItem: string, row: Object | undefined) {
+    if (this.moreMenuItemIsDisabled(menuItem))
+      return;
+    
+
     if (menuItem === MoreKeys.Delete) {
       this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
     }
@@ -350,7 +371,7 @@ export class TableComponent implements OnInit {
   }
 
   isDraggable(rowIndex: number): boolean {
-    if ( ! this._rowCollection || rowIndex >= this._rowCollection.length)
+    if (this.notDraggable || ! this._rowCollection || rowIndex >= this._rowCollection.length)
       return false;
       
     if (this.getRowDragDropInfo) {
@@ -371,6 +392,9 @@ export class TableComponent implements OnInit {
   }
 
   getDragCursor(rowIndex: number): string {
+    if (this.notDraggable)
+      return ""; 
+
     let cursor = "move"
     if (this.getRowDragDropInfo) {
       const data = this.getRowDragDropInfo(rowIndex);
