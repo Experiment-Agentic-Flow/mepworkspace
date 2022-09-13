@@ -9,6 +9,13 @@
         <!-- Title -->
         <div id="section-title" class="section-title">{{ tableTitle | uppercase }}</div>
         <!-- Action buttons -->
+        <div *ngIf="moreMenuAsToolbarButtons && moreMenuItems?.length" id="add-primary-button" class="section-action btn-group">
+          <icon-button *ngFor="let item of moreMenuItems" 
+              [fontIcon]="item.fontIcon" [icon]="item.icon" [id]="'moreMenuButton_' + item.text" [title]="item.text" [disabled]="moreMenuItemIsDisabled(item.key)"
+              (onButton)="onMoreMenu(item.key)" >
+          </icon-button>
+        </div>
+
         <div *ngIf="isPrimaryButton" id="add-primary-button" class="section-action btn-group">
           <primary-button
             id="add-button"
