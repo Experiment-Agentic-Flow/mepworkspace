@@ -1,17 +1,17 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { librariesRoutes } from '@hcworkspace/ecui/cost-library/feature';
-import { estimatingRoutes } from '@hcworkspace/ecui/estimates/feature';
-import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
+import { librariesRoutes } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { estimatingRoutes } from '@hcworkspace/ecui/shared/estimates/feature';
+import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 // For development experimentation.
 import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
-import { UnitComponent } from '@hcworkspace/ecui/units/feature';
+import { UnitComponent } from '@hcworkspace/ecui/shared/units/feature';
 import { FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
-import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
-import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature';
+import { projectsRoutes } from '@hcworkspace/ecui/shared/projects/feature';
+import { CostTypeTableComponent } from '@hcworkspace/ecui/shared/cost-types/feature';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,

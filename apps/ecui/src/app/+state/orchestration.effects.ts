@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { EstimatesActionTypes } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimatesActionTypes } from '@hcworkspace/ecui/shared/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
