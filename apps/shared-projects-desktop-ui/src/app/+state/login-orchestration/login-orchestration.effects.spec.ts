@@ -10,8 +10,8 @@ import {
   MepAuthenticateFacade,
   SessionAcquired,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { CustomerFacade, CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license/data-access';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -63,7 +63,7 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(actions$ as TestObservable);
-      expect(routerSpy).toHaveBeenCalledWith(['projects']);
+      expect(routerSpy).toHaveBeenCalledWith(['']);
     });
   });
 

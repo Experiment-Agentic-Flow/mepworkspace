@@ -3,7 +3,7 @@ import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys'
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   CanvasCommand,
@@ -28,6 +28,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isAutoCountResultsEnabled: boolean;
   @Input() isDebugToolsEnabled: boolean;
   @Input() isIsometric: boolean;
+  @Input() isRenameDrawingEnabled: boolean;
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
   orientationClass = 'btn-group';
@@ -105,15 +106,18 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
       this.tools = this.filterTools(this.filter);
     }
 
-    const autoCountTool = this.tools.find((tool) => tool.command === COMMAND.toggleAutoCountResults);
-    if (autoCountTool) {
-      autoCountTool.state = this.isAutoCountResultsEnabled;
-    }
-
-    const debugTool = this.tools.find((tool) => tool.command === COMMAND.toggleDebugTools);
-    if (debugTool) {
-      debugTool.state = this.isDebugToolsEnabled;
-    }
+    this.tools.forEach((tool) => {
+      switch (tool.command) {
+        case COMMAND.toggleAutoCountResults:
+          tool.state = this.isAutoCountResultsEnabled;
+          break;
+        case COMMAND.toggleDebugTools:
+          tool.state = this.isDebugToolsEnabled;
+          break;
+        case COMMAND.renameCurrentDrawing:
+          tool.state = this.isRenameDrawingEnabled;
+      }
+    });
   }
 
   filterTools(filter: TOOL_CATEGORY) {

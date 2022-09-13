@@ -8,7 +8,7 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 
@@ -583,6 +583,21 @@ export class ToolsProvider {
       svgIcon: this.assetPath('drawing_compare.svg'),
       enabled: true,
       active: false,
+    };
+  }
+
+  get renameCurrentDrawing() {
+    return {
+      id: 'canvasRenameCurrentDrawing',
+      type: TOOL_TYPE.drawing,
+      command: COMMAND.renameCurrentDrawing,
+      category: TOOL_CATEGORY.drawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.renameDrawing'),
+      svgIcon: this.assetPath('rename-drawing.svg'),
+      enabled: true,
+      active: false,
+      state: false
     };
   }
 

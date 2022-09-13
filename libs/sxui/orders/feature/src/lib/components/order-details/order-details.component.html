@@ -2,7 +2,7 @@
   <div class="order-details">
     <div fxLayout="row" fxLayoutAlign="space-between center" class="order-details-header-container">
       <h3 id="order-details-header">{{ t('orderDetails') }}</h3>
-      <ng-select
+      <ng-select  *ngIf="!order.isDigital else showStatusAsLabel"
         id="orderStatus"
         class="order-status-select"
         [items]="orderStatuses"
@@ -14,8 +14,12 @@
         [multiple]="false"
         [clearable]="false"
         [searchable]="false"
+        (change)="onStatusChanged($event)"
       >
       </ng-select>
+      <ng-template #showStatusAsLabel>
+        <label class="order-field-value">{{ getStatusTranslation(order.status) }}</label>
+      </ng-template>
     </div>
 
     <div fxLayout="column" fxLayoutGap="13px" class="order-details-content-container">
@@ -60,22 +64,21 @@
           <div id="email-order-to-supplier-text">{{ t('emailOrderToSupplier') }}</div>
         </div>
 
-        <div class="contacts-selector">
-          <label
-            [ngClass]="
-              isEmailToSupplierControl?.value ? 'theme-input-label theme-input-required-asterisk' : 'theme-input-label'
-            "
-            >{{ t('contactEmail') }}</label
-          >
-          <mep-contact-select
-            class="contact-select"
-            [contacts$]="contacts$"
-            [allowMultipleSelection]="true"
-            placeholder="{{ t('contactEmailPlaceholder') }}"
-            (selectedContactsChange)="onSelectedContactsChange($event)"
-            [hideDropdown]="true"
-            ></mep-contact-select>
-        </div>
+      <div class="contacts-selector">
+        <label class="theme-input-label"  [class.theme-input-required-asterisk]="orderForm.get('isEmailToSupplier').value">
+          {{ t('contactEmail') }}
+        </label>
+        
+        <mep-contact-select
+          class="contact-select"
+          [contacts$]="orderContacts$"
+          [allowMultipleSelection]="true"
+          placeholder="{{ t('contactEmailPlaceholder') }}"
+          [selectedContacts]="orderContacts$ | async"
+          (selectedContactsChange)="onSelectedContactsChange($event)"
+          [hideDropdown]="true"
+          [isRequired]="orderForm.get('isEmailToSupplier').value"
+        ></mep-contact-select>
       </div>
     </div>
   </div>
@@ -83,7 +86,9 @@
   <div class="delivery-details" fxLayout="column" fxLayoutGap="13px">
     <h3 id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
     <div>
-      <label class="theme-input-label theme-input-required-asterisk">{{ t('requiredDate') }}</label>
+      <label class="theme-input-label" [class.theme-input-required-asterisk]="order.status !== OrderStatus.Draft">
+        {{ t('requiredDate') }}
+      </label>
       <dx-date-box
         id="requiredDate"
         type="date"
@@ -98,11 +103,19 @@
         [showClearButton]="true"
       >
       </dx-date-box>
+      <label *ngIf="orderForm.get('requiredByDate').errors?.required" class="t-input-error-message">
+        {{ t('requiredByDateWarning') }}
+      </label>
     </div>
 
     <div>
-      <label class="theme-input-label theme-input-required-asterisk">{{ t('shippingAddress') }}</label>
+      <label class="theme-input-label"  [class.theme-input-required-asterisk]="order.status !== OrderStatus.Draft">
+        {{ t('shippingAddress') }}
+      </label>
       <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" />
+      <label *ngIf="orderForm.get('shippingAddress').errors?.whitespace" class="t-input-error-message">
+        {{ t('shippingAddressWarning') }}
+      </label>
     </div>
 
     <div>
@@ -114,7 +127,7 @@
       <div fxLayoutAlign="space-between center">
         <label class="theme-input-label">{{ t('internalNotes') }}</label>
         <label class="theme-input-label">
-          {{ internalNotesControl?.value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
+          {{ orderForm.get('internalNotes').value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
         >
       </div>
 

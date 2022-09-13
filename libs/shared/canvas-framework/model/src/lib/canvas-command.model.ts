@@ -1,4 +1,4 @@
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
 import { CanvasTool } from './canvas-tool';
 
 export interface CanvasCommand {
@@ -122,5 +122,6 @@ export enum COMMAND {
   nextSelectedDrawing = 'nextSelectedDrawing',
   openStyleSelector = 'openStyleSelector',
   openLayerSelector = 'openLayerSelector',
-  updateAnnotationProperties = "updateAnnotationProperties"
+  updateAnnotationProperties = "updateAnnotationProperties",
+  renameCurrentDrawing = 'renameCurrentDrawing',
 }

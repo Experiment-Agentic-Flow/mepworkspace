@@ -721,63 +721,8 @@ describe('TakeoffAddAssemblyComponent', () => {
       expect(createAssemblySpy).not.toHaveBeenCalled();
     });
 
-    it('should set the assembly properties and execute the service calls when success', () => {
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemCreated$ = of(true);
-      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
-
-      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.estimateLineItem = <EstimateLineItem>{
-        isAssembly: true,
-        estimateId: '992923',
-      };
-      component.annotationGroupId = '1234';
-      component.isDevAddTakeoffSagaEnabled = false;
-
-      const valueSubject = new Subject();
-      const countControl = {
-        value: 2,
-        invalid: false,
-        valueChanges: valueSubject,
-      };
-      const lengthControl = {
-        value: 15,
-        invalid: false,
-        valueChanges: valueSubject,
-      };
-
-      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
-      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
-      spyOn(component.takeoffCommitted, 'emit');
-      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
-      countControl.valueChanges.next(2);
-      lengthControl.valueChanges.next(7);
-
-      component.onCommitButtonClicked();
-
-      expect(component.isFormSubmitted).toBe(false);
-      expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
-      expect(component.estimateLineItem.annotationGroupId).toEqual(component.annotationGroupId);
-
-      expect(createAssemblySpy).toHaveBeenCalledTimes(1);
-      expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
-      expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: true });
-    });
-
-    [
-      {
-        shouldSaveAnnotation: true,
-        annotationGroupId: 'annotationGroupId',
-      },
-      {
-        shouldSaveAnnotation: false,
-        annotationGroupId: null,
-      },
-    ].forEach((testCase) => {
-      it(`should set shouldSaveAnnotation based on the existence of an annotation`, () => {
+    ['annotationGroupId', null].forEach((annotationGroupId) => {
+      it(`should call takeoffCommitted with shouldSaveAnnotation on true when isDevAddTakeoffSagaEnabled is false and annotationGroupId is ${annotationGroupId} and call createAssembly`, () => {
         const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
         estimateTakeoffFacade.isLineItemCreated$ = of(true);
         const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
@@ -790,7 +735,7 @@ describe('TakeoffAddAssemblyComponent', () => {
           isAssembly: true,
           estimateId: '992923',
         };
-        component.annotationGroupId = testCase.annotationGroupId;
+        component.annotationGroupId = annotationGroupId;
         component.isDevAddTakeoffSagaEnabled = false;
 
         const valueSubject = new Subject();
@@ -820,7 +765,7 @@ describe('TakeoffAddAssemblyComponent', () => {
 
         expect(createAssemblySpy).toHaveBeenCalledTimes(1);
         expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
-        expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: testCase.shouldSaveAnnotation });
+        expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: true });
       });
     });
 

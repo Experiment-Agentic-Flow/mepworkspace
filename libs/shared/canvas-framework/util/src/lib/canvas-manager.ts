@@ -5,17 +5,15 @@ import {
   AnnotationPropertiesToUpdate,
   CalibrationKnownLength,
   CrudOperation,
-  DrawingCompareConfig,
-  DrawingCompareMode,
-  ImageName,
+  DrawingCompareConfig, ImageName,
   ManualAlignStep,
-  SCALE_TO_BE_CALIBRATED_ID,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/annotations/util';
 import {
   CanvasCommand,
@@ -24,7 +22,7 @@ import {
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   ISO_IMPERIAL_SCALE_ID,
-  ISO_METRIC_SCALE_ID,
+  ISO_METRIC_SCALE_ID
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
@@ -540,66 +538,14 @@ export class CanvasManager {
       canvas.setDimensions({ width: viewport.width, height: viewport.height });
     });
   }
-
   fitToViewport() {
-    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    this.fitImageToViewport(backgroundImage);
-  }
-
-  fitImageToViewport(image, centerDrawing = true, absoluteOffsetX = 0) {
-    if (!image) {
-      return;
-    }
-
-    const viewport = {
-      width: ActiveCanvas.backgroundCanvas.getWidth(),
-      height: ActiveCanvas.backgroundCanvas.getHeight(),
-    };
-
-    // when setting viewport always start with zoom set to 1 otherwise calcViewportBoundaries() will use previous zoom value
-    ActiveCanvas.setZoom(1);
-
-    const imgCoordinates = image.calcCoords(true);
-    const boundingBox = Calculate.determineBoundingBox(imgCoordinates);
-
-    const zoom = this.determineZoom(boundingBox.height, boundingBox.width, viewport, 1);
-
-    if (centerDrawing) {
-      // TODO: remove absoluteOffsetX and zoomedTakeoffListWidth when possible. This is the "audit trail" in old graphical takeoff.
-      const zoomedTakeoffListWidth = absoluteOffsetX / zoom;
-
-      const zoomedViewPortWidth = viewport.width / zoom;
-      const offsetX = (zoomedViewPortWidth - zoomedTakeoffListWidth - boundingBox.width) / 2 + zoomedTakeoffListWidth;
-      const panX = boundingBox.left - offsetX;
-      const panY = boundingBox.top;
-
-      const panToLocation = new fabric.Point(panX, panY);
-
-      // move the viewport so that top-left of viewport matches the given canvas coordinates
-      ActiveCanvas.absolutePan(panToLocation);
-    }
-
-    ActiveCanvas.setZoom(zoom);
+    ActiveCanvas.fitToViewport();
   }
 
   forEachCanvas(func: (canvas: AnnotationCanvas) => void) {
     func(ActiveCanvas.backgroundCanvas);
     func(ActiveCanvas.canvas);
     func(ActiveCanvas.foregroundCanvas);
-  }
-
-  private determineZoom(height: number, width: number, viewport: any, zoom: number) {
-    const isPortrait = height > width;
-    if (isPortrait) {
-      zoom = viewport.height / height;
-    } else {
-      zoom = viewport.width / width;
-      const newHeight = height * zoom;
-      if (newHeight > viewport.height) {
-        zoom = viewport.height / height;
-      }
-    }
-    return zoom;
   }
 
   loadDrawing(drawing: Drawing) {
@@ -628,7 +574,7 @@ export class CanvasManager {
     this.setManualAlignStep(ManualAlignStep.step1);
     this.drawingCompareProcessor.hideImage(ImageName.revised);
     const originalImage = this.drawingCompareProcessor.getImageObject(ImageName.original);
-    this.fitImageToViewport(originalImage);
+    ActiveCanvas.fitImageToViewport(originalImage);
   }
 
   activateStep2ManualAlignmentMode() {
@@ -636,7 +582,7 @@ export class CanvasManager {
     this.drawingCompareProcessor.hideAnnotations(ManualAlignStep.step1);
     this.drawingCompareProcessor.hideImage(ImageName.original);
     const revisedImage = this.drawingCompareProcessor.resetRevisedImage();
-    this.fitImageToViewport(revisedImage);
+    ActiveCanvas.fitImageToViewport(revisedImage);
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
 
@@ -676,30 +622,7 @@ export class CanvasManager {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
 
-      // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
-      if (this.isTransformationOnlyTranslations(revisedImageConfig.transformMatrix)) {
-        if (originalImageConfig.transformMatrix) {
-          originalImageConfig.image.left = this.getLeftOffsetFromOrigin(
-            originalImageConfig.image.left,
-            originalImageConfig.transformMatrix.tx
-          );
-          originalImageConfig.image.top = this.getTopOffsetFromOrigin(
-            originalImageConfig.image.top,
-            originalImageConfig.transformMatrix.ty
-          );
-        }
-
-        revisedImageConfig.image.left = this.getLeftOffsetFromOrigin(
-          revisedImageConfig.image.left,
-          revisedImageConfig.transformMatrix.tx
-        );
-        revisedImageConfig.image.top = this.getTopOffsetFromOrigin(
-          revisedImageConfig.image.top,
-          revisedImageConfig.transformMatrix.ty
-        );
-      }
-
-      this.fitImageToViewport(originalImageConfig.image);
+      ActiveCanvas.fitImageToViewport(originalImageConfig.image);
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
       // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
@@ -719,44 +642,20 @@ export class CanvasManager {
     }
   }
 
-  isTransformationOnlyTranslations(matrix: TransformMatrix): boolean {
-    if (!matrix) {
-      return false;
-    }
-    const { a, b, c, d, tx, ty } = matrix;
-
-    return (
-      a.toFixed(1) === '1.0' ||
-      ('-1.0' && d.toFixed(1) === '1.0') ||
-      ('-1.0' &&
-        b.toFixed(1) === '0.0' &&
-        c.toFixed(1) === '0.0' &&
-        Math.abs(tx).toFixed(1) !== '0.0' &&
-        Math.abs(ty).toFixed(1) !== '0.0')
-    );
-  }
-
   setTextureSize(size: number) {
     fabric.textureSize = size;
   }
 
-  //Returns an annotation Id if a merge has just taken place
-  getMergedAnnotationId() {
-    return this.annotationMergeProcessor.getMergedAnnotationId();
-  }
-
-  clearMergedAnnotationId() {
-    this.annotationMergeProcessor.clearMergedAnnotationId();
-  }
-
-  loadAnnotations(annotations, defaultSelectedId) {
+  loadAnnotations(annotations: { objects: Annotation[] }) {
     if (annotations) {
+      const defaultSelectedIds = this.getActiveObjectIds();
+
+      ActiveCanvas.processEvent.select = false;
       const oldObjects = ActiveCanvas.canvas.getObjects();
       ActiveCanvas.canvas.remove(...oldObjects);
       const enlivenedObjects = this.enlivenObjects(annotations);
       ActiveCanvas.canvas.add(...enlivenedObjects);
 
-      ActiveCanvas.processEvent.select = false;
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = null;
@@ -764,10 +663,7 @@ export class CanvasManager {
       this.bindObjectDecorations();
       this.toggleShadows(Config.renderShadows);
 
-      if (defaultSelectedId) {
-        const groupId = Selector.getObjectGroupIdById(defaultSelectedId);
-        this.selectObjectsByGroupId(groupId, false);
-      }
+      this.selectObjectsByIds(defaultSelectedIds)
 
       if (ActiveCanvas.detached) {
         if (ActiveCanvas.detachedWindowSelect) {
@@ -778,6 +674,42 @@ export class CanvasManager {
         }
       }
     }
+  }
+
+  private getActiveObjectIds(): string[] {
+    return ActiveCanvas.canvas.getActiveObjects().map((x: any) => {
+      // if a polygon circle is selected, we need to select the polygon object
+      if (x.polygon) {
+        return x.polygon.id;
+      }
+      return x.id;
+    });
+  }
+
+  private selectObjectsByIds(ids: string[]) {
+    if (!this.trySelectObjectsByIds(ids)) {
+      ActiveCanvas.canvas.discardActiveObject();
+    }
+  }
+
+  private trySelectObjectsByIds(ids: string[]) {
+    if (!Array.isArray(ids) || ids.length < 1) {
+      return false;
+    }
+
+    const objsToSelect = ActiveCanvas.canvas.getObjects().filter((x: any) => ids.includes(x.id));
+    if (objsToSelect.length < 1) {
+      return false;
+    }
+
+    if (objsToSelect.length === 1) {
+      ActiveCanvas.canvas.setActiveObject(objsToSelect[0]);
+      return true;
+    }
+
+    const activeSelection = new fabric.ActiveSelection(objsToSelect, { canvas: ActiveCanvas.canvas });
+    ActiveCanvas.canvas.setActiveObject(activeSelection);
+    return true;
   }
 
   private removeAnnotationGroupById(groupId: string) {
@@ -791,7 +723,7 @@ export class CanvasManager {
   /**
    * Converts json annotation objects into fabric objects
    */
-  enlivenObjects(annotations: { objects: any[] }) {
+  enlivenObjects(annotations: { objects: Annotation[] }) {
     const enlivenedObjects = [];
     annotations.objects.forEach((obj) => {
       try {
@@ -1110,7 +1042,7 @@ export class CanvasManager {
           }
         });
 
-        this.utilities.setObjectSpecialStyle(objToUpdate);
+      this.utilities.setObjectSpecialStyle(objToUpdate);
 
         objToUpdate.dirty = true;
       });
@@ -1918,21 +1850,14 @@ export class CanvasManager {
 
   setBackgroundImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
     // The drawing used to load at the center of the canvas with the size 300 with 150,
-    // see https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/7857/diff#libs/shared/canvas-framework/util/src/lib/canvas-manager.ts?f=855. 
+    // see https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/7857/diff#libs/shared/canvas-framework/util/src/lib/canvas-manager.ts?f=855.
     // We need to keep this center 150 by 75, otherwise the annotations would not be aligned with the drawing.
     const DEFAULT_CENTER_TOP = 75;
     const DEFAULT_CENTER_LEFT = 150;
 
-    let adjustedTop = DEFAULT_CENTER_TOP;
-    let adjustedLeft = DEFAULT_CENTER_LEFT;
-    if (transformMatrix && this.isTransformationOnlyTranslations(transformMatrix)) {
-      adjustedTop = this.getTopOffsetFromOrigin(adjustedTop, transformMatrix.ty);
-      adjustedLeft = this.getLeftOffsetFromOrigin(adjustedLeft, transformMatrix.tx);
-    }
-
     const imageOptions = {
-      top: adjustedTop,
-      left: adjustedLeft,
+      top: DEFAULT_CENTER_TOP,
+      left: DEFAULT_CENTER_LEFT,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
@@ -1955,38 +1880,6 @@ export class CanvasManager {
       },
       { crossOrigin: 'anonymous' }
     );
-  }
-
-  /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
-  getLeftOffsetFromOrigin(currentLeft, tx) {
-    // move image right from the origin
-    if (tx < 0) {
-      return currentLeft + Math.abs(tx);
-    }
-    // move image left from the origin
-    else if (tx > 0) {
-      return currentLeft - Math.abs(tx);
-    }
-    //No move from origin
-    else {
-      return currentLeft;
-    }
-  }
-
-  /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
-  getTopOffsetFromOrigin(currentTop, ty) {
-    // move image up from the origin
-    if (ty < 0) {
-      return currentTop - Math.abs(ty);
-    }
-    // move image down from the origin
-    else if (ty > 0) {
-      return currentTop + Math.abs(ty);
-    }
-    //No move from origin
-    else {
-      return currentTop;
-    }
   }
 
   drawPaths(paths: any) {
