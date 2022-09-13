@@ -1,6 +1,6 @@
 ﻿{
   "assembliesGrid": {
-      "name": "Nom de l'assemblage",
+      "description": "Description de l'assemblage",
       "creationDate": "Date de création",
       "createdBy":"Créé par",
       "modificationDate": "Date de modification",

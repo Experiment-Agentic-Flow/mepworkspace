@@ -6,8 +6,8 @@ import { TranslocoService } from '@ngneat/transloco';
 export class AssembliesGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
-  name = createColumnOptions({
-    caption: this.translocoService.translate('assemblies.assembliesGrid.name'),
+  description  = createColumnOptions({
+    caption: this.translocoService.translate('assemblies.assembliesGrid.description'),
     dataField: 'assetName',
     allowResizing: false,
     allowSorting: false,
