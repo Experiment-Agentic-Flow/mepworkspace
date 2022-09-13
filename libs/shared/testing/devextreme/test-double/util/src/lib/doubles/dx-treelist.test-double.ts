@@ -12,6 +12,8 @@ export class DxTreeListTestDoubleComponent {
   @Input() onDragChange;
   @Input() noDataText;
   @Input() showColumnHeaders;
+  @Input() selectedRowKeys;
+  @Input() expandedRowKeys;
 
   instance = {
     getDataSource() {

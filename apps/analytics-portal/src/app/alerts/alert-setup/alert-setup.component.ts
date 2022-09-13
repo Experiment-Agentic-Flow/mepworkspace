@@ -94,13 +94,14 @@ export class AlertSetupComponent implements OnInit {
       triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
       triggerCount: new FormControl(this.alert.count, [Validators.min(1), Validators.max(9999)]),
       start: new FormControl(this.alert.dataStartDate !== undefined ?
-        [new Date(this.alert.dataStartDate),new Date(this.alert.dataEndDate)] :
+        [new Date(moment(this.alert.dataStartDate).format('YYYY-MM-DD z')),
+        new Date(moment(this.alert.dataEndDate).format('YYYY-MM-DD z'))] :
         [new Date(moment().format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]),
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail === undefined ? false : this.alert.isNotifiedByEmail),
       selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : []),
       companies: new FormControl(this.alert.companies !== undefined ? this.alert.companies : []),
-      catalogNumbers: new FormControl(this.alert.commodities !== undefined ? this.commoditiesToCatalogs : []),
+      catalogNumbers: new FormControl([]),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
       notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
         new Date(this.alert.notificationEndDate) : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
@@ -184,9 +185,10 @@ export class AlertSetupComponent implements OnInit {
       }
       else if(monitor === 'ItemSearches'){
         this.stateService.showModalProgress('Getting Filters...');
+
         this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
           //this.companySelect = response.data.companies;
-          this.catalogNumberSelect = response? response.data.catalogs : [];
+          this.catalogNumberSelect = (response && response.data)? response.data.catalogs : [];
           // Need to sort so that all values of a commodity are loaded into the buffer
           this.catalogNumberSelect.forEach((a) => {
             if(!a.commodity){
@@ -198,6 +200,17 @@ export class AlertSetupComponent implements OnInit {
           this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
           this.loadMore();
           this.stateService.hideModalProgress();
+          if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
+            if(this.alert.commodities.length === 0){
+              console.log('selecting all');
+              this.selectAllCatalogs();
+            }
+            else{
+              this.alertForm.patchValue({
+                catalogNumbers: this.commoditiesToCatalogs()
+              });
+            }
+          }
         },
         (err) => {
           this.stateService.hideModalProgress();
@@ -210,29 +223,49 @@ export class AlertSetupComponent implements OnInit {
 
   submit(){
     this.stateService.showModalProgress('Submitting Alert...');
+    const editing = this.alert.name !== undefined;
     const alert =this.processNewAlert();
-    this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
-      alert.alertDefinitionId = response.data;
-      this.stateService.hideModalProgress();
-      switch (alert.trigger) {
-        case AlertTrigger.Daily:
-          alert.dataStartDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
-          alert.dataEndDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
-          break;
-        case AlertTrigger.Weekly:
-          alert.dataStartDate = new Date(moment().add(-1, 'weeks').startOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
-          alert.dataEndDate = new Date(moment().add(-1, 'weeks').endOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
-          break;
-        case AlertTrigger.Monthly:
-          alert.dataStartDate = new Date(moment().add(-1, 'months').startOf('month').format('YYYY-MM-DD z')).toDateString();
-          alert.dataEndDate = new Date(moment().add(-1, 'months').endOf('month').format('YYYY-MM-DD z')).toDateString();
-          break;
-        default:
-          break;
-      }
-      this.returnEvent.emit(alert);
-    },
-    (err) => this.errorService.navigateToErrorPage());
+
+    if(editing){
+      this.alertsService.editAlert(alert).subscribe((response: ResponseModel<string>) => {
+        this.stateService.hideModalProgress();
+        this.setDateRange(alert);
+        this.stateService.editAlert(alert);
+        this.returnEvent.emit(alert);
+      },
+      (err) => this.errorService.navigateToErrorPage());
+    }
+    else{
+      this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
+        alert.alertDefinitionId = response.data;
+        this.stateService.hideModalProgress();
+        this.setDateRange(alert);
+        const alerts = this.stateService.alerts;
+        alerts.push(alert);
+        this.stateService.setAlerts(alerts);
+        this.returnEvent.emit(alert);
+      },
+      (err) => this.errorService.navigateToErrorPage());
+    }
+  }
+
+  setDateRange(alert){
+    switch (alert.trigger) {
+      case AlertTrigger.Daily:
+        alert.dataStartDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
+        alert.dataEndDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
+        break;
+      case AlertTrigger.Weekly:
+        alert.dataStartDate = new Date(moment().add(-1, 'weeks').startOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
+        alert.dataEndDate = new Date(moment().add(-1, 'weeks').endOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
+        break;
+      case AlertTrigger.Monthly:
+        alert.dataStartDate = new Date(moment().add(-1, 'months').startOf('month').format('YYYY-MM-DD z')).toDateString();
+        alert.dataEndDate = new Date(moment().add(-1, 'months').endOf('month').format('YYYY-MM-DD z')).toDateString();
+        break;
+      default:
+        break;
+    }
   }
 
   cancel(){
@@ -286,8 +319,10 @@ export class AlertSetupComponent implements OnInit {
         this.alertForm.get('notificationEndDate').updateValueAndValidity();
         this.minDate = new Date(moment().add(2, 'days').format('YYYY-MM-DD'));
         this.alertForm.controls['start'].enable();
-        this.alertForm.get('start').patchValue([new Date(moment()
-          .format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]);
+        if(this.alert.dataStartDate === undefined){
+          this.alertForm.get('start').patchValue([new Date(moment()
+            .format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]);
+        }
         this.dateRangeRequired = true;
         this.alertForm.get('notificationEndDate').patchValue(new Date(moment().add(1, 'days').format('YYYY-MM-DD z')));
         break;
@@ -298,6 +333,11 @@ export class AlertSetupComponent implements OnInit {
 
   disableFilterSelection() {
     const vals = this.alertForm.value;
+    if((vals.selectedAds === null) ||
+    (vals.catalogNumbers === null)){
+      return false;
+    }
+
     return (vals.selectedAds.length < 1) &&
             (vals.catalogNumbers.length < 1);
   }
