@@ -37,10 +37,15 @@ const ordersReducer = createReducer(
     order: undefined,
     orderLines: [],
   })),
-  on(OrdersActions.deleteOrderLine, (state, { id }) => ({
-    ...state,
-    orderLines: [...state.orderLines.filter((orderLine) => orderLine.id !== id)],
-  })),
+  on(OrdersActions.deleteOrderLine, (state, { id }) => {
+    const orderLines = cloneDeep(state.orderLines);
+    const orderLine = orderLines.find((orderLine) => orderLine.id === id);
+    orderLine.isDeleted = true;
+    return {
+      ...state,
+      orderLines: orderLines,
+    };
+  }),
   on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: [] })),
   on(OrdersActions.loadOrderSuccess, (state, { orderView, orderLineViews }) => ({
     ...state,
@@ -52,6 +57,11 @@ const ordersReducer = createReducer(
     ...state,
     orders: action.orderViews
   })),
+  on(OrdersActions.loadOrdersByProjectId, (state) => ({ ...state, orders:[] })),
+  on(OrdersActions.loadOrdersByProjectIdSuccess, (state, action) => ({
+    ...state,
+    orders: action.orderViews
+  })),
   on(OrdersActions.orderLineRecalculateSuccess, (state, { lineId, newQuantity, newTotalPrice }) => {
     const orderLines = cloneDeep(state.orderLines);
     const orderLine = orderLines.find((orderLine) => orderLine.id === lineId);
@@ -59,7 +69,7 @@ const ordersReducer = createReducer(
     orderLine.totalPrice = newTotalPrice;
     return {
       ...state,
-      orderLines: orderLines,
+      orderLines,
     };
   }),
   on(OrdersActions.orderLineRecalculateFailure, (state, { lineId, oldQuantity }) => {
@@ -68,7 +78,13 @@ const ordersReducer = createReducer(
     orderLine.quantity = oldQuantity;
     return {
       ...state,
-      orderLines: orderLines,
+      orderLines,
+    };
+  }),
+  on(OrdersActions.saveOrderSuccess, (state) => {
+    return {
+      ...state,
+      orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
     };
   }),
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({

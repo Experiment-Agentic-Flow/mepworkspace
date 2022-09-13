@@ -24,7 +24,7 @@ import {
   LoadFeatureFlagsByGroup,
   FeatureFlagError,
   CustomerFacade,
-} from '@hcworkspace/shared/mep-license/data-access';
+} from '@hcworkspace/hcui/hcui-license/data-access';
 import {
   clearApplicationSettings,
   applicationSettingsFailure,

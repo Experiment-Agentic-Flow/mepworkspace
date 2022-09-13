@@ -20,7 +20,8 @@
       "createAssemblyButton": "Baugruppe erstellen",
       "permanentlyDeleteAssembly": "Bestätigen Sie, dass Sie diese Baugruppe löschen möchten",
       "disabledSaveButtonTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
-      "saveButton":"Speichern"
+      "saveButton":"Speichern",
+      "closeButton":"Schliessen"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Artikelbeschreibung",
