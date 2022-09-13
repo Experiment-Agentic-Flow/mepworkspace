@@ -1,42 +1,42 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { Catalog, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
-  CustomizeExcelCellOptions,
-  MEPGridComponent,
-  MEPToolbarOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
-import {
-  EstimateLineItemSummaryService,
-  MantaEmailRequestModel,
-  ProcurementService,
-  QuoteCreateRequestModel,
-  SummaryDataAccessConfig,
-  SummaryFacade,
+    EstimateLineItemSummaryService,
+    MantaEmailRequestModel,
+    ProcurementService,
+    QuoteCreateRequestModel,
+    SummaryDataAccessConfig,
+    SummaryFacade
 } from '@hcworkspace/hcui/summary/data-access';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
+import {
+    CustomizeExcelCellOptions,
+    MEPGridComponent,
+    MEPToolbarOptions
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { DialogService } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FilteringService } from '../../services/filtering.service';
+import { NotificationService } from '../../services/notification.service';
+import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
-import { Catalog, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import { SendQuoteComponent } from '../send-quote/send-quote.component';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { NotificationService } from '../../services/notification.service';
-import { DialogService } from '@ngneat/dialog';
-import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('SummaryGridComponent', () => {
   let cases;
