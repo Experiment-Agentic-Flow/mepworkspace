@@ -1,20 +1,17 @@
 import { Injectable } from '@angular/core';
+import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Observable } from 'rxjs';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TermsStateService extends StateService {
   sku$: Observable<string>;
   validAuthentication$: Observable<boolean>;
 
-  constructor(
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private customerFacade: CustomerFacade
-  ) {
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade, private customerFacade: CustomerFacade) {
     super();
     this.sku$ = this.customerFacade.sku$;
     this.validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;

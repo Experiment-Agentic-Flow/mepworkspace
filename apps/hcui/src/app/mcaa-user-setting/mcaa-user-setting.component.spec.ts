@@ -4,7 +4,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { cold } from 'jasmine-marbles';

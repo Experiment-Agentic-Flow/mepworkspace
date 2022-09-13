@@ -141,38 +141,15 @@ describe('Assemblies Reducer', () => {
       labor: 12,
       priceLaborUnit: 10,
       id: '11',
-      topazId:'11topazId'
+      topazId: '11topazId',
     };
 
     const addAssemblyItemAction = AssembliesActions.addAssemblyItemSuccess({
-      item: expectedItem,
+      assemblyItem: expectedItem,
     });
 
     const newState = reducer(initialState, addAssemblyItemAction);
     expect(newState).toEqual({ ...initialState, assemblyItems: [expectedItem] });
-  });
-
-  it('loadAssemblyItemsSuccess - should set assemblyItems', () => {
-    const expectedItems: AssemblyItem[] = [
-      {
-        itemDescription: 'Item description 1',
-        size: '1/2',
-        base: 'Cnt',
-        quantity: 5,
-        price: 250,
-        labor: 12,
-        priceLaborUnit: 10,
-        id: '11',
-        topazId:'11topazId'
-      },
-    ];
-
-    const loadAssemblyItemsAction = AssembliesActions.loadAssemblyItemsSuccess({
-      items: expectedItems,
-    });
-
-    const newState = reducer(initialState, loadAssemblyItemsAction);
-    expect(newState).toEqual({ ...initialState, assemblyItems: expectedItems });
   });
 
   it('loadAssemblyItems - should set assemblyItems []', () => {
@@ -200,12 +177,16 @@ describe('Assemblies Reducer', () => {
 
   it('createFolderFailure - should  set error', () => {
     const createFolderFailureAction = AssembliesActions.createFolderFailure({
-      error: { error: 'eror' },
+      error: { error: 'error' },
     });
     initialState.error = null;
 
     const newState = reducer(initialState, createFolderFailureAction);
-    expect(newState).toEqual({ ...initialState, error: { error: 'eror' }, saveFolderStatus: FolderStatusMode.Pending });
+    expect(newState).toEqual({
+      ...initialState,
+      error: { error: 'error' },
+      saveFolderStatus: FolderStatusMode.Pending,
+    });
   });
 
   it('createFolder - should  set error null and saveFolderStatus : FolderStatusMode.None', () => {
@@ -222,7 +203,7 @@ describe('Assemblies Reducer', () => {
 
   it('resetError - should  set error on null', () => {
     const resetErrorAction = AssembliesActions.resetError();
-    initialState.error = { error: 'eror' };
+    initialState.error = { error: 'error' };
 
     const newState = reducer(initialState, resetErrorAction);
     expect(newState).toEqual({ ...initialState, error: null });
@@ -249,7 +230,7 @@ describe('Assemblies Reducer', () => {
         price: 11,
         labor: 2,
         priceLaborUnit: 3,
-        topazId:'1topazId'
+        topazId: '1topazId',
       },
     ];
 
@@ -269,7 +250,7 @@ describe('Assemblies Reducer', () => {
           price: 11,
           labor: 2,
           priceLaborUnit: 3,
-          topazId:'1topazId'
+          topazId: '1topazId',
         },
         {
           id: '2',
@@ -280,7 +261,7 @@ describe('Assemblies Reducer', () => {
           price: 11,
           labor: 2,
           priceLaborUnit: 3,
-          topazId:'2topazId'
+          topazId: '2topazId',
         },
       ];
 
@@ -300,7 +281,7 @@ describe('Assemblies Reducer', () => {
             price: 11,
             labor: 2,
             priceLaborUnit: 3,
-            topazId:'1topazId'
+            topazId: '1topazId',
           },
         ],
       });
@@ -317,7 +298,7 @@ describe('Assemblies Reducer', () => {
           price: 11,
           labor: 2,
           priceLaborUnit: 3,
-          topazId:'1topazId'
+          topazId: '1topazId',
         },
         {
           id: '2',
@@ -328,7 +309,7 @@ describe('Assemblies Reducer', () => {
           price: 11,
           labor: 2,
           priceLaborUnit: 3,
-          topazId:'2topazId'
+          topazId: '2topazId',
         },
       ];
 
@@ -338,9 +319,19 @@ describe('Assemblies Reducer', () => {
 
       expect(newState).toEqual({
         ...initialState,
-        assemblyItems: assemblyItems
+        assemblyItems: assemblyItems,
       });
     });
+  });
 
+  describe('saveAssemblySuccess', () => {
+    it('should set selectAssembly', () => {
+      const expectedItem = { id: '1', path: 'path' } as Assembly;
+      const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
+  
+      const newState = reducer(initialState, selectAssemblyAction);
+      expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem });
+    });
+  
   });
 });
