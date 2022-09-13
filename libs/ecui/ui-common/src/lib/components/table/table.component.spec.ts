@@ -6,7 +6,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SectionHeaderComponent } from '../section-header/section-header.component';
 import { AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
-import { TotalsPageEditItem } from '@hcworkspace/ecui/estimates/feature';
+import { TotalsPageEditItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MoreKeys } from '../more-menu/more-menu.component';

@@ -43,7 +43,7 @@ import {
   ItemFormItemRowComponent
 } from '@hcworkspace/ecui/shared/components';
 import { WbsRowComponent } from '../wbs-row/wbs-row';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { createKeyboardEvent, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';

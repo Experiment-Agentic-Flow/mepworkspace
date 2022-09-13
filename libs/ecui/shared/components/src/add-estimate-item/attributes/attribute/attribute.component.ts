@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { WbsAttribute } from '../models/wbs-attribute';
-import { WbsDto } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/estimates/data-access';
+import { WbsDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 

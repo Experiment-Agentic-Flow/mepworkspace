@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, SimpleChange } from "@angular/core";
-import { Wbs as WbsItem } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { Wbs as WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Observable, Subscription } from "rxjs";
 import { DataType, DataTypeUtils, FlagField } from "@hcworkspace/ecui/utils-common";
 import { CostType } from "@hcworkspace/ecui/shared/cost-types/data-access";
@@ -7,8 +7,8 @@ import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, Co
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { RecalcOnChanges } from "./recalc-on-changes";
 import { TranslocoService } from '@ngneat/transloco';
-import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemFlags } from "libs/ecui/twineui/estimates/feature/src/lib/data/CostItem";
-import { EstimateItem } from "libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem";
+import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemFlags } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
+import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
 import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "@hcworkspace/ecui/shared/cost-library/feature";
 import { DataEntryLogic, DataEntryInfo } from "libs/ecui/ui-common/src/lib/components/data-entry/data-entry-logic";
 import { TextInputLogicMode } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
