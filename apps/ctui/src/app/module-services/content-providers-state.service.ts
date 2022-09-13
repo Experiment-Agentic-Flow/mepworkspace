@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/content-providers/feature';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Observable, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ContentProvidersStateService extends StateService {

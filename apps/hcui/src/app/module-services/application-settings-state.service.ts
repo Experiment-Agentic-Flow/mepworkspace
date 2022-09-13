@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/feature';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 @Injectable({
   providedIn: 'root',
