@@ -1,4 +1,6 @@
 export interface AssemblyItem {
+  id: string;
+  topazId: string;
   itemDescription: string;
   size: string;
   base: string;
@@ -6,6 +8,4 @@ export interface AssemblyItem {
   price: number;
   labor: number;
   priceLaborUnit: number;
-  id: string;
-  topazId: string;
 }
