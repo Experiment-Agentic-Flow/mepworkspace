@@ -615,10 +615,7 @@ export class CanvasManager {
     });
 
     if (originalImageConfig.transformMatrix){
-      this.applyTransform(originalImage,originalImageConfig.transformMatrix, true);
-      
-      revisedImageConfig.transformMatrix.tx = originalImageConfig.transformMatrix.tx + revisedImageConfig.transformMatrix.tx;
-      revisedImageConfig.transformMatrix.ty = originalImageConfig.transformMatrix.ty + revisedImageConfig.transformMatrix.ty;
+      this.applyTransform(originalImage,originalImageConfig.transformMatrix);
     }
 
     const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {
@@ -640,7 +637,7 @@ export class CanvasManager {
       revisedImageConfig.image = revisedImage as fabric.Image;
 
      
-      this.applyTransform(revisedImage,revisedImageConfig.transformMatrix);
+      this.applyTransform(revisedImage,revisedImageConfig.transformMatrix,Math.abs(originalImage.angle).toFixed(0) === '0');
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
       // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
@@ -689,19 +686,20 @@ export class CanvasManager {
     return [a, b, c, d, tx, ty];
   }
 
-  applyTransform(image, transformMatrix: TransformMatrix, setPosition = true){
+  applyTransform(image, transformMatrix: TransformMatrix, setTranslations = true){
     const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
     let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
 
-    if (Math.abs(options.angle).toFixed(0) === '0'){
+     if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations){
       const newCenter = { x: options.translateX, y: options.translateY };
-      image.set(options);
+      delete options.translateX;
+      delete options.translateY;
 
-      if(setPosition){
-        image.setPositionByOrigin(newCenter, 'center', 'center');
-      }
-    }
-    else{
+      image.set(options);
+      image.top = newCenter.y;
+      image.left = newCenter.x;
+     }
+     else{
       const existingLeft = image.left;
       const existingTop = image.top;
       
@@ -711,7 +709,9 @@ export class CanvasManager {
       //reset the top and left back to its current position
       image.left = existingLeft;
       image.top = existingTop;
-    }
+      transformMatrix.tx = 0;
+      transformMatrix.ty = 0;
+     }
   }
 
   setTextureSize(size: number) {
