@@ -10,6 +10,7 @@ export class ChipComponent {
   @Input() text: string;
   @Input() color = 'black';
   @Input() backgroundColor = '#0D6AA8';
+  @Input() borderColor = '';
   @Input() showClearButton = true;
 
   @Output() clearButtonClicked = new EventEmitter<string>();

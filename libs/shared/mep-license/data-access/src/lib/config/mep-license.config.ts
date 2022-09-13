@@ -1,10 +1,7 @@
-import { Product } from "@hcworkspace/data-models/estimate-models";
+import { Feature } from '@hcworkspace/shared/mep-license/model';
 
-export interface MepLicenseConfig {
-  productSKUs: Product[];
-  trialproductSKUs: Product[];
+export abstract class MepLicenseConfig {
   licenseURI: string;
-  licenseURIv2: string;
-  estimateURI: string;
-  trimbleEcom: string;
+  features: Feature[];
+  maxPooledLicenseRenewalLimit?: number;
 }
