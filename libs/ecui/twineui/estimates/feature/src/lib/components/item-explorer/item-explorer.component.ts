@@ -25,6 +25,7 @@ import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
   GrandCostItem,
   ItemRow,
+  ItemRowCollections,
   RecalcedChanges
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 
@@ -37,6 +38,7 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemFormItemRowComponent } from '@hcworkspace/ecui/shared/components';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { TypeId } from '../../data/TypeId';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 @Component({
   selector: 'twineworkspace-item-explorer',
@@ -62,8 +64,14 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       this.imageName = this.estimateItem.imageName;
       this.imageUploaded = true;
 
-      this.wbsHierarchies = estimateItem.estimate.wbsHierarchies.getAll()      
+      this.wbsHierarchies = estimateItem.estimate.wbsHierarchies.getAll();      
       
+      this.keyQuantityTypes = estimateItem.estimate.keyQuantityTypes.getAll();      
+      if (this.keyQuantityTypes.length === 0) 
+        this.itemColumnInfos = this.allItemColumnInfos.filter(ci => ci.fieldName !== FieldPath.nameof<EstimateItem>("keyQuantityType"));
+      else
+        this.itemColumnInfos = [...this.allItemColumnInfos];    
+
       // the item explorer uses the checkbox WBS list and to make that work, we have
       // to remove unassigned items for the set of WBSes.  Related to MEPTW-3584
       // estimateItem.getWbsItemsAsArray().forEach(wbsItem => {
@@ -92,7 +100,8 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       this.collections = {
         units: this.units,
         formulas: this.formulas,
-        wbsTypes: this.wbsHierarchies.map(wh => { new WbsTypeVM(wh.id, wh.code, wh.name)}),
+        wbsTypes: this.wbsHierarchies.map(wh => { new WbsTypeVM(wh.id, wh.code, wh.name)}) as unknown as WbsTypeVM[],
+        keyQuantityTypes: this.keyQuantityTypes,
         costCenters: [],
         systemCostTypes: (this.estimateItem.estimate.costTypes.getAll() as unknown) as CostType[]
       };
@@ -109,7 +118,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
 
   itemRow: ItemRow;
   //wbsChanged: boolean;
-  collections: any;
+  collections: ItemRowCollections;
   estimateItem: EstimateItem;
   backgroundColor = '#F3F3F7';
   fileNameMax = 165;
@@ -130,6 +139,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   units: UnitWithCode[] = [];
   formulas: Formula[] = [];
   wbsHierarchies: WbsHierarchy[] = [];
+  keyQuantityTypes: KeyQuantityType[];
   private unsubscribe = new Subject<void>();
   errorCode: string;
   selectedHierWbsTypes: WbsHierarchy[] = [];
@@ -139,31 +149,26 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   wbsChipConfig = new FilterChipConfig();
   selectedChipWbsTypeIds: string[] = [];
   
-  public itemColumnInfos: { fieldName: string; fieldDisplayName: string; width: string }[] = [
+  public itemColumnInfos: { fieldName: string; fieldDisplayName: string; width: string }[] = [];
+  public allItemColumnInfos: { fieldName: string; fieldDisplayName: string; width: string }[] = [
     { fieldName: 'code', fieldDisplayName: 'Item Code', width: '12%' }, //150
     { fieldName: 'description', fieldDisplayName: 'Description', width: '28%' }, //500
     { fieldName: 'takeoffQuantity', fieldDisplayName: 'Takeoff Quantity', width: '15%' },
     { fieldName: 'takeoffQuantityMultiplier', fieldDisplayName: 'Multiplier', width: '12%' },
     { fieldName: 'takeoffQuantityAdjusted', fieldDisplayName: 'Adjusted Quantity', width: '20%' },
     { fieldName: 'isTaxable', fieldDisplayName: 'Taxable', width: '10%' },
-    { fieldName: 'takeoffUnit', fieldDisplayName: 'Unit', width: '12%' }, //150
-    { fieldName: 'formulaId', fieldDisplayName: 'Formula', width: '19%' }, //250
+    { fieldName: 'takeoffUnit', fieldDisplayName: 'Unit', width: '10%' }, //150
+    { fieldName: 'keyQuantityType', fieldDisplayName: 'Unit', width: '14%' }, //150
+    { fieldName: 'formulaId', fieldDisplayName: 'Formula', width: '15%' }, //250
     { fieldName: ItemFieldNames.costTypes, fieldDisplayName: 'Cost Type', width: '19%' }, //250
     { fieldName: ItemFieldNames.wbsTypes, fieldDisplayName: 'Wbs', width: '19%' }
   ];
-  title = 'Item Explorer';
 
   constructor(
     private readonly translation: TranslocoService,
-    //private readonly unitsFacade: UnitsFacade,
     private readonly unitRepository: UnitRepository,
-    //private readonly formulaService: FormulaService,
     private readonly formulaRepository: FormulaRepository,
-    //private estimateService: EstimateService,
-    //private estimateItemsService: EstimateItemService,
-    //private systemWbsesFacade: SystemwbsesFacade,
     private itemService: CostLibraryItemService,
-    //private estimateTotalsService: EstimateTotalsService,
     private readonly _snackbarService: SnackbarService
   ) {
     this.estimateItem = new EstimateItem('', '');
@@ -172,8 +177,10 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
       wbsTypes: [],
       costCenters: [],
       systemCostTypes: [],
+      keyQuantityTypes: [], 
       formulas: []
     };
+    this.itemColumnInfos = [...this.allItemColumnInfos];    
     this.itemRow = new ItemRow(this.estimateItem, this.collections, []);
     this.itemRow.typeId = TypeId.EstimateItem;
 
@@ -225,6 +232,7 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
     holders[FieldPath.nameof<EstimateItem>("description")] = this.translate('placeHolders.description');
     holders[FieldPath.nameof<EstimateItem>("formulaId")] = this.translate('placeHolders.formulaName');
     holders[FieldPath.nameof<EstimateItem>("takeoffUnit")] = this.translate('placeHolders.takeoffUnit');
+    holders[FieldPath.nameof<EstimateItem>("keyQuantityType")] = this.translate('placeHolders.keyQuantityType');    
     holders[ItemFieldNames.costTypes] = this.translate('placeHolders.costTypes');
     holders['wbs'] = this.translate('placeHolders.wbs');
     ItemFormItemRowComponent.dataEntryPlaceHolders = holders;

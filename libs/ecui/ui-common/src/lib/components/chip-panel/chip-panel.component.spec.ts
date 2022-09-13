@@ -205,6 +205,10 @@ describe(ChipPanelComponent.name,
       component.chipClicked(['2', { shiftKey: false } as MouseEvent]);
       expect(spy).toHaveBeenCalled();
       expect(component.items[1].isSelected).toBe(false);
+
+      obj1.isSelected = false;
+      component.chipClicked(['2', { shiftKey: false } as MouseEvent]);
+      expect(component.items[1].isSelected).toBe(true);
     })
 
     it('ngOnChanges', () => {
@@ -234,6 +238,11 @@ describe(ChipPanelComponent.name,
         itemsSource: new SimpleChange(undefined, undefined, false),
       });
       expect(component.items.length).toBe(2);
+
+      //else part
+      const item1 = [{id:'', name: 'east', text: 'east'}, {id:'a', name: 'test', text: 'test'}]
+      component.ngOnChanges({itemsSource: new SimpleChange([], item1, false)});
+      expect(selectedItems.length).toBe(2);
     })
 
 

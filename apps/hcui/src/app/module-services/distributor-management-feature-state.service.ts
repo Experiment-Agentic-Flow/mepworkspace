@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-import { LicenseFacade, CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { StateService } from '@hcworkspace/shared/content/distributor/management/feature';
 import { environment } from '../../environments/environment';
 
@@ -18,7 +18,7 @@ export class DistributorManagementFeatureStateService extends StateService {
   sendEmailSuccess$: Observable<void>;
   sendEmailFailure$: Observable<string>;
 
-  constructor(licenseFacade: LicenseFacade, customerFacade: CustomerFacade) {
+  constructor(customerFacade: CustomerFacade) {
     super();
 
     this.companyName$ = customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));

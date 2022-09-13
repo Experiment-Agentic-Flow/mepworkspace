@@ -4,7 +4,7 @@ import { map } from 'rxjs/operators';
 
 import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/data-access';
 import { Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
 
 @Injectable({

@@ -56,4 +56,6 @@ export abstract class StateService {
   abstract createLinkedView(openingLink: View, closingLink: View);
   abstract loadViewsForEstimate(estimateId);
   abstract getDrawingsForEstimate(estimateId: string);
+  abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
+  abstract renameDrawing(drawingId: string, newName: string, oldName: string);
 }

@@ -5,7 +5,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { MyOrdersComponent } from './my-orders.component';
-import { By } from '@angular/platform-browser';
 
 describe('MyOrdersComponent', () => {
   let component: MyOrdersComponent;
