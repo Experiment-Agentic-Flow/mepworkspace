@@ -294,6 +294,8 @@ describe('ElementSelectorShellComponent', () => {
     spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
     spyOn(component as any, 'setupDataSharing').and.callFake(() => {});
     spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
+    spyOnProperty(UserConfig, 'ClearCache').and.returnValue(false);
+    spyOn((component as any).cacheService, 'clearCache');
     component.boundObjectName = 'bndObjName';
     window[component.boundObjectName] = {
       setErrorCode(param: string) {
@@ -312,6 +314,40 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).initialize).toHaveBeenCalledTimes(1);
     expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
     expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
+    expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(0);
+  });
+
+  it('onInit with clear cache', () => {
+    spyOn(UserConfig, 'setBoundObject').and.callFake(() => '');
+    spyOn(component as any, 'setPrimaryButtonText').and.callFake(() => {});
+    spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
+    spyOn(component as any, 'setError').and.callFake(() => {});
+    spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(() => {});
+    spyOn(component as any, 'initialize').and.callFake(() => {});
+    spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
+    spyOn(component as any, 'setupDataSharing').and.callFake(() => {});
+    spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
+    spyOnProperty(UserConfig, 'ClearCache').and.returnValue(true);
+    spyOn((component as any).cacheService, 'clearCache');
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = {
+      setErrorCode(param: string) {
+        return param;
+      },
+    };
+
+    component.ngOnInit();
+
+    expect(component.isFlowpathSelector).toBe(true);
+    expect(UserConfig.setBoundObject).toHaveBeenCalledTimes(1);
+    expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
+    expect((component as any).setNumberOfPropertyColumns).toHaveBeenCalledTimes(1);
+    expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
+    expect((component as any).setError).toHaveBeenCalledTimes(1);
+    expect((component as any).initialize).toHaveBeenCalledTimes(1);
+    expect((component as any).setSelectedItem).toHaveBeenCalledTimes(1);
+    expect((component as any).setupDataSharing).toHaveBeenCalledTimes(1);
+    expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(1);
   });
 
   using
