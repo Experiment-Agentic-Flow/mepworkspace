@@ -44,7 +44,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   variables: Variable[] = [];
   //variableTypeTextMap: ValueToText[];
   variablesColumnInfos: ColumnInfo[] = [];
-  variablesColumnHeadersLogic: SortingColumnHeadersLogic<Variable>;
+  //variablesColumnHeadersLogic: SortingColumnHeadersLogic<Variable>;
   formulaDefinitionChanges : FormulaDefinitionChanges;
   showVariables = true;
   showEditVariablePanel = false;
@@ -72,7 +72,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     //private formulaService: FormulaService,
     private route: ActivatedRoute)
   {
-    this.variablesColumnHeadersLogic = new SortingColumnHeadersLogic<Variable>();
+    //this.variablesColumnHeadersLogic = new SortingColumnHeadersLogic<Variable>();
 
     this.variableUtilities = new VariableUtilities(translation);
       this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -169,7 +169,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
             this.nameLogic.setInitialValue(this.formula.name, false);
             //this.unitLogic.setInitialValue(this.formula.unit, false);
-            this.variablesColumnHeadersLogic.rows = this.formula.variables;
+            //this.variablesColumnHeadersLogic.rows = this.formula.variables;
             //this.formulaDefinition = this.formula.formulaDefinition ? this.formula.formulaDefinition.trim() : "";
             this.variables = this.formula.variables;
 
@@ -433,7 +433,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.formula.variables = [...this.formula.variables, this.selectedVariable];
     this.variables = [...this.formula.variables];
     //this.tableComponent.addRow(this.assemblyVariable);
-    this.variablesColumnHeadersLogic.rows = this.formula.variables;
+    //this.variablesColumnHeadersLogic.rows = this.formula.variables;
     this.showEditVariablePanel = true;
     this.updateVariable = true;
     this.saveFormula();
