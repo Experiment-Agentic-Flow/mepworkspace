@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 

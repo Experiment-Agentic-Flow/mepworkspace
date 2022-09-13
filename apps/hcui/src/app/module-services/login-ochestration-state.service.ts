@@ -1,4 +1,4 @@
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';

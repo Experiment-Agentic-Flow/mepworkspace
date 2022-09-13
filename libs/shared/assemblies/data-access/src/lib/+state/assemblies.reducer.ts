@@ -39,7 +39,7 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       folders: [...uniqueFolders],
-    }
+    };
   }),
   on(AssembliesActions.createFolder, (state) => ({
     ...state,
@@ -73,15 +73,11 @@ const assembliesReducer = createReducer(
 
   on(AssembliesActions.addAssemblyItemSuccess, (state, action) => ({
     ...state,
-    assemblyItems: [action.item, ...state.assemblyItems],
+    assemblyItems: [action.assemblyItem, ...state.assemblyItems],
   })),
   on(AssembliesActions.loadAssemblyItems, (state) => ({
     ...state,
     assemblyItems: [],
-  })),
-  on(AssembliesActions.loadAssemblyItemsSuccess, (state, action) => ({
-    ...state,
-    assemblyItems: [...action.items],
   })),
   on(AssembliesActions.createAssembly, (state) => ({
     ...state,
@@ -133,7 +129,11 @@ const assembliesReducer = createReducer(
       ...state,
       assemblyItems: assemblyItemsWithoutDeleted,
     };
-  })
+  }),
+  on(AssembliesActions.saveAssemblySuccess, (state, action) => ({
+    ...state,
+    selectedAssembly: action.assembly,
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

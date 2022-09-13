@@ -20,7 +20,7 @@ import {
   KeyboardEventKey,
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
