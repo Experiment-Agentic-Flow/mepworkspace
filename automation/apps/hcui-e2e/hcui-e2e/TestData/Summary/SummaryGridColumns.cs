@@ -31,5 +31,11 @@ public enum SummaryGridColumns
   UpdatedTotalPriceOnFooterNP,
   UpdatedANP,
   UpdatedTotalPriceANP,
-  UpdatedTotalPriceOnFooterANP
+  UpdatedTotalPriceOnFooterANP,
+  UpdatedTotalLabor,
+  UpdatedTotalLaborOnFooter,
+  UpdatedTotalLaborCI,
+  UpdatedTotalLaborOnFooterCI,
+  UpdatedTotalLaborOnAFooter,
+  UpdatedTotalALabor,
 }

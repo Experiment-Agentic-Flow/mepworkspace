@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { LicenseType } from '@hcworkspace/shared/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',
   contentPricingSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
-  distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
+  distributorManagementURI: 'https://cloud.stage.api.trimblecloud.com/topaz/distributor-relationship',
   distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   extendedProjectsURI: 'https://stg-services.trimbleplatform.ninja/extendedprojects',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
@@ -24,7 +24,7 @@ export const environment: IEnvironment = {
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  logRocketKey: 'nrtgow/construction-xchange',
+  logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://stg-services.trimbleplatform.ninja/procurementorder',
   productId: '95dd6a01-315b-4f64-b915-27222d3a2a24',
   production: true,

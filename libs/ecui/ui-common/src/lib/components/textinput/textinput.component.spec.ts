@@ -217,6 +217,17 @@ describe(TextInputComponent.name, () => {
     const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     comp.onKeyDown(event);
     expect(comp.textInput.tabDown).toBeFalsy();
+    const event1 = { key: KeyboardEventKey.F3, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    const spyEvent = spyOn(event1, 'preventDefault');
+    comp.onKeyDown(event1);
+    expect(spyEvent).toHaveBeenCalled();
+  });
+
+  it('onContextMenu', () => {
+    const event = { preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent;
+    const spyEvent = spyOn(event, 'preventDefault');
+    comp.onContextMenu(event);
+    expect(spyEvent).toHaveBeenCalled();
   });
 
   it('should check onkeydown1', () => {
@@ -383,7 +394,8 @@ describe(TextInputComponent.name, () => {
 
     text.logicMode = TextInputLogicMode.FloatingPoint;
     // tslint:disable-next-line: no-unused-expression
-    text.localeChanged;
+    text.localeChanged();
+    expect(text.value).toBe('');
     text.validateBlur();
 
     text.logicMode = TextInputLogicMode.Integer;
@@ -399,6 +411,14 @@ describe(TextInputComponent.name, () => {
 
     text.value = '';
     expect(TextInputValidator.validateRequired(text)).toBeFalsy();
+    text.checkNumberRangeError(4,2,3);
+    text.localeChanged();
+    expect(text.logicMode).toBe(TextInputLogicMode.Integer);
+
+    text.logicMode = undefined;
+    text.localeChanged();
+    expect(text.logicMode).toBe(undefined);
+    
   });
 
   it('TextInputLogic on edit Completed', () => {
@@ -417,13 +437,15 @@ describe(TextInputComponent.name, () => {
   });
 
   it('Focus input element', () => {
-    comp.doFocus();
-
     const input = (document.createElement('input').id = comp.id);
     fixture.detectChanges();
 
     comp.doFocus();
     expect(input).toBeDefined();
+    const input1 = undefined
+    fixture.detectChanges();
+    comp.doFocus();
+    expect(input1).toBeUndefined();
   });
 
   it('on TextInputLogic Input, validate and emit', () => {

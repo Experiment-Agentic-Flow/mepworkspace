@@ -35,6 +35,13 @@ namespace hcui_e2e.TestData.Summary
     public string UpdatedTotalPriceANP { get; set; }
     public string UpdatedTotalPriceOnFooterANP { get; set; }
     public string discountMultiplierNegative { get; set; }
+    public string EditedNetlabor { get; set; }
+    public string UpdatedTotalLaborOnFooter { get; set; }
+    public string UpdatedTotalLabor { get; set; }
+    public string UpdatedTotalLaborOnFooterCI { get; set; }
+    public string UpdatedTotalLaborCI { get; set; }
+    public string UpdatedTotalLaborOnAFooter { get; set; }
+    public string UpdatedTotalALabor { get; set; } 
 
   }
 }

@@ -10,8 +10,6 @@ import { FlexGridUpdatableWrapper } from './view/flexgrid-updatable-wrapper';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view/view-row';
 import { ContextMenuCommand, TwineContextMenu } from './view/twine-context-menu';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
-import { Formula } from '@hcworkspace/ecui/twine-persist';
-import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UserAppDataViewModel } from 'libs/ecui/shared/components/src/models/user-app-data-model';
 import { ColumnInfo, DataEntryMode, FieldUtils, nameof, TranslationLanguageChanged, FocusHelper, FormatParse, DataType } from '@hcworkspace/ecui/utils-common';
 import { ViewState } from './view/view-state';
@@ -20,7 +18,7 @@ import { PrintOptionComponent } from './print-option/print-option.component';
 import { BsComponentModalComponent } from '../modals/bs-component-modal.component/bs-component-modal.component';
 import { AutoCompleteComponent } from '../autoComplete/auto-complete.component';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
-import { FormulaSearchProvider, SuggestionSelection } from '../autoComplete/search-providers';
+import { SearchProvider, SuggestionSelection } from '../autoComplete/search-providers';
 import { ChangeMethod } from '../../../../../utils-common/src/lib/components/change/change-method';
 import { CommandRouter, CommandState } from '../ui-commands/services/command-router';
 import { CommandInfo } from '../ui-commands/services/command-info';
@@ -38,9 +36,25 @@ import { InputUtils } from '../common/input-utils';
 import { ToolbarHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
 import { BannerService } from '../banner/banner-service';
 import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateItemCommandNames } from "libs/ecui/twineui/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
 import { GridOptions, RowHeight } from './grid-options-popup.component';
+import { UnitCustomEditor } from "./unit-editor/unit-editor.component";
+
+export interface AutoCompleteCustomEditor {
+  getTextLogic: (fieldName: string) => TextInputLogic;
+  getSearchProvider: (fieldName: string) => SearchProvider;
+  getPlaceholder: (fieldName: string) => string;
+  getDisabled: (fieldName: string) => boolean;
+  getShowingDropdown: (fieldName: string) => boolean;
+
+  getInitialValue: (item: {id: string}, fieldName: string) => string | number | undefined;
+  setInitialValue: (item: {id: string}, fieldName: string) => void;
+
+  onAutoCompleteSelected: (selected: SuggestionSelection, item: {id: string}, fieldName: string) => void;
+  onAutoCompleteEntered: (item: {id: string}, fieldName: string) => void;
+}
+
 
 // = Old TWINE's SpreadsheetComponent
 @Component({
@@ -59,7 +73,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('insertColumn') insertColumn: InsertColumnComponent;
   @ViewChild('printModal') printModal: BsComponentModalComponent;
   @ViewChild('printOption') printOption: PrintOptionComponent;
-  @ViewChild('formulaAutoComplete') formulaAutoComplete: AutoCompleteComponent;
+  //@ViewChild('formulaAutoComplete') formulaAutoComplete: AutoCompleteComponent;
   @ViewChild('columnModal') columnModal: BsComponentModalComponent;
   @ViewChild('columnPopup') columnPopup: ColumnPopupComponent;
   @ViewChild('clipboardModal') clipboardModal: BsComponentModalComponent;
@@ -69,7 +83,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   //callbacks for ChooseBox
   @Input() isChoosable: IsChoosable;
-  @Input() customEditors: {[key: number]: any} = {};
+  @Input() customUnitEditor: UnitCustomEditor;
+  @Input() customAutoCompleteEditor: AutoCompleteCustomEditor;
 
   // the spreadsaheet should be notifiing its parent, and not handle much on it's own
   @Output() cellClicked = new EventEmitter<{ event: MouseEvent, rowIndex: number, columnIndex: number}>();
@@ -91,11 +106,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   menu: TwineContextMenu;
   private translationLanguageChanged: TranslationLanguageChanged;
 
-  formulas: Formula[];
-  formulaLogic: TextInputLogic;
-  formulaSearchProvider: FormulaSearchProvider;
-  formulaPlaceholder: string;
-  isFormulaComboDisabled = false;
   gridTextInputLogic: TextInputLogic;
   private trueText: string;
   private falseText: string;
@@ -156,7 +166,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     private clipboard: SpreadsheetClipboard,
     private licenseFacade: LicenseFacade,
     //private modalAdapters: ModalAdapter[],
-    private formulaRepository: FormulaRepository,
     private bannerService: BannerService,
     private appSettingsFacade: ApplicationSettingsFacade
   ) {
@@ -290,31 +299,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     return valid;
   }
 
-  updateItemFormula(formulaName: string, method: ChangeMethod) {
-    const selection = this.viewState.getSelection();
-    //const row = this.viewState.getRowAtIndex(selection.range.row1);
-    //const row = this.flexGrid.rows[selection.range.row1];
-    const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
-
-    if (dc) {
-      const item = dc.dataItem;
-      if (item) {
-        // bug fix MEPTW-2920 Formula field is not mandatory field. So it should be nullable.
-        //If formula Id new value is undefined, then it is not getting updated
-        let formulaId = "";
-        if (formulaName) {
-          const formula = this.formulas.find(f => f.name === formulaName);
-          if (formula) {
-            formulaId = formula.id;
-          }
-        }
-        //save item to db
-        this.saveItemChange(item, "formulaId", formulaId);
-        this.customEditEnded(this._customEditorRow, this._customEditorCol);
-      }
-    }
-  }
-
   updateItemBoolean(value: boolean) {
     const selection = this.viewState.getSelection();
     //const row = this.viewState.getRowAtIndex(selection.range.row1);
@@ -362,24 +346,27 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  onFormulaSelected(selected: SuggestionSelection) {
-    //this.expandOrCollapseCell(false);
-    const value = this.formulaSearchProvider.getSelectedValue(selected);
-    this.updateItemFormula(value, ChangeMethod.SelectFromList);
-  }
+  onAutoCompleteSelected(selected: SuggestionSelection) {
+    if (this.customAutoCompleteEditor) {
+      const selection = this.viewState.getSelection();
+      const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
 
-  onFormulaEntered(id: string) {
-    if (this.formulaLogic.hasValue) {
-      const value = this.formulaSearchProvider.getEnteredValue(this.formulaLogic.value);
-      if (value) {
-        this.updateItemFormula(value, ChangeMethod.CellEdit);
-      }
-      else {
-        this.formulaLogic.errorCode = "noMatchesFound";
+      if (dc) {
+        this.customAutoCompleteEditor.onAutoCompleteSelected(selected, dc.dataItem, dc.columnInfo.fieldName);
+        this.customEditEnded(this._customEditorRow, this._customEditorCol);
       }
     }
-    else {
-      this.updateItemFormula("", ChangeMethod.CellEdit);
+  }
+
+  onAutoCompleteEntered(value: string) {
+    if (this.customAutoCompleteEditor) {
+      const selection = this.viewState.getSelection();
+      const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
+
+      if (dc) {
+        this.customAutoCompleteEditor.onAutoCompleteEntered(dc.dataItem, dc.columnInfo.fieldName);
+        this.customEditEnded(this._customEditorRow, this._customEditorCol);
+      }
     }
   }
 
@@ -413,48 +400,72 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     return value.toString();
   }
 
-  //allow the dropdown to display in the grid
-  onFormulaDropdownChanged(show: boolean) {
-    /* TODO: Uncomment if needed
-    if (this.formulaAutoComplete && this.formulas && this.formulas.length &&
-       (!this.formulaAutoComplete.suggestions || !this.formulaAutoComplete.suggestions.length)) {
-      this.formulaSearchProvider.setItems(this.formulas);
-    }*/
-
-    if (show) {
+  get autoCompleteSearchProvider(): SearchProvider {
+    if (this.customAutoCompleteEditor) {
       const selection = this.viewState.getSelection();
-      //const row = this.viewState.getRowAtIndex(selection.range.row1);
-      //const row = this.flexGrid.rows[selection.range.row1];
-      //const columnInfo = this.viewState.getColumnAtIndex(selection.range.column1);
       const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
-
       if (dc) {
-        const item = dc.dataItem;
+        return this.customAutoCompleteEditor.getSearchProvider(dc.columnInfo.fieldName);
+      }
+    }
 
-        // TODO: need a more generic way to handle things like this, the customEditors should have their
-        // own internal state containing details that that will allow for generic behavior
-        const formula = this.formulas.find(f => f.id === item["formulaId"]);
-        const formulaName = formula ? formula.name : "";
-        this.formulaLogic.setInitialValue(formulaName);
+    return undefined;
+  }
+
+  get autoCompleteTextInputLogic(): TextInputLogic {
+    if (this.customAutoCompleteEditor) {
+      const selection = this.viewState.getSelection();
+      const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
+      if (dc) {
+        return this.customAutoCompleteEditor.getTextLogic(dc.columnInfo.fieldName);
+      }
+    }
+
+    return undefined;
+  }
+
+  get autoCompletePlaceholder(): string {
+    if (this.customAutoCompleteEditor) {
+      const selection = this.viewState.getSelection();
+      const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
+      if (dc) {
+        return this.customAutoCompleteEditor.getPlaceholder(dc.columnInfo.fieldName);
+      }
+    }
+
+    return "";
+  }
+
+  get autoCompleteDisabled(): boolean {
+    if (this.customAutoCompleteEditor) {
+      const selection = this.viewState.getSelection();
+      const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
+      if (dc) {
+        return this.customAutoCompleteEditor.getDisabled(dc.columnInfo.fieldName);
+      }
+    }
+
+    return false;
+  }  
+
+
+  //allow the dropdown to display in the grid
+  onAutoCompleteDropdownChanged(show: boolean) {
+    if (show) {
+      if (this.customAutoCompleteEditor) {
+
+        const selection = this.viewState.getSelection();
+        const dc = this.getDataItemAndColumnInfo(selection.range.row1, selection.range.column1);
+
+        if (dc) {
+          this.customAutoCompleteEditor.setInitialValue(dc.dataItem, dc.columnInfo.fieldName);
+        }
       }
     }
     else if (this.customEditorIsActive) {
       this.customEditEnded(this._customEditorRow, this._customEditorCol);
     }
   }
-
-  // constructor(
-  //   private translation: TranslocoService,
-  //   private commandRouter: CommandRouter,
-  //   private commandInfo: CommandInfo,
-  //   private featureFacade: FeatureFacade,
-  //   private formulaRepository: FormulaRepository
-  // ) {
-  //   this.menu = new TwineContextMenu(this.commandRouter, this.commandInfo);
-  //   this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
-  //   this.helper = new SpreadsheetHelper(this);
-  //   this.initializeBooleanComboBoxData();
-  // }
 
   ngOnInit() {
     this.columnCommandExecuter = new SpreadsheetColumnCommandExecuter(this.viewState, /*this.modalAdapters,*/ this.translation);
@@ -465,22 +476,6 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     this.viewState.showInsertColumnModal = this.showInsertColumnModal.bind(this);
     this.viewState.showColumnLabelModal = (columnIndex: number) => this.editColumnLabel(columnIndex);
     this.viewState.showColumnFormatModal = (columnIndex: number) => this.editColumnFormat(columnIndex);
-
-    this.formulaRepository.getFormulas().subscribe(
-      (data) => {
-        this.formulas = data;
-        this.formulas.sort((a,b) => FieldUtils.compareStrings(a.name, b.name));//.toLocaleLowerCase().localeCompare(b.name.toLocaleLowerCase()));
-
-        this.formulaLogic = new TextInputLogic();
-        this.formulaSearchProvider = new FormulaSearchProvider();
-        this.formulaPlaceholder = this.translation.translate('itemsContainer.placeHolders.formulaName');
-
-        this.formulaSearchProvider.setItems(this.formulas);
-      }
-      // ,(error) => {
-      //   console.log("Error getting formulas", error);
-      // }
-    );
 
     this.gridTextInputLogic = new TextInputLogic();
 
@@ -1590,7 +1585,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private get unitComboEnabled(): boolean {
-    return this.customEditors.hasOwnProperty(DataEntryMode.UnitComboBox);
+    return this.customUnitEditor != undefined;
   }
 
   formatItem(e: FormatItemEventArgs) {
@@ -1611,8 +1606,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
 
   selectionChanging(event: CellRangeEventArgs) {
     if (this.customEditorIsActive) {
-      const ce = this.customEditors[DataEntryMode.UnitComboBox];
-      if (ce && ce.showingDropdown) {
+      if (this.customUnitEditor && this.customUnitEditor.showingDropdown) {
         // Keep dropdown open by canceling the event when scrolling the dropdown
         event.cancel = true;
       } else {
@@ -1749,10 +1743,16 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
       }, 1);
     }
     else if (twCol && this.isAutoCompleteEditor(twCol)) {
+      const searchProvider = this.autoCompleteSearchProvider;
       this.setCustomEditor(row, col);
-      this.formulaSearchProvider.reloadSuggestions();
+      if (searchProvider)
+        searchProvider.reloadSuggestions();
+
       setTimeout(() => {
-        let input = document.getElementById('formula-comboInput') as HTMLInputElement;
+        let input = document.getElementById("autocomplete") as HTMLInputElement;
+        if ( ! input)
+          input= document.getElementById("autocompleteInput") as HTMLInputElement;
+
         this.initCustomEditor(input, false);
         // Just leave blank. Prevents left and right arrow keys from setting formula to unassigned.
         input.value = "";
@@ -1761,7 +1761,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
     else if (twCol && this.isBooleanEditor(twCol)) {
       this.setCustomEditor(row, col);
       setTimeout(() => {
-        this.initCustomEditor(document.getElementById('boolean-comboButton'), true);
+        const element = document.getElementById('boolean-comboButton');
+        this.initCustomEditor(element, true);
       }, 1);
     }
     else if (twCol && this.isCustomDroplistEditor(twCol)) {
