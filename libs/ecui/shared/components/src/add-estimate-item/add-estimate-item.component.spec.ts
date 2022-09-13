@@ -59,6 +59,7 @@ import { ChangeType } from '@hcworkspace/ecui/utils-common';
 import { ComponentCreatorService } from "libs/shared/content-search/feature/src/lib/services/component-creator.service";
 import { WbsHierarchyNotifier, WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
 import { EstimateComponent } from '@hcworkspace/ecui/estimates/feature';
+import { Guid } from 'guid-typescript';
 
 @Component({ selector: 'mat-icon', template: '<span></span>' })
 export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() fontIcon: any; }
@@ -2054,6 +2055,20 @@ describe('AddEstimateItemComponent', () => {
     component.showSnackbar("test");
     expect(component.allAssemblies.length).toEqual(0);
   })
+
+  it('should filter CL items or assemblies if WBS selected as none', () => {
+    spyOn(component, 'filterCostLibraryItemsOrAssemblies');
+    component.organizeByWbsChanged(component.noneWbsId, true);
+
+    expect(component.filterCostLibraryItemsOrAssemblies).toHaveBeenCalled();
+  });
+
+  it('should not filter CL items or assemblies if WBS selected is not none', () => {
+    spyOn(component, 'filterCostLibraryItemsOrAssemblies');
+    component.organizeByWbsChanged(Guid.create().toString(), true);
+
+    expect(component.filterCostLibraryItemsOrAssemblies).not.toHaveBeenCalled();
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

@@ -18,10 +18,16 @@ import { CreateCostlibraryComponent } from '../../components/cost-libraries/crea
 import { costLibrariesFacadeStub } from '../../components/cost-libraries/viewcostlibraries/viewcostlibraries.component.spec';
 import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, PrimaryButtonComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe(LibrariesComponent.name, () => {
   let component: LibrariesComponent;
   let fixture: ComponentFixture<LibrariesComponent>;
+
+  const licenseFacadeStub = {
+    get featureFlagData$() { return of({ Twine_WIP: true }) },
+    get flagsLoaded$() { return of(true) }
+  };
 
   const systemWbsesFacadeStub = <any>{
     get allSystemWbses$() {
@@ -79,6 +85,7 @@ describe(LibrariesComponent.name, () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         CreateCostlibraryComponent,
         { provide: Store },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
         { provide: CostLibraryConfig, useValue: {} }

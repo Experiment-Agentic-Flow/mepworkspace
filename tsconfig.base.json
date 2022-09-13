@@ -15,7 +15,7 @@
     "baseUrl": ".",
     "module": "esnext",
     "paths": {
-      "@hcworkspace/application-settings": ["libs/application-settings/src/index.ts"],
+      "@hcworkspace/ctui/content-providers/feature": ["libs/ctui/content-providers/feature/src/index.ts"],
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
       "@hcworkspace/ecui/application-settings": ["libs/ecui/application-settings/src/index.ts"],
       "@hcworkspace/ecui/cost-library/data-access": ["libs/ecui/twineui/cost-library/data-access/src/index.ts"],
@@ -84,6 +84,8 @@
       "@hcworkspace/hcui/legacy/takeoff/model": ["libs/hcui/legacy/takeoff/model/src/index.ts"],
       "@hcworkspace/hcui/mcaa/data-access": ["libs/hcui/mcaa/data-access/src/index.ts"],
       "@hcworkspace/hcui/mcaa/feature": ["libs/hcui/mcaa/feature/src/index.ts"],
+      "@hcworkspace/hcui/hcui-license/data-access": ["libs/hcui/hcui-license/data-access/src/index.ts"],
+      "@hcworkspace/hcui/hcui-license/feature": ["libs/hcui/hcui-license/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],
       "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
@@ -115,13 +117,13 @@
         "libs/shared/platform/mep-contacts/data-access/src/index.ts"
       ],
       "@hcworkspace/shared-platform-mep-contacts-feature": ["libs/shared/platform/mep-contacts/feature/src/index.ts"],
-      "@hcworkspace/shared-platform-mep-contacts-model": ["libs/shared/platform/mep-contacts/model/src/index.ts"],
+      "@hcworkspace/shared/platform/mep-contacts/model": ["libs/shared/platform/mep-contacts/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-contacts-ui": ["libs/shared/platform/mep-contacts/ui/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-data-access": ["libs/shared/platform/mep-email/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-model": ["libs/shared/platform/mep-email/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-data-access": ["libs/shared/platform/mep-sites/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-feature": ["libs/shared/platform/mep-sites/feature/src/index.ts"],
-      "@hcworkspace/shared-platform-mep-sites-model": ["libs/shared/platform/mep-sites/model/src/index.ts"],
+      "@hcworkspace/shared/platform/mep-sites/model": ["libs/shared/platform/mep-sites/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-ui": ["libs/shared/platform/mep-sites/ui/src/index.ts"],
       "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
       "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
@@ -140,7 +142,6 @@
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/util": ["libs/shared/canvas-framework/util/src/index.ts"],
-      "@hcworkspace/shared/contacts/model": ["libs/shared/contacts/model/src/index.ts"],
       "@hcworkspace/shared/content-providers": ["libs/shared/content-providers/src/index.ts"],
       "@hcworkspace/shared/content-providers/building-data/data-access": [
         "libs/shared/content-providers/building-data/data-access/src/index.ts"
@@ -204,6 +205,13 @@
       ],
       "@hcworkspace/shared/estimating/estimates/feature": ["libs/shared/estimating/estimates/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/model": ["libs/shared/estimating/estimates/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/user-settings/data-access": [
+        "libs/shared/estimating/user-settings/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/user-settings/feature": [
+        "libs/shared/estimating/user-settings/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/user-settings/model": ["libs/shared/estimating/user-settings/model/src/index.ts"],
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
@@ -219,9 +227,6 @@
       "@hcworkspace/shared/login-orchestration/data-access": [
         "libs/shared/login-orchestration/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/mep-license-v3/data-access": ["libs/shared/mep-license-v3/data-access/src/index.ts"],
-      "@hcworkspace/shared/mep-license-v3/feature": ["libs/shared/mep-license-v3/feature/src/index.ts"],
-      "@hcworkspace/shared/mep-license-v3/model": ["libs/shared/mep-license-v3/model/src/index.ts"],
       "@hcworkspace/shared/mep-license/data-access": ["libs/shared/mep-license/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license/feature": ["libs/shared/mep-license/feature/src/index.ts"],
       "@hcworkspace/shared/mep-license/model": ["libs/shared/mep-license/model/src/index.ts"],
@@ -241,7 +246,6 @@
       "@hcworkspace/shared/scales/data-access": ["libs/shared/scales/data-access/src/index.ts"],
       "@hcworkspace/shared/scales/feature": ["libs/shared/scales/feature/src/index.ts"],
       "@hcworkspace/shared/scales/model": ["libs/shared/scales/model/src/index.ts"],
-      "@hcworkspace/shared/sites/model": ["libs/shared/sites/model/src/index.ts"],
       "@hcworkspace/shared/storage/util": ["libs/shared/storage/util/src/index.ts"],
       "@hcworkspace/shared/styles/data-access": ["libs/shared/styles/data-access/src/index.ts"],
       "@hcworkspace/shared/styles/feature": ["libs/shared/styles/feature/src/index.ts"],
@@ -263,9 +267,6 @@
       "@hcworkspace/shared/user-interface/mep-snackbar": ["libs/shared/user-interface/mep-snackbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toast/util": ["libs/shared/user-interface/mep-toast/util/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
-      "@hcworkspace/shared/user-settings/data-access": ["libs/shared/user-settings/data-access/src/index.ts"],
-      "@hcworkspace/shared/user-settings/feature": ["libs/shared/user-settings/feature/src/index.ts"],
-      "@hcworkspace/shared/user-settings/model": ["libs/shared/user-settings/model/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
       "@hcworkspace/shared/views/data-access": ["libs/shared/views/data-access/src/index.ts"],
       "@hcworkspace/shared/views/feature": ["libs/shared/views/feature/src/index.ts"],

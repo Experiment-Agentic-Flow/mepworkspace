@@ -13,7 +13,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -664,6 +664,7 @@ export class ToolsService implements OnDestroy {
     if (this.enableDrawingCompare) {
       tools.push(this.toolsProvider.drawingCompare);
     }
+    tools.push(this.toolsProvider.renameCurrentDrawing);
     return tools;
   }
 
