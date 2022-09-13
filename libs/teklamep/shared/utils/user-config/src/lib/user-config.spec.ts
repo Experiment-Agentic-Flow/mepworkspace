@@ -295,6 +295,14 @@ describe('UserConfig', () => {
       expect(UserConfig.IsEditMode).toEqual(expectedEditMode);
     });
 
+  using
+    .cases(['true', true], ['false', false], ['', false])
+    .it('Set clearCache mode from URL', (clearCache, expectedClearCache) => {
+      const params = new URL(`http://test.com/?clearcache=${clearCache}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.ClearCache).toEqual(expectedClearCache);
+    });
+
   it('resetEditTrimbleId', () => {
     const tirmbleId = 'someTrimbleId';
     (UserConfig as any).editTrimbleId = tirmbleId;

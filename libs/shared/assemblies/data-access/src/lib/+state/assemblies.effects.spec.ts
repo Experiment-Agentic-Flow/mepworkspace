@@ -30,10 +30,10 @@ describe('AssembliesEffects', () => {
     connectURI: 'https://assemblies.service',
   };
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
-    sessionToken$: of({}),
+    sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
   };
   const assembliesFacadeStub = <AssembliesFacade>{
-    selectedFolder$: of({}),
+    selectedFolder$: of({ path: 'path' }),
   };
   const assetManagerServiceStub = {
     createAssembly: () => {
@@ -448,9 +448,14 @@ describe('AssembliesEffects', () => {
       actions$ = hot('a', { a: AssembliesActions.saveAssembly({ name: 'assemblyName' }) });
 
       const effect = TestBed.inject(AssembliesEffects);
-      
-      expect(effect.saveAssembly$).toBeObservable(hot('a', { a: AssembliesActions.saveAssemblySuccess() }));
+      const assembly = {
+        id: '1',
+      } as Assembly;
+
+      expect(effect.saveAssembly$).toBeObservable(hot('a', { a: AssembliesActions.saveAssemblySuccess({ assembly }) }));
+
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith('assemblyName', 'path', 'sessionTokenName', 'accessToken');
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 

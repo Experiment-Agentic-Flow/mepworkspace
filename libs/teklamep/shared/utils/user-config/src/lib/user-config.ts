@@ -42,6 +42,7 @@ export class UserConfig {
   private static consent = UserConfig.stringEmpty;
   private static content = UserConfig.stringEmpty;
   private static preselectedDiscipline = UserConfig.stringEmpty;
+  private static clearCache: boolean = false;
   private static possibleCommonProperties = [
     'productType',
     'type',
@@ -146,6 +147,10 @@ export class UserConfig {
     return UserConfig.isShapeGiven;
   }
 
+  static get ClearCache(): boolean {
+    return UserConfig.clearCache;
+  }
+
   static resetEditTrimbleId() {
     this.editTrimbleId = UserConfig.stringEmpty;
   }
@@ -184,6 +189,7 @@ export class UserConfig {
     const preselectedProductType = 'producttype';
     const preselectedComponentGroup = 'componentgroup';
     const editmode = 'editmode';
+    const clearCache = 'clearcache';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
@@ -220,6 +226,8 @@ export class UserConfig {
     this.shape = this.isShapeGiven
       ? params.searchParams.get(this.wpfShapeUrlParam).toString().toLowerCase()
       : undefined;
+
+    this.clearCache = params.searchParams.get(clearCache) === 'true';
 
     this.commonProperties = {};
 

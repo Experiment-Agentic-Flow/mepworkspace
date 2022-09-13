@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { StateService } from '@hcworkspace/hcui/automatic-fittings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsDataAccessStateService extends StateService {

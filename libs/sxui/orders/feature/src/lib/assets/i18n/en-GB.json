@@ -85,7 +85,7 @@
     "totalOrderAmount": "Total Cost of Order",
     "totalOfItems": "Total Quantity of Order",
     "status": "Status",
-    "dateFormat": "dd/MM/yyyy",
+    "dateFormat": "MM/dd/yyyy",
     "noData": "No data"
   },
   "projects": "Projects",
@@ -95,6 +95,6 @@
     "message": "The purchase order can not be saved with zero quantity items included, please remove or amend them",
     "ok": "OK"
   },
-  "requiredByDateWarning": "A Need By Date must be entered",
+  "requiredByDateWarning": "A Required By Date must be entered",
   "shippingAddressWarning": "A shipping address must be entered"
 }
