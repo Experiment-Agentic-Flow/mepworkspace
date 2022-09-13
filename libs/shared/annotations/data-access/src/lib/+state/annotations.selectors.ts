@@ -213,6 +213,11 @@ const getIsCloneAndUnlinkAnnotationsError = createSelector(
   (state) => state.isCloneAndUnlinkAnnotationsError
 );
 
+const getShowRenameCurrentDrawingForm = createSelector(
+  getAnnotationsState,
+  (state) => state.showRenameCurrentDrawingForm
+)
+
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
     selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
@@ -249,5 +254,6 @@ export const annotationsQuery = {
   getDrawingCompareMatrix,
   getselectedAnnotationSegmentDetails,
   getIsCloneAndUnlinkAnnotationsComplete,
-  getIsCloneAndUnlinkAnnotationsError
+  getIsCloneAndUnlinkAnnotationsError,
+  getShowRenameCurrentDrawingForm,
 };

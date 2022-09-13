@@ -22,6 +22,7 @@ import {
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
 import { map } from 'rxjs/operators';
+import { CacheService } from '@hcworkspace/teklamep/shared/cache-db';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -85,6 +86,7 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly aptrinsicService: AptrinsicService,
     private readonly gainsightHelper: GainsightHelper,
+    private readonly cacheService: CacheService,
     private readonly dataService: ContentDataService,
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
@@ -102,7 +104,9 @@ export class ContentBrowserShellComponent implements OnInit {
   ngOnInit(): void {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
-
+    if (UserConfig.ClearCache) {
+      this.cacheService.clearCache();
+    }
     this.setupDataSharing();
     this.setError();
     this.setSelectedItem();

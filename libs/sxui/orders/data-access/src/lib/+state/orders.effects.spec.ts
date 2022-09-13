@@ -465,6 +465,46 @@ describe('OrdersEffects', () => {
     });
   });
 
+  describe('loadOrdersByProjectId$', () => {
+    it('should return an action when load orders by projectId got success', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'getOrders').withArgs('1').and.returnValue(of(mockOrderViews));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.loadOrdersByProjectId$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.loadOrdersByProjectId({
+          projectId:'1'
+        })
+      );
+
+      expect(emits[0]).toEqual(
+        OrdersActions.loadOrdersByProjectIdSuccess({
+          orderViews: mockOrderViews
+        })
+      );
+    });
+
+    it('should return failure action when get orders by projectId got failure', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'getOrders').withArgs('1').and.returnValue(throwError('error'));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.loadOrdersByProjectId$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.loadOrdersByProjectId({
+          projectId:'1'
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.loadOrdersByProjectIdFailure());
+    });
+  });
+
   describe('orderSelected$', () => {
     it('should load order when order has been selected', () => {
       const effects = TestBed.inject(OrdersEffects);

@@ -664,6 +664,7 @@ export class ToolsService implements OnDestroy {
     if (this.enableDrawingCompare) {
       tools.push(this.toolsProvider.drawingCompare);
     }
+    tools.push(this.toolsProvider.renameCurrentDrawing);
     return tools;
   }
 
