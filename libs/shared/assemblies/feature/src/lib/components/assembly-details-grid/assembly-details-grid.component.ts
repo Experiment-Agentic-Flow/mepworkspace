@@ -10,10 +10,8 @@ import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-de
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
-  AssemblyItem,
   AssemblyItemDomain,
   AssemblyItemView,
-  TopazItemDomain,
 } from '@hcworkspace/shared/assemblies/model';
 
 @Component({
@@ -28,7 +26,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
-  private selectedRow = new BehaviorSubject<AssemblyItem>(undefined);
+  private selectedRow = new BehaviorSubject<AssemblyItemDomain>(undefined);
   private assemblyItems: AssemblyItemView[];
 
   constructor(
@@ -44,8 +42,8 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([assemblyItems, topazItems]) => {
         const items = assemblyItems.map((item) => ({
-          ...item,
           ...(topazItems?.find((i) => i.id === item.topazId) ?? {}),
+          ...item,
         }));
         this.assemblyItems = items.map((item) => {
           return {
@@ -114,7 +112,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       : '';
   }
 
-  private deleteSelectedAssemblyItem(assemblyItem: AssemblyItem) {
+  private deleteSelectedAssemblyItem(assemblyItem: AssemblyItemDomain) {
     this.assembliesFacade.deleteAssemblyItem(assemblyItem.id);
   }
 
