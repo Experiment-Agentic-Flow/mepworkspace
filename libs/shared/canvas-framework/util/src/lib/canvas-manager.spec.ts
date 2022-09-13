@@ -1309,17 +1309,15 @@ describe('CanvasManager', () => {
       } as fabric.Image;
 
       const optionsSpy = spyOn(mockImage, 'setOptions');
-      const transformSpy = spyOn(fabric.util as any, 'applyTransformToObject');
+      const applyTransformSpy = spyOn(canvasManager,"applyTransform").and.returnValue();
     
       ActiveCanvas.backgroundCanvas.backgroundImage = mockImage;
 
       (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
         callback();
 
-        expect(transformSpy).toHaveBeenCalledWith(jasmine.objectContaining(mockImage), [1, 2, 3, 4, 5, 6]);
+        expect(applyTransformSpy).toHaveBeenCalledWith(jasmine.objectContaining(mockImage), { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
         expect(optionsSpy).toHaveBeenCalledWith({
-          top: 75,
-          left: 150,
           stroke: 'red',
           originX: 'center',
           originY: 'center',
@@ -3322,6 +3320,7 @@ describe('CanvasManager', () => {
      
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
+      spyOn(canvasManager,"applyTransform").and.returnValue();
 
       const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
       configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
@@ -3333,7 +3332,7 @@ describe('CanvasManager', () => {
       flush();
 
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(originalImg);
-      expect(textureSpy).toHaveBeenCalledWith(2300);
+      expect(textureSpy).toHaveBeenCalledWith(4600);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
       expect(resetSpy).toHaveBeenCalled();
 
@@ -3354,7 +3353,10 @@ describe('CanvasManager', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }));
 
-    it('should adjust the images position if revised image transformation is only an x and y change ', fakeAsync(() => {
+    it(`should adjust the images position if revised image transformation is only an x and y change, 
+      set the canvas size to the sum of the width of original image width and revised image width if the width is greater than the height
+      set the viewport to the image with the largest width
+      `, fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const drawingsConfig = <any>{
         originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
@@ -3391,7 +3393,7 @@ describe('CanvasManager', () => {
         left: 100,
         originX: 'center',
         originY: 'center',
-        width: 2300,
+        width: 2900,
         height: 1800,
         opacity: 0.65,
         name: 'revised',
@@ -3399,6 +3401,7 @@ describe('CanvasManager', () => {
 
       const textureSpy = spyOn(canvasManager, 'setTextureSize');
       const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
+      spyOn(canvasManager,"applyTransform").and.returnValue();
      
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
@@ -3412,8 +3415,8 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
-      expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(originalImg);
-      expect(textureSpy).toHaveBeenCalledWith(2300);
+      expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(revisedImg);
+      expect(textureSpy).toHaveBeenCalledWith(5200);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
       expect(resetSpy).toHaveBeenCalled();
       
@@ -3481,6 +3484,7 @@ describe('CanvasManager', () => {
 
       const textureSpy = spyOn(canvasManager, 'setTextureSize');
       const resetSpy = spyOn(canvasManager, 'resetDrawingCompare');
+      spyOn(canvasManager,"applyTransform").and.returnValue();
      
       const applyColorSpy = drawingCompareProcessor.applyColorToImage as jasmine.Spy;
       const addImgSpy = drawingCompareProcessor.addImageToCanvas as jasmine.Spy;
@@ -3495,7 +3499,7 @@ describe('CanvasManager', () => {
       flush();
 
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(originalImg);
-      expect(textureSpy).toHaveBeenCalledWith(2300);
+      expect(textureSpy).toHaveBeenCalledWith(4600);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
       expect(resetSpy).toHaveBeenCalled();
 
@@ -3558,6 +3562,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'resetDrawingCompare');
       const confirmationDialog = TestBed.inject(ConfirmationDialog);
       const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({ afterClosed$: of(true) });
+      spyOn(canvasManager,"applyTransform").and.returnValue();
 
       const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
       configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
@@ -3571,7 +3576,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
     }));
 
-    it('should call the confirmation dialog if the revisedImage is undefined', fakeAsync(() => {
+    it('should call the confirmation dialog if the revisedImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -3609,76 +3614,24 @@ describe('CanvasManager', () => {
         opacity: 0.65,
         name: 'revised',
       };
-
       spyOn(canvasManager, 'resetDrawingCompare');
       const confirmationDialog = TestBed.inject(ConfirmationDialog);
       const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({ afterClosed$: of(true) });
-
+     
       const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
       configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
       const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
-      loadImageSpy.and.returnValues(Promise.resolve(<any>originalImg), Promise.reject());
+      loadImageSpy.and.returnValues(Promise.resolve(<any>revisedImg),Promise.reject());
 
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
       expect(confirmSpy).toHaveBeenCalledWith(undefined, true);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
-    }));
-
-    it('should invoke cancelDrawingCompareCallBack upon confirmation of notification with image undefined', fakeAsync(() => {
-      const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-      const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
-      const drawingsConfig = <any>{
-        originalDrawing: { imagePath: 'blah://location/of/image1.svg' },
-        revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
-      };
-
-      const originalImageConfig = new OriginalImageConfig(
-        75,
-        150,
-        drawingsConfig.originalDrawing.imagePath,
-        originalMatrix,
-        drawingsConfig.originalDrawing.rotation
-      );
-      const revisedImageConfig = new RevisedImageConfig(
-        75,
-        150,
-        drawingsConfig.revisedDrawing.imagePath,
-        transformMatrix
-      );
-
-      const originalImg = {
-        top: 75,
-        left: 150,
-        originX: 'center',
-        originY: 'center',
-        width: 0,
-        height: 1800,
-        opacity: 1,
-        name: 'original',
-      };
-      const revisedImg = {
-        ...originalImg,
-        opacity: 0.65,
-        name: 'revised',
-      };
-
-      spyOn(canvasManager, 'resetDrawingCompare');
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
-      spyOn(confirmationDialog, 'okConfirmation').and.returnValue({ afterClosed$: of(true) });
-
-      const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
-      configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
-      const loadImageSpy = drawingCompareProcessor.loadImage as jasmine.Spy;
-      loadImageSpy.and.returnValues(Promise.reject(), Promise.reject());
-
-      canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
-      flush();
-
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
-      expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
     }));
+
+   
 
     it('should do nothing upon negative confirmation of notification with image undefined (this should never happen)', fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
