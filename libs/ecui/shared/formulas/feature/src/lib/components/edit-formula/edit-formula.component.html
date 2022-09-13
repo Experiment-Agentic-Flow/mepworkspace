@@ -103,7 +103,7 @@
             [columnInfos]="variablesColumnInfos"
             [rowCollection]="formula ? formula.variables : []"
             [isDisableButton] = "nameLogic.hasError"
-            buttonType="DropDown"
+            buttonType="Primary"
             [selectedRow]="selectedVariable"
             (newEntryEvent)="addNewVariable()"
             (rowClick)="onVariableRowClick($event)"
@@ -117,8 +117,9 @@
             [iconSize]="'120px'"
             [showDragVertIcon]="true"
             showRowNumberColumn="true"
+            [notSortable]="true"            
         > <!--            
-              buttonType="DropDown"
+              buttonType="Dropdown"
               [addOptions]="variableTypeTextMap" -->
          </twineworkspace-table>
         </div>
