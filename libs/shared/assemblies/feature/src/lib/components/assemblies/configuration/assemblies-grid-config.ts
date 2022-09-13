@@ -19,7 +19,7 @@ export class AssembliesGridConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.description,
+      this.columnDefinitions.name,
       this.columnDefinitions.creationDate,
       this.columnDefinitions.createdBy,
       this.columnDefinitions.modificationDate,
