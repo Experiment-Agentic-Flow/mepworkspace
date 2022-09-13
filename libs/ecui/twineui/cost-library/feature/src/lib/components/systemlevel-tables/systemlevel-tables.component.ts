@@ -156,7 +156,7 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
       this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
         this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
           if (flagLoaded && data != undefined) {
-            this.featureRateTablesAndCrews = data.Twine_WIP ?? false; //TODO: change to data.Twine_RateTablesAndCrews when we have it.
+            this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
           }
         });
       });
@@ -284,7 +284,8 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
   }
 
   clickLaborDatabases() {
-    alert("Labor Rates and Crews feature is coming soon.");
+    //alert("Labor Rates and Crews feature is coming soon.");
+    this.router.navigate(['labor/databases']);
   }
 
   loadMoreMenu() {

@@ -12,6 +12,7 @@ import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature'
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature';
+import { LabEqDbTableComponent } from '@hcworkspace/ecui/labor-equip-databases/feature';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
@@ -69,6 +70,7 @@ const appRoutes: Routes = [
   { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
+  { path: 'labor/databases', component: LabEqDbTableComponent, canActivate: [...authGuards] },
   {
     path: ROUTE_PATHS.API_ERROR,
     loadChildren: () =>
