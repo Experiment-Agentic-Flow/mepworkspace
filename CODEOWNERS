@@ -64,7 +64,7 @@ libs/hcui/estimates/	                                            @@Beethoven
 libs/hcui/graphical-takeoff/	                                    @@Phoenix
 libs/hcui/item-manager/	                                          @@Phoenix
 libs/hcui/mcaa/	                                                  @@EstimationGroup
-libs/hcui/mep-license/	                                          @@EstimationGroup
+libs/hcui/hcui-license/	                                          @@EstimationGroup
 libs/hcui/picklist/	                                              @@EstimationGroup
 libs/hcui/shared/ui/	                                            @@EstimationGroup
 libs/hcui/projects/	                                              @@Beethoven @@Phoenix
@@ -92,6 +92,7 @@ libs/luckinsmodule/	                                              @@EstimationGr
 libs/persist/                                                     @@EstimationGroup
 libs/share/                                                       @@EstimationGroup
 libs/shared/	                                                    @@EstimationGroup
+libs/shared/mep-license/	                                        @@EstimationGroup
 libs/shared/annotations/	                                        @@Panthers @@Phoenix @@Galaxy
 libs/shared/drawings                                                @@EstimationGroup @@Galaxy
 libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
