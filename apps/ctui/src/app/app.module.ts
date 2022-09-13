@@ -28,8 +28,8 @@ import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/mep-license/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import {
@@ -95,8 +95,8 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
-    SharedMepLicenseV3FeatureModule,
-    SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseFeatureModule,
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),

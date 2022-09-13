@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { LicenseType } from '@hcworkspace/shared/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -24,7 +24,7 @@ export const environment: IEnvironment = {
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  logRocketKey: 'nrtgow/construction-xchange',
+  logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://services.trimbleplatform.com/procurementorder',
   productId: '034e1eb1-10c4-455a-a2fc-ed5fb532c84e',
   production: true,
