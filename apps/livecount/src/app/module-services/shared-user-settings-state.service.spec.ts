@@ -3,7 +3,7 @@ import { SharedUserSettingsStateService } from './shared-user-settings-state.ser
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
