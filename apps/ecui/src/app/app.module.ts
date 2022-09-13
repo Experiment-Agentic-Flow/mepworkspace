@@ -198,6 +198,8 @@ import { autocountConfig } from './module-configs/autocount.config';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
+import { TwineuiKeyQuantityTypesFeatureModule } from "libs/ecui/twineui/keyquantitytypes/feature/src/lib/twineui-keyquantitytypes-feature.module";
+import { SharedKeyQuantityTypesFeatureModule } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module";
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
@@ -337,11 +339,13 @@ const env = browserWindow['__environment'] || {};
     TwineuiWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,
     TwineuiCostTypesFeatureModule,
+    TwineuiKeyQuantityTypesFeatureModule,
     TwineuiCostLibraryFeatureModule,
     TwineuiFormulaEngineFeatureModule,
     SharedCostLibraryFeatureModule,
     SharedCostLibraryDataAccessModule,
     SharedCostTypesFeatureModule,
+    SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,

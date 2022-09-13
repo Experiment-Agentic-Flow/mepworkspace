@@ -5,14 +5,14 @@
       <!-- Assembly members style="padding-bottom: 20px;" -->
       <div *ngIf="toggle.assemblyMember" id="assemblyMember" class="row assembly-card">
         <div class="col">
+        <!-- [columnHeadersLogic]="membersColumnHeadersLogic" -->
           <twineworkspace-table
             [id]="'assemblyMember'"
             tableTitle="{{ tl('costLibrary.createAssembly.assemblyMembersCardTitle') }}"
             buttonText="{{ tl('costLibrary.createAssembly.addMemberButtonText') }}"
             [columnInfos]="membersColumnInfos"
-            [columnHeadersLogic]="membersColumnHeadersLogic"
             [rowCollection]="assemblyMembers"
-            buttonType="1"
+            buttonType="Primary"
             [addOptions]="memberTypeTextMap"
             [isDisableButton]="isDisableButton || isVariableAddDisabled"
             (newEntryEvent)="addNewAssemblyMember($event)"
@@ -35,15 +35,15 @@
       <!-- Variables -->
       <div *ngIf="toggle.variable" id="variable" class="row assembly-card" style="margin-top: 20px">
         <div class="col">
+          <!-- [columnHeadersLogic]="variablesColumnHeadersLogic" -->
           <twineworkspace-table
             [id]="'assemblyVariable'"
             tableTitle="{{ tl('costLibrary.createAssembly.variablesCardTitle') }}"
             buttonText="{{ tl('costLibrary.createAssembly.addVariableButtonText') }}"
             [columnInfos]="variablesColumnInfos"
-            [columnHeadersLogic]="variablesColumnHeadersLogic"
             [rowCollection]="assemblyVariables"
             [isDisableButton]="isDisableButton || isVariableAddDisabled"
-            buttonType="0"
+            buttonType="DropDown"
             [selectedRow]="selectedVariableRow"
             (newEntryEvent)="addNewVariable()"
             (rowClick)="onVariableRowClick($event)"
