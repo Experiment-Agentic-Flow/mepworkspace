@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/estimating/user-settings/feature';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { Observable, of } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';

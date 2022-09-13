@@ -30,7 +30,7 @@ import {
 } from '@hcworkspace/ecui/estimates/data-access';
 import { takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
-import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
+import { AutoCompleteCustomEditor, SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import { GridOptions, GridOptionsPopupComponent, RowHeight } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -169,7 +169,7 @@ import { WbsHierarchy } from "../../data/WbsHierarchy";
 import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
 import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
 import { Key } from 'ts-key-enum';
 
@@ -179,6 +179,7 @@ import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spre
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
+import { EstimateAutoCompleteCustomEditor } from "./estimate-autocomplete-custom-editor";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -194,6 +195,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private _selectionChangedSubscription: Subscription;
   private _selectedItemChangedSubscription: Subscription;
   private _itemFieldChangedSubscription: Subscription;
+  private changeSubject: Subscription;
+
+  public customAutoCompleteEditor: EstimateAutoCompleteCustomEditor;
 
   // keep track of what needs to be updated
   updatesRequired = { refreshGrid: false, refreshGridReasonConditions: false, refreshGridReasonSorts: false, calculateTotalsPage: false, updateAlternateActivation: false, refreshAlternateComponent: false };
@@ -320,8 +324,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   sidePanelTitle: string;
   selectedPanelToolbarName: string;
 
-  // Custom editors by dataEntryMode
-  customEditors: { [key: number]: any } = {};
+  customUnitEditor: UnitCustomEditor;
 
   selectedRowIsQuantifiable: boolean;
   //applyToMarkupReferencedItems : TotalsPageItem[] = [];
@@ -444,6 +447,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       });
     }
 
+    this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor(viewState, translation);
+    this.formulaRepository.getFormulas().subscribe(data => {
+        this.customAutoCompleteEditor.setFormulas(data);
+      }
+    );
+
     this.findState = new FindState(this.viewState);
 
     this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
@@ -484,15 +493,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (assemblyFormulaRepository) {
       assemblyFormulaRepository.reset(); // Reset to clear staled ones
     }
-    const unitEditor = new UnitCustomEditor();
-    unitEditor.dataTypeId = EstimateItem.typeId;
+    this.customUnitEditor = new UnitCustomEditor();
+    this.customUnitEditor.dataTypeId = EstimateItem.typeId;
 
     this.unitRepository.getUnits().subscribe(
       units => {
         this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
 
-        unitEditor.unitSearchProvider.setItems(units);
-        unitEditor.unitSearchProvider.reloadSuggestions();
+        this.customUnitEditor.unitSearchProvider.setItems(units);
+        this.customUnitEditor.unitSearchProvider.reloadSuggestions();
 
         this.resyncFormulaUnitsIfNeeded(this.unitByCodeRepository);
       }/*, Commented out for coverage, or write its UT
@@ -598,11 +607,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this._itemFieldChangedSubscription = this.viewState.itemFieldChanged$.subscribe(change => this.itemFieldChanged(change.id, change.fieldName, change.method));
     
-    this.customEditors[DataEntryMode.UnitComboBox] = unitEditor;
-
-    const autoComplete = new AutoCompleteComponent();
-    this.customEditors[DataEntryMode.AutoComplete] = autoComplete;
-
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     this.wbsChooser = new WbsChooser(this.translation, this.transition?.estimateViewRecManager);
 
@@ -918,7 +922,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.updatePanelToolbarTexts();
     this.updateToolbarButtonTooltips(undefined);
 
-    const unitEditor = this.customEditors[DataEntryMode.UnitComboBox];
+    const unitEditor = this.customUnitEditor;
     if (unitEditor) {
       unitEditor.translations['placeHolder'] = ''; // no placeholder is needed here   //this.translation.translate('itemsContainer.placeHolders.TakeoffUnit');
     }
@@ -1019,6 +1023,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   resetForEstimate() {
     this.sharedEstimateService.setEstimate(undefined);
     this.transition.setCostTypes(undefined);
+    this.transition.setKeyQuantityTypes(undefined);
     this.transition.setWbsTypes(undefined, '');
     this.transition.setWbsItems(undefined);
     this.transition.setEstimateItems(undefined);
@@ -1129,6 +1134,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     totalsPageItemDtos: TotalsPageItemDto[]
   ) {
     this.keyQuantityTypes = keyQuantityTypes.map(dto => KeyQuantityType.fromDto(dto));
+    this.customAutoCompleteEditor.setKeyQuantityTypes(this.keyQuantityTypes);
+    
     this.mepEst = mepEstDto;
     if (this.mepEst.modifiedDate == undefined) {
       // New ones have null modifiedDate, so copy createdDate
@@ -1163,6 +1170,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimate.units = this.unitByCodeRepository;
 
     this.transition.setCostTypes(costTypes);
+    this.transition.setKeyQuantityTypes(keyQuantityTypes);
+
     //need mepEst.id for filtering wbsTypes
     this.transition.setWbsTypes(wbsTypes, this.mepEst.id);
     this.transition.setWbsItems(wbsItems);
@@ -3501,8 +3510,4 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     return takeoffToolsList;
   }
-
-  //changeHelper: EstimateChangeHelper = new EstimateChangeHelper(this.translation);
-  private changeSubject: Subscription;
-  //private changeTimerId: number = 0;
 }

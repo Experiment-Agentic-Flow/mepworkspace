@@ -7,7 +7,7 @@ import {
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { ApplicationSettingsService } from 'libs/shared/application-settings/data-access/src/lib/services/application-settings.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade, CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade, CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { MockService } from 'ng-mocks';
 import { MenuDefinition } from '../menu/menu-definition';
 import { MyDistributorsMenuService } from './my-distributors-menu.service';

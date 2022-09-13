@@ -214,7 +214,8 @@
       "showOnlyRowsWithThisNotification": "Afficher uniquement les lignes avec cette notification",
       "itemsFilteredOn": "Articles filtrés par",
       "clear": "Supprimer",
-      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur"
+      "supplierPriceTooltip": "Prix net défini par le prix du fournisseur",
+      "summaryNetPriceTooltip": "Prix net défini par l'utilisateur"
     },
     "sendQuote": {
       "quoteNameRequired": "Le nom du devis est requis",
@@ -1031,6 +1032,7 @@
     "calibratedScaleName": "Calibré",
     "stickyNoteText": "Entrer votre note",
     "drawingCompare": "Comparaison de dessins",
+    "renameDrawing": "Renommer le dessin",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
       "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
@@ -1096,7 +1098,7 @@
     "lastNameRequired": "Le nom de famille est requis",
     "emailIsInvalid": "L'e-mail est invalide",
     "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide",
-    "pleaseAddContact": "Veuillez ajouter tout d'abord un contact",
+    "emailAddressRequired": "Veuillez ajouter tout d'abord un contact",
     "sidePanelButton": "Créer un contact",
     "contactsPanel": {
       "titleForCreate": "Créer un contact",
