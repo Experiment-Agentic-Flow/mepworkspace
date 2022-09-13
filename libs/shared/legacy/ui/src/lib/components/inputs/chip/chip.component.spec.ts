@@ -71,13 +71,13 @@ describe('ChipComponent', () => {
       const fixture = TestBed.createComponent(ChipComponent);
       const component = fixture.componentInstance;
       component.id = 'chip1';
-      component.borderColor = 'green';
+      component.borderColor = 'red';
       component.backgroundColor = 'green';
       fixture.detectChanges();
 
       const chip = fixture.debugElement.query(By.css('#chip1_chip')).nativeElement;
 
-      expect(chip.style.borderColor).toEqual('green');
+      expect(chip.style.borderColor).toEqual('red');
     });
   });
 
