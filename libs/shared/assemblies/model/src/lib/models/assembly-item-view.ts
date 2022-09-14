@@ -3,7 +3,7 @@ export interface AssemblyItemView {
   topazId: string;
   itemDescription: string;
   size: string;
-  base: string;
+  base: 'Count' | 'Length';
   quantity: number;
   price: number;
   labor: number;

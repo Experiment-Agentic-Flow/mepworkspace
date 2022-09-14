@@ -3,7 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItemDomain,
   FolderStatusMode,
-  TopazItemDomain
+  TopazItemDomain,
 } from '@hcworkspace/shared/assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
@@ -210,7 +210,7 @@ describe('Assemblies Reducer', () => {
       {
         id: '1',
         topazId: '1topazId',
-        base: '',
+        base: 'Count',
         quantity: 4,
       },
     ];
@@ -224,13 +224,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItemDomain[] = [
         {
           id: '1',
-          base: '',
+          base: 'Count',
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: '',
+          base: 'Count',
           quantity: 4,
           topazId: '2topazId',
         },
@@ -245,7 +245,7 @@ describe('Assemblies Reducer', () => {
         assemblyItems: [
           {
             id: '1',
-            base: '',
+            base: 'Count',
             quantity: 4,
             topazId: '1topazId',
           },
@@ -257,13 +257,13 @@ describe('Assemblies Reducer', () => {
       const assemblyItems: AssemblyItemDomain[] = [
         {
           id: '1',
-          base: '',
+          base: 'Count',
           quantity: 4,
           topazId: '1topazId',
         },
         {
           id: '2',
-          base: '',
+          base: 'Count',
           quantity: 4,
           topazId: '2topazId',
         },

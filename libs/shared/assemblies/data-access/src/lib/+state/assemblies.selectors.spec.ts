@@ -43,7 +43,7 @@ describe('Assemblies Selectors', () => {
   it("getAssemblyItems() should return the 'assemblyItems' array", () => {
     const items: AssemblyItemDomain[] = [
       {
-        base: 'Cnt',
+        base: 'Count',
         quantity: 5,
         id: '11',
         topazId: '11topazId',
