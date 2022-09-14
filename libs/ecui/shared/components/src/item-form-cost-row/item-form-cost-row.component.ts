@@ -9,7 +9,6 @@ import { RecalcOnChanges } from "./recalc-on-changes";
 import { TranslocoService } from '@ngneat/transloco';
 import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemFlags } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
 import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
-import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "@hcworkspace/ecui/shared/cost-library/feature";
 import { DataEntryLogic, DataEntryInfo } from "libs/ecui/ui-common/src/lib/components/data-entry/data-entry-logic";
 import { TextInputLogicMode } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
@@ -18,6 +17,7 @@ import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataEntryMode } from "@hcworkspace/ecui/utils-common";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
+import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "libs/ecui/shared/cost-library/feature/src/lib/item-row";
 
 @Component({
     // tslint:disable-next-line: component-selector
