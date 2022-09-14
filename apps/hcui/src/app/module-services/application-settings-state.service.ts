@@ -3,16 +3,22 @@ import { Observable } from 'rxjs';
 
 import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/feature';
 import { Customer } from '@hcworkspace/shared/mep-license/model';
-import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ApplicationSettingsApiService extends AppSettingsStateService {
   selectedCustomer$: Observable<Customer>;
+  improveIndustrySelectionEnabled$: Observable<boolean>;
 
-  constructor(private customerFacade: CustomerFacade) {
+  constructor(
+    private customerFacade: CustomerFacade,
+    private licenseFacade: LicenseFacade
+    ) {
     super();
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$ as Observable<Customer>;
+    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ImproveIndustrySelection));
   }
 }

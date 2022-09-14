@@ -1,8 +1,8 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
-import { filter, take } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { filter, take, takeUntil } from 'rxjs/operators';
 
 import {
     ApplicationSettingsConfig,
@@ -46,6 +46,8 @@ export class RegionSelectionComponent implements OnInit {
   productSKU: string;
   allowedRegions: string[] = null;
   regions: { region: string; localisedRegion: string }[];
+  improveIndustrySelectionEnabled: boolean;
+  unsubscribe = new Subject();
 
   constructor(
     @Inject(ApplicationSettingsConfigService) private settingsConfig: ApplicationSettingsConfig,
@@ -71,12 +73,32 @@ export class RegionSelectionComponent implements OnInit {
       }
     });
 
+    for (const industry in DiscriminatorIndustry) {
+      const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+      this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
+      this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
+    }
+
+    this.appSettingsStateService.improveIndustrySelectionEnabled$.pipe(takeUntil(this.unsubscribe))
+      .subscribe(isEnabled => {
+        this.improveIndustrySelectionEnabled = isEnabled;
+      });
+
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
       this.applicationSettingsModel.industry = applicationSettings.industry;
       this.applicationSettingsModel.region = applicationSettings.region;
+      this.applicationSettingsModel.selectedIndustries = applicationSettings.selectedIndustries;
       this.isRegionSaved = !!applicationSettings.region;
       this.isIndustrySaved = !!applicationSettings.industry;
     });
+
+    if (!this.applicationSettingsModel.selectedIndustries || this.applicationSettingsModel.selectedIndustries.length < 1){
+      this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
+    }
+
+    this.industries.forEach((industry) => {
+      industry.checked = this.applicationSettingsModel.selectedIndustries?.includes(industry.industry);
+    })
 
     const isTranslationsLoaded = this.verifyTranslationsLoaded();
     if (this.regions === undefined && isTranslationsLoaded) {
@@ -146,6 +168,17 @@ export class RegionSelectionComponent implements OnInit {
     this.isSubmitEnabled = !!this.applicationSettingsModel.industry;
   }
 
+  onSelectedIndustriesChanged(e, industry){   
+    if(e.target.checked){
+      this.applicationSettingsModel.selectedIndustries.push(industry)
+    }else{
+      this.applicationSettingsModel.selectedIndustries = 
+        this.applicationSettingsModel.selectedIndustries.filter(x => x !== industry);
+    }
+
+    this.isSubmitEnabled = this.applicationSettingsModel.selectedIndustries.length > 0;
+  }
+
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
     this.applicationSettingsModel.isEditMode = this.isEditOrReset;
@@ -154,5 +187,9 @@ export class RegionSelectionComponent implements OnInit {
 
   goToHome() {
     this.router.navigate([this.settingsConfig.applicationHome]);
+  }
+
+  ngOnDestroy(): void {    
+    this.unsubscribe.next();
   }
 }
