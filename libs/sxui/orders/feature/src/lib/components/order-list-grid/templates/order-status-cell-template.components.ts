@@ -1,6 +1,20 @@
 import { Component } from "@angular/core";
 import { OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
 
+enum TextColor {
+  Draft = '#464B52',
+  Submitted = '#0063A3',
+  Ordered = '#006638',
+  Declined = '#AB1F26'
+};
+
+enum BorderColor {
+  Draft = '#464B52',
+  Submitted = '#0063A3',
+  Ordered = '#1E8A44',
+  Declined = '#DA212C'
+}
+
 @Component({
   template: `
     <div
@@ -12,6 +26,8 @@ import { OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
         id="order-status-{{ cell.rowIndex }}"
         text="{{ t(getTranslation(cell.data.status)) }}"
         [backgroundColor]="'#FFFFFF'"
+        [color]="getTextColor(cell.data.status)"
+        [borderColor]="getBorderColor(cell.data.status)"
         [showClearButton]="false"
       >
       </mep-chip>
@@ -38,6 +54,38 @@ export class OrderStatusCellTemplateComponent {
         return 'changesPending';
       default:
         return 'unknown';
-    }
-  }
+    };
+  };
+
+  public getTextColor = (cellValue: string) => {
+    switch(cellValue.toLocaleLowerCase()) {
+      case OrderStatusEnum.Draft.toLocaleLowerCase():
+        return TextColor.Draft;
+
+      case OrderStatusEnum.Submitted.toLocaleLowerCase():
+        return TextColor.Submitted;
+
+      case OrderStatusEnum.Ordered.toLocaleLowerCase():
+        return TextColor.Ordered;
+
+      case OrderStatusEnum.Declined.toLocaleLowerCase():
+        return TextColor.Declined;
+    };
+  };
+
+  public getBorderColor = (cellValue: string) => {
+    switch(cellValue.toLocaleLowerCase()) {
+      case OrderStatusEnum.Draft.toLocaleLowerCase():
+        return BorderColor.Draft;
+
+      case OrderStatusEnum.Submitted.toLocaleLowerCase():
+        return BorderColor.Submitted;
+
+      case OrderStatusEnum.Ordered.toLocaleLowerCase():
+        return BorderColor.Ordered;
+
+      case OrderStatusEnum.Declined.toLocaleLowerCase():
+        return BorderColor.Declined;
+    };
+  };
 }

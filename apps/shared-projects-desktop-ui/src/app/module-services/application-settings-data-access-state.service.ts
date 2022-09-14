@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { EMPTY, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
 
 @Injectable({

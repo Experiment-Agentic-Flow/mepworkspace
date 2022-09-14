@@ -219,6 +219,7 @@ describe('Assemblies Reducer', () => {
       modifiedDate: new Date(),
       modifiedBy: 'somebody',
       path: 'path',
+      assetName:'name',
     };
     initialState.assemblyItems = [
       {
@@ -322,5 +323,16 @@ describe('Assemblies Reducer', () => {
         assemblyItems: assemblyItems,
       });
     });
+  });
+
+  describe('saveAssemblySuccess', () => {
+    it('should set selectAssembly', () => {
+      const expectedItem = { id: '1', path: 'path' } as Assembly;
+      const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
+  
+      const newState = reducer(initialState, selectAssemblyAction);
+      expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem });
+    });
+  
   });
 });

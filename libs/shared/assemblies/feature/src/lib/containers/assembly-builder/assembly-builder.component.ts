@@ -1,11 +1,16 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
+import {
+  AssembliesFacade,
+  AssemblyBuilderService,
+  AssetManagerService,
+} from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { Router } from '@angular/router';
 
 export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies';
 
@@ -29,7 +34,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   constructor(
     private assetManager: AssetManagerService,
     private assembliesFacade: AssembliesFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private router: Router,
+    private assemblyBuilderService: AssemblyBuilderService
   ) {
     this.assembliesFacade.selectedFolder$
       .pipe(takeUntil(this.unsubscribe$))
@@ -53,8 +60,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.assetManager.addedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
       const assemblyItem: AssemblyItem = {
         id: item.id,
-        topazId: item.topazId, 
-        //TODO: should be creator       
+        topazId: item.topazId,
+        //TODO: should be creator
         quantity: item.metadata.get('quantity'),
         //TODO: should be taken for topaz
         itemDescription: item.name,
@@ -75,7 +82,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
         this.assemblyItems = items;
-        this.assemblyName = this.assemblyName || assembly?.assemblyDescription;
+        this.assemblyName = this.assemblyName || assembly?.assetName;
         this.isAssemblyValid = this.isValidAssembly();
       });
   }
@@ -116,6 +123,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
 
   onSaveAssembly() {
     this.assembliesFacade.saveAssembly(this.assemblyName);
+  }
+
+  onCloseAssembly() {
+    this.router.navigate([ASSEMBLIES_HIDDEN_ROOT_FOLDER]);
+    this.assemblyBuilderService.restoreFolderTreeSelection(true);
+    this.assemblyBuilderService.restoreAssembliesSelection(true);
   }
 
   ngOnDestroy(): void {

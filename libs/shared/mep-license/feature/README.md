@@ -1,4 +1,4 @@
-# hcui-mep-license-feature
+# shared-mep-license-feature
 
 This library was generated with [Nx](https://nx.dev).
 
