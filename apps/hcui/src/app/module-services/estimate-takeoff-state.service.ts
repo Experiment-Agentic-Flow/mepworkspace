@@ -1,3 +1,4 @@
+import { TakeoffOrchestratorFacade } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable, OnDestroy } from '@angular/core';
 import {
@@ -22,6 +23,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { filter, map, takeWhile } from 'rxjs/operators';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -70,7 +72,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
     private wbsFacade: WbsFacade,
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -154,6 +157,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   toggleAttachmentsSlider(isOpened: boolean) {
     this.estimatesFacade.toggleAttachmentsSlider(isOpened);
+  }
+
+  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
+    this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
   }
 
   ngOnDestroy() {

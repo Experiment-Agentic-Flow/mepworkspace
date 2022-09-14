@@ -66,6 +66,7 @@ export interface IFeatureToggle {
   TruEst_LC_DetachedWindowSelect: boolean;
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
+  SX_DEV_SendERP: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -144,6 +145,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DetachedWindowSelect: boolean;
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
+  SX_DEV_SendERP: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -222,4 +224,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_DetachedWindowSelect: false,
   TruEst_DEV_NodeSolver: false,
   SX_DEV_Digital_Orders: false,
+  SX_DEV_SendERP: false,
 };

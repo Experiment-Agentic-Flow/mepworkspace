@@ -807,6 +807,22 @@ export class ToolsProvider {
     };
   }
 
+  get toggleAddersAndElevations(): CanvasCommand {
+    return {
+      id: 'toggleAddersAndElevations',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: 'toggleAddersAndElevations',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.toggleAddersAndElevations,
+      hotkey: KEY_BINDING_ACTION.toggleAddersAndElevations,
+    };
+  }
+
   private readonly selectNextSelectedDrawing = () => {
     this.stateService.selectNextSelectedDrawing();
   };

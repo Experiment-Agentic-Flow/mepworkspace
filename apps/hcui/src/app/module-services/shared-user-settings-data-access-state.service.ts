@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
+import { of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
-import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -29,5 +29,6 @@ export class SharedUserSettingsDataAccessStateService extends StateService {
     [KEY_BINDING_ACTION.nextSelectedDrawing]: 'right',
     [KEY_BINDING_ACTION.setActiveLayer]: 'shift+l',
     [KEY_BINDING_ACTION.setActiveStyle]: 'shift+s',
+    // [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'space',
   });
 }

@@ -433,24 +433,6 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-  it('saveTakeoff() should dispatch an saveTakeoff() action with the line items and annotation group', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-    const lineItems = [{ id: '123' } as EstimateLineItem];
-    const annotation = {
-      drawingId: 'drawingId',
-      estimateId: 'estimateId',
-      annotations: [],
-    } as AnnotationGroup;
-
-    subject.saveTakeoff(lineItems, annotation);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotation })
-    );
-  });
-
   it('initializeStateForSagaTakeoff should dispatch an initializeStateForSagaTakeoff() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
