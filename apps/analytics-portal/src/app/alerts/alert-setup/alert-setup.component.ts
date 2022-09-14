@@ -188,7 +188,7 @@ export class AlertSetupComponent implements OnInit {
 
         this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
           //this.companySelect = response.data.companies;
-          this.catalogNumberSelect = response.data? response.data.catalogs : [];
+          this.catalogNumberSelect = (response && response.data)? response.data.catalogs : [];
           // Need to sort so that all values of a commodity are loaded into the buffer
           this.catalogNumberSelect.forEach((a) => {
             if(!a.commodity){
@@ -200,21 +200,22 @@ export class AlertSetupComponent implements OnInit {
           this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
           this.loadMore();
           this.stateService.hideModalProgress();
+          if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
+            if(this.alert.commodities.length === 0){
+              console.log('selecting all');
+              this.selectAllCatalogs();
+            }
+            else{
+              this.alertForm.patchValue({
+                catalogNumbers: this.commoditiesToCatalogs()
+              });
+            }
+          }
         },
         (err) => {
           this.stateService.hideModalProgress();
           this.errorService.navigateToErrorPage();
         });
-        if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
-          if(this.alert.commodities.length === 0){
-            this.selectAllCatalogs();
-          }
-          else{
-            this.alertForm.patchValue({
-              catalogNumbers: this.commoditiesToCatalogs()
-            });
-          }
-        }
       }
     };
     this.step = nextstep;
