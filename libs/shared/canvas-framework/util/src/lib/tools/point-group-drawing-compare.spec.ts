@@ -1,35 +1,20 @@
 import { ManualAlignStep } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
-import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants, { MODES } from '../config/constants';
-import DataSerializer from '../core/data-serializer';
-import Decoration from '../core/decoration';
 import Utilities from '../core/utilities';
 import PointGroupDrawingCompareTool from './point-group-drawing-compare';
 
 describe('PointGroupDrawingCompareTool', () => {
-  let dataSerializer: DataSerializer;
-  let utilities: Utilities;
-  let decoration: Decoration;
   let pointGroupDrawingCompareTool: PointGroupDrawingCompareTool;
 
   beforeEach(() => {
-    utilities = MockService(Utilities);
-    spyOnAllFunctions(utilities);
-
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
-
-    decoration = MockService(Decoration);
-    spyOnAllFunctions(decoration);
-
-    pointGroupDrawingCompareTool = new PointGroupDrawingCompareTool(dataSerializer, utilities, decoration);
+    pointGroupDrawingCompareTool = new PointGroupDrawingCompareTool();
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     pointGroupDrawingCompareTool.initialize(ActiveCanvas.canvas);
