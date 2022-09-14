@@ -26,6 +26,10 @@ export const cancelTakeoff = createAction(
     '[Annotations] Cancel Takeoff'
 );
 
+export const cancelRun = createAction(
+    '[Annotations] Cancel Run'
+);
+
 export const resetCurrentTakeoff = createAction(
      '[Annotations] Reset Current Takeoff'
 );
@@ -394,6 +398,7 @@ const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
   cancelTakeoff,
+  cancelRun,
   resetCurrentTakeoff,
   saveAnnotationGroup,
   saveAnnotationGroupSuccess,

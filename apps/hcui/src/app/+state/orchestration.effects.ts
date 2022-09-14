@@ -339,7 +339,7 @@ export class OrchestrationEffects {
       map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
         if (isAddTakeoffSagaEnabled) {
-          return EstimateTakeoffActions.saveTakeoff({ lineItems: lineItemsToCreate, annotationGroup: annotationGroup });
+          return TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItemsToCreate, annotationGroup: annotationGroup });
         }
         return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
       })
