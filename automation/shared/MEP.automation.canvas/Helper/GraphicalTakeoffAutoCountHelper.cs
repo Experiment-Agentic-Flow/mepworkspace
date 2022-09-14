@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using System;
 
@@ -11,11 +12,11 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
 
-    public GraphicalTakeoffAutoCountHelper(WebDriverManager webDriverManager)
+    public GraphicalTakeoffAutoCountHelper(WebDriverManager webDriverManager, WaitHelper waitHelper)
     {
       _webDriverManager = webDriverManager;
       _canvasAnnotationHelper = new CanvasAnnotationHelper(_webDriverManager);
-      _graphicalTakeoffAutoCountPage = new GraphicalTakeoffAutoCountPage(_webDriverManager);
+      _graphicalTakeoffAutoCountPage = new GraphicalTakeoffAutoCountPage(_webDriverManager, waitHelper);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
     }
 

@@ -1,39 +1,39 @@
 @PrimarySearchAutoCount
 Feature: New Primary AutoCount search create and delete
 
-@basicPrimarySearchAutoCountOriginalRotationFiftyDegreesConfidence
-Scenario: Create new Primary AutoCount search with default layer, style and using original rotation with fifty degrees confidence
+@basicPrimarySearchAutoCountOriginalRotationFiftyPercentConfidence
+Scenario: Create new Primary AutoCount search with default layer, style and using original rotation with fifty percent confidence
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator creates a new Primary AutoCount search with default layer, style and using original rotation with fifty degrees confidence
-  Then the estimator validates the search AutoCount Properties Side Panel for <unitOfMeasure>
+  When the estimator creates a new Primary AutoCount search with default layer, style and using original rotation with fifty percent confidence
+  Then the estimator validates the search name and count on AutoCount Properties Side Panel for original rotation and <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore 
-Scenario: Create new Primary AutoCount search with default layer, style and using nine degrees rotation with fifty degrees confidence
+@basicPrimarySearchAutoCountNinetyDegreesRotationSeventyPercentConfidence 
+Scenario: Create new Primary AutoCount search with default layer, style and using ninety degrees rotation with seventy percent confidence
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator creates a new Primary AutoCount search with default layer, style and using nine degrees rotation with fifty degrees confidence
-  Then the estimator validates the search AutoCount Properties Side Panel for <unitOfMeasure>
+  When the estimator creates a new Primary AutoCount search with default layer, style and using nine degrees rotation with seventy percent confidence
+  Then the estimator validates the search name and count on AutoCount Properties Side Panel for ninety degrees rotation and <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore 
-Scenario: Create new Primary AutoCount search with default layer, style and using custom rotation
+@basicPrimarySearchAutoCountCustomRotationEightyPercentConfidence 
+Scenario: Create new Primary AutoCount search with default layer, style and using custom rotation with eighty percent confidence, start slider forty-five and end slider sixty degrees
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator creates a new Primary AutoCount search with default layer and style
-  Then the estimator validates the search AutoCount Properties Side Panel for <unitOfMeasure>
+  When the estimator creates a new Primary AutoCount search with default layer and style and using custom rotation with eighty percent confidence, start slider forty-five and end slider three hundred sixty degrees
+  Then the estimator validates the search name and count on AutoCount Properties Side Panel for custom rotation and <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
