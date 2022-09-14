@@ -50,7 +50,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.viewer = this.assetManager.getViewer();
     this.assetManager.fitGridToView().then(() => {
       if (this.viewerParent && this.viewerParent.nativeElement) {
-       // this.viewerParent.nativeElement.appendChild(this.viewer);
+        this.viewerParent.nativeElement.appendChild(this.viewer);
       }
     });
     this.assetManager.subscribeItemInserted();
