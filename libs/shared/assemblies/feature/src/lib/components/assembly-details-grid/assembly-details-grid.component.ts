@@ -9,10 +9,7 @@ import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import {
-  AssemblyItemDomain,
-  AssemblyItemView,
-} from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItemDomain, AssemblyItemView } from '@hcworkspace/shared/assemblies/model';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -26,7 +23,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
-  private selectedRow = new BehaviorSubject<AssemblyItemDomain>(undefined);
+  private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
   private assemblyItems: AssemblyItemView[];
 
   constructor(

@@ -5,7 +5,7 @@ import {
   AssetManagerConfig,
   AssetManagerService,
 } from '@hcworkspace/shared/assemblies/data-access';
-import { Assembly, AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItemDomain } from '@hcworkspace/shared/assemblies/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
@@ -214,15 +214,10 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          itemDescription: 'description',
-          size: 'size',
           base: 'base',
           quantity: 2,
-          price: 1,
-          labor: 4,
-          priceLaborUnit: 1,
           id: '1',
-        } as AssemblyItem,
+        } as AssemblyItemDomain,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -244,15 +239,10 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          itemDescription: 'description',
-          size: 'size',
           base: 'base',
           quantity: 2,
-          price: 1,
-          labor: 4,
-          priceLaborUnit: 1,
           id: '1',
-        } as AssemblyItem,
+        } as AssemblyItemDomain,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -298,7 +288,7 @@ describe('AssemblyBuilderComponent', () => {
     it('should call assembliesFacade to add assembly item', () => {
       const metadata: Map<string, any> = new Map();
       metadata.set('size', '1/2');
-      metadata.set('base', 'Cnt');
+      metadata.set('base', 'Count');
       metadata.set('quantity', 1);
       metadata.set('price', 250);
       metadata.set('labor', 12);
@@ -311,16 +301,11 @@ describe('AssemblyBuilderComponent', () => {
         metadata,
       };
 
-      const assemblyItem: AssemblyItem = {
+      const assemblyItem: AssemblyItemDomain = {
         id: '1',
         topazId: '2',
-        itemDescription: 'itemDescription',
         quantity: 1,
-        size: '1/2',
-        base: 'Cnt',
-        price: 250,
-        labor: 12,
-        priceLaborUnit: 10,
+        base: 'Count',
       };
 
       const assetManagerService = TestBed.inject(AssetManagerService);
@@ -329,7 +314,7 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
       (assetManagerService.addedItem$ as Subject<Item>).next(item);
 
-      expect(assembliesFacade.addAssemblyItemSuccess).toHaveBeenCalledWith(assemblyItem);
+      expect(assembliesFacade.addAssemblyItemDomain).toHaveBeenCalledWith(assemblyItem);
     });
 
     it('should call assembliesFacade to delete assembly item', () => {
@@ -358,19 +343,14 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('onChangeAssemblyName', () => {
     let component;
-    let assemblyItems: AssemblyItem[];
+    let assemblyItems: AssemblyItemDomain[];
     beforeEach(() => {
       assemblyItems = [
         {
-          itemDescription: 'description',
-          size: 'size',
           base: 'base',
           quantity: 2,
-          price: 1,
-          labor: 4,
-          priceLaborUnit: 1,
           id: '1',
-        } as AssemblyItem,
+        } as AssemblyItemDomain,
       ];
       const fixture = TestBed.createComponent(AssemblyBuilderComponent);
       component = fixture.componentInstance;

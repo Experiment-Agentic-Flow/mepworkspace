@@ -7,7 +7,12 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import {
+  AssemblyFolder,
+  AssemblyItemDomain,
+  AssemblyItemView,
+  TopazItemDomain,
+} from '@hcworkspace/shared/assemblies/model';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
@@ -32,8 +37,9 @@ describe('AssemblyDetailsGridComponent', () => {
   beforeEach(async () => {
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
-    assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);    
-    assembliesFacade.assemblyItems$ = new Subject<AssemblyItem[]>();
+    assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
+    assembliesFacade.assemblyItems$ = new Subject<AssemblyItemDomain[]>();
+    assembliesFacade.topazItems$ = new Subject<TopazItemDomain[]>();
     assembliesFacade.folders$ = of([]);
 
     await TestBed.configureTestingModule({
@@ -195,8 +201,32 @@ describe('AssemblyDetailsGridComponent', () => {
 
   it('should set dataSource when assemblyItems$ has items', () => {
     const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
-    const expectedAssemblies = [{ id: '12345677' } as AssemblyItem];
-    assembliesFacadeStub.assemblyItems$ = of(expectedAssemblies);
+    const expectedAssemblies = [
+      {
+        id: '1',
+        topazId: '12345677',
+        base: 'Count',
+        quantity: 1,
+        itemDescription: 'descr',
+        labor: 1,
+        price: 3,
+        priceLaborUnit: 23,
+        size: '1/2',
+      },
+    ] as AssemblyItemView[];
+    assembliesFacadeStub.assemblyItems$ = of([
+      { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItemDomain,
+    ]);
+    assembliesFacadeStub.topazItems$ = of([
+      {
+        id: '12345677',
+        itemDescription: 'descr',
+        size: '1/2',
+        labor: 1,
+        price: 3,
+        priceLaborUnit: 23,
+      } as TopazItemDomain,
+    ]);
 
     const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
     const component = fixture.componentInstance;
@@ -211,19 +241,34 @@ describe('AssemblyDetailsGridComponent', () => {
 
   describe('onSelectionChanged', () => {
     it('should provide translated tooltip of delete button when row is selected', () => {
-      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next( [{ id: '1' }, { id: '2' }] as AssemblyItem[]);
+      (assembliesFacade.assemblyItems$ as Subject<AssemblyItemDomain[]>).next([
+        { id: '11', topazId: '1' },
+        { id: '11', topazId: '2' },
+      ] as AssemblyItemDomain[]);
+      (assembliesFacade.topazItems$ as Subject<TopazItemDomain[]>).next([
+        { id: '1' },
+        { id: '2' },
+      ] as TopazItemDomain[]);
+
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-      
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '11' }] } as any);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assemblyDetailsGrid.deleteButtonTooltip');
     });
 
     it('should provide translated tooltip of delete button when NO row is selected', () => {
-      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next( [{ id: '1' }, { id: '2' }] as AssemblyItem[]);
-  
+      (assembliesFacade.assemblyItems$ as Subject<AssemblyItemDomain[]>).next([
+        { id: '1' },
+        { id: '2' },
+      ] as AssemblyItemDomain[]);
+      (assembliesFacade.topazItems$ as Subject<TopazItemDomain[]>).next([
+        { id: '1' },
+        { id: '2' },
+      ] as TopazItemDomain[]);
+
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
 
@@ -234,22 +279,27 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should provide empty tooltip of delete button when NO rows in grid', () => {
-      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next( [] as AssemblyItem[]);
+      (assembliesFacade.assemblyItems$ as Subject<AssemblyItemDomain[]>).next([] as AssemblyItemDomain[]);
+      (assembliesFacade.topazItems$ as Subject<TopazItemDomain[]>).next([
+        { id: '1' },
+        { id: '2' },
+      ] as TopazItemDomain[]);
+
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-      
+
       const result = [];
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
-        result.push(tooltipText);        
+        result.push(tooltipText);
       });
       component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
       expect(translateSpy).not.toHaveBeenCalled();
-      expect(result[0]).toEqual('');      
+      expect(result[0]).toEqual('');
     });
 
     it('should disabled delete button if NO row is selected', () => {
-      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItem[];
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => {
         expected = disabled;
@@ -260,7 +310,7 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should be enabled if one row is selected', () => {
-      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItem[];
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
 
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
@@ -270,7 +320,7 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should call deleteSelectedAssembly() on the delete assembly button click', () => {
-      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItem[];
+      component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as any);
 

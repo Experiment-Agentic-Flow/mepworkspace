@@ -23,6 +23,7 @@ describe('AssemblyContentSearchComponent', () => {
 
   const assembliesFacadeStub = {
     addAssemblyItem() {},
+    addTopazItemDomain() {},
   };
 
   beforeEach(async () => {
@@ -134,13 +135,10 @@ describe('AssemblyContentSearchComponent', () => {
     expect(addAssemblyItemSpy).toHaveBeenCalledWith({
       itemDescription: 'desc',
       size: '1/2',
-      base: 'CNT',
       labor: 0,
       price: 0,
-      quantity: 1,
       priceLaborUnit: 1,
       id: 'assembly ID',
-      topazId: 'assembly ID',
     });
   });
 });
