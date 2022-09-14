@@ -3,8 +3,8 @@ import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ng
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 
 import {
-    MepAuthenticateActionTypes,
-    MEP_AUTHENTICATE_FEATURE_KEY
+  MepAuthenticateActionTypes,
+  MEP_AUTHENTICATE_FEATURE_KEY
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
 import { ASSEMBLIES_FEATURE_KEY } from '@hcworkspace/shared/assemblies/data-access';
@@ -30,7 +30,7 @@ const RECOMPUTE = '@ngrx/store-devtools/recompute';
 
 export class Storage implements Action {
   readonly type = STORAGE;
-  constructor(readonly payload: string) {}
+  constructor(readonly payload: string) { }
 }
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
@@ -69,9 +69,15 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 
 export function clearState(reducer) {
   return function (state, action) {
+    const keys = [
+      ASSEMBLIES_FEATURE_KEY
+    ];
+
+    //on logout clean necessary keys from local storage
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
-      state = undefined;
+      keys.forEach(key => state[key] = undefined);
     }
+
     return reducer(state, action);
   };
 }
