@@ -3,4 +3,5 @@ import { Customer } from '@hcworkspace/shared/mep-license/model';
 
 export abstract class StateService {
   abstract selectedCustomer$: Observable<Customer>;
+  abstract improveIndustrySelectionEnabled$: Observable<boolean>;
 }
