@@ -356,4 +356,3 @@ describe('DistributionComponent', () => {
     expect(event.items[1].text).toBe('en.distribution.insert');
   });
 });
-
