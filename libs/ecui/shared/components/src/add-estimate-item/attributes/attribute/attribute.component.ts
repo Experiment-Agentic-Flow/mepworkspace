@@ -465,12 +465,12 @@ export class AttributeComponent implements OnInit {
               })
             }
 
-            console.log(
-              'assign wbs',
-              this.attribute.wbsHierarchy.wbsTypes.last().code,
-              wbs.code + ' ' + wbs.name,
-              this._selectedTakeoffItem[i].workBreakDownIds
-            );
+            // console.log(
+            //   'assign wbs',
+            //   this.attribute.wbsHierarchy.wbsTypes.last().code,
+            //   wbs.code + ' ' + wbs.name,
+            //   this._selectedTakeoffItem[i].workBreakDownIds
+            // );
           }
         }
       } else {

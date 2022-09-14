@@ -106,8 +106,8 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DataPersistence } from '@nrwl/angular';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/mep-license/feature';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { loggerConfig } from './module-configs/logger.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
@@ -198,6 +198,8 @@ import { autocountConfig } from './module-configs/autocount.config';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
+import { TwineuiKeyQuantityTypesFeatureModule } from "libs/ecui/twineui/keyquantitytypes/feature/src/lib/twineui-keyquantitytypes-feature.module";
+import { SharedKeyQuantityTypesFeatureModule } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module";
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
@@ -337,11 +339,13 @@ const env = browserWindow['__environment'] || {};
     TwineuiWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,
     TwineuiCostTypesFeatureModule,
+    TwineuiKeyQuantityTypesFeatureModule,
     TwineuiCostLibraryFeatureModule,
     TwineuiFormulaEngineFeatureModule,
     SharedCostLibraryFeatureModule,
     SharedCostLibraryDataAccessModule,
     SharedCostTypesFeatureModule,
+    SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
@@ -354,8 +358,8 @@ const env = browserWindow['__environment'] || {};
     WjInputModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
     EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
-    SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
-    SharedMepLicenseV3FeatureModule,
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseFeatureModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),

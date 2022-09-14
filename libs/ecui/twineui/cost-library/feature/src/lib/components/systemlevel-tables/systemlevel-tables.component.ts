@@ -20,7 +20,7 @@ import {
   KeyboardEventKey,
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
@@ -119,6 +119,26 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
           lastModified: '',
           action: 'newPage',
           route: '/formulas/formulastable',
+          isOnline: false,
+          focused: false,
+          translationNeeded: true,
+          isDefault: false,
+        },
+      ],
+    },
+    {
+      type: 'keyQuantityTypes',
+      status: true,
+      name: 'libraries.systemLevelTables.tableName.keyQuantityTypes',
+      translationNeeded: true,
+      elements: [
+        {
+          id: '',
+          name: 'libraries.systemLevelTables.tableName.keyQuantityTypeTable',
+          createdBy: '',
+          lastModified: '',
+          action: 'newPage',
+          route: '/libraries/cost/keyquantitytypetable',
           isOnline: false,
           focused: false,
           translationNeeded: true,

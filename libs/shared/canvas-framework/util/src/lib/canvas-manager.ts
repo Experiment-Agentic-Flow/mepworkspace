@@ -574,6 +574,10 @@ export class CanvasManager {
     this.setManualAlignStep(ManualAlignStep.step1);
     this.drawingCompareProcessor.hideImage(ImageName.revised);
     const originalImage = this.drawingCompareProcessor.getImageObject(ImageName.original);
+    originalImage.top = 0;
+    originalImage.left = 0;
+    originalImage.originX = 'left';
+    originalImage.originY = 'top';
     ActiveCanvas.fitImageToViewport(originalImage);
   }
 
@@ -582,6 +586,11 @@ export class CanvasManager {
     this.drawingCompareProcessor.hideAnnotations(ManualAlignStep.step1);
     this.drawingCompareProcessor.hideImage(ImageName.original);
     const revisedImage = this.drawingCompareProcessor.resetRevisedImage();
+    revisedImage.top = 0;
+    revisedImage.left = 0;
+    revisedImage.originX = 'left';
+    revisedImage.originY = 'top';
+
     ActiveCanvas.fitImageToViewport(revisedImage);
     this.drawingCompareProcessor.addImageToCanvas(revisedImage);
   }
@@ -604,6 +613,11 @@ export class CanvasManager {
     const originalImage = await this.drawingCompareProcessor.loadImage(originalImageConfig).catch((error) => {
       console.error(error);
     });
+
+    if (originalImageConfig.transformMatrix){
+      this.applyTransform(originalImage,originalImageConfig.transformMatrix);
+    }
+
     const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {
       console.error(error);
     });
@@ -622,38 +636,26 @@ export class CanvasManager {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
 
-      // For "translation only" alignments in manual alignment https://jira.trimble.tools/browse/HON-17182
-      if (this.isTransformationOnlyTranslations(revisedImageConfig.transformMatrix)) {
-        if (originalImageConfig.transformMatrix) {
-          originalImageConfig.image.left = this.getLeftOffsetFromOrigin(
-            originalImageConfig.image.left,
-            originalImageConfig.transformMatrix.tx
-          );
-          originalImageConfig.image.top = this.getTopOffsetFromOrigin(
-            originalImageConfig.image.top,
-            originalImageConfig.transformMatrix.ty
-          );
-        }
-
-        revisedImageConfig.image.left = this.getLeftOffsetFromOrigin(
-          revisedImageConfig.image.left,
-          revisedImageConfig.transformMatrix.tx
-        );
-        revisedImageConfig.image.top = this.getTopOffsetFromOrigin(
-          revisedImageConfig.image.top,
-          revisedImageConfig.transformMatrix.ty
-        );
-      }
-
-      ActiveCanvas.fitImageToViewport(originalImageConfig.image);
+     
+      this.applyTransform(revisedImage,revisedImageConfig.transformMatrix,Math.abs(originalImage.angle).toFixed(0) === '0');
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
       // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
       // Spike to look into safer/better ways of setting textureSize: https://jira.trimble.tools/browse/HON-14161
-      const image = originalImageConfig.image;
-      const dimensionToUse = image.width > image.height ? image.width : image.height;
+     //Use the combined width and height of both drawings to allow for them not overlapping during an auto compare and cutting off part of the drawing
+      const width = revisedImage.width +  originalImage.width;
+      const height = revisedImage.height + originalImage.height;
+      const dimensionToUse = width > height ? width : height;
       if (dimensionToUse > fabric.textureSize) {
         this.setTextureSize(dimensionToUse);
+      }
+
+      //Set the viewport to fit the larger of the two images
+      if (revisedImage.width > originalImage.width){
+        ActiveCanvas.fitImageToViewport(revisedImageConfig.image);
+      }
+      else{
+        ActiveCanvas.fitImageToViewport(originalImageConfig.image);
       }
 
       [originalImageConfig, revisedImageConfig].forEach((config) => {
@@ -665,21 +667,51 @@ export class CanvasManager {
     }
   }
 
-  isTransformationOnlyTranslations(matrix: TransformMatrix): boolean {
-    if (!matrix) {
-      return false;
-    }
-    const { a, b, c, d, tx, ty } = matrix;
+  getCalculatedTransformMatrixOptions(image, transformMatrix: number[]){
+    // get the current transform matrix, from the image.
+    var currentT = image.calcTransformMatrix();
+   
+    // multiply the matrices together to get the combined transform
+    var mT = fabric.util.multiplyTransformMatrices(currentT, transformMatrix);
+    
+    // Unfold the matrix in a combination of scaleX, scaleY, skewX, skewY...
+    var options = fabric.util.qrDecompose(mT);
+ 
+    return options;
+  }
 
-    return (
-      a.toFixed(1) === '1.0' ||
-      ('-1.0' && d.toFixed(1) === '1.0') ||
-      ('-1.0' &&
-        b.toFixed(1) === '0.0' &&
-        c.toFixed(1) === '0.0' &&
-        Math.abs(tx).toFixed(1) !== '0.0' &&
-        Math.abs(ty).toFixed(1) !== '0.0')
-    );
+  getTransformMatrixAsArray(transformMatrix: TransformMatrix){
+    const { a, b, c, d, tx, ty } = transformMatrix;
+    
+    return [a, b, c, d, tx, ty];
+  }
+
+  applyTransform(image, transformMatrix: TransformMatrix, setTranslations = true){
+    const transformMatrixArray = this.getTransformMatrixAsArray(transformMatrix);
+    let options = this.getCalculatedTransformMatrixOptions(image, transformMatrixArray);
+
+     if (Math.abs(options.angle).toFixed(0) === '0' && setTranslations){
+      const newCenter = { x: options.translateX, y: options.translateY };
+      delete options.translateX;
+      delete options.translateY;
+
+      image.set(options);
+      image.top = newCenter.y;
+      image.left = newCenter.x;
+     }
+     else{
+      const existingLeft = image.left;
+      const existingTop = image.top;
+      
+      //Apply transform when the drawing has been rotated.
+      image.set(options);
+      
+      //reset the top and left back to its current position
+      image.left = existingLeft;
+      image.top = existingTop;
+      transformMatrix.tx = 0;
+      transformMatrix.ty = 0;
+     }
   }
 
   setTextureSize(size: number) {
@@ -1895,16 +1927,9 @@ export class CanvasManager {
     const DEFAULT_CENTER_TOP = 75;
     const DEFAULT_CENTER_LEFT = 150;
 
-    let adjustedTop = DEFAULT_CENTER_TOP;
-    let adjustedLeft = DEFAULT_CENTER_LEFT;
-    if (transformMatrix && this.isTransformationOnlyTranslations(transformMatrix)) {
-      adjustedTop = this.getTopOffsetFromOrigin(adjustedTop, transformMatrix.ty);
-      adjustedLeft = this.getLeftOffsetFromOrigin(adjustedLeft, transformMatrix.tx);
-    }
-
     const imageOptions = {
-      top: adjustedTop,
-      left: adjustedLeft,
+      top: DEFAULT_CENTER_TOP,
+      left: DEFAULT_CENTER_LEFT,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
@@ -1915,10 +1940,15 @@ export class CanvasManager {
       imageUrl,
       () => {
         const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+        //Set here because the values are required when calculating the translations in applyTransfrom
+        image.top = DEFAULT_CENTER_TOP;
+        image.left = DEFAULT_CENTER_LEFT;
+
         if (transformMatrix) {
-          const { a, b, c, d, tx, ty } = transformMatrix;
-          (fabric.util as any).applyTransformToObject(image, [a, b, c, d, tx, ty]);
+          this.applyTransform(image,transformMatrix);
           delete imageOptions.angle;
+          delete imageOptions.top;
+          delete imageOptions.left;
         }
         image.setOptions(imageOptions);
         CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
@@ -1927,38 +1957,6 @@ export class CanvasManager {
       },
       { crossOrigin: 'anonymous' }
     );
-  }
-
-  /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
-  getLeftOffsetFromOrigin(currentLeft, tx) {
-    // move image right from the origin
-    if (tx < 0) {
-      return currentLeft + Math.abs(tx);
-    }
-    // move image left from the origin
-    else if (tx > 0) {
-      return currentLeft - Math.abs(tx);
-    }
-    //No move from origin
-    else {
-      return currentLeft;
-    }
-  }
-
-  /* If we have a transform matrix on an image, then calculate the offset left or right from the origin. */
-  getTopOffsetFromOrigin(currentTop, ty) {
-    // move image up from the origin
-    if (ty < 0) {
-      return currentTop - Math.abs(ty);
-    }
-    // move image down from the origin
-    else if (ty > 0) {
-      return currentTop + Math.abs(ty);
-    }
-    //No move from origin
-    else {
-      return currentTop;
-    }
   }
 
   drawPaths(paths: any) {
