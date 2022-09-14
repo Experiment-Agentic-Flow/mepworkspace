@@ -74,4 +74,8 @@ export class ContentBrowserFacade {
   LoadPreselectedProductType(productType: string): void {
     this.entityStore.dispatch(ContentBrowserActions.loadPreselectedProductTypeForDirectRouting({ productType }));
   }
+
+  LoadPreselectedManufacturer(manufacturer: string): void {
+    this.entityStore.dispatch(ContentBrowserActions.loadPreselectedManufacturerForDirectRouting({ manufacturer }));
+  }
 }
