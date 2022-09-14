@@ -5,22 +5,11 @@ import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import Constants, { MODES } from '../config/constants';
 import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
-import DataSerializer from '../core/data-serializer';
-import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
 /* To be refactored as a part of https://jira.trimble.tools/browse/HON-14546 */
 export default class PointGroupDrawingCompareTool extends AnnotationTool {
-  constructor(
-    protected dataSerializer: DataSerializer,
-    protected utilities: Utilities,
-    protected decoration: Decoration
-  ) {
-    super();
-  }
-
   onMouseUp(event) {
     if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
       return;
