@@ -19,32 +19,17 @@
   <!-- TODO: Make a "system tables card" component when we decide how system table cards should look, 
              starting with this card below, similar to a cost library card, which is not its own component 
              either, but could use the system table card if they are similiar enough -->
-  <div *ngIf="featureRateTablesAndCrews" id="system-level-table-labor-databases" class="cost-library-card mr-3 ml-4 mb-4">
+  <div *ngIf="featureRateTablesAndCrews" id="system-level-table-labor-databases" class="cost-library-card mr-3 ml-4 mb-4" style="height: 200px">
     <div id="cost-library-card-default-image" class="cost-library-card-image" (click)="clickLaborDatabases()"
       (keyup)="onKeyUpLaborDatabases($event)" tabindex="0">
-      <div id="toggleTile">
-        <div id="status-indicator" [ngClass]="'triangle-topright-green'">
-        </div>
-        <i id="online-icon" class="ticons ticons-check white-icon"></i>
-      </div>
       <i class="ticons ticons-hard_hat"></i>
     </div>
     <div id="labor-databases-container-info" class="cost-library-card-container">
-      <div id="labor-databases-card-info" class="cost-library-info">
+      <div id="labor-databases-card-info" class="system-table-info">
         <div id="labor-databases-card-name" class="cost-library-name useEllipses" data-placement="top">
-          <span>{{ 'Labor Rates and Crews' }}</span>
-        </div>
-        <div id="new-labor-database-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">
-          <span>{{'owner' | transloco }}: {{ 'system' }}</span>
-        </div>
-        <div id="new-labor-database-card-date-info" class="cost-library-date-info useEllipses">
-          <span>{{'lastModified' | transloco }}: {{ 'some date' }}</span>
+          <span>{{ 'Labor Rates & Crews' }}</span>
         </div>
       </div>
-    </div>
-    <div *ngIf="false" style="margin-left: 227px; margin-top: -28px;">
-      <more-menu id="labor-database-more-menu" [items]="getMoreItems('laborDatabases')" (onItem)="moreClicked($event, lib)">
-      </more-menu>
     </div>
   </div>
 

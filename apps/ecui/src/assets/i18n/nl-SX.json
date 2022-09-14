@@ -1777,5 +1777,12 @@
       "nextButton": "nl - Next",
       "cancelButton": "nl - Cancel"
     }
+  },
+  "labeqdbs": {
+    "title": "nl - Labor Databases",
+    "name": "nl - Name",
+    "lastModified": "nl - Last Modified",
+    "addButton":"nl - Create",
+    "namePlaceHolder": "nl - Enter a labor database name"
   }
 }

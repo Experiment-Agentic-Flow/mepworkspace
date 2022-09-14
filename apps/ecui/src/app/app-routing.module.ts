@@ -12,6 +12,7 @@ import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature'
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature';
+import { LabEqDbTableComponent } from '@hcworkspace/ecui/labor-equip-databases/feature';
 import { KeyQuantityTypeTableComponent } from 'libs/ecui/twineui/keyquantitytypes/feature/src/lib/containers/keyquantitytype/keyquantitytype-table.component';
 
 
@@ -73,6 +74,7 @@ const appRoutes: Routes = [
   { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
+  { path: 'labor/databases', component: LabEqDbTableComponent, canActivate: [...authGuards] },
   { path: 'libraries/cost/keyquantitytypetable', component: KeyQuantityTypeTableComponent, canActivate: [...authGuards] },
   
   {
