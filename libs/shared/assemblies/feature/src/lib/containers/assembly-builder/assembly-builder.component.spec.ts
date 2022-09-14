@@ -226,6 +226,7 @@ describe('AssemblyBuilderComponent', () => {
         assemblyDescription: 'description',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
+        assetName:'name'
       } as Assembly;
       const assemblyItems = [
         {
@@ -256,6 +257,7 @@ describe('AssemblyBuilderComponent', () => {
         assemblyDescription: 'name',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
+        assetName:'name'
       } as Assembly;
       const assemblyItems = [
         {
@@ -277,7 +279,7 @@ describe('AssemblyBuilderComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.assemblyName).toEqual(expectedSelectedAssembly.assemblyDescription);
+      expect(component.assemblyName).toEqual(expectedSelectedAssembly.assetName);
     });
 
     it('should not set assemblyName if no  assembly is selected', () => {

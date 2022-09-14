@@ -1045,6 +1045,19 @@ describe('ContentDataService', () => {
     expect((service as any).componentsSubject.next).toHaveBeenCalledWith(ContentDataService.components.items);
   });
 
+  it('getAllComponentsEqualFilters', () => {
+    const searchValue = 'search';
+
+    const bodyFilters: ViewBodyFilter[] = [];
+
+    spyOn((service as any).contentService, 'getAllSearchComponents').and.callFake(() => {});
+
+    service.getAllSearchComponents(searchValue, bodyFilters);
+
+    expect((service as any).contentService.getAllSearchComponents).toHaveBeenCalledTimes(1);
+    expect((service as any).contentService.getAllSearchComponents).toHaveBeenCalledWith(searchValue, bodyFilters);
+  });
+
   it('getProductClassificationsItems', async () => {
     const items = ['classification1', 'classification2', 'classification3'];
 

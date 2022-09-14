@@ -9,11 +9,19 @@ import { Store, select } from '@ngrx/store';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import { combineLatest } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Router } from '@angular/router';
 import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { SearchFilter, Suggestion, SuggestionGroup } from '@hcworkspace/teklamep/shared/search-bar';
+import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
+import {
+  ComponentPropertyPathConstants,
+  PropertyConstants,
+  ViewBodyFilter,
+} from '@hcworkspace/teklamep/shared/content-service';
+import { map } from 'rxjs/operators';
 import { CacheService } from '@hcworkspace/teklamep/shared/cache-db';
 
 @Component({
@@ -29,6 +37,33 @@ export class ContentBrowserShellComponent implements OnInit {
     }
   }
 
+  showSearchBar: boolean;
+  gridAreaSearchBar = "'search-bar''navbar''router''app-buttons'";
+  gridArea = "'navbar''router''app-buttons'";
+  searchFilters: SearchFilter[] = [
+    {
+      filterProperty: PropertyConstants.TradeDisciplines,
+      items: ['Sheet Metal', 'Piping'],
+      placeholder: 'All Disciplines',
+    },
+  ];
+  groups = [
+    {
+      path: ComponentPropertyPathConstants.ManufacturerNamePath,
+      callFunction: (manufacturer: string) => this.contentBrowserFacade.LoadPreselectedManufacturer(manufacturer),
+      groupName: 'Manufacturers',
+    },
+    {
+      path: ComponentPropertyPathConstants.ProductTypePath,
+      callFunction: (productType: string) => this.contentBrowserFacade.LoadPreselectedProductType(productType),
+      groupName: 'Product Type',
+    },
+    {
+      path: ComponentPropertyPathConstants.ComponentGroupPath,
+      callFunction: (componentGroup: string) => this.contentBrowserFacade.LoadPreselectedComponentGroup(componentGroup),
+      groupName: 'Component Group',
+    },
+  ];
   primaryButtonTextName = 'place';
   boundObjectName: string;
   parsedValue: string;
@@ -52,6 +87,7 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly aptrinsicService: AptrinsicService,
     private readonly gainsightHelper: GainsightHelper,
     private readonly cacheService: CacheService,
+    private readonly dataService: ContentDataService,
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
@@ -74,6 +110,9 @@ export class ContentBrowserShellComponent implements OnInit {
     this.setupDataSharing();
     this.setError();
     this.setSelectedItem();
+    if (UserConfig.FeatureFlags[UserConfig.showSearchBar]) {
+      this.showSearchBar = true;
+    }
     if (UserConfig.PreselectedProductType && !UserConfig.IsEditMode) {
       this.navbarDisabled = true;
     }
@@ -174,6 +213,44 @@ export class ContentBrowserShellComponent implements OnInit {
         });
       }
     });
+  }
+
+  search = (searchValue: string, searchItems: SearchFilter[]): Observable<SuggestionGroup[]> => {
+    searchValue = searchValue.toLocaleLowerCase();
+    let bodyFilters: ViewBodyFilter[] = [];
+    searchItems.forEach((searchItem) => {
+      if (searchItem.selectedValue) {
+        bodyFilters.push({ property: searchItem.filterProperty, values: [searchItem.selectedValue] });
+      }
+    });
+
+    return this.dataService.getAllSearchComponents(searchValue, bodyFilters).pipe(
+      map((result) => {
+        let suggestions: SuggestionGroup[] = [];
+        this.groups.forEach((group) => {
+          const suggestionsList: Suggestion[] = [];
+          result.forEach((component) => {
+            const value = this.dataService.getProperty(component, group.path);
+            const alreadyAddedSuggestion = suggestionsList.find((item) => item.value === value);
+            if (value.toLocaleLowerCase().includes(searchValue) && !alreadyAddedSuggestion) {
+              suggestionsList.push({ value: value });
+            }
+          });
+          if (suggestionsList.length) {
+            suggestions.push({
+              groupName: group.groupName,
+              callFunction: group.callFunction,
+              values: suggestionsList,
+            });
+          }
+        });
+        return suggestions;
+      })
+    );
+  };
+
+  selectSearchOption(event: { callFunction: (string: string) => void; value: string }) {
+    event.callFunction(event.value);
   }
 
   closeWindow(): void {

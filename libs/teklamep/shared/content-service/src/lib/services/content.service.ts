@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { forkJoin, Observable, of } from 'rxjs';
-import { concatMap, map, mergeMap } from 'rxjs/operators';
+import { concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { ProductLine } from '../..';
 import { EType } from '../enums/eType';
 import { ViewBodyFilter } from '../models/body-filter-property';
@@ -157,6 +157,43 @@ export class ContentService implements IContentService {
         const numberOfRequests = Math.ceil(result.itemCount / 100);
         for (let i = 1; i <= numberOfRequests; i++) {
           requests.push(this.helpers.httpGet(this.helpers.getComponentsUrl(result.viewId, i)));
+        }
+        const numberOfConcurrentRequests = 10;
+        return this.helpers.getBatchData(this.helpers.batchGetJoinedRequests(requests, numberOfConcurrentRequests));
+      })
+    );
+  }
+
+  /**
+   * Get all components based on the viewFilters
+   * @param viewBodyFilters
+   */
+  getAllSearchComponents(searchValue: string, viewBodyFilters: ViewBodyFilter[]): Observable<any> {
+    const providerBodyFilter: ViewBodyFilter = {
+      property: 'provider',
+      values: ['stabi'],
+    };
+    const componentGroupFilter: ViewBodyFilter = {
+      property: PropertyConstants.ComponentGroup,
+      values: ['Accessories', 'Electrical Equipment', 'Hangers', 'Mechanical Equipment', 'Valves'],
+    };
+    const bodyParameters = this.helpers.createSearchBodyParameters(searchValue, [
+      ...viewBodyFilters,
+      providerBodyFilter,
+      componentGroupFilter,
+    ]);
+    return this.helpers.httpPost(this.helpers.getComponentsSearchUrl(), bodyParameters).pipe(
+      switchMap((result: any) => {
+        if (!result) {
+          return of([]);
+        }
+        if (result.totalPages === 1 || result.totalPages > 30) {
+          return of(result.items);
+        }
+        const requests: Observable<any>[] = [];
+        const numberOfRequests = result.totalPages;
+        for (let i = 2; i <= numberOfRequests; i++) {
+          requests.push(this.helpers.httpPost(this.helpers.getComponentsSearchUrl(i), bodyParameters));
         }
         const numberOfConcurrentRequests = 10;
         return this.helpers.getBatchData(this.helpers.batchGetJoinedRequests(requests, numberOfConcurrentRequests));
