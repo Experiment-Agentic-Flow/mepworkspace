@@ -188,7 +188,7 @@ export class AlertSetupComponent implements OnInit {
 
         this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
           //this.companySelect = response.data.companies;
-          this.catalogNumberSelect = response? response.data.catalogs : [];
+          this.catalogNumberSelect = (response && response.data)? response.data.catalogs : [];
           // Need to sort so that all values of a commodity are loaded into the buffer
           this.catalogNumberSelect.forEach((a) => {
             if(!a.commodity){
@@ -200,21 +200,22 @@ export class AlertSetupComponent implements OnInit {
           this.catalogNumberBuffer = this.catalogNumberSelect.slice(0, this.initialBuffer);
           this.loadMore();
           this.stateService.hideModalProgress();
+          if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
+            if(this.alert.commodities.length === 0){
+              console.log('selecting all');
+              this.selectAllCatalogs();
+            }
+            else{
+              this.alertForm.patchValue({
+                catalogNumbers: this.commoditiesToCatalogs()
+              });
+            }
+          }
         },
         (err) => {
           this.stateService.hideModalProgress();
           this.errorService.navigateToErrorPage();
         });
-        if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
-          if(this.alert.commodities.length === 0){
-            this.selectAllCatalogs();
-          }
-          else{
-            this.alertForm.patchValue({
-              catalogNumbers: this.commoditiesToCatalogs()
-            });
-          }
-        }
       }
     };
     this.step = nextstep;
@@ -228,6 +229,7 @@ export class AlertSetupComponent implements OnInit {
     if(editing){
       this.alertsService.editAlert(alert).subscribe((response: ResponseModel<string>) => {
         this.stateService.hideModalProgress();
+        this.setDateRange(alert);
         this.stateService.editAlert(alert);
         this.returnEvent.emit(alert);
       },
@@ -237,25 +239,32 @@ export class AlertSetupComponent implements OnInit {
       this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
         alert.alertDefinitionId = response.data;
         this.stateService.hideModalProgress();
-        switch (alert.trigger) {
-          case AlertTrigger.Daily:
-            alert.dataStartDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
-            alert.dataEndDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
-            break;
-          case AlertTrigger.Weekly:
-            alert.dataStartDate = new Date(moment().add(-1, 'weeks').startOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
-            alert.dataEndDate = new Date(moment().add(-1, 'weeks').endOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
-            break;
-          case AlertTrigger.Monthly:
-            alert.dataStartDate = new Date(moment().add(-1, 'months').startOf('month').format('YYYY-MM-DD z')).toDateString();
-            alert.dataEndDate = new Date(moment().add(-1, 'months').endOf('month').format('YYYY-MM-DD z')).toDateString();
-            break;
-          default:
-            break;
-        }
+        this.setDateRange(alert);
+        const alerts = this.stateService.alerts;
+        alerts.push(alert);
+        this.stateService.setAlerts(alerts);
         this.returnEvent.emit(alert);
       },
       (err) => this.errorService.navigateToErrorPage());
+    }
+  }
+
+  setDateRange(alert){
+    switch (alert.trigger) {
+      case AlertTrigger.Daily:
+        alert.dataStartDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
+        alert.dataEndDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
+        break;
+      case AlertTrigger.Weekly:
+        alert.dataStartDate = new Date(moment().add(-1, 'weeks').startOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
+        alert.dataEndDate = new Date(moment().add(-1, 'weeks').endOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
+        break;
+      case AlertTrigger.Monthly:
+        alert.dataStartDate = new Date(moment().add(-1, 'months').startOf('month').format('YYYY-MM-DD z')).toDateString();
+        alert.dataEndDate = new Date(moment().add(-1, 'months').endOf('month').format('YYYY-MM-DD z')).toDateString();
+        break;
+      default:
+        break;
     }
   }
 

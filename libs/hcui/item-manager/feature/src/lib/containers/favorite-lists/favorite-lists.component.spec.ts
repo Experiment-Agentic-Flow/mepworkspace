@@ -509,7 +509,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it(`should set companyIndustry to the 1st value in industryList when selectIndustryEnabled is true AND not found in local storage`, () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
 
       fixture = TestBed.createComponent(FavoriteListsComponent);
@@ -525,7 +525,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it(`should set companyIndustry to the previously used industry when selectIndustryEnabled is true`, () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
 
       fixture = TestBed.createComponent(FavoriteListsComponent);
@@ -543,7 +543,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it(`should set companyIndustry to the 1st value in industryList when selectIndustryEnabled is true BUT previously used industry isn't available`, () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
 
       fixture = TestBed.createComponent(FavoriteListsComponent);
@@ -619,7 +619,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should store the selected industry in local storage if TruEst_ImproveIndustrySelection is true', () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
@@ -638,7 +638,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should not store the selected industry in local storage if TruEst_ImproveIndustrySelection is false', () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(false);
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
@@ -653,7 +653,7 @@ describe('FavoriteListsComponent', () => {
       };
       component.modalCallback(mockData);
 
-      expect(window.localStorage.setItem).not.toHaveBeenCalledWith();
+      expect(window.localStorage.setItem).not.toHaveBeenCalled();
     });
   });
 
