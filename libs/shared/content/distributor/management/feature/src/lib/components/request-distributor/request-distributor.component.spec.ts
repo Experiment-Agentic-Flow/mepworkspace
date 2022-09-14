@@ -19,7 +19,6 @@ describe('RequestDistributorComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   const mockStateService = MockService(StateService, {
-    isRecommendDistributorsVisible$: of(true),
     companyName$: of('test-company'),
 
     requestSupplierFromAddress: 'noreply@trimble.com',
