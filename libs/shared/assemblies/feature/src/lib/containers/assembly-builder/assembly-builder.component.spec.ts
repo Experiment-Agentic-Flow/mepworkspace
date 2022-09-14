@@ -1,39 +1,34 @@
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import {
   AssembliesFacade,
   AssembliesService,
-  AssemblyBuilderService,
   AssetManagerConfig,
-  AssetManagerService,
+  AssetManagerService
 } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AssemblyBuilderComponent } from './assembly-builder.component';
-import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import { Router } from '@angular/router';
+import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
+import { AssemblyBuilderComponent } from './assembly-builder.component';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
   let assembliesFacade: AssembliesFacade;
-  let assemblyBuilderService: AssemblyBuilderService;
 
   const router: Router = <any>{
-    navigate() {},
+    navigate() { },
   };
 
   beforeEach(() => {
-    assemblyBuilderService = MockService(AssemblyBuilderService);
-    spyOnAllFunctions(assemblyBuilderService);
-
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
@@ -48,30 +43,30 @@ describe('AssemblyBuilderComponent', () => {
       addItem() {
         return '';
       },
-      getAssembly() {},
+      getAssembly() { },
       getItems() {
         return [];
       },
-      updateAssemblyName() {},
-      updateItem() {},
+      updateAssemblyName() { },
+      updateItem() { },
       getItem() {
         return null;
       },
-      deleteItem() {},
-      clearInMemoryDatabase() {},
+      deleteItem() { },
+      clearInMemoryDatabase() { },
       createAssembly() {
         return of(true);
       },
       getViewer() {
         return '<div>viewer<div/>';
       },
-      fitGridToView() {},
+      fitGridToView() { },
       initWeb3d() {
         return null;
       },
-      init() {},
-      subscribeItemDeleted() {},
-      subscribeItemInserted() {},
+      init() { },
+      subscribeItemDeleted() { },
+      subscribeItemInserted() { },
     } as any;
 
     TestBed.configureTestingModule({
@@ -89,10 +84,6 @@ describe('AssemblyBuilderComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: AssetManagerConfig, useFactory: () => assetManager },
-        {
-          provide: AssemblyBuilderService,
-          useValue: assemblyBuilderService,
-        },
         { provide: Router, useFactory: () => router },
       ],
     }).compileComponents();
@@ -435,15 +426,6 @@ describe('AssemblyBuilderComponent', () => {
       component.onCloseAssembly();
 
       expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
-    });
-
-    it('should restore selection for folders and assemblies', () => {
-      initComponent();
-
-      component.onCloseAssembly();
-
-      expect(assemblyBuilderService.restoreFolderTreeSelection).toHaveBeenCalledWith(true);
-      expect(assemblyBuilderService.restoreAssembliesSelection).toHaveBeenCalledWith(true);
     });
   });
 });
