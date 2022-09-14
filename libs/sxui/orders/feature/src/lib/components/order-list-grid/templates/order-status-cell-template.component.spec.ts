@@ -62,6 +62,70 @@ describe('OrderStatusCellTemplateComponent', () => {
     });
   });
 
+  describe('getTextColor', () => {
+    const cases = [
+      {
+        status: OrderStatusEnum.Draft,
+        expectedTextColor: '#464B52'
+      },
+      {
+        status: OrderStatusEnum.Submitted,
+        expectedTextColor: '#0063A3'
+      },
+      {
+        status: OrderStatusEnum.Ordered,
+        expectedTextColor: '#006638'
+      },
+      {
+        status: OrderStatusEnum.Declined,
+        expectedTextColor: '#AB1F26'
+      }
+    ];
+
+    cases.forEach((testData) => {
+      it(`should display the correct text color for status ${testData.status}`, () => {
+        const fixture = TestBed.createComponent(OrderStatusCellTemplateComponent);
+        const component = fixture.componentInstance;
+
+        const result = component.getTextColor(testData.status);
+
+        expect(result).toEqual(testData.expectedTextColor);
+      });
+    });
+  });
+
+  describe('getBorderColor', () => {
+    const cases = [
+      {
+        status: OrderStatusEnum.Draft,
+        expectedBorderColor: '#464B52'
+      },
+      {
+        status: OrderStatusEnum.Submitted,
+        expectedBorderColor: '#0063A3'
+      },
+      {
+        status: OrderStatusEnum.Ordered,
+        expectedBorderColor: '#1E8A44'
+      },
+      {
+        status: OrderStatusEnum.Declined,
+        expectedBorderColor: '#DA212C'
+      }
+    ];
+
+    cases.forEach((testData) => {
+      it(`should display the correct border color for status ${testData.status}`, () => {
+        const fixture = TestBed.createComponent(OrderStatusCellTemplateComponent);
+        const component = fixture.componentInstance;
+
+        const result = component.getBorderColor(testData.status);
+
+        expect(result).toEqual(testData.expectedBorderColor);
+      });
+    });
+  });
+
   it('invalid status should display as Unknown', () => {
     const fixture = TestBed.createComponent(OrderStatusCellTemplateComponent);
     const component = fixture.componentInstance;
