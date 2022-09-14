@@ -20,7 +20,7 @@ import { DataSharingComponent } from '../data-sharing/data-sharing.component';
   templateUrl: './insights-reconsider.component.html',
   styleUrls: ['./insights-reconsider.component.scss'],
 })
-export class InsightsReconsiderComponent implements OnInit, AfterViewInit {
+export class InsightsReconsiderComponent implements AfterViewInit {
   @ViewChild('container', { read: ViewContainerRef }) container: any;
 
   constructor(private dataSharingService: DataSharingService, private resolver: ComponentFactoryResolver) {}
@@ -32,8 +32,6 @@ export class InsightsReconsiderComponent implements OnInit, AfterViewInit {
   }
 
   @Input() consent = false;
-
-  ngOnInit(): void {}
 
   create(consent: boolean) {
     this.container.clear();
