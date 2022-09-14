@@ -120,7 +120,7 @@ describe('AssemblyContentSearchComponent', () => {
       fixture.componentInstance.onContentSearchReady(searchOptions);
 
       const assemblyItem = {
-        longDescription: 'desc',
+        itemDescription: 'desc',
         size: '1/2',
         measureType: 'CNT',
         trimbleLabor: undefined,
