@@ -3,7 +3,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/annotations/util';
 import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -21,6 +21,7 @@ export class AnnotationFlyoutComponent implements OnDestroy {
   countedLength: number = 0;
   totalLength: number = 0;
   annotationLengthUom: string;
+  showFlyout$: Observable<boolean>;
 
   private readonly unsubscribe$ = new Subject();
 
@@ -29,6 +30,8 @@ export class AnnotationFlyoutComponent implements OnDestroy {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private stateService: StateService
   ) {
+    this.showFlyout$ = this.stateService.showFlyoutForCurrentRun$;
+
     this.annotationsFacade.currentAnnotation$.pipe(takeUntil(this.unsubscribe$)).subscribe((currentAnnotation) => {
       this.currentRunAnnotationGroup = currentAnnotation;
 
