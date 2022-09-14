@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output} from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
@@ -7,6 +7,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import {
   createExtensionMethods,
   createScrollOptions,
+  MEPGridComponent,
   MEPGridOptions,
   redCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -15,9 +16,10 @@ import { OrderItemsGridColumnDefinitions } from './configuration/order-items-gri
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -29,10 +31,12 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
   @Output() editingChanged = new EventEmitter<boolean>();
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
+  @Input() syncToERPButtonEnabled: boolean;
 
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
+  private isSendToERPEnabled: boolean;
   private unsubscribe$ = new Subject();
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -41,8 +45,13 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private confirmationDialogService: MepConfirmationDialogService,
-    private toastService: MepToastService
-  ) {}
+    private toastService: MepToastService,
+    private stateService: StateService
+  ) {
+    this.stateService.isSendToERPEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isSendToERPEnabled = true;
+    });
+  }
 
   ngOnInit(): void {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {

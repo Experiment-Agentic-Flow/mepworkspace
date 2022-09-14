@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { Store } from '@ngrx/store';
+import { map } from 'rxjs/operators';
 import * as LicenseActions from './license.actions';
 import * as fromLicense from './license.reducer';
 import { licenseQuery } from './license.selectors';
@@ -13,7 +14,9 @@ export class LicenseFacade {
   featureFlagData$ = this.store.select(licenseQuery.getFlagsData);
   flagsLoaded$ = this.store.select(licenseQuery.getFlagsLoaded);
 
-  constructor(private store: Store<fromLicense.LicensePartialState>) { }
+  featureSyncToERP = this.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
+
+  constructor(private store: Store<fromLicense.LicensePartialState>) {}
 
   newCustomerSelection(customer: Customer) {
     this.store.dispatch(LicenseActions.newCustomerSelection({ customer }));
