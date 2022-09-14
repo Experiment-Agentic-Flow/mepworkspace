@@ -35,6 +35,7 @@ export class ToolsService implements OnDestroy {
   private enablePolarMode = false;
   private enableDebugTool = false;
   private enableLinkedViewTool = false;
+  private enableAddersAndElevations = false;
   alive = true;
 
   constructor(
@@ -97,6 +98,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableLinkedViewTool$.pipe(takeWhile(() => this.alive)).subscribe((enableLinkedViewTool) => {
       this.enableLinkedViewTool = enableLinkedViewTool;
+    });
+    stateService.enableAddersElevation$.pipe(takeWhile(() => this.alive)).subscribe((enableAddersElevation) => {
+      this.enableAddersAndElevations = enableAddersElevation;
     });
   }
 
@@ -585,7 +589,9 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.nextSelectedDrawing);
     tools.push(this.toolsProvider.openLayerSelector);
     tools.push(this.toolsProvider.openStyleSelector);
-    tools.push(this.toolsProvider.toggleAddersAndElevations);
+    if (this.enableAddersAndElevations) {
+      tools.push(this.toolsProvider.toggleAddersAndElevations);
+    }
     return tools;
   }
 
