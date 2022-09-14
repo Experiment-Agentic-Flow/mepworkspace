@@ -1803,5 +1803,12 @@
       "nextButton": "Next",
       "cancelButton": "Cancel"
     }
+  },
+  "labeqdbs": {
+    "title": "Labor Databases",
+    "name": "Name",
+    "lastModified": "Last Modified",
+    "addButton":"Create",
+    "namePlaceHolder": "Enter a labor database name"
   }
 }

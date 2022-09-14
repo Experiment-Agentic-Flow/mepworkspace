@@ -6,6 +6,7 @@ export interface IFeatureToggleData {
   // May also be used in system WBS pages if telling alternates from WBSes
   TWINE_Alternates: boolean;
   Twine_KeyQuantities: boolean;
+  Twine_LaborRate: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggleData {
@@ -15,6 +16,7 @@ export class FeatureToggleData implements IFeatureToggleData {
   Twine_WIP: boolean;
   TWINE_Alternates: boolean;
   Twine_KeyQuantities: boolean;
+  Twine_LaborRate: boolean;
 }
 
 export const initialFeatureData: IFeatureToggleData = {
@@ -23,5 +25,6 @@ export const initialFeatureData: IFeatureToggleData = {
   Twine_Project: false,
   Twine_WIP: false,
   TWINE_Alternates: false,
-  Twine_KeyQuantities: false
+  Twine_KeyQuantities: false,
+  Twine_LaborRate: false
 }

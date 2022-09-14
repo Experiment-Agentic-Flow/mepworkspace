@@ -84,6 +84,9 @@ import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-li
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { TwineuiLabEqDbDataAccessModule } from '@hcworkspace/ecui/labor-equip-databases/data-access';
+import { TwineuiLabEqDbFeatureModule } from '@hcworkspace/ecui/labor-equip-databases/feature';
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { BnNgIdleService } from 'bn-ng-idle';
@@ -347,6 +350,9 @@ const env = browserWindow['__environment'] || {};
     SharedCostTypesFeatureModule,
     SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
+    SharedLabEqDbDataAccessModule,
+    TwineuiLabEqDbDataAccessModule,
+    TwineuiLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
     SharedNavigationDataAccessModule,
