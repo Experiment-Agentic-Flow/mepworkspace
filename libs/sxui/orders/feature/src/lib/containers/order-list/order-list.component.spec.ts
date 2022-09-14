@@ -3,7 +3,7 @@ import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-n
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 
 import { OrderListComponent } from './order-list.component';
@@ -17,48 +17,47 @@ describe('OrderListComponent', () => {
   let component: OrderListComponent;
   let fixture: ComponentFixture<OrderListComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const stateServiceStub = {
-        selectedProject$: of({ id: '1', name: 'test-project' } as ProjectResponse)
-      }
+  const stateServiceStub = {
+    selectedProject$: of({})
+  }
 
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        order$: EMPTY,
-        orders$: EMPTY,
-        orderLines$: EMPTY,
-        isLoadOrder$: EMPTY,
-        orderIds$: EMPTY,
-        ordersBreadcrumbs$: EMPTY,
-        orderSelected: () => {},
-        deleteOrder: () => {},
-        isDeleteOrderSuccess$: EMPTY,
-        isDeleteOrderFailure$: EMPTY
-      });
+  const ordersFacadeStub = MockService(OrdersFacade, {
+    order$: EMPTY,
+    orders$: EMPTY,
+    orderLines$: EMPTY,
+    isLoadOrder$: EMPTY,
+    orderIds$: EMPTY,
+    ordersBreadcrumbs$: EMPTY,
+    orderSelected: () => {},
+    deleteOrder: () => {},
+    isDeleteOrderSuccess$: EMPTY,
+    isDeleteOrderFailure$: EMPTY
+  });
 
-      TestBed.configureTestingModule({
-        imports: [
-          TranslocoTestingModule,
-          TranslocoLocaleModule.init()
-        ],
-        declarations: [
-          OrderListComponent,
-          MockComponent(MepBreadcrumbComponent),
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()
+      ],
+      declarations: [
+        OrderListComponent,
+        MockComponent(MepBreadcrumbComponent),
         MockComponent(OrderListGridComponent)
-        ],
-        providers: [
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-        ]
-      })
-      .compileComponents();
+      ],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
+    }).compileComponents();
+  });
 
-      fixture = TestBed.createComponent(OrderListComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    })
-  );
+  beforeEach(() => {
+    fixture = TestBed.createComponent(OrderListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
   afterEach(() => {
     fixture.destroy();
@@ -71,7 +70,7 @@ describe('OrderListComponent', () => {
 
   it('should set this.breadCrumbs$, when project is selected', () => {
     const stateService = TestBed.inject(StateService);
-    stateService.selectedProject$ = of({ id: '1', name: 'test-project' } as ProjectResponse);
+    stateService.selectedProject$ = of({ name: 'test-project' } as ProjectResponse);
 
     fixture = TestBed.createComponent(OrderListComponent);
     component = fixture.componentInstance;
@@ -145,7 +144,7 @@ describe('OrderListComponent', () => {
       const stateService = TestBed.inject(StateService);
       const ordersFcade = TestBed.inject(OrdersFacade);
 
-      stateService.selectedProject$ = of({ id: '1', name: 'test-project' } as ProjectResponse);
+      stateService.selectedProject$ = of({ name: 'test-project' } as ProjectResponse);
       ordersFcade.orders$ = of(orderViews);
 
       fixture = TestBed.createComponent(OrderListComponent);
