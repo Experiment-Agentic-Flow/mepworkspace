@@ -18,6 +18,7 @@ import { RequestConnectionDialogComponent } from '../request-connection-dialog/r
 import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { scopeName } from '../../transloco.scope';
+import { StateService } from '../../application-services/state.service';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -50,6 +51,9 @@ describe('AddDistributorComponent', () => {
         searchDistributors: () => EMPTY,
       });
 
+      const stateServiceStub = MockService(StateService, <any>{
+        isRecommendDistributorsVisible$: of(false),
+      });
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, MockModule(NgSelectModule)],
@@ -65,6 +69,7 @@ describe('AddDistributorComponent', () => {
           { provide: AddDistributorGridConfig, useFactory: () => gridConfigStub },
           { provide: DialogService, useFactory: () => dialogServiceStub },
           { provide: DistributorManagementService, useFactory: () => distributorManagementServiceStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
           { provide: Router, useFactory: () => MockService(Router) },
         ],
       }).compileComponents();
@@ -132,6 +137,33 @@ describe('AddDistributorComponent', () => {
   });
 
   describe('Recommend Supplier', () => {
+    it('should show the Recommend Supplier button when isRecommendDistributorsVisible is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isRecommendDistributorsVisible$ = of(true);
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.toolbarOptions.items
+        .find((i) => i.id === 'recommendSupplier')
+        .hideItem$.subscribe((hide) => (emit = hide));
+
+      expect(emit).toBeFalsy();
+    });
+
+    it('should hide the Recommend Supplier button when isRecommendDistributorsVisible is false', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.toolbarOptions.items
+        .find((i) => i.id === 'recommendSupplier')
+        .hideItem$.subscribe((hide) => (emit = hide));
+
+      expect(emit).toBeTruthy();
+    });
 
     it('should route to the Recommend Supplier page when the Recommend Supplier button is clicked', () => {
       const fixture = TestBed.createComponent(AddDistributorComponent);

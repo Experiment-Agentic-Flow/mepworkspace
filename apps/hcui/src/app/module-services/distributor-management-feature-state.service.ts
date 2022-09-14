@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
@@ -8,6 +8,7 @@ import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class DistributorManagementFeatureStateService extends StateService {
+  isRecommendDistributorsVisible$: Observable<boolean>;
   companyName$: Observable<string>;
 
   requestSupplierFromAddress: string;
@@ -21,6 +22,7 @@ export class DistributorManagementFeatureStateService extends StateService {
   constructor(customerFacade: CustomerFacade) {
     super();
 
+    this.isRecommendDistributorsVisible$ = of(true);
     this.companyName$ = customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 
     this.requestSupplierFromAddress = environment.requestSupplierFromAddress;
