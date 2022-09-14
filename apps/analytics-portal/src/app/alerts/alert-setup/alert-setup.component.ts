@@ -99,12 +99,13 @@ export class AlertSetupComponent implements OnInit {
         [new Date(moment().format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]),
       end: new FormControl(this.alert.dataEndDate),
       sendEmail: new FormControl(this.alert.isNotifiedByEmail === undefined ? false : this.alert.isNotifiedByEmail),
-      selectedAds: new FormControl(this.alert.ads !== undefined ? this.alert.ads : []),
+      selectedAds: new FormControl((this.alert.ads !== undefined && this.alert.ads !== null)
+       ? this.alert.ads : []),
       companies: new FormControl(this.alert.companies !== undefined ? this.alert.companies : []),
       catalogNumbers: new FormControl([]),
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
       notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
-        new Date(this.alert.notificationEndDate) : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
+        new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z')) : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
          [Validators.required, this.dateValidator(1)]),
     });
 
@@ -127,7 +128,6 @@ export class AlertSetupComponent implements OnInit {
     if(this.alert.trigger !== undefined){
       this.onTriggerFreqChange(AlertTrigger[this.alert.trigger]);
     }
-
     this.onChanges();
   }
 
