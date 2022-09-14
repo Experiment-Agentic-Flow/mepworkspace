@@ -15,7 +15,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpResponse } from '@angular/common/http';
 import * as initializeActions from './../../+state/hangers-initialize.actions';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DxSelectBoxModule, DxDataGridModule, DxTreeListModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxDropDownButtonModule, DxButtonModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
 
 export const mockTable: Table = {
   id: '',
@@ -103,12 +104,12 @@ export const errorResponse = new HttpResponse({
   statusText: 'Unknown Error',
 });
 
-describe('DistributionComponent', () => {
+fdescribe('DistributionComponent', () => {
   let component: DistributionComponent;
   let fixture: ComponentFixture<DistributionComponent>;
   let store: MockStore<HangersState>;
 
-  beforeEach((() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
       providers: [Store, provideMockStore({ initialState: mockedState }),
@@ -119,7 +120,16 @@ describe('DistributionComponent', () => {
             missingHandler: { logMissingKey: false },
           },
         }],
-      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),TranslocoTestingModule, DevextremeTestDoublesModule],
+      imports: [
+        MockModule(DxSelectBoxModule),
+        MockModule(DxDataGridModule),
+        MockModule(DxTemplateModule),
+        MockModule(DxTextBoxModule),
+        MockModule(DxDropDownButtonModule),
+        MockModule(DxButtonModule),
+        MockModule(DxFormModule),
+         FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),TranslocoTestingModule
+        ],
     }).compileComponents();
   }));
 
@@ -356,3 +366,7 @@ describe('DistributionComponent', () => {
     expect(event.items[1].text).toBe('en.distribution.insert');
   });
 });
+function MockModules(DxSelectBoxModule: any, DxFormModule: any, DxCheckBoxModule: any, DxTemplateModule: any, DxTextBoxModule: any, DxDropDownButtonModule: any, DxButtonModule: any): any {
+  throw new Error('Function not implemented.');
+}
+
