@@ -1,5 +1,5 @@
 import { ManualAlignStep } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -7,7 +7,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import { MODES } from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
 import Utilities from '../core/utilities';
@@ -38,6 +38,8 @@ describe('PointGroupDrawingCompareTool', () => {
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.pointGroupDrawingCompare;
+
+    spyOn(Utilities, 'resetActiveTool');
   });
 
   afterEach(() => {
@@ -87,7 +89,10 @@ describe('PointGroupDrawingCompareTool', () => {
         ActiveTool.tool.drawingCompare = true;
         spyOn(fabric, 'loadSVGFromURL');
         const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
-        getObjectsSpy.and.returnValue(<any>[{id: '1', name: ManualAlignStep.step1}, {id: '2', name: ManualAlignStep.step1}]);
+        getObjectsSpy.and.returnValue(<any>[
+          { id: '1', name: ManualAlignStep.step1 },
+          { id: '2', name: ManualAlignStep.step1 },
+        ]);
 
         pointGroupDrawingCompareTool.onMouseUp({ e: event });
 
@@ -101,12 +106,55 @@ describe('PointGroupDrawingCompareTool', () => {
         ActiveTool.tool.drawingCompare = true;
         spyOn(fabric, 'loadSVGFromURL');
         const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
-        getObjectsSpy.and.returnValue(<any>[{id: '1', name: ManualAlignStep.step1}, {id: '2', name: 'not step 1'}]);
+        getObjectsSpy.and.returnValue(<any>[
+          { id: '1', name: ManualAlignStep.step1 },
+          { id: '2', name: 'not step 1' },
+        ]);
 
         pointGroupDrawingCompareTool.onMouseUp({ e: event });
 
         expect(getObjectsSpy).toHaveBeenCalled();
         expect(fabric.loadSVGFromURL).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('endRun', () => {
+    it('should not call saveObjects if these are not set', () => {
+      pointGroupDrawingCompareTool.endRun();
+
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, { isExternal: false });
+    });
+  });
+
+  describe('cancelRun', () => {
+    let event: MouseEvent;
+    beforeEach(() => {
+      event = new MouseEvent('test');
+      ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
+      ActiveTool.tool.drawingCompare = true;
+      spyOn(fabric, 'loadSVGFromURL');
+      const getObjectsSpy = ActiveCanvas.canvas.getObjects as jasmine.Spy;
+      getObjectsSpy.and.returnValue(<any>[
+        { id: '1', name: ManualAlignStep.step1 },
+        { id: '2', name: 'not step 1' },
+      ]);
+    });
+
+    [true, false].forEach((external) => {
+      it('should invoke cancelRunCallBack', () => {
+        pointGroupDrawingCompareTool.onMouseUp({ e: event });
+
+        (ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).calls.reset();
+
+        const result = pointGroupDrawingCompareTool.cancelRun({ isExternal: external });
+
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+        expect(Utilities.resetActiveTool).toHaveBeenCalledTimes(1);
+        expect(result).toEqual({
+          isExternal: external,
+          groupId: '',
+        });
       });
     });
   });
