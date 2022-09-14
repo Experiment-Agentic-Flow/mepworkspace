@@ -33,7 +33,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
   private order: OrderViewModel;
-
+  
+  orderStatusIsOrdered:boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
@@ -135,6 +136,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderStatusChanged(newStatus: OrderStatusEnum) {
     this.order.status = newStatus;
+    this.order.status == OrderStatusEnum.Ordered ?  this.orderStatusIsOrdered =true : this.orderStatusIsOrdered =false;
   }
 
   onOrderLineChanged() {
