@@ -36,6 +36,7 @@ describe('AnnotationFlyoutComponent', () => {
 
     stateService = MockService(StateService);
     stateService.selectedDrawing$ = of({ scale: { drawingUoM: { abbreviation: 'ft' } } } as Drawing);
+    stateService.showFlyoutForCurrentRun$ = of(true);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -120,6 +121,20 @@ describe('AnnotationFlyoutComponent', () => {
       createComponent();
 
       expect(component.annotationLengthUom).toEqual('mm');
+    });
+
+    [true, false].forEach((showFlyoutForCurrentRun) => {
+      it(`showFlyout should be ${showFlyoutForCurrentRun} when stateService.showFlyoutForCurrentRun$ = ${showFlyoutForCurrentRun}`, (done) => {
+        stateService.showFlyoutForCurrentRun$ = of(showFlyoutForCurrentRun);
+
+        createComponent();
+
+        component.showFlyout$.subscribe((showFlyout) => {
+          expect(showFlyout).toEqual(showFlyoutForCurrentRun);
+
+          done();
+        });
+      });
     });
   });
 
