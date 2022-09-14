@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { EMPTY, Observable } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/content/distributor/management/feature';
 
 @Injectable({ providedIn: 'root' })
 export class SharedContentDistributorManagementStateService extends StateService {
+  isRecommendDistributorsVisible$: Observable<boolean>;
 
   companyName$: Observable<string>;
 
@@ -15,6 +16,7 @@ export class SharedContentDistributorManagementStateService extends StateService
   constructor() {
     super();
 
+    this.isRecommendDistributorsVisible$ = of(false);
     this.companyName$ = EMPTY;
   }
 }
