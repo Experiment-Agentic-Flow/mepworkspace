@@ -328,12 +328,47 @@ describe('Orders Reducer', () => {
 
       const result = reducer(
         {
+          order: {
+            status: OrderStatusEnum.Draft
+          } as OrderViewModel,
           orderLines: [{ id: '1' }, { id: '2', isDeleted: true }],
         } as OrdersState,
         action
       );
 
       expect(result.orderLines).toEqual([{ id: '1' }] as OrderLineViewModel[]);
+    });
+
+    it('should set the status of the order on "submitted" if the previous status was "draft"', () => {
+      const action = OrdersActions.sendOrderSuccess();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Draft
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2' }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.order.status).toEqual(OrderStatusEnum.Submitted);
+    });
+
+    it('should not change the status of the order if the previous status was not "draft"', () => {
+      const action = OrdersActions.sendOrderSuccess();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Ordered
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2' }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.order.status).toEqual(OrderStatusEnum.Ordered);
     });
   });
 });
