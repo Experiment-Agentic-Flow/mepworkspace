@@ -73,72 +73,103 @@ describe('AssemblyContentSearchComponent', () => {
     ]);
   });
 
-  it('should call AssembliesFacade.addAssemblyItem  when an assembly search result is added', () => {
-    const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
-    const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+  describe('onContentSearchReady', () => {
+    it('should call AssembliesFacade.addAssemblyItem  when an assembly search result is added', () => {
+      const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+      const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
-    const addItemSubject = new Subject();
-    const searchOptions = <any>{
-      api: {
-        events: {
-          searchItemAdded$: addItemSubject.asObservable(),
+      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
+      const addItemSubject = new Subject();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            searchItemAdded$: addItemSubject.asObservable(),
+          },
         },
-      },
-    };
-    fixture.detectChanges();
-    fixture.componentInstance.onContentSearchReady(searchOptions);
+      };
+      fixture.detectChanges();
+      fixture.componentInstance.onContentSearchReady(searchOptions);
 
-    // Act
-    addItemSubject.next({
-      data: {
+      // Act
+      addItemSubject.next({
+        data: {
+          longDescription: 'desc',
+          size: '1/2',
+          measureType: 'CNT',
+          pricePerUnit: 1000,
+        },
+      });
+      fixture.detectChanges();
+      expect(addAssemblyItemSpy).toHaveBeenCalled();
+    });
+
+    it('should call AssembliesFacade.addAssemblyItem  with default values when an assembly search result is added and the values are undefined', () => {
+      const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+      const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+
+      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
+      const addItemSubject = new Subject();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            searchItemAdded$: addItemSubject.asObservable(),
+          },
+        },
+      };
+      fixture.detectChanges();
+      fixture.componentInstance.onContentSearchReady(searchOptions);
+
+      const assemblyItem = {
         longDescription: 'desc',
         size: '1/2',
         measureType: 'CNT',
-        pricePerUnit: 1000,
-      },
+        trimbleLabor: undefined,
+        usPrice: undefined,
+        pricePerUnit: 0,
+        id: 'assembly ID',
+        topazId: 'assembly ID',
+      };
+      addItemSubject.next({ data: assemblyItem });
+
+      fixture.detectChanges();
+
+      expect(addAssemblyItemSpy).toHaveBeenCalledWith({
+        itemDescription: 'desc',
+        size: '1/2',
+        labor: 0,
+        price: 0,
+        priceLaborUnit: 1,
+        id: 'assembly ID',
+      });
     });
-    fixture.detectChanges();
-    expect(addAssemblyItemSpy).toHaveBeenCalled();
-  });
 
-  it('should call AssembliesFacade.addAssemblyItem  with default values when an assembly search result is added and the values are undefined', () => {
-    const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
-    const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
+    it('should call assembliesFacade.addTopazItemDomain  when an topaz search result is added', () => {
+      const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+      const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
-    const addItemSubject = new Subject();
-    const searchOptions = <any>{
-      api: {
-        events: {
-          searchItemAdded$: addItemSubject.asObservable(),
+      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addTopazItemDomain').and.callFake(() => {});
+      const addItemSubject = new Subject();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            searchItemAdded$: addItemSubject.asObservable(),
+          },
         },
-      },
-    };
-    fixture.detectChanges();
-    fixture.componentInstance.onContentSearchReady(searchOptions);
+      };
+      fixture.detectChanges();
+      fixture.componentInstance.onContentSearchReady(searchOptions);
 
-    const assemblyItem = {
-      longDescription: 'desc',
-      size: '1/2',
-      measureType: 'CNT',
-      trimbleLabor: undefined,
-      usPrice: undefined,
-      pricePerUnit: 0,
-      id: 'assembly ID',
-      topazId: 'assembly ID',
-    };
-    addItemSubject.next({ data: assemblyItem });
-
-    fixture.detectChanges();
-
-    expect(addAssemblyItemSpy).toHaveBeenCalledWith({
-      itemDescription: 'desc',
-      size: '1/2',
-      labor: 0,
-      price: 0,
-      priceLaborUnit: 1,
-      id: 'assembly ID',
+      // Act
+      addItemSubject.next({
+        data: {
+          longDescription: 'desc',
+          size: '1/2',
+          measureType: 'CNT',
+          pricePerUnit: 1000,
+        },
+      });
+      fixture.detectChanges();
+      expect(addAssemblyItemSpy).toHaveBeenCalled();
     });
   });
 });

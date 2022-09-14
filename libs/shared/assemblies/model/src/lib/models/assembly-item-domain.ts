@@ -1,6 +1,6 @@
 export interface AssemblyItemDomain {
-  id:string;
+  id: string;
   topazId: string;
   quantity: number;
-  base: string;
+  base: 'Count' | 'Length';
 }

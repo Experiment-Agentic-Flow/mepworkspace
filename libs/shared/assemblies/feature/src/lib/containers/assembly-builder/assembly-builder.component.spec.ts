@@ -214,7 +214,7 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: 'base',
+          base: 'Count',
           quantity: 2,
           id: '1',
         } as AssemblyItemDomain,
@@ -239,7 +239,7 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          base: 'base',
+          base: 'Count',
           quantity: 2,
           id: '1',
         } as AssemblyItemDomain,
@@ -347,9 +347,10 @@ describe('AssemblyBuilderComponent', () => {
     beforeEach(() => {
       assemblyItems = [
         {
-          base: 'base',
+          base: 'Count',
           quantity: 2,
           id: '1',
+          topazId: '23',
         } as AssemblyItemDomain,
       ];
       const fixture = TestBed.createComponent(AssemblyBuilderComponent);
