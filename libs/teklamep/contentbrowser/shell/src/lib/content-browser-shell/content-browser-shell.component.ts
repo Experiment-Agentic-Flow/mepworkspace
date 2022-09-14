@@ -43,7 +43,7 @@ export class ContentBrowserShellComponent implements OnInit {
   searchFilters: SearchFilter[] = [
     {
       filterProperty: PropertyConstants.TradeDisciplines,
-      items: ['Ventilation', 'Piping'],
+      items: ['Sheet Metal', 'Piping'],
       placeholder: 'All Disciplines',
     },
   ];
