@@ -21,7 +21,7 @@ namespace hcui_e2e.Helpers.Estimates
     public EstimateHelper(WebDriverManager webDriverManager, ScenarioContext scenarioContext)
     {
       _webDriverManager = webDriverManager;
-      _estimatesPage = new EstimatesPage(webDriverManager);
+      _estimatesPage = new EstimatesPage(webDriverManager, _estimatePopUpPage);
       _estimatePopUpPage = new EstimatePopUpPage(webDriverManager);
       _scenarioContext = scenarioContext;
       Estimate = JsonConvert.DeserializeObject<CreateEstimateDataModel>(File.ReadAllText(@"../../../TestData/estimateData.json"));

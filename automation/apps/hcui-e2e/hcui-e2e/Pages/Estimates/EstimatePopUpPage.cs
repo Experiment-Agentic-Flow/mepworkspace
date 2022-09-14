@@ -125,5 +125,7 @@ namespace hcui_e2e.Pages.Estimates
       ClickSelectProjectDropdown();
       ActionsHelper.Click(_selectCreateNewProjectOption);
     }
+
+    public void WaitUntilSpinnerIsNotVisible() => ActionsHelper.IsElementInvisible(By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: none;\"]"));
   }
 }

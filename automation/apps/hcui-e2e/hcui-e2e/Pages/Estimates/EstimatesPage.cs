@@ -14,16 +14,19 @@ namespace hcui_e2e.Pages.Estimates
   public class EstimatesPage : BasePageModel
   {
     public WebDriverManager _webDriverManager;
+    public EstimatePopUpPage _estimatePopUpPage;
 
-    public EstimatesPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    public EstimatesPage(WebDriverManager webDriverManager, EstimatePopUpPage estimatePopUpPage) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
+      _estimatePopUpPage = estimatePopUpPage;
     }
 
     public string estimateName;
 
     private By _byEstimatesMenu = By.Id("menuEstimates");
     private By _byCreateEstimateButton = By.Id("createEstimate");
+    private By _byClearSearchIcon = By.CssSelector(".dx-datagrid-search-panel .dx-texteditor-buttons-container .dx-icon");
 
     //Elements
     private IWebElement _createEstimateButton => WebDriver.FindElement(By.Id("createEstimate"));
@@ -82,12 +85,15 @@ namespace hcui_e2e.Pages.Estimates
 
     public void ClickEstimatesLink()
     {
-      WaitHelper.WaitUntilElementIsVisible(_byEstimatesMenu);
-      NavigationHelper.ClickOnNavigationLink(_estimatesMenu);
       ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
+      WaitHelper.WaitUntilElementIsVisible(_byEstimatesMenu);
+      WaitHelper.WaitUntilElementExists(_byEstimatesMenu);
       projectsPage.WaitUntilSpinnerIsNotVisible();
-      WaitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
+      WaitHelper.WaitUntilTextToBePresentInElement(_estimatesMenu, "Estimates");
+      NavigationHelper.ClickOnNavigationLink(_estimatesMenu);
+      projectsPage.WaitUntilSpinnerIsNotVisible();
       WaitHelper.WaitUntilElementExists(_byCreateEstimateButton);
+      WaitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
     }
 
     public void EnterValueInFilterEstimatesTextbox(string value)
@@ -111,6 +117,9 @@ namespace hcui_e2e.Pages.Estimates
     }
     public void ClickClearSearchIcon()
     {
+      _estimatePopUpPage.WaitUntilSpinnerIsNotVisible();
+      //ActionsHelper.IsElementVisible(_byClearSearchIcon);
+      WaitHelper.WaitUntilElementExists(_byClearSearchIcon); 
       ActionsHelper.Click(_clearSearchIcon);
     }
     public void DoubleClickFirstEstimateDisplayed()
