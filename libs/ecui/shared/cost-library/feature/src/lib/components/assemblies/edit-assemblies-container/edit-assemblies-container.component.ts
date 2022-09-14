@@ -12,7 +12,6 @@ import { WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/wor
 import { Subject } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { DataType, FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { VariableUtilities } from '../../variables/variable-utilities';
 import {
   ColumnInfo,
@@ -26,7 +25,6 @@ import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
-import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
 import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -34,6 +32,8 @@ import { AssemblyMember, AssemblyMemberType } from '@hcworkspace/ecui/shared/cos
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
+import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
+import { AddEstimateTakeoffItem } from 'libs/ecui/shared/estimates/data-access/src/lib/models/estimate-model';
 
 @Component({
   // tslint:disable-next-line: component-selector

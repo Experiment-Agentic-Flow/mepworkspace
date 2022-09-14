@@ -50,7 +50,7 @@ import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipbo
 import { ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { EstimateAutoCompleteCustomEditor } from "libs/ecui/twineui/estimates/feature/src/lib/components/estimate/estimate-autocomplete-custom-editor";
+import { EstimateAutoCompleteCustomEditor } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/estimate-autocomplete-custom-editor";
 
 class TestItem {
   typeId: string;
