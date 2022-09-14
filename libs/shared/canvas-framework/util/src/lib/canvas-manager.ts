@@ -1927,12 +1927,9 @@ export class CanvasManager {
     const DEFAULT_CENTER_TOP = 75;
     const DEFAULT_CENTER_LEFT = 150;
 
-    let adjustedTop = DEFAULT_CENTER_TOP;
-    let adjustedLeft = DEFAULT_CENTER_LEFT;
-
     const imageOptions = {
-      top: adjustedTop,
-      left: adjustedLeft,
+      top: DEFAULT_CENTER_TOP,
+      left: DEFAULT_CENTER_LEFT,
       stroke: 'red',
       originX: 'center',
       originY: 'center',
@@ -1943,8 +1940,9 @@ export class CanvasManager {
       imageUrl,
       () => {
         const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-        image.left = adjustedLeft;
-        image.top = adjustedTop;
+        //Set here because the values are required when calculating the translations in applyTransfrom
+        image.top = DEFAULT_CENTER_TOP;
+        image.left = DEFAULT_CENTER_LEFT;
 
         if (transformMatrix) {
           this.applyTransform(image,transformMatrix);
