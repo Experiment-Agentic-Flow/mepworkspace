@@ -38,5 +38,10 @@
   },
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Failed to recalculate edited item values"
+  },
+  "countries": {
+    "usa": "United States of America",
+    "canada": "Canada",
+    "uk": "United Kingdom"
   }
 }
