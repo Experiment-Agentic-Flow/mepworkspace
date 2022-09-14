@@ -7,7 +7,7 @@ export const TAKEOFFORCHESTRATOR_KEY = 'takeoffOrchestrator';
 
 export interface TakeoffOrchestratorState {
   takeoffResultInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup };
-  takeoffErrorInformation: { descriptionNotUniqueError?: boolean };
+  takeoffErrorInformation: { descriptionNotUniqueError?: boolean, errorMessage?: string };
 }
 
 export interface TakeoffOrchestratorPartialState {

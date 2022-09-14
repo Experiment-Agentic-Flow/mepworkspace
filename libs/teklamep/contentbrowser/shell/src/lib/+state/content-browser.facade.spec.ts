@@ -148,4 +148,14 @@ describe('ContentBrowserFacade', () => {
       ContentBrowserActions.loadPreselectedProductTypeForDirectRouting({ productType })
     );
   });
+
+  it('LoadPreselectedManufacturer', () => {
+    const manufacturer = 'manufacturer';
+
+    spyOn(store as any, 'dispatch').and.callFake(() => {});
+    facade.LoadPreselectedManufacturer(manufacturer);
+    expect((store as any).dispatch).toHaveBeenCalledWith(
+      ContentBrowserActions.loadPreselectedManufacturerForDirectRouting({ manufacturer })
+    );
+  });
 });

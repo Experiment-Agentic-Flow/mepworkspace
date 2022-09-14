@@ -56,6 +56,7 @@ describe('TakeoffAddItemComponent', () => {
         },
         isDevAddTakeoffSagaEnabled$: of(false),
         currentAnnotation$: of(),
+        saveTakeoff() {},
       });
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
         availableLineItemSizes$: EMPTY,
@@ -64,7 +65,6 @@ describe('TakeoffAddItemComponent', () => {
         get isAutoFittingsToggled$() {
           return of(false);
         },
-        saveTakeoff() {},
       });
       const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
         assemblyItemExists() {
@@ -1305,8 +1305,8 @@ describe('TakeoffAddItemComponent', () => {
   });
 
   it('should call saveTakeoff() if isDevAddTakeoffSagaEnabled is true, current line item has annotations and generateAutomaticFittings is false', () => {
-    const facade = TestBed.inject(EstimateTakeoffFacade);
-    facade.saveTakeoff = jasmine.createSpy('saveTakeoff');
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
@@ -1366,8 +1366,8 @@ describe('TakeoffAddItemComponent', () => {
     // Button click
     const commitButton = fixture.debugElement.query(By.css('#submitButton'));
     commitButton.nativeElement.click(new Event('click'));
-    expect(facade.saveTakeoff).toHaveBeenCalledTimes(1);
-    expect(facade.saveTakeoff).toHaveBeenCalledWith([estimateLineItem], annotation);
+    expect(stateService.saveTakeoff).toHaveBeenCalledTimes(1);
+    expect(stateService.saveTakeoff).toHaveBeenCalledWith([estimateLineItem], annotation);
   });
 
   [
@@ -1549,7 +1549,6 @@ describe('TakeoffAddItemComponent', () => {
 
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
-    estimateTakeoffFacade.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isDevAddTakeoffSagaEnabled$ = of(true);
@@ -1558,6 +1557,7 @@ describe('TakeoffAddItemComponent', () => {
     const userName = 'test user';
     stateService.userId$ = of(userId);
     stateService.userName$ = of(userName);
+    stateService.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
@@ -1595,7 +1595,7 @@ describe('TakeoffAddItemComponent', () => {
       },
     };
 
-    expect(estimateTakeoffFacade.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
+    expect(stateService.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
   });
 
   it('should not set the userId and userName on currentAnnotation if are already set', () => {
@@ -1615,13 +1615,13 @@ describe('TakeoffAddItemComponent', () => {
 
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
-    estimateTakeoffFacade.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isDevAddTakeoffSagaEnabled$ = of(true);
     stateService.currentAnnotation$ = of(annotation);
     stateService.userId$ = of('221112');
     stateService.userName$ = of('test user 2');
+    stateService.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
@@ -1659,7 +1659,7 @@ describe('TakeoffAddItemComponent', () => {
       },
     };
 
-    expect(estimateTakeoffFacade.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
+    expect(stateService.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
   });
 
   it('should call retryStateForSagaTakeoff when isDevAddTakeoffSagaEnabled is true and an error is thrown for the retry flow', () => {
