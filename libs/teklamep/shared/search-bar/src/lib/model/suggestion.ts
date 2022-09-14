@@ -9,6 +9,6 @@ export interface Suggestion {
 
 export interface SuggestionGroup {
   groupName: string;
-  groupProperty: string;
+  callFunction: (string: string) => void; //function called on selecting a value from this group
   values: Suggestion[];
 }

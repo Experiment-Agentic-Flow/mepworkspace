@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   AssembliesFacade,
   AssembliesService,
+  AssemblyBuilderService,
   AssetManagerConfig,
   AssetManagerService,
 } from '@hcworkspace/shared/assemblies/data-access';
@@ -17,13 +18,22 @@ import { AssemblyContentSearchComponent } from '../../components/assembly-conten
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { Router } from '@angular/router';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
   let assembliesFacade: AssembliesFacade;
+  let assemblyBuilderService: AssemblyBuilderService;
+
+  const router: Router = <any>{
+    navigate() {},
+  };
 
   beforeEach(() => {
+    assemblyBuilderService = MockService(AssemblyBuilderService);
+    spyOnAllFunctions(assemblyBuilderService);
+
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
@@ -79,6 +89,11 @@ describe('AssemblyBuilderComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: AssetManagerConfig, useFactory: () => assetManager },
+        {
+          provide: AssemblyBuilderService,
+          useValue: assemblyBuilderService,
+        },
+        { provide: Router, useFactory: () => router },
       ],
     }).compileComponents();
   });
@@ -211,6 +226,7 @@ describe('AssemblyBuilderComponent', () => {
         assemblyDescription: 'description',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
+        assetName:'name'
       } as Assembly;
       const assemblyItems = [
         {
@@ -236,6 +252,7 @@ describe('AssemblyBuilderComponent', () => {
         assemblyDescription: 'name',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
+        assetName:'name'
       } as Assembly;
       const assemblyItems = [
         {
@@ -252,7 +269,7 @@ describe('AssemblyBuilderComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.assemblyName).toEqual(expectedSelectedAssembly.assemblyDescription);
+      expect(component.assemblyName).toEqual(expectedSelectedAssembly.assetName);
     });
 
     it('should not set assemblyName if no  assembly is selected', () => {
@@ -388,6 +405,28 @@ describe('AssemblyBuilderComponent', () => {
       component.onSaveAssembly();
 
       expect(assembliesFacade.saveAssembly).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCloseAssembly', () => {
+    it('should navigate to assemblies', () => {
+      initComponent();
+
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      component.onCloseAssembly();
+
+      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
+    });
+
+    it('should restore selection for folders and assemblies', () => {
+      initComponent();
+
+      component.onCloseAssembly();
+
+      expect(assemblyBuilderService.restoreFolderTreeSelection).toHaveBeenCalledWith(true);
+      expect(assemblyBuilderService.restoreAssembliesSelection).toHaveBeenCalledWith(true);
     });
   });
 });

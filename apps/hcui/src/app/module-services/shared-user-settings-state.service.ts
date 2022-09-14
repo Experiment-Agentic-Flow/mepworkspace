@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/user-settings/feature';
 import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';

@@ -3,7 +3,7 @@ import { Resolve } from '@angular/router';
 import { AssembliesActions, AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
-import { mapTo, take } from 'rxjs/operators';
+import { filter, mapTo, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -12,9 +12,14 @@ export class AssemblyItemsResolverService implements Resolve<boolean> {
   constructor(private actions$: Actions, private assembliesFacade: AssembliesFacade) {}
 
   resolve() {
-    this.assembliesFacade.selectedAssembly$.pipe(take(1)).subscribe((selectedAssembly) => {
-      this.assembliesFacade.loadAssemblyItems(selectedAssembly.id);
-    });
+    this.assembliesFacade.selectedAssembly$
+      .pipe(
+        filter((selectedAssembly) => Boolean(selectedAssembly)),
+        take(1)
+      )
+      .subscribe((selectedAssembly) => {
+        this.assembliesFacade.loadAssemblyItems(selectedAssembly.id);
+      });
 
     const success$ = this.actions$.pipe(ofType(AssembliesActions.loadAssemblyItemsSuccess), mapTo(true));
 
