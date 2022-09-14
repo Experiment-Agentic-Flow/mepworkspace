@@ -6,7 +6,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { LinePatternType, Scale, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';

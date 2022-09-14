@@ -341,6 +341,14 @@ describe(`Input ${ChipComponent.name}`, () => {
     chip.deselect();
     expect(chip.isSelected).toBeFalsy();
 
+    const config1 = new ActionChipConfig(true);
+    comp.item = config1.createChipItem('chip1', 'Chip');
+    const spy = spyOn(comp, 'remove');
+    chip = new ChipItem('chip','text',config1);
+    comp.onRightBtnClick()
+    comp.onAllowEditingWhileAdding = undefined;
+    comp.edit()
+    expect(spy).not.toHaveBeenCalled()
   });
 
   it('InputChipItem - validateKey',()=>{

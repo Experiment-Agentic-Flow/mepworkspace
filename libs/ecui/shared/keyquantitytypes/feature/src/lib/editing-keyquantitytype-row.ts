@@ -1,62 +1,27 @@
-import { KeyQuantityTypeDto, KeyQuantityType as KeyQuantityTypeVM } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { Guid } from "guid-typescript";
 import { TextInputLogic } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
-import { TextInputComponent } from "libs/ecui/ui-common/src/lib/components/textinput/textinput.component";
+import { KeyQuantityType } from "../../../data-access/src/lib/models/viewmodel/keyquantitytype";
 
 export class EditingKeyQuantityTypeRow {
-  keyQuantityType: KeyQuantityTypeVM;
+  keyQuantityType: KeyQuantityType;
+  isNewItem = false;
+
+  constructor(keyQuantityType: KeyQuantityType, isNewItem = false) {
+    this.isNewItem = isNewItem;
+    
+    if (this.isNewItem && ! keyQuantityType.id)
+      keyQuantityType.id = Guid.create().toString(); // we allow multiple new items, so we don't rely on blank id to find the newly created item
+ 
+    this.keyQuantityType = keyQuantityType;
+  }
+
+  //nameInput: TextInputComponent;
   nameLogic: TextInputLogic = new TextInputLogic();
-  nameInput: TextInputComponent;
-  isCreateSave = false;
-  lastFocusElement: HTMLElement;
-  divKeyQuantityTypeRow: HTMLElement;
-  isRowSelected = false;
-  isMoreClicked = false;
-  pendingDelete = false;
-  pendingRestore = false;
 
-  get name(): string {
-    if (this.nameLogic.hasValue) {
-      return this.nameLogic.value.trim().replace(/ +/g, " ");
-    }
-    return '';
-  }
-
-  get keyQuantityTypeHasError(): boolean {
-    return (
-      this.nameLogic.hasError
-    );
-  }
-
-  get isNewKeyQuantityType(): boolean {
-    return this.keyQuantityType == null || this.keyQuantityType.id == null;
-  }
-
-  static fromKeyQuantityTypeVM(keyQuantityType: KeyQuantityTypeVM): EditingKeyQuantityTypeRow {
-    const editingKeyQuantityTypeRow: EditingKeyQuantityTypeRow = new EditingKeyQuantityTypeRow();
-    editingKeyQuantityTypeRow.keyQuantityType = keyQuantityType;
-    editingKeyQuantityTypeRow.applyVMChanges(true);
-
-    return editingKeyQuantityTypeRow;
-  }
-
-  toKeyQuantityTypeVM(): KeyQuantityTypeVM {
-    const keyQuantityType = new KeyQuantityTypeVM();
-    keyQuantityType.id = this.keyQuantityType.id;
-    keyQuantityType.name = this.name;
-
-    return keyQuantityType;
-  }
-
-  applyVMChanges(forced: boolean = false) {
-    if (this.keyQuantityType) {
-      if (forced) {
-        this.nameLogic.errorCode = '';
-        this.nameLogic.setInitialValue(this.keyQuantityType.name);
-      } else {
-        if (this.name === this.keyQuantityType.name) {
-          this.nameLogic.setInitialValue(this.keyQuantityType.name);
-        }
-      }
-    }
-  }
+  get name(): string {return this.keyQuantityType.name;}
+  set name(value: string) { this.keyQuantityType.name = value;}
+  get id(): string {return this.keyQuantityType.id;}
+  set id(value: string) { this.keyQuantityType.name = value;}
+  get lastModified(): Date {return this.keyQuantityType.lastModified;}
+  set lastModified(value: Date) { this.keyQuantityType.lastModified = value;}
 }

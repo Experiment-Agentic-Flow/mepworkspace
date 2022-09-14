@@ -12,13 +12,17 @@ import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature'
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
 import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature';
+import { KeyQuantityTypeTableComponent } from 'libs/ecui/twineui/keyquantitytypes/feature/src/lib/containers/keyquantitytype/keyquantitytype-table.component';
+
+
+
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license/feature';
 import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -69,6 +73,8 @@ const appRoutes: Routes = [
   { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
+  { path: 'libraries/cost/keyquantitytypetable', component: KeyQuantityTypeTableComponent, canActivate: [...authGuards] },
+  
   {
     path: ROUTE_PATHS.API_ERROR,
     loadChildren: () =>

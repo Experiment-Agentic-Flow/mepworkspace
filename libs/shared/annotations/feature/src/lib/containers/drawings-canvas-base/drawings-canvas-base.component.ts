@@ -239,18 +239,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
 
-  @HostListener('window:keyup', ['$event'])
-  handleKeyUp(event: KeyboardEvent) {
-    if (
-      event.code === this.SPACE_BAR &&
-      this.activeTool === 'connectedLine' &&
-      this.isAddersAndElevationsEnabled &&
-      !this.isIsometric
-    ) {
-      this.handleAddersAndElevations();
-    }
-  }
-
   private handleAddersAndElevations() {
     this.toggleAdderElevationPane(!this.showAdderElevationPane);
     if (this.adderElevationMode === 'Adder') {
@@ -808,6 +796,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView) {
       this.linkedViewService.resetTemporaryLinkedViews();
+    }
+
+    if (
+      command.command === COMMAND.toggleAddersAndElevations &&
+      this.activeTool === 'connectedLine' &&
+      this.isAddersAndElevationsEnabled &&
+      !this.isIsometric
+    ) {
+      this.handleAddersAndElevations();
+      return;
     }
 
     if (command.tool) {
