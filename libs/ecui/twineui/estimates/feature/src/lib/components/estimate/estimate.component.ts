@@ -169,7 +169,7 @@ import { WbsHierarchy } from "../../data/WbsHierarchy";
 import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
 import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
 import { Key } from 'ts-key-enum';
 

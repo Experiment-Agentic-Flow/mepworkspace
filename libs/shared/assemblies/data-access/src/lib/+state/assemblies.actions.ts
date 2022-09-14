@@ -77,7 +77,7 @@ export const selectAssembly = createAction('[Assemblies] Select Assembly', props
 export const createAssembly = createAction('[Assemblies] Create Assembly');
 
 export const saveAssembly = createAction('[Assemblies] Save Assembly', props<{ name: string }>());
-export const saveAssemblySuccess = createAction('[Assemblies] Save Assembly Success');
+export const saveAssemblySuccess = createAction('[Assemblies] Save Assembly Success', props<{ assembly: Assembly }>());
 export const saveAssemblyFailure = createAction('[Assemblies] Save Assembly Failure', props<{ error: any }>());
 
 export const addTopazItemDomain = createAction('[Assemblies] Add Topaz Item Domain', props<{ topazItem: TopazItemDomain }>());

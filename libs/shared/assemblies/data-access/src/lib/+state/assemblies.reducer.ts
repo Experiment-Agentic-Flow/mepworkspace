@@ -142,6 +142,10 @@ const assembliesReducer = createReducer(
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],
   })),
+  on(AssembliesActions.saveAssemblySuccess, (state, action) => ({
+    ...state,
+    selectedAssembly: action.assembly,
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

@@ -50,8 +50,8 @@ import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/mep-license/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
@@ -171,8 +171,8 @@ import { NothingComponent } from './nothing/nothing.component';
     HcuiEstimatesFeatureModule.overrideTranslations(estimateTranslations),
     SharedDrawingsFeatureModule,
     FeatureToggleModule,
-    SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
-    SharedMepLicenseV3FeatureModule,
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseFeatureModule,
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
@@ -291,4 +291,4 @@ import { NothingComponent } from './nothing/nothing.component';
   ],
   bootstrap: [AppComponent],
 })
-export class AppModule {}
+export class AppModule { }

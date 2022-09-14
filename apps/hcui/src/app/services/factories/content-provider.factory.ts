@@ -23,7 +23,7 @@ import {
   AssembliesContentProvider,
   AssemblyLibraryContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 
 @Injectable({
