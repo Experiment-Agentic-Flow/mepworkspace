@@ -15,8 +15,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpResponse } from '@angular/common/http';
 import * as initializeActions from './../../+state/hangers-initialize.actions';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxSelectBoxModule, DxDataGridModule, DxTreeListModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxDropDownButtonModule, DxButtonModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 export const mockTable: Table = {
   id: '',
@@ -104,7 +103,7 @@ export const errorResponse = new HttpResponse({
   statusText: 'Unknown Error',
 });
 
-fdescribe('DistributionComponent', () => {
+describe('DistributionComponent', () => {
   let component: DistributionComponent;
   let fixture: ComponentFixture<DistributionComponent>;
   let store: MockStore<HangersState>;
@@ -121,15 +120,7 @@ fdescribe('DistributionComponent', () => {
           },
         }],
       imports: [
-        MockModule(DxSelectBoxModule),
-        MockModule(DxDataGridModule),
-        MockModule(DxTemplateModule),
-        MockModule(DxTextBoxModule),
-        MockModule(DxDropDownButtonModule),
-        MockModule(DxButtonModule),
-        MockModule(DxFormModule),
-         FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),TranslocoTestingModule
-        ],
+        FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),TranslocoTestingModule, DevextremeTestDoublesModule],
     }).compileComponents();
   }));
 
