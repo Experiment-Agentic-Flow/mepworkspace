@@ -7,9 +7,9 @@ import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
@@ -58,7 +58,7 @@ describe('AssembliesGridComponent', () => {
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.selectedFolder$ = of({ id: 'testFolder', path: '' } as AssemblyFolder);
     assembliesFacade.folders$ = of([]);
-    assembliesFacade.selectedAssembly$ = new BehaviorSubject<Assembly>({ id: "2" } as Assembly);
+    assembliesFacade.selectedAssembly$ = new Subject<Assembly>();
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
