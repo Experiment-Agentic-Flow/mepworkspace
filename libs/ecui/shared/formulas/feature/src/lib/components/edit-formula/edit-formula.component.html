@@ -95,15 +95,15 @@
       <!-- Variables -->
       <div *ngIf="showVariables" id="variablesDiv" class="row variable-card mb-3" style="height: 350px">
         <div class="col">
+          <!-- [columnHeadersLogic]="variablesColumnHeadersLogic" -->
           <twineworkspace-table
             [id]="'formulaVariables'"
             tableTitle="{{ tl('editFormula.variables') }}"
             buttonText="{{ tl('editFormula.addVariable') }}"
             [columnInfos]="variablesColumnInfos"
-            [columnHeadersLogic]="variablesColumnHeadersLogic"
             [rowCollection]="formula ? formula.variables : []"
             [isDisableButton] = "nameLogic.hasError"
-            buttonType="0"
+            buttonType="Primary"
             [selectedRow]="selectedVariable"
             (newEntryEvent)="addNewVariable()"
             (rowClick)="onVariableRowClick($event)"
@@ -117,8 +117,9 @@
             [iconSize]="'120px'"
             [showDragVertIcon]="true"
             showRowNumberColumn="true"
+            [notSortable]="true"            
         > <!--            
-              buttonType="0"
+              buttonType="Dropdown"
               [addOptions]="variableTypeTextMap" -->
          </twineworkspace-table>
         </div>
