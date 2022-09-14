@@ -108,7 +108,7 @@ describe('DistributionComponent', () => {
   let fixture: ComponentFixture<DistributionComponent>;
   let store: MockStore<HangersState>;
 
-  beforeEach(waitForAsync(() => {
+  beforeEach((() => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
       providers: [Store, provideMockStore({ initialState: mockedState }),
@@ -119,8 +119,7 @@ describe('DistributionComponent', () => {
             missingHandler: { logMissingKey: false },
           },
         }],
-      imports: [
-        FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),TranslocoTestingModule, DevextremeTestDoublesModule],
+      imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({}),TranslocoTestingModule, DevextremeTestDoublesModule],
     }).compileComponents();
   }));
 
@@ -357,7 +356,4 @@ describe('DistributionComponent', () => {
     expect(event.items[1].text).toBe('en.distribution.insert');
   });
 });
-function MockModules(DxSelectBoxModule: any, DxFormModule: any, DxCheckBoxModule: any, DxTemplateModule: any, DxTextBoxModule: any, DxDropDownButtonModule: any, DxButtonModule: any): any {
-  throw new Error('Function not implemented.');
-}
 
