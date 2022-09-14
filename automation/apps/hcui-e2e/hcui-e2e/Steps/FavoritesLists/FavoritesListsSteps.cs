@@ -106,7 +106,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void ThenTheItemsAreAddedToTheFavoritesList()
     {
       SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/Takeoff.json"))[_favoritesListsHelper.GetRegionIndex(_favoritesListsSetup.ScenarioRegionIndustry)];
-      _favoritesListsPage.WaitForSpinnerIconToBeInvisible();
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.ClickFirstInFavoritesList();
       _favoritesListsPage.CatalogNumberDisplayed(0).ShouldBe(searchItem.CatalogNumber);
       _favoritesListsPage.DescriptionDisplayed(0).ShouldBe(searchItem.SearchKey);
@@ -120,13 +120,13 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void GivenTheEstimatorAddsItemsToAFavoritesList()
     {
       _favoritesListsHelper.DeleteAllFavoritesLists();
-      _favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsHelper.CreateFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry, favoritesListName);
-      _favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsHelper.SelectAFavoritesList(favoritesListName);
-      _favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsHelper.AddItemsToAFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry);
-      _favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.ClickFavoritesListsLink();
     }
 
@@ -134,7 +134,7 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
     public void WhenTheEstimatorDeletesItemsFromAFavoritesList()
     {    
       _favoritesListsHelper.SelectAFavoritesList(favoritesListName);
-      _favoritesListsPage.WaitForFavoriteListSpinnerToBeInvisible();
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsHelper.DeleteItemsFromAFavoritesList(_favoritesListsSetup.ScenarioRegionIndustry);
     }
 
