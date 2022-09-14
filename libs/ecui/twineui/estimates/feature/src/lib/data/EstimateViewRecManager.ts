@@ -9,7 +9,7 @@ import {
   EstimateDataAccess,
   ManageTotalsPageItemComponent,
 } from '@hcworkspace/ecui/estimates/feature';
-import { CssStyleOverride, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
+import { AddSubtractZero, CssStyleOverride, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import {
   ChangeType,
   TrackableChangeUpdate,
@@ -60,6 +60,7 @@ export class EstimateViewRecManager implements ViewRecManager {
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, completed?: (count: number, changeType: ChangeType) => void) => void;
   public viewGroupRecTotalsComplete: (dataItem: object) => void;
+  public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;  
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
 
   public uiContext: { components: { component: object; data: any }[] };
@@ -438,18 +439,24 @@ export class EstimateViewRecManager implements ViewRecManager {
     let saveChanges = true;
     
     if (entity instanceof EstimateItemGroupRow) {
+      saveChanges = false;
+      
       const quantityField = fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted");
       const unitField = fieldName === EstimateItem.nameof("takeoffUnit"); 
-      if (quantityField || unitField) {
+      const keyQuantityTypeField = fieldName === EstimateItem.nameof("keyQuantityType"); 
+      if (quantityField || unitField || keyQuantityTypeField) {
         if (entity.groupType === ViewRecGroupType.GrandTotal) {
           // for now the grandtotal row is a readonly wijmo footer row
         } else if (entity.groupType === ViewRecGroupType.HeadTotal || entity.groupType === ViewRecGroupType.TailTotal) {
           const wbsItem = entity.getSortWbsItem();  
           if (wbsItem) {
+            entity = wbsItem;
             if (quantityField) {
               fieldName = WbsItem.nameof("quantity");
             } else if (unitField) {
               fieldName = WbsItem.nameof("unit");
+            } else if (keyQuantityTypeField) {
+              fieldName = WbsItem.nameof("keyQuantityType");
             }
 
             const oldValue = wbsItem.getFieldValue(fieldName);

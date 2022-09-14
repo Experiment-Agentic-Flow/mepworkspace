@@ -21,9 +21,11 @@ import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 // import { environment } from "apps/ecui/src/environments/environment";
 import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
+import { AddSubtractZero, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
 import { Cost, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { environment } from "apps/ecui/src/environments/environment";
+import { isThisISOWeek } from "date-fns";
+import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 // tslint:disable:member-ordering
 
 export class EstimateItemBase extends EstimatingEntity {
@@ -65,7 +67,9 @@ export class EstimateItemBase extends EstimatingEntity {
     get takeoffUnit(): string { return this._takeoffUnit; }
     set takeoffUnit(value: string) { this._takeoffUnit = value; }
 
-    keyQuantityType: string;
+    protected _keyQuantityType: string;
+    get keyQuantityType(): string { return this._keyQuantityType; }
+    set keyQuantityType(value: string) { this._keyQuantityType = value; }
 
     totalUnitCost: number;
     total: number;
@@ -2884,6 +2888,7 @@ export class EstimateItem extends EstimateItemBase {
 
     // This is for field choosers
     public static categorizeEstimateItemFields(
+        estimate: Estimate,
         fields: FieldInfo[],
         costTypes: { code: string; name: string; iconName: string }[],
         wbsCategoryLabel: string
@@ -2906,6 +2911,9 @@ export class EstimateItem extends EstimateItemBase {
           members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
         }
         
+        if ( ! (estimate && estimate.enableKeyQuantityTypes && estimate.keyQuantityTypes.length > 0))
+          members = members.filter(f => f.fieldName != EstimateItem.nameof("keyQuantityType"));
+
         // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
         // but for now I will make it a dev mode only field, since I suspect Mala will not like it
         if (environment.production) {
@@ -3003,7 +3011,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
             // copy WbsItem refs
             dataItem.wbsItemsByCode = {};
             Object.keys(estimateItemTemplate.wbsItemsByCode).forEach(key => {
-                dataItem.wbsItemsByCode[key] = estimateItemTemplate[key];
+                dataItem.wbsItemsByCode[key] = estimateItemTemplate.wbsItemsByCode[key];
             });
         }
 
@@ -3013,72 +3021,77 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         return dataItem;
     }
 
-    // Uncomment if needed
-    /*addSubtractCopyNumbers(fromRec: EstimateItem, fieldNames: Array<string>, mode: number, createProps: boolean): void {
-        for (let propName of fieldNames) {
-            let fromValue = fromRec.getFieldValue(propName);
-            let fromType = typeof fromValue;
-            let isFromNumber = fromType === "number";
 
-            if (!isFromNumber && fromType === "undefined") {
-                fromValue = 0;
-                isFromNumber = true;
-            }
+    public static addSubtractZeroTakeoffQuantity(estimate: Estimate, groupItem: EstimateItemGroupRow, estimateItem: EstimateItem, mode: AddSubtractZero): void {
+        
+        // don't bother if there are no keyqtytypes 
+        if ( ! estimate.keyQuantityTypes?.length)
+            return;
 
-            if (isFromNumber) {
-                let toVal = this.getFieldValue(propName);
+        const wbsItem = groupItem.getSortWbsItem();
 
-                if (typeof (toVal) !== "number") {
-                    if (!createProps)
-                        continue;
+        // only interested in headeers tha represent wbsItems
+        if (wbsItem && wbsItem.unit && wbsItem.keyQuantityType) {
+            // we will add up both takeoffQty and takeooffQtyAdjusted
+            const fieldNames = [ EstimateItem.nameof("takeoffQuantity"), EstimateItem.nameof("takeoffQuantityAdjusted")];
 
-                    this.setFieldValue(propName, 0);
-                    toVal = 0;
+            if (mode === AddSubtractZero.Zero) {
+                fieldNames.forEach(fieldName => {
+                    groupItem.setFieldValue(fieldName, 0);
+                });
+            } else if (estimateItem.takeoffUnit && estimateItem.keyQuantityType) {
+                const sameKeyQuantityType = wbsItem.keyQuantityType === estimateItem.keyQuantityType;
+                let sameUnit = wbsItem.unit === estimateItem.takeoffUnit;
+                if (sameKeyQuantityType && ! sameUnit) {
+                    const wbsItemUnit = estimate.units.getByKey(wbsItem.unit);
+                    const estimateItemUnit = estimate.units.getByKey(estimateItem.takeoffUnit);
+                    // allow for "ft" to be considered the same as "FT" or even "lnft"
+                    sameUnit = UnitWithCode.areSame(wbsItemUnit, estimateItemUnit);
                 }
 
-                switch (mode) {
-                    case 1:
-                        toVal = toVal + fromValue;
-                        break;
-                    case -1:
-                        toVal = toVal - fromValue;
-                        break;
-                    case 0:
-                        toVal = fromValue;
-                        break;
-                }
+                if (sameKeyQuantityType && sameUnit) {
+                    fieldNames.forEach(fieldName => {
+                        let fromValue =  estimateItem.getFieldValue(fieldName);
+                        let isFromNumber = false;
+                        if ( ! fromValue) {
+                            fromValue = 0;
+                            isFromNumber = true;
+                        } else {
+                            const fromType = typeof fromValue;
 
-                this.setFieldValue(propName, toVal);
+                            isFromNumber = (fromType === "number");
+
+                            if ( ! isFromNumber) {
+                                fromValue = 0;
+                                isFromNumber = true;
+                            }
+                        }
+
+                        if (isFromNumber) {
+                            let toVal = groupItem.getFieldValue(fieldName);
+
+                            if ( ! toVal || typeof (toVal) !== "number") {
+                                //this.setFieldValue(toRec, fieldName, 0);
+                                toVal = 0;
+                            }
+
+                            switch (mode) {
+                                case AddSubtractZero.Add:
+                                    toVal = toVal + fromValue;
+                                    break;
+                                case AddSubtractZero.Subtract:
+                                    toVal = toVal - fromValue;
+                                    break;
+                            }
+
+                            groupItem.setFieldValue(fieldName, toVal);
+                        }
+                    });
+                }
             }
         }
-    }*/
-
-    // Uncomment if needed
-    /*zeroOutTotals(): void {
-        let fieldNames = this.totalingFields;
-
-        for (let propName of fieldNames) {
-            let value = this.getFieldValue(propName);
-
-            if (typeof (value) == "number")
-                this.setFieldValue(propName, 0);
-        }
     }
 
-    addToTotals(fromRec: EstimateItem, createProps: boolean): void {
-        let fieldNames = this.totalingFields;
-        this.addSubtractCopyNumbers(fromRec, fieldNames, 1, createProps);
-    }
-
-    subtractFromTotals(fromRec: EstimateItem, createProps: boolean): void {
-        let fieldNames = this.totalingFields;
-        this.addSubtractCopyNumbers(fromRec, fieldNames, -1, createProps);
-    }
-
-    copyTotals(fromRec: EstimateItem, createProps: boolean): void {
-        let fieldNames = this.totalingFields;
-        this.addSubtractCopyNumbers(fromRec, fieldNames, 0, createProps);
-    }*/
 
     public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
         let allowed = false;
@@ -3092,15 +3105,18 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
 
         let wbsItem = this.getSortWbsItem();
         if (wbsItem) {
-          allowed = fieldName === EstimateItem.nameof("takeoffQuantity") || 
-                  fieldName === EstimateItem.nameof("takeoffQuantityAdjusted") || 
-                  fieldName === EstimateItem.nameof("takeoffUnit")
+            if (fieldName === EstimateItem.nameof("keyQuantityType"))
+                allowed = true;
+            else if (fieldName === EstimateItem.nameof("takeoffUnit"))
+                allowed = true;
+            else if (fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted"))
+                allowed =  ! this.keyQuantityType;
         }
 
 
         // basic rule - cannot edit grandtotal since they aredisplayed as wijmo grid footers 
         if (allowed)
-          allowed = this.groupType !== ViewRecGroupType.GrandTotal;
+            allowed = this.groupType !== ViewRecGroupType.GrandTotal;
 
         return allowed;
     }
@@ -3120,46 +3136,64 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     }
 
     get takeoffQuantity(): number {
-        let quantity = this._takeoffQuantity;
+      return this.getTakeoffQuantityOrAdjusted(false);
+  }
 
-        if (this.groupType === ViewRecGroupType.GrandTotal) {
-            if (this.estimate && this.estimate.info)
-                quantity = this.estimate.info.projectSize;
-        } else if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
-            const wbsItem = this.getSortWbsItem();
+  set takeoffQuantity(value: number) {
+      this.setTakeoffQuantityOrAdjusted(value, false);
+  }
 
-            // TODO: sort-specific qty
-            if (wbsItem) {
-                quantity = wbsItem.quantity;
-            }
-        }
+  get takeoffQuantityAdjusted(): number {
+      return this.getTakeoffQuantityOrAdjusted(true);
+  }
 
-        return quantity;
+  set takeoffQuantityAdjusted(value: number) {
+      this.setTakeoffQuantityOrAdjusted(value, true);
+  }
+
+
+  getTakeoffQuantityOrAdjusted(adjusted: boolean): number {
+      let quantity = adjusted ? this._takeoffQuantityAdjusted : this._takeoffQuantity;
+
+      if (this.groupType === ViewRecGroupType.GrandTotal) {
+          if (this.estimate && this.estimate.info)
+              quantity = this.estimate.info.projectSize;
+      } else if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
+          const wbsItem = this.getSortWbsItem();
+
+          // TODO: sort-specific qty
+          if (wbsItem && ! wbsItem.keyQuantityType) {
+              quantity = wbsItem.quantity;
+          }
+      }
+
+      return quantity;
+  }
+
+  setTakeoffQuantityOrAdjusted(value: number, adjusted: boolean) {
+      if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
+          const wbsItem = this.getSortWbsItem();
+
+          // TODO: sort-specific qty
+          if (wbsItem && ! wbsItem.keyQuantityType) {
+              wbsItem.quantity = value;
+          }
+      }
+
+      if (adjusted)
+          this._takeoffQuantityAdjusted = value;
+      else
+          this._takeoffQuantity = value;
     }
 
-    set takeoffQuantity(value: number) {
-        if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
-            const wbsItem = this.getSortWbsItem();
-
-            // TODO: sort-specific qty
-            if (wbsItem) {
-                wbsItem.quantity = value;
-            }
-        }
-
-        this._takeoffQuantity = value;
-    }
-
-    get takeoffQuantityAdjusted(): number {
-        return this.takeoffQuantity;
-    }
-
-    set takeoffQuantityAdjusted(value: number) {
-        this.takeoffQuantity = value;
-    }
-
+    
     get takeoffQuantityMultiplier(): number {
-        return 1;
+        const qty = this.getTakeoffQuantityOrAdjusted(false);
+        const qtyAdjusted = this.getTakeoffQuantityOrAdjusted(true);
+        if (qtyAdjusted && qtyAdjusted === qty)
+            return 1;
+        
+        return qty ? qtyAdjusted / qty : 0;
     }
 
     set takeoffQuantityMultiplier(value: number) {
@@ -3196,6 +3230,32 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         }
 
         this._takeoffUnit = value;
+    }
+
+    get keyQuantityType(): string {
+      let keyQuantityType = this._keyQuantityType;
+
+      if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
+          const wbsItem = this.getSortWbsItem();
+
+          if (wbsItem) {
+            keyQuantityType = wbsItem.keyQuantityType;
+          }
+      }
+
+      return keyQuantityType;
+    }
+
+    set keyQuantityType(value: string) {
+      if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
+          const wbsItem = this.getSortWbsItem();
+
+          if (wbsItem) {
+              wbsItem.keyQuantityType = value;
+          }
+      }
+
+      this._keyQuantityType = value;
     }
 
     totalsComplete(): void {
