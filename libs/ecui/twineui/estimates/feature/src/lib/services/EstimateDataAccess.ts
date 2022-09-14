@@ -93,7 +93,7 @@ export class EstimateDataAccess {
       const tcPayloads = trackableChanges.map(tc => JSON.stringify(tc));
       
       this.estimateItemService.addEstimateItems(tcPayloads).subscribe(dto => {
-          console.log("updated history", dto);
+          //console.log("updated history", dto);
       },
       error => {
           console.log("error updating history", error);
