@@ -71,7 +71,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
 
     this.assembliesFacade.selectedAssembly$
       .pipe(takeUntil(this.unsubscribe$),
-        filter(item => item != null))
+        filter(item => Boolean(item)))
       .subscribe((selectedAssembly) => {
         this.selectedAssemblyId = selectedAssembly.id;
       });

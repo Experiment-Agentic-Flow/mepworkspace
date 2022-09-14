@@ -63,7 +63,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
       this.assembliesFacade.selectedFolder$,
     ])
       .pipe(takeUntil(this.unsubscribe$),
-        filter(([folders, selectedFolder]) => (folders != null && folders.length > 0 && selectedFolder != null)))
+        filter(([folders, selectedFolder]) => (Boolean(folders) && Boolean(selectedFolder))))
       .subscribe(([folders, selectedFolder]) => {
         this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
         this.selectedFolderId = selectedFolder.id;
