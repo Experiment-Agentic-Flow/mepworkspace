@@ -20,6 +20,7 @@ export class SolutionDetailsComponent implements OnInit {
   selectedSolutionLabel = 'selectedSolution';
   selectSolutionLabel = 'selectSolution';
   trbExtension = '.trb';
+  isSelectedSolution = false;
 
   selectedSolution: NodeSolution;
   deserializedSolution: any;
@@ -34,6 +35,14 @@ export class SolutionDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.solutionStore.pipe(select(fromQCState.getSelectedSolution)).subscribe((selectedSolution: NodeSolution) => {
       this.selectedSolution = selectedSolution;
+      if(this.selectedSolution){
+        this.isSelectedSolution = true;
+      }else{
+        this.isSelectedSolution = false;
+      }
+      console.log(this.selectedSolution);
+      console.log('Solution flag: ' + this.isSelectedSolution);
+
       this.setViewer();
     });
 

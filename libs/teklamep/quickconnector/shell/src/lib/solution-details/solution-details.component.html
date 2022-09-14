@@ -4,14 +4,14 @@
   </div>
 
   <div class="solution-container">
-    <div *ngIf="selectedSolution" class="selected-solution-div">
+    <div [ngClass]="{ hideContainer: !isSelectedSolution }" class="selected-solution-div">
       <div class="container-width">
         <div class="web3d-div">
           <div id="web3d-viewer" class="component-view" #viewerParent></div>
         </div>
       </div>
 
-      <div class="no-margin properties-div">
+      <div *ngIf="selectedSolution" class="no-margin properties-div">
         <div class="flex-row" *ngFor="let element of selectedSolution.uniqueArticleData">
           <div class="col-sm-12 no-padding-right label-text property-line-height prop-quantity">
             {{ element.count }}
