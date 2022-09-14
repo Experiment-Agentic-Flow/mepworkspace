@@ -42,11 +42,11 @@ export class AssemblyContentSearchComponent implements OnInit {
     options.api.events.searchItemAdded$.subscribe((item: any) => {
       const topazItemDomain: TopazItemDomain = {
         id: item.data.id,
-        itemDescription: item.data.longDescription,
+        itemDescription: item.data.itemDescription,
         size: item.data.size,
-        price: item.data.usPrice ?? 0,
-        labor: item.data.trimbleLabor ?? 0,
-        priceLaborUnit: item.data.pricePerUnit || 1,
+        price: item.data.unitPrice ?? 0,
+        labor: item.data.laborHours ?? 0,
+        priceLaborUnit: item.data.priceLaborUnit || 1,
       };
 
       this.assembliesFacade.addTopazItemDomain(topazItemDomain);
