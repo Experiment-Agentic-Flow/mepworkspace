@@ -17,11 +17,16 @@ module.exports = () => {
       require('karma-coverage'),
       require('karma-verbose-reporter'),
       require('karma-junit-reporter'),
+      require('karma-jasmine-order-reporter'),
       require('@angular-devkit/build-angular/plugins/karma'),
     ],
     client: {
+      jasmine: {
+         //seed: '04793',
+      },
       clearContext: false, // leave Jasmine Spec Runner output visible in browser
     },
+    
 
     junitReporter: {
       outputDir: 'testreports',
@@ -55,7 +60,7 @@ module.exports = () => {
         },
       },
     },
-    reporters: ['progress', 'junit', 'coverage'],
+    reporters: ['progress', 'junit', 'coverage','jasmine-order'],
     port: 9876,
     colors: true,
     logLevel: constants.LOG_INFO,
