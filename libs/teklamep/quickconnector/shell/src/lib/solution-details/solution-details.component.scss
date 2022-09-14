@@ -4,6 +4,15 @@
   font-family: 'Segoe UI', 'Open Sans', sans-serif;
 }
 
+.hideContainer {
+  visibility: collapse;
+  width: 0px;
+  height: 0px;
+  z-index: -1;
+  min-height: 0px;
+  min-width: 0px;
+}
+
 .details-container {
   font-size: 12px;
   width: 100%;
