@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
-import { getEffectsMetadata } from '@ngrx/effects';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -13,7 +12,6 @@ import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { TakeoffOrchestratorService } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -60,11 +58,6 @@ describe('EstimateTakeoffEffects', () => {
       error(message: string) {},
     };
 
-    const takeoffOrchestratorServiceStub = MockService(TakeoffOrchestratorService, {
-      createLineItemsAnotations() {
-        return EMPTY;
-      },
-    })
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -75,7 +68,6 @@ describe('EstimateTakeoffEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
         { provide: StateService, useValue: stateServiceStub },
-        { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -807,34 +799,6 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(createToastSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('saveTakeoff$', () => {
-    it('should trigger the saga orchestration workflow by performing a request using saveTakeoff() method', () => {
-      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
-      const annotation = {
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      };
-      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(of(<any>{}));
-
-      actions$.next(
-        EstimateTakeoffActions.saveTakeoff({
-          lineItems: lineItems,
-          annotationGroup: annotation as AnnotationGroup,
-        })
-      );
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.saveTakeoff$.subscribe((x) => emits.push(x));
-
-      expect(emits[0]).toEqual(<any>{});
-      expect(getEffectsMetadata(effect).saveTakeoff$.dispatch).toBe(false);
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 });
