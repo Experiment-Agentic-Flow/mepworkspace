@@ -1,5 +1,5 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -88,8 +88,13 @@ const ordersReducer = createReducer(
     };
   }),
   on(OrdersActions.sendOrderSuccess, (state) => {
+    const status = state.order.status === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status;
     return {
       ...state,
+      order: {
+        ...state.order,
+        status: status
+      },
       orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted)
     }
   }),
