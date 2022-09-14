@@ -7,6 +7,7 @@ import {
 import {
   AnnotationActionsUnion,
   cancelTakeoff,
+  cancelRun,
   createAnnotationGroup,
   resetCurrentTakeoff,
   saveAnnotationGroupSuccess,
@@ -50,7 +51,6 @@ import {
   manuallyAlignDrawingsError,
   saveLinkedViewAnnotationsSuccess,
   deleteLinkedViewAnnotationsSuccess,
-  updateDescriptionsByTakeoffIds,
   updateDescriptionsByTakeoffIdsSuccess,
   saveAnnotationGroupBySagaSuccess,
   toggleRenameCurrentDrawingForm
@@ -139,6 +139,7 @@ export function annotationsReducer(
       break;
     }
 
+    case cancelRun.type:
     case cancelTakeoff.type:
     case resetCurrentTakeoff.type: {
       state = { ...state, currentAnnotation: null };
@@ -166,6 +167,7 @@ export function annotationsReducer(
         ...newState,
         annotationGroups: [...newState.annotationGroups, action.payload],
         annotationsSaved: buildAnnotationsSaved([action.payload.id]),
+        currentAnnotation: null,
       };
       break;
     }

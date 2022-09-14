@@ -1,5 +1,4 @@
-using MEP.automation.core.Helper;
-using MEP.automation.core.Pages;
+using MEP.automation.core.Helpers;
 using MEP.automation.core;
 using OpenQA.Selenium;
 using System.Collections.Generic;

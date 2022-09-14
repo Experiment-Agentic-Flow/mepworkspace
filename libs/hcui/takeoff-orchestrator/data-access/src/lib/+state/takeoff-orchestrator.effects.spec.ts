@@ -1,7 +1,7 @@
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, EMPTY } from 'rxjs';
+import { Observable, of, EMPTY, ReplaySubject, throwError } from 'rxjs';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ngrxSignalr, TakeoffOrchestratorEffects } from './takeoff-orchestrator.effects';
@@ -9,14 +9,21 @@ import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ISignalRHub, SIGNALR_DISCONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr-core';
 import { createAction } from '@ngrx/store';
-import { hot } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { provideMockStore } from '@ngrx/store/testing';
+import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
+    const takeoffOrchestratorServiceStub = MockService(TakeoffOrchestratorService, {
+      createLineItemsAnotations() {
+        return EMPTY;
+      },
+    }) 
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -25,6 +32,7 @@ describe('TakeoffOrchestratorEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore({}),
         { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: TakeoffOrchestratorService, useFactory: () => takeoffOrchestratorServiceStub },
       ],
     });
   });
@@ -150,8 +158,10 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffErrorInformation: {
         descriptionNotUniqueError?: boolean;
+        errorMessage?: string
       } = {
         descriptionNotUniqueError: false,
+        errorMessage: "Null property"
       };
 
       const hub = {
@@ -205,5 +215,65 @@ describe('TakeoffOrchestratorEffects', () => {
         b: TakeoffOrchestratorActions.takeoffOrchestratorDisconnected(),
       })
     );
+  });
+
+  describe('saveTakeoff$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using saveTakeoff() method', () => {
+      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.saveTakeoff({
+          lineItems: lineItems,
+          annotationGroup: annotation as AnnotationGroup,
+        })
+      });
+
+      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.saveTakeoff$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createLineItemsAnotations()', () => {
+      const lineItems: EstimateLineItem[] = [<any>{ id: '1' }];
+      const annotation = {
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        annotations: [],
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.saveTakeoff({
+          lineItems: lineItems,
+          annotationGroup: annotation as AnnotationGroup,
+        })
+      });
+
+      const takeoffOrchsetratorService = TestBed.inject(TakeoffOrchestratorService);
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const errorMessage = <any>{ message: 'Server error' };
+      spyOn(takeoffOrchsetratorService, 'createLineItemsAnotations').and.returnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.saveTakeoff$).toBeObservable(
+        hot('a',
+          {
+            a: TakeoffOrchestratorActions.takeoffError(
+              { takeoffErrorInformation: { descriptionNotUniqueError: false, errorMessage: errorMessage } })
+          })
+      );
+      expect(createToastSpy).toHaveBeenCalled();
+    });
   });
 });
