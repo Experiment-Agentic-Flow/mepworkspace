@@ -126,6 +126,26 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
         },
       ],
     },
+    {
+      type: 'keyQuantityTypes',
+      status: true,
+      name: 'libraries.systemLevelTables.tableName.keyQuantityTypes',
+      translationNeeded: true,
+      elements: [
+        {
+          id: '',
+          name: 'libraries.systemLevelTables.tableName.keyQuantityTypeTable',
+          createdBy: '',
+          lastModified: '',
+          action: 'newPage',
+          route: '/libraries/cost/keyquantitytypetable',
+          isOnline: false,
+          focused: false,
+          translationNeeded: true,
+          isDefault: false,
+        },
+      ],
+    },
   ];
 
   // TODO: TODO: Modify this when these libraries are in scope
