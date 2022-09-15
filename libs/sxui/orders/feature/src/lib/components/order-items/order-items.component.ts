@@ -49,7 +49,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     private stateService: StateService
   ) {
     this.stateService.isSendToERPEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.isSendToERPEnabled = true;
+      this.isSendToERPEnabled = enabled;
     });
   }
 
