@@ -84,6 +84,9 @@ import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-li
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { TwineuiLabEqDbDataAccessModule } from '@hcworkspace/ecui/labor-equip-databases/data-access';
+import { TwineuiLabEqDbFeatureModule } from '@hcworkspace/ecui/labor-equip-databases/feature';
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { BnNgIdleService } from 'bn-ng-idle';
@@ -198,6 +201,8 @@ import { autocountConfig } from './module-configs/autocount.config';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
+import { TwineuiKeyQuantityTypesFeatureModule } from "libs/ecui/twineui/keyquantitytypes/feature/src/lib/twineui-keyquantitytypes-feature.module";
+import { SharedKeyQuantityTypesFeatureModule } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module";
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
@@ -337,12 +342,17 @@ const env = browserWindow['__environment'] || {};
     TwineuiWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,
     TwineuiCostTypesFeatureModule,
+    TwineuiKeyQuantityTypesFeatureModule,
     TwineuiCostLibraryFeatureModule,
     TwineuiFormulaEngineFeatureModule,
     SharedCostLibraryFeatureModule,
     SharedCostLibraryDataAccessModule,
     SharedCostTypesFeatureModule,
+    SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
+    SharedLabEqDbDataAccessModule,
+    TwineuiLabEqDbDataAccessModule,
+    TwineuiLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
     SharedNavigationDataAccessModule,
