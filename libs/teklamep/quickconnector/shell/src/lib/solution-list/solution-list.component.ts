@@ -36,6 +36,7 @@ export class SolutionListComponent implements OnInit {
       .pipe(select(fromQCState.getShowLoadingScreen))
       .subscribe((value) => (this.showLoadingScreen = value));
     this.solutionsStore.pipe(select(fromQCState.getSolutions)).subscribe((value) => {
+      console.log(value);
       this.solutions = value;
     });
   }
