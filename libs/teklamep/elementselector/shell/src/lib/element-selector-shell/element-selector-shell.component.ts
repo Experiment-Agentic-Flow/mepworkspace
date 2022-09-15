@@ -14,6 +14,7 @@ import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace
 import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { SelectedItem } from '@hcworkspace/teklamep/elementselector/util';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import { CacheService } from '@hcworkspace/teklamep/shared/cache-db';
 
 @Component({
   selector: 'hcworkspace-element-selector-shell',
@@ -53,6 +54,7 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService,
     private readonly gainsightHelper: GainsightHelper,
+    private readonly cacheService: CacheService,
     @Inject('gainsightKey') gainsightKey: string
   ) {
     this.gainsightKey = gainsightKey;
@@ -65,6 +67,10 @@ export class ElementSelectorShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
     this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
+
+    if (UserConfig.ClearCache) {
+      this.cacheService.clearCache();
+    }
 
     this.setupDataSharing();
     this.setPrimaryButtonText();
@@ -93,7 +99,6 @@ export class ElementSelectorShellComponent implements OnInit {
       this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null, commonProperties: null }));
     }
   }
-
 
   /**
    * Show the modal for collecting data and store the consent

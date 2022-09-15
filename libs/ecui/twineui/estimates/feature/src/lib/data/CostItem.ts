@@ -605,7 +605,7 @@ export class CostItem extends CostItemBase {
         // TODO when we support this kind of thing
         // this is the case where a user types directly into a heading row (or changes a droplist or combobox).
 
-        return new TrackableChangeUpdate(estimateItem? estimateItem.id : "", estimateItem ? estimateItem.typeId : "", fieldName, changeMethod);
+        return new TrackableChangeUpdate(estimateItem ? estimateItem.id : "", estimateItem ? estimateItem.typeId : "", fieldName, changeMethod);
     }
 
     public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {

@@ -3,15 +3,10 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
-import { select, Store } from '@ngrx/store';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
-import { StateUtil } from '../+state/state.util';
 
 @Component({
   selector: 'mep-selector',
@@ -20,7 +15,6 @@ import { StateUtil } from '../+state/state.util';
 })
 export class SelectorComponent implements OnInit {
   hasPreviousSelection = false;
-  showLoadingScreenOnTreeView = true;
 
   constructor(
     private contentBrowserFacade: ContentBrowserFacade,
