@@ -527,7 +527,7 @@ describe('FolderTreeComponent', () => {
   describe('setToolbarItems', () => {
     it('should configure the toolbar', () => {
       initializeComponent();
-      
+
       component.setToolbarItems();
 
       expect(component.toolbarItems[1]).toEqual(
@@ -626,6 +626,8 @@ describe('FolderTreeComponent', () => {
     });
 
     it('should set isCreateFolderPopUpVisible to true when create item clicked', () => {
+      initializeComponent();
+
       component.isCreateFolderPopUpVisible = false;
 
       component.setToolbarItems();
@@ -635,9 +637,7 @@ describe('FolderTreeComponent', () => {
     });
 
     it('should call deleteSelectedFolder when item clicked', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      initializeComponent();
       const spyAssemblyDelete = spyOn(component, 'deleteSelectedFolder');
 
       component.setToolbarItems();

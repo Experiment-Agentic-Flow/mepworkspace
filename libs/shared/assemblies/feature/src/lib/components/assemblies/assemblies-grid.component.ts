@@ -36,7 +36,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
   selectedFolderValue: AssemblyFolder;
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
-  private selectedAssemblyId: string;
+  selectedAssemblyId: string;
   mepGrid: MEPGridComponent; //TODo: can be private
 
   @ViewChildren(MEPGridComponent) mepGrids: QueryList<MEPGridComponent>;
