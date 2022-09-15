@@ -1,6 +1,6 @@
 import { LabEqDbsState } from './labeqdb.reducer';
 import { LabEqDbsQuery } from './labeqdb.selectors';
-import { LabEqDbDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('LabEqDbs Selectors', () => {

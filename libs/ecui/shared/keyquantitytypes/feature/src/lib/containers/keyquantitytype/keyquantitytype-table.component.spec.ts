@@ -9,7 +9,7 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   SnackbarService,
   TextInputComponent,

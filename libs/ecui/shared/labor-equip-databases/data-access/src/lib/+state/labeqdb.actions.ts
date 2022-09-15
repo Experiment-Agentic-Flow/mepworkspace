@@ -1,8 +1,8 @@
 import { Action } from '@ngrx/store';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqDbDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { HttpErrorResponse } from '@angular/common/http';
+import { LabEqDbDto } from '../models/dto/labeqdbdto';
 
 export enum LabEqDbsActionTypes {
   LoadLabEqDbs = '[LabEqDbs] Load LabEqDbs',

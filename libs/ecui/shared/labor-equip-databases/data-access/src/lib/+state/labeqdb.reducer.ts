@@ -1,6 +1,6 @@
 import { LabEqDbsAction, LabEqDbsActionTypes } from './labeqdb.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqDbDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbDto } from '../models/dto/labeqdbdto';
 
 export const LABEQDBS_FEATURE_KEY = 'labeqdb';
 

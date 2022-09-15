@@ -26,8 +26,9 @@ import {
   LabEqDbHardDeleteError
 } from './labeqdb.actions';
 import { map, mapTo, mergeMap } from 'rxjs/operators';
-import { LabEqDbService, LabEqDbDto} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
+import { LabEqDbService } from '../services/labeqdbs.service';
+import { LabEqDbDto } from '../models/dto/labeqdbdto';
 
 @Injectable()
 export class LabEqDbsEffects {

@@ -19,6 +19,10 @@ describe('SharedProjectsFeatureModule', () => {
   it('should create', () => {
     expect(new SharedProjectsFeatureModule(new ModalUrlService())).toBeDefined();
   });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
 });
 
 // Use instances
