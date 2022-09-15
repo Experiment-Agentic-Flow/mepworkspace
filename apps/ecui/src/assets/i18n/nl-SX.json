@@ -991,6 +991,7 @@
         "noAlternate": "nl - No WBS Hierarchy Chosen As Alternate",
         "selectedAlternateWbs": "nl - WBS Hierarchy: ",
         "estimateLevel": "nl - Estimate Level",
+        "baseEstimateName": "nl - Base Estimate",
         "systemLevel": "nl - System Level",
         "createPanelTitle": "nl - Define Alternate WBS Hierarchy",
         "changeTableButton": "nl - Change Table",
