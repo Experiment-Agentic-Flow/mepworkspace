@@ -6,6 +6,10 @@
   font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
 }
 
+.solution-container{
+  height: 94%;
+}
+
 .qc-row {
   flex-wrap: nowrap;
   margin-right: 0;
@@ -21,6 +25,7 @@
   margin: 19px 6px 16px 17px;
   min-width: 305px;
   min-height: 580px;
+  max-height: 100%;
 }
 
 .qc-solution-details {

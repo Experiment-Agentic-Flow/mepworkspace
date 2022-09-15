@@ -61,8 +61,9 @@
       }
 
       .properties-div {
-        font-family: "Segoe UI", "Open Sans", sans-serif;
+        font-family: "Segoe UI";
         line-height: 21px;
+        font-size: 11px;
         width: 100%;
         padding: 16px;
        
@@ -70,15 +71,14 @@
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-        }
-
-        .element-count{
-          font-weight: 700;
-          margin-right: 5px;
-        }
-
-        .element-description{
-          font-weight: 400;
+          .element-count{
+            font-weight: 700;
+            margin-right: 5px;
+          }
+  
+          .element-description{
+            font-weight: 400;
+          }
         }
 
         .no-padding-right {

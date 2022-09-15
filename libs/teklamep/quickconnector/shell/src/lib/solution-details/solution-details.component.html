@@ -12,9 +12,9 @@
       </div>
 
       <div *ngIf="selectedSolution" class="no-margin properties-div">
-          <div class="flex-row" *ngFor="let element of selectedSolution.uniqueArticleData">
-            <div class="text-overflow" placement="left">
-              <span class="element-count">{{element.count}} ????????,</span>
+          <div *ngFor="let element of selectedSolution.uniqueArticleData">
+            <div class="text-overflow">
+              <span class="element-count">{{element.count}} Elements,</span>
               <span class="element-description">{{element.descriptionToDisplay}}</span>
             </div>
           </div>
