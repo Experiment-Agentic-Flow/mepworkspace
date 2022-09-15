@@ -9,7 +9,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { hot, cold } from '@nrwl/angular/testing';
 
 import { CostLibrariesEffects } from './costlibraries.effects';
 import {
@@ -28,7 +27,7 @@ import {
   CostLibraryUpdateError,
   CostLibraryDeleted,
   CostLibraryDeleteError,
-  LoadCostLibrariesWithCostCenters
+  LoadCostLibrariesWithCostCenters,
 } from './costlibraries.actions';
 import { CostLibraryCreateDto, CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -36,6 +35,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 
 import { CostLibraryDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LibraryDataDto } from '../../models/dto/costlibraries/librarydata';
+import { hot, cold } from 'jasmine-marbles';
 
 describe(CostLibrariesEffects.name, () => {
   let actions: Observable<any>;
@@ -44,7 +44,7 @@ describe(CostLibrariesEffects.name, () => {
   describe('loadCostlibraries$', () => {
     beforeEach(() => {
       const serviceStub: CostLibraryService = <any>{
-        getCostLibraries() {}
+        getCostLibraries() {},
       };
 
       TestBed.configureTestingModule({
@@ -53,14 +53,14 @@ describe(CostLibrariesEffects.name, () => {
           NxModule.forRoot(),
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
-          HttpClientTestingModule
+          HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
           DataPersistence,
           provideMockActions(() => actions),
-          { provide: CostLibraryService, useFactory: () => serviceStub }
-        ]
+          { provide: CostLibraryService, useFactory: () => serviceStub },
+        ],
       });
 
       effects = TestBed.inject(CostLibrariesEffects);
@@ -88,8 +88,8 @@ describe(CostLibrariesEffects.name, () => {
           CostLibrariesEffects,
           DataPersistence,
           provideMockActions(() => actions),
-          { provide: CostLibraryService, useValue: serviceStub }
-        ]
+          { provide: CostLibraryService, useValue: serviceStub },
+        ],
       });
 
       effects = TestBed.inject(CostLibrariesEffects);
@@ -104,7 +104,7 @@ describe(CostLibrariesEffects.name, () => {
   describe('createCostlibraries$', () => {
     beforeEach(() => {
       const serviceStub: CostLibraryService = <any>{
-        createCostLibrary() {}
+        createCostLibrary() {},
       };
 
       TestBed.configureTestingModule({
@@ -113,14 +113,14 @@ describe(CostLibrariesEffects.name, () => {
           NxModule.forRoot(),
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
-          HttpClientTestingModule
+          HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
           DataPersistence,
           provideMockActions(() => actions),
-          { provide: CostLibraryService, useFactory: () => serviceStub }
-        ]
+          { provide: CostLibraryService, useFactory: () => serviceStub },
+        ],
       });
 
       effects = TestBed.inject(CostLibrariesEffects);
@@ -130,7 +130,7 @@ describe(CostLibrariesEffects.name, () => {
       const serviceStub = TestBed.inject(CostLibraryService);
 
       const createdCostLibraryResponse = cold('a', { a: <any>{ id: 'costLibrary-id' } });
-      spyOn(serviceStub, 'createCostLibrary').and.callFake(costLibrary => {
+      spyOn(serviceStub, 'createCostLibrary').and.callFake((costLibrary) => {
         if (costLibrary.id === 'costLibrary-id') return createdCostLibraryResponse as Observable<CostLibraryCreateDto>;
       });
 
@@ -145,7 +145,9 @@ describe(CostLibrariesEffects.name, () => {
       const serviceStub = TestBed.inject(CostLibraryService);
 
       const createCostLibraryResponse = cold('#', null, 'error');
-      spyOn(serviceStub, 'createCostLibrary').and.returnValue(createCostLibraryResponse  as Observable<CostLibraryCreateDto>);
+      spyOn(serviceStub, 'createCostLibrary').and.returnValue(
+        createCostLibraryResponse as Observable<CostLibraryCreateDto>
+      );
 
       actions = hot('-a', { a: new CreateCostLibrary(<any>{ id: 'costLibrary-id' }) });
 
@@ -156,7 +158,7 @@ describe(CostLibrariesEffects.name, () => {
   describe('getLibraryForSpreadsheet$', () => {
     beforeEach(() => {
       const serviceStub: CostLibraryService = <any>{
-        getLibraryForSpreadsheet() {}
+        getLibraryForSpreadsheet() {},
       };
 
       TestBed.configureTestingModule({
@@ -165,14 +167,14 @@ describe(CostLibrariesEffects.name, () => {
           NxModule.forRoot(),
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
-          HttpClientTestingModule
+          HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
           DataPersistence,
           provideMockActions(() => actions),
-          { provide: CostLibraryService, useFactory: () => serviceStub }
-        ]
+          { provide: CostLibraryService, useFactory: () => serviceStub },
+        ],
       });
 
       effects = TestBed.inject(CostLibrariesEffects);
@@ -183,8 +185,9 @@ describe(CostLibrariesEffects.name, () => {
       const serviceStub = TestBed.get(CostLibraryService);
 
       const gotCostLibraryForSpreadSheetResponse = cold('a', { a: <any>{ id: 'costLibrary-id', items: [] } });
-      spyOn(serviceStub, 'getLibraryForSpreadsheet').and.callFake(costLibrary => {
-        if (costLibrary.id === 'costLibrary-id') return gotCostLibraryForSpreadSheetResponse as Observable<LibraryDataDto>;
+      spyOn(serviceStub, 'getLibraryForSpreadsheet').and.callFake((costLibrary) => {
+        if (costLibrary.id === 'costLibrary-id')
+          return gotCostLibraryForSpreadSheetResponse as Observable<LibraryDataDto>;
       });
 
       actions = hot('-a', { a: new GetLibraryForSpreadsheet(<any>{ id: 'costLibrary-id' }) });
@@ -198,7 +201,9 @@ describe(CostLibrariesEffects.name, () => {
       const serviceStub = TestBed.inject(CostLibraryService);
 
       const getCostLibraryForSpreadSheetResponse = cold('#', null, 'error');
-      spyOn(serviceStub, 'getLibraryForSpreadsheet').and.returnValue(getCostLibraryForSpreadSheetResponse as Observable<LibraryDataDto>);
+      spyOn(serviceStub, 'getLibraryForSpreadsheet').and.returnValue(
+        getCostLibraryForSpreadSheetResponse as Observable<LibraryDataDto>
+      );
 
       actions = hot('-a', { a: new GetLibraryForSpreadsheet(<any>{ id: 'costLibrary-id' }) });
 
@@ -211,7 +216,7 @@ describe(CostLibrariesEffects.name, () => {
   describe('updateCostLibrary$', () => {
     beforeEach(() => {
       const serviceStub: CostLibraryService = <any>{
-        update() {}
+        update() {},
       };
 
       TestBed.configureTestingModule({
@@ -220,14 +225,14 @@ describe(CostLibrariesEffects.name, () => {
           NxModule.forRoot(),
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
-          HttpClientTestingModule
+          HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
           DataPersistence,
           provideMockActions(() => actions),
-          { provide: CostLibraryService, useFactory: () => serviceStub }
-        ]
+          { provide: CostLibraryService, useFactory: () => serviceStub },
+        ],
       });
 
       effects = TestBed.inject(CostLibrariesEffects);
@@ -258,7 +263,7 @@ describe(CostLibrariesEffects.name, () => {
   describe('deleteCostLibrary$', () => {
     beforeEach(() => {
       const serviceStub: CostLibraryService = <any>{
-        delete() {}
+        delete() {},
       };
 
       TestBed.configureTestingModule({
@@ -267,14 +272,14 @@ describe(CostLibrariesEffects.name, () => {
           NxModule.forRoot(),
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
-          HttpClientTestingModule
+          HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
           DataPersistence,
           provideMockActions(() => actions),
-          { provide: CostLibraryService, useFactory: () => serviceStub }
-        ]
+          { provide: CostLibraryService, useFactory: () => serviceStub },
+        ],
       });
 
       effects = TestBed.inject(CostLibrariesEffects);
@@ -304,7 +309,7 @@ describe(CostLibrariesEffects.name, () => {
   describe('loadCostlibrariesWithCostCenters$', () => {
     beforeEach(() => {
       const serviceStub: CostLibraryService = <any>{
-        getCostLibrariesWithCostCenters() {}
+        getCostLibrariesWithCostCenters() {},
       };
 
       TestBed.configureTestingModule({
@@ -313,14 +318,14 @@ describe(CostLibrariesEffects.name, () => {
           NxModule.forRoot(),
           StoreModule.forRoot({}),
           EffectsModule.forRoot([]),
-          HttpClientTestingModule
+          HttpClientTestingModule,
         ],
         providers: [
           CostLibrariesEffects,
           DataPersistence,
           provideMockActions(() => actions),
-          { provide: CostLibraryService, useFactory: () => serviceStub }
-        ]
+          { provide: CostLibraryService, useFactory: () => serviceStub },
+        ],
       });
 
       // tslint:disable-next-line: deprecation
