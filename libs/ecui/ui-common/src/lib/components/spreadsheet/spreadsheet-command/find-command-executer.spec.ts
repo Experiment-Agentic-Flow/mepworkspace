@@ -69,16 +69,9 @@ describe('FindCommandExecuter', () => {
       // found = executer.findTextIn("hello", "hell", false, true);
       // expect(found).toBe(false);
 
-      found = executer.findTextIn("hello", "hell", false, true);
-      expect(found).toBe(false);
       // found = executer.findTextIn("hell o", "hell", false, true);
       // expect(found).toBe(true);
 
-      found = executer.findTextIn("hell o", "hell", false, true);
-      expect(found).toBe(true);
-
-      found = executer.findTextIn("hello", "Hell", true, false);
-      expect(found).toBe(false);
       // found = executer.findTextIn("hello", "Hell", true, false);
       // expect(found).toBe(false);
 
