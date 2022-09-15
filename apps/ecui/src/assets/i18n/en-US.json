@@ -51,6 +51,7 @@
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
   "browse": "Browse",
+  "enterNamePlaceholder": "Enter a name",  
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
@@ -215,9 +216,11 @@
       "newTable": "New Table",
       "tableName": {
         "costTypeTable": "Cost Type Table",
+        "keyQuantityTypeTable": "Key Quantity Type Table",
         "wbsTable": "Work Breakdown Structures (WBS)",
         "unitsTable": "Units Table",
         "costTypes": "Cost Types",
+        "keyQuantityTypes": "Key Quantity Types",
         "units": "Units",
         "formulas": "Formulas",
         "formulasTable": "Formulas Table"
@@ -244,6 +247,20 @@
       }
     }
   },
+  "keyQuantityTypes": {
+    "typeName": "Key Quantity Type",
+    "title": "Key Quantity Types System-Level Table",
+    "breadcrumbTitle": "Key Quantity Types",
+    "breadcrumbTableName": "Key Quantity Type Table",
+    "addButton": "Add",
+    "addSuccess": "Key Quantity Type successfully added.",
+    "deleteSuccess": "Key Quantity Type successfully deleted",
+    "keyQuantityTypeNamePlaceHolder": "Enter a key quantity type name",
+    "keyQuantityTypesHeader": {
+      "keyQuantityType": "Key Quantity Type",
+      "dateModified": "Date Modified"
+    }
+  },  
   "costTypes": {
     "title": "Cost Types System-Level Table",
     "breadcrumbTitle": "Cost Types",
@@ -383,7 +400,7 @@
     "fieldMustBeCtrlCharFree": "This field cannot contain characters like Tab, CarriageReturn, NewLine, etc.",
     "charNotAllowedUnit": "This field must only have letters, numbers, space, or any of -./^*&apos;&quot;@#$%&amp;[]",
     "nameAlreadyExists": "This name is already in use by another {{assetType}}",
-    "fieldValueAlreadyExists": "This {{value}} is already in use by another {{value}}",
+    "nameAlreadyExists2": "This name is already in use",
     "fieldIsRequired": "This field is required",
     "chipNameCannotBeBlank": "Name cannot be blank",
     "costCenterAlreadyExists": "Duplicate Cost Center names not permitted",
@@ -1786,5 +1803,12 @@
       "nextButton": "Next",
       "cancelButton": "Cancel"
     }
+  },
+  "labeqdbs": {
+    "title": "Labor Databases",
+    "name": "Name",
+    "lastModified": "Last Modified",
+    "addButton":"Create",
+    "namePlaceHolder": "Enter a labor database name"
   }
 }

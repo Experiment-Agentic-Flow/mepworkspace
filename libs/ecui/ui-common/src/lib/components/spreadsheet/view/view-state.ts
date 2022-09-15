@@ -378,6 +378,7 @@ export class ViewState {//extends SpreadsheetViewState {
         this._viewTable.orderOverride = this._viewRecManager.orderOverride;
         this._viewTable.viewRowCreate = this._viewRecManager.viewRowCreate;
         this._viewTable.objectTotalsCompleteNotify = this._viewRecManager.viewGroupRecTotalsComplete;
+        this._viewTable.objectTotalsAddSubtractZero = this._viewRecManager.viewGroupRecAddSubtractZero;
     }
 
     get viewRecManager(): ViewRecManager {

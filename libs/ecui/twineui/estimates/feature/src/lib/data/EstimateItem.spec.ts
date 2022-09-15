@@ -13,12 +13,13 @@ import { of } from 'rxjs';
 import { Formula, FormulaDto } from '@hcworkspace/ecui/twine-persist';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
-import { ViewGroupEndRow, ViewGroupRow, ViewRecGroupType, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
+import { AddSubtractZero, ViewGroupEndRow, ViewGroupRow, ViewRecGroupType, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
 import { WbsType } from './WbsType';
 import { WbsHierarchy } from './WbsHierarchy';
 import { TypeId } from './TypeId';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 describe('EstimateItem', () => {
     let estimate: Estimate;
@@ -975,9 +976,24 @@ describe('EstimateItem', () => {
 describe(EstimateItemGroupRow.name, () => {
     let estimate: Estimate;
     let record: EstimateItemGroupRow;
+    const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
+
+    const ftDto = new UnitDto();
+    ftDto.code = 'ft';
+    ftDto.name = 'Feet';
+    ftDto.unitTypeId = '1';
+
+    const ydDto = new UnitDto();
+    ydDto.code = 'yd';
+    ydDto.name = 'Yards';
+    ydDto.unitTypeId = '1';
+
+    const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes([ftDto, ydDto], [unitTypeDto], 'Number');
 
     beforeEach(() => {
         estimate = new Estimate("", "");
+        estimate.units = repositoryByKeyForUnits;
+
         EstimateDataSource.buildMockEstimate(estimate);
         record = new EstimateItemGroupRow(estimate, '1');
     });
@@ -1030,11 +1046,93 @@ describe(EstimateItemGroupRow.name, () => {
     });
 
     it('fieldChangeAllowed',()=>{
-        const wbsLink = new WbsLink('1','1','hi');
-        expect(wbsLink.typeDisplayName).toEqual("Wbs Link");
-        expect(record.fieldChangeAllowed('level', ChangeMethod.CellEdit)).toBeFalsy();
+        const wbsItem = new WbsItem(record.estimate, "123");      
+
+        expect(record.fieldChangeAllowed("level", ChangeMethod.CellEdit)).toBeFalsy();
+
+        record.keyQuantityType = "";
+        expect(record.fieldChangeAllowed("takeoffQuantity", ChangeMethod.CellEdit)).toBeFalsy();
+        expect(record.fieldChangeAllowed("takeoffQuantityAdjusted", ChangeMethod.CellEdit)).toBeFalsy();
+        expect(record.fieldChangeAllowed("takeoffUnit", ChangeMethod.CellEdit)).toBeFalsy();
+        expect(record.fieldChangeAllowed("keyQuantityType", ChangeMethod.CellEdit)).toBeFalsy();
+        
+        record.getSortWbsItem = () => { return wbsItem};
+
+        expect(record.fieldChangeAllowed("takeoffQuantity", ChangeMethod.CellEdit)).toBeTruthy();
+        expect(record.fieldChangeAllowed("takeoffQuantityAdjusted", ChangeMethod.CellEdit)).toBeTruthy();
+        expect(record.fieldChangeAllowed("takeoffUnit", ChangeMethod.CellEdit)).toBeTruthy();
+        expect(record.fieldChangeAllowed("keyQuantityType", ChangeMethod.CellEdit)).toBeTruthy();
+
+        record.keyQuantityType = "hello";
+        expect(record.fieldChangeAllowed("takeoffQuantity", ChangeMethod.CellEdit)).toBeFalsy();
+        expect(record.fieldChangeAllowed("takeoffQuantityAdjusted", ChangeMethod.CellEdit)).toBeFalsy();
+        expect(record.fieldChangeAllowed("takeoffUnit", ChangeMethod.CellEdit)).toBeTruthy();
+        expect(record.fieldChangeAllowed("keyQuantityType", ChangeMethod.CellEdit)).toBeTruthy();
+
     });
-});
+
+    it('addSubtractZeroTakeoffQuantity',()=>{
+      const keyQuantityType = new KeyQuantityType();
+      keyQuantityType.id = "123";
+      keyQuantityType.name = "hello";
+
+      estimate.keyQuantityTypes.add(keyQuantityType);
+
+      const wbsItem = new WbsItem(record.estimate, "123");
+      wbsItem.unit = "ft";
+      
+      const estimateItem = new EstimateItem(record.estimate, "abc");
+      estimateItem.takeoffQuantity = 3;
+      estimateItem.takeoffQuantityAdjusted = 3;
+      estimateItem.takeoffQuantityMultiplier = 1;
+      estimateItem.takeoffUnit = "ft";
+
+      record.getSortWbsItem = () => { return wbsItem};
+
+      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, undefined, AddSubtractZero.Zero);
+      expect(record.takeoffQuantity).toBe(0);
+
+      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+      expect(record.takeoffQuantity).toBe(0);
+
+      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+      expect(record.takeoffQuantity).toBe(0);
+
+      wbsItem.keyQuantityType = "hello";
+      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+      expect(record.takeoffQuantity).toBe(0);
+
+      estimateItem.keyQuantityType = "hello";
+      record.keyQuantityType = "hello";
+      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+      expect(record.takeoffQuantity).toBe(3);
+
+      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, undefined, AddSubtractZero.Zero);
+      estimate.keyQuantityTypes.removeById(keyQuantityType.id);
+      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+      expect(record.takeoffQuantity).toBe(0);
+
+    });
+
+
+    it('set and get items',()=>{
+      record.groupType = ViewRecGroupType.TailTotal;
+      record.takeoffUnit = '15';
+      record.takeoffQuantity = 10;
+      record.takeoffQuantityMultiplier = 2;
+      expect(record.takeoffUnit).toEqual('15');
+
+      record.level = 0;
+      record.sorts = [new ViewSortInfo(TypeId.EstimateItem, 'code', 'Code', DataType.String)];
+      expect(record.takeoffQuantity).toEqual(10);
+
+      record.groupType = ViewRecGroupType.GrandTotal;
+      expect(record.takeoffUnit).toBeUndefined();
+      record.estimate.info = undefined;
+      expect(record.takeoffQuantity).toEqual(10);
+  });
+
+  });
 
 describe(EstimateItemParentHeader.name, () => {
     let estimate: Estimate;
