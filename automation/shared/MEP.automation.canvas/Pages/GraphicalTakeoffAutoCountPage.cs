@@ -32,8 +32,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _confidenceSlider = By.Id("createSearchConfidence");
     private By _rotationOptions = By.Id("createSearchRotationSelect");
     private By _itemToSelectInRotationOptionDropdown = By.ClassName("ng-option-label");
-    private By _customRotationEndSlide = By.CssSelector("div[aria-label='Till']");
-    private By _customRotationStartSlide = By.CssSelector(".dx-rangeslider");
+    private By _customRotationEndSlider = By.CssSelector("div[aria-label='Till']");
+    private By _customRotationStartSlider = By.CssSelector(".dx-rangeslider");
     private By _intervalSlider = By.Id("createSearchCustomRotationInterval");
     private By _createSearchButtonModalAutoCount = By.Id("createSearchButton");
     private By _autoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
@@ -56,8 +56,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement confidenceSlider => WebDriver.FindElement(_confidenceSlider);
     private IWebElement rotationOptions => WebDriver.FindElement(_rotationOptions);
 
-    private IWebElement customRotationEndSlide => WebDriver.FindElement(_customRotationEndSlide);
-    private IWebElement customRotationStartSlide => WebDriver.FindElement(_customRotationStartSlide);
+    private IWebElement customRotationEndSlider => WebDriver.FindElement(_customRotationEndSlider);
+    private IWebElement customRotationStartSlider => WebDriver.FindElement(_customRotationStartSlider);
     private IWebElement intervalSlider => WebDriver.FindElement(_intervalSlider);
     private IWebElement createSearchButtonModalAutoCount => WebDriver.FindElement(_createSearchButtonModalAutoCount);
 
@@ -107,16 +107,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
       //default position for start slider handle is set at 0 degrees (value = 0)
 
       Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(customRotationStartSlide, 0, 0).ClickAndHold()
-        .MoveToElement(customRotationStartSlide, customRotationStartValue, 0).Release().Perform();
+      actions.MoveToElement(customRotationStartSlider, 0, 0).ClickAndHold()
+        .MoveToElement(customRotationStartSlider, customRotationStartValue, 0).Release().Perform();
     }
     public void CustomRotationEndDegreesSlide(int customRotationEndValue)
     {
       // default position for end slider handle is set at 90 degrees (value = 79)
 
       Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.MoveToElement(customRotationEndSlide, 79, 0).ClickAndHold()
-        .MoveToElement(customRotationEndSlide, customRotationEndValue, 0).Release().Perform();
+      actions.MoveToElement(customRotationEndSlider, 79, 0).ClickAndHold()
+        .MoveToElement(customRotationEndSlider, customRotationEndValue, 0).Release().Perform();
     }
     public void IntervalDegreesSlide(int intervalSliderValue)
     {
