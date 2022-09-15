@@ -65,10 +65,7 @@ export class RegionSelectionComponent implements OnInit {
       )
       .subscribe((_) => this.initRegions());
 
-      for (const industry in DiscriminatorIndustry) {
-        const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-        this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
-      }
+      
   }
 
   ngOnInit() {
@@ -82,6 +79,11 @@ export class RegionSelectionComponent implements OnInit {
       .subscribe(isEnabled => {
         this.improveIndustrySelectionEnabled = isEnabled;
       });
+
+    for (const industry in DiscriminatorIndustry) {
+      const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+      this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
+    }
 
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
       this.applicationSettingsModel.industry = applicationSettings.industry;
