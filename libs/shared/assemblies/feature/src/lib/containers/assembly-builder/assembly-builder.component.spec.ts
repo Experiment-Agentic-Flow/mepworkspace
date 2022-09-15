@@ -124,7 +124,7 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('add3dViewer', () => {
-    fit('should call appendChild', () => {
+    it('should call appendChild', () => {
       fixture = TestBed.createComponent(AssemblyBuilderComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -132,11 +132,10 @@ describe('AssemblyBuilderComponent', () => {
       component.viewerParent = {
         nativeElement: {
           appendChild(obj) { }
-        } as Node
+        } as any
       } as any;
 
-      component.viewer = {} as Web3DViewer;
-
+      component.viewer = new Web3DViewer();
 
       let viewerParentSpy = spyOn(component.viewerParent.nativeElement, 'appendChild');
 
