@@ -638,7 +638,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.applicationId,
       this.estimate?.id,
       <PricingItem[]>(
-        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
+        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem.bind(this))
       )
     );
 
@@ -662,7 +662,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       itemDescription: item.itemDescription,
       quantity: item.quantity,
       size: item.sizeString,
-      uom: parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
+      uom: this.isSplitPriceLabourUnitEnabled? item.priceQuantity : parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
       budget: item.priceTotal,
       identifier: item.itemId,
       source: undefined,

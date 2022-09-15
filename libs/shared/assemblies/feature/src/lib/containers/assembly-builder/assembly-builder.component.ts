@@ -47,7 +47,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   }
 
   addChildToParentViewObject() {
-    if (this.viewerParent && this.viewerParent.nativeElement && this.viewer) {
+    if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
       return this.viewerParent.nativeElement.appendChild(this.viewer);;
     }
   }

@@ -131,6 +131,8 @@ export class FindCommandExecuter extends CommandExecuter {
     }
  
     findTextIn(findIn: string, textToFind: string, findMatchCase: boolean, findMatchWholeWord: boolean) : boolean {
+      return FieldUtils.findTextIn(findIn, textToFind, findMatchCase, findMatchWholeWord);
+      /*      
         if (!findMatchCase) {
             findIn = FieldUtils.toLocaleLowerCase(findIn);
         }
@@ -150,6 +152,7 @@ export class FindCommandExecuter extends CommandExecuter {
         const before = ix === 0 || !findIn[ix-1].isAlphaNumeric();
         const after = ix + lengthOfFind === lengthOfFindIn || !findIn[ix+lengthOfFind].isAlphaNumeric();
         return before && after;
+      */
     }
     
     findPrevious(textToFind: string, findMatchCase = false, findMatchWholeWord = false) : boolean {
