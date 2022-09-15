@@ -136,6 +136,78 @@ describe('CompareDrawingsBaseComponent', () => {
         expect(component.currentMatrix).toEqual(returnedMatrix);
       });
 
+      it('should invert the positive and negative skews of teh returned matrix and the drawing compare mode is manual', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        spyOn(canvasManager, "loadDrawingsForCompare");
+
+        component.drawingCompareMode = DrawingCompareMode.manual;
+
+        const returnedMatrix = {
+          a: 5.456,
+          b: -456,
+          c: 123,
+          d: 5.456,
+          tx: 78.123456,
+          ty: 52.789123
+        };
+
+        const expectedMatrix =  {
+          a: 5.456,
+          b: 456,
+          c: -123,
+          d: 5.456,
+          tx: 78.123456,
+          ty: 52.789123
+        };
+
+
+        const drawingCompareConfig = <any>{
+          originalDrawing: {id: "123456"},
+          revisedDrawing: {id: "5779877"}
+        }
+
+
+        annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
+        component.drawingCompareConfig = drawingCompareConfig;
+
+        component.ngOnInit();
+
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, expectedMatrix);
+        expect(component.currentMatrix).toEqual(expectedMatrix);
+      });
+
+      it('should not invert the positive and negative skews of thh returned matrix if the drawing compare mode is automatic', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        spyOn(canvasManager, "loadDrawingsForCompare");
+
+        component.drawingCompareMode = DrawingCompareMode.auto;
+
+        const returnedMatrix = {
+          a: 5.456,
+          b: -456,
+          c: 123,
+          d: 5.456,
+          tx: 78.123456,
+          ty: 52.789123
+        };
+
+        const drawingCompareConfig = <any>{
+          originalDrawing: {id: "123456"},
+          revisedDrawing: {id: "5779877"}
+        }
+
+
+        annotationsFacade.drawingCompareMatrix$ = of(<any>{},returnedMatrix);
+        component.drawingCompareConfig = drawingCompareConfig;
+
+        component.ngOnInit();
+
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, returnedMatrix);
+        expect(component.currentMatrix).toEqual(returnedMatrix);
+      });
+
       it('should set the current matrix to null if the matrix in state is a blank object', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -526,9 +598,7 @@ describe('CompareDrawingsBaseComponent', () => {
     it('should show the loading spinner and disable manual alignment mode', () => {
       component.manualAlignStep1Annotations = <any>[{left: 10, top: 5}, {left: 500, top: 200}];
       component.manualAlignStep2Annotations = [...component.manualAlignStep1Annotations];
-      spyOn(Calculate,"getCoordinatesWithOriginTopLeft").and.callFake((left,top, imageName) => {
-        return {x: left,y: top};
-      })
+     
       spyOn(component.toggleSpinner, 'emit');
       spyOn(canvasManager, 'endRun');
       component.isInManualAlignMode = true;
@@ -553,10 +623,6 @@ describe('CompareDrawingsBaseComponent', () => {
         <any>{left: 56, top: 25},
         <any>{left: 700, top: 600},
       ]
-      spyOn(Calculate,"getCoordinatesWithOriginTopLeft").and.callFake((left,top, imageName) => {
-        return {x: left,y: top};
-      })
-
       const result = [
         {key: "a", value: 10},
         {key: "b", value: 5},

@@ -51,7 +51,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.viewer = this.assetManager.getViewer();
     this.assetManager.fitGridToView().then(() => {
-      if (this.viewerParent && this.viewerParent.nativeElement) {
+      if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
         this.viewerParent.nativeElement.appendChild(this.viewer);
       }
     });
