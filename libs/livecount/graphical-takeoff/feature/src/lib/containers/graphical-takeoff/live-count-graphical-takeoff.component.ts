@@ -33,6 +33,10 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
+      case CANVAS_CALLBACK_NAME.cancelRunCallBack: {
+        this.annotationsFacade.cancelRun();
+        break;
+      }
       case CANVAS_CALLBACK_NAME.endRunCallBack: {
         this.saveAnnotationGroup(e.data);
         break;

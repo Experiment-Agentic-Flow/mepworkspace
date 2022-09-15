@@ -194,7 +194,10 @@ export default class PointGroupTool extends AnnotationTool {
 
   undoInRun() {
     if (this.objectsToSave.length - 1 < this.additionStarts || this.objectsToSave.length < 2) {
-      this.cancelRun({ isExternal: !Boolean(ActiveTool.tool.takeoffId) });
+      const isExternal = !Boolean(ActiveTool.tool.takeoffId);
+      // fire cancelRun to go via AnnotationToolsHandler which invokes all necessary callbacks
+      this.canvas.fire(Constants.EVENTS.cancelRun, { isExternal });
+
       return;
     }
 

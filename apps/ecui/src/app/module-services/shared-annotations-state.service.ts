@@ -58,6 +58,7 @@ export class SharedAnnotationStateService extends StateService {
   selectedSearchId$: Observable<string>;
   activeDrawingSearches$: Observable<SearchResult[]>;
   isCountedUpdated$: Observable<boolean>;
+  showFlyoutForCurrentRun$ = of(false);
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
