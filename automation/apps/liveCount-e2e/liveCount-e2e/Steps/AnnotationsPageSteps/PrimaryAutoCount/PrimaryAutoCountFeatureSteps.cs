@@ -8,7 +8,6 @@ using Newtonsoft.Json;
 using Shouldly;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
@@ -153,7 +152,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters("AutoCount", "newPrimarySearch",
                                        xyCoords, "A1 Custom Rotation 80%", 260, RotationOption.CustomRotations,
-                                       48, 326, 0);
+                                       -34, 89, 326);
 
       _graphicalTakeoffAutoCountPage.WaitForReturnedAutoCountSearchResult(0);
     }

@@ -24,14 +24,14 @@
   },
 
   {
-    // Scenario : Create a new Primary AutoCount search with default layer, style and using custom rotation with 80% confidence, start slider 45° and end slider 60° - Imperial
+    // Scenario : Create a new Primary AutoCount search with default layer, style and using custom rotation with 80% confidence, start slider 90° and end slider 120° - Imperial
     "primaryAutoCountSearchName": "A1 Custom Rotation 80%",
-    "primaryAutoCountSearchCount": "171/171"
+    "primaryAutoCountSearchCount": "7/7"
 
   },
   {
-    // Scenario : Create a new Primary AutoCount search with default layer, style and using custom rotation with 80% confidence, start slider 45° and end slider 60° - Metric
+    // Scenario : Create a new Primary AutoCount search with default layer, style and using custom rotation with 80% confidence, start slider 90° and end slider 120° - Metric
     "primaryAutoCountSearchName": "A1 Custom Rotation 80%",
-    "primaryAutoCountSearchCount": "171/171"
+    "primaryAutoCountSearchCount": "7/7"
   }
 ]
