@@ -53,7 +53,6 @@ describe('TakeoffAddAssemblyComponent', () => {
     addAssemblyComponentItem() {},
     deleteAssemblyComponentItem() {},
     updateAssemblyComponentItem() {},
-    saveTakeoff() {},
   });
 
   const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
@@ -70,6 +69,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     isDevAddTakeoffSagaEnabled$: of(false),
     currentAnnotation$: of(),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
+    saveTakeoff() {},
   });
 
   const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
@@ -933,8 +933,8 @@ describe('TakeoffAddAssemblyComponent', () => {
         annotations: [],
       } as AnnotationGroup;
 
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const saveTakeoffSpy = spyOn(estimateTakeoffFacade, 'saveTakeoff');
+      const stateService: StateService = TestBed.inject(StateService);
+      const saveTakeoffSpy = spyOn(stateService, 'saveTakeoff');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -1060,6 +1060,7 @@ describe('TakeoffAddAssemblyComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isDevAddTakeoffSagaEnabled$ = of(true);
       stateService.currentAnnotation$ = of(annotation);
+      const saveTakeoffSpy = spyOn(stateService, 'saveTakeoff');
       const userId = '112221';
       const userName = 'test user';
       stateService.userId$ = of(userId);
@@ -1067,7 +1068,6 @@ describe('TakeoffAddAssemblyComponent', () => {
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
-      const saveTakeoffSpy = spyOn(estimateTakeoffFacade, 'saveTakeoff');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;
@@ -1129,10 +1129,10 @@ describe('TakeoffAddAssemblyComponent', () => {
       stateService.currentAnnotation$ = of(annotation);
       stateService.userId$ = of('221112');
       stateService.userName$ = of('test user 2');
+      const saveTakeoffSpy = spyOn(stateService, 'saveTakeoff');
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(estimateLineItem);
-      const saveTakeoffSpy = spyOn(estimateTakeoffFacade, 'saveTakeoff');
 
       const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
       const component = fixture.componentInstance;

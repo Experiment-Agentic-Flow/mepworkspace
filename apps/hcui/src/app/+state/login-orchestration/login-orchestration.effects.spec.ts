@@ -397,8 +397,7 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.updateSettingsWithCustomerWbsForest$).toBeObservable(
         hot('a', {
-          // a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
-          a: saveApplicationWbsForest(<any>{ estimationSettings }),
+          a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),          
         })
       );
     });
@@ -431,8 +430,7 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.updateWbsForestAndAdditionalTrees$).toBeObservable(
         hot('a', {
-          // a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
-          a: saveApplicationWbsForest(<any>{ estimationSettings }),
+          a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
         })
       );
     });

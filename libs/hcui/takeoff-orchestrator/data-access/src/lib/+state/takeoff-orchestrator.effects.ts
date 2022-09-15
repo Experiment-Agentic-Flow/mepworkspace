@@ -12,9 +12,10 @@ import {
   startSignalRHub,
   createReconnectEffect,
 } from 'ngrx-signalr-core';
-import { merge, of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { EMPTY, merge, of } from 'rxjs';
+import { map, switchMap, catchError } from 'rxjs/operators';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 
 export const ngrxSignalr = {
   mergeMapHubToAction,
@@ -25,9 +26,11 @@ export const ngrxSignalr = {
 @Injectable()
 export class TakeoffOrchestratorEffects {
   constructor(
+    private actions$: Actions<TakeoffOrchestratorActions.TakeoffOrchestratorActions>,
     private actionsHub$: Actions<HubAction>,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private takeoffOrchestratorService: TakeoffOrchestratorService
   ) {}
 
   listenToTakeoffEvents$ = createEffect(() =>
@@ -67,9 +70,7 @@ export class TakeoffOrchestratorEffects {
             })
           );
         const onTakeoffError$ = hub
-          .on<{ descriptionNotUniqueError?: boolean }>(
-            'CreateLineItemsAnnotationError'
-          )
+          .on<{ descriptionNotUniqueError?: boolean; errorMessage?: string }>('CreateLineItemsAnnotationError')
           .pipe(
             map((takeoffErrorInformation) => {
               this.toastService.error(this.translocoService.translate('graphicalTakeoff.takeoff.failedTakeoff'));
@@ -79,6 +80,25 @@ export class TakeoffOrchestratorEffects {
         return merge(onTakeoffCreated$, onTakeoffError$, of(ngrxSignalr.startSignalRHub(hub)));
       })
     )
+  );
+
+  //the response from saveTakeoff is done using SignalR, so no action is dispatched as part of this effect
+  //the SignalR flow for saveTakeoff response is implemented in takeoff-orchestrator data-access library
+  saveTakeoff$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorActions.saveTakeoff),
+        switchMap((action) => this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems,
+          action.annotationGroup).pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+              return of(TakeoffOrchestratorActions.takeoffError({ takeoffErrorInformation: {descriptionNotUniqueError: false, errorMessage: error} }));
+            })
+          ))
+      )
   );
 
   hubDisconnected$ = createEffect(() =>

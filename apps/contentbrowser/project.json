@@ -127,13 +127,13 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/dev/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": true,
-          "namedChunks": false,
+          "namedChunks": true,
           "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true,
+          "vendorChunk": true,
+          "buildOptimizer": false,
           "budgets": [
             {
               "type": "initial",

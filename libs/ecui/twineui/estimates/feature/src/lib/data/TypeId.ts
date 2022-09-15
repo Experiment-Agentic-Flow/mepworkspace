@@ -24,4 +24,9 @@ export enum TypeId {
     TotalsPageItem = "46944743-ce1b-4d2e-8a3b-b1eb25e85c97",
     // extend these beyond estimate
     CostLibraryItem = "98202528-522e-4e5c-a0ec-1c74a5df1a91",
+    LabEqDatabase = "de1cc42f-26c7-a7d4-35a0-c816bf096a5e",
+    LabEqTrade = "e271467e-32a1-fc79-cb05-f2d4a8d0de1f",
+    LabEqRateTable = "02bf338b-368a-b742-15c1-1d62e1c29826",
+    LabEqCrew = "6ffb425b-8b99-70c1-3dc3-f44ed2a109ce",
+    LabEqBlend = "e4e197d2-559b-193f-57e0-a23032170832",
 }
