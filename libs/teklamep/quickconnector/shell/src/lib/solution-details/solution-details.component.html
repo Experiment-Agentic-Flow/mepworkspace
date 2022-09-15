@@ -12,14 +12,12 @@
       </div>
 
       <div *ngIf="selectedSolution" class="no-margin properties-div">
-        <div class="flex-row" *ngFor="let element of selectedSolution.uniqueArticleData">
-          <div class="col-sm-12 no-padding-right label-text property-line-height prop-quantity">
-            {{ element.count }}
+          <div class="flex-row" *ngFor="let element of selectedSolution.uniqueArticleData">
+            <div class="text-overflow property-line-height prop-description" placement="left">
+              <span style="font-weight: 700; margin-right: 5px;">{{element.count}} ????????,</span>
+              <span style="font-weight: 400;">{{element.descriptionToDisplay}}</span>
+            </div>
           </div>
-          <div class="col-sm-12 text-overflow property-line-height prop-description" placement="left">
-            {{ element.descriptionToDisplay }}
-          </div>
-        </div>
       </div>
     </div>
 

@@ -40,9 +40,6 @@ export class SolutionDetailsComponent implements OnInit {
       }else{
         this.isSelectedSolution = false;
       }
-      console.log(this.selectedSolution);
-      console.log('Solution flag: ' + this.isSelectedSolution);
-
       this.setViewer();
     });
 
