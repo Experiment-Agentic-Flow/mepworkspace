@@ -88,7 +88,8 @@
     "cancel": "Cancel",
     "restoreToDefaults": "Restore to Defaults",
     "duplicateKeyValidationMessage": "Shortcut is already assigned",
-    "reservedKeyValidationMessage": "Delete, Enter, and Space bar are reserved keys"
+    "reservedKeyValidationMessage": "Delete, Enter, and Space bar are reserved keys",
+    "toggleAddersAndElevations": "Toggle Adders or Elevations"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Selection Outline",
