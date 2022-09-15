@@ -39,17 +39,22 @@ export class UiVersionBannerComponent implements OnInit {
   hide = false;
   showInEnvironments = "develop, stg"
   client: ClientVersion;
+  versionTooltip = "";
   
-  // devs can increment this value to know for sure that their change got deployed to dev
-  developerVersion = "1.0.0.1";
+  // EstCon devs can add tickets here and QA can then hover over the banner version number and know for sure that a change got deployed to dev
+  deployedJiraTickets = "(" +
+                " MEPTW-3998 " +
+                // " MEPTW-4060 " +
+                ")";
 
+                
   constructor(
     private _locationProvider: BannerLocationProvider,
     private _httpClient: HttpClient,
     private _host: ElementRef) {
 
-    if (environment.env !== "dev")
-      this.developerVersion = "";
+    if (environment.env === "dev")
+      this.versionTooltip = this.deployedJiraTickets;
   }
 
   ngOnInit() {

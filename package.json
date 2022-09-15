@@ -205,6 +205,7 @@
     "karma-coverage": "2.2.0",
     "karma-jasmine": "4.0.1",
     "karma-jasmine-html-reporter": "1.4.2",
+    "karma-jasmine-order-reporter": "^1.1.0",
     "karma-junit-reporter": "2.0.1",
     "karma-verbose-reporter": "0.0.6",
     "ng-busy": "11.0.0",

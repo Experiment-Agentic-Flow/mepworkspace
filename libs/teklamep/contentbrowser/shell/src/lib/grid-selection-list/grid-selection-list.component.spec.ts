@@ -129,6 +129,7 @@ describe('GridSelectionListComponent', () => {
 
   it('change filters if a selection is made', () => {
     const selection = [filtersMock[1].id];
+    component.showLoadingScreen = true;
 
     store.setState({
       ...mockedState,
@@ -141,6 +142,24 @@ describe('GridSelectionListComponent', () => {
 
     expect(component.filterCategories).toEqual(filtersMock[1].children);
     expect(component.selectedCategoriesIds).toEqual(selection);
+    expect(component.showLoadingScreen).toEqual(false);
+  });
+
+  it('empty filters when loading screen is set true', () => {
+    component.showLoadingScreen = true;
+    component.filterCategories = filtersMock;
+
+    store.setState({
+      ...mockedState,
+      TreeView: {
+        isLoadingFilters: true,
+        filterCategories: filtersMock,
+        selectedFilterKeys: [],
+      },
+    });
+
+    expect(component.filterCategories).toEqual([]);
+    expect(component.showLoadingScreen).toEqual(true);
   });
 
   using
