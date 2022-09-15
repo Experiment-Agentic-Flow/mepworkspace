@@ -15,9 +15,9 @@ import {
   LabEqDbEditError
 } from './labeqdb.actions';
 import { LabEqDbsState, initialLabEqDbState, LabEqDbsReducer } from './labeqdb.reducer';
-import { LabEqDbDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { HttpErrorResponse } from '@angular/common/http';
+import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('LabEqDbs Reducer', () => {

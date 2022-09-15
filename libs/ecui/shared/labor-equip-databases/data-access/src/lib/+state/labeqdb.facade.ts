@@ -4,7 +4,7 @@ import { LabEqDbsPartialState } from './labeqdb.reducer';
 import { LabEqDbsQuery } from './labeqdb.selectors';
 import { LoadLabEqDbs, CreateLabEqDb, LabEqDbEdit, LabEqDbDelete, DuplicateLabEqDb, RestoreLabEqDb, ClearLabEqDbEditError, LabEqDbHardDelete, ClearRestoredLabEqDb, ClearDeletedLabEqDb, ClearLabEqDb, ClearDuplicatedLabEqDb, ClearCreatedLabEqDb, ClearUpdatedLabEqDb } from './labeqdb.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqDbDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 
 @Injectable()

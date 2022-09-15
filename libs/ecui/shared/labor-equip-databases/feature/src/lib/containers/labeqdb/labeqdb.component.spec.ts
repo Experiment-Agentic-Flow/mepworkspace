@@ -8,13 +8,12 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { LabEqDbsFacade } from '@hcworkspace/ecui/labor-equip-databases/data-access';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqDbDto, LabEqDbService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbDto, LabEqDbService, LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ChangeDetectorRef } from '@angular/core';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   SnackbarService,
   TextInputComponent,
@@ -35,7 +34,7 @@ import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { MockComponent } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { MockMatIconComponent } from '../../components/labeqdbrow/labeqdb-row.component.spec';
-import { TypeId } from '@hcworkspace/ecui/estimates/feature';
+import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 
 describe('LabEqDbTableComponent', () => {
   let component: LabEqDbTableComponent;
