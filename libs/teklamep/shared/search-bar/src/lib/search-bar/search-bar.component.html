@@ -8,19 +8,20 @@
         placeholder="Search e.g. equipment"
         (input)="onValueChange($event.target.value)"
         [value]="inputValue"
-        (keyup.enter)="valueChange($event.target.value)"
+        (keyup.enter)="onValueChange($event.target.value)"
         [class]="isDisabled ? 'disabledDiv' : ''"
       />
       <div class="suggestions-list" *ngIf="showLoadingScreen">
         <hcworkspace-list-loading-screen> </hcworkspace-list-loading-screen>
       </div>
-      <div class="suggestions-list" *ngIf="suggestionsGroups.length">
+      <div class="suggestions-list" *ngIf="suggestionsGroups">
+        <div *ngIf="!suggestionsGroups.length" class="no-search-result">No results</div>
         <div *ngFor="let group of suggestionsGroups">
           <div class="option-group">{{ group.groupName }}</div>
           <div *ngFor="let suggestion of group.values">
             <div
               class="option"
-              (click)="selectOption(group.groupProperty, suggestion.value)"
+              (click)="selectOption(group.callFunction, suggestion.value)"
               [innerHTML]="suggestion.displayValue"
             ></div>
           </div>
@@ -38,7 +39,7 @@
     </div>
     <div
       class="search-button"
-      (click)="valueChange(inputValue)"
+      (click)="onValueChange(inputValue)"
       [style.display]="hideSearchButton ? 'none' : 'block'"
       [class]="isDisabled ? 'disabledDiv' : ''"
     >

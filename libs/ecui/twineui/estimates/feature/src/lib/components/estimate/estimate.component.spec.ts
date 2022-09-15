@@ -110,7 +110,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
 
 export function estCompBeforeEachAsync() {
   const licenseFacadeStub = {
-    get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true }) },
+    get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true, Twine_LaborRate: true }) },
     get flagsLoaded$() { return of(true) }
   };
   const estimateServiceStub = <any>{

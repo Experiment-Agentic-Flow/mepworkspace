@@ -24,32 +24,35 @@ describe('CacheInterceptorService', () => {
     expect(interceptor).toBeTruthy();
   });
 
-  [{ urlPart: 'ComponentViews?viewName' }, { urlPart: 'Components?' }, { urlPart: 'ProductClassifications' }].forEach(
-    (args) => {
-      it('should get from cache', async () => {
-        const mockHttpEvent: HttpEvent<any> = new HttpResponse();
-        const testViewName = 'testViewName';
-        const req: HttpRequest<any> = new HttpRequest('GET', `http://mock.com/${args.urlPart}=${testViewName}`);
-        let next: HttpHandler;
-        next = {
-          handle: () => of(),
-        };
+  [
+    { urlPart: 'ComponentViews?viewName' },
+    { urlPart: 'Components?' },
+    { urlPart: 'ProductClassifications' },
+    { urlPart: 'ComponentSearches' },
+  ].forEach((args) => {
+    it('should get from cache', async () => {
+      const mockHttpEvent: HttpEvent<any> = new HttpResponse();
+      const testViewName = 'testViewName';
+      const req: HttpRequest<any> = new HttpRequest('GET', `http://mock.com/${args.urlPart}=${testViewName}`);
+      let next: HttpHandler;
+      next = {
+        handle: () => of(),
+      };
 
-        const expectedResult = of(mockHttpEvent);
-        const responseBody = 'body';
-        spyOn(next, 'handle').and.returnValue(expectedResult);
-        spyOn(service, 'getItem').and.returnValue(Promise.resolve({ key: 'key', responseBody }));
-        spyOn(service, 'addItem');
+      const expectedResult = of(mockHttpEvent);
+      const responseBody = 'body';
+      spyOn(next, 'handle').and.returnValue(expectedResult);
+      spyOn(service, 'getItem').and.returnValue(Promise.resolve({ key: 'key', responseBody }));
+      spyOn(service, 'addItem');
 
-        const result = await interceptor.intercept(req, next).toPromise();
-        expect(next.handle).toHaveBeenCalledTimes(0);
-        expect(service.getItem).toHaveBeenCalledWith(`http://mock.com/${args.urlPart}=${testViewName}null`);
-        expect(service.addItem).toHaveBeenCalledTimes(0);
-        expect((result as any).status).toEqual(200);
-        expect((result as any).body).toEqual(responseBody);
-      });
-    }
-  );
+      const result = await interceptor.intercept(req, next).toPromise();
+      expect(next.handle).toHaveBeenCalledTimes(0);
+      expect(service.getItem).toHaveBeenCalledWith(`http://mock.com/${args.urlPart}=${testViewName}null`);
+      expect(service.addItem).toHaveBeenCalledTimes(0);
+      expect((result as any).status).toEqual(200);
+      expect((result as any).body).toEqual(responseBody);
+    });
+  });
 
   it('should not add to the cache', async () => {
     const mockHttpEvent: HttpEvent<any> = undefined;

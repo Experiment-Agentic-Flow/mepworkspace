@@ -1,0 +1,31 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/shared/labor-equip-databases/data-access",
+  "sourceRoot": "libs/ecui/shared/labor-equip-databases/data-access/src",
+  "prefix": "twineworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/shared/labor-equip-databases/data-access/**/*.ts",
+          "libs/ecui/shared/labor-equip-databases/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/labor-equip-databases/data-access/src/test.ts",
+        "tsConfig": "libs/ecui/shared/labor-equip-databases/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/labor-equip-databases/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/ecui-shared-labor-equip-databases-data-access"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  }
+}
