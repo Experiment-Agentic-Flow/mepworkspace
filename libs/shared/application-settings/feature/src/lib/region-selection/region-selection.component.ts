@@ -88,7 +88,7 @@ export class RegionSelectionComponent implements OnInit {
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
       this.applicationSettingsModel.industry = applicationSettings.industry;
       this.applicationSettingsModel.region = applicationSettings.region;
-      this.applicationSettingsModel.selectedIndustries = applicationSettings.selectedIndustries;
+      this.applicationSettingsModel.selectedIndustries = applicationSettings.selectedIndustries || [];
       this.isRegionSaved = !!applicationSettings.region;
       this.isIndustrySaved = !!applicationSettings.industry;
     });
@@ -98,7 +98,7 @@ export class RegionSelectionComponent implements OnInit {
     }
 
     this.industries.forEach((industry) => {
-      industry.checked = this.applicationSettingsModel.selectedIndustries?.includes(industry.industry);
+      industry.checked = this.applicationSettingsModel.selectedIndustries.includes(industry.industry);
     })
 
     const isTranslationsLoaded = this.verifyTranslationsLoaded();
