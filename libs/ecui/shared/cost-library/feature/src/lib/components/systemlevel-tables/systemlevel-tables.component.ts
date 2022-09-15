@@ -126,6 +126,26 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
         },
       ],
     },
+    {
+      type: 'keyQuantityTypes',
+      status: true,
+      name: 'libraries.systemLevelTables.tableName.keyQuantityTypes',
+      translationNeeded: true,
+      elements: [
+        {
+          id: '',
+          name: 'libraries.systemLevelTables.tableName.keyQuantityTypeTable',
+          createdBy: '',
+          lastModified: '',
+          action: 'newPage',
+          route: '/libraries/cost/keyquantitytypetable',
+          isOnline: false,
+          focused: false,
+          translationNeeded: true,
+          isDefault: false,
+        },
+      ],
+    },
   ];
 
   // TODO: TODO: Modify this when these libraries are in scope
@@ -156,7 +176,7 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
       this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
         this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
           if (flagLoaded && data != undefined) {
-            this.featureRateTablesAndCrews = data.Twine_WIP ?? false; //TODO: change to data.Twine_RateTablesAndCrews when we have it.
+            this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
           }
         });
       });
@@ -284,7 +304,8 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
   }
 
   clickLaborDatabases() {
-    alert("Labor Rates and Crews feature is coming soon.");
+     //alert("Labor Rates and Crews feature is coming soon.");
+     this.router.navigate(['labor/databases']);
   }
 
   loadMoreMenu() {

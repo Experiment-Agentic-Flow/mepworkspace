@@ -683,15 +683,16 @@ describe('CostItem', () => {
     });
 
     it('Recalculate From Parent On Field Change',()=>{
-        CostItem.initializeCalculationValues(new CostItem('est-id','id'), 0, undefined);
-        subject = new CostItem('est-id', 'item-id');
-        subject.costType = costType;
+      const estimate = new Estimate("est-id");
+      CostItem.initializeCalculationValues(new CostItem(estimate,'id'), 0, undefined);
+      subject = new CostItem(estimate, 'item-id');
+      subject.costType = costType;
 
-        const ei = new EstimateItem('est-id', 'item-id');
+      const ei = new EstimateItem(estimate, 'item-id');
 
-        subject.recalcFromParentOnFieldChange(ei,'code',ChangeMethod.CellEdit,true);
-        expect(subject.recalcOnFieldChange('code', "",  "")).toBeDefined();
-    });
+      subject.recalcFromParentOnFieldChange(ei,'code',ChangeMethod.CellEdit,true);
+      expect(subject.recalcOnFieldChange('code', "",  "")).toBeDefined();
+  });
 
     it('initialize Calculation Values',()=>{
         const costItem = new CostItem('est-id','id');

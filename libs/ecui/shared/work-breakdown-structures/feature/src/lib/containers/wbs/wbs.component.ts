@@ -140,12 +140,14 @@ export class WbsComponent implements OnInit, OnDestroy {
 
 
   loadKeyQuantityTypes() {
-    this.keyQuantityTypeService.getAllKeyQuantityTypes().subscribe((result: KeyQuantityTypeDto[]) => {
-      this.loadedKeyQuantityTypes(result);
-    },
-    error => {
-      console.log("getAllKeyQuantityTypes error: " + JSON.stringify(error));
-    });
+    if (this.keyQuantityTypeService) {
+      this.keyQuantityTypeService.getAllKeyQuantityTypes().subscribe((result: KeyQuantityTypeDto[]) => {
+        this.loadedKeyQuantityTypes(result);
+      },
+      error => {
+        console.log("getAllKeyQuantityTypes error: " + JSON.stringify(error));
+      });
+    }
   }
 
   loadedKeyQuantityTypes(result: KeyQuantityTypeDto[]) {

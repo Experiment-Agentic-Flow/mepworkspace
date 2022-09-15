@@ -57,7 +57,6 @@ import { applicationSettingsConfig as appSettingsConfig } from './module-configs
 // import { LicenseModule, LicenseApi } from '@hcworkspace/ecui/meplicense';
 // import { licenseConfig } from './module-configs/licenseConfig';
 //import { LicenseApiService } from './module-services/LicenseApi.service';
-import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedUnitsFeatureModule } from '@hcworkspace/ecui/shared/units/feature';
 import { unitConfig } from './module-configs/unit.config';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -80,6 +79,9 @@ import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-li
 import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-engine/data-access';
 import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { BnNgIdleService } from 'bn-ng-idle';
 import {
@@ -193,6 +195,7 @@ import { autocountConfig } from './module-configs/autocount.config';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
+import { SharedKeyQuantityTypesFeatureModule } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module";
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
@@ -335,7 +338,10 @@ const env = browserWindow['__environment'] || {};
     SharedCostLibraryFeatureModule,
     TwineuiFormulaEngineFeatureModule,
     SharedCostLibraryDataAccessModule,
+    SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
+    SharedLabEqDbDataAccessModule,
+    SharedLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
     SharedNavigationDataAccessModule,
