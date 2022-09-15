@@ -526,6 +526,8 @@ describe('FolderTreeComponent', () => {
 
   describe('setToolbarItems', () => {
     it('should configure the toolbar', () => {
+      initializeComponent();
+      
       component.setToolbarItems();
 
       expect(component.toolbarItems[1]).toEqual(
