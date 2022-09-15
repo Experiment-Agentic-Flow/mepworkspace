@@ -12,7 +12,7 @@
     "target": "es2015",
     "typeRoots": ["node_modules/@types"],
     "lib": ["es2017", "dom", "esnext.intl", "es2018.promise"],
-    "baseUrl": ".",
+    "baseUrl": "./",
     "module": "esnext",
     "paths": {
       "@hcworkspace/ctui/content-providers/feature": ["libs/ctui/content-providers/feature/src/index.ts"],
@@ -22,6 +22,8 @@
       "@hcworkspace/ecui/shared/cost-library/feature": ["libs/ecui/shared/cost-library/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-types/data-access": ["libs/ecui/shared/cost-types/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-types/feature": ["libs/ecui/shared/cost-types/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/labor-equip-databases/data-access": ["libs/ecui/shared/labor-equip-databases/data-access/src/index.ts"],
+      "@hcworkspace/ecui/shared/labor-equip-databases/feature": ["libs/ecui/shared/labor-equip-databases/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/data-access": ["libs/ecui/shared/estimates/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/feature": ["libs/ecui/shared/estimates/feature/src/index.ts"],
       "@hcworkspace/ecui/formula-engine/data-access": ["libs/ecui/twineui/formula-engine/data-access/src/index.ts"],

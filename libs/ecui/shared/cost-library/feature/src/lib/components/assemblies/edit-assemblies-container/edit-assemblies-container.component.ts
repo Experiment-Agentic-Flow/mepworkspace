@@ -55,11 +55,11 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   @Output() wbsLoaded = new EventEmitter<boolean>();
   assemblyMember: AssemblyMember;
   assemblyMembers: AssemblyMember[] = [];
-  membersColumnHeadersLogic: SortingColumnHeadersLogic<AssemblyMember>;
+  //membersColumnHeadersLogic: SortingColumnHeadersLogic<AssemblyMember>;
   formulaDefinitionChanges: FormulaDefinitionChanges;
   assemblyVariable: Variable;
   assemblyVariables: Variable[] = [];
-  variablesColumnHeadersLogic: SortingColumnHeadersLogic<Variable>;
+  //variablesColumnHeadersLogic: SortingColumnHeadersLogic<Variable>;
   attributeWbsTypeIds: string[] = [];
   showEditMemberPanel: boolean;
   showEditvariablePanel: boolean;
@@ -202,7 +202,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
           // }
         });
 
-        this.variablesColumnHeadersLogic.rows = this.assembly.variables;
+        //this.variablesColumnHeadersLogic.rows = this.assembly.variables;
         this.assemblyVariables = this.assembly.variables.sort(item => item.order);
       }
 
@@ -257,8 +257,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
       this.units = units;
     });
 
-    this.membersColumnHeadersLogic = new SortingColumnHeadersLogic<AssemblyMember>();
-    this.variablesColumnHeadersLogic = new SortingColumnHeadersLogic<Variable>();
+    //this.membersColumnHeadersLogic = new SortingColumnHeadersLogic<AssemblyMember>();
+    //this.variablesColumnHeadersLogic = new SortingColumnHeadersLogic<Variable>();
 
     this.variableUtilities = new VariableUtilities(translation);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -313,8 +313,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.selectedMemberIsNew = true;
     this.selectMember(this.assemblyMember);
     this.scrollDown(this.assemblyMemberLabel);
-    this.membersColumnHeadersLogic.rows = [];
-    this.membersColumnHeadersLogic.rows = this.assemblyMembers;
+    //this.membersColumnHeadersLogic.rows = [];
+    //this.membersColumnHeadersLogic.rows = this.assemblyMembers;
     this.updateMembers();
     this.createTypeTextMaps();
   }
@@ -336,7 +336,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     // });
     this.assemblyVariables = [...this.assemblyVariables, this.assemblyVariable];
     //this.tableComponent.addRow(this.assemblyVariable);
-    this.variablesColumnHeadersLogic.rows = this.assemblyVariables;
+    //this.variablesColumnHeadersLogic.rows = this.assemblyVariables;
     this.selectedVariableIsNew = true;
     this.selectVariable(this.assemblyVariable);
     this.scrollDown(this.assemblyVariableLabel);
@@ -564,16 +564,18 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   private updateMembers() {
     //this.getUpdatedAssembly();
     setTimeout(() => {
-      this.assemblyMembers = [...this.membersColumnHeadersLogic.rows];
+      //this.assemblyMembers = [...this.membersColumnHeadersLogic.rows];
+      this.assemblyMembers = [...this.assemblyMembers];
       if (this.assembly)
-      this.assembly.members = this.assemblyMembers
+        this.assembly.members = this.assemblyMembers
       this.saveAssembly();
     },0)
   }
 
   private updateVariables() {
     //this.getUpdatedAssembly();
-    this.assembly.variables = [...this.variablesColumnHeadersLogic.rows];
+    //this.assembly.variables = [...this.variablesColumnHeadersLogic.rows];
+      this.assembly.variables = [...this.assemblyVariables];
       this.saveAssembly();
   }
 
@@ -677,7 +679,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
 
     const index = this.assemblyMembers.indexOf(this.deleteDefinedMember);
     this.assemblyMembers.splice(index, 1);
-    this.membersColumnHeadersLogic.rows = this.assemblyMembers;
+    //this.membersColumnHeadersLogic.rows = this.assemblyMembers;
+    this.assemblyMembers = [...this.assemblyMembers];
     this.handleAssemblyMemberDelete(index);
   }
 
@@ -704,7 +707,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
       if (member) {
         const index = this.assemblyMembers.indexOf(member);
         this.assemblyMembers.splice(index, 1);
-        this.membersColumnHeadersLogic.rows = this.assemblyMembers;
+        //this.membersColumnHeadersLogic.rows = this.assemblyMembers;
+        this.assemblyMembers = [...this.assemblyMembers];
         this.handleAssemblyMemberDelete(index);
       } else {
         if (this.assemblyMember.id !== row.id) {
@@ -715,7 +719,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
           this.noAssembliesSelected = true;
         }
         this.assemblyMembers.remove(row);
-        this.membersColumnHeadersLogic.rows = this.assemblyMembers;
+        //this.membersColumnHeadersLogic.rows = this.assemblyMembers;
+        this.assemblyMembers = [...this.assemblyMembers];
       }
     }
   }
@@ -777,7 +782,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.assemblyVariables.splice(index, 1);
     this.noAssembliesSelected = true;
     this.isVariableAddDisabled = false;
-    this.variablesColumnHeadersLogic.rows = this.assemblyVariables;
+    //this.variablesColumnHeadersLogic.rows = this.assemblyVariables;
+    this.assemblyVariables = [...this.assemblyVariables];
     if (this.assemblyVariables.length === 0) {
       this.selectedVariableRow = undefined;
       this.assemblyVariable = undefined;
@@ -1026,7 +1032,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
         }
       });
 
-      this.membersColumnHeadersLogic.rows = [...this.assembly.members];
+      //this.membersColumnHeadersLogic.rows = [...this.assembly.members];
       this.assemblyMembers = [...this.assembly.members.sort(item => item.order)];
     }
   }

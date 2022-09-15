@@ -53,7 +53,7 @@ const costLibraryServiceStub = <any>{
 }
 
 const licenseFacadeStub = {
-  get featureFlagData$() { return of({ Twine_WIP: true }) },
+  get featureFlagData$() { return of({ Twine_LaborRate: true }) },
   get flagsLoaded$() { return of(true) }
 };
 

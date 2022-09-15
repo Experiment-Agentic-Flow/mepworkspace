@@ -36,6 +36,7 @@ import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
 import { LicenseFacade } from "@hcworkspace/shared/mep-license/data-access";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { Key } from "ts-key-enum";
+import { KeyQuantityTypeServiceStub } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec";
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {
@@ -347,6 +348,7 @@ describe('WbsComponent', () => {
         { provide: CostLibraryService },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         //{ provide: EstimateService, useFactory: () => estimateServiceStub },
+        KeyQuantityTypeServiceStub.provide(),
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: WorkBreakdownStructuresConfig, useValue: {} }
