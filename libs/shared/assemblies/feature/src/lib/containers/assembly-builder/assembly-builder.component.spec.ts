@@ -92,15 +92,10 @@ describe('AssemblyBuilderComponent', () => {
   function initComponent() {
     fixture = TestBed.createComponent(AssemblyBuilderComponent);
     component = fixture.componentInstance;
-    let viewObject = {
-      appendChild(obj) { }
-    } as any;
-    //spyOnProperty(component, 'parentViewObject').and.returnValue(viewObject as any);
-    spyOn(component, 'addChildToparentViewObject');
-    //component.viewer = { appendChild(obj) { } } as any;
-    fixture.detectChanges();
 
-    //component.viewerParent = null;
+    spyOn(component, 'addChildToParentViewObject');
+
+    fixture.detectChanges();
   }
 
   it('should create', () => {
@@ -117,6 +112,26 @@ describe('AssemblyBuilderComponent', () => {
     expect(component.isAssemblyValid).toBeTruthy();
   });
 
+  describe('addChildToParentViewObject', () => {
+    it('should call appendChild', () => {
+      fixture = TestBed.createComponent(AssemblyBuilderComponent);
+      component = fixture.componentInstance;
+
+      component.viewerParent = {
+        nativeElement: {
+          appendChild(obj) { }
+        } as any
+      } as any;
+      component.viewer = {} as any;
+
+      let viewerParentSpy = spyOn(component.viewerParent.nativeElement, 'appendChild');
+
+      component.addChildToParentViewObject();
+
+      expect(viewerParentSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('ngOnInit', () => {
     it('selectedCustomerId$ subscription', () => {
       const stateService = TestBed.inject(StateService);
@@ -126,8 +141,9 @@ describe('AssemblyBuilderComponent', () => {
       const expectedAssemblyFolder = { id: '123456', path: 'assemblies/Sewerage_0/Pipe_0' } as AssemblyFolder;
       assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
 
-      spyOn(component, 'setupBreadCrumb');
       initComponent();
+      spyOn(component, 'setupBreadCrumb');
+
       component.ngOnInit();
 
       expect(component.currentCustomerId).toEqual('12345');
@@ -141,9 +157,10 @@ describe('AssemblyBuilderComponent', () => {
       const expectedAssemblyFolder = { id: '123456', path: 'assemblies/Sewerage_0/Pipe_0' } as AssemblyFolder;
       assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
 
-      spyOn(component, 'setupBreadCrumb');
       initComponent();
-      //component.ngOnInit();
+      spyOn(component, 'setupBreadCrumb');
+
+      component.ngOnInit();
 
       expect(component.selectedFolderPath).toEqual(expectedAssemblyFolder.path);
     });
@@ -154,6 +171,7 @@ describe('AssemblyBuilderComponent', () => {
 
       initComponent();
       component.selectedFolderPath = null;
+
       component.ngOnInit();
 
       expect(component.breadCrumbs).toBeNull();
