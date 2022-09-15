@@ -22,7 +22,7 @@ namespace hcui_e2e.Pages.Estimates
     }
 
     private By _byEstimateName = By.Id("estimateName");
-    private By _byEstimatePopupContent = By.Id("estimatePopupContent");
+    private By _byEstimatePopupContent = By.Id("estimatePopupContent"); 
 
     //Elements
     private IWebElement _estimateName => WebDriver.FindElement(By.Id("estimateName"));
@@ -125,7 +125,7 @@ namespace hcui_e2e.Pages.Estimates
       ClickSelectProjectDropdown();
       ActionsHelper.Click(_selectCreateNewProjectOption);
     }
-
     public void WaitUntilSpinnerIsNotVisible() => ActionsHelper.IsElementInvisible(By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: none;\"]"));
+    public void WaitUntilEstimatePopupIsNotVisible() => ActionsHelper.IsElementInvisible(By.Id("estimatePopupContent"));
   }
 }

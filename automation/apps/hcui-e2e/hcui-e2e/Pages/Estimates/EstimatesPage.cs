@@ -1,3 +1,4 @@
+using hcui_e2e.Pages.TakeoffOptions;
 using MEP.automation.core;
 using MEP.automation.core.Values;
 using MEP.automation.project.Pages;
@@ -26,7 +27,8 @@ namespace hcui_e2e.Pages.Estimates
 
     private By _byEstimatesMenu = By.Id("menuEstimates");
     private By _byCreateEstimateButton = By.Id("createEstimate");
-    private By _byClearSearchIcon = By.CssSelector(".dx-datagrid-search-panel .dx-texteditor-buttons-container .dx-icon");
+    private By _byWithoutDrawingContainer = By.CssSelector(".takeoff-without-container");
+    private By _byWithDrawingContainer = By.CssSelector(".takeoff-continue-container");
 
     //Elements
     private IWebElement _createEstimateButton => WebDriver.FindElement(By.Id("createEstimate"));
@@ -86,10 +88,12 @@ namespace hcui_e2e.Pages.Estimates
     public void ClickEstimatesLink()
     {
       ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
-      WaitHelper.WaitUntilElementIsVisible(_byEstimatesMenu);
+      //WaitHelper.WaitUntilElementIsVisible(_byEstimatesMenu);
       WaitHelper.WaitUntilElementExists(_byEstimatesMenu);
       projectsPage.WaitUntilSpinnerIsNotVisible();
       WaitHelper.WaitUntilTextToBePresentInElement(_estimatesMenu, "Estimates");
+      WaitHelper.WaitUntilElementIsVisible(_byWithDrawingContainer);
+      WaitHelper.WaitUntilElementIsVisible(_byWithoutDrawingContainer);
       NavigationHelper.ClickOnNavigationLink(_estimatesMenu);
       projectsPage.WaitUntilSpinnerIsNotVisible();
       WaitHelper.WaitUntilElementExists(_byCreateEstimateButton);
@@ -118,8 +122,7 @@ namespace hcui_e2e.Pages.Estimates
     public void ClickClearSearchIcon()
     {
       _estimatePopUpPage.WaitUntilSpinnerIsNotVisible();
-      //ActionsHelper.IsElementVisible(_byClearSearchIcon);
-      WaitHelper.WaitUntilElementExists(_byClearSearchIcon); 
+      _estimatePopUpPage.WaitUntilEstimatePopupIsNotVisible();
       ActionsHelper.Click(_clearSearchIcon);
     }
     public void DoubleClickFirstEstimateDisplayed()
