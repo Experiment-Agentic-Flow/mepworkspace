@@ -13,9 +13,9 @@
 
       <div *ngIf="selectedSolution" class="no-margin properties-div">
           <div class="flex-row" *ngFor="let element of selectedSolution.uniqueArticleData">
-            <div class="text-overflow property-line-height prop-description" placement="left">
-              <span style="font-weight: 700; margin-right: 5px;">{{element.count}} ????????,</span>
-              <span style="font-weight: 400;">{{element.descriptionToDisplay}}</span>
+            <div class="text-overflow" placement="left">
+              <span class="element-count">{{element.count}} ????????,</span>
+              <span class="element-description">{{element.descriptionToDisplay}}</span>
             </div>
           </div>
       </div>

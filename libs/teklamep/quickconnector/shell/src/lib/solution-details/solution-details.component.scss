@@ -71,12 +71,16 @@
           overflow: hidden;
           text-overflow: ellipsis;
         }
-        .label-text {
-          color: #7b7a86;
+
+        .element-count{
+          font-weight: 700;
+          margin-right: 5px;
         }
-        .property-line-height {
-          line-height: 20px;
+
+        .element-description{
+          font-weight: 400;
         }
+
         .no-padding-right {
           padding-right: 0;
         }

@@ -16,8 +16,8 @@
 
       <div *dxTemplate="let data of 'articleDataTemplate'" class="desc-container">
         <div *ngFor="let element of data.value" class="d-flex">
-          <span style="font-weight: 700; margin-right: 5px;">{{element.count}} ????????,</span>
-          <span style="font-weight: 400;">{{element.descriptionToDisplay}}</span>
+          <span class="element-count">{{element.count}} ????????,</span>
+          <span class="element-description">{{element.descriptionToDisplay}}</span>
         </div>
       </div>
 

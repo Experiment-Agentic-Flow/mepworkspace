@@ -37,6 +37,15 @@
         font-size: 11;
         line-height: 21px;
         width: 100%;
+        
+        .element-count{
+          font-weight: 700;
+          margin-right: 5px;
+        }
+
+        .element-description{
+          font-weight: 400;
+        }
       }
 
       &.selected-item {
