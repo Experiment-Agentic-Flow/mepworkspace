@@ -9,7 +9,7 @@ import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItemDomain, AssemblyItemView } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItem, AssemblyItemView } from '@hcworkspace/shared/assemblies/model';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -24,7 +24,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
   private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
-  private assemblyItems: AssemblyItemView[];
+  private assemblyItemViews: AssemblyItemView[];
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
@@ -42,7 +42,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
           ...(topazItems?.find((i) => i.id === item.topazId) ?? {}),
           ...item,
         }));
-        this.assemblyItems = items.map((item) => {
+        this.assemblyItemViews = items.map((item) => {
           return {
             id: item.id,
             topazId: item.topazId,
@@ -55,7 +55,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             priceLaborUnit: item.priceLaborUnit,
           };
         });
-        this.gridOptions.dataSource = this.assemblyItems;
+        this.gridOptions.dataSource = this.assemblyItemViews;
 
         if (!this.selectedRow.value) {
           //emit an undefined to force reevaluate the tooltip for disabled delete button
@@ -109,12 +109,12 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   private toolTipDeleteButtonDisabled(): string {
-    return this.assemblyItems.length > 0
+    return this.assemblyItemViews.length > 0
       ? this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip')
       : '';
   }
 
-  private deleteSelectedAssemblyItem(assemblyItem: AssemblyItemDomain) {
+  private deleteSelectedAssemblyItem(assemblyItem: AssemblyItem) {
     this.assembliesFacade.deleteAssemblyItem(assemblyItem.id);
   }
 

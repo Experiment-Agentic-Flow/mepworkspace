@@ -6,7 +6,7 @@ import {
   AssetManagerConfig,
   AssetManagerService,
 } from '@hcworkspace/shared/assemblies/data-access';
-import { Assembly, AssemblyFolder, AssemblyItemDomain } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
@@ -233,7 +233,7 @@ describe('AssemblyBuilderComponent', () => {
           base: 'Count',
           quantity: 2,
           id: '1',
-        } as AssemblyItemDomain,
+        } as AssemblyItem,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -259,7 +259,7 @@ describe('AssemblyBuilderComponent', () => {
           base: 'Count',
           quantity: 2,
           id: '1',
-        } as AssemblyItemDomain,
+        } as AssemblyItem,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -318,7 +318,7 @@ describe('AssemblyBuilderComponent', () => {
         metadata,
       };
 
-      const assemblyItem: AssemblyItemDomain = {
+      const assemblyItem: AssemblyItem = {
         id: '1',
         topazId: '2',
         quantity: 1,
@@ -331,7 +331,7 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
       (assetManagerService.addedItem$ as Subject<Item>).next(item);
 
-      expect(assembliesFacade.addAssemblyItemDomain).toHaveBeenCalledWith(assemblyItem);
+      expect(assembliesFacade.addAssemblyItem).toHaveBeenCalledWith(assemblyItem);
     });
 
     it('should call assembliesFacade to delete assembly item', () => {
@@ -360,7 +360,7 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('onChangeAssemblyName', () => {
     let component;
-    let assemblyItems: AssemblyItemDomain[];
+    let assemblyItems: AssemblyItem[];
     beforeEach(() => {
       assemblyItems = [
         {
@@ -368,7 +368,7 @@ describe('AssemblyBuilderComponent', () => {
           quantity: 2,
           id: '1',
           topazId: '23',
-        } as AssemblyItemDomain,
+        } as AssemblyItem,
       ];
       const fixture = TestBed.createComponent(AssemblyBuilderComponent);
       component = fixture.componentInstance;

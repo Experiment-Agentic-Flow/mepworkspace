@@ -1,4 +1,4 @@
-import { Assembly, AssemblyFolder, AssemblyItemDomain, FolderStatusMode, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -7,12 +7,12 @@ export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
 export interface AssembliesState {
   folders: AssemblyFolder[];
-  assemblyItems: AssemblyItemDomain[];
+  assemblyItems: AssemblyItem[];
   selectedFolder: AssemblyFolder;
   selectedAssembly: Assembly;
   error: any;
   saveFolderStatus: string;
-  topazItems: TopazItemDomain[];
+  topazItems: TopazItem[];
 }
 
 export interface AssembliesPartialState {
@@ -123,22 +123,22 @@ const assembliesReducer = createReducer(
     selectedAssembly: action.assembly,
   })),
   on(AssembliesActions.deleteAssemblyItemSuccess, (state, action) => {
-    const assemblyItemsWithoutDeleted: AssemblyItemDomain[] = state.assemblyItems.filter((item) => item.id !== action.id);
+    const assemblyItemsWithoutDeleted: AssemblyItem[] = state.assemblyItems.filter((item) => item.id !== action.id);
 
     return {
       ...state,
       assemblyItems: assemblyItemsWithoutDeleted,
     };
   }),
-  on(AssembliesActions.addTopazItemDomain, (state, action) => {
-    const allTopazItems: TopazItemDomain[] = [action.topazItem, ...state.topazItems];
+  on(AssembliesActions.addTopazItem, (state, action) => {
+    const allTopazItems: TopazItem[] = [action.topazItem, ...state.topazItems];
     const uniqueTopazItems = [...new Map(allTopazItems.map((item) => [item.id, item])).values()];
     return {
       ...state,
       topazItems: [...uniqueTopazItems],
     };
   }),
-  on(AssembliesActions.addAssemblyItemDomain, (state, action) => ({
+  on(AssembliesActions.addAssemblyItem, (state, action) => ({
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],
   })),

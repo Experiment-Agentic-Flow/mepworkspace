@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import { TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
+import { TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
@@ -40,7 +40,7 @@ export class AssemblyContentSearchComponent implements OnInit {
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemAdded$.subscribe((item: any) => {
-      const topazItemDomain: TopazItemDomain = {
+      const topazItem: TopazItem = {
         id: item.data.id,
         itemDescription: item.data.itemDescription,
         size: item.data.size,
@@ -49,8 +49,8 @@ export class AssemblyContentSearchComponent implements OnInit {
         priceLaborUnit: item.data.priceLaborUnit || 1,
       };
 
-      this.assembliesFacade.addTopazItemDomain(topazItemDomain);
-      this.assembliesFacade.addAssemblyItem(topazItemDomain);
+      this.assembliesFacade.addTopazItem(topazItem);
+      this.assembliesFacade.addAssemblyItemIn3D(topazItem);
       this.rowInserted.emit(true);
     });
   }

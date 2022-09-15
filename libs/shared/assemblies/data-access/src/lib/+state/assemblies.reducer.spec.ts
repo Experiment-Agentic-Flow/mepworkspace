@@ -1,9 +1,9 @@
 import {
   Assembly,
   AssemblyFolder,
-  AssemblyItemDomain,
+  AssemblyItem,
   FolderStatusMode,
-  TopazItemDomain,
+  TopazItem,
 } from '@hcworkspace/shared/assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer } from './assemblies.reducer';
@@ -222,7 +222,7 @@ describe('Assemblies Reducer', () => {
 
   describe('deleteAssemblyItemSuccess', () => {
     it('should remove deleted assembly from state', () => {
-      const assemblyItems: AssemblyItemDomain[] = [
+      const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
           base: 'Count',
@@ -255,7 +255,7 @@ describe('Assemblies Reducer', () => {
     });
 
     it('should keep the assembly item list if deleted assembly was not found', () => {
-      const assemblyItems: AssemblyItemDomain[] = [
+      const assemblyItems: AssemblyItem[] = [
         {
           id: '1',
           base: 'Count',
@@ -281,9 +281,9 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('addTopazItemDomain', () => {
-    it('should add a new TopazItemDomain to state', () => {
-      const newTopazItem: TopazItemDomain = {
+  describe('addTopazItem', () => {
+    it('should add a new TopazItem to state', () => {
+      const newTopazItem: TopazItem = {
         id: '1',
         itemDescription: 'description',
         labor: 2,
@@ -301,7 +301,7 @@ describe('Assemblies Reducer', () => {
           size: '2',
         },
       ];
-      const action = AssembliesActions.addTopazItemDomain({ topazItem: newTopazItem });
+      const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -327,8 +327,8 @@ describe('Assemblies Reducer', () => {
       });
     });
 
-    it('should not add a TopazItemDomain to state if it is not new', () => {
-      const newTopazItem: TopazItemDomain = {
+    it('should not add a TopazItem to state if it is not new', () => {
+      const newTopazItem: TopazItem = {
         id: '1',
         itemDescription: 'description',
         labor: 2,
@@ -346,7 +346,7 @@ describe('Assemblies Reducer', () => {
           size: '2',
         },
       ];
-      const action = AssembliesActions.addTopazItemDomain({ topazItem: newTopazItem });
+      const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -365,15 +365,15 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('addAssemblyItemDomain', () => {
-    it('should a new AssemblyItemDomain to state', () => {
-      const newAssemblyItem: AssemblyItemDomain = {
+  describe('addAssemblyItem', () => {
+    it('should a new AssemblyItem to state', () => {
+      const newAssemblyItem: AssemblyItem = {
         id: '1',
         base: 'Count',
         quantity: 1,
         topazId: '2',
       };
-      const action = AssembliesActions.addAssemblyItemDomain({ assemblyItem: newAssemblyItem });
+      const action = AssembliesActions.addAssemblyItem({ assemblyItem: newAssemblyItem });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({

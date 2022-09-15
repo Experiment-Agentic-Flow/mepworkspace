@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Assembly, AssemblyFolder, AssemblyItemDomain, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
@@ -31,8 +31,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.unloadFolders({ parentFolderId }));
   }
 
-  addAssemblyItem(item: TopazItemDomain) {
-    this.store.dispatch(AssembliesActions.addAssemblyItem({ item: item }));
+  addAssemblyItemIn3D(item: TopazItem) {
+    this.store.dispatch(AssembliesActions.addAssemblyItemIn3D({ item: item }));
   }
 
   deleteAssemblyItem(id: string) {
@@ -75,11 +75,11 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
   }
 
-  addTopazItemDomain(topazItemDomain: TopazItemDomain) {
-    this.store.dispatch(AssembliesActions.addTopazItemDomain({ topazItem: topazItemDomain }));
+  addTopazItem(topazItem: TopazItem) {
+    this.store.dispatch(AssembliesActions.addTopazItem({ topazItem: topazItem }));
   }
 
-  addAssemblyItemDomain(assemblyItemDomain: AssemblyItemDomain) {
-    this.store.dispatch(AssembliesActions.addAssemblyItemDomain({ assemblyItem: assemblyItemDomain }));
+  addAssemblyItem (assemblyItem: AssemblyItem) {
+    this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem: assemblyItem }));
   }
 }

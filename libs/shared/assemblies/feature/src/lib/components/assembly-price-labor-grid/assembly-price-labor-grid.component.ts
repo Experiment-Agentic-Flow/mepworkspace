@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, ParamMap } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyItemDomain, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { createScrollOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -56,13 +56,13 @@ export class AssemblyPriceLaborGridComponent implements OnInit, OnDestroy {
   // there does not appear to be a reason to save the total price/labor for each item at this point
   // so the individual values are used to calculate the totals
   // we have the calculation controller in the estimate item service, needs discussions if this should be used
-  calculatePriceAndLabor(assemblyItems: AssemblyItemDomain[], topazItems: TopazItemDomain[]) {
+  calculatePriceAndLabor(assemblyItems: AssemblyItem[], topazItems: TopazItem[]) {
     let assemblyUnitPrice = 0;
     let assemblyUnitLabor = 0;
 
     const items = assemblyItems.map((item) => ({
-      ...item,
       ...(topazItems.find((i) => i.id === item.topazId) ?? {}),
+      ...item,
     }));
 
     for (const item of items) {

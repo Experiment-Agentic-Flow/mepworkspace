@@ -4,7 +4,7 @@ import { fakeAsync, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Assembly, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -379,12 +379,12 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  describe('addAssemblyItem$', () => {
+  describe('addAssemblyItemIn3D$', () => {
     it('should dispatch an action to addAssemblyItemIn3DSuccess after added item ', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
       const serviceSpy = spyOn(serviceStub, 'addItem').and.returnValue(of(true));
-      const item: TopazItemDomain = {
+      const item: TopazItem = {
         itemDescription: 'Item description 1',
         size: '1/2',
         id: '122',
@@ -394,14 +394,14 @@ describe('AssembliesEffects', () => {
       };
 
       actions$ = hot('-a', {
-        a: AssembliesActions.addAssemblyItem({ item }),
+        a: AssembliesActions.addAssemblyItemIn3D({ item }),
       });
 
-      expect(subject.addAssemblyItem$).toBeObservable(hot('-a', { a: AssembliesActions.addAssemblyItemIn3DSuccess() }));
+      expect(subject.addAssemblyItemIn3D$).toBeObservable(hot('-a', { a: AssembliesActions.addAssemblyItemIn3DSuccess() }));
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should dispatch an action to addAssemblyItemFailure on error from server', () => {
+    it('should dispatch an action to addAssemblyItemIn3DFailure on error from server', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
       const errorResponse = new HttpErrorResponse({
@@ -412,7 +412,7 @@ describe('AssembliesEffects', () => {
 
       const folderServiceResponse = cold('#', null, errorResponse);
       const serviceSpy = spyOn(serviceStub, 'addItem').and.returnValue(folderServiceResponse);
-      const item: TopazItemDomain = {
+      const item: TopazItem = {
         itemDescription: 'Item description 1',
         size: '1/2',
         id: '122',
@@ -421,11 +421,11 @@ describe('AssembliesEffects', () => {
         priceLaborUnit: 10,
       };
       actions$ = hot('-a', {
-        a: AssembliesActions.addAssemblyItem({ item }),
+        a: AssembliesActions.addAssemblyItemIn3D({ item }),
       });
 
-      expect(subject.addAssemblyItem$).toBeObservable(
-        hot('-a', { a: AssembliesActions.addAssemblyItemFailure({ error: errorResponse }) })
+      expect(subject.addAssemblyItemIn3D$).toBeObservable(
+        hot('-a', { a: AssembliesActions.addAssemblyItemIn3DFailure({ error: errorResponse }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
