@@ -38,7 +38,7 @@ import {
   NewCustomerSelection,
   RequestInitialFeatureFlags,
   RequestTrial,
-} from '@hcworkspace/shared/mep-license/data-access';
+} from '@hcworkspace/hcui/hcui-license/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
@@ -326,12 +326,12 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(WbsActions.createCustomerForestWbsSuccess),
       withLatestFrom(this.appSettingsFacade.applicationSettings$),
-      map(([action, companySettings]) => {
-        const companySettingsToUpdate = cloneDeep(companySettings);
-        companySettingsToUpdate.estimationSettings = {
+      map(([action, applicationSettings]) => {
+        const applicationSettingsToUpdate = cloneDeep(applicationSettings);
+        applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.wbsTreeResponse.forestId,
         };
-        return saveApplicationWbsForest(companySettingsToUpdate);
+        return saveApplicationWbsForest({applicationSettings: applicationSettingsToUpdate});
       })
     )
   );
@@ -340,12 +340,12 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(WbsActions.updateWbsForestAndTrees),
       withLatestFrom(this.appSettingsFacade.applicationSettings$),
-      map(([action, companySettings]) => {
-        const companySettingsToUpdate = cloneDeep(companySettings);
-        companySettingsToUpdate.estimationSettings = {
+      map(([action, applicationSettings]) => {
+        const applicationSettingsToUpdate = cloneDeep(applicationSettings);
+        applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.forestId,
         };
-        return saveApplicationWbsForest(companySettingsToUpdate);
+        return saveApplicationWbsForest({applicationSettings: applicationSettingsToUpdate});
       })
     )
   );

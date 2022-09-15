@@ -90,7 +90,7 @@ import { SystemWbsesFacadeStub } from 'libs/ecui/twineui/cost-library/data-acces
 import { UnitServiceStub } from 'libs/ecui/twineui/units/data-access/src/lib/services/units.service.spec';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 import { WbsTypeServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
 
@@ -110,7 +110,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
 
 export function estCompBeforeEachAsync() {
   const licenseFacadeStub = {
-    get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true }) },
+    get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true, Twine_LaborRate: true }) },
     get flagsLoaded$() { return of(true) }
   };
   const estimateServiceStub = <any>{

@@ -99,7 +99,7 @@ export class TotalsPageEditItem {
 export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, OnChanges, AfterViewChecked {
   breadcrumbItems: BreadcrumbItem[] = [];
   totalsPageItemColumnInfos: SimpleColumnInfo[] = [];
-  totalsPageItemColumnHeadersLogic: SortingColumnHeadersLogic<TotalsPageEditItem>;
+  //totalsPageItemColumnHeadersLogic: SortingColumnHeadersLogic<TotalsPageEditItem>;
   totalsPageItem: TotalsPageEditItem;
   totalsPageItemList: TotalsPageEditItem[] = [];
   moreMenuItems: DropdownItem[] = [];
@@ -209,7 +209,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     private translation: TranslocoService,private readonly _snackbarService: SnackbarService,private eiNotifier: EstimateItemNotifier) {
     this.undoRedoToolbarHelper = new UndoRedoToolbarHelper(this.translation);
 
-    this.totalsPageItemColumnHeadersLogic = new SortingColumnHeadersLogic<TotalsPageEditItem>();
+    //this.totalsPageItemColumnHeadersLogic = new SortingColumnHeadersLogic<TotalsPageEditItem>();
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
   }
 
@@ -307,7 +307,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
       this.totalsPageItem = newTotalsPageEditItem
       this.createTypeTextMap = [];
       this.totalsPageItemList = [...this.totalsPageItemList, this.totalsPageItem];
-      this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
+      //this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
 
       this.totalsPageItemList.sort((tpi1, tpi2) => tpi1.totalsPageItem.order - tpi2.totalsPageItem.order);
       this.itemAdded.emit({item: this.totalsPageItem.totalsPageItem, method: ChangeMethod.RowAdd});
@@ -398,7 +398,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
 
             this.totalsPageItem = totalsPageItem;
             this.totalsPageItemList = [...this.totalsPageItemList, this.totalsPageItem];
-            this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
+            //this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
 
             this.totalsPageItemList.sort((tpi1, tpi2) => tpi1.totalsPageItem.order - tpi2.totalsPageItem.order);
             this.itemAdded.emit({item: this.totalsPageItem.totalsPageItem, method: ChangeMethod.RowDuplicate});
@@ -441,7 +441,8 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
                 }
              });
              //added below line. Sometimes, on delete table is nt getting updated.
-             this.totalsPageItemColumnHeadersLogic.rows = [...this.totalsPageItemList];
+             //this.totalsPageItemColumnHeadersLogic.rows = [...this.totalsPageItemList];
+             this.totalsPageItemList = [...this.totalsPageItemList];
             }
           }
         } else if (command === MoreKeys.TurnOn || command === MoreKeys.TurnOff) {
@@ -616,7 +617,8 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
       });
     }
 
-    this.totalsPageItemColumnHeadersLogic.rows = [...this.totalsPageItemList];
+    //this.totalsPageItemColumnHeadersLogic.rows = [...this.totalsPageItemList];
+    this.totalsPageItemList = [...this.totalsPageItemList];
     return orderChangeAccepted;
   }
 
@@ -649,7 +651,8 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
     this.totalsPageItemList.sort((tpi1, tpi2) => tpi1.totalsPageItem.order - tpi2.totalsPageItem.order);
     this.totalsPageItem = this.totalsPageItemList[0]; // focus on the first item = there is always at least the NetCosts item
 
-    this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
+    //this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
+    this.totalsPageItemList = [...this.totalsPageItemList];
   }
 
   breadcrumbClicked(event: { action: BreadcrumbAction}) {
@@ -736,7 +739,8 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
         this.removeApplyToMark(this.totalsPageItemToDelete);
         this.itemDeleted.emit(this.totalsPageItemToDelete.totalsPageItem);
         this.totalsPageItemList.remove(this.totalsPageItemToDelete);
-        this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
+        //this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
+        this.totalsPageItemList = [...this.totalsPageItemList];
         this.selectDeletedBottomRow();
       }
     } else if (this.totalsPageItemToActiveOrDeactive && this.deleteOrDeactivate === PopupActionTypes.Deactivate) {
@@ -825,7 +829,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
       totalsPageEditItem.totalsPageItem.isDeleted = false;
       this.restoreItem.emit(totalsPageEditItem.totalsPageItem);
       this.totalsPageItemList = [...this.totalsPageItemList, totalsPageEditItem];
-      this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
+      //this.totalsPageItemColumnHeadersLogic.rows = this.totalsPageItemList;
       this.totalsPageItemList.sort((tpi1, tpi2) => tpi1.totalsPageItem.order - tpi2.totalsPageItem.order);
     }
   }

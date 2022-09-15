@@ -15,7 +15,7 @@ import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';

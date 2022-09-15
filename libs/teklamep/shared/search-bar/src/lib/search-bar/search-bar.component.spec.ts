@@ -32,69 +32,22 @@ describe('SearchBarComponent', () => {
 
   [
     { inputValue: '', expectedCallTimes: 0 },
-    { inputValue: 'test', expectedCallTimes: 1 },
-  ].forEach((args) => {
-    it('valueChange', () => {
-      spyOn(component, 'getSuggestions');
-
-      component.valueChange(args.inputValue);
-
-      expect(component.getSuggestions).toHaveBeenCalledTimes(args.expectedCallTimes);
-    });
-  });
-
-  it('valueChange - will empty suggestions', () => {
-    component.suggestionsGroups = [{ values: [{ value: 'asd' }], groupName: 'group', groupProperty: 'property' }];
-
-    component.valueChange('');
-
-    expect(component.suggestionsGroups).toEqual([]);
-  });
-
-  [
-    { inputValue: '', expectedValue: false },
-    { inputValue: 'test', expectedValue: true },
-  ].forEach((args) => {
-    it('valueChange - will set loadingscreen', () => {
-      spyOn(component, 'getSuggestions');
-      component.showLoadingScreen = false;
-
-      component.valueChange(args.inputValue);
-
-      expect(component.showLoadingScreen).toBe(args.expectedValue);
-    });
-  });
-
-  [
-    { inputValue: '', expectedCallTimes: 1 },
-    { inputValue: 'test', expectedCallTimes: 1 },
-  ].forEach((args) => {
-    it('onValueChange - call value change', () => {
-      spyOn(component, 'valueChange');
-      component.searchOnType = true;
-
-      component.onValueChange(args.inputValue);
-
-      expect(component.valueChange).toHaveBeenCalledTimes(args.expectedCallTimes);
-    });
-  });
-
-  [
-    { inputValue: '', expectedCallTimes: 0 },
     { inputValue: 'test', expectedCallTimes: 0 },
   ].forEach((args) => {
     it('onValueChange - Search on enter true', () => {
-      spyOn(component, 'valueChange');
+      spyOn(component, 'getSuggestions');
       component.searchOnType = false;
 
       component.onValueChange(args.inputValue);
 
-      expect(component.valueChange).toHaveBeenCalledTimes(args.expectedCallTimes);
+      setTimeout(() => {
+        expect(component.getSuggestions).toHaveBeenCalledTimes(args.expectedCallTimes);
+      }, 600);
     });
   });
 
   it('onValueChange - set input value', () => {
-    spyOn(component, 'valueChange');
+    spyOn(component, 'getSuggestions');
     component.inputValue = '';
 
     component.onValueChange('test');
@@ -106,15 +59,29 @@ describe('SearchBarComponent', () => {
     component.getSuggestionsFunction = (asd) => new BehaviorSubject([]);
     component.showLoadingScreen = true;
 
+    component.inputValue = 'asd';
     component.getSuggestions('asd');
 
     expect(component.showLoadingScreen).toBe(false);
   });
 
+  it('getSuggestions - will not call bold function', () => {
+    const resultGroups: SuggestionGroup[] = [
+      { groupName: 'group', callFunction: () => 'property', values: [{ value: 'value' }] },
+    ];
+    component.inputValue = 'vale';
+    component.getSuggestionsFunction = (asd, dsa) => new BehaviorSubject(resultGroups);
+
+    component.getSuggestions('val');
+
+    expect(component.suggestionsGroups).toBeUndefined();
+  });
+
   it('getSuggestions - will call bold function', () => {
     const resultGroups: SuggestionGroup[] = [
-      { groupName: 'group', groupProperty: 'property', values: [{ value: 'value' }] },
+      { groupName: 'group', callFunction: () => 'property', values: [{ value: 'value' }] },
     ];
+    component.inputValue = 'val';
     component.getSuggestionsFunction = (asd, dsa) => new BehaviorSubject(resultGroups);
 
     component.getSuggestions('val');
@@ -141,11 +108,11 @@ describe('SearchBarComponent', () => {
 
   it('selectOption - will emit suggestion', () => {
     spyOn(component.selectedValue, 'emit');
-
-    component.selectOption('property', 'test');
+    const callFunction = () => 'property';
+    component.selectOption(callFunction, 'test');
 
     expect(component.selectedValue.emit).toHaveBeenCalledTimes(1);
-    expect(component.selectedValue.emit).toHaveBeenCalledWith({ property: 'property', value: 'test' });
+    expect(component.selectedValue.emit).toHaveBeenCalledWith({ callFunction, value: 'test' });
   });
 
   it('setSearchFilters - will set id', () => {

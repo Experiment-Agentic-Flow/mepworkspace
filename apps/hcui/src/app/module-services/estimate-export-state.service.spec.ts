@@ -6,7 +6,7 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { EMPTY, of } from 'rxjs';
 import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 describe('EstimateExportStateService', () => {
   const closeoutFacadeStub = <any>{

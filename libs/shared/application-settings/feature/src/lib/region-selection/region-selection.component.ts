@@ -1,20 +1,20 @@
-import { Router } from '@angular/router';
 import { Component, Inject, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
 
 import {
-  ApplicationSettingsConfig,
-  ApplicationSettingsConfigService,
-  ApplicationSettingsFacade,
+    ApplicationSettingsConfig,
+    ApplicationSettingsConfigService,
+    ApplicationSettingsFacade
 } from '@hcworkspace/shared/application-settings/data-access';
 import {
-  ApplicationSettings,
-  DiscriminatorIndustry,
-  RegionRecord,
+    ApplicationSettings,
+    DiscriminatorIndustry,
+    RegionRecord
 } from '@hcworkspace/shared/application-settings/model';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
+import { Customer } from '@hcworkspace/shared/mep-license/model';
 
 import { StateService } from '../application-services/state.service';
 import { scopeName } from '../transloco.scope';

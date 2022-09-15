@@ -3,7 +3,7 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { LicenseFacade, LicenseActions } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseActions, LicenseFacade, CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -31,7 +31,6 @@ import {
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateSuccess,
 } from '@hcworkspace/shared/drawings/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
