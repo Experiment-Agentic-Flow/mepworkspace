@@ -65,6 +65,8 @@ bld/
 
 **/testreports
 
+apps/hcui-e2e/LivingDoc.html
+
 apps/hcui-e2e/.env
 .favorites.json
 
