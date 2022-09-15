@@ -1,0 +1,41 @@
+<div
+  [ngClass]="isSelected ? 'table-row-selected' : 'table-row'"
+  *transloco="let tl; read: 'labeqdbs'"
+  tabindex="-1"
+  (click)="onClick($event)"
+>
+  <div
+    class="row align-items-center w-100"
+    style="height: 56px; font-size: 14px;"
+  >
+    <div
+      class="col-8"
+      [ngClass]="isDisabled ? 'disabledExistingRows' : 'enabledExistingDiv'"
+    >
+      <div style="width:90%">
+        <text-input
+          #textInput
+          [id]="'database-name-' + id"
+          [textInput]="nameLogic"
+          placeHolder="{{ tl('namePlaceHolder') }}"
+          [maxLength]="nameMaxLength"
+          [isCssMedium]="true"
+          [backgroundColor]="getColor"
+          [cssBorderBottom]="borderBottom"
+          [title]="labEqDb?.name"
+          [isCssNoBorder]="false"
+          (editingComplete)="saveOrUpdate()"
+          [simulateNextInputControlOnEnter]="false"
+          data-role="tagsinput"
+          [disabled]="isDisabled"
+          [isBubbleErrorToolTip]="true"
+          (focus)="onFocus($event)"
+        >
+        </text-input>
+      </div>
+    </div>
+    <div class="centerVertical col-3" style="margin-left:28px">
+      {{ labEqDb?.lastModified | date:'longDate' }}
+    </div>
+  </div>
+</div>
