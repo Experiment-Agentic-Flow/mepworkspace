@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssembliesFacade, AssemblyBuilderService, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyItemDomain, TopazItemDomain } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Subject } from 'rxjs';
@@ -25,7 +25,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   selectedFolderPath: string;
   currentCustomerId: string;
   assemblyName: string;
-  assemblyItems: AssemblyItemDomain[];
+  assemblyItems: AssemblyItem[];
 
   constructor(
     private assetManager: AssetManagerService,
@@ -54,14 +54,14 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.assetManager.subscribeItemInserted();
     this.assetManager.subscribeItemDeleted();
     this.assetManager.addedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
-      const assemblyItem: AssemblyItemDomain = {
+      const assemblyItem: AssemblyItem = {
         id: item.id,
         topazId: item.topazId,
         quantity: 1,
         base: 'Count'
       };
       //TODO: remove when individual items in the assembly will be gathered from topaz, HON-16439
-      const topazItem: TopazItemDomain = {
+      const topazItem: TopazItem = {
         id: item.topazId,
         itemDescription: item.name,
         size: item.metadata.get('size')?.toString(),
@@ -69,9 +69,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         labor: Number(item.metadata.get('labor')),
         priceLaborUnit: Number(item.metadata.get('priceLaborUnit')),
       };
-      this.assembliesFacade.addAssemblyItemDomain(assemblyItem);
+      this.assembliesFacade.addAssemblyItem(assemblyItem);
       //TODO: remove when individual items in the assembly will be gathered from topaz, HON-16439
-      this.assembliesFacade.addTopazItemDomain(topazItem);
+      this.assembliesFacade.addTopazItem(topazItem);
     });
 
     this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((id) => {

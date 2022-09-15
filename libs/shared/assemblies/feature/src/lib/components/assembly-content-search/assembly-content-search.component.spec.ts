@@ -23,7 +23,8 @@ describe('AssemblyContentSearchComponent', () => {
 
   const assembliesFacadeStub = {
     addAssemblyItem() {},
-    addTopazItemDomain() {},
+    addAssemblyItemIn3D() {},
+    addTopazItem() {},
   };
 
   beforeEach(async () => {
@@ -74,11 +75,11 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   describe('onContentSearchReady', () => {
-    it('should call AssembliesFacade.addAssemblyItem  when an assembly search result is added', () => {
+    it('should call AssembliesFacade.addAssemblyItemIn3D  when an assembly search result is added', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
+      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D').and.callFake(() => {});
       const addItemSubject = new Subject();
       const searchOptions = <any>{
         api: {
@@ -103,11 +104,11 @@ describe('AssemblyContentSearchComponent', () => {
       expect(addAssemblyItemSpy).toHaveBeenCalled();
     });
 
-    it('should call AssembliesFacade.addAssemblyItem  with default values when an assembly search result is added and the values are undefined', () => {
+    it('should call AssembliesFacade.addAssemblyItemIn3D  with default values when an assembly search result is added and the values are undefined', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
+      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D').and.callFake(() => {});
       const addItemSubject = new Subject();
       const searchOptions = <any>{
         api: {
@@ -123,9 +124,9 @@ describe('AssemblyContentSearchComponent', () => {
         itemDescription: 'desc',
         size: '1/2',
         measureType: 'CNT',
-        trimbleLabor: undefined,
+        laborHours: undefined,
         usPrice: undefined,
-        pricePerUnit: 0,
+        priceLaborUnit: 0,
         id: 'assembly ID',
         topazId: 'assembly ID',
       };
@@ -143,11 +144,11 @@ describe('AssemblyContentSearchComponent', () => {
       });
     });
 
-    it('should call assembliesFacade.addTopazItemDomain  when an topaz search result is added', () => {
+    it('should call assembliesFacade.addTopazItem  when an topaz search result is added', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addTopazItemDomain').and.callFake(() => {});
+      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addTopazItem').and.callFake(() => {});
       const addItemSubject = new Subject();
       const searchOptions = <any>{
         api: {

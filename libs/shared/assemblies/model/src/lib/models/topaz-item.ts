@@ -1,4 +1,4 @@
-export interface TopazItemDomain {
+export interface TopazItem {
   id: string;
   itemDescription: string;
   size: string;

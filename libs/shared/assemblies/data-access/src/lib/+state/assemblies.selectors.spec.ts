@@ -1,9 +1,9 @@
 import {
   Assembly,
   AssemblyFolder,
-  AssemblyItemDomain,
+  AssemblyItem,
   FolderStatusMode,
-  TopazItemDomain,
+  TopazItem,
 } from '@hcworkspace/shared/assemblies/model';
 import { assembliesQuery } from './assemblies.selectors';
 
@@ -41,7 +41,7 @@ describe('Assemblies Selectors', () => {
   });
 
   it("getAssemblyItems() should return the 'assemblyItems' array", () => {
-    const items: AssemblyItemDomain[] = [
+    const items: AssemblyItem[] = [
       {
         base: 'Count',
         quantity: 5,
@@ -62,7 +62,7 @@ describe('Assemblies Selectors', () => {
   });
 
   it("getTopazItems() should return the 'topazItems' array", () => {
-    const items: TopazItemDomain[] = [
+    const items: TopazItem[] = [
       {
         itemDescription: 'Item description 1',
         size: '1/2',

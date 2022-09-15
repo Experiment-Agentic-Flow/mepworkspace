@@ -141,9 +141,9 @@ export class AssembliesEffects {
     )
   );
 
-  addAssemblyItem$ = createEffect(() =>
+  addAssemblyItemIn3D$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssembliesActions.addAssemblyItem),
+      ofType(AssembliesActions.addAssemblyItemIn3D),
       switchMap((action) => {
         const metadata = new Map(Object.keys(action.item).map((k) => [k, action.item[k].toString()]));
         return this.assetManagerService
@@ -168,7 +168,7 @@ export class AssembliesEffects {
               this.toastService.error(
                 this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem')
               );
-              return of(AssembliesActions.addAssemblyItemFailure({ error }));
+              return of(AssembliesActions.addAssemblyItemIn3DFailure({ error }));
             })
           );
       })
