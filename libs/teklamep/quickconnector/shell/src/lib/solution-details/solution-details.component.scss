@@ -34,27 +34,28 @@
     align-items: stretch;
     display: flex;
     flex-direction: column;
-    min-width: 355px;
+    min-width: 357px;
     min-height: 580px;
     background-color: $col_white;
     color: $col_black;
     border: 1px solid $col_gray_1;
     .selected-solution-div {
+      width: 100%;
       .container-width {
         width: 100%;
+        display: flex;
         border-bottom: 1px solid $col_gray_1;
         .web3d-div {
+          display: flex;
+          flex: 1;
           min-height: 323px;
-          height: 100%;
-          margin: 16px;
           background-color: $col_white;
-          margin: 10px;
-          text-align: center;
           .component-view {
             min-height: 323px;
+            max-height: 62%;
+            flex: 1;
             min-width: 323px;
-            height: 323px;
-            width: 323px;
+            margin:16px;
             align-content: center;
           }
         }
