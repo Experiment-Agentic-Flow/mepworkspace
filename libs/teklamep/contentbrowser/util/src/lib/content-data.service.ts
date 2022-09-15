@@ -13,7 +13,7 @@ import {
   PropertyPath,
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { from, Observable, Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { first, map } from 'rxjs/operators';
 import { stringEmpty, stabiContributorName, materiaContributorName } from './util-data';
 
@@ -329,6 +329,10 @@ export class ContentDataService {
       ContentDataService.components.haveloaded = true;
       this.componentsSubject.next(results);
     });
+  }
+
+  getAllSearchComponents(searchValue: string, bodyFilters: ViewBodyFilter[]): Observable<any> {
+    return this.contentService.getAllSearchComponents(searchValue, bodyFilters);
   }
 
   private async getProductClassificationsItems(classifyBy: string, bodyFilters: ViewBodyFilter[] = []): Promise<any> {
