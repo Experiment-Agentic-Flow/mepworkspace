@@ -49,9 +49,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   }
 
   add3dViewer() {
-    console.log(this.viewerParent);
-    console.log(this.viewerParent.nativeElement);
-    console.log(this.viewer)
     if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
       return this.viewerParent.nativeElement.appendChild(this.viewer);;
     }
