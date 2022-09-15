@@ -150,20 +150,20 @@ export class UnitWithCode {
 
     static areSame(unitWithCodeFrom: UnitWithCode, unitWithCodeTo: UnitWithCode): boolean {
 
-        if (! UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo))
-            return false;
-        
-        const one = 1.0;
-        const convertTo = UnitWithCode.convertTo(one, unitWithCodeFrom, unitWithCodeTo);
-        const diff = Math.abs(convertTo - one); 
-        const nearlySame = (diff < 0.00000001);
-  
-        if ( ! nearlySame)
-          return false; 
-  
-        return true;     
-      }
+      if (! UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo))
+          return false;
       
+      const one = 1.0;
+      const convertTo = UnitWithCode.convertTo(one, unitWithCodeFrom, unitWithCodeTo);
+      const diff = Math.abs(convertTo - one); 
+      const nearlySame = (diff < 0.00000001);
+
+      if ( ! nearlySame)
+        return false; 
+
+      return true;     
+    }
+
     static createBasic(code: string, name: string, unitTypeDisplayName: string, unitTypeDefinition: string): UnitWithCode {
         return new UnitWithCode(code, new UnitBase(name, unitTypeDisplayName, unitTypeDefinition, 1, 1));        
     }

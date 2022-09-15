@@ -37,27 +37,27 @@ export class FieldUtils {
     }
 
     static findTextIn(findIn: string, textToFind: string, findMatchCase: boolean, findMatchWholeWord: boolean) : boolean {
-        if (!findMatchCase) {
-            findIn = FieldUtils.toLocaleLowerCase(findIn);
-        }
-    
-        // for case-insensitive, textToFind must already have been converted to lower case when passed in (for efficiency)
-        const ix = findIn.indexOf(textToFind);
-    
-        if (!findMatchWholeWord)
-            return ix >= 0;
-        
-        if (ix < 0)
-            return false;
-    
-        //whole word
-        const lengthOfFind = textToFind.length;
-        const lengthOfFindIn = findIn.length;
-        const before = ix === 0 || !findIn[ix-1].isAlphaNumeric();
-        const after = ix + lengthOfFind === lengthOfFindIn || !findIn[ix+lengthOfFind].isAlphaNumeric();
-        return before && after;
+      if (!findMatchCase) {
+          findIn = FieldUtils.toLocaleLowerCase(findIn);
       }
+  
+      // for case-insensitive, textToFind must already have been converted to lower case when passed in (for efficiency)
+      const ix = findIn.indexOf(textToFind);
+  
+      if (!findMatchWholeWord)
+          return ix >= 0;
       
+      if (ix < 0)
+          return false;
+  
+      //whole word
+      const lengthOfFind = textToFind.length;
+      const lengthOfFindIn = findIn.length;
+      const before = ix === 0 || !findIn[ix-1].isAlphaNumeric();
+      const after = ix + lengthOfFind === lengthOfFindIn || !findIn[ix+lengthOfFind].isAlphaNumeric();
+      return before && after;
+    }
+
 
     static toLocaleNumberString(value: number): string {
         if ( ! value)

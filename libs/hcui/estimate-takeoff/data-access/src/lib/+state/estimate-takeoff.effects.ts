@@ -9,7 +9,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { StateService } from '../application-services/state.service';
-import { TakeoffOrchestratorService } from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -20,7 +19,6 @@ export class EstimateTakeoffEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private takeoffOrchestratorService: TakeoffOrchestratorService
   ) {}
 
   createEstimateLineItem$ = createEffect(() =>
@@ -246,16 +244,5 @@ export class EstimateTakeoffEffects {
         )
       )
     )
-  );
-
-  //the response from saveTakeoff is done using SignalR, so no action is dispatched as part of this effect
-  //the SignalR flow for saveTakeoff response is implemented in takeoff-orchestrator data-access library
-  saveTakeoff$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(EstimateTakeoffActions.saveTakeoff),
-        switchMap((action) => this.takeoffOrchestratorService.createLineItemsAnotations(action.lineItems, action.annotationGroup))
-      ),
-    { dispatch: false }
   );
 }

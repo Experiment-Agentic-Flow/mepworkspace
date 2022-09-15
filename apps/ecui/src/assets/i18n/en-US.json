@@ -1009,6 +1009,7 @@
         "noAlternate": "No WBS Hierarchy Chosen As Alternate",
         "selectedAlternateWbs": "WBS Hierarchy: ",
         "estimateLevel": "Estimate Level",
+        "baseEstimateName": "Base Estimate",
         "systemLevel": "System Level",
         "createPanelTitle": "Define Alternates WBS Hierarchy",
         "changeTableButton": "Change Table",

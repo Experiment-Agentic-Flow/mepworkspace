@@ -11,7 +11,7 @@ import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
-// import { SortingColumnHeadersLogic } from "@hcworkspace/ecui/ui-common";
+//import { SortingColumnHeadersLogic } from "@hcworkspace/ecui/ui-common";
 import { DropdownItem } from "@hcworkspace/ecui/ui-common";
 import { MoreKeys } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper } from "@hcworkspace/ecui/utils-common";
@@ -169,7 +169,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
             this.nameLogic.setInitialValue(this.formula.name, false);
             //this.unitLogic.setInitialValue(this.formula.unit, false);
-            // this.variablesColumnHeadersLogic.rows = this.formula.variables;
+            //this.variablesColumnHeadersLogic.rows = this.formula.variables;
             //this.formulaDefinition = this.formula.formulaDefinition ? this.formula.formulaDefinition.trim() : "";
             this.variables = this.formula.variables;
 
@@ -433,7 +433,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.formula.variables = [...this.formula.variables, this.selectedVariable];
     this.variables = [...this.formula.variables];
     //this.tableComponent.addRow(this.assemblyVariable);
-    // this.variablesColumnHeadersLogic.rows = this.formula.variables;
+    //this.variablesColumnHeadersLogic.rows = this.formula.variables;
     this.showEditVariablePanel = true;
     this.updateVariable = true;
     this.saveFormula();
