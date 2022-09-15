@@ -64,6 +64,11 @@ export class RegionSelectionComponent implements OnInit {
         take(1)
       )
       .subscribe((_) => this.initRegions());
+
+      for (const industry in DiscriminatorIndustry) {
+        const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+        this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
+      }
   }
 
   ngOnInit() {
@@ -72,12 +77,6 @@ export class RegionSelectionComponent implements OnInit {
         this.applicationSettingsModel.tenant = customer.accountId;
       }
     });
-
-    for (const industry in DiscriminatorIndustry) {
-      const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-      this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
-      this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
-    }
 
     this.appSettingsStateService.improveIndustrySelectionEnabled$.pipe(takeUntil(this.unsubscribe))
       .subscribe(isEnabled => {
@@ -130,17 +129,7 @@ export class RegionSelectionComponent implements OnInit {
     this.regions = Object.entries(regionsRecord).map(([regionKey, regionValue]) => {
       return { region: regionKey, localisedRegion: regionValue };
     });
-
-    const industriesRecord: Record<string, string> = {};
-    // eslint-disable-next-line guard-for-in
-    for (const industry in DiscriminatorIndustry) {
-      const localised = this.translocoService.translate(`${scopeName}.${industry.toLowerCase()}`);
-      industriesRecord[industry] = localised;
-    }
-
-    this.industries = Object.entries(industriesRecord).map(([key, value]) => {
-      return { industry: key, localisedIndustry: value };
-    });
+    
   }
 
   // Added to simplify testing by providing a means of opening the select elements
@@ -170,7 +159,10 @@ export class RegionSelectionComponent implements OnInit {
 
   onSelectedIndustriesChanged(e, industry){   
     if(e.target.checked){
-      this.applicationSettingsModel.selectedIndustries.push(industry)
+      if (!this.applicationSettingsModel.selectedIndustries.includes(industry)){
+        this.applicationSettingsModel.selectedIndustries.push(industry);
+      }
+      
     }else{
       this.applicationSettingsModel.selectedIndustries = 
         this.applicationSettingsModel.selectedIndustries.filter(x => x !== industry);
