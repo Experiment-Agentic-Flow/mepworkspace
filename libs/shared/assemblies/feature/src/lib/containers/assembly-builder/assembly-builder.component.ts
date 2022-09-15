@@ -48,12 +48,19 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.breadCrumbs = this.setupBreadCrumb();
   }
 
+  add3dViewer() {
+    console.log(this.viewerParent);
+    console.log(this.viewerParent.nativeElement);
+    console.log(this.viewer)
+    if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
+      return this.viewerParent.nativeElement.appendChild(this.viewer);;
+    }
+  }
+
   ngOnInit() {
     this.viewer = this.assetManager.getViewer();
     this.assetManager.fitGridToView().then(() => {
-      if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
-        this.viewerParent.nativeElement.appendChild(this.viewer);
-      }
+      this.add3dViewer();
     });
     this.assetManager.subscribeItemInserted();
     this.assetManager.subscribeItemDeleted();
