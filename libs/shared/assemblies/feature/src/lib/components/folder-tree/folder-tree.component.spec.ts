@@ -70,7 +70,6 @@ describe('FolderTreeComponent', () => {
       const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
       component.onSelectionChanged(<any>{ selectedRowsData: [assembliesFolders] });
-      fixture.detectChanges();
 
       expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledTimes(1);
     });
@@ -81,7 +80,6 @@ describe('FolderTreeComponent', () => {
       const assembliesFolders: AssemblyFolder[] = [<any>{ folderName: 'Folder 1' }, <any>{ folderName: 'Folder 2' }];
 
       component.onSelectionChanged(<any>{ selectedRowsData: assembliesFolders });
-      fixture.detectChanges();
 
       expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledTimes(0);
     });
@@ -158,7 +156,6 @@ describe('FolderTreeComponent', () => {
 
       component.onRowCollapsed(element);
 
-      fixture.detectChanges();
       flush();
       expect(component.treeList.instance.selectRows).toHaveBeenCalled();
       expect(component.treeList.instance.deselectRows).toHaveBeenCalled();
@@ -194,7 +191,6 @@ describe('FolderTreeComponent', () => {
 
       component.onRowCollapsed(element);
 
-      fixture.detectChanges();
       flush();
       expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
       expect(component.treeList.instance.deselectRows).not.toHaveBeenCalled();
@@ -230,7 +226,6 @@ describe('FolderTreeComponent', () => {
 
       component.onRowCollapsed(element);
 
-      fixture.detectChanges();
       flush();
       expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
       expect(component.treeList.instance.deselectRows).not.toHaveBeenCalled();
@@ -265,7 +260,6 @@ describe('FolderTreeComponent', () => {
 
       component.onRowCollapsed(element);
 
-      fixture.detectChanges();
       flush();
       expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
     }));
@@ -359,7 +353,6 @@ describe('FolderTreeComponent', () => {
 
       component.onRowCollapsed(element);
 
-      fixture.detectChanges();
       flush();
 
       expect(assembliesFacade.unloadFolders).toHaveBeenCalledWith('id123');
@@ -550,7 +543,6 @@ describe('FolderTreeComponent', () => {
       };
       initializeComponent();
       component.selectedFolder.next(mockFolder);
-      fixture.detectChanges();
 
       let result;
       component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
@@ -561,7 +553,6 @@ describe('FolderTreeComponent', () => {
     it('should set disabledItem$ to false when folder not selected', () => {
       initializeComponent();
       component.selectedFolder.next(null);
-      fixture.detectChanges();
 
       let result;
       component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
@@ -581,7 +572,6 @@ describe('FolderTreeComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
       initializeComponent();
       component.selectedFolder.next(mockFolder);
-      fixture.detectChanges();
 
       component.toolbarItems[0].tooltipText$.subscribe();
 
@@ -593,7 +583,6 @@ describe('FolderTreeComponent', () => {
       const translateSpy = spyOn(translateService, 'translate');
       initializeComponent();
       component.selectedFolder.next(null);
-      fixture.detectChanges();
 
       component.toolbarItems[0].tooltipText$.subscribe();
 
