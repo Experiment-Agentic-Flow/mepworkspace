@@ -46,12 +46,16 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.breadCrumbs = this.setupBreadCrumb();
   }
 
+  addChildToparentViewObject() {
+    if (this.viewerParent && this.viewerParent.nativeElement && this.viewer) {
+      return this.viewerParent.nativeElement.appendChild(this.viewer);;
+    }
+  }
+
   ngOnInit() {
     this.viewer = this.assetManager.getViewer();
     this.assetManager.fitGridToView().then(() => {
-      if (this.viewerParent && this.viewerParent.nativeElement) {
-        this.viewerParent.nativeElement.appendChild(this.viewer);
-      }
+      this.addChildToparentViewObject();
     });
     this.assetManager.subscribeItemInserted();
     this.assetManager.subscribeItemDeleted();
@@ -95,7 +99,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   }
 
   private isValidAssembly(): boolean {
-    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim());
+    return Boolean(this.assemblyName) && Boolean(this.assemblyName?.trim()) && this.assemblyItems?.length !== 0;
+   //return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim());
   }
 
   setupBreadCrumb() {

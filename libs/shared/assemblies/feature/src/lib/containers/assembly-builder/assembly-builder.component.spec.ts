@@ -92,21 +92,25 @@ describe('AssemblyBuilderComponent', () => {
   function initComponent() {
     fixture = TestBed.createComponent(AssemblyBuilderComponent);
     component = fixture.componentInstance;
+    let viewObject = {
+      appendChild(obj) { }
+    } as any;
+    //spyOnProperty(component, 'parentViewObject').and.returnValue(viewObject as any);
+    spyOn(component, 'addChildToparentViewObject');
+    //component.viewer = { appendChild(obj) { } } as any;
     fixture.detectChanges();
+
+    //component.viewerParent = null;
   }
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
     expect(component).toBeTruthy();
   });
 
   it('should emit a validateAssembly event if details in the assembly grid have changed', () => {
-    const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
     component.onValidateAssembly(true);
 
@@ -122,10 +126,8 @@ describe('AssemblyBuilderComponent', () => {
       const expectedAssemblyFolder = { id: '123456', path: 'assemblies/Sewerage_0/Pipe_0' } as AssemblyFolder;
       assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
 
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
       spyOn(component, 'setupBreadCrumb');
-
+      initComponent();
       component.ngOnInit();
 
       expect(component.currentCustomerId).toEqual('12345');
@@ -139,11 +141,9 @@ describe('AssemblyBuilderComponent', () => {
       const expectedAssemblyFolder = { id: '123456', path: 'assemblies/Sewerage_0/Pipe_0' } as AssemblyFolder;
       assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
 
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
       spyOn(component, 'setupBreadCrumb');
-
-      component.ngOnInit();
+      initComponent();
+      //component.ngOnInit();
 
       expect(component.selectedFolderPath).toEqual(expectedAssemblyFolder.path);
     });
@@ -152,10 +152,8 @@ describe('AssemblyBuilderComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedFolder$ = of(null);
 
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
+      initComponent();
       component.selectedFolderPath = null;
-
       component.ngOnInit();
 
       expect(component.breadCrumbs).toBeNull();
@@ -172,10 +170,7 @@ describe('AssemblyBuilderComponent', () => {
       } as AssemblyFolder;
       assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
 
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
-
-      component.ngOnInit();
+      initComponent();
 
       expect(component.breadCrumbs.length).toEqual(2);
     });
@@ -191,10 +186,7 @@ describe('AssemblyBuilderComponent', () => {
       } as AssemblyFolder;
       assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
 
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
-
-      component.ngOnInit();
+      initComponent();
 
       expect(component.breadCrumbs.length).toEqual(1);
       expect(component.breadCrumbs[0].name).toEqual('');
@@ -203,10 +195,8 @@ describe('AssemblyBuilderComponent', () => {
     it('should initiate viewer', () => {
       const assetManagerService = TestBed.inject(AssetManagerService);
       spyOn(assetManagerService, 'getViewer');
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
 
-      component.ngOnInit();
+      initComponent();
 
       expect(component.viewer).not.toBeNull();
     });
@@ -217,7 +207,7 @@ describe('AssemblyBuilderComponent', () => {
         assemblyDescription: 'description',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
-        assetName:'name'
+        assetName: 'name'
       } as Assembly;
       const assemblyItems = [
         {
@@ -234,10 +224,7 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
 
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
-
-      component.ngOnInit();
+      initComponent();
 
       expect(component.isAssemblyValid).toBeTruthy();
     });
@@ -248,7 +235,7 @@ describe('AssemblyBuilderComponent', () => {
         assemblyDescription: 'name',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
-        assetName:'name'
+        assetName: 'name'
       } as Assembly;
       const assemblyItems = [
         {
@@ -265,10 +252,7 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
 
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
-
-      component.ngOnInit();
+      initComponent();
 
       expect(component.assemblyName).toEqual(expectedSelectedAssembly.assetName);
     });
@@ -277,10 +261,7 @@ describe('AssemblyBuilderComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedAssembly$ = of(null);
 
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
-
-      component.ngOnInit();
+      initComponent();
 
       expect(component.assemblyName).toEqual(undefined);
     });
@@ -365,7 +346,6 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('onChangeAssemblyName', () => {
-    let component;
     let assemblyItems: AssemblyItem[];
     beforeEach(() => {
       assemblyItems = [
@@ -380,9 +360,7 @@ describe('AssemblyBuilderComponent', () => {
           id: '1',
         } as AssemblyItem,
       ];
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
       component.assemblyItems = assemblyItems;
     });
 
