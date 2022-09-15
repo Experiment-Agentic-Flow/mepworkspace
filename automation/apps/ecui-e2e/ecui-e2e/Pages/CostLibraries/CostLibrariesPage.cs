@@ -30,5 +30,7 @@ namespace ecui_e2e.Pages.CostLibraries
 
     public void ClickCostLibraryCardByIndex(int index) => ActionsHelper.ClickByIndex(_costLibraryCards, index);
 
+    
+
   }
 }
