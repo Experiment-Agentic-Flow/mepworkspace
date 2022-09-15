@@ -33,8 +33,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
   private order: OrderViewModel;
-  
-  orderStatusIsOrdered:boolean;
+
+  orderStatusIsOrdered: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
@@ -79,6 +79,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.order = cloneDeep(order);
         this.isBusy = false;
         this.hasUnsavedChanges$.next(false);
+        this.checkOrderStatus(order);
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
@@ -136,7 +137,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderStatusChanged(newStatus: OrderStatusEnum) {
     this.order.status = newStatus;
-    this.order.status == OrderStatusEnum.Ordered ?  this.orderStatusIsOrdered =true : this.orderStatusIsOrdered =false;
+    this.checkOrderStatus(this.order);
   }
 
   onOrderLineChanged() {
@@ -339,6 +340,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
+  private checkOrderStatus(order: OrderViewModel) {
+    order.status == OrderStatusEnum.Ordered ? (this.orderStatusIsOrdered = true) : (this.orderStatusIsOrdered = false);
+  }
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
