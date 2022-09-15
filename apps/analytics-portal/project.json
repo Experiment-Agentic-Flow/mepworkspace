@@ -5,7 +5,6 @@
       "style": "scss"
     }
   },
-  "root": "apps/analytics-portal/",
   "sourceRoot": "apps/analytics-portal/src",
   "prefix": "app",
   "targets": {
@@ -196,10 +195,7 @@
           "apps/analytics-portal/src/testing/mocks/mock-user.service.ts",
           "apps/analytics-portal/src/testing/mocks/mock-version.service.ts"
         ],
-        "assets": [
-          "apps/analytics-portal/src/favicon.ico",
-          "apps/analytics-portal/src/assets"
-        ],
+        "assets": ["apps/analytics-portal/src/favicon.ico", "apps/analytics-portal/src/assets"],
         "styles": [
           "./node_modules/bootstrap/dist/css/bootstrap.min.css",
           "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
@@ -212,10 +208,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/analytics-portal/src/**/*.ts",
-          "apps/analytics-portal/src/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/analytics-portal/src/**/*.ts", "apps/analytics-portal/src/**/*.html"]
       }
     },
     "e2e": {

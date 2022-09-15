@@ -5,7 +5,6 @@
       "style": "scss"
     }
   },
-  "root": "apps/contentbrowser",
   "sourceRoot": "apps/contentbrowser/src",
   "prefix": "mep",
   "targets": {
