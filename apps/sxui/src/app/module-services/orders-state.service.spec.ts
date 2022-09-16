@@ -60,7 +60,7 @@ describe('Service: OrdersStateService', () => {
   });
 
   describe('isSendToERPEnabled$', () => {
-    it('isSendToERPEnabled$ should return whether the current user has the SX_DEV_SendERP feature flag', () => {
+    it('should provide true when SX_DEV_SendERP is true', () => {
      const ordersStateService = TestBed.inject(OrdersStateService);
       const licenseFacadeStub = TestBed.inject(LicenseFacade);
       licenseFacadeStub.featureFlagData$ =  of(<any>{SX_DEV_SendERP: true});
