@@ -80,14 +80,17 @@
     <None Update="TestData\DrawingScale.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-<<<<<<< HEAD
+    
     <None Update="TestData\ValuesSliderAutoCount.json">
-=======
+      
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    
     <None Update="TestData\LinkedLength\BasicDraw\Imperial.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LinkedLength\BasicDraw\Metric.json">
->>>>>>> develop
+
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
