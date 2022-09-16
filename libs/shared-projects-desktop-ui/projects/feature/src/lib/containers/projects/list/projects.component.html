@@ -4,7 +4,7 @@
     id="projectsGrid"
     (rowDbClickEvent)="onChildGridRowDblClick($event)"
     (editClickEvent)="onEditClick($event)"
-    [isDeleteHidden]="true"
+    [toolbarItems$]="toolbarItems$"
     >
     <mep-manage-project
       manageProjectComponent
