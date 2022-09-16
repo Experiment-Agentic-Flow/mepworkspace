@@ -13,5 +13,7 @@
   "projectManager": "Projektleiter",
   "internalProjectId": "Interne Projekt-ID",
   "accountProjectId": "Buchhaltung Projekt-ID",
-  "editProjectTooltip": "Projekt bearbeiten"
+  "editProjectTooltip": "Projekt bearbeiten",
+  "createProject": "Projekt erstellen",
+  "selectProject": "Select Project"
 }
