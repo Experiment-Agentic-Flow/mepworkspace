@@ -583,6 +583,7 @@ it('should find First Complete Path', () => {
 })
 
 afterAll(() => {
+  fixture.destroy();
   TestBed.resetTestingModule();
 });
 });
