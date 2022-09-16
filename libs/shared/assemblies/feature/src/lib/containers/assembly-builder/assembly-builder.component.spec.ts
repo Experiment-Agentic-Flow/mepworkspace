@@ -93,9 +93,6 @@ describe('AssemblyBuilderComponent', () => {
   function initComponent() {
     fixture = TestBed.createComponent(AssemblyBuilderComponent);
     component = fixture.componentInstance;
-
-    spyOn(component, 'addChildToParentViewObject');
-
     fixture.detectChanges();
   }
 
