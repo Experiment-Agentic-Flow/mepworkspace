@@ -53,18 +53,15 @@ describe('OrderListComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(OrderListComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
   afterEach(() => {
     fixture.destroy();
     TestBed.resetTestingModule();
   });
 
   it('should create', () => {
+    fixture = TestBed.createComponent(OrderListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     expect(component).toBeTruthy();
   });
 
@@ -163,6 +160,9 @@ describe('OrderListComponent', () => {
       stateService.selectedProject$ = of({ id: '1', name: 'test-project' } as ProjectResponse);
       spyOn(ordersFcade, 'loadOrdersByProjectId');
 
+      fixture = TestBed.createComponent(OrderListComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
       component.ngOnInit();
 
       expect(ordersFcade.loadOrdersByProjectId).toHaveBeenCalledWith('1');

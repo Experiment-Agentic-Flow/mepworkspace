@@ -1009,6 +1009,7 @@
         "noAlternate": "No WBS Hierarchy Chosen As Alternate",
         "selectedAlternateWbs": "WBS Hierarchy: ",
         "estimateLevel": "Estimate Level",
+        "baseEstimateName": "Base Estimate",
         "systemLevel": "System Level",
         "createPanelTitle": "Define Alternates WBS Hierarchy",
         "changeTableButton": "Change Table",
@@ -1803,5 +1804,12 @@
       "nextButton": "Next",
       "cancelButton": "Cancel"
     }
+  },
+  "labeqdbs": {
+    "title": "Labor Databases",
+    "name": "Name",
+    "lastModified": "Last Modified",
+    "addButton":"Create",
+    "namePlaceHolder": "Enter a labor database name"
   }
 }

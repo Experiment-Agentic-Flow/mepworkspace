@@ -260,7 +260,6 @@ export class ContentBrowserEffects {
       ofType(contentBrowserActions.changeFilterPropertiesForDirectRouting),
       withLatestFrom(this.contentBrowserFacade.filterCategories$),
       switchMap(async ([action, filterCategories]) => {
-        const filters = filterCategories;
         const disciplinesAndManufacturersRequest: Promise<SearchFilterCategory[]> = filterCategories.length
           ? Promise.resolve(filterCategories)
           : this.contentDataService.getInitialData();
@@ -273,7 +272,7 @@ export class ContentBrowserEffects {
         const componentGroupHeadingsList = [manufacturerOrDisciplineHeading, manufacturerOrDiscipline];
         const existingComponentGroups = filterCategories
           .find((item) => item.filterHeading === manufacturerOrDisciplineHeading)
-          .children.find((item) => item.filterHeading === manufacturerOrDiscipline).children;
+          ?.children.find((item) => item.filterHeading === manufacturerOrDiscipline).children;
         const componentGroupsRequest = existingComponentGroups?.length
           ? Promise.resolve(existingComponentGroups)
           : this.contentDataService.getManufacturerOrDisciplineFilteredList(componentGroupHeadingsList);

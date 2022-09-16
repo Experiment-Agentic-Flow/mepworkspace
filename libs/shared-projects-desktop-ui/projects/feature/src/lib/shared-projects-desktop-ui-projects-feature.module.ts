@@ -12,7 +12,6 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxTooltipModule } from 'devextreme-angular';
 
-import { ManageProcurementProjectAddressComponent } from './components/manage-procurement-project-address/manage-procurement-project-address.component';
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectsComponent } from './containers/projects/list/projects.component';
 import { ProjectsResolverService } from './services/projects-resolver.service';
@@ -48,7 +47,6 @@ export const projectRoutes: Route[] = [
   declarations: [
     ProjectsComponent,
     ManageProcurementProjectComponent,
-    ManageProcurementProjectAddressComponent,
   ],
   providers: [
     {
