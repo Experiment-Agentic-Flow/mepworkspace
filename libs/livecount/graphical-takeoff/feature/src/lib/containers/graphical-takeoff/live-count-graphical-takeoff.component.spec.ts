@@ -77,6 +77,14 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       expect(annotationsFacade.saveAnnotationGroupsByAction).toHaveBeenCalledWith([updateGroup]);
     });
 
+    it('should call annotationsFacade.cancelRun when the callback is cancelRunCallBack', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'cancelRun');
+      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: {} });
+
+      expect(annotationsFacade.cancelRun).toHaveBeenCalled();
+    });
+
     it('should not call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveAnnotationGroupsCallBack and data does not contain groups to save', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'saveAnnotationGroupsByAction');

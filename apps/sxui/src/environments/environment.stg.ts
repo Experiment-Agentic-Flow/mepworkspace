@@ -37,4 +37,9 @@ export const environment: IEnvironment = {
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
   type: 'stg',
+  mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
+  requestSupplierFromAddress: 'noreply@trimble.com',
+  requestSupplierFromName: 'Trade Service',
+  requestSupplierToAddress: 'suppliertoaddress_stg@mailinator.com',
+  requestSupplierToName: 'Supplier To Name',
 };
