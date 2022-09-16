@@ -13,9 +13,9 @@ describe('Service: OrdersStateService', () => {
       selectedProject$: EMPTY
     });
 
-    const licenseFacadeStub = MockService(LicenseFacade, {
-      featureFlagData$:EMPTY,
-    })
+    const licenseFacadeStub = <any> {
+      featureFlagData$: of({SX_DEV_SendERP:true}),
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -24,6 +24,7 @@ describe('Service: OrdersStateService', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
        ]
     });
+    // ordersStateService = TestBed.inject(OrdersStateService);
   });
 
   it('should be created', () => {
@@ -56,5 +57,18 @@ describe('Service: OrdersStateService', () => {
       subject.selectedProject$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(null);
     });
+  });
+
+  describe('isSendToERPEnabled$', () => {
+    it('isSendToERPEnabled$ should return whether the current user has the SX_DEV_SendERP feature flag', () => {
+     const ordersStateService = TestBed.inject(OrdersStateService);
+      const licenseFacadeStub = TestBed.inject(LicenseFacade);
+      licenseFacadeStub.featureFlagData$ =  of(<any>{SX_DEV_SendERP: true});
+      ordersStateService.isSendToERPEnabled$.subscribe((data)=>{
+        expect(data).toBeTruthy();
+      })
+
+    });
+
   });
 });
