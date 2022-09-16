@@ -100,7 +100,6 @@ export const environment = {
       ads: '6228465f-4435-4f52-881e-82b3fefaab15',
       itemSearch: '812cce71-0ecc-4ae6-93dd-69d66957e563',
       downloads: '320285c3-cd08-4c58-a77a-82484efd8b34',
-      marketShare: '174b70f5-2f5f-4d36-9740-694621fd1a60',
       estimates: 'dad82167-2939-4c57-9018-19fb3d9e4c73',
       quotes: '505bc6fb-393c-46e0-969e-5e74b08df6c8',
       projectInsights: '118264c2-34da-4078-9ee1-4a9292de07a4',

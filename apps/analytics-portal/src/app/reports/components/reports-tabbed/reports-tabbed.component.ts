@@ -190,10 +190,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
       this.reportTabs = this.reportTabs.concat(
       [
         {
-          title: 'Market Share', name: 'marketShare', disabled: false, report: null, element: null,
-          tooltip: 'How you are benchmarking against your competitors'
-        },
-        {
           title: 'Estimates', name: 'estimates', disabled: false, report: null, element: null,
           tooltip: 'Where your Customers are using your items prior to winning the job'
         },
@@ -215,10 +211,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
     else{
       this.reportTabs = this.reportTabs.concat(
         [
-          {
-            title: 'Market Share', name: 'marketShare', disabled: true, report: null, element: null,
-            tooltip: 'Requires Premium'
-          },
           {
             title: 'Estimates', name: 'estimates', disabled: true, report: null, element: null,
             tooltip: 'Requires Premium'
