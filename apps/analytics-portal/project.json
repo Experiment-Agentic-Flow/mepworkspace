@@ -193,7 +193,8 @@
           "apps/analytics-portal/src/testing/mocks/mock-string.service.ts",
           "apps/analytics-portal/src/testing/mocks/mock-subscription.service.ts",
           "apps/analytics-portal/src/testing/mocks/mock-user.service.ts",
-          "apps/analytics-portal/src/testing/mocks/mock-version.service.ts"
+          "apps/analytics-portal/src/testing/mocks/mock-version.service.ts",
+          "apps/analytics-portal/src/testing/mocks/mock-life-cycle.service.ts"
         ],
         "assets": ["apps/analytics-portal/src/favicon.ico", "apps/analytics-portal/src/assets"],
         "styles": [
@@ -203,7 +204,10 @@
         ],
         "fileReplacements": []
       },
-      "outputs": ["testreports/analytics-portal"]
+      "outputs": ["testreports/analytics-portal"],
+      "stylePreprocessorOptions": {
+        "includePaths": "apps/analytics-portal"
+      }
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",

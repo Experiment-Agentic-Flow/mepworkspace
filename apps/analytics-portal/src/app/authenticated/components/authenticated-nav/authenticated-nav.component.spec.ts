@@ -1,6 +1,6 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
-import { BsModalService } from 'ngx-bootstrap/modal';
 import { CustomerService } from '../../../../../src/app/services/customer.service';
 import { StateService } from '../../../../../src/app/services/state.service';
 import { MockCustomerService } from '../../../../../src/testing/mocks/mock-customer.service';
@@ -16,10 +16,10 @@ describe('AuthenticatedNavComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [AuthenticatedNavComponent],
       providers: [
-        BsModalService,
-        {provide: StateService, useClass: MockStateService},
+        { provide: StateService, useClass: MockStateService },
         { provide: CustomerService, useClass: MockCustomerService}
-      ]
+      ],
+      schemas: [NO_ERRORS_SCHEMA]
     });
   });
 

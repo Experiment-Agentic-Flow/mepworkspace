@@ -2,6 +2,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
+import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { ReportsService } from '../../../../../src/app/services/reports.service';
 import { StateService } from '../../../../../src/app/services/state.service';
 import { UserService } from '../../../../../src/app/services/user.service';
@@ -11,6 +13,7 @@ import { MockUserService } from '../../../../../src/testing/mocks/mock-user.serv
 import { MockFactory } from '../../../../testing/mock-factory';
 import { CustomerRole } from '../../../models/customer-role';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
+import { ModalService } from '../../../services/modal.service';
 
 
 import { HomeManufacturerComponent } from './home-manufacturer.component';
@@ -26,9 +29,14 @@ describe('HomeManufacturerComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useClass: MockStateService },
-        { provide: UserService, useClass: MockUserService }
+        { provide: UserService, useClass: MockUserService },
+        { provide: ModalService, useClass: MockModalService}
       ],
-      imports: [OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
+      imports: [
+        OAuthModule.forRoot(),
+        HttpClientTestingModule,
+        RouterModule.forRoot([]),
+        TooltipModule]
     })
     .compileComponents();
   });
