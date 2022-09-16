@@ -14,7 +14,7 @@ describe('Service: OrdersStateService', () => {
     });
 
     const licenseFacadeStub = MockService(LicenseFacade, {
-      featureSyncToERP: EMPTY,
+      featureFlagData$:EMPTY,
     })
 
     TestBed.configureTestingModule({
