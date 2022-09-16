@@ -3,11 +3,11 @@ import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Menu } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from '../menu/menu-definition';
-import { CompanySettingsService } from '@hcworkspace/application-settings';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { environment } from '../../environments/environment';
+import { ApplicationSettingsService } from 'libs/shared/application-settings/data-access/src/lib/services/application-settings.service';
 
 @Injectable({ providedIn: 'root' })
 export class MyDistributorsMenuService {
@@ -16,11 +16,11 @@ export class MyDistributorsMenuService {
   constructor(
     private menuDefinition: MenuDefinition,
     private licenseFacade: LicenseFacade,
-    private companySettingsService: CompanySettingsService,
+    private applicationSettingsService: ApplicationSettingsService,
     private customerFacade: CustomerFacade
   ) {
     this.distributorManagement$ = combineLatest([
-      this.companySettingsService.getCompanySettings(),
+      this.applicationSettingsService.getApplicationSettings(),
       this.licenseFacade.featureDistributorManagement$,
       this.customerFacade.sku$,
     ]).pipe(

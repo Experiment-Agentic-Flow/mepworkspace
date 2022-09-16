@@ -4,11 +4,12 @@
   box-sizing: border-box;
   background-color: white;
   height: 100%;
-  #order-list-grid-container {
-    height: 100%;
-  }
 }
 
 :host ::ng-deep #order-list-container mep-grid .dx-sort {
   display: none !important;
+}
+
+:host ::ng-deep mep-chip .colored-chip {
+  padding: 10px 16px;
 }

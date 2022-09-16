@@ -24,4 +24,13 @@ describe('TakeoffOrchestrator Actions', () => {
       '[TakeoffOrchestrator] Takeoff Error'
     );
   });
+
+  it('should return saveTakeoff action', () => {
+    expect(
+      TakeoffOrchestratorActions.saveTakeoff({
+        annotationGroup: {} as any,
+        lineItems: [{} as any],
+      }).type
+    ).toBe('[TakeoffOrchestrator] Save Takeoff');
+  });
 });

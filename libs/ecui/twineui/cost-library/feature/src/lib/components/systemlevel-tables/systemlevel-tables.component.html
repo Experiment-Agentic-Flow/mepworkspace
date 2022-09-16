@@ -16,6 +16,23 @@
     </div>
   </div>
 
+  <!-- TODO: Make a "system tables card" component when we decide how system table cards should look, 
+             starting with this card below, similar to a cost library card, which is not its own component 
+             either, but could use the system table card if they are similiar enough -->
+  <div *ngIf="featureRateTablesAndCrews" id="system-level-table-labor-databases" class="cost-library-card mr-3 ml-4 mb-4" style="height: 200px">
+    <div id="cost-library-card-default-image" class="cost-library-card-image" (click)="clickLaborDatabases()"
+      (keyup)="onKeyUpLaborDatabases($event)" tabindex="0">
+      <i class="ticons ticons-hard_hat"></i>
+    </div>
+    <div id="labor-databases-container-info" class="cost-library-card-container">
+      <div id="labor-databases-card-info" class="system-table-info">
+        <div id="labor-databases-card-name" class="cost-library-name useEllipses" data-placement="top">
+          <span>{{ 'Labor Rates & Crews' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="row ml-0 d-flex align-items-center" style="background-color: #F9F9FB; height: 50px; cursor: default">
     <div id="name" class="col-4" style="padding-left: 55px; font-size: 14px; font-weight: 600;" data-toggle="tooltip"
       data-placement="top" title="{{tl('name')}}">{{tl('name')}}</div>

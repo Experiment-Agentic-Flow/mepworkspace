@@ -1,9 +1,10 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature } from '@hcworkspace/shared/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
   envType: string;
+  applicationHome: string;
   applicationId: string;
   readonly production: boolean;
   tpaasUrl: string;
@@ -98,6 +99,7 @@ interface IEnvironmentFeatures {
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
   envType = null;
+  applicationHome = null;
   applicationId = null;
   production = null;
   tpaasUrl = null;

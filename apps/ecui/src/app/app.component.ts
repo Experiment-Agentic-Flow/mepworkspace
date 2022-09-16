@@ -1,26 +1,24 @@
-import { Component, OnInit } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { AppState } from './+state/app.reducer';
-import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
-import { NavigationEnd, Router } from '@angular/router';
-import { Subject } from 'rxjs';
-import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import * as LogRocket from 'logrocket';
-import { watch } from 'rxjs-watcher';
-import { TranslocoService } from '@ngneat/transloco';
 import { Location } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/estimates/feature';
-import { ModalUrlService } from '@hcworkspace/ecui/utils-common';
-import { FormatParse } from '@hcworkspace/ecui/utils-common';
-import { BnNgIdleService } from 'bn-ng-idle';
-import { UtilityService } from './services/Utility.Service';
-import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { FormatParse, ModalUrlService } from '@hcworkspace/ecui/utils-common';
+import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
+import { BnNgIdleService } from 'bn-ng-idle';
+import { Subject } from 'rxjs';
+import { watch } from 'rxjs-watcher';
+import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
+import { UtilityService } from './services/Utility.Service';
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
@@ -40,6 +38,7 @@ export class AppComponent implements OnInit {
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
   //customerError$ = this.customerFacade.error$;
+  isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   isSignOut = false;
 
   estimateURL: string;
@@ -47,6 +46,7 @@ export class AppComponent implements OnInit {
   drawingsURL: string;
   graphicalTakeoffURL: string;
   settingsURL: string;
+  eulaURL: string;
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
@@ -96,10 +96,15 @@ export class AppComponent implements OnInit {
     this.drawingsURL = '/drawings';
     this.graphicalTakeoffURL = '/graphical-takeoff';
     this.settingsURL = '/settings';
+    this.eulaURL = '/eula';
+
+    // Set default
+    this.navigationFacade.setIsSidebarShown(false);
 
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
+      this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
       this.showEstimateHeader(undefined);
     });
     //this.idleTimeout = this.credentialsService.setIdleTimeoutMinutes;
@@ -112,6 +117,11 @@ export class AppComponent implements OnInit {
       // });
     }
     this.removeApstrinic();
+
+    this.mepAuthenticateFacade.sessionAcquired$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((status)=> this.navigationFacade.setIsSidebarShown(status));
+
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
         takeWhile(() => this.alive),
@@ -252,6 +262,13 @@ export class AppComponent implements OnInit {
     });
   }
 
+  isSidebarShow(event: NavigationEnd): boolean {
+    if (event.url === this.settingsURL || event.url === this.eulaURL) {
+      return false;
+    }
+    return true;
+  }
+
   showEstimateHeader(estimate: Estimate) {
     if (estimate && this.router.url.includes(estimate.id)) {
       // && !this.router.url.includes('addons')) {
@@ -333,6 +350,14 @@ export class AppComponent implements OnInit {
         selected: false,
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-takeoff',
+      },
+      {
+        text: this.translation.translate('settings'),
+        link: this.settingsURL,
+        icon: 'settings',
+        selected: false,
+        featureName: 'Twine_2DTO',
+        id: 'left-nav-menu-item-settings',
       },
     ]
   }

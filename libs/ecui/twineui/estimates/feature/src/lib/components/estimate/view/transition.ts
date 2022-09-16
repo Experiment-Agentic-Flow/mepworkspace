@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from "@angular/core";
 import { DisplayCategory, RepositoryById } from "@hcworkspace/ecui/utils-common";
-import { ViewState, ViewTableRowsChangedReason, EstimateItemNotifier, UndoRedoStack, WbsItemNotifier, ViewInfo } from "@hcworkspace/ecui/ui-common";
+import { ViewState, ViewTableRowsChangedReason, EstimateItemNotifier, UndoRedoStack, WbsItemNotifier, ViewInfo, AddSubtractZero } from "@hcworkspace/ecui/ui-common";
 import { WbsDto as WbsItemDto, WbsService } from "@hcworkspace/ecui/work-breakdown-structures/data-access";
 import { WbsTypeDto, WbsTypeClients } from "@hcworkspace/ecui/work-breakdown-structures/data-access";
 //import { CostType, CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
@@ -32,6 +32,10 @@ import { TotalsPageItemDto } from "../../../data/totalspageitemdto";
 import { CostType } from "../../../data/CostType";
 import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { WbsEstimateIntersectDto } from "libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect";
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
+import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
+import { EstimatingEntity } from "../../../data/TwineRec";
+import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed
@@ -52,6 +56,7 @@ export class Transition {
     private _mepEstimateDto: MEPEstimateDto;
     private wbsTypeDtos: WbsTypeDto[];
     private costTypeDtos: CostTypeDto[];
+    private keyQuantityTypeDtos: KeyQuantityTypeDto[];
     private wbsItemDtos: WbsItemDto[];
     private wbsEstimateIntersectDtos: WbsEstimateIntersectDto[];
     private translationLanguageChanged: TranslationLanguageChanged;
@@ -86,6 +91,7 @@ export class Transition {
         this.estimateViewRecManager.viewGroupRecFactory = EstimateItemGroupRow.factory;
         this.estimateViewRecManager.orderOverride = EstimateItem.orderOverride;
         this.estimateViewRecManager.viewGroupRecTotalsComplete = EstimateItemGroupRow.totalsComplete;
+        this.estimateViewRecManager.viewGroupRecAddSubtractZero = (toRec: EstimatingEntity, fromRec: EstimatingEntity, mode: AddSubtractZero) => this.addSubtractZeroTotals(toRec, fromRec, mode);
         this.estimateViewRecManager.viewRowCreate = EstimateItem.viewRowCreate;
         this.setupProdUnit();
 
@@ -194,6 +200,7 @@ export class Transition {
         this.estimateDataSourceParts.totalsPageItems = undefined;
         this.estimateDataSourceParts.wbsItems = undefined;
         this.estimateDataSourceParts.wbsEstimateIntersectDtos = undefined;
+        this.estimateDataSourceParts.keyQuantityTypes = undefined;
         this.estimateDataSourceParts.costTypes = undefined;
         this.estimateDataSourceParts.systemWbsTypes = undefined;
     }
@@ -347,6 +354,7 @@ export class Transition {
             this.estimate.totalsPageItems && this.estimate.totalsPageItems.length &&
             this.wbsItemDtos &&
             this.costTypeDtos &&
+            this.keyQuantityTypeDtos &&
             this.wbsTypeDtos &&
             this.wbsEstimateIntersectDtos) {
             this.estimateDataIsReady();
@@ -368,6 +376,7 @@ export class Transition {
             this.viewState.clearGridRows();
 
             this.estimateDataSourceParts.costTypes = this.getCostTypes(estimate);
+            this.estimateDataSourceParts.keyQuantityTypes = this.getKeyQuantityTypes(estimate);
             this.estimateDataSourceParts.wbsTypes = this.getWbsTypes(estimate);
             this.estimateDataSourceParts.wbsItems = this.getWbsItems(estimate);
             this.estimateDataSourceParts.totalsPageItems = estimate.totalsPageItems.getAll();
@@ -663,6 +672,15 @@ export class Transition {
         this.estimatePartAdded();
     }
 
+    setKeyQuantityTypes(keyQuantityDtos: KeyQuantityTypeDto[]) {
+      this.keyQuantityTypeDtos = keyQuantityDtos;
+      this.estimatePartAdded();
+    }
+
+    getKeyQuantityTypes(estimate: Estimate): KeyQuantityType[] {
+      return this.keyQuantityTypeDtos.map(dto => KeyQuantityType.fromDto(dto));
+    }
+
     setCostTypes(costTypeDtos: CostTypeDto[]) {
         this.costTypeDtos = costTypeDtos;
         this.estimatePartAdded();
@@ -692,7 +710,7 @@ export class Transition {
         const wbsLabel = this.wbsDisplayCategoryLabel ?? "Work Breakdown Structures";
  
         if (typeId === TypeId.EstimateItem) {
-            cats = EstimateItem.categorizeEstimateItemFields(this.allEstimateItemFields, this.costTypeDtos, wbsLabel);
+            cats = EstimateItem.categorizeEstimateItemFields(this.estimate, this.allEstimateItemFields, this.costTypeDtos, wbsLabel);
             this.estimateItemDisplayCategories.clear();
             cats.forEach(cat => this.estimateItemDisplayCategories.push(cat));
         } else if (typeId === TypeId.TotalsPageItem) {
@@ -700,9 +718,9 @@ export class Transition {
             this.totalsPageItemDisplayCategories.clear();
             cats.forEach(cat => this.totalsPageItemDisplayCategories.push(cat));
         } else if (typeId === TypeId.WbsItem) {
-          cats = WbsItem.categorizeWbsItemFields(this.allWbsItemFields);
-          this.wbsItemDisplayCategories.clear();
-          cats.forEach(cat => this.wbsItemDisplayCategories.push(cat));
+            cats = WbsItem.categorizeWbsItemFields(this.allWbsItemFields);
+            this.wbsItemDisplayCategories.clear();
+            cats.forEach(cat => this.wbsItemDisplayCategories.push(cat));
         }
 
         return cats;
@@ -720,4 +738,13 @@ export class Transition {
       return cats;
     }
 
-}
+    private addSubtractZeroTotals(toRec: EstimatingEntity, fromRec: EstimatingEntity, mode: AddSubtractZero): void {
+        if (toRec instanceof EstimateItemGroupRow) {
+            const groupItem = toRec as EstimateItemGroupRow;
+            const estimateItemOrUnassigned = fromRec as EstimateItem;
+            let doIt = mode === AddSubtractZero.Zero || estimateItemOrUnassigned instanceof EstimateItem;
+            if (doIt)
+                EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(this.estimate, groupItem, estimateItemOrUnassigned, mode);
+        }
+    }
+}    

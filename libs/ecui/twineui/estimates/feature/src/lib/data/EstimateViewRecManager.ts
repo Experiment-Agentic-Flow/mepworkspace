@@ -9,7 +9,7 @@ import {
   EstimateDataAccess,
   ManageTotalsPageItemComponent,
 } from '@hcworkspace/ecui/estimates/feature';
-import { CssStyleOverride, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
+import { AddSubtractZero, CssStyleOverride, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import {
   ChangeType,
   TrackableChangeUpdate,
@@ -60,6 +60,7 @@ export class EstimateViewRecManager implements ViewRecManager {
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, completed?: (count: number, changeType: ChangeType) => void) => void;
   public viewGroupRecTotalsComplete: (dataItem: object) => void;
+  public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;  
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
 
   public uiContext: { components: { component: object; data: any }[] };
@@ -438,26 +439,31 @@ export class EstimateViewRecManager implements ViewRecManager {
     let saveChanges = true;
     
     if (entity instanceof EstimateItemGroupRow) {
+      saveChanges = false;
+      
       const quantityField = fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted");
       const unitField = fieldName === EstimateItem.nameof("takeoffUnit"); 
-      if (quantityField || unitField) {
+      const keyQuantityTypeField = fieldName === EstimateItem.nameof("keyQuantityType"); 
+      if (quantityField || unitField || keyQuantityTypeField) {
         if (entity.groupType === ViewRecGroupType.GrandTotal) {
           // for now the grandtotal row is a readonly wijmo footer row
         } else if (entity.groupType === ViewRecGroupType.HeadTotal || entity.groupType === ViewRecGroupType.TailTotal) {
           const wbsItem = entity.getSortWbsItem();  
           if (wbsItem) {
+            entity = wbsItem;
             if (quantityField) {
               fieldName = WbsItem.nameof("quantity");
             } else if (unitField) {
               fieldName = WbsItem.nameof("unit");
+            } else if (keyQuantityTypeField) {
+              fieldName = WbsItem.nameof("keyQuantityType");
             }
 
             const oldValue = wbsItem.getFieldValue(fieldName);
             saveChanges = oldValue != newValue;
             if (saveChanges)  {         
               wbsItem.setFieldValue(fieldName, newValue);
-              entity = wbsItem;
-              trackableChangeUpdate = new TrackableChangeUpdate(entity.id, entity.typeId, fieldName);
+              trackableChangeUpdate = new TrackableChangeUpdate(entity.id, wbsItem.id, wbsItem.typeId, fieldName);
               trackableChangeUpdate.changeMethod = changeMethod;
         
               trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
@@ -548,7 +554,7 @@ export class EstimateViewRecManager implements ViewRecManager {
       }
 
       entity.setFieldValue(fieldName, newValue);
-      trackableChangeUpdate = new TrackableChangeUpdate(entity.id, entity.typeId, fieldName);
+      trackableChangeUpdate = new TrackableChangeUpdate(entity.id, entity.id, entity.typeId, fieldName);
       trackableChangeUpdate.changeMethod = changeMethod;
 
       trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
@@ -558,7 +564,7 @@ export class EstimateViewRecManager implements ViewRecManager {
     } else if (entity instanceof WbsItem) {
         const oldValue = entity.getFieldValue(fieldName);
         entity.setFieldValue(fieldName, newValue);
-        trackableChangeUpdate = new TrackableChangeUpdate(entity.id, entity.typeId, fieldName);
+        trackableChangeUpdate = new TrackableChangeUpdate(entity.id, entity.id, entity.typeId, fieldName);
         trackableChangeUpdate.changeMethod = changeMethod;
   
         trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
@@ -824,6 +830,24 @@ export class EstimateViewRecManager implements ViewRecManager {
       );
     } else if (this.uiContextActiveComponent.component instanceof EstimateInfoComponent) {
       this.uiContextActiveComponent.component.setFocusToFieldByFieldName(uc.baseChangeFieldName);
+    } else if (uc.typeIdOfRecord == TypeId.WbsItem) {
+      let wi = estimate.wbsItems.getById(uc.idOfRecord);
+      entity = wi;
+
+      fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(valuesObject);
+      fieldNamesFromChanges.forEach(fieldName => {
+        const value = FieldPath.getValueFromPropertyPath(valuesObject, fieldName);
+        entity.setFieldValue(fieldName, value);
+      });
+
+      if (this.uiContextActiveComponent.component instanceof SpreadsheetComponent) {
+        let selectTofieldName = uc.baseChangeFieldName;
+
+        if (this.viewState.viewRecTypeId === TypeId.EstimateItem && uc.baseChangeFieldName === WbsItem.nameof("quantity"))
+          selectTofieldName = EstimateItem.nameof("takeoffQuantity");
+        
+        this.viewState.setSelectionByRowIdAndFieldName(uc.idOfRow, selectTofieldName);
+      }
     }
 
     if (entity) {
@@ -831,6 +855,7 @@ export class EstimateViewRecManager implements ViewRecManager {
       this.viewState.notifyFieldChanged(entity, entity.typeId, uc.baseChangeFieldName, method);
       
       const tcu = new TrackableChangeUpdate(
+        uc.idOfRow,
         uc.idOfRecord,
         uc.typeIdOfRecord,
         uc.baseChangeFieldName

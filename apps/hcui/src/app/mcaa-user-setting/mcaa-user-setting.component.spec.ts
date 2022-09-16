@@ -1,11 +1,10 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { DistributorIndustry } from '@hcworkspace/shared/content/distributor/management/model';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { cold } from 'jasmine-marbles';
@@ -32,11 +31,12 @@ describe('McaaUserSettingComponent', () => {
         },
         {
           provide: LicenseFacade,
-          useFactory: () => MockService(LicenseFacade, { featureMCAALabor$: EMPTY, featureImproveIndustrySelection$: EMPTY }),
+          useFactory: () =>
+            MockService(LicenseFacade, { featureMCAALabor$: EMPTY, featureImproveIndustrySelection$: EMPTY }),
         },
         {
           provide: ApplicationSettingsFacade,
-          useFactory: () => MockService(ApplicationSettingsFacade, { companySettings$: EMPTY }),
+          useFactory: () => MockService(ApplicationSettingsFacade, { applicationSettings$: EMPTY }),
         },
       ],
     }).compileComponents();
@@ -98,22 +98,100 @@ describe('McaaUserSettingComponent', () => {
   });
 
   [
-    { featureMCAALabor: true, industry: DiscriminatorIndustry.Mechanical, showMcaa: true, featureImproveIndustrySelection:  false, selectedIndustries: null},
-    { featureMCAALabor: true, industry: DiscriminatorIndustry.Electrical, showMcaa: false, featureImproveIndustrySelection:  false, selectedIndustries: null},
-    { featureMCAALabor: false, industry: DiscriminatorIndustry.Mechanical, showMcaa: false, featureImproveIndustrySelection:  false, selectedIndustries: null},
-    { featureMCAALabor: false, industry: DiscriminatorIndustry.Electrical, showMcaa: false, featureImproveIndustrySelection:  false, selectedIndustries: null},
+    {
+      featureMCAALabor: true,
+      industry: DiscriminatorIndustry.Mechanical,
+      showMcaa: true,
+      featureImproveIndustrySelection: false,
+      selectedIndustries: null,
+    },
+    {
+      featureMCAALabor: true,
+      industry: DiscriminatorIndustry.Electrical,
+      showMcaa: false,
+      featureImproveIndustrySelection: false,
+      selectedIndustries: null,
+    },
+    {
+      featureMCAALabor: false,
+      industry: DiscriminatorIndustry.Mechanical,
+      showMcaa: false,
+      featureImproveIndustrySelection: false,
+      selectedIndustries: null,
+    },
+    {
+      featureMCAALabor: false,
+      industry: DiscriminatorIndustry.Electrical,
+      showMcaa: false,
+      featureImproveIndustrySelection: false,
+      selectedIndustries: null,
+    },
 
-    { featureMCAALabor: true, industry: DiscriminatorIndustry.Electrical  , showMcaa: true, featureImproveIndustrySelection:  true, selectedIndustries: [DiscriminatorIndustry.Mechanical]},
-    { featureMCAALabor: true, industry: DiscriminatorIndustry.Mechanical, showMcaa: true, featureImproveIndustrySelection:  true, selectedIndustries: null},
-    { featureMCAALabor: true, industry: DiscriminatorIndustry.Mechanical, showMcaa: true, featureImproveIndustrySelection:  true, selectedIndustries: []},
+    {
+      featureMCAALabor: true,
+      industry: DiscriminatorIndustry.Electrical,
+      showMcaa: true,
+      featureImproveIndustrySelection: true,
+      selectedIndustries: [DiscriminatorIndustry.Mechanical],
+    },
+    {
+      featureMCAALabor: true,
+      industry: DiscriminatorIndustry.Mechanical,
+      showMcaa: true,
+      featureImproveIndustrySelection: true,
+      selectedIndustries: null,
+    },
+    {
+      featureMCAALabor: true,
+      industry: DiscriminatorIndustry.Mechanical,
+      showMcaa: true,
+      featureImproveIndustrySelection: true,
+      selectedIndustries: [],
+    },
 
-    { featureMCAALabor: true, industry: DiscriminatorIndustry.Mechanical, showMcaa: false, featureImproveIndustrySelection:  true, selectedIndustries: [DiscriminatorIndustry.Electrical]},
-    { featureMCAALabor: false, industry: DiscriminatorIndustry.Mechanical  , showMcaa: false, featureImproveIndustrySelection:  true, selectedIndustries: [DiscriminatorIndustry.Mechanical]},
-    { featureMCAALabor: true, industry: DiscriminatorIndustry.Electrical, showMcaa: false, featureImproveIndustrySelection:  true, selectedIndustries: null},
-    { featureMCAALabor: true, industry: DiscriminatorIndustry.Electrical, showMcaa: false, featureImproveIndustrySelection:  true, selectedIndustries: []},
-    { featureMCAALabor: false, industry: DiscriminatorIndustry.Mechanical, showMcaa: false, featureImproveIndustrySelection:  true, selectedIndustries: null},
-    { featureMCAALabor: false, industry: DiscriminatorIndustry.Mechanical, showMcaa: false, featureImproveIndustrySelection:  true, selectedIndustries: []},
-  ].forEach(({ featureMCAALabor, industry, showMcaa,featureImproveIndustrySelection, selectedIndustries }) => {
+    {
+      featureMCAALabor: true,
+      industry: DiscriminatorIndustry.Mechanical,
+      showMcaa: false,
+      featureImproveIndustrySelection: true,
+      selectedIndustries: [DiscriminatorIndustry.Electrical],
+    },
+    {
+      featureMCAALabor: false,
+      industry: DiscriminatorIndustry.Mechanical,
+      showMcaa: false,
+      featureImproveIndustrySelection: true,
+      selectedIndustries: [DiscriminatorIndustry.Mechanical],
+    },
+    {
+      featureMCAALabor: true,
+      industry: DiscriminatorIndustry.Electrical,
+      showMcaa: false,
+      featureImproveIndustrySelection: true,
+      selectedIndustries: null,
+    },
+    {
+      featureMCAALabor: true,
+      industry: DiscriminatorIndustry.Electrical,
+      showMcaa: false,
+      featureImproveIndustrySelection: true,
+      selectedIndustries: [],
+    },
+    {
+      featureMCAALabor: false,
+      industry: DiscriminatorIndustry.Mechanical,
+      showMcaa: false,
+      featureImproveIndustrySelection: true,
+      selectedIndustries: null,
+    },
+    {
+      featureMCAALabor: false,
+      industry: DiscriminatorIndustry.Mechanical,
+      showMcaa: false,
+      featureImproveIndustrySelection: true,
+      selectedIndustries: [],
+    },
+  ].forEach(({ featureMCAALabor, industry, showMcaa, featureImproveIndustrySelection, selectedIndustries }) => {
     it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor} 
       and featureImproveIndustrySelection is ${featureImproveIndustrySelection} and industry is ${industry}
       and selectedIndustries is ${selectedIndustries}`, () => {
@@ -121,7 +199,7 @@ describe('McaaUserSettingComponent', () => {
       licenseFacade.featureMCAALabor$ = cold('a', { a: featureMCAALabor });
       licenseFacade.featureImproveIndustrySelection$ = cold('a', { a: featureImproveIndustrySelection });
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = cold('a', {
+      applicationSettingsFacade.applicationSettings$ = cold('a', {
         a: <any>{ industry: industry, selectedIndustries: selectedIndustries },
       });
 
@@ -134,13 +212,13 @@ describe('McaaUserSettingComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
-    it('should call next on the unsubscribe subject', () => {    
+    it('should call next on the unsubscribe subject', () => {
       const fixture = TestBed.createComponent(McaaUserSettingComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       spyOn(component.unsubscribe, 'next');
       spyOn(component.unsubscribe, 'complete');
-      
+
       component.ngOnDestroy();
 
       expect(component.unsubscribe.next).toHaveBeenCalled();

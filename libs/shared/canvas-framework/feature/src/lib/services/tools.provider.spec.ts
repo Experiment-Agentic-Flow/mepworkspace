@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 import { ToolsProvider } from './tools.provider';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TOOLS } from '@hcworkspace/shared/canvas-framework/util';
-import { COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import {
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/canvas-framework/model';
 import { StateService } from '../application-services/state.service';
 
 describe('ToolsProvider', () => {
@@ -11,13 +14,12 @@ describe('ToolsProvider', () => {
   let stateService: StateService;
 
   beforeEach(() => {
-
     stateService = <any>{
-      selectNextDrawing() { },
-      selectPreviousDrawing() { },
-      selectPreviouslySelectedDrawing() { },
-      selectNextSelectedDrawing() { },
-    }
+      selectNextDrawing() {},
+      selectPreviousDrawing() {},
+      selectPreviouslySelectedDrawing() {},
+      selectNextSelectedDrawing() {},
+    };
     spyOnAllFunctions(stateService);
 
     TestBed.configureTestingModule({
@@ -195,6 +197,13 @@ describe('ToolsProvider', () => {
       const canvasCommand = toolsProvider.nextSelectedDrawing;
       canvasCommand.callback();
       expect(stateService.selectNextSelectedDrawing).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('rename current drawing', () => {
+    it('should define COMMAND.renameCurrentDrawing', () => {
+      const canvasCommand = toolsProvider.renameCurrentDrawing;
+      expect(canvasCommand.command).toEqual(COMMAND.renameCurrentDrawing);
     });
   });
 });

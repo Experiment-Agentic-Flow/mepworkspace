@@ -20,6 +20,7 @@ import {
   KeyboardEventKey,
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
@@ -30,7 +31,7 @@ enum WbsMoreKeys {
 @Component({
   selector: 'twineworkspace-systemlevel-tables',
   templateUrl: './systemlevel-tables.component.html',
-  styleUrls: ['./systemlevel-tables.component.scss'],
+  styleUrls: ['./systemlevel-tables.component.scss', '../cost-libraries/viewcostlibraries/viewcostlibraries.component.scss'],
 })
 export class SystemlevelTablesComponent implements OnInit, OnDestroy {
   // Also used as snackbar id
@@ -125,6 +126,26 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
         },
       ],
     },
+    {
+      type: 'keyQuantityTypes',
+      status: true,
+      name: 'libraries.systemLevelTables.tableName.keyQuantityTypes',
+      translationNeeded: true,
+      elements: [
+        {
+          id: '',
+          name: 'libraries.systemLevelTables.tableName.keyQuantityTypeTable',
+          createdBy: '',
+          lastModified: '',
+          action: 'newPage',
+          route: '/libraries/cost/keyquantitytypetable',
+          isOnline: false,
+          focused: false,
+          translationNeeded: true,
+          isDefault: false,
+        },
+      ],
+    },
   ];
 
   // TODO: TODO: Modify this when these libraries are in scope
@@ -139,6 +160,7 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
   deleteWbsTypeDto: WbsTypeDto;
   loading = false;
   private unsubscribe = new Subject<void>();
+  featureRateTablesAndCrews = false;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -146,8 +168,20 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryService: CostLibraryService,
     private readonly _snackbarService: SnackbarService,
-    private translation: TranslocoService
-  ) {}
+    private translation: TranslocoService,
+    private licenseFacade: LicenseFacade,
+  ) {
+    // do this first
+    if (this.licenseFacade) {
+      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+          if (flagLoaded && data != undefined) {
+            this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
+          }
+        });
+      });
+    }
+  }
 
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe((data) => {
@@ -267,6 +301,11 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
+  }
+
+  clickLaborDatabases() {
+    //alert("Labor Rates and Crews feature is coming soon.");
+    this.router.navigate(['labor/databases']);
   }
 
   loadMoreMenu() {
