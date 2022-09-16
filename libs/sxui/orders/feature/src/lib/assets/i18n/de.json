@@ -23,7 +23,7 @@
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Bestellung per E-Mail an den Lieferanten\" muss eingestellt werden, um eine Bestellung zu senden",
     "disabledButtonTooltipNeedValidOrderDetails": "Zum Absenden einer Bestellung müssen gültige Bestelldaten eingegeben werden ",
     "sendOrderSuccess": "Bestellung erfolgreich per E-Mail verschickt und Details gespeichert",
-    "sendOrderFailure": "Failed to save the order or send email"
+    "sendOrderFailure": "Die Bestellung konnte nicht per E-Mail versendet werden"
   },
   "returnToBOM": "Zurück zur Stückliste",
   "ordering": "Ordering",
