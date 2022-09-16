@@ -11,7 +11,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-
     public GraphicalTakeoffAutoCountHelper(WebDriverManager webDriverManager, WaitHelper waitHelper)
     {
       _webDriverManager = webDriverManager;
@@ -44,7 +43,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       }
 
     }
-
     public void DefineAutoCountSearchAreaWithParameters
       (int[] xyCoords, string searchNameAutoCount, int confidenceSliderValue,
       RotationOption rotationOption, int customRotationEndValue, int customRotationStartValue, int intervalSliderValue)
