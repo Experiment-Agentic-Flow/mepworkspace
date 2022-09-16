@@ -65,7 +65,7 @@ export class ContactSelectComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if(changes.isRequired && !changes.isRequired.firstChange) {
-      this.validateSelectedContacts();
+      //this.validateSelectedContacts();
     }
   }
 
