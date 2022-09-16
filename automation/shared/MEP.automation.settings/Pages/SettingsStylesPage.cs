@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 using MEP.automation.core.Helpers;
->>>>>>> develop
 using MEP.automation.core;
 using OpenQA.Selenium;
 using System.Collections.Generic;

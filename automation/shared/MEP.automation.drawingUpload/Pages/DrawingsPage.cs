@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 using MEP.automation.core.Helpers;
->>>>>>> develop
 using MEP.automation.core;
 using OpenQA.Selenium;
 using System.Collections.Generic;
@@ -10,7 +7,6 @@ using MEP.automation.core.Values;
 using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using MEP.automation.core.Helpers;
 
 namespace MEP.automation.drawingUpload.Pages
 {
