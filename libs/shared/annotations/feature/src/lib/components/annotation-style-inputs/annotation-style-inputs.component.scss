@@ -12,21 +12,21 @@
   }
 }
 
-#pointStylesSelectBox {
-  .point-style-field-container {
-    padding-left: 10px;
-  }
+.point-style-field-container {
+  padding-left: 10px;
+}
 
-  .point-style-container {
+.point-style-container {
+  display: flex;
+  align-content: center;
+  gap: 7px;
+
+  mep-point-style-viewer,
+  canvas,
+  .point-style-field-label,
+  .point-style-item-label {
     display: flex;
-    align-content: center;
-    gap: 7px;
-
-    mep-point-style-viewer,
-    canvas {
-      display: flex;
-      align-items: center;
-    }
+    align-items: center;
   }
 
   .point-style-item-label {
