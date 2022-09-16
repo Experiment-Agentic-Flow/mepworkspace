@@ -1,7 +1,7 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { BsModalRef } from 'ngx-bootstrap/modal';
 import { MockFactory } from '../../../../testing/mock-factory';
 import { MockModalService } from '../../../../testing/mocks/mock-modal.service';
 import { MockReportsService } from '../../../../testing/mocks/mock-reports.service';
@@ -27,7 +27,7 @@ describe('AlertsReportComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ AlertsReportComponent ],
-      providers: [BsModalService,
+      providers: [
         { provide: ModalService, useClass: MockModalService },
         { provide: UserService, useClass: MockUserService },
         { provide: StateService, useClass: MockStateService },
