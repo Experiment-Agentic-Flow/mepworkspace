@@ -1,13 +1,9 @@
-<<<<<<< HEAD
-=======
 using MEP.automation.core.Helpers;
->>>>>>> develop
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using TechTalk.SpecFlow;
 using Shouldly;
-using MEP.automation.core.Helpers;
 
 namespace liveCount_e2e.Steps.DrawingsPageSteps
 {
