@@ -47,6 +47,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         isDevAddTakeoffSagaEnabled$: of(false),
         currentAnnotation$: of(),
         splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
+        saveTakeoff() {},
       });
       const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
         isLineItemDescriptionUniqueError$: EMPTY,
@@ -56,7 +57,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
         get isAutoFittingsToggled$() {
           return of(false);
         },
-        saveTakeoff() {},
         retryStateForSagaTakeoff() {},
       });
       const takeoffWbsBuilderServiceStub = MockProvider(TakeoffWbsBuilderService, {
@@ -1098,9 +1098,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
   });
 
   it('should call saveTakeoff if isDevAddTakeoffSagaEnabled is true, the current line item has annotations and generateAutomaticFittings is false', () => {
-    const facade = TestBed.inject(EstimateTakeoffFacade);
-    facade.saveTakeoff = jasmine.createSpy('saveTakeoff');
-
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isDevAddTakeoffSagaEnabled$ = of(true);
     const annotation = {
@@ -1113,6 +1110,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       },
     } as AnnotationGroup;
     stateService.currentAnnotation$ = of(annotation);
+    stateService.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
     const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
     const component = fixture.componentInstance;
@@ -1151,8 +1149,8 @@ describe('TakeoffCreateCustomItemComponent', () => {
     const commitButton = fixture.debugElement.query(By.css('#submitButton'));
     commitButton.nativeElement.click(new Event('click'));
 
-    expect(facade.saveTakeoff).toHaveBeenCalledTimes(1);
-    expect(facade.saveTakeoff).toHaveBeenCalledWith(
+    expect(stateService.saveTakeoff).toHaveBeenCalledTimes(1);
+    expect(stateService.saveTakeoff).toHaveBeenCalledWith(
       [
         jasmine.objectContaining({
           catalog: Catalog.Custom,
@@ -1360,9 +1358,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
   });
 
   it('should set the userId and userName on currentAnnotation if isDevAddTakeoffSagaEnabled is true and the current line item has annotations', () => {
-    const facade = TestBed.inject(EstimateTakeoffFacade);
-    facade.saveTakeoff = jasmine.createSpy('saveTakeoff');
-
     const annotation = {
       drawingId: 'drawingId',
       estimateId: 'estimateId',
@@ -1376,6 +1371,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     const userName = 'test user';
     stateService.userId$ = of(userId);
     stateService.userName$ = of(userName);
+    stateService.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
     const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
     const component = fixture.componentInstance;
@@ -1422,7 +1418,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       },
     };
 
-    expect(facade.saveTakeoff).toHaveBeenCalledWith(
+    expect(stateService.saveTakeoff).toHaveBeenCalledWith(
       [
         jasmine.objectContaining({
           catalog: Catalog.Custom,
@@ -1450,9 +1446,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
   });
 
   it('should not set the userId and userName on currentAnnotation if are already set', () => {
-    const facade = TestBed.inject(EstimateTakeoffFacade);
-    facade.saveTakeoff = jasmine.createSpy('saveTakeoff');
-
     const annotation = {
       drawingId: 'drawingId',
       estimateId: 'estimateId',
@@ -1468,6 +1461,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     stateService.currentAnnotation$ = of(annotation);
     stateService.userId$ = of('221112');
     stateService.userName$ = of('test user 2');
+    stateService.saveTakeoff = jasmine.createSpy('saveTakeoff');
 
     const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
     const component = fixture.componentInstance;
@@ -1514,7 +1508,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       },
     };
 
-    expect(facade.saveTakeoff).toHaveBeenCalledWith(
+    expect(stateService.saveTakeoff).toHaveBeenCalledWith(
       [
         jasmine.objectContaining({
           catalog: Catalog.Custom,

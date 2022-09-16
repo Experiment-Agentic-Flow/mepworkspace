@@ -60,6 +60,13 @@
       <input type="text" class="theme-input" placeholder="" formControlName="pointLabel" maxlength="26" />
     </div>
   </div>
+  <div class="properties-container" *ngIf="canApplyLinePattern$ | async">
+    <div class="form-group">
+      <label class="theme-input-label">{{ t('linePattern') }}</label>
+      <dx-select-box [items]="linePatterns" formControlName="linePattern" displayExpr="label" valueExpr="name">
+      </dx-select-box>
+    </div>
+  </div>
   <div class="properties-container" *ngIf="canApplyStrokeWidth$ | async">
     <div class="form-group">
       <label class="theme-input-label theme-input-required-asterisk">{{ t('strokeWidth') }}</label>
@@ -88,13 +95,7 @@
   <div class="properties-container" *ngIf="canApplyTransparency$ | async">
     <div class="form-group">
       <label class="theme-input-label">{{ t('transparency') }}</label>
-      <input
-        type="range"
-        class="theme-input p-0"
-        formControlName="transparency"
-        min="0"
-        max="80"
-      />
+      <input type="range" class="theme-input p-0" formControlName="transparency" min="0" max="80" />
     </div>
     <div class="label-font">{{ this.formControls.transparency.value }}%</div>
   </div>

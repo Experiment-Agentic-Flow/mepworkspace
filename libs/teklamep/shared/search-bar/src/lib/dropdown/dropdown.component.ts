@@ -39,6 +39,7 @@ export class DropdownComponent implements OnInit {
    */
   resetValue() {
     this.textValue = this.searchFilter.placeholder;
+    this.selectedOption.emit({ ...this.searchFilter, selectedValue: undefined });
     if (this.toggleShow) {
       this.toggleShowOptions(false);
     }
