@@ -8,23 +8,23 @@ import * as cloneDeep from 'lodash/cloneDeep';
 import {
   CostLibrariesFacade,
   AssembliesFacade,
-} from '@hcworkspace/ecui/cost-library/data-access';
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   ItemDto,
   CostLibraryService,
   CostLibraryDto,
   CostCenterDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { WbsTypeClients, WbsTypeDto, WbsDto, WbsType, WbsHierarchy, Wbs } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { WbsTypeClients, WbsTypeDto, WbsDto, WbsType, WbsHierarchy, Wbs } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsAttribute } from './attributes/models/wbs-attribute';
 //TODO: import should be start with '@hcworkspace/ecui/'
-import { WbsTypeService } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service';
-import { WbsService } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service';
-import { BrowserListItem } from '@hcworkspace/ecui/estimates/data-access';
+import { WbsTypeService } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service';
+import { WbsService } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service';
+import { BrowserListItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
   AddEstimateTakeoffItem,
   BrowserListWbsItem,
-} from '@hcworkspace/ecui/estimates/data-access';
+} from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ChangeType, FieldPath, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import {
   TextInputLogic,
@@ -43,7 +43,7 @@ import { AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeDto, CosttypeService, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, WbsHierarchyNotifier, WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
-import { CostLibrary } from "libs/ecui/twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer";
+import { CostLibrary } from "libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer";
 import { UserAppSettingManager } from "../user-appsettings/user-appsettings-manager";
 import { UserDataModelValue } from "../models/user-app-data-model";
 

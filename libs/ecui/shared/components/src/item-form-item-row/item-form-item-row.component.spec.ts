@@ -18,12 +18,12 @@ import {
   ItemUpdate
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 
-import { Wbs, WbsHierarchy, WbsType } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { Wbs, WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import {
   CostLibraryConfig
-} from '@hcworkspace/ecui/cost-library/data-access';
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   MockCostLibraryItemService,
   CostLibraryItemService,
@@ -36,8 +36,8 @@ import {
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Observable, of, throwError } from 'rxjs';
-import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from '@hcworkspace/ecui/estimates/feature';
-import { WbsItem } from '@hcworkspace/ecui/estimates/feature';
+import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
+import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, TextInputRules } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';

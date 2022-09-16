@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { StoreModule } from '@ngrx/store';
 import { ChangeDetectorRef, ElementRef } from '@angular/core';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/estimates/data-access';
+import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UiCommonModule } from '../../../../../ui-common/src/lib/ui-common.module';
 import { TextInputLogic } from '../../../../../ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { TextInputComponent } from '../../../../../ui-common/src/lib/components/textinput/textinput.component';
