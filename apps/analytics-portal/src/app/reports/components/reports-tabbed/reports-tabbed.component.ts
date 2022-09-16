@@ -198,10 +198,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
           tooltip: 'Where your Customers are quoting your content to your Distributors'
         },
         {
-          title: 'Project Insights', name: 'projectInsights', disabled: false, report: null, element: null,
-          tooltip: 'Where your Customers are quoting your content to your Distributors'
-        },
-        {
           title: 'Models', name: 'models', disabled: false, report: null, element: null,
           tooltip: 'Where your Customers are using your content when creating 3D models'
         }
@@ -217,10 +213,6 @@ export class ReportsTabbedComponent implements OnInit, OnDestroy, AfterViewInit 
           },
           {
             title: 'Quotes', name: 'quotes', disabled: true, report: null, element: null,
-            tooltip: 'Requires Premium'
-          },
-          {
-            title: 'Project Insights', name: 'projectInsights', disabled: true, report: null, element: null,
             tooltip: 'Requires Premium'
           },
           {
