@@ -10,6 +10,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { Router } from '@angular/router';
 import { AssembliesFacade } from './assemblies.facade';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class AssembliesEffects {
@@ -21,7 +22,8 @@ export class AssembliesEffects {
     private assembliesService: AssembliesService,
     private assembliesFacade: AssembliesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private router: Router
+    private router: Router,
+    private stateService: StateService
   ) {}
 
   loadFolders$ = createEffect(() =>
@@ -208,6 +210,23 @@ export class AssembliesEffects {
               this.translocoService.translate('assemblies.assembliesFoldersTree.successDelete')
             );
             return AssembliesActions.deleteFolderSuccess({ folderId: deletedFolderId });
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesFoldersTree.failureDelete'));
+            return of(AssembliesActions.deleteFolderFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  searchForTopazItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.searchForTopazItems),
+      concatMap((action) => {
+        return this.stateService.getMultipleItemsDetails(action.topazIds).pipe(
+          map((items) => {
+            return AssembliesActions.addTopazItem(null);
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('assemblies.assembliesFoldersTree.failureDelete'));
