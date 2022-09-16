@@ -1,5 +1,5 @@
 import { async, TestBed } from '@angular/core/testing';
-import { SharedProjectsDataAccessModule } from './Shared-projects-data-access.module';
+import { SharedProjectsDataAccessModule } from './shared-projects-data-access.module';
 
 describe('SharedProjectsDataAccessModule', () => {
   beforeEach(async(() => {
