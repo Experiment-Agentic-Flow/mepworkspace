@@ -11,6 +11,7 @@ import { Assembly, AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/asse
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Web3DViewer } from '@technology/web3d';
 import { Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
@@ -112,21 +113,21 @@ describe('AssemblyBuilderComponent', () => {
     expect(component.isAssemblyValid).toBeTruthy();
   });
 
-  describe('addChildToParentViewObject', () => {
+  describe('add3dViewer', () => {
     it('should call appendChild', () => {
-      fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      component = fixture.componentInstance;
+      initComponent();
 
       component.viewerParent = {
         nativeElement: {
           appendChild(obj) { }
         } as any
       } as any;
-      component.viewer = {} as any;
+
+      component.viewer = new Web3DViewer();
 
       let viewerParentSpy = spyOn(component.viewerParent.nativeElement, 'appendChild');
 
-      component.addChildToParentViewObject();
+      component.add3dViewer();
 
       expect(viewerParentSpy).toHaveBeenCalled();
     });
@@ -144,8 +145,6 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
       spyOn(component, 'setupBreadCrumb');
 
-      component.ngOnInit();
-
       expect(component.currentCustomerId).toEqual('12345');
     });
 
@@ -160,8 +159,6 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
       spyOn(component, 'setupBreadCrumb');
 
-      component.ngOnInit();
-
       expect(component.selectedFolderPath).toEqual(expectedAssemblyFolder.path);
     });
 
@@ -171,8 +168,6 @@ describe('AssemblyBuilderComponent', () => {
 
       initComponent();
       component.selectedFolderPath = null;
-
-      component.ngOnInit();
 
       expect(component.breadCrumbs).toBeNull();
     });

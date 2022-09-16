@@ -56,8 +56,7 @@ describe('FolderTreeComponent', () => {
 
   describe('onSelectionChanged', () => {
     it('should call assembliesFacade selectedFolderChanged if is only one row selected', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
 
       const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
@@ -72,13 +71,11 @@ describe('FolderTreeComponent', () => {
     });
 
     it('should not call assembliesFacade selectedFolderChanged if is more than one row selected', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
 
       const assembliesFolders: AssemblyFolder[] = [<any>{ folderName: 'Folder 1' }, <any>{ folderName: 'Folder 2' }];
 
       component.onSelectionChanged(<any>{ selectedRowsData: assembliesFolders });
-      fixture.detectChanges();
 
       expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledTimes(0);
     });
@@ -87,8 +84,7 @@ describe('FolderTreeComponent', () => {
   describe('isRowSelected', () => {
     [null, undefined].forEach((value) =>
       it('should return false when tree component is ${value}', () => {
-        const fixture = TestBed.createComponent(FolderTreeComponent);
-        component = fixture.componentInstance;
+        initializeComponent();
 
         const result = component.isRowSelected('', value);
 
@@ -97,8 +93,7 @@ describe('FolderTreeComponent', () => {
     );
 
     it('should return false when tree component has no selected row key', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
 
       const treeMock = {
         isRowSelected() {
@@ -113,8 +108,7 @@ describe('FolderTreeComponent', () => {
     });
 
     it('should return false when tree component has no selected row key', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
 
       const treeMock = {
         isRowSelected() {
@@ -130,9 +124,7 @@ describe('FolderTreeComponent', () => {
   });
   describe('onRowCollapsed', () => {
     it('should select the parent node when the row is collapsed and selected node is not undefined', fakeAsync(() => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      initializeComponent();
 
       component.treeList = <any>{
         instance: <any>{
@@ -160,7 +152,6 @@ describe('FolderTreeComponent', () => {
 
       component.onRowCollapsed(element);
 
-      fixture.detectChanges();
       flush();
       expect(component.treeList.instance.selectRows).toHaveBeenCalled();
       expect(component.treeList.instance.deselectRows).toHaveBeenCalled();
@@ -168,9 +159,7 @@ describe('FolderTreeComponent', () => {
     }));
 
     it('should not select the parent node when the row is collapsed and selected node is the same  with collapsed node ', fakeAsync(() => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      initializeComponent();
 
       component.treeList = <any>{
         instance: <any>{
@@ -198,7 +187,6 @@ describe('FolderTreeComponent', () => {
 
       component.onRowCollapsed(element);
 
-      fixture.detectChanges();
       flush();
       expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
       expect(component.treeList.instance.deselectRows).not.toHaveBeenCalled();
@@ -206,9 +194,7 @@ describe('FolderTreeComponent', () => {
     }));
 
     it('should not select the parent node when the row is collapsed and collapsed node is not parent ', fakeAsync(() => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      initializeComponent();
 
       component.treeList = <any>{
         instance: <any>{
@@ -236,7 +222,6 @@ describe('FolderTreeComponent', () => {
 
       component.onRowCollapsed(element);
 
-      fixture.detectChanges();
       flush();
       expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
       expect(component.treeList.instance.deselectRows).not.toHaveBeenCalled();
@@ -244,9 +229,7 @@ describe('FolderTreeComponent', () => {
     }));
 
     it('should not select the parent node when the row is collapsed and selected node is undefined', fakeAsync(() => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      initializeComponent();
 
       component.treeList = <any>{
         instance: <any>{
@@ -273,22 +256,19 @@ describe('FolderTreeComponent', () => {
 
       component.onRowCollapsed(element);
 
-      fixture.detectChanges();
       flush();
       expect(component.treeList.instance.selectRows).not.toHaveBeenCalled();
     }));
 
     it('isParentForNode should return true when collapsedId is the same with parentId  ', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
 
       const result = component.isParentForNode('123456789', '123456789');
       expect(result).toBeTruthy();
     });
 
     it('isParentForNode should return true when collapsedId is parent ', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       component.treeList = <any>{
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
@@ -314,8 +294,7 @@ describe('FolderTreeComponent', () => {
     });
 
     it('isParentForNode should return false when collapsedId is not parent ', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       component.treeList = <any>{
         instance: <any>{
           selectRows: jasmine.createSpy('selectRows').and.returnValue('11'),
@@ -342,9 +321,7 @@ describe('FolderTreeComponent', () => {
 
     it('should call assembliesFacade unloadFolders', fakeAsync(() => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      initializeComponent();
 
       component.treeList = <any>{
         instance: <any>{
@@ -372,7 +349,6 @@ describe('FolderTreeComponent', () => {
 
       component.onRowCollapsed(element);
 
-      fixture.detectChanges();
       flush();
 
       expect(assembliesFacade.unloadFolders).toHaveBeenCalledWith('id123');
@@ -380,8 +356,7 @@ describe('FolderTreeComponent', () => {
   });
 
   it('onClosePopup should set isCreateFolderPopUpVisible to false', () => {
-    const fixture = TestBed.createComponent(FolderTreeComponent);
-    component = fixture.componentInstance;
+    initializeComponent();
     component.isCreateFolderPopUpVisible = true;
 
     component.onClosePopup();
@@ -391,8 +366,7 @@ describe('FolderTreeComponent', () => {
 
   it('onRowExpanding should trigger a loadFolders action', () => {
     const assembliesFacade = TestBed.inject(AssembliesFacade);
-    const fixture = TestBed.createComponent(FolderTreeComponent);
-    component = fixture.componentInstance;
+    initializeComponent();
     const testFolderStructure = { id: '567', key: '123' };
 
     component.onRowExpanding(testFolderStructure);
@@ -403,8 +377,7 @@ describe('FolderTreeComponent', () => {
   describe('onFolderAdded', () => {
     it('should set addToState to true if a folder is selected and open', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       const newFolderDataMock = {
         topLevelFolder: false,
         folderName: 'New',
@@ -433,8 +406,7 @@ describe('FolderTreeComponent', () => {
 
     it('should set addToState to false if a folder is selected and closed', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       const newFolderDataMock = {
         topLevelFolder: false,
         folderName: 'New',
@@ -463,8 +435,7 @@ describe('FolderTreeComponent', () => {
 
     it('should let addToState to undefined if a folder is not selected', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       const newFolderDataMock = {
         topLevelFolder: true,
         folderName: 'New',
@@ -479,8 +450,7 @@ describe('FolderTreeComponent', () => {
 
     it('should call createFolder with folder name and empty when creating folder at root level', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       const newFolderDataMock = {
         topLevelFolder: true,
         folderName: 'New',
@@ -495,8 +465,7 @@ describe('FolderTreeComponent', () => {
 
     it('should call createFolder with folder name and selected folder id when creating subfolder', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       const newFolderDataMock = {
         topLevelFolder: false,
         folderName: 'New',
@@ -553,8 +522,7 @@ describe('FolderTreeComponent', () => {
     it('should call translate for add tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
 
       component.setToolbarItems();
 
@@ -569,10 +537,8 @@ describe('FolderTreeComponent', () => {
         folderName: 'Folder',
         hasItems: true,
       };
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       component.selectedFolder.next(mockFolder);
-      fixture.detectChanges();
 
       let result;
       component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
@@ -581,10 +547,8 @@ describe('FolderTreeComponent', () => {
     });
 
     it('should set disabledItem$ to false when folder not selected', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       component.selectedFolder.next(null);
-      fixture.detectChanges();
 
       let result;
       component.toolbarItems[0].disableItem$.subscribe((value) => (result = value));
@@ -602,10 +566,8 @@ describe('FolderTreeComponent', () => {
       };
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       component.selectedFolder.next(mockFolder);
-      fixture.detectChanges();
 
       component.toolbarItems[0].tooltipText$.subscribe();
 
@@ -615,10 +577,8 @@ describe('FolderTreeComponent', () => {
     it('should call translate for delete disabled tooltip text', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       component.selectedFolder.next(null);
-      fixture.detectChanges();
 
       component.toolbarItems[0].tooltipText$.subscribe();
 
@@ -651,8 +611,7 @@ describe('FolderTreeComponent', () => {
     it('should call translate for no data text', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
 
       component.ngOnInit();
 
@@ -661,10 +620,7 @@ describe('FolderTreeComponent', () => {
 
     it('should call loadFolders', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-
-      fixture.detectChanges();
+      initializeComponent();
 
       expect(assembliesFacade.loadFolders).toHaveBeenCalledWith('');
     });
@@ -678,9 +634,23 @@ describe('FolderTreeComponent', () => {
       ] as AssemblyFolder[];
       (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(mockFolders);
 
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      initializeComponent();
+
+      expect(component.assembliesFoldersDataSource).not.toBeNull();
+    });
+
+    it('should call assemblyBuilderService.needToRestoreFolderTreeSelection with false after was set on true', () => {
+      initializeComponent();
+
+      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({ id: '10' } as AssemblyFolder);
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next([{ id: '10' } as AssemblyFolder]);
+      (assemblyBuilderService.restoreFolderTreeSelection$ as Subject<boolean>).next(true);
+
+      expect(assemblyBuilderService.restoreFolderTreeSelection).toHaveBeenCalledWith(false);
+    });
+
+    it('should not call assemblyBuilderService.needToRestoreFolderTreeSelection when needToRestoreAssembliesSelection was set on false', () => {
+      initializeComponent();
 
       expect(component.assembliesFoldersDataSource).not.toBeNull();
     });
@@ -717,8 +687,7 @@ describe('FolderTreeComponent', () => {
     };
     const assembliesFacade = TestBed.inject(AssembliesFacade);
 
-    const fixture = TestBed.createComponent(FolderTreeComponent);
-    component = fixture.componentInstance;
+    initializeComponent();
     component.treeList = <any>{
       instance: <any>{
         deselectAll() {
@@ -738,8 +707,7 @@ describe('FolderTreeComponent', () => {
       const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({
         afterClosed$: of(false),
       });
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       component.deleteSelectedFolder(<any>'123456');
 
       await fixture.whenStable();
@@ -757,8 +725,7 @@ describe('FolderTreeComponent', () => {
       };
       const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
       spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       const deleteSpy = spyOn(component, 'deleteSelectedFolderAction');
 
       component.deleteSelectedFolder(mockFolder);
@@ -777,8 +744,7 @@ describe('FolderTreeComponent', () => {
       };
       const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
       spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      component = fixture.componentInstance;
+      initializeComponent();
       const deleteSpy = spyOn(component, 'deleteSelectedFolderAction');
 
       component.deleteSelectedFolder(mockFolder);
@@ -798,8 +764,7 @@ describe('FolderTreeComponent', () => {
     };
     const assembliesFacade = TestBed.inject(AssembliesFacade);
 
-    const fixture = TestBed.createComponent(FolderTreeComponent);
-    component = fixture.componentInstance;
+    initializeComponent();
     component.treeList = <any>{
       instance: <any>{
         deselectAll() {
@@ -815,8 +780,7 @@ describe('FolderTreeComponent', () => {
 
   describe('onContentReady', () => {
     it('should remove loading spinner when content is ready', () => {
-      const fixture = TestBed.createComponent(FolderTreeComponent);
-      const component = fixture.componentInstance;
+      initializeComponent();
       component.isSpinnerVisible = true;
 
       component.treeList = <any>{

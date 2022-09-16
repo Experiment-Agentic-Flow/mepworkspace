@@ -248,6 +248,17 @@ describe('ManageFolderComponent', () => {
     expect(component.closeManageFolderPopUp.emit).not.toHaveBeenCalledWith(false);
   });
 
+  it('closePopUp function is called if the status is Done', () => {
+    const fixture = TestBed.createComponent(ManageFolderComponent);
+    const component = fixture.componentInstance;
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.saveFolderStatus$ = of(FolderStatusMode.Done)
+    spyOn(component.closeManageFolderPopUp, 'emit');
+
+    component.ngOnInit();
+    expect(component.closeManageFolderPopUp.emit).toHaveBeenCalledWith(false);
+  });
+
   it('invalidFolderName is false when the assembliesFacade.error is null', () => {
     const fixture = TestBed.createComponent(ManageFolderComponent);
     const component = fixture.componentInstance;
