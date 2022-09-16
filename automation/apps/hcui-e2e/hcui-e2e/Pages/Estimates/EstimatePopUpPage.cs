@@ -25,7 +25,7 @@ namespace hcui_e2e.Pages.Estimates
     private By _byEstimatePopupContent = By.Id("estimatePopupContent"); 
 
     //Elements
-    private IWebElement _estimateName => WebDriver.FindElement(By.Id("estimateName"));
+    private IWebElement _estimateName => WebDriver.FindElement(_byEstimateName);
     private IWebElement _estimateId => WebDriver.FindElement(By.Id("estimateId"));
     private IWebElement _bidDateCombobox => WebDriver.FindElement(By.CssSelector(".dx-datebox")).FindElement(By.CssSelector(".dx-texteditor-input-container")).FindElement(By.TagName("input"));
     private IWebElement _statusDropdown => WebDriver.FindElement(By.Id("estimateStatus"));
@@ -41,7 +41,7 @@ namespace hcui_e2e.Pages.Estimates
     private IWebElement _selectProjectDropdown => WebDriver.FindElement(By.Id("estimateProjects"));
     public IWebElement _selectCreateNewProjectOption => WebDriver.FindElement(By.Id("btnCreateNewProjectOption"));
     private IReadOnlyCollection<IWebElement> _projectsOptions => WebDriver.FindElements(By.CssSelector("div[class^='ng-option']"));
-    private IWebElement _estimatePopupContent => WebDriver.FindElement(By.Id("estimatePopupContent"));
+    private IWebElement _estimatePopupContent => WebDriver.FindElement(_byEstimatePopupContent);
 
     //Methods
     public bool IsCreateEstimatePopUpDisplayed()
@@ -125,7 +125,5 @@ namespace hcui_e2e.Pages.Estimates
       ClickSelectProjectDropdown();
       ActionsHelper.Click(_selectCreateNewProjectOption);
     }
-    public void WaitUntilSpinnerIsNotVisible() => ActionsHelper.IsElementInvisible(By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: none;\"]"));
-    public void WaitUntilEstimatePopupIsNotVisible() => ActionsHelper.IsElementInvisible(By.Id("estimatePopupContent"));
   }
 }
