@@ -1,6 +1,6 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { SharedProjectsFeatureModule } from './Shared-projects-feature.module';
+import { SharedProjectsFeatureModule } from './shared-projects-feature.module';
 import { ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { CurdServiceStub } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import {

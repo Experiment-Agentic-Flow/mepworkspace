@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { SharedUnitsFeatureModule } from './Shared-units-feature.module';
+import { SharedUnitsFeatureModule } from './shared-units-feature.module';
 
 describe('SharedUnitsFeatureModule', () => {
   beforeEach(waitForAsync(() => {
