@@ -1,0 +1,19 @@
+.table-row {
+  background-color: white;
+  border-bottom: 1px solid #e2e2e7;
+  padding-left: 8px;
+}
+
+.table-row-selected {
+  background-color: #cfe1ee; /* pale blue */
+  border-bottom: 1px solid #e2e2e7;
+  padding-left: 8px;
+}
+
+.disabledExistingRows {
+  pointer-events: none;
+}
+
+.enabledExistingDiv {
+  pointer-events: all;
+}

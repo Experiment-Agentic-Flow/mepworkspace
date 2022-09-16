@@ -63,15 +63,16 @@ describe('FindCommandExecuter', () => {
   it('should findTextIn', () => {
       let found = executer.findTextIn("hello", "hell", false, false);
       expect(found).toBe(true);
+      
+      // moved to FieldUtils spec file
+      // found = executer.findTextIn("hello", "hell", false, true);
+      // expect(found).toBe(false);
 
-      found = executer.findTextIn("hello", "hell", false, true);
-      expect(found).toBe(false);
+      // found = executer.findTextIn("hell o", "hell", false, true);
+      // expect(found).toBe(true);
 
-      found = executer.findTextIn("hell o", "hell", false, true);
-      expect(found).toBe(true);
-
-      found = executer.findTextIn("hello", "Hell", true, false);
-      expect(found).toBe(false);
+      // found = executer.findTextIn("hello", "Hell", true, false);
+      // expect(found).toBe(false);
 
       //executer.resultSnackbar(false);
       //executer.resultSnackbar(true);
