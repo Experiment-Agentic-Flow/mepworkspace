@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AppComponent } from './app.component';
@@ -14,7 +15,7 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AppComponent],
+      declarations: [LayoutComponent],
       providers: [
         {
           provide: MepAuthenticateFacade,
