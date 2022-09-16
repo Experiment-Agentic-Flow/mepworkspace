@@ -102,7 +102,6 @@ export const environment = {
       downloads: '320285c3-cd08-4c58-a77a-82484efd8b34',
       estimates: 'dad82167-2939-4c57-9018-19fb3d9e4c73',
       quotes: '505bc6fb-393c-46e0-969e-5e74b08df6c8',
-      projectInsights: '118264c2-34da-4078-9ee1-4a9292de07a4',
       models: '5f098fb4-23f7-40fa-898b-a287ee506b44'
     },
     contractor: {
