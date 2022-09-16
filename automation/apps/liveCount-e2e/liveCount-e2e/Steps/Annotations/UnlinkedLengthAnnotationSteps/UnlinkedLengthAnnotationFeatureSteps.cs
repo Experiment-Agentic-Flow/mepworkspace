@@ -1,10 +1,7 @@
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.TestData;
-<<<<<<< HEAD:automation/apps/liveCount-e2e/liveCount-e2e/Steps/AnnotationsPageSteps/UnlinkedLengthAnnotationSteps/UnlinkedLengthAnnotationFeatureSteps.cs
-=======
 using MEP.automation.core.Helpers;
->>>>>>> develop:automation/apps/liveCount-e2e/liveCount-e2e/Steps/Annotations/UnlinkedLengthAnnotationSteps/UnlinkedLengthAnnotationFeatureSteps.cs
 using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -15,7 +12,6 @@ using Shouldly;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
-using MEP.automation.core.Helpers;
 
 namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
 {

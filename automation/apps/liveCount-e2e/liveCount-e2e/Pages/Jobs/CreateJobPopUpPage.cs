@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 using MEP.automation.core.Helpers;
->>>>>>> develop
 using MEP.automation.core;
 using TechTalk.SpecFlow;
 using OpenQA.Selenium;
