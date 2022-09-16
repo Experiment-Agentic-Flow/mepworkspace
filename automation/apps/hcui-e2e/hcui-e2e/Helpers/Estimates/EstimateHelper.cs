@@ -21,7 +21,7 @@ namespace hcui_e2e.Helpers.Estimates
     public EstimateHelper(WebDriverManager webDriverManager, ScenarioContext scenarioContext)
     {
       _webDriverManager = webDriverManager;
-      _estimatesPage = new EstimatesPage(webDriverManager, _estimatePopUpPage);
+      _estimatesPage = new EstimatesPage(webDriverManager);
       _estimatePopUpPage = new EstimatePopUpPage(webDriverManager);
       _scenarioContext = scenarioContext;
       Estimate = JsonConvert.DeserializeObject<CreateEstimateDataModel>(File.ReadAllText(@"../../../TestData/estimateData.json"));
@@ -246,6 +246,13 @@ namespace hcui_e2e.Helpers.Estimates
       _estimatePopUpPage.SelectProject(projectName);
 
       _estimatePopUpPage.ClickCancelButton();
+    }
+
+    public void NavigateToEstimates()
+    {
+      _estimatesPage.IsEstimatesMenuVisible();
+      _estimatesPage.ClickEstimatesLink();
+      _estimatesPage.IsEstimatesPageVisible();
     }
   }
 }
