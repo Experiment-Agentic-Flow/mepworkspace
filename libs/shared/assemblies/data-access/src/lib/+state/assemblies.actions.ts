@@ -30,10 +30,11 @@ export const createFolderStructureSuccess = createAction('[Assemblies] CreateFol
 
 export const addAssemblyItemIn3D = createAction('[Assemblies] Add Assembly Item In 3D', props<{ item: TopazItem }>());
 
-export const addAssemblyItemIn3DSuccess = createAction(
-  '[Assemblies] Add Assembly Item In 3D Success'
+export const addAssemblyItemIn3DSuccess = createAction('[Assemblies] Add Assembly Item In 3D Success');
+export const addAssemblyItemIn3DFailure = createAction(
+  '[Assemblies] Add Assembly Item In 3D Failure',
+  props<{ error: any }>()
 );
-export const addAssemblyItemIn3DFailure = createAction('[Assemblies] Add Assembly Item In 3D Failure', props<{ error: any }>());
 
 export const deleteAssemblyItem = createAction('[Assemblies] DeleteAssemblyItem', props<{ id: string }>());
 export const deleteAssemblyItemSuccess = createAction(
@@ -53,9 +54,7 @@ export const loadAssemblyItems = createAction(
   '[Assemblies] LoadAssemblyItems',
   props<{ selectedAssemblyId: string }>()
 );
-export const loadAssemblyItemsSuccess = createAction(
-  '[Assemblies] LoadAssemblyItemsSuccess'
-);
+export const loadAssemblyItemsSuccess = createAction('[Assemblies] LoadAssemblyItemsSuccess');
 export const loadAssemblyItemsFailure = createAction('[Assemblies] Create Folder Failure', props<{ error: any }>());
 
 export const getAssembly = createAction('[Assemblies] GetAssembly', props<{ name: string }>());
@@ -83,3 +82,4 @@ export const saveAssemblyFailure = createAction('[Assemblies] Save Assembly Fail
 export const addTopazItem = createAction('[Assemblies] Add Topaz Item', props<{ topazItem: TopazItem }>());
 export const addAssemblyItem = createAction('[Assemblies] Add Assembly Item', props<{ assemblyItem: AssemblyItem }>());
 
+export const searchForTopazItems = createAction('[Assemblies] Search Topaz Items', props<{ topazIds: string[] }>());
