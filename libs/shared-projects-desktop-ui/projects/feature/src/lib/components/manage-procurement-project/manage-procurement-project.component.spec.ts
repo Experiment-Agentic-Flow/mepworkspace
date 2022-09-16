@@ -49,10 +49,7 @@ describe('ManageProcurementProjectComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.projectForm.controls.estimator).toBeDefined();
-    expect(component.projectForm.controls.projectManager).toBeDefined();
     expect(component.projectForm.controls.internalProjectId).toBeDefined();
-    expect(component.projectForm.controls.accountProjectId).toBeDefined();
     expect(getProjectFormSpy).toHaveBeenCalled();
   });
 });

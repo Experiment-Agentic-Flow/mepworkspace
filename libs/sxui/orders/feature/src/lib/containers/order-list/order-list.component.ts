@@ -33,7 +33,7 @@ export class OrderListComponent implements OnInit, OnDestroy {
     this.orders$ = this.ordersFacade.orders$;
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
-      this.ordersFacade.loadOrdersByProjectId(project.id);
+      this.ordersFacade.loadOrdersByProjectId(project?.id);
     });
   }
 

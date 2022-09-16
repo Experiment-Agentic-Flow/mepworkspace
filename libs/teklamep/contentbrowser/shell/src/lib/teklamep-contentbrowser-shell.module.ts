@@ -29,6 +29,8 @@ import { TeklamepSharedFiltersModule } from '@hcworkspace/teklamep/shared/filter
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { TeklamepSharedGainsightModule } from '@hcworkspace/teklamep/shared/gainsight';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
+import { TeklamepSharedCacheDbModule } from '@hcworkspace/teklamep/shared/cache-db';
+import { TeklamepSharedSearchBarModule } from '@hcworkspace/teklamep/shared/search-bar';
 
 const routes: Routes = [
   { path: '', redirectTo: '/selector', pathMatch: 'full' },
@@ -56,6 +58,8 @@ const routes: Routes = [
     TeklamepSharedFiltersModule,
     TeklamepSharedGainsightModule,
     TeklamepSharedDataSharingModule,
+    TeklamepSharedCacheDbModule,
+    TeklamepSharedSearchBarModule,
   ],
   declarations: [
     ContentBrowserShellComponent,

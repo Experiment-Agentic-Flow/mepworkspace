@@ -21,18 +21,19 @@
       </div>
       <div class="row col mb-3" style=" flex-wrap: nowrap; overflow: auto; padding-top: 16px;">
         <div class="col-8 left-panel" style="flex-wrap: nowrap; background-color: #f3f3f7; padding-left: 8px !important;">
+          <!-- [columnHeadersLogic]="totalsPageItemColumnHeadersLogic" -->
+
           <twineworkspace-table
             id="manageTotalsPageItems"
             tableTitle=""
             buttonText="+ {{ tl('create') }}"
             [columnInfos]="totalsPageItemColumnInfos"
-            [columnHeadersLogic]="totalsPageItemColumnHeadersLogic"
             [rowCollection]="totalsPageItemList"
             [addOptions]="createTypeTextMap"
             [border]="true" 
             [selectedRow]="totalsPageItem"
             dropdownWidth="154px"
-            buttonType="1"
+            buttonType="Dropdown"
             (newEntryEvent)="createTotalsPageItem($event)"
             (rowClick)="onRowClick($event)"
             (onMoreMenuItem)="invokeCommandOnRow($event)"

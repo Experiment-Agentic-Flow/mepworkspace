@@ -1,0 +1,89 @@
+<div class="container-fluid w-100s m-0 p-0" *transloco="let tl; read:'labeqdbs'">
+  <div id="div-labeqdb-table" class="box-system">
+    <div class="d-flex flex-row w-100 align-items-center justify-content-between title-bar" style="margin-top: 15px;">
+      <div id="labeqdbs-title" class="title">
+        {{tl('title')}}
+      </div>
+      <div id="labeqdb-buttons" class="button-container">
+        <div class="toolbar-button">
+          <icon-button
+            id="edit-button"
+            fontIcon="true"
+            shouldShowCircle="false"
+            icon="edit"
+            class="library-icon"
+            title="{{ 'edit' | transloco }}"
+            (onButton)="editSelectedLabEqDb()"
+            [disabled]="false"
+          ></icon-button>
+        </div>
+        <div class="toolbar-button">
+          <icon-button
+            id="delete-button"
+            fontIcon="true"
+            shouldShowCircle="false"
+            icon="delete"
+            class="library-icon"
+            title="{{ 'delete' | transloco }}"
+            (onButton)="deleteSelectedLabEqDb()"
+            [disabled]="false"
+          ></icon-button>
+        </div>
+        <div class="toolbar-button">
+          <icon-button
+            id="duplicate-button"
+            fontIcon="true"
+            shouldShowCircle="false"
+            icon="content_copy"
+            class="library-icon"
+            title="{{ 'duplicate' | transloco }}"
+            (onButton)="duplicateSelectedLabEqDb()"
+            [disabled]="false"
+          ></icon-button>
+        </div>
+        <div class="button-wrapper">
+          <primary-button charIcon="+" text="{{tl('addButton')}}" title="{{tl('addButton')}}" [rightIcon]="false" height="2.5em"
+            (onButton)="this.newLabEqDbModal.show()" [disabled]="snackBarIsOpen || hasLabEqDbError">
+          </primary-button>
+        </div>
+      </div>
+    </div>
+    <div class="row align-items-center w-100 header-row">
+      <div id="labeqdb-label" class="col-8 name-header ml-4" data-toggle="tooltip" data-placement="top"
+        title="{{ tl('name') }}">
+        {{ 'labeqdbs.name' | transloco }}
+      </div>
+      <div id="Date-Modified-label" class="col-3 last-modified-header ml-4" data-toggle="tooltip" data-placement="top"
+        title="{{ tl('lastModified') }}">
+        {{ 'labeqdbs.lastModified' | transloco }}
+      </div>
+      <div class="col-1"></div>
+    </div>
+    <div class="container" [style.height]="'calc(100vh - 200px)'" style="overflow:auto;" *ngIf="databasesLoaded">
+      <div class="row align-items-center w-100 m-0"
+        *ngFor="let labEqDb of allLabEqDbs; let i = index">
+        <twineworkspace-labeqdb-row class="w-100" [id]="'database' + i" [labEqDb]="labEqDb"
+          [divLabEqDbRow]="divLabEqDbRow" (rowSelected)="onSelectRow($event)" [selectedId]="selectedLabEqDbId" (changed)="onChanged($event)">
+        </twineworkspace-labeqdb-row>
+      </div>
+    </div>
+    <twineworkspace-spinner [loading]="!databasesLoaded"></twineworkspace-spinner>
+  </div>
+</div>
+<twineworkspace-bs-component-modal 
+  [id]="'new-labeq-database-modal'" 
+  #newLabEqDbModal
+  [style]="newLabEqDbModalStyle"
+  >
+  <div class="d-flex flex-column dialog justify-content-between">
+    <div class="row">
+      <div class="dialog-title">New Labor Database</div>
+      <input class="dialog-text-input" type="text" id="new-labeqdb-name-input" [maxLength]="nameMaxLength">
+      <div class="dialog-text-input-error" id="new-labeqdb-name-input-error"></div>
+    </div>
+    <div class="row justify-content-end">
+      <button class="dialog-button" (click)="onNewLabEqDbOK()">OK</button>
+      <button class="dialog-button" (click)="onNewLabEqDbCancel">Cancel</button>
+    </div>
+  </div>
+</twineworkspace-bs-component-modal>

@@ -79,14 +79,13 @@ export enum CANVAS_OBJECT_TYPE {
   amorphousVertex = 'amorphousVertex',
   line = 'line',
   rect = 'rect',
-  circle = 'circle'
+  circle = 'circle',
 }
 
 // export enum AUDIT_DATA_TYPE {
 //   takeoff = 'takeoff',
 //   auditTrail = 'auditTrail'
 // }
-
 
 export enum CANVAS_OBJECT_GROUP_TYPE {
   connectedLine = 'connectedLine',
@@ -102,45 +101,51 @@ export enum CANVAS_OBJECT_GROUP_TYPE {
   areaAnnotation = 'areaAnnotation',
   dimensionLine = 'dimensionLine',
   linkedView = 'linkedView',
+  polygonWorkspace = 'polygonWorkspace',
   rectangleWorkspace = 'rectangleWorkspace',
+  polygonCircle = 'polygonCircle',
+  polygonWorkspaceCircle = 'polygonWorkspaceCircle',
   searchResults = 'searchResults',
   searchBox = 'searchBox',
   stickyNote = 'stickyNote',
-  pointGroupDrawingCompare = 'pointGroupDrawingCompare'
+  legend = 'legend',
+  drawReviewResult = 'drawReviewResult',
+  secondarySearchAreaRectangle = 'secondarySearchAreaRectangle',
+  pointGroupDrawingCompare = 'pointGroupDrawingCompare',
 }
 
 export interface StyleProperties {
-  groupId: string,
-  objectId: string,
-  layerId: string,
-  styleId: string,
-  baseStroke: string,
-  baseVertexStroke: string,
-  baseFill: string,
-  baseStrokeDashArray?: Array<number>,
-  strokeWidth: number,
-  radius: number,
-  pointText?: string
+  groupId: string;
+  objectId: string;
+  layerId: string;
+  styleId: string;
+  baseStroke: string;
+  baseVertexStroke: string;
+  baseFill: string;
+  baseStrokeDashArray?: Array<number>;
+  strokeWidth: number;
+  radius: number;
+  pointText?: string;
 }
 
 export interface TakeoffProperties {
-  targetId: string,
-  objectId: string,
-  groupId: string,
-  takeoffId: string,
-  takeoffItem: any,
-  counted: boolean,
-  adder: number,
-  elevation: number,
-  length: number,
-  isIsometric: boolean,
-  pointText?: string,
+  targetId: string;
+  objectId: string;
+  groupId: string;
+  takeoffId: string;
+  takeoffItem: any;
+  counted: boolean;
+  adder: number;
+  elevation: number;
+  length: number;
+  isIsometric: boolean;
+  pointText?: string;
 }
 
 export interface TextProperties {
-  objectId: string,
-  groupId: string,
-  text: string
-  fontSize: string,
-  fontFamily: string
+  objectId: string;
+  groupId: string;
+  text: string;
+  fontSize: string;
+  fontFamily: string;
 }
