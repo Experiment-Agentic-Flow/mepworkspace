@@ -1,11 +1,11 @@
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 const { GROUP_TYPE, TYPE } = AnnotationsConstants;
 
@@ -66,8 +66,8 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     },
   ];
 
-  allPointStyles = [];
-  selectedPointStyle = null;
+  allPointStyles: { label: string; pointStyle: string; symbolPointId: string }[] = [];
+  selectedPointStyle: { label: string; pointStyle: string; symbolPointId: string } = null;
 
   selectedAnnotations$ = combineLatest([
     this.annotationsFacade.selectedAnnotationGroup$,
@@ -82,7 +82,6 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   get formControls(): { [key: string]: AbstractControl } {
     return this.updateAnnotationStyleForm.controls;
   }
-
   get pointSize() {
     return this.updateAnnotationStyleForm.get('pointSize');
   }
@@ -169,27 +168,26 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     private transLoco: TranslocoService,
     private symbolPointsFacade: SymbolPointsFacade
   ) {
-    const pointStyles$ = this.symbolPointsFacade.selectedSymbolPoints$.pipe(
-      map((points) => {
-        return [
-          ...this.defaultPointStyles,
-          ...points.map((point) => ({
-            label: point.name,
-            pointStyle: CIRCLE_STYLES.symbolPoint,
-            symbolPointId: point.id,
-          })),
-        ].sort((a, b) => a.label.localeCompare(b.label));
-      })
-    );
-
-    pointStyles$.subscribe((x) => {
-      this.allPointStyles = x;
-    });
+    this.symbolPointsFacade.selectedSymbolPoints$
+      .pipe(
+        map((points) => {
+          return [
+            ...this.defaultPointStyles,
+            ...points.map((point) => ({
+              label: point.name,
+              pointStyle: CIRCLE_STYLES.symbolPoint,
+              symbolPointId: point.id,
+            })),
+          ].sort((a, b) => a.label.localeCompare(b.label));
+        })
+      )
+      .subscribe((symbolPoints) => {
+        this.allPointStyles = symbolPoints;
+      });
   }
 
   ngOnInit(): void {
     this.updateAnnotationStyleForm = new FormGroup({
-      pointStyle: new FormControl({ value: null }, Validators.required),
       pointSize: new FormControl({ value: 0 }, [Validators.required, Validators.min(1), Validators.max(200)]),
       pointLabel: new FormControl({ value: '' }),
       strokeWidth: new FormControl({ value: 0 }, [Validators.required, Validators.min(1), Validators.max(50)]),
@@ -208,10 +206,9 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
               ps.symbolPointId === (selectedAnnotation?.symbolPointId || null)
           );
           this.selectedPointStyle = pointStyle;
-          
+
           this.updateAnnotationStyleForm.setValue(
             {
-              pointStyle: [pointStyle],
               pointSize: [selectedAnnotation.radius ? selectedAnnotation.radius : 0],
               pointLabel: [selectedAnnotation.pointText],
               strokeWidth: [selectedAnnotation.strokeWidth],
@@ -286,6 +283,21 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  onPointStyleChanged(event: { value: { label: string; pointStyle: string; symbolPointId: string } }) {
+    const newSelectedPointStyle: { label: string; pointStyle: string; symbolPointId: string } = event.value;
+
+    if (newSelectedPointStyle === this.selectedPointStyle) {
+      return;
+    }
+
+    this.annotationsFacade.updateAnnotationProperties({
+      groupId: this.groupId,
+      selectedAnnotationIds: this.selectedAnnotationIds,
+      circleStyle: newSelectedPointStyle.pointStyle,
+      symbolPointId: newSelectedPointStyle.symbolPointId,
+    });
   }
 
   private opacityToTransparency(opacity: number) {
