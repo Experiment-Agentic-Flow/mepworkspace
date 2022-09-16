@@ -7,8 +7,8 @@ import {
   Discriminator,
   DiscriminatorIndustry,
 } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   AssembliesContentProvider,
   AssemblyFavoritesContentProvider,
@@ -35,7 +35,7 @@ describe('ContentProviderFactory ', () => {
       featureCraftTableAssembly$: of(false),
     };
     const appSettingsFacadeStub = {
-      companySettings$: of(<any>{}),
+      applicationSettings$: of(<any>{}),
     };
     const luckinsContentProvider = {};
     const luckinsIghContentProvider = {};
@@ -205,7 +205,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.CA });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.CA });
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -231,7 +231,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -257,7 +257,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureCraftTableAssembly$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -354,7 +354,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureImproveFavorites$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.CA });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.CA });
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -392,7 +392,7 @@ describe('ContentProviderFactory ', () => {
       assemblyLibraryContentProvider.providerKey = 'assembly-library';
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -427,7 +427,7 @@ describe('ContentProviderFactory ', () => {
       assemblyLibraryContentProvider.providerKey = 'assembly-library';
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -463,7 +463,7 @@ describe('ContentProviderFactory ', () => {
       assemblyLibraryContentProvider.providerKey = 'assembly-library';
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });

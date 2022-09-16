@@ -33,9 +33,10 @@ import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings
 import { UiCommonModule, TextInputComponent, SidePanelComponent, BsComponentModalComponent, ImportOptions } from '@hcworkspace/ecui/ui-common';
 import { ActivatedRoute } from '@angular/router';
 import { UnitRepository } from "@hcworkspace/ecui/units/data-access";
-import { LicenseFacade } from "@hcworkspace/shared/mep-license-v3/data-access";
+import { LicenseFacade } from "@hcworkspace/shared/mep-license/data-access";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { Key } from "ts-key-enum";
+import { KeyQuantityTypeServiceStub } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec";
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {
@@ -61,7 +62,7 @@ const wbsTypeServiceStub = <any>{
   getWbsTypesByRootWorkBreakDownTypeId(id: string) {
     return of([]);
   },
-  
+
 };
 
 const licenseFacadeStub = {
@@ -285,7 +286,7 @@ describe('WbsComponent', () => {
       getUnits: () => {
         return of([]);
       }
-    };  
+    };
 
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() {
@@ -345,8 +346,9 @@ describe('WbsComponent', () => {
         { provide: CostLibraryConfig, useValue: {} },
         { provide: TwinePersistConfigService, useValue: {} },
         { provide: CostLibraryService },
-        { provide: UnitRepository, useFactory: () => unitRepositoryStub },        
+        { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         //{ provide: EstimateService, useFactory: () => estimateServiceStub },
+        KeyQuantityTypeServiceStub.provide(),
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: WorkBreakdownStructuresConfig, useValue: {} }
@@ -491,7 +493,7 @@ describe('WbsComponent', () => {
     expect(component.wbsRows.length).toBe(1);
   });
 
-  
+
 
   it('should check ngOnInit calls - getUpdated', () => {
     const wbs = new WbsTypeDto();
@@ -748,7 +750,7 @@ describe('WbsComponent', () => {
 
   it('breadcrumbClicked', () => {
     component.breadcrumbClicked();
-    
+
     // wbsHierarchy.name='test 1'
     component.wbsHierarchy.wbsTypeClient = WbsTypeClients.system;
     component.wbsCreateCaller = 'alternate';
@@ -773,7 +775,7 @@ describe('WbsComponent', () => {
   });
 
   it('nameCssColClass', () => {
-    
+
     component.showUnits = true;
     component.showKeyQuantityTypes = true;
     expect(component.nameCssColClass).toBe("col-4");
@@ -786,9 +788,9 @@ describe('WbsComponent', () => {
   });
 
   it('wbsImportModal', () => {
-    let hidden: boolean; 
+    let hidden: boolean;
     component.wbsImportModal = { show: () => { hidden = false;}, hide: () => { hidden = true;}, init: (arg: any) => {} } as BsComponentModalComponent;
-    
+
     hidden = false;
     component.wbsImportPopup.importOptions = undefined;
     component.onKeyUpWbsImport({key: Key.Enter} as KeyboardEvent);

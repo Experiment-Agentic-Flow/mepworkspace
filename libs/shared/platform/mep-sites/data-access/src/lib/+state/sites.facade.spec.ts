@@ -3,7 +3,7 @@ import { SitesFacade } from './sites.facade';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
-import { Site } from '@hcworkspace/data-models/estimate-models';
+import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
 import { sitesQuery } from './sites.selectors';
 import { EMPTY, of } from 'rxjs';
 import { deleteSite, loadSites, saveSite, openPanel, closePanel } from './sites.actions';

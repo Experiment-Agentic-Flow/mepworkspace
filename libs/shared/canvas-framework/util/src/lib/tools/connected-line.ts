@@ -1,4 +1,4 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { DrawingCount } from '@hcworkspace/shared/annotations/model';
 import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
@@ -139,7 +139,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           allCounts: ActiveTool.tool.runInfo?.drawingCounts,
         };
 
-        const linkText = Decoration.drawLink( { position: 'left', multiDrawingLink: circle.multiDrawingLink });
+        const linkText = Decoration.drawLink({ position: 'left', multiDrawingLink: circle.multiDrawingLink });
         this.decoration.attach(circle, linkText, true);
         circle.showDecorations(true);
       }
@@ -332,6 +332,19 @@ export default class ConnectedLineTool extends AnnotationTool {
           segment: groupCount.countedSegments,
         };
         drawingCounts.push(drawingCount2);
+
+        if (ActiveTool.tool.isAddition) {
+          const firstPointAllCounts = this.objectsToSave[0].multiDrawingLink?.allCounts;
+          if (firstPointAllCounts) {
+            firstPointAllCounts.forEach((firstPointCount: DrawingCount) => {
+              const addedCount = drawingCounts.find((dc) => dc.linkPointId === firstPointCount.linkPointId);
+
+              if (!addedCount) {
+                drawingCounts.push(firstPointCount);
+              }
+            });
+          }
+        }
       }
 
       if (ActiveTool.tool.continuedRun) {

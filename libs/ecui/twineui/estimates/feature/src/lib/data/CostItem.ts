@@ -605,7 +605,7 @@ export class CostItem extends CostItemBase {
         // TODO when we support this kind of thing
         // this is the case where a user types directly into a heading row (or changes a droplist or combobox).
 
-        return new TrackableChangeUpdate(estimateItem? estimateItem.id : "", estimateItem ? estimateItem.typeId : "", fieldName, changeMethod);
+        return new TrackableChangeUpdate(estimateItem ? estimateItem.id : "", estimateItem ? estimateItem.typeId : "", fieldName, changeMethod);
     }
 
     public fieldChangeAllowed(fieldName: string, changeMethod: ChangeMethod): boolean {
@@ -1219,7 +1219,7 @@ export class CostItem extends CostItemBase {
 
                 default:
                   console.log("recalcCostItemValueChange() - fieldName did not match anything: " + fieldName);
-                  return new TrackableChangeUpdate(estimateItem.id, estimateItem.typeId, "");
+                  return new TrackableChangeUpdate(estimateItem.id, estimateItem.id, estimateItem.typeId, "");
 
             }
         } catch (error) {
@@ -1289,7 +1289,7 @@ export class CostItem extends CostItemBase {
     // }
 
     public getChanges(id: string, typeId: string, fieldNameChanged: string, costItem: CostItem, fieldNameExclude?: string): TrackableChangeUpdate {
-        const trackableChangeUpdate = new TrackableChangeUpdate(id, typeId, fieldNameChanged);
+        const trackableChangeUpdate = new TrackableChangeUpdate(id, id, typeId, fieldNameChanged);
         const combined = { ...this, ...costItem };
         const defaultKeys = this.defaultObjectKeys();
         const keys = Object.keys(combined).filter(k => defaultKeys.includes(k));

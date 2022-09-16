@@ -90,7 +90,7 @@ import { SystemWbsesFacadeStub } from 'libs/ecui/twineui/cost-library/data-acces
 import { UnitServiceStub } from 'libs/ecui/twineui/units/data-access/src/lib/services/units.service.spec';
 import { WbsServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
 import { WbsTypeServiceStub } from 'libs/ecui/twineui/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
 
@@ -110,7 +110,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
 
 export function estCompBeforeEachAsync() {
   const licenseFacadeStub = {
-    get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true }) },
+    get featureFlagData$() { return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_WIP: true, Twine_LaborRate: true }) },
     get flagsLoaded$() { return of(true) }
   };
   const estimateServiceStub = <any>{
@@ -488,7 +488,9 @@ describe('EstimateComponent', () => {
     component.estimate.typeId = '2';
     const item = new EstimateItem('1', '3');
     item.takeoffQuantity = 5;
+    item.takeoffUnit = "acre";
     component.takeoffCalculatorEstimateItem = item;
+    component.takeoffCalculatorState.result.unit = "acre";
 
     component.onAdd(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
@@ -1252,8 +1254,8 @@ describe('EstimateComponent', () => {
     let mockVariablesList: Variable[] = [];
     mockVariablesList.push(new Variable('1', 'x', 'cm'));
 
-    component.show2DTakeoffPopup(mockVariablesList);
-    expect(component.selectDialogComponent.id).toBe('2d-takeoff-popup');
+    component.showTakeoff2DPopup(mockVariablesList);
+    expect(component.selectDialogComponent.id).toBe('takeoff-2D-popup');
 
     const router = TestBed.inject(Router);
     const serializeUrlSpy = spyOn(router, 'serializeUrl');

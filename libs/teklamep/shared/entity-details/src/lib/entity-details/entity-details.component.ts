@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ViewChild, ElementRef, Input, PipeTransform, Output, EventEmitter } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, PipeTransform, ViewChild } from '@angular/core';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { HttpClient } from '@angular/common/http';
 
@@ -12,9 +12,9 @@ import { HttpClient } from '@angular/common/http';
 // the two packages that are imported locally
 // from package(.lock).json: "ismobilejs": "^1.0.2", "lit-element": "^2.1.0", "three": "0.112.0"
 // from tsconfig.json: "skipLibCheck": true
-// webgl assets from angular.json
-import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/WebglViewer';
-import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esnext/TrimbimPlugin';
+// web3D assets from angular.json
+import { Fly, Orbit, Pan, QualityPreset, SelectionTool, Web3DViewer, Zoom } from '@technology/web3d';
+import { TrimbimPlugin } from '@technology/web3d-plugin-trimbim';
 import { Color } from 'three/src/math/Color';
 
 @Component({
@@ -38,7 +38,7 @@ export class EntityDetailsComponent implements OnInit {
     this._entity = value;
     this.tabs[this.index3D].disabled = true;
     this.tabs[this.indexImage].disabled = true;
-    this.unloadWebGlViewer();
+    this.unloadWeb3DViewer();
   }
   @Output() switchTo3dAdditionalAction = new EventEmitter<any>();
   @Output() switchToImageAdditionalAction = new EventEmitter<any>();
@@ -69,13 +69,13 @@ export class EntityDetailsComponent implements OnInit {
   private _entity: any;
 
   @ViewChild('viewerParent') viewerParent: ElementRef;
-  viewer: WebglViewer;
-  hideWebGlViewer = false;
+  viewer: Web3DViewer;
+  hideWeb3DViewer = false;
 
   constructor(private readonly httpClient: HttpClient) {}
 
   ngOnInit(): void {
-    this.instantiateWebGlViewer();
+    this.instantiateWeb3DViewer();
     this.setEntityAndSelectTab();
   }
 
@@ -100,7 +100,7 @@ export class EntityDetailsComponent implements OnInit {
     if (this.tabs[this.index3D].disabled === false) {
       this.defaultIndex = this.selectedIndex;
     }
-    this.hideWebGlViewer = this.selectedIndex === this.indexImage;
+    this.hideWeb3DViewer = this.selectedIndex === this.indexImage;
     this.toggleView();
     this.emitTabSelectionChangeEvent();
   }
@@ -136,13 +136,13 @@ export class EntityDetailsComponent implements OnInit {
       this.tabs[this.index3D].disabled = false;
       // based on what tab was previously selected, we keep it selected for the new entity
       this.toggleView();
-      this.unloadWebGlViewer();
-      this.loadWebGlViewer();
+      this.unloadWeb3DViewer();
+      this.loadWeb3DViewer();
       this.checkAvailableIndex();
     } else {
       if (!this._entity) {
         // if entity is null/ undefined (when no selection is made in the product list), we don't load the 3D viewer plugin yet
-        this.unloadWebGlViewer();
+        this.unloadWeb3DViewer();
         this.selectedIndex = this.defaultIndex;
         this.toggleView();
       } else {
@@ -170,9 +170,9 @@ export class EntityDetailsComponent implements OnInit {
   }
 
   /**
-   * Loads web gl viewer
+   * Loads web 3D viewer
    */
-  private loadWebGlViewer() {
+  private loadWeb3DViewer() {
     if (this._entity.trimbimUrl === this.unknown) {
       return;
     }
@@ -186,30 +186,36 @@ export class EntityDetailsComponent implements OnInit {
   }
 
   /**
-   * Instantiates web gl viewer
+   * Instantiates web 3D viewer
    */
-  private instantiateWebGlViewer() {
-    // we disable console logs, when we make a new istance of plugin, as we don't want any logs from that package
-    const consoleLog = console.log;
-    console.log = () => {};
-    const viewer = new WebglViewer({
-      useWebgl2: false,
+  private instantiateWeb3DViewer() {
+    const settings = {
       background: {
         topColor: new Color(0xffeeeeee),
         bottomColor: new Color(0xffeeeeee),
       },
-    }).addPlugin(new TrimbimPlugin());
+      staticRootUrl: 'web3d/',
+      animationTime: 0,
+    };
+    const viewer = new Web3DViewer(settings);
 
-    // we enable consolelog once again
-    console.log = consoleLog;
+    viewer.tools.get(SelectionTool).enabled = false;
+    viewer.tools.get(Fly).enabled = false;
+    viewer.tools.get(Pan).enabled = false;
+    viewer.tools.get(Orbit).useWorldCenter = true;
+    viewer.tools.get(Zoom).useWorldCenter = true;
+    viewer.applyQualityPreset(QualityPreset.HighQuality);
+
+    viewer.addPlugin(new TrimbimPlugin({ workerUrl: '/dist/workers/' }));
+
 
     this.viewer = viewer;
   }
 
   /**
-   * Unloads web gl viewer
+   * Unloads web 3D viewer
    */
-  private unloadWebGlViewer() {
+  private unloadWeb3DViewer() {
     // we make sure the viewer is still in the DOM
     if (
       this.viewerParent &&

@@ -46,13 +46,13 @@ export class AssemblyContentSearchComponent implements OnInit {
         //null ? new guid ? should have an other model without id and create the model with id after add ?
         id: item.data.id,
         topazId: item.data.id,
-        itemDescription: item.data.longDescription,
+        itemDescription: item.data.itemDescription,
         size: item.data.size,
         base: item.data.measureType,
         quantity: 1,
-        price: item.data.usPrice ?? 0,
-        labor: item.data.trimbleLabor ?? 0,
-        priceLaborUnit: item.data.pricePerUnit || 1,
+        price: item.data.unitPrice ?? 0,
+        labor: item.data.laborHours ?? 0,
+        priceLaborUnit: item.data.priceLaborUnit || 1,
       };
 
       this.assembliesFacade.addAssemblyItem(assemblyItem);

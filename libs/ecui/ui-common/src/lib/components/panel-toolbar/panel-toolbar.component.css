@@ -46,7 +46,7 @@
     outline-width: 0;
   }
   .takeoff-button:hover {  
-    background-color: #E2E2E7 !important;
+    background-color: #E2E2E7;
   }
   .takeoff-button:focus {  
     background-color:#CBCDD6;
@@ -57,7 +57,7 @@
     outline-width: 0;
   }
   .grouping-button:hover {  
-    background-color: #E2E2E7 !important;
+    background-color: #E2E2E7;
   }
   .grouping-button:focus {  
     background-color:#CBCDD6;

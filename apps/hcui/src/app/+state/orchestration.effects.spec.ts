@@ -4,7 +4,7 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { hot, getTestScheduler, cold } from 'jasmine-marbles';
-import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade, RestLicenseService } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
@@ -25,7 +25,6 @@ import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-
 import {
   Catalog,
   DiscriminatorIndustry,
-  LaborUnits,
   Tier,
   WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
@@ -51,6 +50,7 @@ import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/mod
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -992,7 +992,7 @@ describe('Orchestration effects', () => {
 
       expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
         cold('b', {
-          b: EstimateTakeoffActions.saveTakeoff({
+          b: TakeoffOrchestratorActions.saveTakeoff({
             lineItems: [estimateLineItem, ...automaticFittings],
             annotationGroup: currentAnnotationGroup,
           }),

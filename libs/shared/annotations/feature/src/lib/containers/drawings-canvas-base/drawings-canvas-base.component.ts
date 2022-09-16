@@ -131,6 +131,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsometric = false;
   quantityEventData;
   canRotate = true;
+  showRenameCurrentDrawingForm = false;
 
   filterAndViewsPanelTitleText: string;
 
@@ -236,18 +237,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public snackbarService: DrawingCanvasSnackbarService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-  }
-
-  @HostListener('window:keyup', ['$event'])
-  handleKeyUp(event: KeyboardEvent) {
-    if (
-      event.code === this.SPACE_BAR &&
-      this.activeTool === 'connectedLine' &&
-      this.isAddersAndElevationsEnabled &&
-      !this.isIsometric
-    ) {
-      this.handleAddersAndElevations();
-    }
   }
 
   private handleAddersAndElevations() {
@@ -640,6 +629,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
+
+    this.annotationsFacade.showRenameCurrentDrawingForm$.pipe(takeUntil(this.unsubscribe)).subscribe((showRenameDrawingWindow) => {
+      this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
+    });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -790,6 +783,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.renameCurrentDrawing) {
+      this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+      return;
+    }
+
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations) {
       this.cancelMerge();
@@ -798,6 +796,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView) {
       this.linkedViewService.resetTemporaryLinkedViews();
+    }
+
+    if (
+      command.command === COMMAND.toggleAddersAndElevations &&
+      this.activeTool === 'connectedLine' &&
+      this.isAddersAndElevationsEnabled &&
+      !this.isIsometric
+    ) {
+      this.handleAddersAndElevations();
+      return;
     }
 
     if (command.tool) {
@@ -1430,6 +1438,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       contentElement.style.padding = '0 16px';
     } else if (e.element.id === this.autoCountSearchPatternPopupId) {
       contentElement.style.padding = '0';
+      contentElement.parentElement.style.overflow = 'visible';
     }
   }
 

@@ -30,12 +30,8 @@ test.describe('Content Browser batch change/preselection tests', () => {
 
       const breadcrumbs = await pageObject.getBreadcrumbs();
       const breadcrumbNavbar = await pageObject.getNavbar();
-      const childrenCategory = await pageObject.getCategoryChildren();
-      const numberOfChildrenCategory = await childrenCategory.count();
-      const childrenGridSelection = await pageObject.getGridSelectionButtons();
 
       expect(await breadcrumbs.last().textContent()).toEqual(` ${testCase.componentgroup} `);
-      expect(await childrenGridSelection.count()).toBe(numberOfChildrenCategory);
       await expect(breadcrumbNavbar).not.toHaveClass(ClassNames.disabledNavbarClass);
     })
   );

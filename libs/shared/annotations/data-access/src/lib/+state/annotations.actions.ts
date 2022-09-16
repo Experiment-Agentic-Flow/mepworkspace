@@ -26,6 +26,10 @@ export const cancelTakeoff = createAction(
     '[Annotations] Cancel Takeoff'
 );
 
+export const cancelRun = createAction(
+    '[Annotations] Cancel Run'
+);
+
 export const resetCurrentTakeoff = createAction(
      '[Annotations] Reset Current Takeoff'
 );
@@ -385,10 +389,16 @@ export const updateAnnotationProperties= createAction(
   (payload: AnnotationPropertiesToUpdate) => ({payload})
 );
 
+export const toggleRenameCurrentDrawingForm = createAction(
+  '[Annotations] Toggle rename current drawing window',
+  (showRenameCurrentDrawingForm: boolean) => ({showRenameCurrentDrawingForm})
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
   cancelTakeoff,
+  cancelRun,
   resetCurrentTakeoff,
   saveAnnotationGroup,
   saveAnnotationGroupSuccess,
@@ -464,7 +474,8 @@ const allAnnotationActions = union({
   updateDescriptionsByTakeoffIds,
   updateDescriptionsByTakeoffIdsSuccess,
   updateDescriptionsByTakeoffIdsError,
-  saveAnnotationGroupBySagaSuccess
+  saveAnnotationGroupBySagaSuccess,
+  toggleRenameCurrentDrawingForm,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

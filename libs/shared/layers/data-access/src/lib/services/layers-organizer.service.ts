@@ -70,6 +70,7 @@ export class LayersOrganizerService {
     const params: TC.ListNodesOptions = {
       deleted: deletedNodes,
       fields: 'metadata',
+      top: 500 // number of returned nodes
     };
     return from(this.organizerClient.listNodes(forestId, treeId, params));
   }

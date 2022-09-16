@@ -123,11 +123,6 @@ export class EstimateTakeoffFacade {
   updateAssemblyComponentItem(updates: { assemblyItem: EstimateLineItem; assemblyType: AssemblyType }) {
     this.store.dispatch(EstimateTakeoffActions.updateAssemblyComponentItem({ updates }));
   }
-
-  saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    this.store.dispatch(EstimateTakeoffActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotationGroup }));
-  }
-
   initializeStateForSagaTakeoff() {
     this.store.dispatch(EstimateTakeoffActions.initializeStateForSagaTakeoff());
   }
