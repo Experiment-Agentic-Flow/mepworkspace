@@ -1,9 +1,9 @@
 <div id="order-items-container" *transloco="let t; read: translationBaseSelector">
-  <div fxLayout="row" class="title" fxLayoutAlign="space-between center" >
+  <div fxLayout="row" class="title" fxLayoutAlign="space-between center">
     <h3 id="order-items-title">{{ t('title') }}</h3>
-    <div class="action-item"  style="margin-bottom: 24px" #sendToERPButton>
+    <div class="action-item" style="margin-bottom: 24px" #sendToERPButton>
       <button
-        *ngIf="isSendToERPEnabled"
+        *ngIf="isSendToERPEnabled$ | async"
         id="btnSyncToERP"
         class="theme-button-outline action-item"
         [disabled]="!syncToERPButtonEnabled"
