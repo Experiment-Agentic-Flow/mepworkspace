@@ -221,7 +221,7 @@ Scenario: Draw unlinked length annotation with elevation vertical length by shor
     | LcSelenium     | Imperial (feet, inches)      | 20.05          |
     | LcSelenium     | Metric (centimeters, meters) | -30.33         |
 
- @ignore @updateVerticalAdderUnlinkedLength
+ @ignore @updateVerticalElevationUnlinkedLength
 Scenario: Update vertical elevation length value for placed unlinked length annotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

@@ -1,6 +1,10 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
+<<<<<<< HEAD
 
+=======
+>>>>>>> develop
 
 namespace MEP.automation.settings.Pages
 {

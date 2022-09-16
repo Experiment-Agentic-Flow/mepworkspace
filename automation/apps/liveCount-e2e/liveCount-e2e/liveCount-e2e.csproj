@@ -47,6 +47,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="TestData\LinkedLength\BasicDraw\Imperial.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\LinkedLength\BasicDraw\Metric.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="AppExecutionEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -71,7 +80,14 @@
     <None Update="TestData\DrawingScale.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+<<<<<<< HEAD
     <None Update="TestData\ValuesSliderAutoCount.json">
+=======
+    <None Update="TestData\LinkedLength\BasicDraw\Imperial.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\LinkedLength\BasicDraw\Metric.json">
+>>>>>>> develop
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

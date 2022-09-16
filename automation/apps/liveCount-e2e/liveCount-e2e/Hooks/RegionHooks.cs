@@ -7,6 +7,10 @@ using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;
 using liveCount_e2e.Pages.Jobs;
+<<<<<<< HEAD
+=======
+using MEP.automation.core.Helpers;
+>>>>>>> develop
 using MEP.automation.core.Values;
 using MEP.automation.core.Helpers;
 
