@@ -9,6 +9,7 @@ import { environment } from '../../environments/environment';
   providedIn: 'root',
 })
 export class ApplicationSettingsDataAccessStateService extends StateService {
+  improveIndustrySelectionEnabled$: Observable<boolean>;
   customerName$: Observable<string>;
   applicationId$: Observable<string>;
 

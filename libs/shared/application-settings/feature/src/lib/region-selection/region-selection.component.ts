@@ -5,14 +5,14 @@ import { Observable, Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 
 import {
-    ApplicationSettingsConfig,
-    ApplicationSettingsConfigService,
-    ApplicationSettingsFacade
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import {
-    ApplicationSettings,
-    DiscriminatorIndustry,
-    RegionRecord
+  ApplicationSettings,
+  DiscriminatorIndustry,
+  RegionRecord,
 } from '@hcworkspace/shared/application-settings/model';
 import { Customer } from '@hcworkspace/shared/mep-license/model';
 
@@ -47,7 +47,7 @@ export class RegionSelectionComponent implements OnInit {
   allowedRegions: string[] = null;
   regions: { region: string; localisedRegion: string }[];
   improveIndustrySelectionEnabled: boolean;
-  unsubscribe = new Subject();
+  unsubscribe$ = new Subject();
 
   constructor(
     @Inject(ApplicationSettingsConfigService) private settingsConfig: ApplicationSettingsConfig,
@@ -64,8 +64,6 @@ export class RegionSelectionComponent implements OnInit {
         take(1)
       )
       .subscribe((_) => this.initRegions());
-
-      
   }
 
   ngOnInit() {
@@ -75,8 +73,9 @@ export class RegionSelectionComponent implements OnInit {
       }
     });
 
-    this.appSettingsStateService.improveIndustrySelectionEnabled$.pipe(takeUntil(this.unsubscribe))
-      .subscribe(isEnabled => {
+    this.appSettingsStateService.improveIndustrySelectionEnabled$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isEnabled) => {
         this.improveIndustrySelectionEnabled = isEnabled;
       });
 
@@ -93,13 +92,16 @@ export class RegionSelectionComponent implements OnInit {
       this.isIndustrySaved = !!applicationSettings.industry;
     });
 
-    if (!this.applicationSettingsModel.selectedIndustries || this.applicationSettingsModel.selectedIndustries.length < 1){
+    if (
+      !this.applicationSettingsModel.selectedIndustries ||
+      this.applicationSettingsModel.selectedIndustries.length < 1
+    ) {
       this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
     }
 
     this.industries.forEach((industry) => {
       industry.checked = this.applicationSettingsModel.selectedIndustries.includes(industry.industry);
-    })
+    });
 
     const isTranslationsLoaded = this.verifyTranslationsLoaded();
     if (this.regions === undefined && isTranslationsLoaded) {
@@ -131,7 +133,6 @@ export class RegionSelectionComponent implements OnInit {
     this.regions = Object.entries(regionsRecord).map(([regionKey, regionValue]) => {
       return { region: regionKey, localisedRegion: regionValue };
     });
-    
   }
 
   // Added to simplify testing by providing a means of opening the select elements
@@ -159,15 +160,15 @@ export class RegionSelectionComponent implements OnInit {
     this.isSubmitEnabled = !!this.applicationSettingsModel.industry;
   }
 
-  onSelectedIndustriesChanged(e, industry){   
-    if(e.target.checked){
-      if (!this.applicationSettingsModel.selectedIndustries.includes(industry)){
+  onSelectedIndustriesChanged(e, industry) {
+    if (e.target.checked) {
+      if (!this.applicationSettingsModel.selectedIndustries.includes(industry)) {
         this.applicationSettingsModel.selectedIndustries.push(industry);
       }
-      
-    }else{
-      this.applicationSettingsModel.selectedIndustries = 
-        this.applicationSettingsModel.selectedIndustries.filter(x => x !== industry);
+    } else {
+      this.applicationSettingsModel.selectedIndustries = this.applicationSettingsModel.selectedIndustries.filter(
+        (x) => x !== industry
+      );
     }
 
     this.isSubmitEnabled = this.applicationSettingsModel.selectedIndustries.length > 0;
@@ -183,7 +184,7 @@ export class RegionSelectionComponent implements OnInit {
     this.router.navigate([this.settingsConfig.applicationHome]);
   }
 
-  ngOnDestroy(): void {    
-    this.unsubscribe.next();
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
