@@ -341,7 +341,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private checkOrderStatus(order: OrderViewModel) {
-    order.status == OrderStatusEnum.Ordered ? (this.orderStatusIsOrdered = true) : (this.orderStatusIsOrdered = false);
+    this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
   }
   ngOnDestroy(): void {
     this.unsubscribe$.next();

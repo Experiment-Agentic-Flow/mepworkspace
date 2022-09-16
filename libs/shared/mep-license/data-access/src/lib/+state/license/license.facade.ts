@@ -14,8 +14,6 @@ export class LicenseFacade {
   featureFlagData$ = this.store.select(licenseQuery.getFlagsData);
   flagsLoaded$ = this.store.select(licenseQuery.getFlagsLoaded);
 
-  featureSyncToERP = this.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
-
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 
   newCustomerSelection(customer: Customer) {
