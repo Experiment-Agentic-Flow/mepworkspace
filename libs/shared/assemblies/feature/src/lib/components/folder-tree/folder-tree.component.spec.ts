@@ -639,22 +639,6 @@ describe('FolderTreeComponent', () => {
       expect(component.assembliesFoldersDataSource).not.toBeNull();
     });
 
-    it('should call assemblyBuilderService.needToRestoreFolderTreeSelection with false after was set on true', () => {
-      initializeComponent();
-
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({ id: '10' } as AssemblyFolder);
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next([{ id: '10' } as AssemblyFolder]);
-      (assemblyBuilderService.restoreFolderTreeSelection$ as Subject<boolean>).next(true);
-
-      expect(assemblyBuilderService.restoreFolderTreeSelection).toHaveBeenCalledWith(false);
-    });
-
-    it('should not call assemblyBuilderService.needToRestoreFolderTreeSelection when needToRestoreAssembliesSelection was set on false', () => {
-      initializeComponent();
-
-      expect(component.assembliesFoldersDataSource).not.toBeNull();
-    });
-
     it('should set folderIdsToExpand and selectedFolderId when restoreFolderTreeSelection was set on true', () => {
       initializeComponent();
 
