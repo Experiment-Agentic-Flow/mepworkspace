@@ -75,7 +75,7 @@ export class EstimateDataAccess {
   ) {
     this.estimateId = "";
     if (this.mepEstimate)
-      this.estimateId = mepEstimate.estimateid;
+      this.estimateId = mepEstimate.id;
     else if (this.estimate)
       this.estimateId = estimate.id;
     

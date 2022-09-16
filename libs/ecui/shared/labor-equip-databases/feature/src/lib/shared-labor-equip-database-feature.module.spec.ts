@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { SharedLabEqDbFeatureModule } from './Shared-labor-equip-database-feature.module';
+import { SharedLabEqDbFeatureModule } from './shared-labor-equip-database-feature.module';
 
 describe('SharedLabEqDbFeatureModule', () => {
   beforeEach(waitForAsync(() => {

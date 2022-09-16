@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { SharedEstimatesFeatureModule, TwineTranslocoMissingHandler } from './Shared-estimates-feature.module';
+import { SharedEstimatesFeatureModule, TwineTranslocoMissingHandler } from './shared-estimates-feature.module';
 import { ModalUrlService } from '@hcworkspace/ecui/utils-common';
 
 describe('SharedEstimatesFeatureModule', () => {
