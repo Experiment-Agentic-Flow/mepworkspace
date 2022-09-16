@@ -92,6 +92,8 @@ import { ordersDataAccessConfig } from './module-configs/orders-data-access.conf
 import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { mepEmailConfig } from './module-configs/mep-email.config';
+import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -148,7 +150,11 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: OrdersStateServiceInterface,
-      useExisting: OrdersStateService
+      useExisting: OrdersStateService,
+    },
+    {
+      provide: MepEmailConfig,
+      useValue: mepEmailConfig,
     },
   ],
   imports: [

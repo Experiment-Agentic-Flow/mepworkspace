@@ -35,6 +35,11 @@ export interface IEnvironment {
   readonly termsURI: string;
   readonly tpaasUrl: string;
   readonly type: string;
+  readonly mantaEmailServiceURI: string;
+  readonly requestSupplierFromAddress: string;
+  readonly requestSupplierFromName: string;
+  readonly requestSupplierToAddress: string;
+  readonly requestSupplierToName: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -72,4 +77,9 @@ export class IEnvironmentTest implements IEnvironment {
   termsURI = null;
   tpaasUrl = null;
   type = null;
+  mantaEmailServiceURI = null;
+  requestSupplierFromAddress = null;
+  requestSupplierFromName = null;
+  requestSupplierToAddress = null;
+  requestSupplierToName = null;
 }
