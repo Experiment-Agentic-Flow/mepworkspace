@@ -102,10 +102,6 @@ describe('AssemblyBuilderComponent', () => {
   function initComponent() {
     fixture = TestBed.createComponent(AssemblyBuilderComponent);
     component = fixture.componentInstance;
-
-    //Needed to remove issues related to adding the 3DViewer using 'appendChild'
-    spyOn(component, 'add3dViewer');
-
     fixture.detectChanges();
   }
 
@@ -125,9 +121,7 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('add3dViewer', () => {
     it('should call appendChild', () => {
-      fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       component.viewerParent = {
         nativeElement: {
