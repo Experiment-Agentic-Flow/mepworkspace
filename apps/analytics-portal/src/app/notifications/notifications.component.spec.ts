@@ -9,6 +9,7 @@ import { NotificationsComponent } from './notifications.component';
 import * as moment from 'moment';
 import { NotificationDisplayStatus } from '../models/notification-display-status';
 import { MockStateService } from '../../testing/mocks/mock-state.service';
+import { MockLifeCycleService } from '../../testing/mocks/mock-life-cycle.service';
 import { LifeCycleService } from '../services/life-cycle.service';
 import { StateService } from '../services/state.service';
 
