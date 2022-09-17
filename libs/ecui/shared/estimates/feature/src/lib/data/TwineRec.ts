@@ -482,7 +482,7 @@ export abstract class TwineRec implements ViewRec {
 
   public recalcOnFieldChange(fieldNameChanged: string, oldValue: any, newValue: any): TrackableChangeUpdate {
     // nothing to do
-    const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.typeId, fieldNameChanged, oldValue, newValue);
+    const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, fieldNameChanged, oldValue, newValue);
 
     return trackableChangeUpdate;
   }
