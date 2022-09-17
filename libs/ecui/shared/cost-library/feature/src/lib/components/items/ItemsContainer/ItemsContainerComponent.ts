@@ -735,7 +735,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     this.updateItemRows(itemRow);
 
     // we will represent "restore" as when the toValue id and the fromValue id are truthy	
-    const trackableChangeUpdate = new TrackableChangeUpdate(item.id, itemRow.typeId, "id", item.id, item.id);
+    const trackableChangeUpdate = new TrackableChangeUpdate(itemRow.id, itemRow.typeId, "id", item.id, item.id);
     // Tell others that the item is restored in DB. notice restored below
     this.fieldChanged.emit({
       itemRow: undefined,

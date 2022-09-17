@@ -710,7 +710,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   private emitFieldChanged(fieldName: string, newValue?: any, oldValue?: any) {
-    const trackableChangeUpdate = new TrackableChangeUpdate(this.item.id, this.item.id, this.itemRow.typeId, fieldName);
+    const trackableChangeUpdate = new TrackableChangeUpdate(this.itemRow.id, this.item.id, this.itemRow.typeId, fieldName);
     if (arguments.length > 1)
         trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
         

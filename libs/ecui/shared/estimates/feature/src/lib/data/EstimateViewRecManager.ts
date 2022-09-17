@@ -450,6 +450,8 @@ export class EstimateViewRecManager implements ViewRecManager {
         } else if (entity.groupType === ViewRecGroupType.HeadTotal || entity.groupType === ViewRecGroupType.TailTotal) {
           const wbsItem = entity.getSortWbsItem();  
           if (wbsItem) {
+            const rowId = entity.id;
+            const rowIndex = this.viewState.viewTable.getRowIndexFromId(rowId).toString();
             entity = wbsItem;
             if (quantityField) {
               fieldName = WbsItem.nameof("quantity");
@@ -463,7 +465,7 @@ export class EstimateViewRecManager implements ViewRecManager {
             saveChanges = oldValue != newValue;
             if (saveChanges)  {         
               wbsItem.setFieldValue(fieldName, newValue);
-              trackableChangeUpdate = new TrackableChangeUpdate(entity.id, wbsItem.id, wbsItem.typeId, fieldName);
+              trackableChangeUpdate = new TrackableChangeUpdate(rowIndex, wbsItem.id, wbsItem.typeId, fieldName);
               trackableChangeUpdate.changeMethod = changeMethod;
         
               trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
@@ -845,6 +847,8 @@ export class EstimateViewRecManager implements ViewRecManager {
 
         if (this.viewState.viewRecTypeId === TypeId.EstimateItem && uc.baseChangeFieldName === WbsItem.nameof("quantity"))
           selectTofieldName = EstimateItem.nameof("takeoffQuantity");
+        else if (this.viewState.viewRecTypeId === TypeId.EstimateItem && uc.baseChangeFieldName === WbsItem.nameof("unit"))
+          selectTofieldName = EstimateItem.nameof("takeoffUnit");
         
         this.viewState.setSelectionByRowIdAndFieldName(uc.idOfRow, selectTofieldName);
       }
