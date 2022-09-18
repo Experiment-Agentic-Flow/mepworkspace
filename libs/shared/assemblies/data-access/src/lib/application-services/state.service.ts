@@ -1,6 +1,6 @@
-import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract getMultipleItemsDetails(itemIds: string[]): Observable<DiscoveryItemViewModel[]>;  
+  abstract getItemsDetails(itemIds: string[]): Observable<DiscoveryItem[]>;
 }
