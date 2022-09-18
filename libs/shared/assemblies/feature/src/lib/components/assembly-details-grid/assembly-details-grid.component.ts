@@ -38,6 +38,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([assemblyItems, topazItems]) => {
+        if (assemblyItems.length === 0 || topazItems.length === 0) {
+          return;
+        }
         const items = assemblyItems.map((item) => ({
           ...(topazItems?.find((i) => i.id === item.topazId) ?? {}),
           ...item,

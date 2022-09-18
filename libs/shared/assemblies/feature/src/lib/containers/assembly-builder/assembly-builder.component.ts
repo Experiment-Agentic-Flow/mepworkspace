@@ -8,7 +8,7 @@ import { AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 
@@ -57,55 +57,22 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     });
     this.assetManager.subscribeItemInserted();
     this.assetManager.subscribeItemDeleted();
-    combineLatest([this.assetManager.addedItem$, this.assembliesFacade.topazItems$])
-      .pipe(takeUntil(this.unsubscribe$))
+
+    this.assetManager.addedItem$
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
       .subscribe(([item, topazItems]) => {
+        if (topazItems.findIndex((topazItem) => topazItem.id === item.topazId) === -1) {
+          this.assembliesFacade.searchForTopazItems([item.topazId]);
+        }
+
         const assemblyItem: AssemblyItem = {
           id: item.id,
           topazId: item.topazId,
           quantity: 1,
           base: 'Count',
         };
-
-        if (topazItems.findIndex((topazItem) => topazItem.id === item.topazId) === -1) {
-          this.assembliesFacade.searchForTopazItems([item.topazId]);
-        }
-
-        //TODO: remove when individual items in the assembly will be gathered from topaz, HON-16439
-        const topazItem: TopazItem = {
-          id: item.topazId,
-          itemDescription: item.name,
-          size: item.metadata.get('size')?.toString(),
-          price: Number(item.metadata.get('price')),
-          labor: Number(item.metadata.get('labor')),
-          priceLaborUnit: Number(item.metadata.get('priceLaborUnit')),
-        };
         this.assembliesFacade.addAssemblyItem(assemblyItem);
-        //TODO: remove when individual items in the assembly will be gathered from topaz, HON-16439
-        this.assembliesFacade.addTopazItem(topazItem);
       });
-
-    // this.assetManager.addedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
-    //   const assemblyItem: AssemblyItem = {
-    //     id: item.id,
-    //     topazId: item.topazId,
-    //     quantity: 1,
-    //     base: 'Count',
-    //   };
-
-    //   //TODO: remove when individual items in the assembly will be gathered from topaz, HON-16439
-    //   const topazItem: TopazItem = {
-    //     id: item.topazId,
-    //     itemDescription: item.name,
-    //     size: item.metadata.get('size')?.toString(),
-    //     price: Number(item.metadata.get('price')),
-    //     labor: Number(item.metadata.get('labor')),
-    //     priceLaborUnit: Number(item.metadata.get('priceLaborUnit')),
-    //   };
-    //   this.assembliesFacade.addAssemblyItem(assemblyItem);
-    //   //TODO: remove when individual items in the assembly will be gathered from topaz, HON-16439
-    //   this.assembliesFacade.addTopazItem(topazItem);
-    // });
 
     this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((id) => {
       this.assembliesFacade.deleteAssemblyItemSuccess(id);

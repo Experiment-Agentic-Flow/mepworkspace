@@ -43,6 +43,12 @@ export class DiscoverySearchService {
       );
   }
 
+  getItemsDetails(itemIds: string[]): Observable<DiscoveryItemResponse[]> {
+    return this.httpClient
+      .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/Components`, { ComponentIds: itemIds })
+      .pipe(map((multiItemResponse) => multiItemResponse.items));
+  }
+
   mapTopazResponseToViewModel(topazItem: DiscoveryItemResponse): DiscoveryItemViewModel {
     const mappedData = <DiscoveryItemViewModel>{};
 
