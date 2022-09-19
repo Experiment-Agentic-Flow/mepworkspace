@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/mep-license/model';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -36,4 +36,9 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_sxui_prod&response_type=code&redirect_uri=',
   type: 'prod',
+  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
+  requestSupplierFromAddress: 'noreply@trimble.com',
+  requestSupplierFromName: 'Trade Service',
+  requestSupplierToAddress: 'tod_moore@trimble.com',
+  requestSupplierToName: 'Tod Moore',
 };

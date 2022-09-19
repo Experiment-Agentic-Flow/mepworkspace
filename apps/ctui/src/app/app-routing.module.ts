@@ -12,7 +12,7 @@ import {
   AssemblyBuilderComponent,
   AssemblyItemsResolverService
 } from '@hcworkspace/shared/assemblies/feature';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license/feature';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 

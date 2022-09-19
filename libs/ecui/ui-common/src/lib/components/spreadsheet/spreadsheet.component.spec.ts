@@ -43,14 +43,14 @@ import {
   ItemFormItemRowComponent
 } from '@hcworkspace/ecui/shared/components';
 import { WbsRowComponent } from '../wbs-row/wbs-row';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { createKeyboardEvent, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 import { ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { EstimateAutoCompleteCustomEditor } from "libs/ecui/twineui/estimates/feature/src/lib/components/estimate/estimate-autocomplete-custom-editor";
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { EstimateAutoCompleteCustomEditor } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/estimate-autocomplete-custom-editor";
 
 class TestItem {
   typeId: string;

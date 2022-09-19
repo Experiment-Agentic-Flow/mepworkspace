@@ -1,8 +1,8 @@
 import { ConversionUnitKey, CostItemFlags,CostLibraryItemService,CostLibraryDto,ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ColumnInfo,DataType,FieldPath, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Observable, of, Subject } from 'rxjs';
-import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ModalAdapter } from '../../../modals/modal-adapter';
 import { DeletedRepricingItem } from './DeletedRepricingItem';
 import { SortingColumnHeadersLogic } from '../../../sorting-column-header/sorting-column-header.component';
