@@ -13,7 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
@@ -31,6 +31,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   assembliesFoldersDataSource: DataSource;
   toolbarItems = [];
   isCreateFolderPopUpVisible: boolean;
+  //ToDo: only the id of the selected folder is needed. So keep only <c>selectedFolderId</c> amake necessary changes
   selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
   isSpinnerVisible = false;
   noDataText = '';
@@ -61,9 +62,11 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     this.assembliesFacade.selectedFolder$.pipe(
       withLatestFrom(this.assembliesFacade.folders$),
       takeUntil(this.unsubscribe$),
-      filter(([folders, selectedFolder]) => (Boolean(folders) && Boolean(selectedFolder))))
+      filter(([selectedFolder, folders]) => (Boolean(folders) && Boolean(selectedFolder))))
       .subscribe(([selectedFolder, folders]) => {
-        this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
+        if (this.selectedFolder.value?.id != selectedFolder.id) {
+          this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
+        }
         this.selectedFolderId = selectedFolder.id;
       });
   }
