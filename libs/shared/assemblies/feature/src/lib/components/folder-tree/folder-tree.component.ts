@@ -14,7 +14,7 @@ import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -58,13 +58,11 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
     this.setToolbarItems();
 
-    combineLatest([
-      this.assembliesFacade.folders$,
-      this.assembliesFacade.selectedFolder$,
-    ])
-      .pipe(takeUntil(this.unsubscribe$),
-        filter(([folders, selectedFolder]) => (Boolean(folders) && Boolean(selectedFolder))))
-      .subscribe(([folders, selectedFolder]) => {
+    this.assembliesFacade.selectedFolder$.pipe(
+      withLatestFrom(this.assembliesFacade.folders$),
+      takeUntil(this.unsubscribe$),
+      filter(([folders, selectedFolder]) => (Boolean(folders) && Boolean(selectedFolder))))
+      .subscribe(([selectedFolder, folders]) => {
         this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
         this.selectedFolderId = selectedFolder.id;
       });
