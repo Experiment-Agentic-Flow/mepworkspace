@@ -7,7 +7,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EditingViewSortInfo } from '../group-sort-model';
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { UiCommonModule, FieldListDropdownComponent, TextInputComponent, ViewSortInfo, GroupMode } from '@hcworkspace/ecui/ui-common';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 // Todo Later

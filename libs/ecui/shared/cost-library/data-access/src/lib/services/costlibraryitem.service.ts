@@ -2,11 +2,11 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { CrudService, JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { Observable } from 'rxjs';
-import { CostLibraryConfig } from '../../../../../../twineui/cost-library/data-access/src/lib/config/cost-library.config';
 import { DomSanitizer } from '@angular/platform-browser';
-import { DuplicateImage } from '@hcworkspace/ecui/cost-library/data-access';
 import { Item } from '../models/viewmodel/item';
 import { ItemDto } from '../models/dto/costlibraries/item';
+import { DuplicateImage } from '../models/viewmodel/duplicateImage';
+import { CostLibraryConfig } from '../config/cost-library.config';
 
 @Injectable({
   providedIn: 'root',
