@@ -29,7 +29,7 @@ import {
 import { FieldUtils, FileHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { Key } from 'ts-key-enum';
-import { LicenseFacade } from "@hcworkspace/shared/mep-license/data-access";
+import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"

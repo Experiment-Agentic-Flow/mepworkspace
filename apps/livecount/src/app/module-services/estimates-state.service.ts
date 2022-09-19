@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';

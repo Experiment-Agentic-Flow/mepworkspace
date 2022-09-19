@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/mep-license/model';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
