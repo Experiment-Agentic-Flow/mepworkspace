@@ -628,14 +628,12 @@ describe('PointGroupTool', () => {
       });
 
       it('should call cancel if all added points were reverted', () => {
-        spyOn(pointGroupTool, 'cancelRun');
-
         pointGroupTool.onMouseUp({ e: new MouseEvent('test') });
 
         pointGroupTool.undoInRun();
         pointGroupTool.undoInRun();
 
-        expect(pointGroupTool.cancelRun).toHaveBeenCalled();
+        expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cancelRun, {isExternal: true});
       });
     });
   });

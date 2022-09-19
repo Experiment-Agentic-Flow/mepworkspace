@@ -32,7 +32,6 @@ export interface IFeatureToggle {
   TruEst_LC_DrawingExport: boolean;
   TruEst_LC_Layers: boolean;
   CX_Distributor_Management: boolean;
-  SX_DEV_Recommend_Supplier: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
   TruEst_LC_Filters: boolean;
@@ -64,6 +63,7 @@ export interface IFeatureToggle {
   Twine_2DTO: boolean;
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
+  Twine_LaborRate: boolean;
   TruEst_LC_DetachedWindowSelect: boolean;
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
@@ -107,7 +107,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DrawingExport: boolean;
   TruEst_LC_Layers: boolean;
   CX_Distributor_Management: boolean;
-  SX_DEV_Recommend_Supplier: boolean;
   TruEst_LC_Styles: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
@@ -144,6 +143,7 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_2DTO: boolean;
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
+  Twine_LaborRate: boolean;
   TruEst_LC_DetachedWindowSelect: boolean;
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
@@ -186,7 +186,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_AnnotationProperties: false,
   TruEst_LC_DrawingExport: false,
   TruEst_LC_Layers: false,
-  SX_DEV_Recommend_Supplier: false,
   CX_Distributor_Management: false,
   TruEst_LC_Styles: false,
   TruEst_LC_AutoCount: false,
@@ -224,6 +223,7 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_2DTO: false,
   Twine_WBSQuantities: false,
   Twine_KeyQuantities: false,
+  Twine_LaborRate: false,
   TruEst_LC_DetachedWindowSelect: false,
   TruEst_DEV_NodeSolver: false,
   SX_DEV_Digital_Orders: false,

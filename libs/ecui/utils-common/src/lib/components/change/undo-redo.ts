@@ -241,7 +241,10 @@ export class UndoRedoStack {
         ure.blockOp = true;
 
         // read the whole block of changes and return to user a single UndoableChangeBlock.
-        while ( ! (urse instanceof UndoRedoStartBlockStackEntry && urse.level == level))  {
+        // Rich 9/16/2022 There is an infinite loop here.
+        // Note that urse is being used here before it is initialized. What should be the fix?
+        //while (! (urse instanceof UndoRedoStartBlockStackEntry && urse.level == level))  {
+        while (this.index > 0 && ! (urse instanceof UndoRedoStartBlockStackEntry && urse.level == level))  {
             if (this.index > 0) {
                 --this.index;
                 urse = this.stack[this.index];

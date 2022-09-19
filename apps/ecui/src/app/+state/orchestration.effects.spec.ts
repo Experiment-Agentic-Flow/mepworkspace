@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { EstimateCreated, EstimatesActionTypes, SelectEstimate } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimateCreated, EstimatesActionTypes, SelectEstimate } from '@hcworkspace/ecui/shared/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import * as StylesActions from '@hcworkspace/shared/styles/data-access';

@@ -1,0 +1,32 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/shared/estimates/feature",
+  "sourceRoot": "libs/ecui/shared/estimates/feature/src",
+  "prefix": "twineworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/shared/estimates/feature/**/*.ts",
+          "libs/ecui/shared/estimates/feature/**/*.html"
+        ]
+      }
+    },
+    "allowedCommonJsDependencies": ["lodash", "jquery", "flat", "rxjs/Rx", "bootstrap"],
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/estimates/feature/src/test.ts",
+        "tsConfig": "libs/ecui/shared/estimates/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/estimates/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/ecui-shared-estimates-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  }
+}

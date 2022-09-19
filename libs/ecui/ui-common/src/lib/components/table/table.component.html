@@ -9,7 +9,14 @@
         <!-- Title -->
         <div id="section-title" class="section-title">{{ tableTitle | uppercase }}</div>
         <!-- Action buttons -->
-        <div *ngIf="!isButtonDropDown" id="add-primary-button" class="section-action btn-group">
+        <div *ngIf="moreMenuAsToolbarButtons && moreMenuItems?.length" id="add-primary-button" class="section-action btn-group">
+          <icon-button *ngFor="let item of moreMenuItems" 
+              [fontIcon]="item.fontIcon" [icon]="item.icon" [id]="'moreMenuButton_' + item.text" [title]="item.text" [disabled]="moreMenuItemIsDisabled(item.key)"
+              (onButton)="onMoreMenu(item.key)" >
+          </icon-button>
+        </div>
+
+        <div *ngIf="isPrimaryButton" id="add-primary-button" class="section-action btn-group">
           <primary-button
             id="add-button"
             style="float: right"
@@ -19,7 +26,7 @@
             [disabled]="isDisableButton"
           ></primary-button>
         </div>
-        <div *ngIf="isButtonDropDown" id="add-bsdropdown-button" class="section-action btn-group">
+        <div *ngIf="isDropdownButton" id="add-bsdropdown-button" class="section-action btn-group">
           <bs-dropdown
             id="bsdropdown"
             height="dropdownButtonHeight"
@@ -44,7 +51,7 @@
       <thead>
         <tr style="background-color: #f9f9fb;">
           <th *ngIf="showRowNumberColumn" [style.width.px]="rowNumberColumnWidthPx"></th>
-          <th *ngIf="showDragVertIcon" [style.width.px]="rowNumberColumnWidthPx"></th>
+          <th *ngIf="showDragVertIcon" [style.width]="'20px'"></th>
           <th
             *ngIf="showRowToggleColumn"
             [style.width.px]="rowToggleColumnWidthPx"
@@ -85,19 +92,19 @@
             'background-color': isSelectedRow(row)
               ? 'rgb(188, 213, 231)'
               : bkgdColor(rowIndex),
-            cursor: getCursor(rowIndex)
+              cursor: pointer
           }"
           cdkDrag
-          cdkDragBoundary=".table"
-          [cdkDragDisabled]="isDragable(rowIndex)"
+
+          [cdkDragDisabled]="!isDraggable(rowIndex)"
           class="useEllipses"
           cdkDragLockAxis="y"
           (click)="onRowClick(row)"
           (keyup)="onRowKeyUp($event, row)"
           (keypress)="onKeyPressRow($event)"
         >
-        <td *ngIf="showDragVertIcon" [style.width.px]="rowNumberColumnWidthPx">
-          <div>
+        <td *ngIf="showDragVertIcon" [style.width]="'20px'" [style.cursor]="getDragCursor(rowIndex)">
+          <div *ngIf="isDraggable(rowIndex)" cdkDragHandle>
             <mat-icon [svgIcon]="'common:drag'" style="color: #6A6E79;"></mat-icon>           
           </div>
         </td>
@@ -120,17 +127,34 @@
             </div>
           </td>
           <td
-            *ngFor="let columnInfo of columnInfos"
+            *ngFor="let columnInfo of columnInfos; let columnIndex = index"
             [style.width.px]="columnInfo.width"
             data-placement="top"
             title="{{ row[columnInfo.fieldDisplayName] }}"
           >
             <div
-              *ngIf="!isIconColumn(columnInfo) && columnHeadersLogic.rows.length > 0"
+              *ngIf="isTextColumn(columnInfo) && columnHeadersLogic.rows.length > 0"
               class="useEllipses"
               [title]="getFormattedFieldText(row, columnInfo)"
             >
               {{ getFormattedFieldText(row, columnInfo) }}
+            </div>
+            <div *ngIf="isTextInputColumn(columnInfo) && columnHeadersLogic.rows.length > 0">
+              <text-input
+                [textInput]="getTextLogic(rowIndex)"
+                [id]="getTextInputId(rowIndex, columnIndex)"
+                [placeHolder]="textColumnPlaceholder(columnIndex)"
+                [disabled]="isDisabledRow(rowIndex)"
+                [maxLength]="textColumnMaxLength(columnIndex)"
+                [isCssMedium]="true"
+                [title]=""
+                [escapeKeyReverts]="true"
+                [restoreFocusOnError]="false"
+                [inheritBackground]="false"
+                [simulateNextInputControlOnEnter]="false"
+                [isBubbleErrorToolTip]="true"
+                (editingComplete)="textInputEditComplete($event, rowIndex, columnIndex)"
+              ></text-input>
             </div>
             <span *ngIf="isIconColumn(columnInfo)">
               <i
