@@ -24,7 +24,6 @@ describe('Service: OrdersStateService', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
        ]
     });
-    // ordersStateService = TestBed.inject(OrdersStateService);
   });
 
   it('should be created', () => {

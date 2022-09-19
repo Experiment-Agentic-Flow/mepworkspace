@@ -433,6 +433,7 @@ describe('OrderItemsComponent', () => {
     });
   });
   describe('Sync to ERP button', () => {
+    
     it('should be visible when isSendToERPEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isSendToERPEnabled$ = of(true);
@@ -451,6 +452,7 @@ describe('OrderItemsComponent', () => {
       const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
       expect(btnSyncToERP.textContent).toContain('translated-label');
     });
+
     it('should not be visible when isSendToERPEnabled$ is false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isSendToERPEnabled$ = of(false);
@@ -462,6 +464,7 @@ describe('OrderItemsComponent', () => {
       const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP'));
       expect(btnSyncToERP).toBeNull();
     });
+
     it('should be disable when order status is not "Ordered"', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isSendToERPEnabled$ = of(true);
@@ -473,7 +476,8 @@ describe('OrderItemsComponent', () => {
       const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
       expect(btnSyncToERP.disabled).toBeTruthy();
     });
-    it('should not be disable when order status is "Ordered"', () => {
+
+    it('should be enabled when order status is "Ordered"', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isSendToERPEnabled$ = of(true);
 
