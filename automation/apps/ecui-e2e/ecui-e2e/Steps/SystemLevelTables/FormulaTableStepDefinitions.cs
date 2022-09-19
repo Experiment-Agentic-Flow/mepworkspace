@@ -25,9 +25,11 @@ namespace ecui_e2e.Steps.SystemLevelTables
     private ApplicationHeaderPage _applicationHeaderPage;
     private BreadcrumbsPage _breadcrumbsPage;
     private UnitsComboBoxPage _unitsComboBoxPage;
+    private VariablesCardPage _variablesCardPage;
+    private FormulaCardPage _formulaCardPage;
     private string _formulaName;
 
-    public FormulaTableStepDefinitions(ActionsHelper actionsHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, FormulasTablePage formulasTablePage, SpinnerContainerPage spinnerContainerPage, SnackbarPage snackbarPage, RandomGeneratorHelper randomGeneratorHelper, ApplicationHeaderPage applicationHeaderPage, BreadcrumbsPage breadcrumbsPage, EditSystemFormulaPage editSystemFormulaPage, UnitsComboBoxPage unitsComboBoxPage)
+    public FormulaTableStepDefinitions(ActionsHelper actionsHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, FormulasTablePage formulasTablePage, SpinnerContainerPage spinnerContainerPage, SnackbarPage snackbarPage, RandomGeneratorHelper randomGeneratorHelper, ApplicationHeaderPage applicationHeaderPage, BreadcrumbsPage breadcrumbsPage, EditSystemFormulaPage editSystemFormulaPage, UnitsComboBoxPage unitsComboBoxPage, VariablesCardPage variablesCardPage, FormulaCardPage formulaCardPage)
     {
       _actionsHelper = actionsHelper;
       _scenarioContext = scenarioContext;
@@ -40,6 +42,8 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _breadcrumbsPage = breadcrumbsPage;
       _editSystemFormulaPage = editSystemFormulaPage;
       _unitsComboBoxPage = unitsComboBoxPage;
+      _variablesCardPage = variablesCardPage;
+      _formulaCardPage = formulaCardPage;
     }
 
     [Given(@"the cost library admin has navigated to the formula table page")]
@@ -77,7 +81,6 @@ namespace ecui_e2e.Steps.SystemLevelTables
     public void WhenTheBreadcrumbInTheEditSystemFormulaPageIsClicked()
     {
       _formulaName = _editSystemFormulaPage.GetFormulaName();
-      _editSystemFormulaPage.ClickAddVariableButton();
       _breadcrumbsPage.Click0thBreadcrumb();
       _formulasTablePage.WaitUntilFormulaNameIsVisible();
     }
@@ -142,26 +145,30 @@ namespace ecui_e2e.Steps.SystemLevelTables
     public void GivenTheCostLibraryAdministratorAddedAnVariableWithTheFollowingDetails(Table table)
     {
       var variableInfo = table.CreateInstance<(string variableName, string unit, double minimum, double initial, double maximum)>();
-      _editSystemFormulaPage.ClickAddVariableButton();
-      _editSystemFormulaPage.EditVariableName(variableInfo.variableName);
-      _editSystemFormulaPage.AddANote(_randomGeneratorHelper.RandomString(4));
-      _editSystemFormulaPage.ClickUnitSettingsTab();
+      _variablesCardPage.ClickAddVariableButton();
+      _variablesCardPage.EditVariableName(variableInfo.variableName);
+      _variablesCardPage.AddANote(_randomGeneratorHelper.RandomString(4));
+      _variablesCardPage.ClickUnitSettingsTab();
       _unitsComboBoxPage.SelectAUnit(0, variableInfo.unit);
-      _editSystemFormulaPage.EnterMinimumValue(variableInfo.minimum);
-      _editSystemFormulaPage.EnterInitialValue(variableInfo.initial);
-      _editSystemFormulaPage.EnterMaximumValue(variableInfo.maximum);
+      _variablesCardPage.EnterMinimumValue(variableInfo.minimum);
+      _variablesCardPage.EnterInitialValue(variableInfo.initial);
+      _variablesCardPage.EnterMaximumValue(variableInfo.maximum);
+      Thread.Sleep(4000);
     }
 
     [Given(@"the following formula information were entered in the formula card")]
     public void GivenTheFollowingFormulaInformationWereEnteredInTheFormulaCard(Table table)
     {
-      throw new PendingStepException();
+      var formulaInfo = table.CreateInstance<(string unit, string variableName)>();
+      _formulaCardPage.SelectAFormulaUnit(formulaInfo.unit);
+      _formulaCardPage.AddAFormulaDefinition(formulaInfo.variableName);
+      Thread.Sleep(4000);
     }
 
     [Then(@"the formula must be saved with the changes made")]
     public void ThenTheFormulaMustBeSavedWithTheChangesMade()
     {
-      throw new PendingStepException();
+      
     }
 
   }
