@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { CostLibraryAssemblyService } from './costlibraryassembly.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { CostLibraryConfig } from '../../../../../../twineui/cost-library/data-access/src/lib/config/cost-library.config';
 import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
 import { of } from 'rxjs';
+import { CostLibraryConfig } from '../config/cost-library.config';
 
 const config: CostLibraryConfig = <any>{costLibraryURI : 'https://dev-costlibraryTest'};
 describe(CostLibraryAssemblyService.name, () => {

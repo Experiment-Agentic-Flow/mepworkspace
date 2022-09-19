@@ -326,12 +326,12 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(WbsActions.createCustomerForestWbsSuccess),
       withLatestFrom(this.appSettingsFacade.applicationSettings$),
-      map(([action, companySettings]) => {
-        const companySettingsToUpdate = cloneDeep(companySettings);
-        companySettingsToUpdate.estimationSettings = {
+      map(([action, applicationSettings]) => {
+        const applicationSettingsToUpdate = cloneDeep(applicationSettings);
+        applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.wbsTreeResponse.forestId,
         };
-        return saveApplicationWbsForest(companySettingsToUpdate);
+        return saveApplicationWbsForest({applicationSettings: applicationSettingsToUpdate});
       })
     )
   );
@@ -340,12 +340,12 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(WbsActions.updateWbsForestAndTrees),
       withLatestFrom(this.appSettingsFacade.applicationSettings$),
-      map(([action, companySettings]) => {
-        const companySettingsToUpdate = cloneDeep(companySettings);
-        companySettingsToUpdate.estimationSettings = {
+      map(([action, applicationSettings]) => {
+        const applicationSettingsToUpdate = cloneDeep(applicationSettings);
+        applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.forestId,
         };
-        return saveApplicationWbsForest(companySettingsToUpdate);
+        return saveApplicationWbsForest({applicationSettings: applicationSettingsToUpdate});
       })
     )
   );
