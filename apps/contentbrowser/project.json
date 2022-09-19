@@ -73,7 +73,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/prod/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -100,7 +100,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/stg/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -154,7 +154,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/prod/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -181,7 +181,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/stg/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -208,7 +208,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/dev/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
