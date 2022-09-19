@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -42,4 +42,9 @@ export const environment: IEnvironment = {
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_local&response_type=code&redirect_uri=',
   type: 'dev',
+   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
+   requestSupplierFromAddress: 'noreply@trimble.com',
+   requestSupplierFromName:  'Trade Service',
+   requestSupplierToAddress:'suppliertoaddress_local@mailinator.com',
+   requestSupplierToName:'Supplier To Name'
 };
