@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { KeyQuantityTypeDto } from '../models/dto/keyquantitytype';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with KeyQuantityTypeServiceStub (in spec)
 @Injectable({

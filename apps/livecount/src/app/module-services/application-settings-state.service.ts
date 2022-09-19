@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/feature';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/model';
 import { map } from 'rxjs/operators';
 

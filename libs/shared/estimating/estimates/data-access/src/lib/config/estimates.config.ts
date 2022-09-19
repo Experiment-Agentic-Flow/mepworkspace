@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Feature } from '@hcworkspace/shared/mep-license/model';
+import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
 
 @Injectable()
 export class EstimatesConfig {
