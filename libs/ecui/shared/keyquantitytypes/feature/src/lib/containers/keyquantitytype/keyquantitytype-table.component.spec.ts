@@ -209,4 +209,12 @@ describe('KeyQuantityTypeTableComponent', () => {
     expect(component.selectedKeyQuantityType).toBeFalsy();
   });
 
+  it("should setEmptyState", () => {
+    component.setEmptyState(true);
+    expect(component.emptyStateData).toBeTruthy();
+    component.setEmptyState(false);
+    expect(component.emptyStateData).toBeFalsy();
+  });
+
+
 });

@@ -255,6 +255,8 @@
     "addButton": "Add",
     "addSuccess": "Key Quantity Type successfully added.",
     "deleteSuccess": "Key Quantity Type successfully deleted",
+    "noRowsTitle": "No Key Quantity Types To Display",
+    "noRowsText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Key Quantity Type.",
     "keyQuantityTypeNamePlaceHolder": "Enter a key quantity type name",
     "keyQuantityTypesHeader": {
       "keyQuantityType": "Key Quantity Type",

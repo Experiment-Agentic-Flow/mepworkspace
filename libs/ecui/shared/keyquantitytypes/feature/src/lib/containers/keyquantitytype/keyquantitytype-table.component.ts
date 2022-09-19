@@ -7,7 +7,8 @@ import {
   SortingColumnHeadersLogic,
   DropdownItem,
   MoreKeys,
-  TableComponent
+  TableComponent,
+  EmptyStateData
 } from "@hcworkspace/ecui/ui-common";
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
 import { EditingKeyQuantityTypeRow } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row";
@@ -24,6 +25,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   private translationLanguageChanged: TranslationLanguageChanged;
   private focusHelper = new FocusHelper();
+  public emptyStateData: EmptyStateData;
   initialSortFieldName = "";
 
   keyQuantityTypesLoaded: boolean = false;
@@ -53,11 +55,21 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
   }
 
   getAllSucceeded(dtos: KeyQuantityTypeDto[]) {
-    this.allKeyQuantityTypes = dtos.filter(dto => ! dto.isDeleted).map(dto => new EditingKeyQuantityTypeRow(KeyQuantityType.fromDto(dto)));
-    this.selectedKeyQuantityType = this.allKeyQuantityTypes[0];
-    this.keyQuantityTypesLoaded = true;
+      this.allKeyQuantityTypes = dtos.filter(dto => ! dto.isDeleted).map(dto => new EditingKeyQuantityTypeRow(KeyQuantityType.fromDto(dto)));
+      this.selectedKeyQuantityType = this.allKeyQuantityTypes[0];
+      this.keyQuantityTypesLoaded = true;
+      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
+  setEmptyState(turnOn: boolean) {
+      if (turnOn) {
+          this.emptyStateData = new EmptyStateData();
+          this.emptyStateData.title = this.translate("noRowsTitle");
+          this.emptyStateData.innerHtml = this.translate("noRowsText");
+      } else {
+          this.emptyStateData = undefined;
+      }
+  }
 
   ngOnDestroy(): void {
       this.translationLanguageChanged.destroy();
@@ -119,6 +131,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
           index = this.allKeyQuantityTypes.length - 1;
 
       this.selectedKeyQuantityType = index >= 0 ? this.allKeyQuantityTypes[index] : undefined;
+
+      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
   deleteFailed(item: EditingKeyQuantityTypeRow, error: any) {
@@ -164,7 +178,9 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
       this.allKeyQuantityTypes = [...this.allKeyQuantityTypes, newKeyQuantityType];
 
       this.selectedKeyQuantityType = newKeyQuantityType;
-      this.focusHelper.requestFocusOnId(TableComponent.getTextInputId(this.selectedKeyQuantityType.id, 0));    
+      this.focusHelper.requestFocusOnId(TableComponent.getTextInputId(this.selectedKeyQuantityType.id, 0));   
+      
+      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
   // do not use "this" in here 
