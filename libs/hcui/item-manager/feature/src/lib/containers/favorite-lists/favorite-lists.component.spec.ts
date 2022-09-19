@@ -24,10 +24,10 @@ class NoItemsStub {
   @Input() toolbarHeight: 0;
 }
 
-@Directive({ selector: '[mepBusy]' })
+@Directive({ selector: '[mepSpinner]' })
 class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
 }
 
 describe('FavoriteListsComponent', () => {

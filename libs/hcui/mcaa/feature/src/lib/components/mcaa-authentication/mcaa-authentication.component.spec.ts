@@ -36,10 +36,10 @@ class DxTextBoxStubComponent {
   };
 }
 
-@Directive({ selector: '[mepBusy]' })
+@Directive({ selector: '[mepSpinner]' })
 class NgBusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
 }
 describe('McaaAuthenticationComponent', () => {
 

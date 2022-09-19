@@ -22,10 +22,10 @@ import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common'
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 
-@Directive({ selector: '[mepBusy]' })
+@Directive({ selector: '[mepSpinner]' })
 class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
 }
 
 @Directive({

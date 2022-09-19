@@ -11,10 +11,10 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
 
 
 describe('ManageDrawingComponent', () => {
-  @Directive({ selector: '[mepBusy]' })
+  @Directive({ selector: '[mepSpinner]' })
   class BusyStubDirective {
-    @Input() mepBusy;
-    @Input() mepBusySize;
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
   }
 
   beforeEach(waitForAsync(() => {

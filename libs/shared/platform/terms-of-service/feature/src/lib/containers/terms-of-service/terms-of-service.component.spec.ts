@@ -18,10 +18,10 @@ class TermsViewComponent {
   @Input() pdfConfig: PdfViewerConfig;
 }
 
-@Directive({ selector: '[mepBusy]' })
+@Directive({ selector: '[mepSpinner]' })
 class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
 }
 
 describe('TermsOfServiceComponent', () => {

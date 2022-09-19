@@ -59,10 +59,10 @@ export function clickButton(fixture: ComponentFixture<any>, selector: string) {
   fixture.detectChanges();
 }
 
-@Directive({ selector: '[mepBusy]' })
+@Directive({ selector: '[mepSpinner]' })
 class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
 }
 
 @Component({ template: '' })
