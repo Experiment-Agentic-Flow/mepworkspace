@@ -650,11 +650,11 @@ describe('FolderTreeComponent', () => {
         { id: '5', parentId: '4' },
       ] as AssemblyFolder[];
 
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({
         id: '3',
         parentId: '2',
       } as AssemblyFolder);
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
 
       expect(component.folderIdsToExpand).toEqual(['1', '2']);
       expect(component.selectedFolderId).toEqual('3');
