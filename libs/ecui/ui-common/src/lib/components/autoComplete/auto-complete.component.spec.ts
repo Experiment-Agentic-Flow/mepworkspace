@@ -306,6 +306,7 @@ describe(AutoCompleteComponent.name, () => {
     component.searchProvider = provider;
     item ={ toString:()=>'meter', getValue:()=> unit};
     component.onRowEnter(item);
+    component.onRowLeave(item);    
     component.onKeyDownItem({ key: KeyboardEventKey.End } as KeyboardEvent, item);
     const spy = spyOn(component, 'selectSuggestion')
     component.onKeyDownItem(({ key: KeyboardEventKey.Enter } || { key: KeyboardEventKey.Space }) as KeyboardEvent, item);
