@@ -44,8 +44,17 @@
       </section-header>
     </div>
   </div>
-
-  <div class="row table-style" [ngStyle]="{ height: fullSize ? '100%' : 'calc(100% - 33px)' }">
+  <div *ngIf="emptyStateData">
+    <twineworkspace-empty-state 
+        [id]="id + '-noitems'"
+        [icon]="emptyStateData.icon ? emptyStateData.icon : 'empty-cl-item-asm.svg'"
+        [iconWidth]="'154px'"
+        [isHorizontal]="emptyStateData.isHorizontal"
+        [title]="emptyStateData.title"
+        [innerHtml]="emptyStateData.innerHtml">
+    </twineworkspace-empty-state>
+  </div>      
+  <div *ngIf=" ! emptyStateData" class="row table-style" [ngStyle]="{ height: fullSize ? '100%' : 'calc(100% - 33px)' }">
     <!--This makes v-scroll visiable: [ngStyle]="{'height': fullSize ? '100%' : '' }"-->
     <table class="table" style="width: 100%; height: 100%;">
       <thead>

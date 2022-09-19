@@ -9,7 +9,7 @@ import { DropdownItem } from '../bs-dropdown/base-dropdown/base-dropdown';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { EmptyStateData, TextInputLogic } from "@hcworkspace/ecui/ui-common";
 
 export enum ButtonTypes {
   None = "None",
@@ -54,7 +54,7 @@ export class TableComponent implements OnInit {
   @Input() getRowDragDropInfo: (args: any) => { isRowToDrag: boolean };
   @Input() getRowDisplayInfo: (args: any) => { bkgdColor: string };
   @Input() validateTextInput: (rows: object[], rowIndex: number, newValue: string) => { errorCode: string, errorArgs: object };
-
+  @Input() emptyStateData: EmptyStateData; 
   @Input() fullSize = false;
   @Input() border = false;
   @Input() dropdownWidth: string;
