@@ -5,7 +5,7 @@ import { AssemblyFormulaRepository } from './assemblyformula-repository';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   CostLibraryConfig
-} from '@hcworkspace/ecui/cost-library/data-access';
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibraryAssemblyService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';

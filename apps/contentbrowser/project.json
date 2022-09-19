@@ -129,11 +129,11 @@
           "index": "apps/contentbrowser/src/index/dev/index.html",
           "optimization": false,
           "outputHashing": "all",
-          "sourceMap": true,
-          "namedChunks": true,
+          "sourceMap": false,
+          "namedChunks": false,
           "extractLicenses": true,
-          "vendorChunk": true,
-          "buildOptimizer": false,
+          "vendorChunk": false,
+          "buildOptimizer": true,
           "budgets": [
             {
               "type": "initial",
