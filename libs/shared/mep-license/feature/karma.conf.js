@@ -4,7 +4,7 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
-module.exports = function(config) {
+module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
@@ -17,14 +17,13 @@ module.exports = function(config) {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-mep-license-feature/coverage'),
       check: {
-        emitWarning: false,
         global: {
           statements: 100,
           branches: 90,
           functions: 100,
-          lines: 100
+          lines: 100,
         }
       }
-    }
+    },
   });
 };

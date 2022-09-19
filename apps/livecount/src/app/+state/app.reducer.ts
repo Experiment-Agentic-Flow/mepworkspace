@@ -6,12 +6,12 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 // TODO: these libraries shared with hcui are not in a shared scope
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license/data-access';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access';
-import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/user-settings/data-access';
+import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';

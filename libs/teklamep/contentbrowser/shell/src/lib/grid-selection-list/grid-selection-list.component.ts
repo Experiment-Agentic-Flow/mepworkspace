@@ -3,7 +3,6 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { select, Store } from '@ngrx/store';
 import { combineLatest } from 'rxjs';
@@ -22,23 +21,30 @@ export class GridSelectionListComponent implements OnInit {
   filterCategories: SearchFilterCategory[] = [];
   selectedCategoriesIds: string[] = [];
   categoryImages: Map<string, string>;
+  showLoadingScreen: boolean;
 
   constructor(
     private contentBrowserFacade: ContentBrowserFacade,
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private readonly aptrinsicService: AptrinsicService
   ) {
-    combineLatest([contentBrowserFacade.filterCategories$, contentBrowserFacade.selectedFilterCategories$]).subscribe(
-      ([filterCategories, selectedFilterCategories]) => {
-        if (selectedFilterCategories.length === 0) {
-          this.filterCategories = filterCategories;
-          this.selectedCategoriesIds = [];
-        } else {
-          this.selectedCategoriesIds = selectedFilterCategories.map((category) => category.id);
-          this.filterCategories = selectedFilterCategories[selectedFilterCategories.length - 1].children;
-        }
+    combineLatest([
+      contentBrowserFacade.filterCategories$,
+      contentBrowserFacade.selectedFilterCategories$,
+      this.contentBrowserFacade.loadingState$,
+    ]).subscribe(([filterCategories, selectedFilterCategories, loadingState]) => {
+      if (selectedFilterCategories.length === 0) {
+        this.filterCategories = filterCategories;
+        this.selectedCategoriesIds = [];
+      } else {
+        this.selectedCategoriesIds = selectedFilterCategories.map((category) => category.id);
+        this.filterCategories = selectedFilterCategories[selectedFilterCategories.length - 1].children;
       }
-    );
+      this.showLoadingScreen = loadingState;
+      if (this.showLoadingScreen) {
+        this.filterCategories = [];
+      }
+    });
   }
 
   ngOnInit(): void {

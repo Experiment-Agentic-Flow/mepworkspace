@@ -2,7 +2,7 @@ import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { waitForAsync, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SitesFacade } from '@hcworkspace/shared-platform-mep-sites-data-access';
-import { Site } from '@hcworkspace/data-models/estimate-models';
+import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';

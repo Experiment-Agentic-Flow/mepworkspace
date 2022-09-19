@@ -6,7 +6,7 @@ using ecui_e2e.Pages.NavigationMenu;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helpers;
+using MEP.automation.core.Helpers;
 using Newtonsoft.Json;
 using TechTalk.SpecFlow;
 using Xunit.Abstractions;

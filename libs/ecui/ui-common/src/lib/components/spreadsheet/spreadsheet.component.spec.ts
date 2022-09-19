@@ -11,9 +11,7 @@ import { of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
-import { UnitEditorComponent } from './unit-editor/unit-editor.component';
-import { TestSpreadsheetCommandExecuter } from './spreadsheet-command/spreadsheetrowcell-command-executer.spec';
-//import { TestViewState } from './SpreadsheetViewState.spec';
+import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
 import { ViewState } from './view/view-state';
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
 import { FormulaDto, Formula } from '@hcworkspace/ecui/twine-persist';
@@ -45,13 +43,14 @@ import {
   ItemFormItemRowComponent
 } from '@hcworkspace/ecui/shared/components';
 import { WbsRowComponent } from '../wbs-row/wbs-row';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { createKeyboardEvent, MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper"
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 import { ColumnPopupComponent } from './column-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { EstimateAutoCompleteCustomEditor } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/estimate-autocomplete-custom-editor";
 
 class TestItem {
   typeId: string;
@@ -159,7 +158,7 @@ describe(SpreadsheetComponent.name, () => {
 
     //const unitEditor = new UnitCustomEditor();
     //unitEditor.dataTypeId = EstimateItem.typeId;
-    component.customEditors[DataEntryMode.UnitComboBox] = { showingDropdown: false };
+    component.customUnitEditor = { showingDropdown: false } as UnitCustomEditor;
 
     fixture.detectChanges();
   });
@@ -576,13 +575,13 @@ describe(SpreadsheetComponent.name, () => {
       component.dblClickCell(undefined, { row: { index: 1 } as ViewRow, col: { index: 3 } as ViewColumn });
 
       // Select another cell while UE active
-      component.customEditors[DataEntryMode.UnitComboBox].showingDropdown = true;
+      component.customUnitEditor.showingDropdown = true;
       const cre = { cancel: false } as CellRangeEventArgs;
       component.selectionChanging(cre);
       expect(cre.cancel).toBeTruthy();
 
       // And inactive
-      component.customEditors[DataEntryMode.UnitComboBox].showingDropdown = false;
+      component.customUnitEditor.showingDropdown = false;
       component.selectionChanging(cre);
 
       component.onKeyDownGrid(createKeyboardEvent(KeyboardEventKey.End, true, false));
@@ -788,6 +787,10 @@ describe(SpreadsheetComponent.name, () => {
   });
 
   it('should work w/ formulas', () => {
+    const estimateAutoCompleteCustomEditor = new EstimateAutoCompleteCustomEditor(component.viewState, undefined);
+
+    component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
+
     const formulas = [new Formula(), new Formula()];
     formulas[0].name = 'F2'
     formulas[1].name = 'F1';
@@ -802,32 +805,35 @@ describe(SpreadsheetComponent.name, () => {
     const formula = new Formula();
     formula.id = 'Formula1';
     formula.name = 'Formula1';
-    component.formulas = [formula];
-    component.formulaSearchProvider.setItems(component.formulas);
+
+    estimateAutoCompleteCustomEditor.setFormulas([formula]);
+    // component.formulas = [formula];
+    // component.formulaSearchProvider.setItems(component.formulas);
 
     // onFormulaEntered
-    component.onFormulaEntered('');
+    component.onAutoCompleteEntered('');
 
-    component.formulaLogic.value = 'none';
-    component.onFormulaEntered('');
-    expect(component.formulaLogic.hasError).toBeTruthy();
+    const formulaLogic = estimateAutoCompleteCustomEditor.getTextLogic("formulaName");
+    formulaLogic.value = 'none';
+    component.onAutoCompleteEntered('');
+    expect(formulaLogic.hasError).toBeTruthy();
 
-    component.formulaLogic.value = formula.name;
-    component.formulaLogic.errorCode = '';
-    component.onFormulaEntered('');
-    expect(component.formulaLogic.hasError).toBeFalsy();
+    formulaLogic.value = formula.name;
+    formulaLogic.errorCode = '';
+    component.onAutoCompleteEntered('');
+    expect(formulaLogic.hasError).toBeFalsy();
 
     // onFormulaSelected
     const selected = new SuggestionSelection();
     selected.suggestion = new FormulaSearchType(formula, formula.name);
-    component.onFormulaSelected(selected);
+    component.onAutoCompleteSelected(selected);
 
-    component.onFormulaDropdownChanged(true);
+    component.onAutoCompleteDropdownChanged(true);
 
     // dblClickCell 0, 4 to bring up FE
     component.dblClickCell(undefined, { row: { index: 0 } as ViewRow, col: { index: 4 } as ViewColumn });
     formula.id = 'f1';
-    component.onFormulaDropdownChanged(false);
+    component.onAutoCompleteDropdownChanged(false);
   });
 
   it('code coverage for ViewState/FlexGridUpdatableWrapper', () => {
@@ -1013,7 +1019,7 @@ describe(SpreadsheetComponent.name, () => {
     component.onCustomDroplistChanged('f0');  // id not found
     component.flexGrid.rows[0].dataItem = undefined;  // item undef
     component.viewState.setSelectionToCell(0, 5);
-    component.updateItemFormula('Formula1', ChangeMethod.CellPaste);
+    //component.updateItemFormula('Formula1', ChangeMethod.CellPaste);
     component.onBooleanChanged('false');
     component.updateItemFromDroplist(undefined);
 
@@ -1023,7 +1029,7 @@ describe(SpreadsheetComponent.name, () => {
 
     component.flexGrid.rows[3] = new GroupRow({ id: '1' });  // group row
     component.viewState.setSelectionToCell(3, 5);
-    component.updateItemFormula('Formula1', ChangeMethod.CellPaste);
+    //component.updateItemFormula('Formula1', ChangeMethod.CellPaste);
     component.onBooleanChanged('false');
     component.updateItemFromDroplist(undefined);
     component.viewState.setSelectionToCell(3, 1);

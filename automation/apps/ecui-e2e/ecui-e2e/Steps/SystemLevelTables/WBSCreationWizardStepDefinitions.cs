@@ -3,7 +3,7 @@ using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.SystemLevelTables;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helpers;
+using MEP.automation.core.Helpers;
 using System;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -45,7 +45,7 @@ namespace ecui_e2e
     [When(@"the user clicks the Create button in the WBS creation wizard")]
     public void WhenTheUserClicksTheCreateButton()
     {
-      _scenarioContext["wbsName"] = _wbsCreationWizardPage.GetWBSName().ToUpper();
+      _scenarioContext["wbsName"] = _wbsCreationWizardPage.GetWBSName();
       _wbsCreationWizardHelper.ClickCreateButton();
     }
 

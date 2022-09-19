@@ -131,7 +131,7 @@ describe('AssembliesFacade', () => {
       labor: 12,
       priceLaborUnit: 10,
       id: '11',
-      topazId:'11topazId'
+      topazId: '11topazId',
     };
 
     subject.addAssemblyItem(assemblyItem);
@@ -234,11 +234,11 @@ describe('AssembliesFacade', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(AssembliesFacade);
-    const folderName = 'name';
+    const name = 'name';
 
-    subject.saveAssembly(folderName);
+    subject.saveAssembly(name);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.saveAssembly({ folderName: folderName }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.saveAssembly({ name }));
   });
 
   it('saveAssembly should dispatch saveAssembly action', () => {
@@ -247,6 +247,7 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const selectedAssembly: Assembly = {
       assemblyDescription: 'descr',
+      assetName:'name',
       createdBy: 'smb',
       createdDate: new Date(),
       id: '1',
@@ -270,6 +271,32 @@ describe('AssembliesFacade', () => {
       subject.deleteAssemblyItem(assemblyId);
 
       expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId }));
+    });
+  });
+
+  describe('deleteAssemblyItemSuccess', () => {
+    it('should dispatch an action to delete assembly item success', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const assemblyId = 'test';
+      subject.deleteAssemblyItemSuccess(assemblyId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItemSuccess({ id: assemblyId }));
+    });
+  });
+
+  describe('addAssemblyItemSuccess', () => {
+    it('should dispatch an action to add assembly item success', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const assemblyItem = { id: 'test' } as AssemblyItem;
+      subject.addAssemblyItemSuccess(assemblyItem);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addAssemblyItemSuccess({assemblyItem}));
     });
   });
 });

@@ -7,6 +7,7 @@ import {
 import {
   AnnotationActionsUnion,
   cancelTakeoff,
+  cancelRun,
   createAnnotationGroup,
   resetCurrentTakeoff,
   saveAnnotationGroupSuccess,
@@ -50,9 +51,9 @@ import {
   manuallyAlignDrawingsError,
   saveLinkedViewAnnotationsSuccess,
   deleteLinkedViewAnnotationsSuccess,
-  updateDescriptionsByTakeoffIds,
   updateDescriptionsByTakeoffIdsSuccess,
-  saveAnnotationGroupBySagaSuccess
+  saveAnnotationGroupBySagaSuccess,
+  toggleRenameCurrentDrawingForm
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -79,6 +80,7 @@ export interface AnnotationsState {
   currentDrawingCompareMatrix: TransformMatrix | {};
   isCloneAndUnlinkAnnotationsComplete: boolean;
   isCloneAndUnlinkAnnotationsError: boolean;
+  showRenameCurrentDrawingForm: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -100,6 +102,7 @@ export const initialState: AnnotationsState = {
   currentDrawingCompareMatrix: null,
   isCloneAndUnlinkAnnotationsComplete: false,
   isCloneAndUnlinkAnnotationsError: false,
+  showRenameCurrentDrawingForm: false,
 };
 
 export interface AnnotationsPartialState {
@@ -136,6 +139,7 @@ export function annotationsReducer(
       break;
     }
 
+    case cancelRun.type:
     case cancelTakeoff.type:
     case resetCurrentTakeoff.type: {
       state = { ...state, currentAnnotation: null };
@@ -163,6 +167,7 @@ export function annotationsReducer(
         ...newState,
         annotationGroups: [...newState.annotationGroups, action.payload],
         annotationsSaved: buildAnnotationsSaved([action.payload.id]),
+        currentAnnotation: null,
       };
       break;
     }
@@ -608,6 +613,13 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: annotationsGroups,
+      };
+      break;
+    }
+    case toggleRenameCurrentDrawingForm.type: {
+      state = {
+        ...state,
+        showRenameCurrentDrawingForm: action.showRenameCurrentDrawingForm,
       };
       break;
     }

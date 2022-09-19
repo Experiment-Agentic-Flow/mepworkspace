@@ -3,6 +3,7 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from
 import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, Subject } from 'rxjs';
@@ -43,6 +44,9 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   get pointLabel() {
     return this.updateAnnotationStyleForm.get('pointLabel');
   }
+  get linePattern(): AbstractControl {
+    return this.updateAnnotationStyleForm.get('linePattern');
+  }
   get strokeWidth() {
     return this.updateAnnotationStyleForm.get('strokeWidth');
   }
@@ -72,6 +76,22 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         [GROUP_TYPE.pointGroup, GROUP_TYPE.searchResults, GROUP_TYPE.connectedLine].includes(annotationGroupType) &&
         selectedAnnotations[0]?.type === TYPE.circle
       );
+    })
+  );
+
+  // Line pattern only applies on
+  canApplyLinePattern$ = this.annotationsFacade.annotationGroupType$.pipe(
+    map((groupType) => {
+      return [
+        GROUP_TYPE.rectangleWorkspace,
+        GROUP_TYPE.polygonWorkspace,
+        GROUP_TYPE.areaAnnotation,
+        GROUP_TYPE.connectedPolygon,
+        GROUP_TYPE.rectangle,
+        GROUP_TYPE.connectedLine,
+        GROUP_TYPE.arrow,
+        GROUP_TYPE.dimensionLine,
+      ].includes(groupType);
     })
   );
 
@@ -117,6 +137,13 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     })
   );
 
+  linePatterns = [
+    { label: this.transLoco.translate('stylesFeature.style.solid'), name: LinePatternType.Solid },
+    { label: this.transLoco.translate('stylesFeature.style.dashed'), name: LinePatternType.Dashed },
+    { label: this.transLoco.translate('stylesFeature.style.dotted'), name: LinePatternType.Dotted },
+    { label: this.transLoco.translate('stylesFeature.style.dashDot'), name: LinePatternType.DashDot },
+  ];
+
   constructor(
     private transLoco: TranslocoService,
     public formBuilder: FormBuilder,
@@ -127,6 +154,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     this.updateAnnotationStyleForm = new FormGroup({
       pointSize: new FormControl({ value: 0 }, [Validators.required, Validators.min(1), Validators.max(200)]),
       pointLabel: new FormControl({ value: '' }),
+      linePattern: new FormControl({ value: this.linePatterns[0].name }, [Validators.required]),
       strokeWidth: new FormControl({ value: 0 }, [Validators.required, Validators.min(1), Validators.max(50)]),
       transparency: new FormControl({ value: 0 }),
     });
@@ -136,11 +164,17 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         this.groupId = selectedAnnotations[0].groupId;
         const selectedAnnotation = selectedAnnotations[0];
 
+        let linePatternIndex = this.linePatterns.findIndex(
+          (linePattern) => selectedAnnotation.linePattern.name === linePattern.label
+        );
+        linePatternIndex = linePatternIndex === -1 ? 0 : linePatternIndex;
+
         if (selectedAnnotation) {
           this.updateAnnotationStyleForm.setValue(
             {
               pointSize: [selectedAnnotation.radius ? selectedAnnotation.radius : 0],
               pointLabel: [selectedAnnotation.pointText],
+              linePattern: this.linePatterns[linePatternIndex].name,
               strokeWidth: [selectedAnnotation.strokeWidth],
               transparency: [this.opacityToTransparency(selectedAnnotation.opacity)],
             },
@@ -165,6 +199,23 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
           groupId: this.groupId,
           selectedAnnotationIds: this.selectedAnnotationIds,
           radius,
+        });
+      });
+
+    this.linePattern.valueChanges
+      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged(), debounceTime(1000))
+      .subscribe((linePattern) => {
+        this.submitted = true;
+
+        if (this.formControls.linePattern.errors) {
+          return;
+        }
+
+        this.annotationsFacade.updateAnnotationProperties({
+          groupId: this.groupId,
+          selectedAnnotationIds: this.selectedAnnotationIds,
+          linePattern: linePatternMap[linePattern],
+          baseStrokeDashArray: linePatternMap[linePattern].strokeDashArray,
         });
       });
 

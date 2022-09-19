@@ -1,24 +1,23 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Observable, of } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { hot, cold } from 'jasmine-marbles';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
+import { Observable, of } from 'rxjs';
 
-import { DiscriminatorIndustry, LaborUnits } from '@hcworkspace/data-models/estimate-models';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
+import { HttpErrorResponse } from '@angular/common/http';
+import { StateService } from '../application-services/state.service';
+import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimateDataService } from './../services/estimate-data.service';
-import { HttpErrorResponse } from '@angular/common/http';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { StateService } from '../application-services/state.service';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;

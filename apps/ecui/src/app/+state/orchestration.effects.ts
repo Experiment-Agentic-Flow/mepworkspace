@@ -1,16 +1,16 @@
-import { Router } from '@angular/router';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { EstimatesActionTypes } from '@hcworkspace/ecui/shared/estimates/data-access';
+import * as LayersActions from '@hcworkspace/shared/layers/data-access';
+import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, tap, withLatestFrom } from 'rxjs/operators';
-import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { ROUTE_PATHS } from '../app.constants';
+import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationFacade } from './orchestration.facade';
-import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
-import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import { EstimatesActionTypes } from '@hcworkspace/ecui/estimates/data-access';
-import { ROUTE_PATHS } from '../app.constants';
 
 @Injectable()
 export class OrchestrationEffects {

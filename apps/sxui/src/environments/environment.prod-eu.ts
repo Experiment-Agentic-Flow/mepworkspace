@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { LicenseType } from '@hcworkspace/shared/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -8,9 +8,9 @@ export const environment: IEnvironment = {
   applicationName: 'SupplierXchange',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   aptrinsicKey: 'AP-HULTHRGJRD8X-2',
-  authenticationURI: '',
-  authorizationURI: '',
-  clientIdQ: '',
+  authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
+  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
+  clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   consumerKey: '',
@@ -21,10 +21,10 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://euservices.trimbleplatform.com/extendedprojects',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
-  licenseURI: '',
+  licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   loggerURI: '',
-  logoutUrl: '',
-  logRocketKey: 'nrtgow/construction-xchange',
+  logoutUrl: 'https://id.trimble.com/oauth/logout',
+  logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://euservices.trimbleplatform.com/procurementorder',
   productId: '',
   production: true,
@@ -36,4 +36,9 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   tpaasUrl: '',
   type: 'prod',
+  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
+  requestSupplierFromAddress: 'noreply@trimble.com',
+  requestSupplierFromName: 'Trade Service',
+  requestSupplierToAddress: 'tod_moore@trimble.com',
+  requestSupplierToName: 'Tod Moore',
 };

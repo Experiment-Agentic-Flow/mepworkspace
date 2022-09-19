@@ -51,9 +51,14 @@
             "output": "/assets/"
           },
           {
-            "glob": "*/{images,dist/es,dist/workers}/**/*",
-            "input": "./node_modules/@technology",
-            "output": "/"
+            "glob": "*",
+            "input": "./node_modules/@technology/web3d/images",
+            "output": "/images/"
+          },
+          {
+            "glob": "**/*",
+            "input": "./node_modules/@technology/web3d-plugin-trimbim/dist/workers/",
+            "output": "/dist/workers/"
           },
           {
             "glob": "*.wasm",

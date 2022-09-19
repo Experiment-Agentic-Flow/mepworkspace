@@ -171,7 +171,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.setupGetPriceButtonOptions();
     this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
-      
+
       if (this.isSplitPriceLabourUnitEnabled) {
         this.gridOptions.columns = this.gridOptions.columns.filter(
           (obj) => obj.dataField !== 'priceLaborUnitDisplayValue'
@@ -388,6 +388,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         return this.showMissingValueCellNotification(cell);
 
       case this.summaryGridColumnDefinition.netPrice.dataField: {
+        if (cell.data.priceOrigin === PriceOrigin.UserDefined) {
+          return this.showNetPriceCellNotification();
+        }
         if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
           return this.showSupplierPricedCellNotification();
         }
@@ -413,6 +416,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       iconMode: 'image',
       iconImageUrl: './assets/images/truck.svg',
       tooltip: this.translocoService.translateObject('newSummary.notifications.supplierPriceTooltip'),
+      visible: true,
+    });
+  }
+
+  private showNetPriceCellNotification() {
+    return createMEPCellNotification({
+      iconMode: 'image',
+      iconImageUrl: './assets/images/net-price-cell-notification.svg',
+      tooltip: this.translocoService.translateObject('newSummary.notifications.summaryNetPriceTooltip'),
       visible: true,
     });
   }
@@ -626,7 +638,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.applicationId,
       this.estimate?.id,
       <PricingItem[]>(
-        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem)
+        this.selectedRows$.value.filter((item) => item.catalog !== Catalog.Custom).map(this.mapDistributorPricingItem.bind(this))
       )
     );
 
@@ -650,7 +662,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       itemDescription: item.itemDescription,
       quantity: item.quantity,
       size: item.sizeString,
-      uom: parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
+      uom: this.isSplitPriceLabourUnitEnabled? item.priceQuantity : parseInt(item.priceLaborUnitDisplayValue.trim(), 10),
       budget: item.priceTotal,
       identifier: item.itemId,
       source: undefined,
@@ -717,7 +729,11 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     const itemIds: string[] = [];
     this.selectedRows$.value.forEach((item) => itemIds.push(...item.id));
 
-    combineLatest([this.stateService.isSplitPriceLabourUnitEnabled$, this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
+    combineLatest([
+      this.stateService.isSplitPriceLabourUnitEnabled$,
+      this.stateService.selectedCustomer$,
+      this.stateService.selectedEstimate$,
+    ])
       .pipe(
         take(1),
         map(([isSplitPriceLabourUnitEnabledFlag, customer, estimate]) => {

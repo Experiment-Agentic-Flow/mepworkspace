@@ -2,6 +2,7 @@ import { Injectable, EventEmitter } from '@angular/core';
 import { ViewRec, ViewGroupRec, ViewRecParent, ViewRecGroupType } from './view-rec';
 import { ViewRow } from "./view-row";
 import { ChangeType, ChangeMethod, DataType, TrackableChange } from '@hcworkspace/ecui/utils-common';
+import { AddSubtractZero } from "./view-table";
 
 // export enum ChangeType {
 //     Unknown = 0,
@@ -75,6 +76,7 @@ export interface ViewRecManager {
     batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;    
     batchChangeEnd: (type: ChangeType, completed?: (count: number) => void) => void;  
     viewGroupRecTotalsComplete: (record: object) => void;
+    viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;
     viewRowCreate: (record: object, index: number, records: object[]) => ViewRow;
     getViewRecs(): ViewRec[];
     //setViewRecs(viewRecs: ViewRec[]);
