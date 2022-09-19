@@ -64,7 +64,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$),
       filter(([selectedFolder, folders]) => (Boolean(folders) && Boolean(selectedFolder))))
       .subscribe(([selectedFolder, folders]) => {
-        if (this.selectedFolder.value?.id != selectedFolder.id) {
+        if (this.selectedFolder.value?.id !== selectedFolder.id) {
           this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
         }
         this.selectedFolderId = selectedFolder.id;
