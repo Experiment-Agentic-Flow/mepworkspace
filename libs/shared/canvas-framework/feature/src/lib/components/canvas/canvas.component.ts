@@ -23,7 +23,7 @@ import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworksp
 import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
 import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/estimating/user-settings/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
@@ -327,6 +327,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         break;
       case COMMAND.toggleLegend:
         this.toggleLegend();
+        break;
+      case COMMAND.toggleAddersAndElevations: // Handled by DrawingsCanvasBaseComponent onToolSelected()
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);

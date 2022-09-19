@@ -26,9 +26,9 @@ import {
   ItemUpdate,
   CostItem as CostItemLike,
   WbsItem
-} from '@hcworkspace/ecui/shared/cost-library/feature';
-import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader} from 'libs/ecui/twineui/estimates/feature/src/lib/data/EstimateItem';
-import { CostItem as EstimateCostItem } from 'libs/ecui/twineui/estimates/feature/src/lib/data/CostItem';
+} from 'libs/ecui/shared/cost-library/feature/src/lib/item-row';
+import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader} from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
+import { CostItem as EstimateCostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/CostItem';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { nameof } from '@hcworkspace/ecui/utils-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
@@ -710,7 +710,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   private emitFieldChanged(fieldName: string, newValue?: any, oldValue?: any) {
-    const trackableChangeUpdate = new TrackableChangeUpdate(this.item.id, this.item.id, this.itemRow.typeId, fieldName);
+    const trackableChangeUpdate = new TrackableChangeUpdate(this.itemRow.id, this.item.id, this.itemRow.typeId, fieldName);
     if (arguments.length > 1)
         trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
         

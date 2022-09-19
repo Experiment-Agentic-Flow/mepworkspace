@@ -1,17 +1,17 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { librariesRoutes } from '@hcworkspace/ecui/cost-library/feature';
-import { estimatingRoutes } from '@hcworkspace/ecui/estimates/feature';
-import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/work-breakdown-structures/feature';
+import { librariesRoutes } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { estimatingRoutes } from '@hcworkspace/ecui/shared/estimates/feature';
+import { WbsCreateComponent, WbsComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 // For development experimentation.
 import { SandBoxModule } from '@hcworkspace/ecui/utils-common';
-import { UnitComponent } from '@hcworkspace/ecui/units/feature';
+import { UnitComponent } from '@hcworkspace/ecui/shared/units/feature';
 import { FormulasComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { EditFormulaComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
-import { projectsRoutes } from '@hcworkspace/ecui/projects/feature';
-import { CostTypeTableComponent } from '@hcworkspace/ecui/cost-types/feature';
+import { projectsRoutes } from '@hcworkspace/ecui/shared/projects/feature';
+import { CostTypeTableComponent } from '@hcworkspace/ecui/shared/cost-types/feature';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
@@ -22,6 +22,8 @@ import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shar
 import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { LabEqDbTableComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { KeyQuantityTypeTableComponent } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/containers/keyquantitytype/keyquantitytype-table.component';
 
 const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
 
@@ -69,6 +71,8 @@ const appRoutes: Routes = [
   { path: ROUTE_PATHS.PROJECTS, children: [...projectsRoutes], canActivate: [...authGuards] },
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
+  { path: 'labor/databases', component: LabEqDbTableComponent, canActivate: [...authGuards] },
+  { path: 'libraries/cost/keyquantitytypetable', component: KeyQuantityTypeTableComponent, canActivate: [...authGuards] },
   {
     path: ROUTE_PATHS.API_ERROR,
     loadChildren: () =>

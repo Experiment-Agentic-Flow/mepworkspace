@@ -280,7 +280,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       if (this.generateAutomaticFittings) {
         this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
       } else {
-        this.estimateTakeoffFacade.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
+        this.stateService.saveTakeoff([this.estimateLineItem], this.currentAnnotation);
       }
     } else {
       this.commitWithDistinctRequests();
@@ -291,7 +291,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   commitWithDistinctRequests() {
-    if (this.generateAutomaticFittings) {
+    if (this.generateAutomaticFittings && this.annotationGroupId != null) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
     } else {
       this.shouldSaveAnnotation = true;
