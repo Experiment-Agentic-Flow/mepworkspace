@@ -51,6 +51,7 @@
   "permanentlyDeleteItem": "nl - Permanently Delete Item?",
   "yesDelete": "nl - Yes, Delete",
   "browse": "nl - Browse",
+  "enterNamePlaceholder": "nl - Enter a name",    
   "app": {
     "signOutButton": "Afmelden",
     "help": "nl - Help",
@@ -213,9 +214,11 @@
       "newTable": "Nieuwe Tabel",
       "tableName": {
         "costTypeTable": "Kostentype tabel",
+        "keyQuantityTable": "nl - Key Quantity Type Table",        
         "wbsTable": "Werkverdelingsstructuren (WBS)",
         "unitsTable": "Eenhedentabel",
         "costTypes": "Kostentypen",
+        "keyQuantityTypes": "nl - Key Quantity Types",        
         "units": "Eenheden",
         "formulas": "nl - Formulas",
         "formulasTable": "nl - Formulas Table"
@@ -242,6 +245,20 @@
       }
     }
   },
+  "keyQuantityTypes": {
+    "typeName": "nl - Key Quantity Type",
+    "title": "nl - Key Quantity Types System-Level Table",
+    "breadcrumbTitle": "nl - Key Quantity Types",
+    "breadcrumbTableName": "nl - Key Quantity Type Table",
+    "addButton": "nl - Add",
+    "addSuccess": "nl - Key Quantity Type successfully added.",
+    "deleteSuccess": "nl - Key Quantity Type successfully deleted",
+    "keyQuantityTypeNamePlaceHolder": "nl - Enter a key quantity type name",
+    "keyQuantityTypesHeader": {
+      "keyQuantityType": "nl - Key Quantity Type",
+      "dateModified": "nl - Date Modified"
+    }
+  },  
   "costTypes": {
     "title": "Kostentypen systeemniveautabel",
     "breadcrumbTitle": "nl - Cost Types",
@@ -382,7 +399,7 @@
     "fieldMustBeCtrlCharFree": "Dit veld mag geen tekens bevatten zoals Tab, CarriageReturn, NewLine, enz.",
     "charNotAllowedUnit": "Dit veld mag alleen letters, cijfers, spaties of een of meer van -./^*&apos;&quot;@#$%&amp;[] bevatten",
     "nameAlreadyExists": "Deze naam wordt al gebruikt door een andere {{assetType}}",
-    "fieldValueAlreadyExists": "Deze {{value}} wordt al gebruikt door een andere {{value}}",
+    "nameAlreadyExists2": "Deze naam wordt al gebruikt",    
     "fieldIsRequired": "Dit veld is vereist",
     "chipNameCannotBeBlank": "Naam mag niet blanco zijn",
     "costCenterAlreadyExists": "Dubbele namen van kostenplaatsen niet toegestaan",
@@ -619,6 +636,7 @@
     "takeoffQuantityMultiplier": "nl - Multiplier",
     "takeoffQuantityAdjusted": "nl - Adjusted Quantity",
     "takeoffUnit": "Eenheid",
+    "keyQuantityType": "nl - Key Quantity Type",
     "formulaId": "nl - Formula Name",
     "costTypes": "Kostentype",
     "wbs": "nl - WBS",
@@ -628,6 +646,7 @@
       "description": "nl - Optional",
       "takeoffUnit": "nl - Choose",
       "formulaName": "nl - Choose",
+      "keyQuantityType": "nl - Choose",
       "costTypes": "nl - Select",
       "wbs": "nl - Select one or more WBS"
     },
@@ -989,6 +1008,7 @@
         "noAlternate": "nl - No WBS Hierarchy Chosen As Alternate",
         "selectedAlternateWbs": "nl - WBS Hierarchy: ",
         "estimateLevel": "nl - Estimate Level",
+        "baseEstimateName": "nl - Base Estimate",
         "systemLevel": "nl - System Level",
         "createPanelTitle": "nl - Define Alternate WBS Hierarchy",
         "changeTableButton": "nl - Change Table",
@@ -1758,5 +1778,12 @@
       "nextButton": "nl - Next",
       "cancelButton": "nl - Cancel"
     }
+  },
+  "labeqdbs": {
+    "title": "nl - Labor Databases",
+    "name": "nl - Name",
+    "lastModified": "nl - Last Modified",
+    "addButton":"nl - Create",
+    "namePlaceHolder": "nl - Enter a labor database name"
   }
 }

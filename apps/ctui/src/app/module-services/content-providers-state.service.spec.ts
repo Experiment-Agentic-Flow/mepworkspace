@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentProvidersStateService } from './content-providers-state.service';
 
 describe('ContentProvidersStateService', () => {
@@ -7,7 +7,6 @@ describe('ContentProvidersStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         ContentProvidersStateService,
-        { provide: LicenseFacade, useValue: {} }
       ]
     });
   });
@@ -15,5 +14,14 @@ describe('ContentProvidersStateService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(ContentProvidersStateService);
     expect(subject).toBeTruthy();
+  });
+
+  describe('isSplitPriceLaborEnabled$', () => {
+    it('should provide false for isSplitPriceLaborEnabled', () => {
+      const subject = TestBed.inject(ContentProvidersStateService);
+      const emits = [];
+      subject.isSplitPriceLaborEnabled$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual(false);
+    });
   });
 });

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsDataAccessStateService } from './application-settings-data-access-state.service';
 import { of } from 'rxjs';
 import { environment } from '../../environments/environment';

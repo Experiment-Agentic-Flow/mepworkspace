@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -21,8 +21,8 @@ export const environment: IEnvironment = {
     // return "http://localhost:60088";
   },
   get annotationsURI() {
-   return 'https://dev-services.trimbleplatform.ninja/annotations';
-   //return 'http://localhost:12485/annotations';
+    return 'https://dev-services.trimbleplatform.ninja/annotations';
+    //return 'http://localhost:12485/annotations';
   },
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
 

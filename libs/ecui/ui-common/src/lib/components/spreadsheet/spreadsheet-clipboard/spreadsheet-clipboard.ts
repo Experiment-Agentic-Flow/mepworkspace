@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { DataType, DataTypeUtils } from "@hcworkspace/ecui/utils-common";
 import { ColumnInfo } from "@hcworkspace/ecui/utils-common";
 import { ViewRecParent } from "../view/view-rec";

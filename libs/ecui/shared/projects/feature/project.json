@@ -1,0 +1,27 @@
+{
+  "projectType": "library",
+  "root": "libs/ecui/shared/projects/feature",
+  "sourceRoot": "libs/ecui/shared/projects/feature/src",
+  "prefix": "twineworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/ecui/shared/projects/feature/**/*.ts",
+          "libs/ecui/shared/projects/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/ecui/shared/projects/feature/src/test.ts",
+        "tsConfig": "libs/ecui/shared/projects/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/ecui/shared/projects/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/ecui-shared-projects-feature"]
+    }
+  },
+  "generators": {}
+}

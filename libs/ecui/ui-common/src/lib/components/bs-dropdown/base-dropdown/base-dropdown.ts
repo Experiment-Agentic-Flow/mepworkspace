@@ -9,6 +9,7 @@ export class BsBaseItem {
   disabled = false;
   visible = true;
   icon: string;
+  fontIcon: boolean;
   childList: BsBaseItem[];
   
   constructor(text: string) {

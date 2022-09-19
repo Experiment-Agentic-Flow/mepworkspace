@@ -586,6 +586,21 @@ export class ToolsProvider {
     };
   }
 
+  get renameCurrentDrawing() {
+    return {
+      id: 'canvasRenameCurrentDrawing',
+      type: TOOL_TYPE.drawing,
+      command: COMMAND.renameCurrentDrawing,
+      category: TOOL_CATEGORY.drawing,
+      executeImmediately: true,
+      name: this.translocoService.translate('canvas.renameDrawing'),
+      svgIcon: this.assetPath('rename-drawing.svg'),
+      enabled: true,
+      active: false,
+      state: false
+    };
+  }
+
   get debugTool() {
     return {
       id: 'canvasToolDebugTool',
@@ -789,6 +804,22 @@ export class ToolsProvider {
       invisible: true,
       hotkey: KEY_BINDING_ACTION.nextSelectedDrawing,
       callback: this.selectNextSelectedDrawing,
+    };
+  }
+
+  get toggleAddersAndElevations(): CanvasCommand {
+    return {
+      id: 'toggleAddersAndElevations',
+      type: TOOL_TYPE.toggle,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: 'toggleAddersAndElevations',
+      enabled: true,
+      active: false,
+      state: false,
+      invisible: true,
+      command: COMMAND.toggleAddersAndElevations,
+      hotkey: KEY_BINDING_ACTION.toggleAddersAndElevations,
     };
   }
 
