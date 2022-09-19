@@ -165,8 +165,7 @@
     "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
     "costCenterLabelName": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
-    "multiPricingOn": "By turning this on, items will support the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
-    "defaultCostLibraryName": "Cost Library {{level}}{{value}}"
+    "multiPricingOn": "By turning this on, items will support the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences"
   },
   "wbsCreationWizard": {
     "escTextWbs": "Esc",
@@ -181,8 +180,6 @@
     "cancelButton": "Previous",
     "previousButton": "Cancel",
     "nextButton": "Next",
-    "defaultHierarchyName": "Work Breakdown Structure [{{value}}]",
-    "defaultAlternateName": "Alternate [{{value}}]",
     "defaultWbsTypeName": "Level {{value}}",
     "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
