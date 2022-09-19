@@ -1,6 +1,7 @@
 import { Component } from "@angular/core";
 
 @Component({
+  selector: 'mep-order-project-name-cell-template',
   template: `
     <div *dxTemplate="let cell of 'projectNameTemplate'"
       [attr.data-test-row]="cell.rowIndex"
@@ -11,4 +12,6 @@ import { Component } from "@angular/core";
   `
 })
 
-export class OrderProjectNameCellTemplateComponent { }
+export class OrderProjectNameCellTemplateComponent {
+  constructor() { }
+}
