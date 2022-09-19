@@ -6,7 +6,7 @@ import { Component } from "@angular/core";
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField">
 
-      <a href="projects/{{ cell.data.projectId }}">{{ cell.data.projectName }} </a>
+      <a routerLink="/projects/{{ cell.data.projectId }}">{{ cell.data.projectName }} </a>
     </div>
   `
 })
