@@ -5,11 +5,11 @@ import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 //import { Cost as CLCost } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { WbsType  } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { WbsType  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Subject } from 'rxjs';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/twine-persist';
-import { TypeId } from 'libs/ecui/twineui/estimates/feature/src/lib/data/TypeId';
+import { TypeId } from 'libs/ecui/shared/estimates/feature/src/lib/data/TypeId';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 //import { EstimateItem } from '@hcworkspace/ecui/twineui/estimates/feature';
 //import { Item as CostLibraryItem } from "@hcworkspace/ecui/twineui/cost-library/data-access";

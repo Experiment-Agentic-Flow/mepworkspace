@@ -1,9 +1,9 @@
 import { Component, Input, SimpleChanges, EventEmitter, Output, OnChanges, OnInit, OnDestroy } from '@angular/core';
 //import { WbsType as WbsTypeVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbstype";
 ////import { Wbs as WbsVM } from "libs/work-breakdown-structures/src/lib/models/viewmodel/wbs";
-import { Wbs } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { Wbs } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Subject, Subscription } from 'rxjs';
-import { AssembliesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+import { AssembliesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { SnackbarService } from '../snackbar/snackbar.service';
