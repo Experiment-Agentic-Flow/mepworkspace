@@ -162,24 +162,6 @@ describe('UtilsService', () => {
 
   [
     {
-      openMode: OpenMode.ForFlowpaths,
-      editComponent: UtilServiceMocks.pipeComponent,
-      expectedResult: UtilServiceMocks.pipeComponent,
-    },
-    { openMode: OpenMode.ForFittings, editComponent: UtilServiceMocks.pipeComponent, expectedResult: null },
-    { openMode: 'wrongOpenMode', editComponent: UtilServiceMocks.pipeComponent, expectedResult: null },
-  ].forEach((testCase) =>
-    it('getValidComponent', () => {
-      spyOnProperty(UserConfig, 'OpenMode').and.returnValue(testCase.openMode);
-
-      expect(utilService.getValidEditComponent(testCase.editComponent)).toBeObservable(
-        hot('(a|)', { a: testCase.expectedResult })
-      );
-    })
-  );
-
-  [
-    {
       commonProperties: {
         type: 'test',
         diameter1Description: 'test',
