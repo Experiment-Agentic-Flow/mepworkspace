@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
@@ -24,7 +24,7 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
   currentLinePattern: any;
   submitted = false;
 
-  defaultPointStyles = [
+  private defaultPointStyles = [
     {
       label: this.transLoco.translate('stylesFeature.style.circle'),
       pointStyle: CIRCLE_STYLES.circle,
