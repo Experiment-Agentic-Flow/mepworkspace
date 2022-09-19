@@ -6,7 +6,7 @@ import {
   AssetManagerConfig,
   AssetManagerService,
 } from '@hcworkspace/shared/assemblies/data-access';
-import { Assembly, AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
@@ -39,6 +39,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.assemblyItems$ = of([]);
     assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
     assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
+    assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
 
     const stateServiceStub = {
       selectedCustomerId$: of(''),
@@ -226,7 +227,7 @@ describe('AssemblyBuilderComponent', () => {
         assemblyDescription: 'description',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
-        assetName:'name'
+        assetName: 'name',
       } as Assembly;
       const assemblyItems = [
         {
@@ -252,7 +253,7 @@ describe('AssemblyBuilderComponent', () => {
         assemblyDescription: 'name',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
-        assetName:'name'
+        assetName: 'name',
       } as Assembly;
       const assemblyItems = [
         {
@@ -272,7 +273,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.assemblyName).toEqual(expectedSelectedAssembly.assetName);
     });
 
-    it('should not set assemblyName if no  assembly is selected', () => {
+    it('should not set assemblyName if no assembly is selected', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       assembliesFacade.selectedAssembly$ = of(null);
 
@@ -332,6 +333,30 @@ describe('AssemblyBuilderComponent', () => {
       (assetManagerService.addedItem$ as Subject<Item>).next(item);
 
       expect(assembliesFacade.addAssemblyItem).toHaveBeenCalledWith(assemblyItem);
+    });
+
+    it('should call assembliesFacade to search for new topaz item', () => {
+      const item: Item = {
+        id: '1',
+        topazId: '2',
+        name: 'itemDescription',
+      };
+
+      const topazItems = [
+        {
+          id: '55',
+        },
+      ] as TopazItem[];
+
+      const assetManagerService = TestBed.inject(AssetManagerService);
+      assetManagerService.addedItem$ = new Subject<Item>();
+      
+      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
+
+      initComponent();
+      (assetManagerService.addedItem$ as Subject<Item>).next(item);
+
+      expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['1']);
     });
 
     it('should call assembliesFacade to delete assembly item', () => {
