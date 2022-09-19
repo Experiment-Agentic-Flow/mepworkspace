@@ -250,7 +250,7 @@
   "keyQuantityTypes": {
     "typeName": "Key Quantity Type",
     "title": "Key Quantity Types System-Level Table",
-    "breadcrumbTitle": "Key Quantity Types",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Key Quantity Type Table",
     "addButton": "Add",
     "addSuccess": "Key Quantity Type successfully added.",
@@ -263,7 +263,7 @@
   },  
   "costTypes": {
     "title": "Cost Types System-Level Table",
-    "breadcrumbTitle": "Cost Types",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Cost Type Table",
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
@@ -293,7 +293,7 @@
   },
   "units": {
     "title": "Units System-Level Table",
-    "breadcrumbTitle": "Units",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Units Table",
     "addButton": "Add",
     "addSuccess": "Unit successfully added",
@@ -348,7 +348,7 @@
   },
   "formulas": {
     "title": "Formulas System-Level Table",
-    "breadcrumbTitle": "Formulas",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Formulas Table",
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
@@ -690,7 +690,7 @@
     "filterByValues": "Filter by Values",
     "selectAll": "Select All",
     "clear": "Clear",
-    "okButton": "Ok",
+    "okButton": "OK",
     "cancelButton": "Cancel",
     "filterByConditions": "Filter by Conditions"
   },
@@ -998,7 +998,7 @@
       "printOption": {
         "title": "Print Options",
         "showGridlines": "Show gridlines on print:",
-        "okButton": "Ok",
+        "okButton": "OK",
         "cancelButton": "Cancel"
       },
       "alternate": {
@@ -1063,7 +1063,7 @@
       "projectPlaceholder": "Choose the project you wish to import from",
       "estimateLabel": "Estimate",
       "estimatePlaceholder": "Choose the estimate you wish to import",
-      "optionsLabel": "Option:",
+      "optionsLabel": "Options:",
       "importItemsAndAssemblies": "Import Estimate Items and Assemblies",
       "clearQuantities": "Clear Takeoff Quantities",
       "importEstWbs": "Import Estimate-Level Work Breakdown Structures",
