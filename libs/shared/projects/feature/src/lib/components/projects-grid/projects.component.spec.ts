@@ -73,10 +73,10 @@ describe('ProjectsComponent', () => {
     },
   ];
 
-  @Directive({ selector: '[mepBusy]' })
+  @Directive({ selector: '[mepSpinner]' })
   class BusyStubDirective {
-    @Input() mepBusy;
-    @Input() mepBusySize;
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
   }
 
   const projectsGridConfigStub = {

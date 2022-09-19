@@ -40,11 +40,11 @@ describe('ItemManagerListComponent', () => {
   let fixture: ComponentFixture<ItemManagerListComponent>;
   let itemManagerFacadeStub;
 
-  @Directive({ selector: '[mepBusy]' })
+  @Directive({ selector: '[mepSpinner]' })
   class BusyStubDirective {
-    @Input() mepBusy;
-    @Input() mepBusySize;
-    @Input() mepBusyPosition;
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+    @Input() mepSpinnerPosition;
   }
 
   const activatedRouteMock = <any>{

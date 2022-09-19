@@ -29,11 +29,11 @@ describe('ItemLibraryComponent', () => {
     navigate() {},
   };
 
-  @Directive({ selector: '[mepBusy]' })
+  @Directive({ selector: '[mepSpinner]' })
   class BusyStubDirective {
-    @Input() mepBusy;
-    @Input() mepBusySize;
-    @Input() mepBusyPosition;
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+    @Input() mepSpinnerPosition;
   }
 
   beforeEach(
