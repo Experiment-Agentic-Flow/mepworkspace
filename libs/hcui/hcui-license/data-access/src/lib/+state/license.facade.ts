@@ -41,7 +41,6 @@ export class LicenseFacade {
   featureServerlessConversion$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ServerlessConversion));
   featureLineItemAttachments$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LineItemAttachments));
   featureDistributorManagement$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management));
-  featureRecommendDistributor$ = this.featureFlagData$.pipe(map((data) => data.SX_DEV_Recommend_Supplier));
   featureTopazDiscovery$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscovery));
   featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP));
   featureTruEstCXSupplierPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing));

@@ -251,44 +251,50 @@ export class RecalcOnChanges {
   // need a cleaner solution
   static fixFractionalErrors(value: number): number {
     // just return if it was an integer
-    if (Math.ceil(value) === value) return value;
+    if (Math.ceil(value) === value) 
+      return value;
 
     const factor = 1000000;
     const roundingPlace = 6;
     const fixed = Math.round(value * factor) / factor;
     console.log('Fixed = ' + fixed);
     //return if 'fixed' is an integer
-    if (Math.ceil(fixed) === fixed) return fixed;
+    if (Math.ceil(fixed) === fixed) 
+      return fixed;
 
     const partsFixed = fixed.toString().split('.');
 
-    if (partsFixed.length === 1) return fixed;
+    if (partsFixed.length === 1) 
+      return fixed;
 
     const partsValue = value.toString().split('.');
 
-    if (partsValue.length === 1) return fixed;
+    if (partsValue.length === 1) 
+      return fixed;
 
     const decimalsOfValue = partsValue[1];
     const decimalsOfFixed = partsFixed[1];
-    console.log('decimalsOfValue = ' + decimalsOfValue);
-    console.log('decimalsOfFixed = ' + decimalsOfFixed);
+    //console.log('decimalsOfValue = ' + decimalsOfValue);
+    //console.log('decimalsOfFixed = ' + decimalsOfFixed);
 
     // did our rounding operation shorten the decimal places at all?
     // if not, just return value - our whole point was to change things like 2.49999999998432 to 2.5
     // but there is no point changeing 3.333333333333333333 to 3.333333 or 2.4567389405736342 to 2.456739
-    if (decimalsOfFixed === decimalsOfValue.substring(0, roundingPlace - 1)) return value;
+    if (decimalsOfFixed === decimalsOfValue.substring(0, roundingPlace - 1)) 
+      return value;
 
     const butLastFixed = decimalsOfFixed.substr(0, decimalsOfFixed.length - 1);
     const butLastValue = decimalsOfValue.substr(0, decimalsOfFixed.length - 1);
 
-    console.log('butLastFixed = ' + butLastFixed);
-    console.log('butLastValue = ' + butLastValue);
-    console.log('value-fixed = ' + Math.abs(value - fixed));
-    console.log('(1/factor) = ' + 1 / factor);
+    //console.log('butLastFixed = ' + butLastFixed);
+    //console.log('butLastValue = ' + butLastValue);
+    //console.log('value-fixed = ' + Math.abs(value - fixed));
+    //console.log('(1/factor) = ' + 1 / factor);
 
-    if (butLastFixed === butLastValue && Math.abs(value - fixed) < 1 / factor) return value;
+    if (butLastFixed === butLastValue && Math.abs(value - fixed) < 1 / factor) 
+      return value;
 
-    console.log('returning fixed!!!!!!!');
+    //console.log('returning fixed!!!!!!!');
     return fixed;
   }
 }
