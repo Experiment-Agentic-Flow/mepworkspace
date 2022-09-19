@@ -143,7 +143,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       this.allWbsHierarchyNames = result.map(wbsType => wbsType.name);
       this.allSystemHierarchyNames = result.filter(wbsType => wbsType.wbsTypeClient === WbsTypeClients.system).map(w => w.name);
 
-      this.createDefaultWbsHierarchyName();
+      //this.createDefaultWbsHierarchyName();
     });
 /*
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
@@ -185,8 +185,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       if (parentWbsType != undefined) {
         let delay = 0;
         //this.systemWbsesFacade.clearSelectedWbsTypes();
-        if (this.isAutoGenerateName(parentWbsType.name)) 
-          delay = 10000;
+        //if (this.isAutoGenerateName(parentWbsType.name)) 
+        //  delay = 10000;
 
         // this is how other can listen in on creation
         this.wbsHierarchyNotifier.itemsUpdated.emit({wbsHierarchyId: parentWbsType.id, changeType: ChangeType.Add});
@@ -204,20 +204,20 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
   }
 
-  private isAutoGenerateName(name: string): boolean {
-    const index = name.indexOf('@');
-    if (index > 0) {
-      const parts = name.split('@');
-      if (parts.length > 1) {
-        const afterAmperand = parts[1];
-        const char = afterAmperand[0];
-        if (char >= '0' && char <= '9') 
-          return true;
-      }
-    }
+  // private isAutoGenerateName(name: string): boolean {
+  //   const index = name.indexOf('@');
+  //   if (index > 0) {
+  //     const parts = name.split('@');
+  //     if (parts.length > 1) {
+  //       const afterAmperand = parts[1];
+  //       const char = afterAmperand[0];
+  //       if (char >= '0' && char <= '9') 
+  //         return true;
+  //     }
+  //   }
 
-    return false;
-  }
+  //   return false;
+  // }
 
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
@@ -354,39 +354,39 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     }
   }
 
-  createDefaultWbsHierarchyName() {
-    const alternate = this.wbsClientInfo && this.wbsClientInfo.caller === 'alternate';
-    const alternateNameFallback = "Alternate [{{value}}]";
-    const wbsNameFallback = "Work Breakdown Structure [{{value}}]";
-    let index = 1;
-    let defaultHierNameKey = 'wbsCreationWizard.defaultHierarchyName';
-    if (alternate) {
-      defaultHierNameKey = 'wbsCreationWizard.defaultAlternateName';
-    }
+  // createDefaultWbsHierarchyName() {
+  //   const alternate = this.wbsClientInfo && this.wbsClientInfo.caller === 'alternate';
+  //   const alternateNameFallback = "Alternate [{{value}}]";
+  //   const wbsNameFallback = "Work Breakdown Structure [{{value}}]";
+  //   let index = 1;
+  //   let defaultHierNameKey = 'wbsCreationWizard.defaultHierarchyName';
+  //   if (alternate) {
+  //     defaultHierNameKey = 'wbsCreationWizard.defaultAlternateName';
+  //   }
 
-    if (this.allWbsHierarchyNames.length) {
-      while (true) {
-        let defaultName = this.translation.translate(defaultHierNameKey, { value: index });
-        if (defaultName.endsWith(defaultHierNameKey))
-            defaultName = (alternate ? alternateNameFallback : wbsNameFallback).replace("{{value}}", index.toString());
+  //   if (this.allWbsHierarchyNames.length) {
+  //     while (true) {
+  //       let defaultName = this.translation.translate(defaultHierNameKey, { value: index });
+  //       if (defaultName.endsWith(defaultHierNameKey))
+  //           defaultName = (alternate ? alternateNameFallback : wbsNameFallback).replace("{{value}}", index.toString());
 
-        const existData = this.allWbsHierarchyNames.find(wbsHierarchyName => wbsHierarchyName === defaultName);
-        if (!existData) {
-          this.nameLogic.value = defaultName;
-          return;
-        } else {
-          index++;
-        }
-      }
-    } else {
-      let defaultName = this.translation.translate(defaultHierNameKey, { value: index });
-      if (defaultName.endsWith(defaultHierNameKey))
-        defaultName = (alternate ? alternateNameFallback : wbsNameFallback).replace("{{value}}", index.toString());
+  //       const existData = this.allWbsHierarchyNames.find(wbsHierarchyName => wbsHierarchyName === defaultName);
+  //       if (!existData) {
+  //         this.nameLogic.value = defaultName;
+  //         return;
+  //       } else {
+  //         index++;
+  //       }
+  //     }
+  //   } else {
+  //     let defaultName = this.translation.translate(defaultHierNameKey, { value: index });
+  //     if (defaultName.endsWith(defaultHierNameKey))
+  //       defaultName = (alternate ? alternateNameFallback : wbsNameFallback).replace("{{value}}", index.toString());
 
-      this.nameLogic.value = defaultName;
-      return;
-    }
-  }
+  //     this.nameLogic.value = defaultName;
+  //     return;
+  //   }
+  // }
 
   get createButtonDisabled() {
     if (this.step === this.lastStep)

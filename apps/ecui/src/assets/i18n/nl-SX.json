@@ -163,8 +163,7 @@
     "createButton": "Aanmaken",
     "enableMultiDimension": "Multidimensionale prijzen voor artikelen inschakelen",
     "costCenterLabelName": "Voer kostenplaats- of locatienamen in en druk op Enter, of klik op Nieuwe kostenplaats/locatie toevoegen",
-    "multiPricingOn": "Door dit in te schakelen, bieden artikelen de mogelijkheid om meerdere prijzen voor een bepaald artikel te definiëren, om verschillende kostenplaatsen of regionale prijsverschillen te ondersteunen",
-    "defaultCostLibraryName": "Kostenbibliotheek [{{value}}]"
+    "multiPricingOn": "Door dit in te schakelen, bieden artikelen de mogelijkheid om meerdere prijzen voor een bepaald artikel te definiëren, om verschillende kostenplaatsen of regionale prijsverschillen te ondersteunen"
   },
   "wbsCreationWizard": {
     "escTextWbs": "Esc",
@@ -179,8 +178,6 @@
     "cancelButton": "nl - Previous",
     "previousButton": "nl - Cancel",
     "nextButton": "nl - Next",
-    "defaultHierarchyName": "Werkverdelingsstructuur [{{value}}]",
-    "defaultAlternateName": "nl - Alternate [{{value}}]",
     "defaultWbsTypeName": "Niveau {{value}}",
     "defaultWbsTypeLabel": "Hiërarchieniveau {{value}}"
   },
