@@ -1,16 +1,16 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { inject, TestBed } from '@angular/core/testing';
+import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { HideSystemsService } from '../services/hide-systems.service';
-import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {

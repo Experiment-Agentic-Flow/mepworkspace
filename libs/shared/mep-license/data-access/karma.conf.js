@@ -4,27 +4,26 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
-module.exports = function(config) {
+module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-mep-license-data-access',
-      outputFile: 'shared-mep-license-data-access.xml'
+      outputDir: '../../../../testreports/shared-projects-data-access',
+      outputFile: 'shared-projects-data-access.xml'
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/shared-mep-license-data-access/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-projects-data-access/coverage'),
       check: {
-        emitWarning: false,
         global: {
           statements: 95,
-          branches: 94,
-          functions: 92,
-          lines: 96
+          branches: 90,
+          functions: 95,
+          lines: 95
         }
       }
-    }
+    },
   });
 };

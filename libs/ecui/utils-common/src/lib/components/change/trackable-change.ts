@@ -40,9 +40,9 @@ export class TrackableChangeUpdate extends TrackableChange {
 
   addFieldChange(fieldName: string, previousValue: any, currentValue: any) {
     if (previousValue !== currentValue) {
-      if (previousValue != undefined) 
+      //if (previousValue != undefined) 
         FieldPath.setValueFromPropertyPath(this.fromValues, fieldName, previousValue);
-      if (currentValue != undefined) 
+      //if (currentValue != undefined) 
         FieldPath.setValueFromPropertyPath(this.toValues, fieldName, currentValue);
     }
   }

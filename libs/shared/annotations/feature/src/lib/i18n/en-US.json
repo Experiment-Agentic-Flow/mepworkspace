@@ -84,7 +84,13 @@
     "line-label": "Line"
   },
   "canvas": {
-    "calibratedScaleName": "Calibrated"
+    "calibratedScaleName": "Calibrated",
+    "flyout":{
+      "totalCount": "Total Count",
+      "totalSegments": "Total Segments",
+      "totalLength": "Total Length",
+      "of": "of"
+    }
   },
   "drawings": {
     "deleteDrawing": "Delete drawing",
@@ -100,7 +106,12 @@
       "labelMetric": "Distance In Meters",
       "placeholder": "Enter Distance",
       "setScale": "Set Scale"
-    }
+    },
+    "renameCurrentDrawing": "Rename Current Drawing",
+    "nameRequired": "Name is required",
+    "duplicateDrawingName": "Please enter a unique drawing name",
+    "cancel": "Cancel",
+    "commit": "Commit"
   },
   "workspaceProperties": {
     "createWorkspace": "Create Workspace",

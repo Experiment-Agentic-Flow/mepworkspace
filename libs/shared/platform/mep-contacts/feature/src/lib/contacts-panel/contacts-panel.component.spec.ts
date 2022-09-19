@@ -5,7 +5,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { ContactsPanelComponent } from './contacts-panel.component';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';

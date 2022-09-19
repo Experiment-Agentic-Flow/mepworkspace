@@ -26,15 +26,14 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
 })
 export class OrderItemsComponent implements OnInit, OnDestroy {
+  @Output() editingChanged = new EventEmitter<boolean>();
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
-  @Output() orderLineQuantityValidationChanged = new EventEmitter<boolean>();
 
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
   private unsubscribe$ = new Subject();
-
   constructor(
     private gridConfig: OrderItemsGridConfig,
     private ordersColumnsDefinitions: OrderItemsGridColumnDefinitions,
@@ -51,7 +50,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
       this.setupToolbar();
 
       this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
-        this.gridOptions.dataSource = cloneDeep(selectedOrderLines);
+        this.gridOptions.dataSource = cloneDeep(selectedOrderLines.filter(orderLine => !orderLine.isDeleted));
       });
     });
   }
@@ -72,8 +71,9 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
       showCellNotification: this.showCellNotification,
     });
     this.gridOptions.onRowUpdating = this.onRowUpdating;
-    this.gridOptions.onRowValidating = this.onRowValidating;
-    this.gridOptions.onEditCanceled = this.onEditCanceled;
+    this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
+    this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
+    this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
   }
 
   onSelectionChanged = (event) => {
@@ -102,14 +102,8 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     })
   };
 
-  private onRowValidating = (event) => {
-    this.orderLineQuantityValidationChanged.emit(event.isValid);
-  };
-
   private onEditCanceled = (event) => {
-    if (event.changes.some((change) => change.data.hasOwnProperty('quantity'))) {
-      this.orderLineQuantityValidationChanged.emit(true);
-    }
+    this.editingChanged.emit(false);
   };
 
   private setupToolbar() {

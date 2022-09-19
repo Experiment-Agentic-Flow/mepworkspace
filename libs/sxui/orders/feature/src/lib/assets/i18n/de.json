@@ -17,7 +17,7 @@
   "billingAddress": "Rechnungsadresse",
   "internalNotes": "Interne Notizen",
   "save": "Speichern",
-  "sendOrder" :{
+  "sendOrder": {
     "buttonLabel": "Bestellung senden",
     "enabledButtonTooltip": "Bestellung senden",
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Bestellung per E-Mail an den Lieferanten\" muss eingestellt werden, um eine Bestellung zu senden",
@@ -34,11 +34,15 @@
     "continue": "Ja, löschen",
     "cancel": "Abbrechen"
   },
+  "saveOrderSuccess": "Die Bestellung wurde erfolgreich gespeichert",
+  "saveOrderFailure": "Die Bestellung konnte nicht gespeichert werden",
   "orderStatuses": {
     "draft": "In Bearbeitung",
     "submitted": "Abschicken",
     "ordered": "Bestellt",
-    "declined": "Abgelehnt"
+    "declined": "Abgelehnt",
+    "changesPending": "Anstehende Änderungen",
+    "unknown": "Unbekannt"
   },
   "orderItems": {
     "title": "Artikel in Bestellung",
@@ -81,9 +85,16 @@
     "totalOrderAmount": "Gesamtkosten der Bestellung",
     "totalOfItems": "Gesamtmenge der Bestellung",
     "status": "Status",
-    "dateFormat": "dd/MM/yyyy",
+    "dateFormat": "dd.MM.yyyy",
     "noData": "Keine Daten"
   },
   "projects": "Projekte",
-  "orders": "Bestellungen"
+  "orders": "Bestellungen",
+  "zeroQtyItemsDialog": {
+    "title": "Nullmengen-Positionen",
+    "message": "Die Bestellung kann nicht gespeichert werden, wenn sie Positionen mit Nullmengen enthält. Bitte entfernen oder ändern Sie diese",
+    "ok": "OK"
+  },
+  "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
+  "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden"
 }

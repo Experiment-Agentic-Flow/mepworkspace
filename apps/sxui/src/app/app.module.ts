@@ -14,9 +14,13 @@ import {
   ManageProcurementProjectService,
   StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/sxui/procurement-projects/feature';
+import { StateService as OrdersStateServiceInterface } from '@hcworkspace/sxui/orders/feature'
+import { OrdersStateService } from './module-services/orders-state.service';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
+
 import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
@@ -31,8 +35,8 @@ import {
   SharedMepAuthenticateDataAccessModule,
   MepAuthenticateEffects,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/mep-license/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import { ProjectsConfig, ProjectsService } from '@hcworkspace/shared/projects/data-access';
@@ -71,6 +75,7 @@ import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { termsConfig } from './module-configs/terms.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
+import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
@@ -87,6 +92,8 @@ import { ordersDataAccessConfig } from './module-configs/orders-data-access.conf
 import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { mepEmailConfig } from './module-configs/mep-email.config';
+import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -96,7 +103,8 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
       useClass: HttpInterceptService,
       multi: true,
     },
-    { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
@@ -140,6 +148,14 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
       useValue: bomConfig,
     },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
+    {
+      provide: OrdersStateServiceInterface,
+      useExisting: OrdersStateService,
+    },
+    {
+      provide: MepEmailConfig,
+      useValue: mepEmailConfig,
+    },
   ],
   imports: [
     BrowserModule,
@@ -160,8 +176,8 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
     EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
-    SharedMepLicenseV3FeatureModule,
-    SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseFeatureModule,
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),

@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { LayersStateService } from '@hcworkspace/shared/layers/data-access';
-import { Observable } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LayersStateService } from '@hcworkspace/shared/layers/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })

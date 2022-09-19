@@ -1,5 +1,5 @@
 import { Scale } from '@hcworkspace/data-models/estimate-models';
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
@@ -40,6 +40,7 @@ export abstract class StateService {
   abstract selectedSubJob$: Observable<SubJob>;
   abstract enableDetachedWindows$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
+  abstract showFlyoutForCurrentRun$: Observable<boolean>;
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;
@@ -56,4 +57,6 @@ export abstract class StateService {
   abstract createLinkedView(openingLink: View, closingLink: View);
   abstract loadViewsForEstimate(estimateId);
   abstract getDrawingsForEstimate(estimateId: string);
+  abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
+  abstract renameDrawing(drawingId: string, newName: string, oldName: string);
 }
