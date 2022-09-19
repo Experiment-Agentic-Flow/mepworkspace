@@ -18,7 +18,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AccessGuard } from './services/guards/access.guard';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license/feature';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import { ROUTE_PATHS } from './app.constants';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
