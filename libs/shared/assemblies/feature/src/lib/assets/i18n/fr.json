@@ -20,7 +20,8 @@
       "createAssemblyButton": "Créer un assemblage",
       "permanentlyDeleteAssembly": "Confirmer que vous voulez supprimer cette assemblage",
       "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
-      "saveButton":"Enregistrer"
+      "saveButton":"Enregistrer",
+      "closeButton":"Fermer"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Description de l'élément",

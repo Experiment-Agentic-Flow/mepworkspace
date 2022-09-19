@@ -110,9 +110,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
   closePopUp() {
     this.close.emit(false);
-    this.projectForm.reset();
-    this.emailInput.reset();
-    this.selectedProjectUsers = [];
+    this.clearForm();
   }
 
   setEditValues() {
@@ -125,6 +123,15 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       this.projectsFacade.loadUsersForProject(this.selectedProject.id);
       this.setEditValues();
     }
+    else {
+      this.clearForm();
+    }
+  }
+
+  clearForm() {
+    this.projectForm?.reset();
+    this.emailInput?.reset();
+    this.selectedProjectUsers = [];
   }
 
   onShown() {

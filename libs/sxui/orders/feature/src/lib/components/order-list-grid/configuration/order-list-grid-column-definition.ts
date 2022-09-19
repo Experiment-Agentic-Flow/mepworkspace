@@ -1,6 +1,8 @@
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from "@angular/core";
+import { OrderStatusCellTemplateComponent } from '../templates/order-status-cell-template.components';
+import { OrderProjectNameCellTemplateComponent } from '../templates/order-project-name-cell-template.component';
 
 @Injectable()
 export class OrderListGridColumnDefinition {
@@ -12,7 +14,7 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.po#`),
-      dataField: 'po',
+      dataField: 'purchaseOrderNo',
       name: 'po',
       sortOrder: 'asc',
       minWidth: 50
@@ -23,7 +25,7 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
-      dataField: 'supplier',
+      dataField: 'supplierName',
       name: 'supplier',
     });
   }
@@ -33,7 +35,11 @@ export class OrderListGridColumnDefinition {
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.projectName`),
       dataField: 'projectName',
-      name: 'projectName'
+      name: 'projectName',
+      customCellTemplate : {
+        templateName: 'projectNameTemplate',
+        component: OrderProjectNameCellTemplateComponent
+      }
     });
   }
 
@@ -50,7 +56,7 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.needByDate`),
-      dataField: 'needByDate',
+      dataField: 'requiredByDate',
       name: 'needByDate',
       dataType: 'date',
       format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`)
@@ -72,8 +78,9 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOrderAmount`),
-      dataField: 'totalOrderAmount',
-      name: 'totalOrderAmount'
+      dataField: 'totalOrderCost',
+      name: 'totalOrderAmount',
+      format: 'currency'
     });
   }
 
@@ -81,7 +88,7 @@ export class OrderListGridColumnDefinition {
     return createColumnOptions({
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOfItems`),
-      dataField: 'totalOfItems',
+      dataField: 'totalOrderQuantity',
       name: 'totalOfItems'
     });
   }
@@ -91,7 +98,11 @@ export class OrderListGridColumnDefinition {
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.status`),
       dataField: 'status',
-      name: 'status'
+      name: 'status',
+      customCellTemplate : {
+        templateName: 'statusTemplate',
+        component: OrderStatusCellTemplateComponent
+      }
     });
   }
 }

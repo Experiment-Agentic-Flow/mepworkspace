@@ -3,8 +3,8 @@ import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import { AppAction, AppActionTypes } from './app.actions';
 import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/ecui/estimates/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
@@ -12,6 +12,7 @@ import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
 // a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
@@ -68,6 +69,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       STYLES_FEATURE_KEY,
       LAYERS_FEATURE_KEY,
       ORCHESTRATION_FEATURE_KEY,
+      TERMS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

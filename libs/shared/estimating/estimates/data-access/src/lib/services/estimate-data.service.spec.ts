@@ -2,8 +2,8 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { inject, TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { DRAFT, Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { EstimatesConfig } from '../config/estimates.config';
 import { EstimateDataService } from './estimate-data.service';
 

@@ -38,6 +38,11 @@
   padding-left: 8px;
 }
 
-#saveAssemblyButton {
+#saveAssemblyButton, #closeAssemblyButton{
   margin: 0px 8px 8px 8px;
+}
+
+#webgl-viewer {
+  height: 100%; 
+  width: 100%
 }

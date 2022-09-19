@@ -40,6 +40,7 @@ export abstract class StateService {
   abstract selectedSubJob$: Observable<SubJob>;
   abstract enableDetachedWindows$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
+  abstract showFlyoutForCurrentRun$: Observable<boolean>;
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;
@@ -56,4 +57,6 @@ export abstract class StateService {
   abstract createLinkedView(openingLink: View, closingLink: View);
   abstract loadViewsForEstimate(estimateId);
   abstract getDrawingsForEstimate(estimateId: string);
+  abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
+  abstract renameDrawing(drawingId: string, newName: string, oldName: string);
 }

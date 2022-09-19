@@ -24,6 +24,7 @@ export class AssemblyDetailsGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
+    width: 90,
   });
 
   base = createColumnOptions({
