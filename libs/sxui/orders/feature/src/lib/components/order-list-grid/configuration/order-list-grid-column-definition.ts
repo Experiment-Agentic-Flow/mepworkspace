@@ -2,6 +2,7 @@ import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from "@angular/core";
 import { OrderStatusCellTemplateComponent } from '../templates/order-status-cell-template.components';
+import { OrderProjectNameCellTemplateComponent } from '../templates/order-project-name-cell-template.component';
 
 @Injectable()
 export class OrderListGridColumnDefinition {
@@ -34,7 +35,11 @@ export class OrderListGridColumnDefinition {
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.projectName`),
       dataField: 'projectName',
-      name: 'projectName'
+      name: 'projectName',
+      customCellTemplate : {
+        templateName: 'projectNameTemplate',
+        component: OrderProjectNameCellTemplateComponent
+      }
     });
   }
 
