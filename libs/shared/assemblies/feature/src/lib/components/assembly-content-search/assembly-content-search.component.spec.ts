@@ -3,6 +3,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
+import { TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -26,6 +27,7 @@ describe('AssemblyContentSearchComponent', () => {
     addAssemblyItemIn3D() {},
     addTopazItem() {},
   };
+
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -75,11 +77,11 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   describe('onContentSearchReady', () => {
-    it('should call AssembliesFacade.addAssemblyItemIn3D  when an assembly search result is added', () => {
+    it('should use default values when an assembly search result is added and the values are undefined', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-
-      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D').and.callFake(() => {});
+      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D');
+      const addTopazItemSpy = spyOn(assembliesFacade, 'addTopazItem');
       const addItemSubject = new Subject();
       const searchOptions = <any>{
         api: {
@@ -88,67 +90,35 @@ describe('AssemblyContentSearchComponent', () => {
           },
         },
       };
-      fixture.detectChanges();
       fixture.componentInstance.onContentSearchReady(searchOptions);
-
-      // Act
-      addItemSubject.next({
-        data: {
-          longDescription: 'desc',
-          size: '1/2',
-          measureType: 'CNT',
-          pricePerUnit: 1000,
-        },
-      });
-      fixture.detectChanges();
-      expect(addAssemblyItemSpy).toHaveBeenCalled();
-    });
-
-    it('should call AssembliesFacade.addAssemblyItemIn3D  with default values when an assembly search result is added and the values are undefined', () => {
-      const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
-      const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-
-      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D').and.callFake(() => {});
-      const addItemSubject = new Subject();
-      const searchOptions = <any>{
-        api: {
-          events: {
-            searchItemAdded$: addItemSubject.asObservable(),
-          },
-        },
-      };
-      fixture.detectChanges();
-      fixture.componentInstance.onContentSearchReady(searchOptions);
-
-      const assemblyItem = {
-        itemDescription: 'desc',
-        size: '1/2',
-        measureType: 'CNT',
-        laborHours: undefined,
-        usPrice: undefined,
-        priceLaborUnit: 0,
+      const expectedItem: TopazItem ={
         id: 'assembly ID',
-        topazId: 'assembly ID',
-      };
-      addItemSubject.next({ data: assemblyItem });
-
-      fixture.detectChanges();
-
-      expect(addAssemblyItemSpy).toHaveBeenCalledWith({
-        itemDescription: 'desc',
+        itemDescription: 'description',
         size: '1/2',
-        labor: 0,
         price: 0,
+        labor: 0,
         priceLaborUnit: 1,
+      }
+
+      const item = {
         id: 'assembly ID',
-      });
+        itemDescription: 'description',
+        size: '1/2',
+        unitPrice: undefined,
+        laborHours: undefined,
+        priceLaborUnit: 0,
+      };
+      addItemSubject.next({ data: item });
+
+      expect(addTopazItemSpy).toHaveBeenCalledWith(expectedItem);
+      expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedItem);
     });
 
-    it('should call assembliesFacade.addTopazItem  when an topaz search result is added', () => {
+    it('should use the provided values when an topaz search result with values is added', () => {
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
-
-      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addTopazItem').and.callFake(() => {});
+      const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItemIn3D');
+      const addTopazItemSpy = spyOn(assembliesFacade, 'addTopazItem');
       const addItemSubject = new Subject();
       const searchOptions = <any>{
         api: {
@@ -157,20 +127,28 @@ describe('AssemblyContentSearchComponent', () => {
           },
         },
       };
-      fixture.detectChanges();
       fixture.componentInstance.onContentSearchReady(searchOptions);
+      const expectedItem: TopazItem ={
+        id: 'assembly ID',
+        itemDescription: 'description',
+        size: '1/2',
+        price: 2,
+        labor: 3,
+        priceLaborUnit: 10,
+      }
 
-      // Act
-      addItemSubject.next({
-        data: {
-          longDescription: 'desc',
-          size: '1/2',
-          measureType: 'CNT',
-          pricePerUnit: 1000,
-        },
-      });
-      fixture.detectChanges();
-      expect(addAssemblyItemSpy).toHaveBeenCalled();
+      const item = {
+        id: 'assembly ID',
+        itemDescription: 'description',
+        size: '1/2',
+        unitPrice: 2,
+        laborHours: 3,
+        priceLaborUnit: 10,
+      };
+      addItemSubject.next({ data: item });
+
+      expect(addTopazItemSpy).toHaveBeenCalledWith(expectedItem);
+      expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedItem);
     });
   });
 });
