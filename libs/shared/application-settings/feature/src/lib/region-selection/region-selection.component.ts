@@ -14,7 +14,7 @@ import {
   DiscriminatorIndustry,
   RegionRecord,
 } from '@hcworkspace/shared/application-settings/model';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { StateService } from '../application-services/state.service';
 import { scopeName } from '../transloco.scope';

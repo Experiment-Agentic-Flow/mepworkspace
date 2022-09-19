@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
+import { Customer, License, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { HcuiLicenseConfigService } from '../config/hcui-license-config-service';

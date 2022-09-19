@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormulaMetaData, Variable } from '@hcworkspace/ecui/twine-persist';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { UnitRepository } from 'libs/ecui/twineui/units/data-access/src/lib/services/unit-repository';
+import { UnitRepository } from 'libs/ecui/shared/units/data-access/src/lib/services/unit-repository';
 import { SuggestionSelection, UnitSearchProvider } from '../autoComplete/search-providers';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';

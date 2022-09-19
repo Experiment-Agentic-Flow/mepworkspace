@@ -1,6 +1,6 @@
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { Customer, License } from '@hcworkspace/shared/mep-license/model';
+import { Customer, License } from '@hcworkspace/shared/platform/mep-license/model';
 import { Action } from '@ngrx/store';
 
 export enum LicenseActionTypes {
