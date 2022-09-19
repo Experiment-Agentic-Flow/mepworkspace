@@ -1,4 +1,4 @@
-import { AssemblyMemberItem } from '@hcworkspace/ecui/cost-library/data-access';
+import { AssemblyMemberItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 export enum AssemblyMemberType {
   Item,
