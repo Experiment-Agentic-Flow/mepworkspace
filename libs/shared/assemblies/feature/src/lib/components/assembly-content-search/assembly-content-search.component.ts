@@ -12,7 +12,6 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./assembly-content-search.component.scss'],
 })
 export class AssemblyContentSearchComponent implements OnInit {
-  @Output() rowInserted = new EventEmitter<boolean>();
   contentSearchOptions = new ContentSearchOptions();
 
   constructor(
@@ -51,7 +50,6 @@ export class AssemblyContentSearchComponent implements OnInit {
 
       this.assembliesFacade.addTopazItem(topazItem);
       this.assembliesFacade.addAssemblyItemIn3D(topazItem);
-      this.rowInserted.emit(true);
     });
   }
 }
