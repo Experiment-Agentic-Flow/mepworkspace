@@ -1,0 +1,14 @@
+import { Component } from "@angular/core";
+
+@Component({
+  template: `
+    <div *dxTemplate="let cell of 'projectNameTemplate'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField">
+
+      <a href="#" onclick="return false;">{{ cell.data.projectName }} </a>
+    </div>
+  `
+})
+
+export class OrderProjectNameCellTemplateComponent { }
