@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Assembly, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -14,6 +15,7 @@ import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from '../services/assemblies.service';
@@ -22,9 +24,10 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 
-describe('AssembliesEffects', () => {
+fdescribe('AssembliesEffects', () => {
   let effects: AssembliesEffects;
   let actions$: Observable<any>;
+  let stateService: StateService;
 
   const assembliesConfig: AssembliesConfig = <any>{
     connectURI: 'https://assemblies.service',
@@ -45,6 +48,9 @@ describe('AssembliesEffects', () => {
   };
 
   beforeEach(fakeAsync(() => {
+    stateService = MockService(StateService);
+ //   spyOnAllFunctions(stateService);
+
     const router: Router = {
       navigate: () => {},
     } as any;
@@ -69,6 +75,10 @@ describe('AssembliesEffects', () => {
           useFactory: () => MockService(MepAuthenticateFacade, mepAuthenticateFacadeStub),
         },
         { provide: AssembliesFacade, useFactory: () => MockService(AssembliesFacade, assembliesFacadeStub) },
+        {
+          provide: StateService,
+          useValue: stateService,
+        },
       ],
     });
 
@@ -397,7 +407,9 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.addAssemblyItemIn3D({ item }),
       });
 
-      expect(subject.addAssemblyItemIn3D$).toBeObservable(hot('-a', { a: AssembliesActions.addAssemblyItemIn3DSuccess() }));
+      expect(subject.addAssemblyItemIn3D$).toBeObservable(
+        hot('-a', { a: AssembliesActions.addAssemblyItemIn3DSuccess() })
+      );
       expect(serviceSpy).toHaveBeenCalled();
     });
 
@@ -523,6 +535,42 @@ describe('AssembliesEffects', () => {
         hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'error' }) })
       );
       expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.failureDeleteItem');
+    });
+  });
+
+  xdescribe('searchForTopazItems', () => {
+    it('should dispatch addTopazItem on success of Search For Topaz Items', () => {
+      const topazItems = [
+        {
+          id: '1',
+          itemDescription: 'dimmer',
+        },
+      ] as DiscoveryItem[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'dimmer',
+      } as TopazItem;
+
+      spyOn(stateService, 'getItemsDetails').and.callFake(() => {
+        return of(topazItems);
+      })
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
+      );
+    });
+
+    it('should dispatch searchForTopazItemsFailure on error', () => {
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.searchForTopazItemsFailure({ error: 'error' }) })
+      );
     });
   });
 });

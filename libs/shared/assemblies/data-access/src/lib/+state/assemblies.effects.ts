@@ -101,8 +101,7 @@ export class AssembliesEffects {
       concatMap((action) => {
         return this.stateService.getItemsDetails(action.topazIds).pipe(
           map((items) => {
-            const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemToTopazItem(item));
-            //create other action for multiple topazItems. On success of this action we can dispatch loadAssemblyItemsSuccess
+            const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemToTopazItem(item));            
             return AssembliesActions.addTopazItem({ topazItem: topazItems[0] });
           }),
           catchError((error) => {
@@ -248,8 +247,8 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItem): TopazItem {
     id: item.id,
     itemDescription: item.itemDescription,
     size: item.size,
-    price: item.unitPrice || 0,
-    labor: item.laborHours || 0,
+    price: item.unitPrice ?? 0,
+    labor: item.laborHours ?? 0,
     priceLaborUnit: item.priceLaborUnit || 1,
   };
 

@@ -33,7 +33,17 @@ export class DiscoverySearchService {
     return this.httpClient.get<DiscoveryItemResponse>(`${this.config.topazDiscoveryURI}/Components/${itemId}`);
   }
 
+  getItemsDetails(itemIds: string[]): Observable<DiscoveryItemResponse[]> {
+    return this.httpClient
+      .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/Components`, { ComponentIds: itemIds })
+      .pipe(map((multiItemResponse) => multiItemResponse.items));
+  }
+
   getMultipleItemsDetails(itemIds: string[]) {
+    // const discoveryItemResponse = this.getItemsDetails(itemIds);
+    // return discoveryItemResponse.pipe(
+    //   map((multiItemResponse) => multiItemResponse.map((topazItem) => this.mapTopazResponseToViewModel(topazItem)))
+    // );
     return this.httpClient
       .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/Components`, { ComponentIds: itemIds })
       .pipe(
@@ -41,12 +51,6 @@ export class DiscoverySearchService {
           multiItemResponse.items.map((topazItem) => this.mapTopazResponseToViewModel(topazItem))
         )
       );
-  }
-
-  getItemsDetails(itemIds: string[]): Observable<DiscoveryItemResponse[]> {
-    return this.httpClient
-      .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/Components`, { ComponentIds: itemIds })
-      .pipe(map((multiItemResponse) => multiItemResponse.items));
   }
 
   mapTopazResponseToViewModel(topazItem: DiscoveryItemResponse): DiscoveryItemViewModel {
