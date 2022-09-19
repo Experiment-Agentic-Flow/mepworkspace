@@ -14,7 +14,7 @@ Scenario: Create Favorites List
 #		| CHElec         |
 #		| CHMech         |
 #		| UKElec         |
-		| UKMech         |
+#		| UKMech         |
 		| USElec         |
 #		| USMech         |
 
@@ -31,7 +31,7 @@ Scenario: Create Favorites List
 #		| CHElec         |
 #		| CHMech         |
 #		| UKElec         |
-		| UKMech         |
+#		| UKMech         |
 		| USElec         |
 #		| USMech         |
 
@@ -48,7 +48,7 @@ Scenario: Edit a Favorites List
 #		| CHElec         |
 #		| CHMech         |
 #		| UKElec         |
-		| UKMech         |
+#		| UKMech         |
 		| USElec         |
 #		| USMech         |
 
@@ -59,12 +59,12 @@ Scenario: Add items to Favorites List
 
    Examples:
 		| regionIndustry |
-		| CAElec         |
+#		| CAElec         |
 #   | CAMech         |
 #		| CHElec         |
 #		| CHMech         |
 #		| UKElec         |
-		| UKMech         |
+#		| UKMech         |
 		| USElec         |
 #		| USMech         |
 
@@ -81,6 +81,6 @@ Scenario: Delete items from  Favorites List
 #		| CHElec         |
 #		| CHMech         |
 #		| UKElec         |
-		| UKMech         |
+#		| UKMech         |
 		| USElec         |
 #		| USMech         |
