@@ -1,42 +1,42 @@
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { Catalog, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import {
-  CustomizeExcelCellOptions,
-  MEPGridComponent,
-  MEPToolbarOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
-import {
-  EstimateLineItemSummaryService,
-  MantaEmailRequestModel,
-  ProcurementService,
-  QuoteCreateRequestModel,
-  SummaryDataAccessConfig,
-  SummaryFacade,
+    EstimateLineItemSummaryService,
+    MantaEmailRequestModel,
+    ProcurementService,
+    QuoteCreateRequestModel,
+    SummaryDataAccessConfig,
+    SummaryFacade
 } from '@hcworkspace/hcui/summary/data-access';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
+import {
+    CustomizeExcelCellOptions,
+    MEPGridComponent,
+    MEPToolbarOptions
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { DialogService } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FilteringService } from '../../services/filtering.service';
+import { NotificationService } from '../../services/notification.service';
+import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
-import { Catalog, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { PricingStatusComponent } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import { SendQuoteComponent } from '../send-quote/send-quote.component';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { NotificationService } from '../../services/notification.service';
-import { DialogService } from '@ngneat/dialog';
-import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('SummaryGridComponent', () => {
   let cases;
@@ -846,6 +846,46 @@ describe('SummaryGridComponent', () => {
     });
 
     it('should NOT show cell icon notification if Net Price is not from a supplier', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.netPrice.dataField = 'netPrice';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.netPrice.dataField },
+        data: {
+          netPrice: 1.23,
+          priceOrigin: undefined,
+        },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+  });
+
+  describe('Net Price Cell Icon Notifications', () => {
+    it('should show when the net price is user-defined', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.netPrice.dataField = 'netPrice';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.netPrice.dataField },
+        data: {
+          netPrice: 1.23,
+          priceOrigin: 'UserDefined',
+        },
+      });
+
+      expect(result.visible).toEqual(true);
+    });
+
+    it('should NOT show when the net price is not user-defined', () => {
       const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
       columnDefinition.netPrice.dataField = 'netPrice';
 
@@ -1728,21 +1768,40 @@ describe('SummaryGridComponent', () => {
       describe('Pricing Item Mapping', () => {
         cases = [
           {
-            item: { itemDescription: 'description', priceLaborUnitDisplayValue: '' },
+            item: {
+              itemDescription: 'description',
+              priceLaborUnitDisplayValue: '',
+              isSplitPriceLabourUnitEnabled: false,
+            },
             expected: { itemDescription: 'description' },
           },
-          { item: { quantity: 10, priceLaborUnitDisplayValue: '' }, expected: { quantity: 10 } },
-          { item: { sizeString: '1x1x1', priceLaborUnitDisplayValue: '' }, expected: { size: '1x1x1' } },
-          { item: { priceLaborUnitDisplayValue: '1' }, expected: { uom: 1 } },
-          { item: { priceTotal: 200, priceLaborUnitDisplayValue: '' }, expected: { budget: 200 } },
+          {
+            item: { quantity: 10, priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: false },
+            expected: { quantity: 10 },
+          },
+          {
+            item: { sizeString: '1x1x1', priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: false },
+            expected: { size: '1x1x1' },
+          },
+          { item: { priceLaborUnitDisplayValue: '1', isSplitPriceLabourUnitEnabled: false }, expected: { uom: 1 } },
+          {
+            item: { priceTotal: 200, priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: false },
+            expected: { budget: 200 },
+          },
+          {
+            item: { priceQuantity: 1, priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: true },
+            expected: { uom: 1 },
+          },
         ].forEach((testCase) => {
           it(`should map item property '${testCase.item[0]}' when publishing`, () => {
             const stateService = TestBed.inject(StateService);
+            stateService.isSplitPriceLabourUnitEnabled$ = of(testCase.item.isSplitPriceLabourUnitEnabled);
             spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
               jasmine.anything(),
               jasmine.anything(),
               jasmine.arrayContaining([jasmine.objectContaining<PricingItem>(testCase.expected)])
             );
+            fixture.componentInstance.ngOnInit();
             fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [testCase.item] });
 
             // Act

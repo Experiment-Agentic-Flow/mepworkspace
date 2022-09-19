@@ -1,60 +1,60 @@
 import { NgModule } from '@angular/core';
 import { Route, RouterModule, Routes } from '@angular/router';
-import { RegionSelectionComponent } from '@hcworkspace/application-settings';
+import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import {
-  closeoutRoutes,
-  EquipmentResolverService,
-  estimateCloseoutRoutes,
-  GeneralExpenseResolverService,
-  LaborResolverService,
-  SubResolverService,
+    closeoutRoutes,
+    EquipmentResolverService,
+    estimateCloseoutRoutes,
+    GeneralExpenseResolverService,
+    LaborResolverService,
+    SubResolverService
 } from '@hcworkspace/hcui/closeout/feature';
 import {
-  estimateTakeoffRoutes,
-  EstimateV2Guard,
-  WbsNodesResolverService,
+    estimateTakeoffRoutes,
+    EstimateV2Guard,
+    WbsNodesResolverService
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import {
-  EstimatesComponent,
-  EstimatesGuard,
-  EstimatesProjectGuard,
-  EstimatesResolverService,
-  EstimateV1Guard,
-  UserResolverService,
+    EstimatesComponent,
+    EstimatesGuard,
+    EstimatesProjectGuard,
+    EstimatesResolverService,
+    EstimateV1Guard,
+    UserResolverService
 } from '@hcworkspace/hcui/estimates/feature';
+import {
+    CustomerResolverService,
+    LicenseExpiredComponent,
+    MepCustomerComponent
+} from '@hcworkspace/hcui/hcui-license/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
-import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import {
-  picklistRoutes,
-  PicklistSetupEstimateResolver,
-  SystemSetupEstimateResolver,
+    picklistRoutes,
+    PicklistSetupEstimateResolver,
+    SystemSetupEstimateResolver
 } from '@hcworkspace/hcui/legacy/picklist/feature';
-import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
-import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
-import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
-import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import {
-  MepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
+    TakeoffGuard,
+    TakeoffResolverService,
+    takeoffRoutes,
+    ticksheetRoutes
+} from '@hcworkspace/hcui/legacy/takeoff/feature';
+import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
+import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
+import {
+    MepAuthenticateGuard,
+    MepLoginAuthenticateGuard
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import {
-  CustomerResolverService,
-  LicenseExpiredComponent,
-  MepCustomerComponent,
-} from '@hcworkspace/shared/mep-license/feature';
-import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
+import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
-import {
-  TakeoffGuard,
-  TakeoffResolverService,
-  takeoffRoutes,
-  ticksheetRoutes,
-} from '@hcworkspace/hcui/legacy/takeoff/feature';
+import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
+import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { ProjectsResolverService } from '@hcworkspace/shared/projects/feature';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
@@ -461,4 +461,4 @@ const appRoutes: Routes = [
   ],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

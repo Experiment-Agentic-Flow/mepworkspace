@@ -1,14 +1,33 @@
 @import '../../../../../../shared/styles/colors.scss';
 
+.component-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
 
-::ng-deep .modal-content {
-  border: 0;
+.component-background {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: black;
+  z-index: 1000;
+  opacity: 0.5;
 }
 
 .component-wrapper {
+  background-color: white;
+  z-index: 1001;
   font-size: 15px;
-  width: 100%;
-  height: 100%;
+  width: 60%;
+  border-radius: 3px;
+  max-width: 500px;
+  min-width: 110px;
 }
 
 input[type='checkbox'] {

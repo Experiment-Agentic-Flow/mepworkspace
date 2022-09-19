@@ -22,7 +22,7 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   const assembliesFacadeStub = {
-    addAssemblyItem() {},
+    addAssemblyItem() { },
   };
 
   beforeEach(async () => {
@@ -76,7 +76,7 @@ describe('AssemblyContentSearchComponent', () => {
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
+    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => { });
     const addItemSubject = new Subject();
     const searchOptions = <any>{
       api: {
@@ -105,7 +105,7 @@ describe('AssemblyContentSearchComponent', () => {
     const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
-    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => {});
+    const addAssemblyItemSpy = spyOn(assembliesFacade, 'addAssemblyItem').and.callFake(() => { });
     const addItemSubject = new Subject();
     const searchOptions = <any>{
       api: {
@@ -118,12 +118,12 @@ describe('AssemblyContentSearchComponent', () => {
     fixture.componentInstance.onContentSearchReady(searchOptions);
 
     const assemblyItem = {
-      longDescription: 'desc',
+      itemDescription: 'desc',
       size: '1/2',
       measureType: 'CNT',
-      trimbleLabor: undefined,
-      usPrice: undefined,
-      pricePerUnit: 0,
+      laborHours: undefined,
+      unitPrice: undefined,
+      priceLaborUnit: 0,
       id: 'assembly ID',
       topazId: 'assembly ID',
     };

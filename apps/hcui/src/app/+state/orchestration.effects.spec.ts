@@ -4,7 +4,7 @@ import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { hot, getTestScheduler, cold } from 'jasmine-marbles';
-import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade, RestLicenseService } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
@@ -992,7 +992,7 @@ describe('Orchestration effects', () => {
 
       expect(effect.createLineItemsWithAutomaticFittings$).toBeObservable(
         cold('b', {
-          b: EstimateTakeoffActions.saveTakeoff({
+          b: TakeoffOrchestratorActions.saveTakeoff({
             lineItems: [estimateLineItem, ...automaticFittings],
             annotationGroup: currentAnnotationGroup,
           }),

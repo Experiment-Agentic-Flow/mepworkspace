@@ -1,8 +1,8 @@
 import { ConversionUnitKey, Cost, CostDto, CostItemFlags, CostLibraryItemService, Item, ItemDto, CostLibraryDto, CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
-import { CostItem, Estimate, EstimateItem, WbsItem } from '@hcworkspace/ecui/estimates/feature';
+import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostItem, Estimate, EstimateItem, WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { ColumnInfo, DataType, FieldPath, nameof, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common';
 import { RecalcOnChanges } from '@hcworkspace/ecui/shared/components';
 import { forkJoin, Observable, Subject } from 'rxjs';
@@ -182,7 +182,14 @@ export class RepriceCostLibraryItem {
         this.itemPatches = new JsonPatch();
         const estimateItem = this.estimateItems[index];
         const item = this.items.firstOrDefault((x: { id: string }) => x.id === estimateItem.costLibraryItemId);
+        if(item) {
         this.checkClItemCostTypeForUpdate(item, estimateItem, costItemFieldNames);
+        }
+        else{        
+        this.repricedCLItems(this.itemRepriced, estimateItem);        
+        this.getNextEstimateItem();
+        }
+
       }
     });
     if (costItemFieldNames.length > 0) {
@@ -197,11 +204,14 @@ export class RepriceCostLibraryItem {
     const fields: string[] = costItemFieldNames[0].split('.');
     this.costTypesPatches = new JsonPatch();
     this.isItemCostCenterDeleted = false;
-    const clItemUpdateCostType: { costTypeCode: string; costItem: CostDto } = this.getCLItemCostsDetail(
+    let clItemUpdateCostType: { costTypeCode: string; costItem: CostDto; };
+    if(clItemToUpdate){
+      clItemUpdateCostType = this.getCLItemCostsDetail(
       clItemToUpdate,
       fields[1],
       estimateItem
     );
+    }
     if (!clItemUpdateCostType) {
       const costCenterSelectionInfo = this.costCenterSelectionInfoList.find(entry => entry.sourceId === clItemToUpdate.libraryId);
       if (costCenterSelectionInfo && costCenterSelectionInfo.selectedId && costCenterSelectionInfo.applyForAll) {
@@ -288,7 +298,11 @@ export class RepriceCostLibraryItem {
 
   costsUpdate(clItemToUpdate: ItemDto, estimateItem: EstimateItem, fieldName: string) {
     const fields: string[] = fieldName.split('.');
-    const clItemUpdateCostType = this.getCLItemCostsDetail(clItemToUpdate, fields[1], estimateItem);
+    let clItemUpdateCostType;
+    
+    if(clItemToUpdate){
+      clItemUpdateCostType = this.getCLItemCostsDetail(clItemToUpdate, fields[1], estimateItem);
+    }
 
     const updateFieldDetail = this.updateFieldDetail(fields[2], fieldName, estimateItem);
     const propertyName = updateFieldDetail.propertyName;

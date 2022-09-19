@@ -1,18 +1,4 @@
 <div class="selector-container">
-  <div class="categories-area">
-    <div class="treeview-area">
-      <mep-content-search-filter
-        class="search-filter"
-        [filters]="filterCategories"
-        (itemCollapsed)="itemCollapsed($event)"
-        (itemExpanded)="itemExpanded($event)"
-        (selectionChanged)="selectionChanged($event)"
-        [selectedFilterIds]="selectedFilterIds"
-      ></mep-content-search-filter>
-      <hcworkspace-list-loading-screen *ngIf="showLoadingScreenOnTreeView" class="show-loading-tree" [ngClass]="{'first-load': selectedFilterIds == 0, 'load' : selectedFilterIds != 0}">
-      </hcworkspace-list-loading-screen>
-    </div>
-  </div>
   <div class="grid-selection-area">
     <mep-grid-selection-list></mep-grid-selection-list>
   </div>

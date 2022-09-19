@@ -1,15 +1,15 @@
-import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
+import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ngrx/store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 
 import {
-  MepAuthenticateActionTypes,
-  MEP_AUTHENTICATE_FEATURE_KEY,
+    MepAuthenticateActionTypes,
+    MEP_AUTHENTICATE_FEATURE_KEY
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
 import { ASSEMBLIES_FEATURE_KEY } from '@hcworkspace/shared/assemblies/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 export interface AppState {
   router: fromRouter.RouterReducerState;
 }
