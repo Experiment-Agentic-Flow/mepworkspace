@@ -116,21 +116,12 @@
     <None Update="TestData\DrawingScale.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-<<<<<<< HEAD
-    
-    <None Update="TestData\ValuesSliderAutoCount.json">
-      
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    
-=======
     <None Update="TestData\LinkedLength\AddToRun\Imperial.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LinkedLength\AddToRun\Metric.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
->>>>>>> develop
     <None Update="TestData\LinkedLength\BasicDraw\Imperial.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
