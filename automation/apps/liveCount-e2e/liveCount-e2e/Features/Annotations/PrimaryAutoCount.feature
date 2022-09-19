@@ -32,7 +32,7 @@ Scenario: Create new Primary AutoCount search with default layer, style and usin
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator creates a new Primary AutoCount search with default layer and style and using custom rotation with eighty percent confidence, start slider forty-five and end slider three hundred sixty degrees
+  When the estimator creates a new Primary AutoCount search with default layer and style and using custom rotation with eighty percent confidence, start slider ninety, end slider one hundred twenty and slider interval thirty one degrees
   Then the estimator validates the search name and count on AutoCount Properties Side Panel for custom rotation and <unitOfMeasure>
 
       Examples: 

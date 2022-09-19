@@ -26,6 +26,10 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
     AutoCountProperties autoCountNinetyRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[3];
     AutoCountProperties autoCountCustomRotationPropertiesImperial = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[4];
     AutoCountProperties autoCountCustomRotationPropertiesMetric = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCountProperties.json"))[5];
+    ValuesSliderAutoCount sliderConfidence = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[0];
+    ValuesSliderAutoCount startSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[1];
+    ValuesSliderAutoCount endSliderHandle = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[2];
+    ValuesSliderAutoCount sliderInterval = JsonConvert.DeserializeObject<List<ValuesSliderAutoCount>>(File.ReadAllText(@"TestData/ValuesSliderAutoCount.json"))[3];
 
     private GraphicalTakeoffAutoCountHelper _graphicalTakeoffAutoCountHelper;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
@@ -65,7 +69,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters ("AutoCount", "newPrimarySearch",
-                                       xyCoords, "A1 Original 50%", 160, RotationOption.OriginalRotation,
+                                       xyCoords, "A1 Original 50%", sliderConfidence.fiftyPercent, RotationOption.OriginalRotation,
                                        0, 0, 0 );
 
       _graphicalTakeoffAutoCountPage.WaitForReturnedAutoCountSearchResult(0);
@@ -108,7 +112,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters("AutoCount", "newPrimarySearch",
-                                       xyCoords, "A1 90° Rotation 70%", 228, RotationOption.NinetyDegrees,
+                                       xyCoords, "A1 90° Rotation 70%", sliderConfidence.seventyPercent, RotationOption.NinetyDegrees,
                                        0, 0, 0);
 
       _graphicalTakeoffAutoCountPage.WaitForReturnedAutoCountSearchResult(0);
@@ -135,8 +139,8 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
       }
     }
 
-    [When(@"the estimator creates a new Primary AutoCount search with default layer and style and using custom rotation with eighty percent confidence, start slider forty-five and end slider three hundred sixty degrees")]
-    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerAndStyleAndUsingCustomRotationWithEightyPercentConfidenceStartSliderForty_FiveAndEndSliderThreeHundredSixtyDegrees()
+    [When(@"the estimator creates a new Primary AutoCount search with default layer and style and using custom rotation with eighty percent confidence, start slider ninety, end slider one hundred twenty and slider interval thirty one degrees")]
+    public void WhenTheEstimatorCreatesANewPrimaryAutoCountSearchWithDefaultLayerAndStyleAndUsingCustomRotationWithEightyPercentConfidenceStartSliderNinetyEndSliderOneHundredTwentyAndSliderIntervalThirtyOneDegrees()
     {
       int[] xyCoords = {
         //start xy
@@ -151,8 +155,8 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAutoCountHelper.CreatePrimaryAutoCountSearchWithParameters("AutoCount", "newPrimarySearch",
-                                       xyCoords, "A1 Custom Rotation 80%", 260, RotationOption.CustomRotations,
-                                       -34, 89, 326);
+                                       xyCoords, "A1 Custom Rotation 80%", sliderConfidence.eightyPercent, RotationOption.CustomRotations,
+                                       endSliderHandle.oneHundredTwentyDegrees, startSliderHandle.ninetyDegrees, sliderInterval.thirtyOneDegrees);
 
       _graphicalTakeoffAutoCountPage.WaitForReturnedAutoCountSearchResult(0);
     }
@@ -179,7 +183,6 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
     }
   }
 }
-
 
 
 

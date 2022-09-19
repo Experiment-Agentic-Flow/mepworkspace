@@ -55,7 +55,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement createSearchNameAutoCount => WebDriver.FindElement(_createSearchNameAutoCount);
     private IWebElement confidenceSlider => WebDriver.FindElement(_confidenceSlider);
     private IWebElement rotationOptions => WebDriver.FindElement(_rotationOptions);
-
     private IWebElement customRotationEndSlider => WebDriver.FindElement(_customRotationEndSlider);
     private IWebElement customRotationStartSlider => WebDriver.FindElement(_customRotationStartSlider);
     private IWebElement intervalSlider => WebDriver.FindElement(_intervalSlider);
@@ -95,7 +94,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextAutoCountSearchName(int autoCountPrimarySearchNameIndex) => ActionsHelper.ReturnText(autoCountSidePanelPrimarySearchName.ElementAt(autoCountPrimarySearchNameIndex), _autoCountSidePanelPrimarySearchName);
     public string ReturTextAutoCountSearchCount(int autoCountPrimarySearchCountIndex) => ActionsHelper.ReturnText(GetAutoCountSidePanelPrimarySearchCount().ElementAt(autoCountPrimarySearchCountIndex), _autoCountSidePanelPrimarySearchCount);
     public string WaitForReturnedAutoCountSearchResult(int index) => ActionsHelper.ReturnText(GetAutoCountSidePanelPrimarySearchCount().ElementAt(index), _autoCountSidePanelPrimarySearchCount);
-
     public void SliderConfidencePercent(int confidenceSliderValue)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
