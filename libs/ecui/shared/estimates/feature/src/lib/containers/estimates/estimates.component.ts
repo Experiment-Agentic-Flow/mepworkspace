@@ -821,7 +821,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         this.duplicateEstimate(this.projectId);
       } else {
         this.moveEstimate.projectId = this.importData.sourceProjectId;
-        this.estimateUpdated(this.moveEstimate);
+        this.estimateUpdated(this.moveEstimate) ;
         this.estimatesFacade.updateEstimate(this.moveEstimate);
       }
     } else {
