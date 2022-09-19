@@ -20,6 +20,8 @@ export class ProjectsComponent implements OnInit {
 
   unsubscribe = new Subject();
   toolbarItemDisabled$ = new BehaviorSubject(true);
+  selectTooltipText$ = new BehaviorSubject('bogus');
+  editTooltipText$ = new BehaviorSubject('edit bogus');
   isNewProject: boolean;
   toolbarItems$: Observable<MEPToolbarItem[]>;
   hasProjects = false;
@@ -37,6 +39,15 @@ export class ProjectsComponent implements OnInit {
   ngOnInit(): void {
     this.projectsGrid.toolbarItemDisabled$.subscribe((isDisabled) => {
       this.toolbarItemDisabled$.next(isDisabled);
+      if(isDisabled) {
+        console.log('disabled');
+        this.selectTooltipText$.next('disabled'); //this.translocoService.translate('procurementProjects.selectProjectTooltip'));
+        this.editTooltipText$.next('disabled'); //this.translocoService.translate('procurementProjects.selectProjectTooltip'));
+      } else {
+        console.log('enabled');
+        this.selectTooltipText$.next('test');
+        this.editTooltipText$.next('test');
+      }
     });
   }
 
@@ -50,7 +61,7 @@ export class ProjectsComponent implements OnInit {
 
 
   onChildGridRowDblClick = (e) => {
-    this.projectsFacade.selectProject(e.data.id);
+    this.selectProject(e);
   };
 
   onCloseManageProjectPopup() {
@@ -62,8 +73,11 @@ export class ProjectsComponent implements OnInit {
     this.projectsFacade.getProject(event);
   }
 
-  selectProject(_event) {
-    console.log('select project');
+  selectProject(e) {
+    this.projectsFacade.selectProject(e.data.id);
+    this.projectsGrid.selectedProject = e;
+    //this.toolbarItemDisabled$.next(false);
+    console.log(e);
   }
 
   // editProject() {
@@ -76,6 +90,15 @@ export class ProjectsComponent implements OnInit {
     return this.translocoService.translate('procurementProjects.createProject');
   }
 
+// getSelectTooltipText() {
+//   if (!this.toolbarItemDisabled$.value) {
+//     this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProjectTooltip'));
+//   } else {
+//     this.selectTooltipText$.next('');
+//   }
+//   return this.selectTooltipText$;
+// }
+  
   // createProject() {
   //   this.isNewProject = true;
   //   this.isManageProjectPopUpVisible = true;
@@ -85,19 +108,21 @@ export class ProjectsComponent implements OnInit {
     this.toolbarItems$ = of([
       {
         ...defaultEditToolbarItem,
-        disableItem$: this.projectsGrid?.toolbarItemDisabled$ ?? of(true),
+        disableItem$: this.toolbarItemDisabled$, // ?? of(true),
         itemClicked: (e) => {
           this.projectsGrid.editProject();
         },
-        //tooltipText$: this.editTooltipText$,
+        tooltipText$: this.editTooltipText$,
       },
       {
         ...defaultSelectToolbarItem,
+        disableItem$: this.toolbarItemDisabled$, //?? of(true),
         text: this.translocoService.translate('procurementProjects.selectProject'),
-        location: 'after',
+        // location: 'after',
         itemClicked: (e) => {
           this.selectProject(e);
         },
+        tooltipText$: this.selectTooltipText$
       },
       {
         ...defaultCreateToolbarItem,

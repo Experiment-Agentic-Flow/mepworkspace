@@ -15,5 +15,6 @@
   "accountProjectId": "Account Project ID",
   "editProjectTooltip": "Edit Project",
   "createProject": "Create Project",
-  "selectProject": "Select Project"
+  "selectProject": "Select Project",
+  "selectProjectTooltip" : "To select a project, select a row"
 }
