@@ -91,22 +91,17 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
   }  
 
   invokeCommandOnRow(event: { row: EditingKeyQuantityTypeRow, menuItem: string }) {
-      if (event) {
-          const command = event.menuItem;
-          if (command === MoreKeys.Delete) {
-              this.deleteKeyQuantityType(event.row)
-          }
+      if (event && event.menuItem === MoreKeys.Delete) {
+          this.deleteKeyQuantityType(event.row)
       }
   }
 
   deleteKeyQuantityType(item: EditingKeyQuantityTypeRow) {
 
-    let index = this.allKeyQuantityTypes.indexOf(item);
-    const keyQuantityType = item.keyQuantityType;
     if (item.isNewItem)
-        this.allKeyQuantityTypes.removeAtIndex(index);
+        this.deleteSucceeded(item);
     else {
-        this.keyQuantityTypeService.delete(keyQuantityType.id).subscribe(uselessResult => {
+        this.keyQuantityTypeService.delete(item.keyQuantityType.id).subscribe(uselessResult => {
             this.deleteSucceeded(item);
         },
         error => {
@@ -169,10 +164,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
       this.allKeyQuantityTypes = [...this.allKeyQuantityTypes, newKeyQuantityType];
 
       this.selectedKeyQuantityType = newKeyQuantityType;
-
-      const rowIndex = this.allKeyQuantityTypes.indexOf(this.selectedKeyQuantityType);
-      if (rowIndex >= 0)
-          this.focusHelper.requestFocusOnId(TableComponent.getTextInputId(this.selectedKeyQuantityType.id, 0));    
+      this.focusHelper.requestFocusOnId(TableComponent.getTextInputId(this.selectedKeyQuantityType.id, 0));    
   }
 
   // do not use "this" in here 
@@ -202,22 +194,30 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
       this.selectedKeyQuantityType.keyQuantityType.name = newValue;
       if (oldValue != newValue) {
           if ( ! this.selectedKeyQuantityType.isNewItem) {
-              const patch = new JsonPatch();
-              patch.replace("name", newValue);
-              this.keyQuantityTypeService.update(this.selectedKeyQuantityType.id, patch).subscribe(result => {
-                  if (result) {
-                      Object.assign(this.selectedKeyQuantityType.keyQuantityType, result);
-                  }
-              });
+              this.updateName(newValue);
           } else {
-              this.keyQuantityTypeService.add(this.selectedKeyQuantityType.keyQuantityType).subscribe(result => {
-                  if (result) {
-                    this.selectedKeyQuantityType.isNewItem = false;
-                    Object.assign(this.selectedKeyQuantityType.keyQuantityType, result);
-                  }
-              });
+              this.addRecord(this.selectedKeyQuantityType.keyQuantityType);
           }
       }
+  }
+
+  updateName(newValue: string) {
+    const patch = new JsonPatch();
+    patch.replace("name", newValue);
+    this.keyQuantityTypeService.update(this.selectedKeyQuantityType.id, patch).subscribe(result => {
+        if (result) {
+            Object.assign(this.selectedKeyQuantityType.keyQuantityType, result);
+        }
+    });
+  }
+
+  addRecord(keyQuantityType: KeyQuantityType) {
+    this.keyQuantityTypeService.add(keyQuantityType).subscribe(result => {
+      if (result) {
+        this.selectedKeyQuantityType.isNewItem = false;
+        Object.assign(this.selectedKeyQuantityType.keyQuantityType, result);
+      }
+    });
   }
 
   setBreadcrumbs() {
