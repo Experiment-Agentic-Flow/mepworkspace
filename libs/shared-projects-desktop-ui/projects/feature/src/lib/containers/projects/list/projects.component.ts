@@ -4,7 +4,6 @@ import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/share
 import { ProjectModel } from '@hcworkspace/shared/projects/model';
 import { MEPToolbarItem, defaultSelectToolbarItem, defaultEditToolbarItem, defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { ProjectsGridConfig } from 'libs/shared/projects/feature/src/lib/components/projects-grid/configuration/projects-grid.config';
 import { MEPGridComponent } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/mep-grid.component';
 import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
 
@@ -20,8 +19,8 @@ export class ProjectsComponent implements OnInit {
 
   unsubscribe = new Subject();
   toolbarItemDisabled$ = new BehaviorSubject(true);
-  selectTooltipText$ = new BehaviorSubject('bogus');
-  editTooltipText$ = new BehaviorSubject('edit bogus');
+  selectTooltipText$ = new BehaviorSubject('');
+  editTooltipText$ = new BehaviorSubject('');
   isNewProject: boolean;
   toolbarItems$: Observable<MEPToolbarItem[]>;
   hasProjects = false;
@@ -40,25 +39,14 @@ export class ProjectsComponent implements OnInit {
     this.projectsGrid.toolbarItemDisabled$.subscribe((isDisabled) => {
       this.toolbarItemDisabled$.next(isDisabled);
       if(isDisabled) {
-        console.log('disabled');
-        this.selectTooltipText$.next('disabled'); //this.translocoService.translate('procurementProjects.selectProjectTooltip'));
-        this.editTooltipText$.next('disabled'); //this.translocoService.translate('procurementProjects.selectProjectTooltip'));
+        this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProjectTooltip'));
+        this.editTooltipText$.next('');
       } else {
-        console.log('enabled');
-        this.selectTooltipText$.next('test');
-        this.editTooltipText$.next('test');
+        this.selectTooltipText$.next('');
+        this.editTooltipText$.next('');
       }
     });
   }
-
-  // clearSelectedItem() {
-  //   this.mepGrid?.dxGrid?.instance?.deselectAll();
-  //   this.selectedProject = undefined;
-  //   this.projectsFacade.clearSelectedProjectUsers();
-  //   this.projectsFacade.selectProject(undefined);
-  //   this.toolbarItemDisabled$.next(true);
-  // }
-
 
   onChildGridRowDblClick = (e) => {
     this.selectProject(e);
@@ -76,39 +64,18 @@ export class ProjectsComponent implements OnInit {
   selectProject(e) {
     this.projectsFacade.selectProject(e.data.id);
     this.projectsGrid.selectedProject = e;
-    //this.toolbarItemDisabled$.next(false);
-    console.log(e);
   }
 
-  // editProject() {
-  //   this.editClickEvent.emit(this.selectedProject.id);
-  //   this.isNewProject = false;
-  //   this.isManageProjectPopUpVisible = true;
-  // }
-  
   getCreateText(): string {
     return this.translocoService.translate('procurementProjects.createProject');
   }
-
-// getSelectTooltipText() {
-//   if (!this.toolbarItemDisabled$.value) {
-//     this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProjectTooltip'));
-//   } else {
-//     this.selectTooltipText$.next('');
-//   }
-//   return this.selectTooltipText$;
-// }
-  
-  // createProject() {
-  //   this.isNewProject = true;
-  //   this.isManageProjectPopUpVisible = true;
-  // }
 
   setProjectToolbarItems() {
     this.toolbarItems$ = of([
       {
         ...defaultEditToolbarItem,
-        disableItem$: this.toolbarItemDisabled$, // ?? of(true),
+        id: 'editToolbarButton',
+        disableItem$: this.toolbarItemDisabled$,
         itemClicked: (e) => {
           this.projectsGrid.editProject();
         },
@@ -116,7 +83,8 @@ export class ProjectsComponent implements OnInit {
       },
       {
         ...defaultSelectToolbarItem,
-        disableItem$: this.toolbarItemDisabled$, //?? of(true),
+        id: 'selectToolbarButton',
+        disableItem$: this.toolbarItemDisabled$,
         text: this.translocoService.translate('procurementProjects.selectProject'),
         // location: 'after',
         itemClicked: (e) => {
@@ -134,5 +102,4 @@ export class ProjectsComponent implements OnInit {
       },
     ]);
   }
-
 }
