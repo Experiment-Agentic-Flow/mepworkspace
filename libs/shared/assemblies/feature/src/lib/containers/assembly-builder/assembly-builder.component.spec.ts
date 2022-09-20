@@ -6,7 +6,7 @@ import {
   AssembliesService,
   AssemblyBuilderService,
   AssetManagerConfig,
-  AssetManagerService
+  AssetManagerService,
 } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -28,7 +28,7 @@ describe('AssemblyBuilderComponent', () => {
   let assemblyBuilderService: AssemblyBuilderService;
 
   const router: Router = <any>{
-    navigate() { },
+    navigate() {},
   };
 
   beforeEach(() => {
@@ -50,30 +50,30 @@ describe('AssemblyBuilderComponent', () => {
       addItem() {
         return '';
       },
-      getAssembly() { },
+      getAssembly() {},
       getItems() {
         return [];
       },
-      updateAssemblyName() { },
-      updateItem() { },
+      updateAssemblyName() {},
+      updateItem() {},
       getItem() {
         return null;
       },
-      deleteItem() { },
-      clearInMemoryDatabase() { },
+      deleteItem() {},
+      clearInMemoryDatabase() {},
       createAssembly() {
         return of(true);
       },
       getViewer() {
         return '<div>viewer<div/>';
       },
-      fitGridToView() { },
+      fitGridToView() {},
       initWeb3d() {
         return null;
       },
-      init() { },
-      subscribeItemDeleted() { },
-      subscribeItemInserted() { },
+      init() {},
+      subscribeItemDeleted() {},
+      subscribeItemInserted() {},
     } as any;
 
     TestBed.configureTestingModule({
@@ -126,8 +126,8 @@ describe('AssemblyBuilderComponent', () => {
 
       component.viewerParent = {
         nativeElement: {
-          appendChild(obj) { }
-        } as any
+          appendChild(obj) {},
+        } as any,
       } as any;
 
       component.viewer = new Web3DViewer();
@@ -229,7 +229,7 @@ describe('AssemblyBuilderComponent', () => {
         assemblyDescription: 'description',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
-        assetName: 'name',        
+        assetName: 'name',
       } as Assembly;
       const assemblyItems = [
         {
@@ -252,7 +252,7 @@ describe('AssemblyBuilderComponent', () => {
         assemblyDescription: 'name',
         id: '123456',
         path: 'assemblies/Sewerage_0/Pipe_0',
-        assetName: 'name',        
+        assetName: 'name',
       } as Assembly;
       const assemblyItems = [
         {
@@ -319,10 +319,18 @@ describe('AssemblyBuilderComponent', () => {
         base: 'Count',
       };
 
+      const topazItems = [
+        {
+          id: '55',
+        },
+      ] as TopazItem[];
+
       const assetManagerService = TestBed.inject(AssetManagerService);
       assetManagerService.addedItem$ = new Subject<Item>();
 
       initComponent();
+
+      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
       (assetManagerService.addedItem$ as Subject<Item>).next(item);
 
       expect(assembliesFacade.addAssemblyItem).toHaveBeenCalledWith(assemblyItem);
@@ -343,13 +351,37 @@ describe('AssemblyBuilderComponent', () => {
 
       const assetManagerService = TestBed.inject(AssetManagerService);
       assetManagerService.addedItem$ = new Subject<Item>();
-      
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
 
       initComponent();
+
+      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
       (assetManagerService.addedItem$ as Subject<Item>).next(item);
 
-      expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['1']);
+      expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
+    });
+
+    it('should NOT call assembliesFacade to search for topaz item if the topaz id is already in store', () => {
+      const item: Item = {
+        id: '1',
+        topazId: '2',
+        name: 'itemDescription',
+      };
+
+      const topazItems = [
+        {
+          id: '2',
+        },
+      ] as TopazItem[];
+
+      const assetManagerService = TestBed.inject(AssetManagerService);
+      assetManagerService.addedItem$ = new Subject<Item>();
+
+      initComponent();
+
+      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
+      (assetManagerService.addedItem$ as Subject<Item>).next(item);
+
+      expect(assembliesFacade.searchForTopazItems).not.toHaveBeenCalledWith();
     });
 
     it('should call assembliesFacade to delete assembly item', () => {
