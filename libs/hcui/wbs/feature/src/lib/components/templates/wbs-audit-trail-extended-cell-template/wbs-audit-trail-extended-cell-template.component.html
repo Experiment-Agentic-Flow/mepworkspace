@@ -10,9 +10,8 @@
       [text]="cell.data[cell.column.dataField]"
       [title]="cell.data[cell.column.dataField]"
       [showClearButton]="false"
-      [color]="getColor(cell)"  
+      [color]="extensionMethods.loadWbsLookUpData(cell)?.color" 
       [backgroundColor]="white"
     ></mep-chip>
-     <!-- need work on  getColor-->
   </div>
 </div>

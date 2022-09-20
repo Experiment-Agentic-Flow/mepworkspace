@@ -11,10 +11,4 @@ import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-
 export class WbsAuditTrailExtendedCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: WBSGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
-
-
-  getColor(cell) {
-    const { color } = this.extensionMethods.loadWbsLookUpData(cell);
-    return color;
-  }
 }
