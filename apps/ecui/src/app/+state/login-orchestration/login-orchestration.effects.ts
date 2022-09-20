@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 // import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';

@@ -1,4 +1,4 @@
-import { MepLicenseConfig } from '@hcworkspace/shared/mep-license/data-access';
+import { MepLicenseConfig } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { environment } from '../../environments/environment';
 
 export const mepLicenseConfig: MepLicenseConfig = {

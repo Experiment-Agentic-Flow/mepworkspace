@@ -268,7 +268,13 @@ export class ViewTable {
     }
 
     public getRowIndexFromId(id: string): number {
-        for (let ix = 0; ix < this._rows.length; ++ix) {
+        if (!id.startsWith("@") && id.length < 8) {
+            // The actual row index was stored in the id for undoable changes
+            // because row ids don't persist.
+            return parseInt(id, 10);
+        }
+
+       for (let ix = 0; ix < this._rows.length; ++ix) {
             if (this._rows[ix].dataItem.id === id) {
                 return ix;
             }

@@ -1,0 +1,11 @@
+export interface AssemblyItemView {
+  id: string;
+  topazId: string;
+  itemDescription: string;
+  size: string;
+  base: 'Count' | 'Length';
+  quantity: number;
+  price: number;
+  labor: number;
+  priceLaborUnit: number;
+}

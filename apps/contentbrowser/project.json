@@ -72,7 +72,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/prod/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -82,8 +82,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",
@@ -99,7 +99,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/stg/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -109,8 +109,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",
@@ -128,16 +128,16 @@
           "index": "apps/contentbrowser/src/index/dev/index.html",
           "optimization": false,
           "outputHashing": "all",
-          "sourceMap": true,
-          "namedChunks": true,
+          "sourceMap": false,
+          "namedChunks": false,
           "extractLicenses": true,
-          "vendorChunk": true,
-          "buildOptimizer": false,
+          "vendorChunk": false,
+          "buildOptimizer": true,
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",
@@ -153,7 +153,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/prod/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -163,8 +163,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",
@@ -180,7 +180,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/stg/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -190,8 +190,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",
@@ -207,7 +207,7 @@
             }
           ],
           "index": "apps/contentbrowser/src/index/dev/index.html",
-          "optimization": true,
+          "optimization": false,
           "outputHashing": "all",
           "sourceMap": false,
           "namedChunks": false,
@@ -217,8 +217,8 @@
           "budgets": [
             {
               "type": "initial",
-              "maximumWarning": "7mb",
-              "maximumError": "8mb"
+              "maximumWarning": "20mb",
+              "maximumError": "20mb"
             },
             {
               "type": "anyComponentStyle",

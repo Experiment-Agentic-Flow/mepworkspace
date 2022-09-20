@@ -19,7 +19,6 @@ export class AnnotationFlyoutComponent implements OnDestroy {
   countedSegments: number = 0;
   totalSegments: number = 0;
   countedLength: number = 0;
-  totalLength: number = 0;
   annotationLengthUom: string;
   showFlyout$: Observable<boolean>;
 
@@ -42,7 +41,6 @@ export class AnnotationFlyoutComponent implements OnDestroy {
         this.countedSegments = quantities.countedSegments;
         this.totalSegments = quantities.totalSegments;
         this.countedLength = quantities.countedLength;
-        this.totalLength = quantities.totalLength;
       }
     });
 

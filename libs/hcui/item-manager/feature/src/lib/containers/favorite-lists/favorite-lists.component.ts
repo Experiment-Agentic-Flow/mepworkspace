@@ -44,6 +44,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
   selectedFavoriteList: FavoriteViewModel;
   modalParameters: any;
   industryList = [];
+  allIndustriesList = [];
   gridOptions: MEPGridOptions;
   isAlive = true;
   hasFavourites = false;
@@ -89,6 +90,11 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
         this.itemManagerFacade.setIsFavoriteDataLoaded(true);
       }
     });
+
+    for (const industry in DiscriminatorIndustry) {
+      const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+      this.allIndustriesList.push(<any>{ industry: industry, localisedIndustry: localised });
+    }
   }
 
   dialogFns: DialogFnsType = { alert, custom };
@@ -273,7 +279,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.modalHeight = 232;
 
     // Map the currently selected favorite industry (localized) back to the original industry
-    const industryLookup = this.industryList.find((i) => i.localisedIndustry === this.selectedFavoriteList.industry);
+    const industryLookup = this.allIndustriesList.find((i) => i.localisedIndustry === this.selectedFavoriteList.industry);
 
     this.modalParameters = {
       action: 'edit',
