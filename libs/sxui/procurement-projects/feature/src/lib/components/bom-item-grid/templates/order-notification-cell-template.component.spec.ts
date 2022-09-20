@@ -58,7 +58,7 @@ describe('OrderNotificationCellTemplateComponent', () => {
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
     const orderNotificationImg = cellTemplate.querySelector('img') as HTMLImageElement;
 
-    expect(orderNotificationImg.src).toContain('assets/images/ordered-notification.svg');
+    expect(orderNotificationImg.src).toContain('assets/images/order-notification.svg');
     expect(orderNotificationImg.className).toEqual('order-icon-notification');
   }));
 
