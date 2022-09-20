@@ -7,6 +7,7 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { forkJoin, Observable, of } from 'rxjs';
 import { concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { ProductLine } from '../..';
+import { Dimension } from '../dimension';
 import { EType } from '../enums/eType';
 import { ViewBodyFilter } from '../models/body-filter-property';
 import { ComponentBodyFilter } from '../models/component-filter-property';
@@ -26,6 +27,18 @@ export class ContentService implements IContentService {
   private readonly noPropValue = '-';
 
   constructor(private helpers: ServiceHelper) {}
+
+  // hardcoded data
+  readonly listOFDimensions: Record<string, string[]> = {
+    width1Description: ['10', '20', '30'],
+    height1Description: ['10', '20', '30'],
+  };
+
+  readonly listUnspecifiedElems: Dimension = {
+    openings: this.listOFDimensions,
+    angles: ['15'],
+    connectionType: '-1',
+  };
 
   /**
    *
@@ -297,6 +310,9 @@ export class ContentService implements IContentService {
     return source?.contributors?.find((contributor) => contributor.provider === contributorName);
   }
 
+  getDimensionsForUnspecifiedPLs(category: string): Observable<Record<string, string[]>> {
+    return of(this.listUnspecifiedElems.openings);
+  }
   /**
    * Gets json property
    * @param source any
