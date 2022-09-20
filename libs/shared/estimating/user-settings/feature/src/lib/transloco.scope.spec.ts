@@ -84,6 +84,7 @@ describe('Shared settings feature transloco scope', () => {
       'restoreToDefaults',
       'duplicateKeyValidationMessage',
       'reservedKeyValidationMessage',
+      'toggleAddersAndElevations',
     ];
     const selectionOutlineSettingsKeys = [
       'selectionOutline',

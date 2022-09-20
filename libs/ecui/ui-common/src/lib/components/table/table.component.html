@@ -12,7 +12,7 @@
         <div *ngIf="moreMenuAsToolbarButtons && moreMenuItems?.length" id="add-primary-button" class="section-action btn-group">
           <icon-button *ngFor="let item of moreMenuItems" 
               [fontIcon]="item.fontIcon" [icon]="item.icon" [id]="'moreMenuButton_' + item.text" [title]="item.text" [disabled]="moreMenuItemIsDisabled(item.key)"
-              (onButton)="onMoreMenu(item.key)" >
+              (onButton)="onMoreMenu(item.key, selectedRow)" >
           </icon-button>
         </div>
 
@@ -44,8 +44,17 @@
       </section-header>
     </div>
   </div>
-
-  <div class="row table-style" [ngStyle]="{ height: fullSize ? '100%' : 'calc(100% - 33px)' }">
+  <div *ngIf="emptyStateData">
+    <twineworkspace-empty-state 
+        [id]="id + '-noitems'"
+        [icon]="emptyStateData.icon ? emptyStateData.icon : 'empty-cl-item-asm.svg'"
+        [iconWidth]="'154px'"
+        [isHorizontal]="emptyStateData.isHorizontal"
+        [title]="emptyStateData.title"
+        [innerHtml]="emptyStateData.innerHtml">
+    </twineworkspace-empty-state>
+  </div>      
+  <div *ngIf=" ! emptyStateData" class="row table-style" [ngStyle]="{ height: fullSize ? '100%' : 'calc(100% - 33px)' }">
     <!--This makes v-scroll visiable: [ngStyle]="{'height': fullSize ? '100%' : '' }"-->
     <table class="table" style="width: 100%; height: 100%;">
       <thead>
@@ -74,7 +83,7 @@
               ></sorting-column-header>
             </th>
           </ng-container>
-          <th [style.width.px]="30"></th>
+          <th *ngIf=" ! moreMenuAsToolbarButtons"  [style.width.px]="30"></th>
         </tr>
       </thead>
       <tbody
@@ -154,6 +163,8 @@
                 [simulateNextInputControlOnEnter]="false"
                 [isBubbleErrorToolTip]="true"
                 (editingComplete)="textInputEditComplete($event, rowIndex, columnIndex)"
+                (focus)="textInputFocus(rowIndex, columnIndex)"
+                (focusout)="textInputFocusOut(rowIndex, columnIndex)"
               ></text-input>
             </div>
             <span *ngIf="isIconColumn(columnInfo)">
@@ -164,7 +175,7 @@
               ></i>
             </span>
           </td>
-          <td
+          <td *ngIf=" ! moreMenuAsToolbarButtons"
             [ngStyle]="{ 'background-color': isSelectedRow(row) ? 'rgb(188, 213, 231) !important' : '' }"
             [style.text-align]="'right'"
             [style.width.px]="30"
