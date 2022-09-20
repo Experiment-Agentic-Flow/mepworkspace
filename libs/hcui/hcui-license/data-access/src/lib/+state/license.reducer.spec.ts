@@ -1,5 +1,5 @@
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { License } from '@hcworkspace/shared/mep-license/model';
+import { License } from '@hcworkspace/shared/platform/mep-license/model';
 import {
     CustomerClaimAdded, FeatureFlagsByGroupSuccess, InitialFeatureFlagSuccess, LicenseCheckedOut, LicenseSelected, LicenseValid, NewCustomerSelection, TrialRequestError, TrialRequestSuccess, ValidateLicense, ValidationError
 } from './license.actions';

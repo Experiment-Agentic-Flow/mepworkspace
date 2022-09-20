@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
 import {
@@ -41,7 +41,6 @@ export class LicenseFacade {
   featureServerlessConversion$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ServerlessConversion));
   featureLineItemAttachments$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LineItemAttachments));
   featureDistributorManagement$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management));
-  featureRecommendDistributor$ = this.featureFlagData$.pipe(map((data) => data.SX_DEV_Recommend_Supplier));
   featureTopazDiscovery$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscovery));
   featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP));
   featureTruEstCXSupplierPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing));

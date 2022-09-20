@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/estimates/data-access';
+import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TextInputComponent } from '../../../../../ui-common/src/lib/components/textinput/textinput.component';
 import { KeyboardEventKey } from '../../../../../ui-common/src/lib/components/common/keyboard';
 

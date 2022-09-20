@@ -57,36 +57,30 @@ import { applicationSettingsConfig as appSettingsConfig } from './module-configs
 // import { LicenseModule, LicenseApi } from '@hcworkspace/ecui/meplicense';
 // import { licenseConfig } from './module-configs/licenseConfig';
 //import { LicenseApiService } from './module-services/LicenseApi.service';
-import { TwineuiUnitsDataAccessModule } from '@hcworkspace/ecui/units/data-access';
-import { TwineuiUnitsFeatureModule } from '@hcworkspace/ecui/units/feature';
+import { SharedUnitsFeatureModule } from '@hcworkspace/ecui/shared/units/feature';
 import { unitConfig } from './module-configs/unit.config';
 import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
-import { TwineuiProjectsDataAccessModule } from '@hcworkspace/ecui/projects/data-access';
+import { SharedProjectsDataAccessModule } from '@hcworkspace/ecui/shared/projects/data-access';
 import { projectConfig } from './module-configs/project.config';
-import { TwineuiProjectsFeatureModule } from '@hcworkspace/ecui/projects/feature';
-import { TwineuiWorkBreakdownStructuresDataAccessModule } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { TwineuiWorkBreakdownStructuresFeatureModule } from 'libs/ecui/twineui/work-breakdown-structures/feature/src/lib/twineui-work-breakdown-structures-feature.module';
+import { SharedProjectsFeatureModule } from '@hcworkspace/ecui/shared/projects/feature';
+import { SharedWorkBreakdownStructuresDataAccessModule } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 import { costLibraryConfig } from './module-configs/cost-library.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
-import { TwineuiCostTypesDataAccessModule } from '@hcworkspace/ecui/cost-types/data-access';
-import { TwineuiCostTypesFeatureModule } from '@hcworkspace/ecui/cost-types/feature';
-import { TwineuiEstimatesFeatureModule } from '@hcworkspace/ecui/estimates/feature';
-import { EstimatesConfig, TwineuiEstimatesDataAccessModule } from '@hcworkspace/ecui/estimates/data-access';
+import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
+import { SharedEstimatesFeatureModule } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimatesConfig, SharedEstimatesDataAccessModule } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { TwineuiCostLibraryDataAccessModule } from '@hcworkspace/ecui/cost-library/data-access';
-import { TwineuiCostLibraryFeatureModule } from '@hcworkspace/ecui/cost-library/feature';
+import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-engine/data-access';
 import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
-import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { TwineuiLabEqDbDataAccessModule } from '@hcworkspace/ecui/labor-equip-databases/data-access';
-import { TwineuiLabEqDbFeatureModule } from '@hcworkspace/ecui/labor-equip-databases/feature';
+import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { BnNgIdleService } from 'bn-ng-idle';
@@ -109,8 +103,8 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DataPersistence } from '@nrwl/angular';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
-import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/mep-license/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { loggerConfig } from './module-configs/logger.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
@@ -201,7 +195,6 @@ import { autocountConfig } from './module-configs/autocount.config';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
-import { TwineuiKeyQuantityTypesFeatureModule } from "libs/ecui/twineui/keyquantitytypes/feature/src/lib/twineui-keyquantitytypes-feature.module";
 import { SharedKeyQuantityTypesFeatureModule } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module";
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -279,10 +272,10 @@ const env = browserWindow['__environment'] || {};
     BrowserModule,
     HttpClientModule,
     NxModule.forRoot(),
-    TwineuiProjectsDataAccessModule.forRoot(projectConfig),
-    TwineuiWorkBreakdownStructuresDataAccessModule.forRoot(workBreakdownStructuresConfig),
-    TwineuiCostLibraryDataAccessModule.forRoot(costLibraryConfig),
-    TwineuiCostTypesDataAccessModule.forRoot(costLibraryConfig),
+    SharedProjectsDataAccessModule.forRoot(projectConfig),
+    SharedWorkBreakdownStructuresDataAccessModule.forRoot(workBreakdownStructuresConfig),
+    SharedCostLibraryDataAccessModule.forRoot(costLibraryConfig),
+    SharedCostTypesDataAccessModule.forRoot(costLibraryConfig),
     TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
@@ -303,14 +296,14 @@ const env = browserWindow['__environment'] || {};
     }),
     MatIconModule,
     UtilsCommonModule,
-    TwineuiEstimatesFeatureModule,
+    SharedEstimatesFeatureModule,
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
-    TwineuiEstimatesDataAccessModule.forRoot(estimatesConfig),
+    SharedEstimatesDataAccessModule.forRoot(estimatesConfig),
     // LicenseModule.forRoot(licenseConfig),
-    TwineuiUnitsFeatureModule,
-    TwineuiUnitsDataAccessModule.forRoot(unitConfig),
+    SharedUnitsFeatureModule,
+    SharedUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(reducers, {
@@ -338,21 +331,17 @@ const env = browserWindow['__environment'] || {};
     ApplicationSettingsModule.forRoot(appSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     EcuiGraphicalTakeoffFeatureModule,
-    TwineuiProjectsFeatureModule,
-    TwineuiWorkBreakdownStructuresFeatureModule,
+    SharedProjectsFeatureModule,
+    SharedWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,
-    TwineuiCostTypesFeatureModule,
-    TwineuiKeyQuantityTypesFeatureModule,
-    TwineuiCostLibraryFeatureModule,
-    TwineuiFormulaEngineFeatureModule,
-    SharedCostLibraryFeatureModule,
-    SharedCostLibraryDataAccessModule,
     SharedCostTypesFeatureModule,
+    SharedCostLibraryFeatureModule,
+    TwineuiFormulaEngineFeatureModule,
+    SharedCostLibraryDataAccessModule,
     SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
     SharedLabEqDbDataAccessModule,
-    TwineuiLabEqDbDataAccessModule,
-    TwineuiLabEqDbFeatureModule,
+    SharedLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
     SharedNavigationDataAccessModule,
