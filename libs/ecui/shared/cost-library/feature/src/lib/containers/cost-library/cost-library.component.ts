@@ -344,7 +344,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
           const costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
           CostTypeVM.cleanupCostTypes(costTypes);
-          const keyQuantityTypes = keyQuantityTypeDtos.map((kqtDto) => KeyQuantityType.fromDto(kqtDto));
+          const keyQuantityTypes = keyQuantityTypeDtos.filter(dto => ! dto.isDeleted).map((dto) => KeyQuantityType.fromDto(dto));
           
           const uom = units; //units.uom;
           const libraryItems = library.items.filter((item) => !item.isDeleted);

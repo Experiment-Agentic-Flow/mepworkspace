@@ -29,7 +29,8 @@ import {
 import { FieldUtils, FileHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { Key } from 'ts-key-enum';
-import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
+//import { LicenseFacade } from "@hcworkspace/shared/mep-license/data-access";
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
@@ -152,7 +153,7 @@ export class WbsComponent implements OnInit, OnDestroy {
 
   loadedKeyQuantityTypes(result: KeyQuantityTypeDto[]) {
     if (result && result.length)
-      this.keyQuantityTypes = result.map(dto => KeyQuantityType.fromDto(dto));
+      this.keyQuantityTypes = result.filter(dto => ! dto.isDeleted).map(dto => KeyQuantityType.fromDto(dto));
 
     //this.keyQuantityTypesAreLoaded = true;
     this.showKeyQuantityTypes = this.featureKeyQtyTypes && this.keyQuantityTypes.length > 0
