@@ -3,7 +3,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { ComponentLoaderFactory } from 'ngx-bootstrap/component-loader';
+import { PositioningService } from 'ngx-bootstrap/positioning';
+import { TooltipConfig, TooltipModule } from 'ngx-bootstrap/tooltip';
 import { ReportsService } from '../../../../../src/app/services/reports.service';
 import { StateService } from '../../../../../src/app/services/state.service';
 import { UserService } from '../../../../../src/app/services/user.service';
@@ -30,7 +32,10 @@ describe('HomeManufacturerComponent', () => {
         { provide: ReportsService, useClass: MockReportsService },
         { provide: StateService, useClass: MockStateService },
         { provide: UserService, useClass: MockUserService },
-        { provide: ModalService, useClass: MockModalService}
+        { provide: ModalService, useClass: MockModalService},
+        ComponentLoaderFactory,
+        PositioningService,
+        TooltipConfig
       ],
       imports: [
         OAuthModule.forRoot(),
