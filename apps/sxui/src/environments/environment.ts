@@ -36,7 +36,7 @@ export const environment: IEnvironment = {
   redirectUrl: 'http://localhost:4200/login',
   // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: { US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
-  showToasts: true,
+  showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices',
   tpaasUrl:
