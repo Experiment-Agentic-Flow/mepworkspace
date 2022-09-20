@@ -7,7 +7,7 @@ import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-plat
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
 @Injectable()
