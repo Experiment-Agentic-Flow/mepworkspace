@@ -17,11 +17,7 @@ import {
 } from '@hcworkspace/shared/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import {
-    LicenseActions,
-    LicenseFacade,
-    CustomerFacade
-} from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseActions, LicenseFacade, CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';

@@ -1,4 +1,4 @@
-import { UnitConfig } from '@hcworkspace/ecui/units/data-access';
+import { UnitConfig } from '@hcworkspace/ecui/shared/units/data-access';
 import { environment } from '../../environments/environment';
 
 export const unitConfig: UnitConfig = {
