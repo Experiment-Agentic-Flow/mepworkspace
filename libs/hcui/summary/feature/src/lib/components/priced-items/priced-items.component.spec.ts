@@ -654,130 +654,130 @@ describe('Priced items component', () => {
     expect(result).toEqual('100.000');
   });
 
-  describe('isWarningNecessary', () => {
-    it('should return true if datafield is netPrice and cell value is undefined', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: undefined,
-          column: {
-            dataField: 'netPrice',
-          },
-        })
-      ).toEqual(true);
-    });
+  // describe('isWarningNecessary', () => {
+  //   it('should return true if datafield is netPrice and cell value is undefined', () => {
+  //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+  //     expect(
+  //       subject.isWarningNecessary({
+  //         value: undefined,
+  //         column: {
+  //           dataField: 'netPrice',
+  //         },
+  //       })
+  //     ).toEqual(true);
+  //   });
 
-    it('should return true if datafield is netPrice and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: 0,
-          column: {
-            dataField: 'netPrice',
-          },
-        })
-      ).toEqual(true);
-    });
+  //   it('should return true if datafield is netPrice and cell value is 0', () => {
+  //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+  //     expect(
+  //       subject.isWarningNecessary({
+  //         value: 0,
+  //         column: {
+  //           dataField: 'netPrice',
+  //         },
+  //       })
+  //     ).toEqual(true);
+  //   });
 
-    it('should return true if datafield is laborHours and cell value is undefined', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: undefined,
-          column: {
-            dataField: 'laborHours',
-          },
-        })
-      ).toEqual(true);
-    });
+  //   it('should return true if datafield is laborHours and cell value is undefined', () => {
+  //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+  //     expect(
+  //       subject.isWarningNecessary({
+  //         value: undefined,
+  //         column: {
+  //           dataField: 'laborHours',
+  //         },
+  //       })
+  //     ).toEqual(true);
+  //   });
 
-    it('should return true if datafield is laborHours and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: 0,
-          column: {
-            dataField: 'laborHours',
-          },
-        })
-      ).toEqual(true);
-    });
+  //   it('should return true if datafield is laborHours and cell value is 0', () => {
+  //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+  //     expect(
+  //       subject.isWarningNecessary({
+  //         value: 0,
+  //         column: {
+  //           dataField: 'laborHours',
+  //         },
+  //       })
+  //     ).toEqual(true);
+  //   });
 
-    it('should return false if datafield is laborHours and cell value is more than 0', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: 1,
-          column: {
-            dataField: 'laborHours',
-          },
-        })
-      ).toEqual(false);
-    });
+  //   it('should return false if datafield is laborHours and cell value is more than 0', () => {
+  //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+  //     expect(
+  //       subject.isWarningNecessary({
+  //         value: 1,
+  //         column: {
+  //           dataField: 'laborHours',
+  //         },
+  //       })
+  //     ).toEqual(false);
+  //   });
 
-    it('should return false if datafield is netPrice and cell value is more than 0', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: 1,
-          column: {
-            dataField: 'netPrice',
-          },
-        })
-      ).toEqual(false);
-    });
+  //   it('should return false if datafield is netPrice and cell value is more than 0', () => {
+  //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+  //     expect(
+  //       subject.isWarningNecessary({
+  //         value: 1,
+  //         column: {
+  //           dataField: 'netPrice',
+  //         },
+  //       })
+  //     ).toEqual(false);
+  //   });
 
-    it('should return false if datafield is not netPrice or laborHours and cell value is 0', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isWarningNecessary({
-          value: 0,
-          column: {
-            dataField: 'other',
-          },
-        })
-      ).toEqual(false);
-    });
-  });
+  //   it('should return false if datafield is not netPrice or laborHours and cell value is 0', () => {
+  //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+  //     expect(
+  //       subject.isWarningNecessary({
+  //         value: 0,
+  //         column: {
+  //           dataField: 'other',
+  //         },
+  //       })
+  //     ).toEqual(false);
+  //   });
+  // });
 
-  describe('isManuallyChanged', () => {
-    it('should return false if cell is not editable', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(subject.isManuallyChanged({ column: { allowEditing: false } })).toEqual(false);
-    });
+  // describe('isManuallyChanged', () => {
+  //   it('should return false if cell is not editable', () => {
+  //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+  //     expect(subject.isManuallyChanged({ column: { allowEditing: false } })).toEqual(false);
+  //   });
 
-    it('should return false if cell is editable but value has not been changed', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isManuallyChanged({
-          data: {
-            field: 10,
-            fieldManuallyChanged: false,
-          },
-          column: {
-            allowEditing: true,
-            dataField: 'field',
-          },
-        })
-      ).toEqual(false);
-    });
+  //   it('should return false if cell is editable but value has not been changed', () => {
+  //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+  //     expect(
+  //       subject.isManuallyChanged({
+  //         data: {
+  //           field: 10,
+  //           fieldManuallyChanged: false,
+  //         },
+  //         column: {
+  //           allowEditing: true,
+  //           dataField: 'field',
+  //         },
+  //       })
+  //     ).toEqual(false);
+  //   });
 
-    it('should return true if cell is editable and value has not been changed', () => {
-      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
-      expect(
-        subject.isManuallyChanged({
-          data: {
-            field: 20,
-            fieldManuallyChanged: true,
-          },
-          column: {
-            allowEditing: true,
-            dataField: 'field',
-          },
-        })
-      ).toEqual(true);
-    });
-  });
+  //   it('should return true if cell is editable and value has not been changed', () => {
+  //     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+  //     expect(
+  //       subject.isManuallyChanged({
+  //         data: {
+  //           field: 20,
+  //           fieldManuallyChanged: true,
+  //         },
+  //         column: {
+  //           allowEditing: true,
+  //           dataField: 'field',
+  //         },
+  //       })
+  //     ).toEqual(true);
+  //   });
+  // });
 
   describe('isPriceChanged$', () => {
     it('should return an observable that emits false if the field is not price', () => {

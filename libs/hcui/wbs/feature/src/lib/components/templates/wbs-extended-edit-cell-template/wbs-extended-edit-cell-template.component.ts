@@ -14,6 +14,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   isAlive = true;
   categoryActiveNodes: WbsNode[];
   selectedTags: WbsNode[] = [];
+  previousCategoryActiveNodes: WbsNode[] = [];
 
   constructor() {
     super();
@@ -23,7 +24,12 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
 
   loadItems(cell) {
     const { wbsNodes } = this.extensionMethods.loadWbsLookUpData(cell);
+    //sometimes not working properly need tocheck
+    if (wbsNodes === this.previousCategoryActiveNodes) {
+      return;
+    }
     this.categoryActiveNodes = wbsNodes;
+    this.previousCategoryActiveNodes = this.categoryActiveNodes;
     const currentTag = this.categoryActiveNodes.find((node) => node.nodeName === cell.value);
     if (currentTag) {
       //selectedTags should contain only one element for cell update

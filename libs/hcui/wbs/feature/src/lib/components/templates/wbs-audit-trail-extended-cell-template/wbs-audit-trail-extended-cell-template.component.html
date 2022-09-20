@@ -7,11 +7,12 @@
   <div *ngIf="cell.data[cell.column.dataField]">
     <mep-chip
       [id]="wbsTag"
-      [text]="getNodeName(cell)"
-      [title]="getNodeName(cell)"
+      [text]="cell.data[cell.column.dataField]"
+      [title]="cell.data[cell.column.dataField]"
       [showClearButton]="false"
-      [color]="getColor(cell)"
+      [color]="getColor(cell)"  
       [backgroundColor]="white"
     ></mep-chip>
+     <!-- need work on  getColor-->
   </div>
 </div>
