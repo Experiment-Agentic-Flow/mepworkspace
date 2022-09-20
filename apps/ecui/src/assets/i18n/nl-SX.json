@@ -248,7 +248,7 @@
   "keyQuantityTypes": {
     "typeName": "nl - Key Quantity Type",
     "title": "nl - Key Quantity Types System-Level Table",
-    "breadcrumbTitle": "nl - Key Quantity Types",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Key Quantity Type Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Key Quantity Type successfully added.",
@@ -261,7 +261,7 @@
   },  
   "costTypes": {
     "title": "Kostentypen systeemniveautabel",
-    "breadcrumbTitle": "nl - Cost Types",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Cost Type Table",
     "addButton": "Toevoegen\t",
     "addSuccess": "Kostentype is toegevoegd.",
@@ -291,7 +291,7 @@
   },
   "units": {
     "title": "Eenheden systeemniveautabel",
-    "breadcrumbTitle": "nl - Units",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Units Table",
     "addButton": "Toevoegen",
     "addSuccess": "Eenheid is toegevoegd",
@@ -347,7 +347,7 @@
 
   "formulas": {
     "title": "nl - Formulas System-Level Table",
-    "breadcrumbTitle": "nl - Formulas",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Formulas Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",

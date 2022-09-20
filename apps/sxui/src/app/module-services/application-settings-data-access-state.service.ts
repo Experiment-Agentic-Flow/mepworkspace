@@ -10,6 +10,7 @@ import { map } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class ApplicationSettingsDataAccessStateService extends StateService {
+  improveIndustrySelectionEnabled$: Observable<boolean>;
   customerName$: Observable<string>;
   applicationId$: Observable<string>;
 
