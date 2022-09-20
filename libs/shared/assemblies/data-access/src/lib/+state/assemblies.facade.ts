@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
@@ -17,25 +17,22 @@ export class AssembliesFacade {
   selectedAssembly$ = this.store.select(assembliesQuery.getSelectedAssembly);
   error$ = this.store.select(assembliesQuery.getError);
   saveFolderStatus$ = this.store.select(assembliesQuery.getSaveFolderStatus);
+  topazItems$ = this.store.select(assembliesQuery.getTopazItems);
 
   loadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.loadFolders({ parentFolderId }));
   }
 
-  createFolder(newFolderName, parentFolderId, addToState = true) {
+  createFolder(newFolderName: string, parentFolderId: string, addToState = true) {
     this.store.dispatch(AssembliesActions.createFolder({ newFolderName, parentFolderId, addToState }));
   }
 
-  unloadFolders(parentFolderId) {
+  unloadFolders(parentFolderId: string) {
     this.store.dispatch(AssembliesActions.unloadFolders({ parentFolderId }));
   }
 
-  addAssemblyItem(assemblyItem) {
-    this.store.dispatch(AssembliesActions.addAssemblyItem({ item: assemblyItem }));
-  }
-
-  addAssemblyItemSuccess(assemblyItem) {
-    this.store.dispatch(AssembliesActions.addAssemblyItemSuccess({ assemblyItem }));
+  addAssemblyItemIn3D(item: TopazItem) {
+    this.store.dispatch(AssembliesActions.addAssemblyItemIn3D({ item: item }));
   }
 
   deleteAssemblyItem(id: string) {
@@ -46,15 +43,15 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.deleteAssemblyItemSuccess({ id }));
   }
 
-  loadAssemblyItems(selectedAssemblyId) {
+  loadAssemblyItems(selectedAssemblyId: string) {
     this.store.dispatch(AssembliesActions.loadAssemblyItems({ selectedAssemblyId }));
   }
 
-  getAssembly(name) {
+  getAssembly(name: string) {
     this.store.dispatch(AssembliesActions.getAssembly({ name }));
   }
 
-  deleteFolder(folderId) {
+  deleteFolder(folderId: string) {
     this.store.dispatch(AssembliesActions.deleteFolder({ folderId }));
   }
 
@@ -76,5 +73,13 @@ export class AssembliesFacade {
 
   selectAssembly(selectedAssembly: Assembly) {
     this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
+  }
+
+  addTopazItem(topazItem: TopazItem) {
+    this.store.dispatch(AssembliesActions.addTopazItem({ topazItem }));
+  }
+
+  addAssemblyItem (assemblyItem: AssemblyItem) {
+    this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
   }
 }

@@ -5,7 +5,7 @@
   </div>
 
   <div id="div-keyquantitytype-table" class="box-system" style="background-color:white;">
-    <div class=" d-flex flex-row justify-content-between w-100 m-4">
+    <div class="d-flex flex-row justify-content-between w-100 m-4">
       <div id="keyquantitytype-tables-title-bar" class="title-bar d-flex align-items-center">
         <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
       </div>
@@ -15,6 +15,7 @@
     <div *ngIf="keyQuantityTypesLoaded" class="container" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;" >
       <twineworkspace-table
         id="keyquantitytype-table"
+        [emptyStateData]="emptyStateData"
         tableTitle=""
         buttonText="+ {{ tl('addButton') }}"
         [columnInfos]="keyQuantityTypeColumnInfos"
@@ -37,7 +38,7 @@
         [initialSortFieldName]="initialSortFieldName"
       ></twineworkspace-table>
 
-      <div *ngIf="showSpace" style="height: 70px;"></div>
+      <!-- <div *ngIf="showSpace" style="height: 70px;"></div> -->
     </div>
     <twineworkspace-spinner [loading]="!keyQuantityTypesLoaded"></twineworkspace-spinner>
   </div>
