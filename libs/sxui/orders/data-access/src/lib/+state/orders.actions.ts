@@ -1,5 +1,5 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, MantaEmailRequestModel, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createOrders = createAction(
@@ -39,6 +39,8 @@ export const loadOrdersFailure = createAction('[Orders] Load Orders Failure');
 
 export const saveOrder = createAction('[Orders] Save Order', props<{ order: OrderViewModel }>());
 
+export const sendOrder = createAction('[Orders] Send Order', props<{ order: OrderViewModel, emailRequest: MantaEmailRequestModel }>());
+
 export const saveOrderSuccess = createAction('[Orders] Save Order Success');
 
 export const saveOrderFailure = createAction('[Orders] Save Order Failure');
@@ -54,6 +56,10 @@ export const loadOrdersByProjectIdSuccess = createAction(
 );
 
 export const loadOrdersByProjectIdFailure = createAction('[Orders] Load Orders By ProjectId Failure');
+
+export const sendOrderSuccess = createAction('[Orders] Send Order Success');
+
+export const sendOrderFailure = createAction('[Orders] Send Order Failure');
 
 export const orderSelected = createAction('[Orders] Order Selected', props<{ id: string }>());
 
