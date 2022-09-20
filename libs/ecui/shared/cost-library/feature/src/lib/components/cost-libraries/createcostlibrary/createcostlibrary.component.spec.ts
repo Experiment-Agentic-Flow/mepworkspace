@@ -293,6 +293,7 @@ describe(CreateCostlibraryComponent.name, () => {
   });
 
   it('create button should be disabled when cost center field has error', () => {
+    component.name.value = "hello";
     component.placeholder = "cost center";
     component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
     component.enableOrDisableButtons = true;
