@@ -8,15 +8,10 @@ import { ContentProvidersStateService } from './content-providers-state.service'
 
 describe('AssembliesDataAccessStateService', () => {
   let discoverySearchService: DiscoverySearchService;
-  let contentProvidersStateService: ContentProvidersStateService;
 
   beforeEach(() => {
     discoverySearchService = MockService(DiscoverySearchService);
     spyOnAllFunctions(discoverySearchService);
-
-    contentProvidersStateService = MockService(ContentProvidersStateService);
-    spyOnAllFunctions(contentProvidersStateService);
-    contentProvidersStateService.isSplitPriceLaborEnabled$ = new Subject<boolean>();
 
     TestBed.configureTestingModule({
       providers: [
@@ -24,10 +19,6 @@ describe('AssembliesDataAccessStateService', () => {
         {
           provide: DiscoverySearchService,
           useValue: discoverySearchService,
-        },
-        {
-          provide: ContentProvidersStateService,
-          useValue: contentProvidersStateService,
         },
       ],
     });
@@ -90,14 +81,13 @@ describe('AssembliesDataAccessStateService', () => {
       expectedDiscoveryItem.priceQuantity = 100;
       expectedDiscoveryItem.unitPrice = 1000;
 
-      (contentProvidersStateService.isSplitPriceLaborEnabled$ as Subject<boolean>).next(false);
       (discoverySearchService.getItemsDetails as jasmine.Spy).and.returnValue(of(discoveryItemResponses));
-      
+
       subject.getItemsDetails(itemIds).subscribe((items) => {
         expect(items[0]).toEqual(expectedDiscoveryItem);
         done();
       });
-      expect(discoverySearchService.getItemsDetails).toHaveBeenCalledWith(itemIds)
+      expect(discoverySearchService.getItemsDetails).toHaveBeenCalledWith(itemIds);
     });
   });
 });
