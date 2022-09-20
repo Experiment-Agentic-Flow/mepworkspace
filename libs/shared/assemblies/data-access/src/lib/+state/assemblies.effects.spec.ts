@@ -24,8 +24,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 
-fdescribe('AssembliesEffects', () => {
-  let effects: AssembliesEffects;
+describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
   let stateService: StateService;
 
@@ -49,7 +48,7 @@ fdescribe('AssembliesEffects', () => {
 
   beforeEach(fakeAsync(() => {
     stateService = MockService(StateService);
- //   spyOnAllFunctions(stateService);
+    spyOnAllFunctions(stateService);
 
     const router: Router = {
       navigate: () => {},
@@ -81,8 +80,6 @@ fdescribe('AssembliesEffects', () => {
         },
       ],
     });
-
-    effects = TestBed.inject(AssembliesEffects);
   }));
 
   it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
@@ -538,8 +535,39 @@ fdescribe('AssembliesEffects', () => {
     });
   });
 
-  xdescribe('searchForTopazItems', () => {
+  describe('searchForTopazItems', () => {
     it('should dispatch addTopazItem on success of Search For Topaz Items', () => {
+      const topazItems = [
+        {
+          id: '1',
+          itemDescription: 'dimmer',
+          size: 'size',
+          unitPrice: 20,
+          laborHours: 30,
+          priceLaborUnit: 40,
+        },
+      ] as DiscoveryItem[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'dimmer',
+        size: 'size',
+        price: 20,
+        labor: 30,
+        priceLaborUnit: 40,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
+      );
+    });
+
+    it('should dispatch addTopazItem with default values on success of Search For Topaz Items if these are missing', () => {
       const topazItems = [
         {
           id: '1',
@@ -550,11 +578,13 @@ fdescribe('AssembliesEffects', () => {
       const topazItem = {
         id: '1',
         itemDescription: 'dimmer',
+        size: undefined,
+        price: 0,
+        labor: 0,
+        priceLaborUnit: 1,
       } as TopazItem;
 
-      spyOn(stateService, 'getItemsDetails').and.callFake(() => {
-        return of(topazItems);
-      })
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
 
       actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
 
@@ -565,6 +595,7 @@ fdescribe('AssembliesEffects', () => {
     });
 
     it('should dispatch searchForTopazItemsFailure on error', () => {
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(cold('#', {}, 'error'));
       actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
 
       const effect = TestBed.inject(AssembliesEffects);

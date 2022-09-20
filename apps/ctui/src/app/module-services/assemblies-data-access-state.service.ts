@@ -26,7 +26,7 @@ export class AssembliesDataAccessStateService extends StateService {
       .pipe(map((items) => items.map((discoveryItemResponse) => this.mapTopazResponse(discoveryItemResponse))));
   }
 
-  mapTopazResponse(discoveryItemResponse: DiscoveryItemResponse) {
+  private mapTopazResponse(discoveryItemResponse: DiscoveryItemResponse) {
     return discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, this.isSplitPriceLaborEnabled);
   }
 }
