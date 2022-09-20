@@ -117,8 +117,8 @@ export class SolutionDetailsComponent implements OnInit {
 
     const settings = {
       background: {
-        topColor: new Color(0xffeeeeee),
-        bottomColor: new Color(0xffeeeeee),
+        topColor: new Color(0xffffffff),
+        bottomColor: new Color(0xffffffff),
       },
       staticRootUrl: 'web3d/',
       animationTime: 0,
