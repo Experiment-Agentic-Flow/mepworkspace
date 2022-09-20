@@ -114,7 +114,7 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
     this.systemWbsesFacade.loadAllSystemWbses();
     this.costLibraryFacade.allCostlibraries$.subscribe(result => {
       this.costLibraries = result;
-      this.createCostLibraryName();
+      //this.createCostLibraryName();
     });
 
     this.costLibraryFacade.loadError$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
@@ -294,25 +294,25 @@ export class CreateCostlibraryComponent implements OnInit, AfterViewChecked {
     return true;
   }
 
-  createCostLibraryName() {
-    this.Id = 1;
+  // createCostLibraryName() {
+  //   this.Id = 1;
 
-    if (this.costLibraries) {
-      while (true) {
-        const defaultName = this.translation.translate('createCostLibrary.defaultCostLibraryName', { value: this.Id });
-        const existData = this.costLibraries.find(x => x.name === defaultName);
-        if (!existData) {
-          this.name.value = defaultName;
-          return;
-        } else {
-          this.Id++;
-        }
-      }
-    } else {
-      this.name.value = this.translation.translate('createCostLibrary.defaultCostLibraryName', { value: this.Id });
-      return;
-    }
-  }
+  //   if (this.costLibraries) {
+  //     while (true) {
+  //       const defaultName = this.translation.translate('createCostLibrary.defaultCostLibraryName', { value: this.Id });
+  //       const existData = this.costLibraries.find(x => x.name === defaultName);
+  //       if (!existData) {
+  //         this.name.value = defaultName;
+  //         return;
+  //       } else {
+  //         this.Id++;
+  //       }
+  //     }
+  //   } else {
+  //     this.name.value = this.translation.translate('createCostLibrary.defaultCostLibraryName', { value: this.Id });
+  //     return;
+  //   }
+  // }
 
   // For 2-Screen
   /*get nextDisabled() {
