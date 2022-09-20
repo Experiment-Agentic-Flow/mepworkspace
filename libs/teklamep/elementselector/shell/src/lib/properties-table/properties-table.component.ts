@@ -39,7 +39,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   selectedProperties: string[];
   unselectedProperties: string[];
   isDeselection: boolean;
-  selectedProductLineId: string;
+  selectedProductLineName: string;
   searchValuesMap: { [property: string]: string } = {};
   trySelectTimeout: any;
 
@@ -79,7 +79,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       this.selectableProperties = data.selectablePropertiesContent;
       this.dataLists = data.components;
       this.resetDataAndTrimbleId();
-      if (this.selectedProductLineId) {
+      if (this.selectedProductLineName) {
         if (data.noContent) {
           // show warning
           this.handlerService.toggleWarning(errorUtil.noDataWarning);
@@ -101,7 +101,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       });
 
     this.filterStore.pipe(select(fromESState.getFiltersState)).subscribe((filter) => {
-      this.selectedProductLineId = filter.selectedProductLine;
+      this.selectedProductLineName = filter.selectedProductLine;
     });
   }
 
@@ -218,7 +218,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   setPlaceholder(): string {
     let message = this.showLoadingScreenOnSelectableProperties
       ? util.emptyString
-      : !this.selectedProductLineId
+      : !this.selectedProductLineName
       ? util.noProductLinesMessage
       : this.dataExist
       ? util.noResults
@@ -376,8 +376,6 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Select or deselect specified element
-   *
-   * @param selectedItem SelectableItem
    * @param propertyName string
    * @param propertyIndex number
    */
@@ -394,9 +392,20 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       );
       this.clearPreviousFilters();
       this.updateSelection(propertyIndex);
-      this.filterUnselectedColumns();
-      this.filterSelectedColumns();
-      this.makeSoftSelection();
+      if (!this.selectedProductLineName.toLowerCase().includes(this.utilService.unspecifiedPLS)) {
+        this.filterUnselectedColumns();
+        this.filterSelectedColumns();
+        this.makeSoftSelection();
+      }else{
+        if (this.selectedItems.length === Object.keys(this.selectableProperties).length)
+        {
+          this.selectedItemStore.dispatch(
+            fromESActions.foundTrimbleId({
+              trimbleId: this.findTrimbleIdBasedOnProperties(this.selectedItems),
+            })
+          );
+        }
+      }
       this.searchValuesMap[propertyName] = util.emptyString;
     }
   }
@@ -631,6 +640,15 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     return this.editcomponentId && this.editcomponentId === validTrimbleId ? util.emptyString : validTrimbleId;
   }
 
+
+     /**
+   * Finds trimble id based on properties
+   * @returns trimble id based on properties
+   */
+     private findTrimbleIdBasedOnType(): string {
+      //to_do
+      return '';
+    }
   /**
    * Check if the dataList is valid for finding the trimble id based on properties
    *
