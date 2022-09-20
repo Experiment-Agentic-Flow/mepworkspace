@@ -420,7 +420,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       }
     }
     // Then original array
-    let index = this.estimates.findIndex((e) => e.id === dto.id);
+    let index = this.allEstimates.findIndex((e) => e.id === dto.id);
     this.estimates[index] = dto;
     // And just in case, backups
     index = this.allEstimates.findIndex((e) => e.id === dto.id);
@@ -821,6 +821,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         this.duplicateEstimate(this.projectId);
       } else {
         this.moveEstimate.projectId = this.importData.sourceProjectId;
+        this.estimateUpdated(this.moveEstimate) ;
         this.estimatesFacade.updateEstimate(this.moveEstimate);
       }
     } else {

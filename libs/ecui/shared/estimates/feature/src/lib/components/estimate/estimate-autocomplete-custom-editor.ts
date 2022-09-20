@@ -1,11 +1,8 @@
 import { TranslocoService } from "@ngneat/transloco";
 import { Formula } from "../../../../../../../twine-persist/src/lib/costlibraries/models/dto/formula/formula";
 import { FormulaSearchProvider, NameSearchProvider, SearchProvider, SuggestionSelection } from "../../../../../../../ui-common/src/lib/components/autoComplete/search-providers";
-import { AutoCompleteCustomEditor } from "../../../../../../../ui-common/src/lib/components/spreadsheet/spreadsheet.component";
-import { ViewState } from "../../../../../../../ui-common/src/lib/components/spreadsheet/view/view-state";
-import { TextInputLogic } from "../../../../../../../ui-common/src/lib/components/textinput/logic/text-input-logic";
-import { ChangeMethod } from "../../../../../../../utils-common/src/lib/components/change/change-method";
-import { FieldPath } from "../../../../../../../utils-common/src/lib/components/field/fieldpath";
+import { AutoCompleteCustomEditor, TextInputLogic, ViewState } from "@hcworkspace/ecui/ui-common";
+import { ChangeMethod, FieldPath } from "@hcworkspace/ecui/utils-common";
 import { EstimateItem } from "../../data/EstimateItem";
 
 
@@ -54,12 +51,12 @@ export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEdito
 
   setFormulas(formulas: Formula[]) {
     this.formulas = formulas;
-    this.formulaSearchProvider.setItems(formulas);
+    this.formulaSearchProvider.setItems(this.formulas);
   }
 
   setKeyQuantityTypes(keyQuantityTypes: {id: string, name: string}[]) {
     this.keyQuantityTypes = keyQuantityTypes;
-    this.keyQuantityTypeSearchProvider.setItems(keyQuantityTypes);
+    this.keyQuantityTypeSearchProvider.setItems(this.keyQuantityTypes);
   }
 
   getTextLogic(fieldName: string): TextInputLogic {
