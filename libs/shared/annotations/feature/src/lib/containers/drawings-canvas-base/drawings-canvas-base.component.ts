@@ -208,6 +208,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     height: 'inherit',
     overflow: 'visible',
   };
+  defaultUserSettings;
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
@@ -281,6 +282,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       .subscribe((takeoffId) => {
         this.selectAnnotationsByTakeoffId(takeoffId);
       });
+
+      this.getDefaultUserSettings();
   }
 
   getScalesData() {
@@ -1251,9 +1254,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   //Feed these values in from the settings management epic
-  getDefaultUserSettings(userId) {
-    return {
-      userId: userId,
+  getDefaultUserSettings() {
+    return this.defaultUserSettings = {
+      userId: this.userId,
       activeIndustry: 0,
       activeJobid: '',
       activeDrawingid: this.activeDrawing?.id,

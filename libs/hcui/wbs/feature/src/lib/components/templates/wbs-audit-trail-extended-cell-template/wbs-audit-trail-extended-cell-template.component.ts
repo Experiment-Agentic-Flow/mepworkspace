@@ -12,10 +12,6 @@ export class WbsAuditTrailExtendedCellTemplateComponent extends BaseCellTemplate
   @Input() extensionMethods: WBSGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  getNodeName(cell: { column: { dataField: any }; data: EstimateLineItem }) {
-    const dataFieldName = cell.column.dataField;
-    return cell.data[dataFieldName];
-  }
 
   getColor(cell) {
     const { color } = this.extensionMethods.loadWbsLookUpData(cell);

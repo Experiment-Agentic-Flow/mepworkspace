@@ -5,5 +5,5 @@
   [attr.data-test-group-value]="cell.key"
 >
   <span [style.background]="getTreeColor(cell)"></span>
-    {{ getTreeName(cell) }}
+    {{cell?.displayValue}}
 </div>
