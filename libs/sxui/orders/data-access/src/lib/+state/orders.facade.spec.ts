@@ -357,7 +357,7 @@ describe('OrdersFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      const order =  { id: '1' } as OrderViewModel;
+      const order = { id: '1' } as OrderViewModel;
       const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
 
       subject.sendOrder(order, emailRequest);
@@ -435,6 +435,18 @@ describe('OrdersFacade', () => {
       subject.loadOrders();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrders());
+    });
+  });
+
+  describe('loadOrdersByOrderIds', () => {
+    it('should dispatch an action to load orders by order ids', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.loadOrdersByOrderIds(['1', '2']);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] }));
     });
   });
 
