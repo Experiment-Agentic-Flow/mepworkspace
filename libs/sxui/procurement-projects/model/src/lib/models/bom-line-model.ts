@@ -1,3 +1,4 @@
+import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { PriceOrigin } from './price-origin.enum';
 
 export interface BomLineModel {
@@ -14,4 +15,5 @@ export interface BomLineModel {
   priceQuantity: number;
   requiredQuantity: number;
   lastUpdatedDate: Date;
+  orders: OrderLineViewModel[];
 }
