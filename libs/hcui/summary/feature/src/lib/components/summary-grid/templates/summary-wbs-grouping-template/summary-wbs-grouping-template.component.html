@@ -4,6 +4,7 @@
   [attr.data-test-group-header]="cell.column.datafield"
   [attr.data-test-group-value]="cell.key"
 >
-  <span [style.background]="getTreeColor(cell)"></span>
-    {{cell?.displayValue}}
+<span
+  [style.background]="!extensionMethods?.loadCellLookupData(cell)?.color || !cell?.displayValue ?  undefined : extensionMethods.loadCellLookupData(cell).color"></span>
+{{cell?.displayValue}}
 </div>

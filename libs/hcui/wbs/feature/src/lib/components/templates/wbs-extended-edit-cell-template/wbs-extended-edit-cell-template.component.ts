@@ -25,11 +25,11 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   loadItems(cell) {
     const { wbsNodes } = this.extensionMethods.loadWbsLookUpData(cell);
     //sometimes not working properly need tocheck
-    if (wbsNodes === this.previousCategoryActiveNodes) {
-      return;
-    }
+    // if (wbsNodes === this.previousCategoryActiveNodes) {
+    //   return;
+    // }
     this.categoryActiveNodes = wbsNodes;
-    this.previousCategoryActiveNodes = this.categoryActiveNodes;
+ //   this.previousCategoryActiveNodes = this.categoryActiveNodes;
     const currentTag = this.categoryActiveNodes.find((node) => node.nodeName === cell.value);
     if (currentTag) {
       //selectedTags should contain only one element for cell update
@@ -37,7 +37,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
     } else {
       this.selectedTags = [];
     }
-
+console.log(this.categoryActiveNodes)
     return this.categoryActiveNodes;
   }
 
