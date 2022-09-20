@@ -12,6 +12,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { Store, StoreModule } from '@ngrx/store';
 import { hangersReducer } from '../../+state/hangers.reducer';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 describe('SelectionComponent', () => {
   let component: SelectionComponent;
@@ -20,6 +21,7 @@ describe('SelectionComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
+        DevextremeTestDoublesModule,
         TranslocoTestingModule,
         RouterTestingModule,
         HttpClientTestingModule,
