@@ -1125,7 +1125,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   private gotEstimateData(
     costTypes: CostTypeDto[],
-    keyQuantityTypes: KeyQuantityTypeDto[],
+    keyQuantityTypeDtos: KeyQuantityTypeDto[],
     wbsTypes: WbsTypeDto[],
     wbsItems: WbsDto[],
     wbsEstimateIntersectDtos: WbsEstimateIntersectDto[],
@@ -1133,7 +1133,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     takeoffServiceResults: any,
     totalsPageItemDtos: TotalsPageItemDto[]
   ) {
-    this.keyQuantityTypes = keyQuantityTypes.map(dto => KeyQuantityType.fromDto(dto));
+    this.keyQuantityTypes = keyQuantityTypeDtos.filter(dto => ! dto.isDeleted).map(dto => KeyQuantityType.fromDto(dto));
     this.customAutoCompleteEditor.setKeyQuantityTypes(this.keyQuantityTypes);
     
     this.mepEst = mepEstDto;
@@ -1170,7 +1170,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.estimate.units = this.unitByCodeRepository;
 
     this.transition.setCostTypes(costTypes);
-    this.transition.setKeyQuantityTypes(keyQuantityTypes);
+    this.transition.setKeyQuantityTypes(this.keyQuantityTypes);
 
     //need mepEst.id for filtering wbsTypes
     this.transition.setWbsTypes(wbsTypes, this.mepEst.id);
