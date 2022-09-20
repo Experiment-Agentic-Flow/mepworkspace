@@ -10,5 +10,6 @@ describe('SharedCostLibraryDataAccessModule', () => {
 
   it('should create', () => {
     expect(SharedCostLibraryDataAccessModule).toBeDefined();
+    expect(SharedCostLibraryDataAccessModule.forRoot({costLibraryURI:"http://localhost:49792/costlibraries"})).toBeDefined();
   });
 });

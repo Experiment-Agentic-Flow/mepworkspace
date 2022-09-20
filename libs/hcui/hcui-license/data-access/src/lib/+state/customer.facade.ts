@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Store } from '@ngrx/store';
 import { CustomerSelected, CustomerSelectedError, LoadCustomer, SelectCurrentCustomer } from './customer.actions';
 import { CustomerPartialState } from './customer.reducer';

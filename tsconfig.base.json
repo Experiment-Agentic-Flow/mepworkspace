@@ -18,38 +18,32 @@
       "@hcworkspace/ctui/content-providers/feature": ["libs/ctui/content-providers/feature/src/index.ts"],
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
       "@hcworkspace/ecui/application-settings": ["libs/ecui/application-settings/src/index.ts"],
-      "@hcworkspace/ecui/cost-library/data-access": ["libs/ecui/twineui/cost-library/data-access/src/index.ts"],
-      "@hcworkspace/ecui/cost-library/feature": ["libs/ecui/twineui/cost-library/feature/src/index.ts"],
-      "@hcworkspace/ecui/cost-types/data-access": ["libs/ecui/twineui/cost-types/data-access/src/index.ts"],
-      "@hcworkspace/ecui/cost-types/feature": ["libs/ecui/twineui/cost-types/feature/src/index.ts"],
-      "@hcworkspace/ecui/labor-equip-databases/data-access": ["libs/ecui/twineui/labor-equip-databases/data-access/src/index.ts"],
-      "@hcworkspace/ecui/labor-equip-databases/feature": ["libs/ecui/twineui/labor-equip-databases/feature/src/index.ts"],
-      "@hcworkspace/ecui/estimates/data-access": ["libs/ecui/twineui/estimates/data-access/src/index.ts"],
-      "@hcworkspace/ecui/estimates/feature": ["libs/ecui/twineui/estimates/feature/src/index.ts"],
-      "@hcworkspace/ecui/formula-engine/data-access": ["libs/ecui/twineui/formula-engine/data-access/src/index.ts"],
-      "@hcworkspace/ecui/formula-engine/feature": ["libs/ecui/twineui/formula-engine/feature/src/index.ts"],
-      "@hcworkspace/ecui/graphical-takeoff/feature": ["libs/ecui/graphical-takeoff/feature/src/index.ts"],
-      "@hcworkspace/ecui/projects/data-access": ["libs/ecui/twineui/projects/data-access/src/index.ts"],
-      "@hcworkspace/ecui/projects/feature": ["libs/ecui/twineui/projects/feature/src/index.ts"],
-      "@hcworkspace/ecui/shared/components": ["libs/ecui/shared/components/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-library/data-access": ["libs/ecui/shared/cost-library/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-library/feature": ["libs/ecui/shared/cost-library/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-types/data-access": ["libs/ecui/shared/cost-types/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/cost-types/feature": ["libs/ecui/shared/cost-types/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/labor-equip-databases/data-access": ["libs/ecui/shared/labor-equip-databases/data-access/src/index.ts"],
+      "@hcworkspace/ecui/shared/labor-equip-databases/feature": ["libs/ecui/shared/labor-equip-databases/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/estimates/data-access": ["libs/ecui/shared/estimates/data-access/src/index.ts"],
+      "@hcworkspace/ecui/shared/estimates/feature": ["libs/ecui/shared/estimates/feature/src/index.ts"],
+      "@hcworkspace/ecui/formula-engine/data-access": ["libs/ecui/twineui/formula-engine/data-access/src/index.ts"],
+      "@hcworkspace/ecui/formula-engine/feature": ["libs/ecui/twineui/formula-engine/feature/src/index.ts"],
+      "@hcworkspace/ecui/graphical-takeoff/feature": ["libs/ecui/graphical-takeoff/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/projects/data-access": ["libs/ecui/shared/projects/data-access/src/index.ts"],
+      "@hcworkspace/ecui/shared/projects/feature": ["libs/ecui/shared/projects/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/components": ["libs/ecui/shared/components/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access": ["libs/ecui/shared/formulas/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/units/data-access": ["libs/ecui/shared/units/data-access/src/index.ts"],
       "@hcworkspace/ecui/twine-persist": ["libs/ecui/twine-persist/src/index.ts"],
       "@hcworkspace/ecui/ui-common": ["libs/ecui/ui-common/src/index.ts"],
-      "@hcworkspace/ecui/units/data-access": ["libs/ecui/twineui/units/data-access/src/index.ts"],
-      "@hcworkspace/ecui/units/feature": ["libs/ecui/twineui/units/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/units/feature": ["libs/ecui/shared/units/feature/src/index.ts"],
       "@hcworkspace/ecui/utils-common": ["libs/ecui/utils-common/src/index.ts"],
-      "@hcworkspace/ecui/work-breakdown-structures/data-access": [
-        "libs/ecui/twineui/work-breakdown-structures/data-access/src/index.ts"
+      "@hcworkspace/ecui/shared/work-breakdown-structures/data-access": [
+        "libs/ecui/shared/work-breakdown-structures/data-access/src/index.ts"
       ],
-      "@hcworkspace/ecui/work-breakdown-structures/feature": [
-        "libs/ecui/twineui/work-breakdown-structures/feature/src/index.ts"
+      "@hcworkspace/ecui/shared/work-breakdown-structures/feature": [
+        "libs/ecui/shared/work-breakdown-structures/feature/src/index.ts"
       ],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
       "@hcworkspace/hcui/attachments/feature": ["libs/hcui/attachments/feature/src/index.ts"],
@@ -128,6 +122,11 @@
       "@hcworkspace/shared-platform-mep-sites-feature": ["libs/shared/platform/mep-sites/feature/src/index.ts"],
       "@hcworkspace/shared/platform/mep-sites/model": ["libs/shared/platform/mep-sites/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-ui": ["libs/shared/platform/mep-sites/ui/src/index.ts"],
+      "@hcworkspace/shared/platform/mep-license/data-access": [
+        "libs/shared/platform/mep-license/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/platform/mep-license/feature": ["libs/shared/platform/mep-license/feature/src/index.ts"],
+      "@hcworkspace/shared/platform/mep-license/model": ["libs/shared/platform/mep-license/model/src/index.ts"],
       "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
       "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
       "@hcworkspace/shared/annotations/model": ["libs/shared/annotations/model/src/index.ts"],
@@ -230,9 +229,6 @@
       "@hcworkspace/shared/login-orchestration/data-access": [
         "libs/shared/login-orchestration/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/mep-license/data-access": ["libs/shared/mep-license/data-access/src/index.ts"],
-      "@hcworkspace/shared/mep-license/feature": ["libs/shared/mep-license/feature/src/index.ts"],
-      "@hcworkspace/shared/mep-license/model": ["libs/shared/mep-license/model/src/index.ts"],
       "@hcworkspace/shared/navigation/data-access": ["libs/shared/navigation/data-access/src/index.ts"],
       "@hcworkspace/shared/navigation/feature": ["libs/shared/navigation/feature/src/index.ts"],
       "@hcworkspace/shared/navigation/model": ["libs/shared/navigation/model/src/index.ts"],

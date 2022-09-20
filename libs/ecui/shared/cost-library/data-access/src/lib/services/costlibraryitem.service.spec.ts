@@ -3,10 +3,10 @@ import { of } from 'rxjs';
 
 import { CostLibraryItemService } from './costlibraryitem.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { CostLibraryConfig } from '../../../../../../twineui/cost-library/data-access/src/lib/config/cost-library.config';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
-import { DuplicateImage } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibraryConfig } from '../config/cost-library.config';
+import { DuplicateImage } from '../models/viewmodel/duplicateImage';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 

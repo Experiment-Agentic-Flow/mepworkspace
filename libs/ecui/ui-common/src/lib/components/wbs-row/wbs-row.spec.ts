@@ -8,12 +8,12 @@ import {
   WbsType as WbsTypeVM,
   Wbs as WbsVM,
   WbsHierarchy as WbsHierarchyVM
-} from '@hcworkspace/ecui/work-breakdown-structures/data-access';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Item as ItemVM, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EventEmitter, SimpleChange } from '@angular/core';
 import { Subject, of, throwError } from 'rxjs';
-import { AssembliesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+import { AssembliesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UiCommonModule } from '../../ui-common.module';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { SnackbarService } from '../snackbar/snackbar.service';

@@ -28,9 +28,9 @@ export default class PointGroupTool extends AnnotationTool {
   private additionStarts: number = 0;
 
   constructor(
-    protected dataSerializer: DataSerializer,
-    protected utilities: Utilities,
-    protected decoration: Decoration
+    private dataSerializer: DataSerializer,
+    private utilities: Utilities,
+    private decoration: Decoration
   ) {
     super();
   }
