@@ -45,6 +45,8 @@ export const saveOrderSuccess = createAction('[Orders] Save Order Success');
 
 export const saveOrderFailure = createAction('[Orders] Save Order Failure');
 
+export const loadOrdersByOrderIds = createAction('[Orders] Load Orders By Order Ids', props<{ orderIds: string[] }>());
+
 export const loadOrdersByProjectId = createAction(
   '[Orders] Load Orders By ProjectId',
   props<{ projectId: string }>()

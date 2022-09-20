@@ -14,7 +14,7 @@ import {
   defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
 import { MantaEmailRequestModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
@@ -50,6 +50,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
     private router: Router,
+    private route: ActivatedRoute,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
     private confirmationDialog: MepConfirmationDialogService
@@ -62,6 +63,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit() {
+    this.route.queryParams
+      .pipe(filter((params) => !!params['orderIds'], takeUntil(this.unsubscribe$)))
+      .subscribe((params) => this.ordersFacade.loadOrdersByOrderIds(params['orderIds']));
+
     this.ordersFacade.isLoadOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = true;
     });

@@ -9,10 +9,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { OrdersComponent } from './orders.component';
-import {
-  defaultCustomButtonToolbarItem,
-  MepToolbarComponent,
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
@@ -22,8 +19,7 @@ import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
-import { Navigation, NavigationExtras, Router } from '@angular/router';
-import { map } from 'rxjs/operators';
+import { ActivatedRoute, Navigation, NavigationExtras, Router } from '@angular/router';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -43,16 +39,17 @@ describe('OrdersComponent', () => {
         isLoadOrder$: EMPTY,
         orderIds$: EMPTY,
         ordersBreadcrumbs$: EMPTY,
-        orderSelected: () => {},
-        deleteOrder: () => {},
-        saveOrder: () => {},
-        sendOrder: () => {},
         isDeleteOrderSuccess$: EMPTY,
         isDeleteOrderFailure$: EMPTY,
         isSaveOrderSuccess$: EMPTY,
         isSaveOrderFailure$: EMPTY,
         isSendOrderSuccess$: EMPTY,
         isSendOrderFailure$: EMPTY,
+        orderSelected: () => {},
+        deleteOrder: () => {},
+        saveOrder: () => {},
+        sendOrder: () => {},
+        loadOrdersByOrderIds: () => {},
       });
 
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -112,6 +109,19 @@ describe('OrdersComponent', () => {
 
   const getMepSpinnerDirective = () =>
     fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+  describe('Load Orders By Order Ids', () => {
+    it('should load ordery by order ids which is from route query params', () => {
+      const route = TestBed.inject(ActivatedRoute);
+      route.queryParams = of({ orderIds: ['1', '2'] });
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const loadOrderByOrderIdsSpyOn = spyOn(ordersFacade, 'loadOrdersByOrderIds');
+
+      initComponent();
+
+      expect(loadOrderByOrderIdsSpyOn.calls.all()[0].args[0]).toEqual(['1', '2']);
+    });
+  });
 
   describe('Return to BOM', () => {
     it('should be first item in the toolbar', () => {
@@ -615,7 +625,7 @@ describe('OrdersComponent', () => {
           ...defaultCustomButtonToolbarItem,
           id: 'send-order-button',
           text: 'Send Order',
-          templateCssClass: 'theme-button-primary'
+          templateCssClass: 'theme-button-primary',
         };
 
         mockTranslateObject('en.orders.sendOrder.buttonLabel', 'Send Order');
@@ -870,7 +880,6 @@ describe('OrdersComponent', () => {
         expect(toastService.error).toHaveBeenCalledWith('Send Order Failure');
       });
     });
-
   });
 
   describe('Busy Spinner', () => {
