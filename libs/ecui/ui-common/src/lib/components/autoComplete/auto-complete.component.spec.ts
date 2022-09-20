@@ -132,6 +132,7 @@ describe(AutoCompleteComponent.name, () => {
     fixture.detectChanges();
     // expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
     expect(component.textInput.errorCode).toBe('noMatchesFound');
+    expect(component.textInput.value).toBeDefined();
   })
 
   it('ngAfterViewInit', () => {
