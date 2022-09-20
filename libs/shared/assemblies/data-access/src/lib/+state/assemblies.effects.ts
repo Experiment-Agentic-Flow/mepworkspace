@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Assembly, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -142,15 +141,15 @@ export class AssembliesEffects {
     )
   );
 
-  addAssemblyItem$ = createEffect(() =>
+  addAssemblyItemIn3D$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssembliesActions.addAssemblyItem),
+      ofType(AssembliesActions.addAssemblyItemIn3D),
       switchMap((action) => {
         const metadata = new Map(Object.keys(action.item).map((k) => [k, action.item[k].toString()]));
         return this.assetManagerService
           .addItem(
             {
-              id: action.item.topazId,
+              id: action.item.id,
               binaryUrl: '',
               name: action.item.itemDescription,
               owner: '',
@@ -169,7 +168,7 @@ export class AssembliesEffects {
               this.toastService.error(
                 this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem')
               );
-              return of(AssembliesActions.addAssemblyItemFailure({ error }));
+              return of(AssembliesActions.addAssemblyItemIn3DFailure({ error }));
             })
           );
       })
