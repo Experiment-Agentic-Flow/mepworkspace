@@ -78,7 +78,7 @@ export class StateService {
   private readonly subjectTokenTimeout = new BehaviorSubject<moment.Moment>(moment().add(1, 'hours'));
 
   constructor(private messageService: MessageService, private notificationService: NotificationService,
-    private modalService: ModalService, public customerService: CustomerService, private router: Router,
+    public modalService: ModalService, public customerService: CustomerService, private router: Router,
     public storageService: StorageService) {
     this.accessToken$ = this.subjectAccessToken.asObservable();
     this.conversations$ = this.subjectConversations.asObservable();

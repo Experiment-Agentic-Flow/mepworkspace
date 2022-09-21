@@ -2,8 +2,7 @@ import { AfterViewInit, Component, OnDestroy, OnInit, QueryList, ViewChild, View
 import { Router } from '@angular/router';
 import {
   AssembliesFacade,
-  AssembliesService,
-  AssemblyBuilderService,
+  AssembliesService
 } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
@@ -17,7 +16,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { take } from 'rxjs/operators';
 
@@ -37,7 +36,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
   selectedFolderValue: AssemblyFolder;
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
-  private selectedAssemblyId: string;
+  selectedAssemblyId: string;
   mepGrid: MEPGridComponent; //TODo: can be private
 
   @ViewChildren(MEPGridComponent) mepGrids: QueryList<MEPGridComponent>;
@@ -48,8 +47,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
     private translocoService: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
     private toastService: ToastService,
-    private assembliesFacade: AssembliesFacade,
-    private assemblyBuilderService: AssemblyBuilderService
+    private assembliesFacade: AssembliesFacade
   ) {
     this.setToolbarItems();
   }
@@ -71,13 +69,11 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
       }
     });
 
-    combineLatest([this.assemblyBuilderService.restoreAssembliesSelection$, this.assembliesFacade.selectedAssembly$])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([restoreAssembliesSelection, selectedAssembly]) => {
-        if (restoreAssembliesSelection) {
-          this.selectedAssemblyId = selectedAssembly.id;
-          this.assemblyBuilderService.restoreAssembliesSelection(false);
-        }
+    this.assembliesFacade.selectedAssembly$
+      .pipe(takeUntil(this.unsubscribe$),
+        filter(item => Boolean(item)))
+      .subscribe((selectedAssembly) => {
+        this.selectedAssemblyId = selectedAssembly.id;
       });
   }
 

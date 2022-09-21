@@ -17,7 +17,8 @@ export class OrderListGridColumnDefinition {
       dataField: 'purchaseOrderNo',
       name: 'po',
       sortOrder: 'asc',
-      minWidth: 50
+      minWidth: 50,
+      allowSearch: true
     });
   }
 
@@ -27,6 +28,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
       dataField: 'supplierName',
       name: 'supplier',
+      allowSearch: true
     });
   }
 
@@ -39,7 +41,8 @@ export class OrderListGridColumnDefinition {
       customCellTemplate : {
         templateName: 'projectNameTemplate',
         component: OrderProjectNameCellTemplateComponent
-      }
+      },
+      allowSearch: true
     });
   }
 
@@ -48,7 +51,8 @@ export class OrderListGridColumnDefinition {
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.bomName`),
       dataField: 'bomName',
-      name: 'bomName'
+      name: 'bomName',
+      allowSearch: true
     });
   }
 
@@ -102,7 +106,8 @@ export class OrderListGridColumnDefinition {
       customCellTemplate : {
         templateName: 'statusTemplate',
         component: OrderStatusCellTemplateComponent
-      }
+      },
+      allowSearch: true
     });
   }
 }
