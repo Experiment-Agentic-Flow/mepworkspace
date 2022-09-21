@@ -226,6 +226,17 @@ input {
   }
 }
 
+.mep-busy-background {
+  top: 0px;
+  left: 0px;
+  bottom: 0px;
+  right: 0px;
+  position: fixed;
+  background-color: #eeeeee;
+  opacity: 0.4;
+  z-index: 10000;
+}
+
 .mep-spinner {
   position: absolute;
   z-index: 10001;
