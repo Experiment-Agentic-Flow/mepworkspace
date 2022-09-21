@@ -23,7 +23,7 @@
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Email order to supplier\" needs to be set to send an order",
     "disabledButtonTooltipNeedValidOrderDetails": "Valid order details must be entered to send an order",
     "sendOrderSuccess": "Order successfully emailed and details saved",
-    "sendOrderFailure": "Failed to save the order or send email"
+    "sendOrderFailure": "Failed to send the order email"
   },
   "returnToBOM": "Return to BOM",
   "ordering": "Ordering",
@@ -87,7 +87,7 @@
     "totalOrderAmount": "Total Cost of Order",
     "totalOfItems": "Total Quantity of Order",
     "status": "Status",
-    "dateFormat": "MM/dd/yyyy",
+    "dateFormat": "dd/MM/yyyy",
     "noData": "No data"
   },
   "projects": "Projects",
@@ -97,6 +97,6 @@
     "message": "The purchase order can not be saved with zero quantity items included, please remove or amend them",
     "ok": "OK"
   },
-  "requiredByDateWarning": "A Need By Date must be entered",
+  "requiredByDateWarning": "A Required By Date must be entered",
   "shippingAddressWarning": "A shipping address must be entered"
 }

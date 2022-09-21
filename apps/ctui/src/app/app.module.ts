@@ -28,8 +28,8 @@ import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import {
@@ -67,13 +67,13 @@ import { TranslocoRootModule } from './transloco-root.module';
 import { CtuiAssembliesStateService } from './module-services/ctui-assemblies-state.service';
 import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/assemblies/feature';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
-import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
-import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
+import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
+import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/login-orchestration/data-access';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
-import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature'
+import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 
 @NgModule({
   declarations: [AppComponent],
@@ -95,8 +95,8 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
-    SharedMepLicenseV3FeatureModule,
-    SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseFeatureModule,
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
@@ -113,8 +113,8 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     SharedAssembliesFeatureModule,
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     EstimateModelsModule,
-    SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
-    CtuiContentProvidersFeatureModule
+    SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
+    CtuiContentProvidersFeatureModule,
   ],
   providers: [
     {
@@ -140,7 +140,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
       useValue: assembliesConfig,
     },
     {
-      provide: AssetManagerConfig,      
+      provide: AssetManagerConfig,
       useFactory: () => new AssetManager('stg'),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },

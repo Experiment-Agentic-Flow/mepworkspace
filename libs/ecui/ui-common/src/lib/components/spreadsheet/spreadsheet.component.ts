@@ -23,7 +23,7 @@ import { ChangeMethod } from '../../../../../utils-common/src/lib/components/cha
 import { CommandRouter, CommandState } from '../ui-commands/services/command-router';
 import { CommandInfo } from '../ui-commands/services/command-info';
 import { KeyboardEventKey } from '../common/keyboard';
-import { IsChoosable } from '@hcworkspace/ecui/estimates/feature';
+import { IsChoosable } from '@hcworkspace/ecui/shared/estimates/feature';
 import { SpreadsheetClipboard } from './spreadsheet-clipboard/spreadsheet-clipboard';
 import { ViewSelection } from './view/view-selection';
 import { ViewColumn } from './view/view-column';
@@ -33,11 +33,11 @@ import { SpreadsheetColumnCommandNames } from './spreadsheet-command/spreadsheet
 import { ColumnInfoOperations, ColumnOperationData, ColumnPopupComponent } from './column-popup.component';
 import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadsheetrowcell-commandnames';
 import { InputUtils } from '../common/input-utils';
-import { ToolbarHelper } from 'libs/ecui/twineui/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
+import { ToolbarHelper } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/helpers/ToolbarHelper';
 import { BannerService } from '../banner/banner-service';
 import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { EstimateItemCommandNames } from "libs/ecui/twineui/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { EstimateItemCommandNames } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
 import { GridOptions, RowHeight } from './grid-options-popup.component';
 import { UnitCustomEditor } from "./unit-editor/unit-editor.component";
 
@@ -62,7 +62,7 @@ export interface AutoCompleteCustomEditor {
   selector: 'twine-spreadsheet',
   templateUrl: './spreadsheet.component.html',
   // TODO: Merge needed EC to SP
-  styleUrls: ['./spreadsheet.component.css', '../../../../../twineui/estimates/feature/src/lib/components/estimate/estimate.component.css']
+  styleUrls: ['./spreadsheet.component.css', '../../../../../shared/estimates/feature/src/lib/components/estimate/estimate.component.css']
 })
 export class SpreadsheetComponent implements OnInit, OnDestroy, AfterViewInit {
   // Public for UT

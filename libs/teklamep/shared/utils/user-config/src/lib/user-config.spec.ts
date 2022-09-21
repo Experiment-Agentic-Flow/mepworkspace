@@ -136,7 +136,7 @@ describe('UserConfig', () => {
         featureFlags,
         commonProperties,
         inputObjectName,
-        isDisciplineGiven, 
+        isDisciplineGiven,
         isShapeGiven,
         isEditMode,
         consent,
@@ -269,6 +269,15 @@ describe('UserConfig', () => {
     });
 
   using
+    .cases(['true', true], ['', undefined])
+    .it('Set show search bar from URL', (showSearchBar, expectedShowSearchBar) => {
+      (UserConfig as any).featureFlags = {};
+      const params = new URL(`http://test.com/?showsearchbar=${showSearchBar}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.FeatureFlags[UserConfig.showSearchBar]).toEqual(expectedShowSearchBar);
+    });
+
+  using
     .cases(['productType', { productType: 'test' }], ['', {}])
     .it('Set common properties from URL', (property, expectedCommonProperties) => {
       const params = new URL(`http://test.com/?${property}=test`);
@@ -284,6 +293,14 @@ describe('UserConfig', () => {
       const params = new URL(`http://test.com/?editmode=${editMode}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.IsEditMode).toEqual(expectedEditMode);
+    });
+
+  using
+    .cases(['true', true], ['false', false], ['', false])
+    .it('Set clearCache mode from URL', (clearCache, expectedClearCache) => {
+      const params = new URL(`http://test.com/?clearcache=${clearCache}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.ClearCache).toEqual(expectedClearCache);
     });
 
   it('resetEditTrimbleId', () => {
