@@ -1,5 +1,5 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -18,6 +18,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -29,10 +30,12 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
   @Output() editingChanged = new EventEmitter<boolean>();
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
+  @Input() syncToERPButtonEnabled = false;
 
   readonly translationBaseSelector = 'orders.orderItems';
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
+  isSendToERPEnabled$: Observable<boolean>;
   private unsubscribe$ = new Subject();
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -41,8 +44,11 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private confirmationDialogService: MepConfirmationDialogService,
-    private toastService: MepToastService
-  ) {}
+    private toastService: MepToastService,
+    private stateService: StateService
+  ) {
+    this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
+  }
 
   ngOnInit(): void {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
@@ -50,7 +56,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
       this.setupToolbar();
 
       this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
-        this.gridOptions.dataSource = cloneDeep(selectedOrderLines.filter(orderLine => !orderLine.isDeleted));
+        this.gridOptions.dataSource = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
       });
     });
   }
@@ -97,9 +103,9 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
   private onRowUpdating = (event) => {
     this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.quantity);
     this.orderLineChanged.emit(event.oldData.id);
-    this.ordersFacade.isRecalculateOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(()=>{
+    this.ordersFacade.isRecalculateOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.toastService.error(this.translocoService.translateObject('ordersGrid.saveOrderQuantityUpdateFailed'));
-    })
+    });
   };
 
   private onEditCanceled = (event) => {
