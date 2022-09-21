@@ -1,5 +1,4 @@
 {
-  "root": "apps/shared-projects-desktop-ui",
   "sourceRoot": "apps/shared-projects-desktop-ui/src",
   "projectType": "application",
   "prefix": "mep",
@@ -40,9 +39,7 @@
           "apps/shared-projects-desktop-ui/src/styles.scss"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/shared-projects-desktop-ui/src/styles"
-          ]
+          "includePaths": ["apps/shared-projects-desktop-ui/src/styles"]
         },
         "scripts": [],
         "vendorChunk": true,
@@ -132,9 +129,7 @@
           "buildOptimizer": true
         }
       },
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -172,22 +167,14 @@
         "karmaConfig": "apps/shared-projects-desktop-ui/karma.conf.js",
         "styles": [],
         "scripts": [],
-        "assets": [
-          "apps/shared-projects-desktop-ui/src/favicon.ico",
-          "apps/shared-projects-desktop-ui/src/assets"
-        ]
+        "assets": ["apps/shared-projects-desktop-ui/src/favicon.ico", "apps/shared-projects-desktop-ui/src/assets"]
       },
-      "outputs": [
-        "testreports/shared-projects-desktop-ui"
-      ]
+      "outputs": ["testreports/shared-projects-desktop-ui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/shared-projects-desktop-ui/**/*.ts",
-          "apps/shared-projects-desktop-ui/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/shared-projects-desktop-ui/**/*.ts", "apps/shared-projects-desktop-ui/**/*.html"]
       }
     }
   },
