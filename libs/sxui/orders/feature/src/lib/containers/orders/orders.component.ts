@@ -1,7 +1,7 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, Observable, of, race, Subject } from 'rxjs';
-import { filter, takeUntil, map, take, withLatestFrom, tap, switchMap, switchMapTo } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
+import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
@@ -34,6 +34,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private orderIds: string[];
   private order: OrderViewModel;
 
+  orderStatusIsOrdered: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
@@ -78,6 +79,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.order = cloneDeep(order);
         this.isBusy = false;
         this.hasUnsavedChanges$.next(false);
+        this.checkOrderStatus(order);
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
@@ -133,6 +135,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderStatusChanged(newStatus: OrderStatusEnum) {
     this.order.status = newStatus;
+    this.checkOrderStatus(this.order);
   }
 
   onOrderLineChanged() {
@@ -365,6 +368,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
+  private checkOrderStatus(order: OrderViewModel) {
+    this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
+  }
+  
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
