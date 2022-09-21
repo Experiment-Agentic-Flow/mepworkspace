@@ -1,5 +1,5 @@
-import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, ViewChild } from '@angular/core';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -12,6 +12,8 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
   styleUrls: ['./contact-select.component.scss'],
 })
 export class ContactSelectComponent implements OnInit {
+  @ViewChild(FormGroupDirective) formDirective: FormGroupDirective;
+
   @Input() contacts$: Observable<Contact[]>;
   @Input() allowMultipleSelection = false;
   @Input() addTag = (customEmail: string) => {
@@ -64,8 +66,8 @@ export class ContactSelectComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes.isRequired && !changes.isRequired.firstChange) {
-      //this.validateSelectedContacts();
+    if(changes.isRequired && !changes.isRequired.firstChange && !changes.isRequired.currentValue && this.formDirective.touched) {
+      this.validateSelectedContacts();
     }
   }
 

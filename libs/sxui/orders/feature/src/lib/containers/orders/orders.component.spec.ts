@@ -641,7 +641,7 @@ describe('OrdersComponent', () => {
 
         orderLinesSubject.next(validOrderLines);
         component.isOrderDetailsInvalid$.next(false);
-        component.isEmailToSupplierChecked$.next(true);
+        component.isOrderEmailToSupplier$.next(true);
 
         component.onOrderDetailsValidationChanged({ isFormValid: false });
         component.onOrderLineEditingChanged(false);
@@ -668,7 +668,7 @@ describe('OrdersComponent', () => {
           initComponent();
 
           orderLinesSubject.next(validOrderLines);
-          component.isEmailToSupplierChecked$.next(true);
+          component.isOrderEmailToSupplier$.next(true);
 
           // Act
           component.isOrderDetailsInvalid$.next(true);
@@ -697,7 +697,7 @@ describe('OrdersComponent', () => {
 
           initComponent();
 
-          component.isEmailToSupplierChecked$.next(true);
+          component.isOrderEmailToSupplier$.next(true);
           component.isOrderDetailsInvalid$.next(false);
 
           // Act
@@ -731,7 +731,7 @@ describe('OrdersComponent', () => {
           component.isOrderDetailsInvalid$.next(false);
 
           // Act
-          component.isEmailToSupplierChecked$.next(false);
+          component.isOrderEmailToSupplier$.next(false);
 
           const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
 
@@ -756,7 +756,7 @@ describe('OrdersComponent', () => {
 
           orderLinesSubject.next(validOrderLines);
           component.isOrderDetailsInvalid$.next(false);
-          component.isEmailToSupplierChecked$.next(true);
+          component.isOrderEmailToSupplier$.next(true);
 
           const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
 

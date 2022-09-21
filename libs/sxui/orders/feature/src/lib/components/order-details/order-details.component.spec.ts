@@ -14,7 +14,7 @@ import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model'
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { By } from '@angular/platform-browser';
 
-describe('OrderDetailsComponent', () => {
+fdescribe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
   let fixture: ComponentFixture<OrderDetailsComponent>;
   let orderBehaviorSubject$: Subject<OrderViewModel>;
@@ -351,12 +351,13 @@ describe('OrderDetailsComponent', () => {
 
   [
     { control: { value: 'abc' }, result: null },
-    { control: { value: ' ' }, result: { whitespace: true } },
-    { control: { value: '' }, result: { whitespace: true } },
-    { control: null, result: { whitespace: true } },
+    { control: { value: ' ' }, result: { required: true } },
+    { control: { value: '' }, result: { required: true } },
+    { control: null, result: { required: true } },
   ].forEach((data) => {
-    it('whitespacevalidator should validate empty or whitespace control values', () => {
-      expect(component.whitespaceValidator(<any>data.control)).toEqual(data.result);
+    it('requiredValidator should validate null, empty or whitespace control values', () => {
+      component.order = { status: OrderStatusEnum.Submitted } as any;
+      expect(component.requiredValidator(<any>data.control)).toEqual(data.result);
     });
   });
 
@@ -374,11 +375,9 @@ describe('OrderDetailsComponent', () => {
 
   [
     { control: { value: new Date() }, result: null },
-    { control: { value: null }, result: { required: true } },
-    { control: null, result: { required: true } },
   ].forEach((data) => {
-    it('requiredByDate should validate required values', () => {
-      expect(component.requiredByDateValidator(<any>data.control)).toEqual(data.result);
+    it('requiredValidator should validate dates', () => {
+      expect(component.requiredValidator(<any>data.control)).toEqual(data.result);
     });
   });
 
@@ -477,6 +476,48 @@ describe('OrderDetailsComponent', () => {
 
         expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeDefined();
       });
+
+      describe('Validation', () => {
+        it('should display fields as required when the "email order" option has been checked ', () => {
+
+        });
+
+        it('should NOT display fields as required when the "email order" option has not been checked', () => {
+
+        });
+  
+        it('should show validation errors when submitted and required fields are empty', () => {
+
+        });
+  
+        it('should NOT show validation errors when submitted and required fields are populated', () => {
+
+        });
+
+        it('should NOT show validation errors if not submitted', () => {
+
+        });
+
+        describe('Draft Order', () => {
+          it('should publish a validation success when email order option has not been checked and fields are empty', () => {
+
+          });
+
+          it('should publish a validation failure when email order option has been checked and required fields are empty', () => {
+
+          });
+        });
+
+        describe('Non-Draft Order', () => {
+          it('should publish a validation success when required fields are populated', () => {
+
+          });
+
+          it('should publish a validation failure when required fields are empty', () => {
+
+          });
+        });
+      });
     });
   });
 
@@ -507,6 +548,45 @@ describe('OrderDetailsComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.debugElement.query(By.css('#contacts-selector'))).toBeNull();
+    });
+
+    describe('Validation', () => {
+
+      it('should display fields as required', () => {
+
+      });
+
+      it('should show validation errors when submitted and required fields are empty', () => {
+
+      });
+
+      it('should NOT show validation errors when submitted and required fields are populated', () => {
+
+      });
+
+      it('should NOT show validation errors if not submitted', () => {
+
+      });
+
+      describe('Draft Order', () => {
+        it('should publish a validation success event when required fields are populated', () => {
+
+        });
+
+        it('should publish a validation failure event when required fields are empty', () => {
+
+        });
+      });
+
+      describe('Non-Draft Order', () => {
+        it('should publish a validation success event when required fields are populated', () => {
+
+        });
+
+        it('should publish a validation failure event when required fields are empty', () => {
+          
+        });
+      });
     });
   });
 
