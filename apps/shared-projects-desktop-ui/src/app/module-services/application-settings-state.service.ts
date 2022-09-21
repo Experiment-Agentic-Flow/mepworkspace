@@ -10,7 +10,8 @@ import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 })
 export class ApplicationSettingsStateService extends StateService {
   selectedCustomer$: Observable<Customer>;
-
+  improveIndustrySelectionEnabled$: Observable<boolean>;
+  
   constructor(private customerFacade: CustomerFacade) {
     super();
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;

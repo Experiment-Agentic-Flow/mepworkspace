@@ -1,7 +1,7 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, Observable, of, race, Subject } from 'rxjs';
-import { filter, takeUntil, map, take, withLatestFrom, tap, switchMap, switchMapTo } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
+import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
@@ -17,7 +17,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
-import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { MantaEmailRequestModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
@@ -34,6 +34,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private orderIds: string[];
   private order: OrderViewModel;
 
+  orderStatusIsOrdered: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
@@ -78,6 +79,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.order = cloneDeep(order);
         this.isBusy = false;
         this.hasUnsavedChanges$.next(false);
+        this.checkOrderStatus(order);
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
@@ -88,20 +90,18 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       .pipe(
         withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
         filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
-        switchMap(_ => {
-          return hasZeroQuantityLines$.pipe(take(1))
+        switchMap((_) => {
+          return hasZeroQuantityLines$.pipe(take(1));
         }),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(
-        (hasZeroQuantityLines) => {
-          if (hasZeroQuantityLines && this.order.status !== OrderStatusEnum.Draft) {
-            this.showZeroQuantityItemsErrorDialog();
-          } else {
-            this.saveOrder();
-          }
+      .subscribe((hasZeroQuantityLines) => {
+        if (hasZeroQuantityLines && this.order.status !== OrderStatusEnum.Draft) {
+          this.showZeroQuantityItemsErrorDialog();
+        } else {
+          this.saveOrder();
         }
-      );
+      });
 
     this.sendOrderButtonDisabledStatus$ = combineLatest([
       this.isEmailToSupplierChecked$,
@@ -135,6 +135,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderStatusChanged(newStatus: OrderStatusEnum) {
     this.order.status = newStatus;
+    this.checkOrderStatus(this.order);
   }
 
   onOrderLineChanged() {
@@ -251,6 +252,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         text: this.translocoService.translateObject('orders.sendOrder.buttonLabel'),
         disableItem$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
         tooltipText$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
+        itemClicked: () => {
+          this.sendOrder();
+        },
       },
     ] as MEPToolbarItem[];
   }
@@ -321,6 +325,33 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
+  private sendOrder() {
+    this.isBusy = true;
+    const emailRequest: MantaEmailRequestModel = {
+      htmlContent: '<br>',
+      subject: 'Inserted email subject',
+      textContent: 'Inserted text content',
+      fromDetails: {
+        fromAddress: 'noreply@trimble.com',
+        fromName: 'No Reply Test Mail',
+        tenantName: 'Tenant Name Example'
+      }
+    };
+
+    this.ordersFacade.sendOrder(this.order, emailRequest);
+
+    this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.hasUnsavedChanges$.next(false);
+      this.toastService.success(this.translocoService.translateObject('orders.sendOrder.sendOrderSuccess'));
+    });
+
+    this.ordersFacade.isSendOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.toastService.error(this.translocoService.translateObject('orders.sendOrder.sendOrderFailure'));
+    });
+  }
+
   private saveOrder() {
     this.isBusy = true;
     this.ordersFacade.saveOrder(this.order);
@@ -337,6 +368,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
+  private checkOrderStatus(order: OrderViewModel) {
+    this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
+  }
+  
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
