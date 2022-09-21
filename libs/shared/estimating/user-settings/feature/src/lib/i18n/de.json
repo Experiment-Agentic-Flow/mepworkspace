@@ -88,7 +88,8 @@
     "cancel": "Abbrechen",
     "restoreToDefaults": "Auf Standardwerte zurücksetzen",
     "duplicateKeyValidationMessage": "Abkürzung ist bereits zugewiesen",
-    "reservedKeyValidationMessage": "Entf., Enter und Leertaste sind reservierte Tasten"
+    "reservedKeyValidationMessage": "Entf., Enter und Leertaste sind reservierte Tasten",
+    "toggleAddersAndElevations": "Addierer oder Höhe umschalten"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Auswahl-Umriss",

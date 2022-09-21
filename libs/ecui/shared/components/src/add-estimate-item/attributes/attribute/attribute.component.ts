@@ -319,7 +319,7 @@ export class AttributeComponent implements OnInit {
       if (index === 0) {
         window.setTimeout(() => {
           const filterTextInput = document.getElementById(this.attribute.wbsHierarchy.name + 'FilterText');
-          if (filterTextInput) filterTextInput.focus();
+          if (filterTextInput && filterTextInput.focus) filterTextInput.focus();
         }, 200);
       } else if (index > 0) {
         event.preventDefault();

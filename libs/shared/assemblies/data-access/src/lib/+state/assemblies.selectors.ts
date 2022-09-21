@@ -9,6 +9,7 @@ const getSelectedFolder = createSelector(getAssembliesState, (state) => state.se
 const getSelectedAssembly = createSelector(getAssembliesState, (state) => state.selectedAssembly);
 const getError = createSelector(getAssembliesState, (state) => state.error);
 const getSaveFolderStatus = createSelector(getAssembliesState, (state) => state.saveFolderStatus);
+const getTopazItems = createSelector(getAssembliesState, (state) => state.topazItems);
 
 export const assembliesQuery = {
   getAllFolders,
@@ -17,4 +18,5 @@ export const assembliesQuery = {
   getSelectedAssembly,
   getError,
   getSaveFolderStatus,
+  getTopazItems
 };
