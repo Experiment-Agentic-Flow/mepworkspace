@@ -488,7 +488,7 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
     // Must have buttons
-    helper.mustHaveIds(['add-item', 'filter', /*"gridonButton",*/ 'import', 'panelWbsTypes']);
+    helper.mustHaveIds(['add-item', /*'filter',*/  /*"gridonButton",*/ 'import', 'panelWbsTypes']);
 
     // Can't have cost center panel for library w/o pricing
     helper.cantHaveIds([ccpId]);
