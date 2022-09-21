@@ -43,8 +43,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   sendOrderButtonDisabledStatus$: Observable<any>;
-  isEmailToSupplierChecked$ = new BehaviorSubject<boolean>(false);
-  isOrderDetailsInvalid$ = new BehaviorSubject<boolean>(false);
+  isOrderEmailToSupplier$ = new BehaviorSubject<boolean>(false);
+  isOrderDetailsInvalid$ = new BehaviorSubject<boolean>(true);
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
   saveOrder$ = new Subject<void>();
   sendOrder$ = new Subject<void>();
@@ -82,6 +82,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.order = cloneDeep(order);
         this.isBusy = false;
         this.hasUnsavedChanges$.next(false);
+        this.isOrderEmailToSupplier$.next(this.order.isEmailToSupplier);
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
@@ -95,10 +96,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupBreadCrumbs();
       this.setupToolbar();
-    });
-
-    this.isOrderDetailsInvalid$.subscribe(isInvalid => {
-      console.log("isOrderDetailsInvalid", isInvalid);
     });
   }
 
@@ -139,7 +136,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onOrderEmailToSupplierCheckChanged(event) {
-    this.isEmailToSupplierChecked$.next(event);
+    this.isOrderEmailToSupplier$.next(event);
   }
 
   onOrderDetailsValidationChanged(e: { isFormValid: boolean }) {
@@ -147,21 +144,15 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   calculateSendOrderButtonStatus(
-    isEmailToSupplierChecked: boolean,
-    hasOrderDetailsErrors: boolean,
-    hasZeroQuantityLines: boolean
+    isEmailToSupplier: boolean,
+    isDigitalOrder
   ) {
-    if (!isEmailToSupplierChecked) {
+    if (!isEmailToSupplier && !isDigitalOrder) {
       return {
         isDisabled: true,
         tooltipText: this.translocoService.translate(
           'orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier'
         ),
-      };
-    } else if (hasOrderDetailsErrors || hasZeroQuantityLines) {
-      return {
-        isDisabled: true,
-        tooltipText: this.translocoService.translate('orders.sendOrder.disabledButtonTooltipNeedValidOrderDetails'),
       };
     } else {
       return {
@@ -392,11 +383,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private setupSendButtonDisabledStream() {
     this.sendOrderButtonDisabledStatus$ = combineLatest([
-      this.isEmailToSupplierChecked$,
+      this.ordersFacade.order$.pipe(map(order => order?.isDigital)),
+      this.isOrderEmailToSupplier$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isEmailToSupplierChecked]) =>
-        this.calculateSendOrderButtonStatus(isEmailToSupplierChecked, false, false)
+      map(([isEmailToSupplier, isDigitalOrder]) =>
+        this.calculateSendOrderButtonStatus(isEmailToSupplier, isDigitalOrder)
       )
     );
   }

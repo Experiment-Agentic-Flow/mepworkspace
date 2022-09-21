@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
@@ -16,10 +16,8 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
   templateUrl: './order-details.component.html',
   styleUrls: ['./order-details.component.scss'],
 })
-export class OrderDetailsComponent implements OnInit, OnChanges {
+export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
-
-  @Input() isDraftValidationEnabled = false;
   @Output() detailsChanged = new EventEmitter();
   @Output() statusChanged = new EventEmitter<OrderStatusEnum>();
   @Output() emailToSupplierCheckChanged = new EventEmitter<boolean>();
@@ -53,7 +51,7 @@ export class OrderDetailsComponent implements OnInit, OnChanges {
     return this.order.status;
   }
 
-  private isSubmitted = false;
+  isSubmitted = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -61,13 +59,6 @@ export class OrderDetailsComponent implements OnInit, OnChanges {
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService
   ) {}
-
-  ngOnChanges(changes: SimpleChanges): void {
-    // if(!changes.isDraftValidationEnabled.isFirstChange && changes.isDraftValidationEnabled.currentValue && this.isSubmitted) {
-    //   console.log("draft validation flag changed & previously subbmitted...validating");
-    //   this.validate();
-    // }
-  }
 
   submit() {
     this.isSubmitted = true;
@@ -112,8 +103,6 @@ export class OrderDetailsComponent implements OnInit, OnChanges {
     if(e.value) {
       this.isSubmitted = false;
     }
-    
-    this.isDraftValidationEnabled = e.value;
     this.emailToSupplierCheckChanged.emit(e.value);
     this.validate();
   }
@@ -194,7 +183,6 @@ export class OrderDetailsComponent implements OnInit, OnChanges {
 
     this.orderForm.statusChanges
       .pipe(
-        filter(() => !this.orderForm.pristine),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((_) => {
@@ -204,7 +192,6 @@ export class OrderDetailsComponent implements OnInit, OnChanges {
 
   private resetForm() {
     this.isSubmitted = false;
-    this.isDraftValidationEnabled = false;
     this.contactSelectComponent?.clearSelectedContacts();
     this.orderForm.markAsPristine();
     this.orderForm.reset(
@@ -227,6 +214,7 @@ export class OrderDetailsComponent implements OnInit, OnChanges {
   }
 
   private isFormValidationEnabled() {
-    return (this.order.status && this.order.status !== OrderStatusEnum.Draft) || this.isDraftValidationEnabled;
+    var validationEnabled = (this.order.status && this.order.status !== OrderStatusEnum.Draft) || this.isEmailToSupplierControl?.value || this.order.isDigital;
+    return validationEnabled;
   }
 }

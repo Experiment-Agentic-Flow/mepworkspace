@@ -859,16 +859,7 @@ describe('ContactSelectComponent', () => {
       expect(component.contactSelectForm.updateValueAndValidity).not.toHaveBeenCalled();
     });
 
-    it('should display a validation error when the isRequired input property is changed to true and no contact have been inputted', () => {
-      component.isRequired = true;
-      component.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
-      fixture.detectChanges();
-      let requiredErrorLabel = fixture.debugElement.nativeElement.querySelector("[data-test-error='required']");
-
-      expect(requiredErrorLabel).not.toBeNull();
-    });
-
-    it('should stop displaying a validation error when the isRequired input property is changed to false and no contacts have been inputted', () => {
+    it('should NOT display a validation error when the isRequired input property is changed to false and no contacts have been inputted', () => {
       // Arrange (show error)
       component.isRequired = true;
       component.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
