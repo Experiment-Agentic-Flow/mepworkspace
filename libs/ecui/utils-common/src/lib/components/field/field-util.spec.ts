@@ -383,6 +383,20 @@ describe('FieldUtils', () => {
     expect(result.length).toEqual(0);
 
   });
+  
+  it('should findTextIn', () => {
+    let found = FieldUtils.findTextIn("hello", "hell", false, false);
+    expect(found).toBe(true);
+
+    found = FieldUtils.findTextIn("hello", "hell", false, true);
+    expect(found).toBe(false);
+
+    found = FieldUtils.findTextIn("hell o", "hell", false, true);
+    expect(found).toBe(true);
+
+    found = FieldUtils.findTextIn("hello", "Hell", true, false);
+    expect(found).toBe(false);
+});
 
   it('should findTextIn', () => {
     let found = FieldUtils.findTextIn("hello", "hell", false, false);

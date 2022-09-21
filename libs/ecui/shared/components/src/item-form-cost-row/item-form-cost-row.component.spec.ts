@@ -15,11 +15,11 @@ import { ItemFormCostRowComponent } from './item-form-cost-row.component';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 import { Cost as CostItem, CostLibraryItemService, MockCostLibraryItemService, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { Wbs as WbsItem } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { Wbs as WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { Observable, of, throwError } from 'rxjs';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
-import { Estimate, EstimateDataSource } from '@hcworkspace/ecui/estimates/feature';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Estimate, EstimateDataSource } from '@hcworkspace/ecui/shared/estimates/feature';
 import { ItemRow, ItemRowCollections, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { UiCommonModule } from '../../../../ui-common/src/lib/ui-common.module';

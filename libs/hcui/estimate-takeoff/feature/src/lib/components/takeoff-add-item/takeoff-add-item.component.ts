@@ -291,7 +291,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   commitWithDistinctRequests() {
-    if (this.generateAutomaticFittings) {
+    if (this.generateAutomaticFittings && this.annotationGroupId != null) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(this.estimateLineItem);
     } else {
       this.shouldSaveAnnotation = true;
