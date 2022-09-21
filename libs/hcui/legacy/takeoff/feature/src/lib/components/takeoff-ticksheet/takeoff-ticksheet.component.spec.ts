@@ -34,7 +34,6 @@ import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
 import { TakeoffInstructComponent } from '../takeoff-instruct/takeoff-instruct.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import {
   PicklistsFacade,
   FlatSystemsView,
@@ -45,6 +44,13 @@ import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shar
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { AuditTrailRecord } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Directive, Input } from '@angular/core';
+
+@Directive({ selector: '[mepSpinner]' })
+class BusyStubDirective {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('TakeoffTicksheetComponent', () => {
   const mockAuditTrail: AuditTrailRecord[] = [
@@ -302,7 +308,7 @@ describe('TakeoffTicksheetComponent', () => {
           MockComponent(DrawingScaleComponent),
           MockComponent(JobItemComponent),
           MockComponent(NewSizeComponent),
-          MockDirective(BusyDirective),
+          BusyStubDirective,
           MockComponent(ContentSearchDialogComponent),
         ],
         providers: [
