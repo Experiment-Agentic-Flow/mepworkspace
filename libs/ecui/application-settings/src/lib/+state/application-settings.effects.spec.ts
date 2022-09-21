@@ -11,16 +11,16 @@ import {
   SaveUserAppSettings,
   UserAppSettingsSaved,
   UserAppSettingsSaveError,
-  ReadyForGainsightCall
+  ReadyForGainsightCall,
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { Router } from '@angular/router';
-import { hot, cold } from '@nrwl/angular/testing';
 import { DataPersistence, NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { UserSettingsService } from '../services/user-settings.service';
 import { UserData } from '../models/company-settings.model';
+import { hot, cold } from 'jasmine-marbles';
 
 describe('ApplicationSettings Effects', () => {
   let actions$: Observable<any>;
@@ -28,15 +28,15 @@ describe('ApplicationSettings Effects', () => {
 
   const userSettingsServiceStub: UserSettingsService = <any>{
     getUserAppData(): any {},
-    saveUserAppData: function() {}
+    saveUserAppData: function () {},
   };
 
   const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any {}
+    buildSettings(): any {},
   };
 
   const router: Router = <any>{
-    navigate() {}
+    navigate() {},
   };
 
   beforeEach(() => {
@@ -48,8 +48,8 @@ describe('ApplicationSettings Effects', () => {
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
         { provide: UserSettingsService, useFactory: () => userSettingsServiceStub },
         { provide: Router, useFactory: () => router },
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
 
     subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
@@ -68,7 +68,7 @@ describe('ApplicationSettings Effects', () => {
       const serviceSpy = spyOn(userSettingsService, 'getUserAppData').and.returnValue(of(toReturnData) as any);
 
       let resultData: any = null;
-      subject.loadUserAppSettings$.subscribe(d => (resultData = d));
+      subject.loadUserAppSettings$.subscribe((d) => (resultData = d));
 
       expect(resultData).toEqual(new UserAppSettingsLoaded(toReturnData));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -87,7 +87,7 @@ describe('ApplicationSettings Effects', () => {
   describe('saveUserAppSettings$', () => {
     const userAppData: UserData = {
       id: '11',
-      value: 'mock user data'
+      value: 'mock user data',
     };
 
     it('should return a SaveUserAppSettings action with a SaveUserAppSettings payload', () => {
@@ -97,7 +97,7 @@ describe('ApplicationSettings Effects', () => {
       actions$ = of(new SaveUserAppSettings(userAppData));
 
       const resultData = [];
-      subject.saveUserAppSettings$.subscribe(d => resultData.push(d));
+      subject.saveUserAppSettings$.subscribe((d) => resultData.push(d));
 
       expect(resultData[0]).toEqual(new UserAppSettingsSaved(userAppData));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
