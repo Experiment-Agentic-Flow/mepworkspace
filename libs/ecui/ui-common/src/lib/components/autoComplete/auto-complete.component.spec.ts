@@ -87,8 +87,9 @@ describe(AutoCompleteComponent.name, () => {
   it('on textinput KeyUp', () => {
     component.textInput.value = "";
     component.shouldGetSuggestions = false;
+    const gotSuggestionsSpy = spyOn<any>(component,'gotSuggestions');
     component.onKeyUp({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent);
-
+    expect(gotSuggestionsSpy).toHaveBeenCalled();
     component.id = "ac";
     component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
     expect(component.textInput.errorCode).toBe("");
@@ -132,6 +133,7 @@ describe(AutoCompleteComponent.name, () => {
     fixture.detectChanges();
     // expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
     expect(component.textInput.errorCode).toBe('noMatchesFound');
+    
   })
 
   it('ngAfterViewInit', () => {
