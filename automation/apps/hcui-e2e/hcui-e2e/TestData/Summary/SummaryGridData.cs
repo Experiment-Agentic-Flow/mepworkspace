@@ -24,6 +24,9 @@ namespace hcui_e2e.TestData.Summary
     public string UpdatedDMCI { get; set; }
     public string UpdatedTotalPriceCI { get; set; }
     public string UpdatedTotalPriceOnFooterCI { get; set; }
+    public string UpdatedADM { get; set; }
+    public string UpdatedAssemblyTotalPrice { get; set; }
+    public string UpdatedAssemblyTotalPriceOnFooter { get; set; }
     public string EditedDiscountMultiplier { get; set; }
     public string UpdatedNPCI { get; set; }
     public string UpdatedTotalPriceNPCI { get; set; }
