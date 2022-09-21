@@ -169,7 +169,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -226,7 +226,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           Assert.Equal(annotationPropertiesMetric3Segment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -285,7 +285,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break; 
       }
     }
@@ -350,7 +350,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -395,7 +395,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -451,7 +451,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure"); ;
           break;
       }
     }
@@ -540,7 +540,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break; 
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -603,7 +603,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break; 
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -642,7 +642,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break; 
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -687,7 +687,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break; 
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -726,7 +726,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -799,7 +799,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break; 
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -835,7 +835,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break; 
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -864,7 +864,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break; 
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -993,7 +993,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break; 
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
 
@@ -1012,7 +1012,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           Assert.Equal(annotationPropertiesMetricCancelUnlinkedAdders.adders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
           break;
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
 
@@ -1031,7 +1031,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           Assert.Equal(annotationPropertiesMetricCancelUnlinkedAdders.adders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
           break;
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -1137,7 +1137,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break;
           
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -1191,7 +1191,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(movedEndPoint);
           break;
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -1232,7 +1232,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           Assert.Equal(annotationPropertiesMetricEndPointMoved.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break; 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -1285,7 +1285,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           Assert.Equal(annotationPropertiesMetricEndPointMoved.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;  
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -1321,7 +1321,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -1358,7 +1358,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break; 
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -1438,7 +1438,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
           break; 
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }

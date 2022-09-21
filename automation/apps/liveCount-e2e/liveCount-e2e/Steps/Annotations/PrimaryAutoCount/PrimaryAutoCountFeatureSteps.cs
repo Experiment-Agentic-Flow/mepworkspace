@@ -91,7 +91,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -134,7 +134,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -177,7 +177,7 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
