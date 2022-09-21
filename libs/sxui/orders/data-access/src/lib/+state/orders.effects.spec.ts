@@ -7,10 +7,10 @@ import { OrdersEffects } from './orders.effects';
 import * as OrdersActions from './orders.actions';
 import {
   CreateOrdersRequest,
+  MantaEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
-  SaveOrderRequest,
 } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
@@ -85,6 +85,7 @@ describe('OrdersEffects', () => {
       calculateOrderLineTotalPrice: () => EMPTY,
       deleteOrder: () => EMPTY,
       saveOrder: () => EMPTY,
+      sendOrder: () => EMPTY
     });
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -324,6 +325,86 @@ describe('OrdersEffects', () => {
       actions$.next(OrdersActions.saveOrder({ order }));
 
       expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
+    });
+  });
+
+  describe('sendOrder$', () => {
+    it('should return an action when send order succeeds', () => {
+      const order = { id: '1' } as OrderViewModel;
+      const emailRequest =  { subject: 'testSubject' } as MantaEmailRequestModel;
+      const orderLines = [
+        {
+          id: '1',
+        },
+        {
+          id: '2',
+          isDeleted: true,
+        },
+      ] as OrderLineViewModel[];
+
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(true));
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.sendOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
+
+      expect(emits[0]).toEqual(OrdersActions.sendOrderSuccess());
+    });
+
+    it('should return an action when send order fails', () => {
+      const order = { id: '1' } as OrderViewModel;
+      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const orderLines = [
+        {
+          id: '1',
+        },
+        {
+          id: '2',
+          isDeleted: true,
+        },
+      ] as OrderLineViewModel[];
+
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(false));
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.sendOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
+
+      expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
+    });
+
+    it('should return an action when send order throws an error', () => {
+      const order = { id: '1' } as OrderViewModel;
+      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const orderLines = [
+        {
+          id: '1',
+        },
+        {
+          id: '2',
+          isDeleted: true,
+        },
+      ] as OrderLineViewModel[];
+
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(throwError('error'));
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.sendOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
+
+      expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
     });
   });
 

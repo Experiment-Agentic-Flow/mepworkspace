@@ -221,13 +221,8 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          itemDescription: 'description',
-          size: 'size',
-          base: 'base',
+          base: 'Count',
           quantity: 2,
-          price: 1,
-          labor: 4,
-          priceLaborUnit: 1,
           id: '1',
         } as AssemblyItem,
       ];
@@ -249,13 +244,8 @@ describe('AssemblyBuilderComponent', () => {
       } as Assembly;
       const assemblyItems = [
         {
-          itemDescription: 'description',
-          size: 'size',
-          base: 'base',
+          base: 'Count',
           quantity: 2,
-          price: 1,
-          labor: 4,
-          priceLaborUnit: 1,
           id: '1',
         } as AssemblyItem,
       ];
@@ -297,7 +287,7 @@ describe('AssemblyBuilderComponent', () => {
     it('should call assembliesFacade to add assembly item', () => {
       const metadata: Map<string, any> = new Map();
       metadata.set('size', '1/2');
-      metadata.set('base', 'Cnt');
+      metadata.set('base', 'Count');
       metadata.set('quantity', 1);
       metadata.set('price', 250);
       metadata.set('labor', 12);
@@ -313,13 +303,8 @@ describe('AssemblyBuilderComponent', () => {
       const assemblyItem: AssemblyItem = {
         id: '1',
         topazId: '2',
-        itemDescription: 'itemDescription',
         quantity: 1,
-        size: '1/2',
-        base: 'Cnt',
-        price: 250,
-        labor: 12,
-        priceLaborUnit: 10,
+        base: 'Count',
       };
 
       const assetManagerService = TestBed.inject(AssetManagerService);
@@ -328,7 +313,7 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
       (assetManagerService.addedItem$ as Subject<Item>).next(item);
 
-      expect(assembliesFacade.addAssemblyItemSuccess).toHaveBeenCalledWith(assemblyItem);
+      expect(assembliesFacade.addAssemblyItem).toHaveBeenCalledWith(assemblyItem);
     });
 
     it('should call assembliesFacade to delete assembly item', () => {
@@ -360,14 +345,10 @@ describe('AssemblyBuilderComponent', () => {
     beforeEach(() => {
       assemblyItems = [
         {
-          itemDescription: 'description',
-          size: 'size',
-          base: 'base',
+          base: 'Count',
           quantity: 2,
-          price: 1,
-          labor: 4,
-          priceLaborUnit: 1,
           id: '1',
+          topazId: '23',
         } as AssemblyItem,
       ];
       initComponent();

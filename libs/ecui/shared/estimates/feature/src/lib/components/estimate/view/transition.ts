@@ -33,9 +33,7 @@ import { CostType } from "../../../data/CostType";
 import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { WbsEstimateIntersectDto } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect";
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
-import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { EstimatingEntity } from "../../../data/TwineRec";
-import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 
 //=DVR===================
 //  This class is basically tasked with waiting for the arrival of all the parts needed
@@ -56,7 +54,7 @@ export class Transition {
     private _mepEstimateDto: MEPEstimateDto;
     private wbsTypeDtos: WbsTypeDto[];
     private costTypeDtos: CostTypeDto[];
-    private keyQuantityTypeDtos: KeyQuantityTypeDto[];
+    private keyQuantityTypes: KeyQuantityType[];
     private wbsItemDtos: WbsItemDto[];
     private wbsEstimateIntersectDtos: WbsEstimateIntersectDto[];
     private translationLanguageChanged: TranslationLanguageChanged;
@@ -354,7 +352,7 @@ export class Transition {
             this.estimate.totalsPageItems && this.estimate.totalsPageItems.length &&
             this.wbsItemDtos &&
             this.costTypeDtos &&
-            this.keyQuantityTypeDtos &&
+            this.keyQuantityTypes &&
             this.wbsTypeDtos &&
             this.wbsEstimateIntersectDtos) {
             this.estimateDataIsReady();
@@ -672,13 +670,13 @@ export class Transition {
         this.estimatePartAdded();
     }
 
-    setKeyQuantityTypes(keyQuantityDtos: KeyQuantityTypeDto[]) {
-      this.keyQuantityTypeDtos = keyQuantityDtos;
+    setKeyQuantityTypes(keyQuantityTypes: KeyQuantityType[]) {
+      this.keyQuantityTypes = keyQuantityTypes;
       this.estimatePartAdded();
     }
 
     getKeyQuantityTypes(estimate: Estimate): KeyQuantityType[] {
-      return this.keyQuantityTypeDtos.map(dto => KeyQuantityType.fromDto(dto));
+      return this.keyQuantityTypes;
     }
 
     setCostTypes(costTypeDtos: CostTypeDto[]) {

@@ -88,7 +88,8 @@
     "cancel": "Annuler",
     "restoreToDefaults": "Restaurer les valeurs par défaut",
     "duplicateKeyValidationMessage": "Le raccourci est déjà attribué",
-    "reservedKeyValidationMessage": "Suppr, Entrée, et Barre d'espace sont des touches réservées"
+    "reservedKeyValidationMessage": "Suppr, Entrée, et Barre d'espace sont des touches réservées",
+    "toggleAddersAndElevations": "Basculer les additionneurs ou l'élévation"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Sélection de la bordure",
