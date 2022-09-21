@@ -6,7 +6,7 @@ import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/mod
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {

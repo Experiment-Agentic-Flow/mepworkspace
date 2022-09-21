@@ -5,7 +5,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
 
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { DataPersistence, NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { RestLicenseService } from '../services/rest-license.service';

@@ -2012,7 +2012,6 @@ export class CanvasManager {
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
         const newShape = ObjectFactory.buildCircle(options, options.left, options.top) as any;
-        newShape.pointText = ActiveTool.properties.pointText;
         this.utilities.setObjectSpecialStyle(newShape);
 
         ActiveCanvas.canvas.add(newShape);

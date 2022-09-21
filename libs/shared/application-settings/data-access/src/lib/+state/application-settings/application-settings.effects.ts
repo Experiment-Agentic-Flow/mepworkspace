@@ -13,6 +13,7 @@ import { ApplicationSettingsService } from '../../services/application-settings.
 import * as ApplicationActions from './application-settings.actions';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { RegionalSettingsService } from '../../services/regional-settings.service';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable()
 export class ApplicationSettingsEffects {
@@ -40,11 +41,16 @@ export class ApplicationSettingsEffects {
   saveApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.saveApplicationSettings),
-      switchMap((action) => {
+      withLatestFrom(this.appSettingsStateService.improveIndustrySelectionEnabled$),
+      switchMap(([action,improveIndustrySelectionEnabled]) => {
         return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
           map((applicationSettings: ApplicationSettings) => {
             if (action.applicationSettings.isEditMode) {
-              this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
+              if (improveIndustrySelectionEnabled) {
+                this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
+              } else {
+                this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
+              }
             }
             return ApplicationActions.saveApplicationSettingsSuccess({ applicationSettings: applicationSettings });
           }),
@@ -136,6 +142,7 @@ export class ApplicationSettingsEffects {
     private translocoService: TranslocoService,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private regionalSettingsService: RegionalSettingsService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private appSettingsStateService: StateService
   ) {}
 }
