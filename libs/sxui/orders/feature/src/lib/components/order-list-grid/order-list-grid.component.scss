@@ -13,3 +13,42 @@
 :host ::ng-deep mep-chip .colored-chip {
   padding: 10px 16px;
 }
+
+::ng-deep.dx-searchbox {
+  .dx-icon-search {
+    right: 0px;
+  }
+
+  .dx-placeholder:before {
+    padding-left: 12px;
+  }
+
+  .dx-texteditor-input {
+    padding-left: 12px;
+  }
+
+  .dx-clear-button-area {
+    right: 6px;
+  }
+}
+
+::ng-deep.dx-searchbox:not(.dx-texteditor-empty) div.dx-icon-search {
+  display: none;
+}
+
+::ng-deep.dx-toolbar-items-container {
+  display: flex;
+  align-items: center;
+}
+
+::ng-deep.dx-toolbar .dx-toolbar-after {
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  right: auto;
+  padding: 0 6px !important;
+}
+
+::ng-deep.dx-datagrid-search-panel {
+  margin: 0;
+}
