@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, getDateFormatter, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { BomLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
@@ -111,13 +112,16 @@ export class BomGridColumnDefinition {
     dataField: 'orderedQuantity',
     name: 'orderedQuantity',
     alignment: 'right',
+    calculateCellValue: (rowData: BomLineModel) => {
+      return rowData.orders?.map((order) => order.quantity).reduce((q1, q2) => q1 + q2) || 0;
+    },
   });
 
   outstandingQuantity = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.outstandingQuantity'),
     dataField: 'outstandingQuantity',
     name: 'outstandingQuantity',
-    alignment: 'right',
+    alignment: 'right'
   });
 
   order = createColumnOptions({
@@ -130,7 +134,7 @@ export class BomGridColumnDefinition {
     },
   });
 
-  localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+  private localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
       maximumFractionDigits,
