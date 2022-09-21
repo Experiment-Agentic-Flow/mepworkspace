@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { Validators } from '@angular/forms';
+import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
 import { MockFiltersService } from 'apps/analytics-portal/src/testing/mocks/mock-filters.service';
@@ -18,6 +18,8 @@ import { CatalogViewModel } from '../../models/catalog-view-model';
 import { CustomerRole } from '../../models/customer-role';
 import { CompanyRole } from '../../models/company-role';
 import { AlertViewModel } from '../../models/alert-view-model';
+import { BsDatepickerInputDirective } from 'ngx-bootstrap/datepicker';
+import { MockDirective } from 'ng-mocks';
 
 describe('AlertSetupComponent', () => {
   let component: AlertSetupComponent;
@@ -25,13 +27,14 @@ describe('AlertSetupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AlertSetupComponent ],
+      declarations: [ AlertSetupComponent, MockDirective(BsDatepickerInputDirective) ],
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: FiltersService, useClass: MockFiltersService},
         { provide: ErrorService, useClass: MockErrorService},
         { provide: AlertsService, useClass: MockAlertsService}
-      ]
+      ],
+      imports: [ReactiveFormsModule]
     })
     .compileComponents();
   });
