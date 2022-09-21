@@ -345,7 +345,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     const emailRequest: MantaEmailRequestModel = {
       htmlContent: `
       <body style="word-spacing: normal; background-color: #f0f0f0;">
-        <table style="width: 100%; padding-top: 40px; padding-bottom: 40px;">
+        <table style="width: 100%; padding-top: 40px;">
           <tbody>
             <tr>
               <td>
@@ -362,6 +362,37 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
                             numberOfItems: this.numberOfItems,
                             purchaseOrderId: this.order.purchaseOrderNo,
                           })}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <table style="width: 100%;">
+          <tbody>
+            <tr>
+              <td>
+                <div style="margin: 0px auto; max-width: 600px; ">
+                  <table style="width: 100%">
+                    <tbody>
+                      <tr>
+                        <td style="font-family: Arial, Helvetica, Calibri, sans-serif; font-size: 13px; line-height: 1.2; text-align: center; padding: 20px 30px 20px 30px; word-break: break-word; color: #555555;">
+                          <span style="font-size: 12px">© 2022 Trimble Inc. All rights reserved |
+                            <a style="font-size:12px; text-decoration: none; color: #236fa1; "href="http://www.trimble.com/privacy" target="_blank" rel="noopener">
+                             <u><b>Privacy Policy</b></u>
+                            </a>
+                              |
+                          <span style="color: #236fa1">
+                            <a style="font-size:12px; text-decoration: none; color: #236fa1; "href="#" target="_blank" rel="noopener">
+                              <u><b>Terms and Conditions</b></u>
+                            </a>
+                          </span>
+                          <br>
+                          <span style="font-size: 12px">Trimble MEP 10368 | Westmoor Dr, Westminster, CO 80021
+                          </span>
                         </td>
                       </tr>
                     </tbody>
