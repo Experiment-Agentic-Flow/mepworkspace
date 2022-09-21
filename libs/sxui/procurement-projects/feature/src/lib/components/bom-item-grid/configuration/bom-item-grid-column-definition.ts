@@ -113,7 +113,11 @@ export class BomGridColumnDefinition {
     name: 'orderedQuantity',
     alignment: 'right',
     calculateCellValue: (rowData: BomLineModel) => {
-      return rowData.orders?.map((order) => order.quantity).reduce((q1, q2) => q1 + q2) || 0;
+      if (rowData.orders?.length > 0) {
+        return rowData.orders.map((order) => order.quantity).reduce((q1, q2) => q1 + q2);
+      }
+
+      return 0;
     },
   });
 
@@ -121,7 +125,7 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.outstandingQuantity'),
     dataField: 'outstandingQuantity',
     name: 'outstandingQuantity',
-    alignment: 'right'
+    alignment: 'right',
   });
 
   order = createColumnOptions({
