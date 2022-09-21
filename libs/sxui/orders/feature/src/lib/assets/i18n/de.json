@@ -21,7 +21,9 @@
     "buttonLabel": "Bestellung senden",
     "enabledButtonTooltip": "Bestellung senden",
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Bestellung per E-Mail an den Lieferanten\" muss eingestellt werden, um eine Bestellung zu senden",
-    "disabledButtonTooltipNeedValidOrderDetails": "Zum Absenden einer Bestellung müssen gültige Bestelldaten eingegeben werden "
+    "disabledButtonTooltipNeedValidOrderDetails": "Zum Absenden einer Bestellung müssen gültige Bestelldaten eingegeben werden ",
+    "sendOrderSuccess": "Bestellung erfolgreich per E-Mail verschickt und Details gespeichert",
+    "sendOrderFailure": "Die Bestellung konnte nicht per E-Mail versendet werden"
   },
   "returnToBOM": "Zurück zur Stückliste",
   "ordering": "Ordering",

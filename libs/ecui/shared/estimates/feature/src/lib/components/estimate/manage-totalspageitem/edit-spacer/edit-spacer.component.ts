@@ -57,16 +57,18 @@ import { TotalsPageItem } from '../../../../data/totalspageitem';
         focusByFieldName = changes[key].currentValue;      
     });
 
-    if (focusByFieldName !== undefined) {
+    if (focusByFieldName) {
         this.focusByFieldName = focusByFieldName;
     }
+
+    if (this.focusByFieldName) {
+      this.setFocusToFieldByFieldName(this.focusByFieldName);
+    }
+
   }
 
   setFieldValues(value: TotalsPageEditItem) {
     this.spacerNameLogic.setInitialValue(value.totalsPageItem.name, true);
-    if (this.focusByFieldName) {
-        this.setFocusToFieldByFieldName(this.focusByFieldName);
-    }
   }
 
   fieldNameToElementId(fieldName: string): string {

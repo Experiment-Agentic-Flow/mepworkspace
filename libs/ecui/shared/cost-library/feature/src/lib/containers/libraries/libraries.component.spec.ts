@@ -18,7 +18,7 @@ import { CreateCostlibraryComponent } from '../../components/cost-libraries/crea
 import { costLibrariesFacadeStub } from '../../components/cost-libraries/viewcostlibraries/viewcostlibraries.component.spec';
 import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, PrimaryButtonComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe(LibrariesComponent.name, () => {
   let component: LibrariesComponent;
