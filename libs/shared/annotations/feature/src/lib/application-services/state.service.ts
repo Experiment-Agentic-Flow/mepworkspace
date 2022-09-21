@@ -40,6 +40,7 @@ export abstract class StateService {
   abstract selectedSubJob$: Observable<SubJob>;
   abstract enableDetachedWindows$: Observable<boolean>;
   abstract enableDetachedWindowSelect$: Observable<boolean>;
+  abstract showFlyoutForCurrentRun$: Observable<boolean>;
 
   abstract handleDebugMessage(message: { action: string; actionParams: any }): void;
   abstract selectDrawing(drawingId: any): any;

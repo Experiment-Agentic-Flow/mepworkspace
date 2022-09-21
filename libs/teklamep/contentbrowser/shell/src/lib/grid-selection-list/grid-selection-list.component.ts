@@ -3,7 +3,6 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { select, Store } from '@ngrx/store';
 import { combineLatest } from 'rxjs';
@@ -42,6 +41,9 @@ export class GridSelectionListComponent implements OnInit {
         this.filterCategories = selectedFilterCategories[selectedFilterCategories.length - 1].children;
       }
       this.showLoadingScreen = loadingState;
+      if (this.showLoadingScreen) {
+        this.filterCategories = [];
+      }
     });
   }
 

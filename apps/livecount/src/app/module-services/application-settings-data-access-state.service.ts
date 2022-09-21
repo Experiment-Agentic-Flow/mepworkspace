@@ -4,7 +4,7 @@ import { map } from 'rxjs/operators';
 
 import { StateService as AppSettingsStateService } from '@hcworkspace/shared/application-settings/data-access';
 import { Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -13,11 +13,16 @@ import { environment } from '../../environments/environment';
 export class ApplicationSettingsDataAccessStateService extends AppSettingsStateService {
   customerName$: Observable<string>;
   applicationId$: Observable<string>;
+  improveIndustrySelectionEnabled$: Observable<boolean>;
 
-  constructor(private customerFacade: CustomerFacade) {
+  constructor(
+    private customerFacade: CustomerFacade,
+    private licenseFacade: LicenseFacade
+    ) {
     super();
     this.customerName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer.accountName));
     this.applicationId$ = of(environment.applicationId);
+    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_ImproveIndustrySelection));
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {

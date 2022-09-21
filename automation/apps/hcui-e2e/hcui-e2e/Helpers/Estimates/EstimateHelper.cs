@@ -247,5 +247,12 @@ namespace hcui_e2e.Helpers.Estimates
 
       _estimatePopUpPage.ClickCancelButton();
     }
+
+    public void NavigateToEstimates()
+    {
+      _estimatesPage.IsEstimatesMenuVisible();
+      _estimatesPage.ClickEstimatesLink();
+      _estimatesPage.IsEstimatesPageVisible();
+    }
   }
 }
