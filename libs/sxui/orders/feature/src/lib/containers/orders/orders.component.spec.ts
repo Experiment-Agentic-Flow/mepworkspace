@@ -9,10 +9,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 import { OrdersComponent } from './orders.component';
-import {
-  defaultCustomButtonToolbarItem,
-  MepToolbarComponent,
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
@@ -23,7 +20,9 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
 import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { Navigation, NavigationExtras, Router } from '@angular/router';
-import { map } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -53,6 +52,12 @@ describe('OrdersComponent', () => {
         isSaveOrderFailure$: EMPTY,
         isSendOrderSuccess$: EMPTY,
         isSendOrderFailure$: EMPTY,
+      });
+
+      const stateServiceStub = MockService(StateService, {
+        selectedCustomer$: EMPTY,
+        sessionToken$: EMPTY,
+        selectedProject$: EMPTY,
       });
 
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -88,6 +93,7 @@ describe('OrdersComponent', () => {
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
           { provide: MepToastService, useFactory: () => toastServiceStub },
           { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
         ],
       }).compileComponents();
     })
@@ -609,13 +615,25 @@ describe('OrdersComponent', () => {
   });
 
   describe('Send Order', () => {
-    describe('Buttton', () => {
+    beforeEach(() => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({
+        requiredByDate: new Date(2022, 1, 1),
+        projectName: 'projectName',
+        purchaseOrderNo: 'PO13',
+      } as OrderViewModel);
+      const stateService = TestBed.inject(StateService);
+      stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com' });
+      stateService.selectedCustomer$ = of(<Customer>{ accountName: 'accountName' });
+    });
+
+    describe('Button', () => {
       it('should configure a default custom toolbar item primary button', () => {
         const expected = {
           ...defaultCustomButtonToolbarItem,
           id: 'send-order-button',
           text: 'Send Order',
-          templateCssClass: 'theme-button-primary'
+          templateCssClass: 'theme-button-primary',
         };
 
         mockTranslateObject('en.orders.sendOrder.buttonLabel', 'Send Order');
@@ -648,6 +666,7 @@ describe('OrdersComponent', () => {
 
         const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
         sendOrderToolbarItem.itemClicked(null);
+        fixture.detectChanges();
 
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
@@ -870,7 +889,6 @@ describe('OrdersComponent', () => {
         expect(toastService.error).toHaveBeenCalledWith('Send Order Failure');
       });
     });
-
   });
 
   describe('Busy Spinner', () => {

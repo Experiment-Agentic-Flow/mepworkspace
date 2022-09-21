@@ -20,6 +20,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { MantaEmailRequestModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-orders',
@@ -33,6 +34,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
   private order: OrderViewModel;
+  private contractorName: string;
+  private contractorContactDetails: string;
+  private numberOfItems: string;
+  private readonly ADDRESS: string = 'mep@buildings.trimble.com';
 
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
@@ -48,6 +53,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   constructor(
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
+    private stateService: StateService,
     private router: Router,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
@@ -69,6 +75,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.orderIds = orderIds;
     });
 
+    this.stateService.selectedCustomer$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedCustomer) => {
+      this.contractorName = selectedCustomer.accountName;
+    });
+
+    this.stateService.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
+      this.contractorContactDetails = sessionToken.email;
+    });
+
     this.ordersFacade.order$
       .pipe(
         filter((order) => !!order),
@@ -81,7 +95,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
-      map((lines) => lines.some((line) => line.quantity === 0))
+      map((lines) => {
+        this.numberOfItems = lines.length.toString();
+        return lines.some((line) => line.quantity === 0);
+      })
     );
 
     this.saveOrder$
@@ -324,17 +341,46 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private sendOrder() {
     this.isBusy = true;
+    const language = this.translocoService.getActiveLang();
     const emailRequest: MantaEmailRequestModel = {
-      htmlContent: '<br>',
-      subject: 'Inserted email subject',
-      textContent: 'Inserted text content',
+      htmlContent: `
+      <body style="word-spacing: normal; background-color: #f0f0f0;">
+        <table style="width: 100%; padding-top: 40px; padding-bottom: 40px;">
+          <tbody>
+            <tr>
+              <td>
+                <div style="background-color: #ffffff; margin: 0px auto; max-width: 600px;">
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td style="font-family: Arial, Helvetica, Calibri, sans-serif; font-size: 13px; line-height: 1.2; text-align: left; padding: 20px 30px 20px 30px; word-break: break-word;">
+                          ${this.translocoService.translate('orders.sendOrder.emailTemplate', {
+                            contractorName: this.contractorName,
+                            contractorContactDetails: this.contractorContactDetails,
+                            projectName: this.order.projectName,
+                            needByDate: new Date(this.order.requiredByDate).toLocaleDateString(language),
+                            numberOfItems: this.numberOfItems,
+                            purchaseOrderId: this.order.purchaseOrderNo,
+                          })}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </body>`,
+      subject: this.translocoService.translateObject('orders.sendOrder.emailSubject'),
       fromDetails: {
-        fromAddress: 'noreply@trimble.com',
-        fromName: 'No Reply Test Mail',
-        tenantName: 'Tenant Name Example'
-      }
+        fromAddress: this.ADDRESS,
+        fromName: this.translocoService.translate('orders.sendOrder.emailFromName', {
+          name: this.ADDRESS,
+        }),
+      },
     };
-
+    
     this.ordersFacade.sendOrder(this.order, emailRequest);
 
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
