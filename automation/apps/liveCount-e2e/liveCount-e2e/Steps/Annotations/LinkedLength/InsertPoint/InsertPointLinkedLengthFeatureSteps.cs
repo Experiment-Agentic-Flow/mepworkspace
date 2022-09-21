@@ -1,10 +1,10 @@
 using liveCount_e2e.TestData.LinkedLength.InsertPoint;
 using MEP.automation.graphicalTakeoff.Pages;
 using Newtonsoft.Json;
-using Shouldly;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.InsertPoint
 {
@@ -33,19 +33,19 @@ namespace liveCount_e2e.Steps.Annotations.InsertPoint
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(imperialLinked3SegmentInsertPoint.totalLength);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(imperialLinked3SegmentInsertPoint.totalCount);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(imperialLinked3SegmentInsertPoint.totalSegments);
+          Assert.Equal(imperialLinked3SegmentInsertPoint.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(imperialLinked3SegmentInsertPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(imperialLinked3SegmentInsertPoint.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
 
         case "Metric (centimeters, meters)":
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(metricLinked3SegmentInsertPoint.totalLength);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(metricLinked3SegmentInsertPoint.totalCount);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(metricLinked3SegmentInsertPoint.totalSegments);
+          Assert.Equal(metricLinked3SegmentInsertPoint.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(metricLinked3SegmentInsertPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(metricLinked3SegmentInsertPoint.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
 
         default:
-          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
           break;
       }
     }

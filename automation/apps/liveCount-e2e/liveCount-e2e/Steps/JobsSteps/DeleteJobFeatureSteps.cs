@@ -1,7 +1,7 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Jobs;
-using Shouldly;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace liveCount_e2e.Steps.JobsSteps
 {
@@ -35,7 +35,7 @@ namespace liveCount_e2e.Steps.JobsSteps
     [Then(@"the job is present in list")]
     public void ThenTheJobIsPresentInList()
     {
-      _jobsPage.IsFirstJobDisplayed().ShouldBe(true);
+      Assert.True(_jobsPage.IsFirstJobDisplayed());
     }
 
     [Then(@"the user completes the deletion of the job")]
@@ -49,7 +49,7 @@ namespace liveCount_e2e.Steps.JobsSteps
     [Then(@"the jobs table is not present")]
     public void ThenTheJobsTableIsNotPresent()
     {
-      _jobsPage.NoJobsCardDisplayed().ShouldBe(true);
+      Assert.True(_jobsPage.NoJobsCardDisplayed());
     }
   }
 }
