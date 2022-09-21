@@ -150,6 +150,10 @@ namespace hcui_e2e.Pages.Summary
           {
             expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceCI;
           }
+          else if (column == SummaryGridColumns.UpdatedTotalPriceOnFooterCI)
+          {
+            expectedColumnValue = naElecSummaryColumns.UpdatedTotalPriceOnFooterCI;
+          }
           else if (column == SummaryGridColumns.UpdatedNPCI)
           {
             expectedColumnValue = naElecSummaryColumns.UpdatedNPCI;
@@ -209,6 +213,18 @@ namespace hcui_e2e.Pages.Summary
           else if (column == SummaryGridColumns.UpdatedTotalLaborOnAFooter)
           {
             expectedColumnValue = naElecAssembliesSummaryColumns.UpdatedTotalLaborOnAFooter;
+          }
+          if (column == SummaryGridColumns.UpdatedADM)
+          {
+            expectedColumnValue = naElecAssembliesSummaryColumns.UpdatedADM;
+          }
+          else if (column == SummaryGridColumns.UpdatedAssemblyTotalPrice)
+          {
+            expectedColumnValue = naElecAssembliesSummaryColumns.UpdatedAssemblyTotalPrice;
+          }
+          else if (column == SummaryGridColumns.UpdatedAssemblyTotalPriceOnFooter)
+          {
+            expectedColumnValue = naElecAssembliesSummaryColumns.UpdatedAssemblyTotalPriceOnFooter;
           }
           break;
         case "UKMech":

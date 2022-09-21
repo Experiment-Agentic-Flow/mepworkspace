@@ -11,6 +11,7 @@ import { OrdersPartialState, initialState } from './orders.reducer';
 
 import {
   CreateOrdersRequest,
+  MantaEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
@@ -347,6 +348,45 @@ describe('OrdersFacade', () => {
       actions$.next(OrdersActions.saveOrderFailure());
 
       expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
+    });
+  });
+
+  describe('sendOrder', () => {
+    it('should dispatch an action to send order', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      const order =  { id: '1' } as OrderViewModel;
+      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+
+      subject.sendOrder(order, emailRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.sendOrder({ order, emailRequest }));
+    });
+  });
+
+  describe('isSendOrderSuccess$', () => {
+    it('should capture send order success action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSendOrderSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(OrdersActions.sendOrderSuccess());
+
+      expect(emits[0]).toEqual(OrdersActions.sendOrderSuccess());
+    });
+  });
+
+  describe('isSendOrderFailure$', () => {
+    it('should capture send order failure action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSendOrderFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(OrdersActions.sendOrderFailure());
+
+      expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
     });
   });
 
