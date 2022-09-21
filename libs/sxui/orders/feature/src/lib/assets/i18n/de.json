@@ -51,6 +51,7 @@
   },
   "orderItems": {
     "title": "Artikel in Bestellung",
+    "sendToERP": "Sync to ERP",
     "itemDescription": "Artikel Bezeichnung",
     "size": "Abmessung",
     "price": "Preis",
