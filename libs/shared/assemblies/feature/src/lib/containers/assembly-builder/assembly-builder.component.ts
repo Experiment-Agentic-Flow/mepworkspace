@@ -1,12 +1,12 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssembliesFacade, AssemblyBuilderService, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
+import { Router } from '@angular/router';
+import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { Router } from '@angular/router';
 
 export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies';
 
@@ -31,8 +31,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     private assetManager: AssetManagerService,
     private assembliesFacade: AssembliesFacade,
     private stateService: StateService,
-    private router: Router,
-    private assemblyBuilderService: AssemblyBuilderService
+    private router: Router
   ) {
     this.assembliesFacade.selectedFolder$
       .pipe(takeUntil(this.unsubscribe$))
@@ -131,8 +130,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
 
   onCloseAssembly() {
     this.router.navigate([ASSEMBLIES_HIDDEN_ROOT_FOLDER]);
-    this.assemblyBuilderService.restoreFolderTreeSelection(true);
-    this.assemblyBuilderService.restoreAssembliesSelection(true);
   }
 
   ngOnDestroy(): void {
