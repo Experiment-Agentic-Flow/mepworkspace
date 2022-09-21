@@ -20,6 +20,7 @@
 
     <div class="order-items-container">
       <mep-sxui-order-items
+        [syncToERPButtonEnabled]="orderStatusIsOrdered"
         (editingChanged)="onOrderLineEditingChanged($event)"
         (orderLineDeleted)="onOrderLineDeleted()"
         (orderLineChanged)="onOrderLineChanged()"

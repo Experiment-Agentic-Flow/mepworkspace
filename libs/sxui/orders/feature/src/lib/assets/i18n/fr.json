@@ -51,6 +51,7 @@
   },
   "orderItems": {
     "title": "Articles de la commande",
+    "sendToERP": "Sync to ERP",
     "itemDescription": "Description de l'article",
     "size": "Dimensions",
     "price": "Prix",
