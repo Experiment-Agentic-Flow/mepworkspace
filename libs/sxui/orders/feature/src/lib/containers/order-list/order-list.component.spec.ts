@@ -1,6 +1,6 @@
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -43,7 +43,7 @@ describe('OrderListComponent', () => {
       declarations: [
         OrderListComponent,
         MockComponent(MepBreadcrumbComponent),
-        MockComponent(OrderListGridComponent)
+        MockComponent(OrderListGridComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
