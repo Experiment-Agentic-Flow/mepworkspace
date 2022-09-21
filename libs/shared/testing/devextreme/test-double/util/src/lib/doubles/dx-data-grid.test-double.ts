@@ -131,6 +131,7 @@ export class DxoEditingTestDoubleComponent {
   @Input() allowAdding;
   @Input() useIcons;
   @Input() mode;
+  @Input() confirmDelete;
 }
 
 @Component({ selector: 'dxo-texts', template: '' })
