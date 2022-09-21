@@ -14,7 +14,7 @@
       <div *ngIf="selectedSolution" class="no-margin properties-div">
           <div *ngFor="let element of selectedSolution.uniqueArticleData">
             <div class="text-overflow">
-              <span class="element-count">{{element.count}} Element(s),</span>
+              <span class="element-count">{{element.count}} {{element.category}},</span>
               <span class="element-description">{{element.descriptionToDisplay}}</span>
             </div>
           </div>

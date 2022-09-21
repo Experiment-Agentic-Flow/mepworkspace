@@ -35,11 +35,7 @@ export class SolutionDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.solutionStore.pipe(select(fromQCState.getSelectedSolution)).subscribe((selectedSolution: NodeSolution) => {
       this.selectedSolution = selectedSolution;
-      if(this.selectedSolution){
-        this.isSelectedSolution = true;
-      }else{
-        this.isSelectedSolution = false;
-      }
+      this.isSelectedSolution = this.selectedSolution ? true : false;
       this.setViewer();
     });
 
