@@ -44,7 +44,7 @@ export interface Transform {
 export const selectedItemCss = 'selected-item';
 
 export const ElementCategory = new Map<number, string>([
-  [0, 'Element(s)'],
+  [0, 'Element(s)'], //No category
   [1, 'Bend'],
   [2, 'Bracket'],
   [3, 'Connection'],
