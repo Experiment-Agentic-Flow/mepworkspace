@@ -173,7 +173,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
 
@@ -192,7 +192,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
           Assert.Equal(metric3SegmentAdders.adders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
           break;
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
 
@@ -211,7 +211,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
           Assert.Equal(metric3SegmentAdders.adders, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
           break;
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }

@@ -60,7 +60,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
           break;
 
         default:
-          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
