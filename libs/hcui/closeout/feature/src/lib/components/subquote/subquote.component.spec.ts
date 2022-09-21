@@ -27,7 +27,6 @@ describe('SubquoteComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [
-          MockModule(HcuiSharedLegacyUiModule),
           FormsModule, 
           DxNumberBoxModule, 
           TranslocoTestingModule

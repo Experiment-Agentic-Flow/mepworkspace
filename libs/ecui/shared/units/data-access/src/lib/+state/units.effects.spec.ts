@@ -7,7 +7,6 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule, DataPersistence } from '@nrwl/angular';
-import { hot, cold } from '@nrwl/angular/testing';
 
 import { UnitsEffects } from './units.effects';
 import {
@@ -21,12 +20,13 @@ import {
   DeleteUnit,
   UnitDeleted,
   RestoreUnit,
-  UnitRestored
+  UnitRestored,
 } from './units.actions';
 import { HttpClientModule } from '@angular/common/http';
 import { UnitService } from '../services/units.service';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
+import { hot, cold } from 'jasmine-marbles';
 import { UnitDto } from '../models/dto/unit-dto';
 
 describe('UnitsEffects', () => {
@@ -40,7 +40,7 @@ describe('UnitsEffects', () => {
       update() {},
       delete() {},
       restore() {},
-      getUnitsMetaData() {}
+      getUnitsMetaData() {},
     };
 
     TestBed.configureTestingModule({
@@ -49,8 +49,8 @@ describe('UnitsEffects', () => {
         UnitsEffects,
         DataPersistence,
         provideMockActions(() => actions),
-        { provide: UnitService, useFactory: () => unitServiceStub }
-      ]
+        { provide: UnitService, useFactory: () => unitServiceStub },
+      ],
     });
 
     effects = TestBed.inject(UnitsEffects);
