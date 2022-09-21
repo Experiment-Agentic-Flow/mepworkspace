@@ -165,8 +165,7 @@
     "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
     "costCenterLabelName": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
-    "multiPricingOn": "By turning this on, items will support the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
-    "defaultCostLibraryName": "Cost Library {{level}}{{value}}"
+    "multiPricingOn": "By turning this on, items will support the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences"
   },
   "wbsCreationWizard": {
     "escTextWbs": "Esc",
@@ -181,8 +180,6 @@
     "cancelButton": "Previous",
     "previousButton": "Cancel",
     "nextButton": "Next",
-    "defaultHierarchyName": "Work Breakdown Structure [{{value}}]",
-    "defaultAlternateName": "Alternate [{{value}}]",
     "defaultWbsTypeName": "Level {{value}}",
     "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
@@ -250,11 +247,13 @@
   "keyQuantityTypes": {
     "typeName": "Key Quantity Type",
     "title": "Key Quantity Types System-Level Table",
-    "breadcrumbTitle": "Key Quantity Types",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Key Quantity Type Table",
     "addButton": "Add",
     "addSuccess": "Key Quantity Type successfully added.",
     "deleteSuccess": "Key Quantity Type successfully deleted",
+    "noRowsTitle": "No Key Quantity Types To Display",
+    "noRowsText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Key Quantity Type.",
     "keyQuantityTypeNamePlaceHolder": "Enter a key quantity type name",
     "keyQuantityTypesHeader": {
       "keyQuantityType": "Key Quantity Type",
@@ -263,7 +262,7 @@
   },  
   "costTypes": {
     "title": "Cost Types System-Level Table",
-    "breadcrumbTitle": "Cost Types",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Cost Type Table",
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
@@ -293,7 +292,7 @@
   },
   "units": {
     "title": "Units System-Level Table",
-    "breadcrumbTitle": "Units",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Units Table",
     "addButton": "Add",
     "addSuccess": "Unit successfully added",
@@ -348,7 +347,7 @@
   },
   "formulas": {
     "title": "Formulas System-Level Table",
-    "breadcrumbTitle": "Formulas",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Formulas Table",
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
@@ -690,7 +689,7 @@
     "filterByValues": "Filter by Values",
     "selectAll": "Select All",
     "clear": "Clear",
-    "okButton": "Ok",
+    "okButton": "OK",
     "cancelButton": "Cancel",
     "filterByConditions": "Filter by Conditions"
   },
@@ -998,7 +997,7 @@
       "printOption": {
         "title": "Print Options",
         "showGridlines": "Show gridlines on print:",
-        "okButton": "Ok",
+        "okButton": "OK",
         "cancelButton": "Cancel"
       },
       "alternate": {
@@ -1063,7 +1062,7 @@
       "projectPlaceholder": "Choose the project you wish to import from",
       "estimateLabel": "Estimate",
       "estimatePlaceholder": "Choose the estimate you wish to import",
-      "optionsLabel": "Option:",
+      "optionsLabel": "Options:",
       "importItemsAndAssemblies": "Import Estimate Items and Assemblies",
       "clearQuantities": "Clear Takeoff Quantities",
       "importEstWbs": "Import Estimate-Level Work Breakdown Structures",
