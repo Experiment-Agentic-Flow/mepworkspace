@@ -48,6 +48,7 @@
   },
   "orderItems": {
     "title": "Articles de la commande",
+    "sendToERP": "Sync to ERP",
     "itemDescription": "Description de l'article",
     "size": "Dimensions",
     "price": "Prix",
@@ -98,5 +99,6 @@
     "ok": "OK"
   },
   "requiredByDateWarning": "Une date limite d'utilisation doit être saisie",
-  "shippingAddressWarning": "Une adresse de livraison doit être saisie"
+  "shippingAddressWarning": "Une adresse de livraison doit être saisie",
+  "search": "Rechercher"
 }

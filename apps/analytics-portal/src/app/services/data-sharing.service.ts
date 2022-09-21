@@ -41,7 +41,8 @@ export class DataSharingService implements OnDestroy{
       });
       this.subscriptions.push(this.modalRef.content.errorResponse.subscribe(
         () => {
-          this.modalRef.hide();
+          // this.modalRef.hide();
+          this.modalService.hide(this.modalRef);
           this.toastService.error('We encountered an issue saving your data sharing preference. You will be prompted again at sign in.');
           navigateToRedirectUrl();
         }
@@ -55,7 +56,8 @@ export class DataSharingService implements OnDestroy{
 
   public dataSharingSubmitted(preference: boolean, navigateToRedirectUrl: () => void = () => {}) {
     this.stateService.setDataSharingAccepted(preference);
-    this.modalRef.hide();
+    // this.modalRef.hide();
+    this.modalService.hide(this.modalRef);
     navigateToRedirectUrl();
   }
 }

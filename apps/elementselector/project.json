@@ -5,7 +5,6 @@
       "style": "scss"
     }
   },
-  "root": "apps/elementselector",
   "sourceRoot": "apps/elementselector/src",
   "prefix": "hcworkspace",
   "targets": {
@@ -34,21 +33,11 @@
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "apps/elementselector/src/styles.scss"
         ],
-        "scripts": [
-          "node_modules/jquery/dist/jquery.min.js",
-          "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
-        ],
+        "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/elementselector/src/styles"
-          ]
+          "includePaths": ["apps/elementselector/src/styles"]
         },
-        "allowedCommonJsDependencies": [
-          "devextreme",
-          "devextreme-angular",
-          "jquery",
-          "flat"
-        ],
+        "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"],
         "aot": false,
         "vendorChunk": true,
         "extractLicenses": false,
@@ -227,9 +216,7 @@
           ]
         }
       },
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -267,10 +254,7 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/elementselector/**/*.ts",
-          "apps/elementselector/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/elementselector/**/*.ts", "apps/elementselector/**/*.html"]
       }
     },
     "test": {
@@ -283,14 +267,9 @@
         "styles": [],
         "scripts": [],
         "assets": [],
-        "codeCoverageExclude": [
-          "**/*.mocks.ts",
-          "**/*.mock.ts"
-        ]
+        "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
       },
-      "outputs": [
-        "testreports/elementselector"
-      ]
+      "outputs": ["testreports/elementselector"]
     }
   },
   "tags": []
