@@ -8,10 +8,10 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
-using Shouldly;
 using System.IO;
 using System.Collections.Generic;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
 {
@@ -138,29 +138,27 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(imperialDefaultLayerStyle.style);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(imperialDefaultLayerStyle.layer);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(imperialCommonTestValues.annotationType);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(imperialCommonTestValues.linkedState);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(imperialCommonTestValues.userName);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(imperialLinkedMerge.totalLength);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(imperialLinkedMerge.totalCount);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(imperialLinkedMerge.totalSegments);
+          Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+          Assert.Equal(imperialDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+          Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState());
+          Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+          Assert.Equal(imperialLinkedMerge.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(imperialLinkedMerge.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(imperialLinkedMerge.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
 
         case "Metric (centimeters, meters)":
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown().ShouldBe(metricDefaultLayerStyle.style);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown().ShouldBe(metricDefaultLayerStyle.layer);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType().ShouldBe(metricCommonTestValues.annotationType);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(metricCommonTestValues.linkedState);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName().ShouldBe(metricCommonTestValues.userName);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(metricLinkedMerge.totalLength);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(metricLinkedMerge.totalCount);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(metricLinkedMerge.totalSegments);
+          Assert.Equal(metricDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+          Assert.Equal(metricDefaultLayerStyle.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+          Assert.Equal(metricCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState());
+          Assert.Equal(metricCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+          Assert.Equal(metricLinkedMerge.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(metricLinkedMerge.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(metricLinkedMerge.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
 
         default:
-          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -168,7 +166,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
     [Then(@"the estimator validates the toaster message for linked length merged into itself")]
     public void ThenTheEstimatorValidatesTheToasterMessageForLinkedLengthMergedIntoItself()
     {
-      _canvasToasterPage.ReturnTextToasterMessageBox().ShouldBe(invalidMergeOnSameAnnotation.toasterMessage);
+      Assert.Equal(invalidMergeOnSameAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
     [When(@"the estimator draws (.*) separate linked lengths on default layer with default style")]
@@ -203,7 +201,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
     [Then(@"the estimator validates the toaster message for merged linked lengths")]
     public void ThenTheEstimatorValidatesTheToasterMessageForMergedLinkedLengths()
     {
-      _canvasToasterPage.ReturnTextToasterMessageBox().ShouldBe(invalidMergeLinkedtoLinked.toasterMessage);
+      Assert.Equal(invalidMergeLinkedtoLinked.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
     [Then(@"the estimator validates the first linked length via the Annotation Properties Side Panel for (.*)")]
@@ -218,21 +216,21 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesImperial.linkedState);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(imperialCancelLinkedLengthMergeGroup1.totalLength);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(imperialCancelLinkedLengthMergeGroup1.totalCount);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(imperialCancelLinkedLengthMergeGroup1.totalSegments);
+          Assert.Equal(annotationPropertiesImperial.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState());
+          Assert.Equal(imperialCancelLinkedLengthMergeGroup1.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(imperialCancelLinkedLengthMergeGroup1.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(imperialCancelLinkedLengthMergeGroup1.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
 
         case "Metric (centimeters, meters)":
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(annotationPropertiesMetric.linkedState);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(metricCancelLinkedLengthMergeGroup1.totalLength);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(metricCancelLinkedLengthMergeGroup1.totalCount);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(metricCancelLinkedLengthMergeGroup1.totalSegments);
+          Assert.Equal(annotationPropertiesMetric.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState());
+          Assert.Equal(metricCancelLinkedLengthMergeGroup1.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(metricCancelLinkedLengthMergeGroup1.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(metricCancelLinkedLengthMergeGroup1.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
 
         default:
-          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -249,21 +247,21 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(imperialCommonTestValues.linkedState);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(imperialCancelLinkedLengthMergeGroup2.totalLength);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(imperialCancelLinkedLengthMergeGroup2.totalCount);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(imperialCancelLinkedLengthMergeGroup2.totalSegments);
+          Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState());
+          Assert.Equal(imperialCancelLinkedLengthMergeGroup2.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(imperialCancelLinkedLengthMergeGroup2.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(imperialCancelLinkedLengthMergeGroup2.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
 
         case "Metric (centimeters, meters)":
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState().ShouldBe(metricCommonTestValues.linkedState);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength().ShouldBe(metricCancelLinkedLengthMergeGroup2.totalLength);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount().ShouldBe(metricCancelLinkedLengthMergeGroup2.totalCount);
-          _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments().ShouldBe(metricCancelLinkedLengthMergeGroup2.totalSegments);
+          Assert.Equal(metricCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUnlinkedState());
+          Assert.Equal(metricCancelLinkedLengthMergeGroup2.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+          Assert.Equal(metricCancelLinkedLengthMergeGroup2.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+          Assert.Equal(metricCancelLinkedLengthMergeGroup2.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
           break;
 
         default:
-          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          "invalidUoM".Equals("Imperial or Metric UnitOfMeasure");
           break;
       }
     }
