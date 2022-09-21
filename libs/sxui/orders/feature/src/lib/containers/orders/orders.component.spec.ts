@@ -1071,4 +1071,27 @@ describe('OrdersComponent', () => {
       expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
     });
   });
+
+  describe('checkOrderStatus', () => {
+
+    it('should set orderStatusIsOrdered to true when order status is "Ordered"', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+       
+      initComponent();
+      component.onOrderStatusChanged(OrderStatusEnum.Ordered);
+
+      expect(component.orderStatusIsOrdered).toBeTruthy();
+    });
+    
+    it('should set orderStatusIsOrdered to false when order status is not "Ordered"', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+       
+      initComponent();
+      component.onOrderStatusChanged(OrderStatusEnum.Submitted);
+
+      expect(component.orderStatusIsOrdered).toBeFalsy();
+    })
+  });
 });

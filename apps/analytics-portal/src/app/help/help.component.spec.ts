@@ -28,6 +28,10 @@ import { ReleaseNotesComponent } from './components/release-notes/release-notes.
 import { HelpComponent } from './help.component';
 import { HttpClientModule } from '@angular/common/http';
 import { EventEmitter } from '@angular/core';
+import { MockComponent } from 'ng-mocks';
+import { MockModalService } from '../../testing/mocks/mock-modal.service';
+import { MockReportsService } from '../../testing/mocks/mock-reports.service';
+import { ReportsService } from '../services/reports.service';
 
 
 describe('HelpComponent', () => {
@@ -36,7 +40,13 @@ describe('HelpComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [HelpComponent],
+      declarations: [HelpComponent,
+        MockComponent(ContactInformationComponent),
+        MockComponent(ReleaseNotesComponent),
+        MockComponent(ProfileComponent),
+        MockComponent(AboutComponent),
+        MockComponent(TermsOfServiceComponent),
+        MockComponent(SubscriptionsComponent),],
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: ReleaseNotesService, useClass: MockReleaseNoteService },
@@ -45,9 +55,11 @@ describe('HelpComponent', () => {
         { provide: UserService, useClass: MockUserService },
         { provide: SubscriptionsService, useClass: MockSubscriptionService },
         { provide: IdentityService, useClass: MockIdentityService },
-        ModalService
+        { provide: ModalService, useClass: MockModalService},
+        { provide: ReportsService, useClass: MockReportsService},
+        { provide: CustomerService, useClass: MockCustomerService }
       ],
-      imports: [ModalModule.forRoot(), OAuthModule.forRoot(), RouterModule.forRoot([]), HttpClientModule]
+      imports: [OAuthModule.forRoot(), RouterModule.forRoot([]), HttpClientModule]
 
     })
       .compileComponents();
