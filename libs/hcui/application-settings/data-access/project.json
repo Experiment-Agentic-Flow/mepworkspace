@@ -1,0 +1,17 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/application-settings/data-access",
+  "sourceRoot": "libs/hcui/application-settings/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/application-settings/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/application-settings/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/application-settings/data-access/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}
