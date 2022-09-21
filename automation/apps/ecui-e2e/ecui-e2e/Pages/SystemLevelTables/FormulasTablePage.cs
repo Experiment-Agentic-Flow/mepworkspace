@@ -13,7 +13,6 @@ namespace ecui_e2e.Pages.SystemLevelTables
     public FormulasTablePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
-
     // IWebElement elements
     private By _byFormulaNameText = By.CssSelector("div[id*='name']");
     private By _byMoreButton = By.CssSelector("button[id*='more']");

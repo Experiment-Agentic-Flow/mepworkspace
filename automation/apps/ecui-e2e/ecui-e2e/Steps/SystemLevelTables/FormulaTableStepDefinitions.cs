@@ -1,10 +1,12 @@
 using ecui_e2e.Helper.Common;
+using ecui_e2e.Helper.SystemLevelTables;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.SystemLevelTables;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using System;
+using System.Collections.Generic;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Assist;
 using Xunit;
@@ -20,30 +22,31 @@ namespace ecui_e2e.Steps.SystemLevelTables
     private FormulasTablePage _formulasTablePage;
     private EditSystemFormulaPage _editSystemFormulaPage;
     private SpinnerContainerPage _spinnerContainerPage;
-    private SnackbarPage _snackbarPage;
     private RandomGeneratorHelper _randomGeneratorHelper;
-    private ApplicationHeaderPage _applicationHeaderPage;
     private BreadcrumbsPage _breadcrumbsPage;
     private UnitsComboBoxPage _unitsComboBoxPage;
     private VariablesCardPage _variablesCardPage;
     private FormulaCardPage _formulaCardPage;
+    private Formula _formula;
+    private Formula _formulaExpected;
     private string _formulaName;
+    private List<string> variableRowInfo;
 
-    public FormulaTableStepDefinitions(ActionsHelper actionsHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, FormulasTablePage formulasTablePage, SpinnerContainerPage spinnerContainerPage, SnackbarPage snackbarPage, RandomGeneratorHelper randomGeneratorHelper, ApplicationHeaderPage applicationHeaderPage, BreadcrumbsPage breadcrumbsPage, EditSystemFormulaPage editSystemFormulaPage, UnitsComboBoxPage unitsComboBoxPage, VariablesCardPage variablesCardPage, FormulaCardPage formulaCardPage)
+    public FormulaTableStepDefinitions(ActionsHelper actionsHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, FormulasTablePage formulasTablePage, SpinnerContainerPage spinnerContainerPage, RandomGeneratorHelper randomGeneratorHelper, BreadcrumbsPage breadcrumbsPage, EditSystemFormulaPage editSystemFormulaPage, UnitsComboBoxPage unitsComboBoxPage, VariablesCardPage variablesCardPage, FormulaCardPage formulaCardPage, Formula formula, Formula formulaExpected)
     {
       _actionsHelper = actionsHelper;
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
       _formulasTablePage = formulasTablePage;
       _spinnerContainerPage = spinnerContainerPage;
-      _snackbarPage = snackbarPage;
       _randomGeneratorHelper = randomGeneratorHelper;
-      _applicationHeaderPage = applicationHeaderPage;
       _breadcrumbsPage = breadcrumbsPage;
       _editSystemFormulaPage = editSystemFormulaPage;
       _unitsComboBoxPage = unitsComboBoxPage;
       _variablesCardPage = variablesCardPage;
       _formulaCardPage = formulaCardPage;
+      _formula = formula;
+      _formulaExpected = formulaExpected;
     }
 
     [Given(@"the cost library admin has navigated to the formula table page")]
@@ -61,7 +64,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
     public void WhenTheCostLibraryAdminClickedTheAddButtonOnTheFormulaTablePage()
     {
       _formulasTablePage.ClickAddButton();
-      _editSystemFormulaPage.WaitUntilFormulaNameTextInputIsVisible();
+      _editSystemFormulaPage.WaitUntilTextToBePresentInFormulaNameInputField();
     }
 
     [Then(@"opens the edit system formula page")]
@@ -70,12 +73,6 @@ namespace ecui_e2e.Steps.SystemLevelTables
       string currentUrl = _actionsHelper.GetUrl();
       Assert.Contains(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/formulas/formulastable/", currentUrl);
     }
-
-    //  [Given(@"the cost library admin clicked the \+Add button on the formula table page")]
-    // public void GivenTheCostLibraryAdminClickedTheAddButtonOnTheFormulaTablePage()
-    //  {
-    //    throw new PendingStepException();
-    //  }
 
     [When(@"the breadcrumb in the edit system formula page is clicked")]
     public void WhenTheBreadcrumbInTheEditSystemFormulaPageIsClicked()
@@ -95,7 +92,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
     public void GivenTheCostLibraryAdminHasAddedANewSystemFormula()
     {
       _formulasTablePage.ClickAddButton();
-      _editSystemFormulaPage.WaitUntilFormulaNameTextInputIsVisible();
+      _editSystemFormulaPage.WaitUntilTextToBePresentInFormulaNameInputField();
       _formulaName = _editSystemFormulaPage.GetFormulaName();
       _breadcrumbsPage.Click0thBreadcrumb();
       _formulasTablePage.WaitUntilFormulaNameIsVisible();
@@ -124,7 +121,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
     public void GivenTheCostLibraryAdminNavigatedToTheSystemFormulaPageToUpdate()
     {
       _formulasTablePage.ClickAddButton();
-      _editSystemFormulaPage.WaitUntilFormulaNameTextInputIsVisible();
+      _editSystemFormulaPage.WaitUntilTextToBePresentInFormulaNameInputField();
       _formulaName = _editSystemFormulaPage.GetFormulaName();
       _breadcrumbsPage.Click0thBreadcrumb();
       _formulasTablePage.WaitUntilFormulaNameIsVisible();
@@ -149,11 +146,11 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _variablesCardPage.EditVariableName(variableInfo.variableName);
       _variablesCardPage.AddANote(_randomGeneratorHelper.RandomString(4));
       _variablesCardPage.ClickUnitSettingsTab();
-      _unitsComboBoxPage.SelectAUnit(0, variableInfo.unit);
+      _variablesCardPage.SelectAUnit(variableInfo.unit);
       _variablesCardPage.EnterMinimumValue(variableInfo.minimum);
       _variablesCardPage.EnterInitialValue(variableInfo.initial);
       _variablesCardPage.EnterMaximumValue(variableInfo.maximum);
-      Thread.Sleep(4000);
+
     }
 
     [Given(@"the following formula information were entered in the formula card")]
@@ -162,14 +159,55 @@ namespace ecui_e2e.Steps.SystemLevelTables
       var formulaInfo = table.CreateInstance<(string unit, string variableName)>();
       _formulaCardPage.SelectAFormulaUnit(formulaInfo.unit);
       _formulaCardPage.AddAFormulaDefinition(formulaInfo.variableName);
-      Thread.Sleep(4000);
     }
 
     [Then(@"the formula must be saved with the changes made")]
     public void ThenTheFormulaMustBeSavedWithTheChangesMade()
     {
-      
+      _editSystemFormulaPage.WaitUntilTextToBePresentInFormulaNameInputField();
+      GetFormulaHelper();
+      Assert.Equal(_formula, _formulaExpected);
     }
+    public void GetFormulaHelper()
+    {
+      _formulaExpected.FormulaName = _editSystemFormulaPage.GetFormulaName();
+      variableRowInfo = _variablesCardPage.GetVariableRowValues();
+      _formulaExpected.VariableName = variableRowInfo[0];
+      _formulaExpected.Unit = variableRowInfo[1];
+      _formulaExpected.Minimum = Convert.ToDouble(variableRowInfo[2]);
+      _formulaExpected.InitialValue = Convert.ToDouble(variableRowInfo[3]);
+      _formulaExpected.Maximum = Convert.ToDouble(variableRowInfo[4]);
+      _formulaExpected.FormulaUnit = _formulaCardPage.GetFormulaUnit();
+      _formulaExpected.FormulaDefinition = _formulaCardPage.GetFormulaDefinition();
+    }
+
+    [Given(@"clicked the variable more button")]
+    public void GivenClickedTheVariableMoreButton()
+    {
+      _variablesCardPage.ClickMoreButtonByIndex(0);
+    }
+
+    [Given(@"selected the delete option from the variable more menu")]
+    public void GivenSelectedTheDeleteOptionFromTheVariableMoreMenu()
+    {
+      _variablesCardPage.ClickMoreDeleteByIndex(0);
+    }
+
+    [Given(@"clicking the delete button after typing delete into the type delete text input field should delete the variable")]
+    public void GivenClickingTheDeleteButtonAfterTypingDeleteIntoTheTypeDeleteTextInputFieldShouldDeleteTheVariable()
+    {
+      _variablesCardPage.DeleteAUsedVariable();
+    }
+
+    [Then(@"""([^""]*)"" this error should be mentioned in the formula definition")]
+    public void ThenThisErrorShouldBeMentionedInTheFormulaDefinition(string notification)
+    {
+      _formulaCardPage.WaitUntilFormulaDefinitionError();
+      Assert.Equal(notification, _formulaCardPage.GetFormulaDefinitionError());
+    }
+
 
   }
 }
+
+
