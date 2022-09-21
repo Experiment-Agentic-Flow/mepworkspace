@@ -14,12 +14,13 @@
   padding: 10px 16px;
 }
 
-::ng-deep.dx-searchbox {
+:host ::ng-deep.dx-searchbox {
   .dx-icon-search {
     right: 0px;
   }
 
   .dx-placeholder:before {
+    font-style: italic;
     padding-left: 12px;
   }
 
@@ -32,16 +33,16 @@
   }
 }
 
-::ng-deep.dx-searchbox:not(.dx-texteditor-empty) div.dx-icon-search {
+:host ::ng-deep.dx-searchbox:not(.dx-texteditor-empty) div.dx-icon-search {
   display: none;
 }
 
-::ng-deep.dx-toolbar-items-container {
+:host ::ng-deep.dx-toolbar-items-container {
   display: flex;
   align-items: center;
 }
 
-::ng-deep.dx-toolbar .dx-toolbar-after {
+:host ::ng-deep.dx-toolbar .dx-toolbar-after {
   display: flex;
   align-items: center;
   justify-content: left;
@@ -49,6 +50,6 @@
   padding: 0 6px !important;
 }
 
-::ng-deep.dx-datagrid-search-panel {
+:host ::ng-deep.dx-datagrid-search-panel {
   margin: 0;
 }
