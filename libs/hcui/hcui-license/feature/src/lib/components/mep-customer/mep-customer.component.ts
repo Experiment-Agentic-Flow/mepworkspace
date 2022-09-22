@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { filter, first, takeWhile } from 'rxjs/operators';
 

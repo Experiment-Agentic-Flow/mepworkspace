@@ -10,8 +10,8 @@ import {
     SessionAcquired
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/mep-license/data-access';
-import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';

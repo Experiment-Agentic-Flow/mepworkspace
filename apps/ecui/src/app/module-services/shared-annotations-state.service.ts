@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade } from '@hcworkspace/ecui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
@@ -12,7 +12,7 @@ import { Count, SearchResult, SelectedMatch } from '@hcworkspace/shared/estimati
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
@@ -58,6 +58,7 @@ export class SharedAnnotationStateService extends StateService {
   selectedSearchId$: Observable<string>;
   activeDrawingSearches$: Observable<SearchResult[]>;
   isCountedUpdated$: Observable<boolean>;
+  showFlyoutForCurrentRun$ = of(false);
 
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
