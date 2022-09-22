@@ -2,7 +2,8 @@
   <div class="order-details">
     <div fxLayout="row" fxLayoutAlign="space-between center" class="order-details-header-container">
       <h3 id="order-details-header">{{ t('orderDetails') }}</h3>
-      <ng-select  *ngIf="!order.isDigital else showStatusAsLabel"
+      <ng-select
+        *ngIf="!order.isDigital else showStatusAsLabel"
         id="orderStatus"
         class="order-status-select"
         [items]="orderStatuses"
@@ -55,6 +56,7 @@
       <div *ngIf="!order.isDigital">
         <div fxLayout="row" fxLayoutGap="10px">
           <dx-check-box
+            [attr.data-test-checkbox]="'email-order-to-supplier'"
             id="email-order-to-supplier-checkbox"
             name="isEmailToSupplier"
             formControlName="isEmailToSupplier"
@@ -64,82 +66,99 @@
           <div id="email-order-to-supplier-text">{{ t('emailOrderToSupplier') }}</div>
         </div>
 
-      <div class="contacts-selector">
-        <label class="theme-input-label"  [class.theme-input-required-asterisk]="orderForm.get('isEmailToSupplier').value">
-          {{ t('contactEmail') }}
-        </label>
-        
-        <mep-contact-select
-          class="contact-select"
-          [contacts$]="orderContacts$"
-          [allowMultipleSelection]="true"
-          placeholder="{{ t('contactEmailPlaceholder') }}"
-          [selectedContacts]="orderContacts$ | async"
-          (selectedContactsChange)="onSelectedContactsChange($event)"
-          [hideDropdown]="true"
-          [isRequired]="orderForm.get('isEmailToSupplier').value"
-        ></mep-contact-select>
+        <div class="contacts-selector">
+          <label
+            class="theme-input-label"
+            data-test-label="contact-email"
+            [class.theme-input-required-asterisk]="orderForm.get('isEmailToSupplier').value"
+          >
+            {{ t('contactEmail') }}
+          </label>
+
+          <mep-contact-select
+            class="contact-select"
+            [contacts$]="orderContacts$"
+            [allowMultipleSelection]="true"
+            placeholder="{{ t('contactEmailPlaceholder') }}"
+            [selectedContacts]="orderContacts$ | async"
+            (selectedContactsChange)="onSelectedContactsChange($event)"
+            [hideDropdown]="true"
+            [isRequired]="orderForm.get('isEmailToSupplier').value"
+          ></mep-contact-select>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="delivery-details" fxLayout="column" fxLayoutGap="13px">
-    <h3 id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
-    <div>
-      <label class="theme-input-label" [class.theme-input-required-asterisk]="order.isDigital || orderForm.get('isEmailToSupplier').value">
-        {{ t('requiredDate') }}
-      </label>
-      <dx-date-box
-        id="requiredDate"
-        type="date"
-        name="requiredByDate"
-        formControlName="requiredByDate"
-        placeholder="{{ t('datePlaceholder') }}"
-        [useMaskBehavior]="true"
-        displayFormat="{{ t('dateDisplayFormat') }}"
-        pickerType="calendar"
-        applyValueMode="useButtons"
-        cancelButtonText="{{ t('cancel') }}"
-        [showClearButton]="true"
-      >
-      </dx-date-box>
-
-      <label *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted" class="t-input-error-message">
-        {{ t('requiredByDateWarning') }}
-      </label>
-
-    </div>
-
-    <div>
-      <label class="theme-input-label"  [class.theme-input-required-asterisk]="order.isDigital || orderForm.get('isEmailToSupplier').value">
-        {{ t('shippingAddress') }}
-      </label>
-      <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" />
-      <label *ngIf="orderForm.get('shippingAddress').errors?.required && isSubmitted" class="t-input-error-message">
-        {{ t('shippingAddressWarning') }}
-      </label>
-    </div>
-
-    <div>
-      <label class="theme-input-label">{{ t('billingAddress') }}</label>
-      <div class="order-field-value">{{ order.billingAddress }}</div>
-    </div>
-
-    <div>
-      <div fxLayoutAlign="space-between center">
-        <label class="theme-input-label">{{ t('internalNotes') }}</label>
-        <label class="theme-input-label">
-          {{ orderForm.get('internalNotes').value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
+    <div class="delivery-details" fxLayout="column" fxLayoutGap="13px">
+      <h3 id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
+      <div>
+        <label
+          class="theme-input-label"
+          data-test-label="required-date"
+          [class.theme-input-required-asterisk]="order.isDigital || orderForm.get('isEmailToSupplier').value"
         >
+          {{ t('requiredDate') }}
+        </label>
+        <dx-date-box
+          id="requiredDate"
+          type="date"
+          name="requiredByDate"
+          formControlName="requiredByDate"
+          placeholder="{{ t('datePlaceholder') }}"
+          [useMaskBehavior]="true"
+          displayFormat="{{ t('dateDisplayFormat') }}"
+          pickerType="calendar"
+          applyValueMode="useButtons"
+          cancelButtonText="{{ t('cancel') }}"
+          [showClearButton]="true"
+        >
+        </dx-date-box>
+
+        <label *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted" class="t-input-error-message"
+          data-test-error="required-date">
+          {{ t('requiredByDateWarning') }}
+        </label>
       </div>
 
-      <textarea
-        id="internal-notes"
-        class="theme-input"
-        name="internalNotes"
-        formControlName="internalNotes"
-        maxlength="500"
-      ></textarea>
+      <div>
+        <label
+          class="theme-input-label"
+          [class.theme-input-required-asterisk]="order.isDigital || orderForm.get('isEmailToSupplier').value"
+          data-test-label="shipping-address"
+        >
+          {{ t('shippingAddress') }}
+        </label>
+        <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" />
+        <label
+          *ngIf="orderForm.get('shippingAddress').errors?.required && isSubmitted"
+          class="t-input-error-message"
+          data-test-error="shipping-address"
+        >
+          {{ t('shippingAddressWarning') }}
+        </label>
+      </div>
+
+      <div>
+        <label class="theme-input-label">{{ t('billingAddress') }}</label>
+        <div class="order-field-value">{{ order.billingAddress }}</div>
+      </div>
+
+      <div>
+        <div fxLayoutAlign="space-between center">
+          <label class="theme-input-label">{{ t('internalNotes') }}</label>
+          <label class="theme-input-label">
+            {{ orderForm.get('internalNotes').value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
+          >
+        </div>
+
+        <textarea
+          id="internal-notes"
+          class="theme-input"
+          name="internalNotes"
+          formControlName="internalNotes"
+          maxlength="500"
+        ></textarea>
+      </div>
     </div>
   </div>
 </div>

@@ -100,9 +100,8 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
-    if(e.value) {
-      this.isSubmitted = false;
-    }
+    this.isSubmitted = false;
+    
     this.emailToSupplierCheckChanged.emit(e.value);
     this.validate();
   }
