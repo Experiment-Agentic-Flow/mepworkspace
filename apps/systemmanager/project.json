@@ -5,7 +5,6 @@
       "style": "scss"
     }
   },
-  "root": "apps/systemmanager",
   "sourceRoot": "apps/systemmanager/src",
   "prefix": "hcworkspace",
   "targets": {
