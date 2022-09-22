@@ -5,10 +5,10 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
-using Shouldly;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
 {
@@ -81,17 +81,17 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0).ShouldBe(autoCountOriginalRotationPropertiesImperial.primaryAutoCountSearchName);
-          _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0).ShouldBe(autoCountOriginalRotationPropertiesImperial.primaryAutoCountSearchCount);
+          Assert.Equal(autoCountOriginalRotationPropertiesImperial.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountOriginalRotationPropertiesImperial.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
           break;
 
         case "Metric (centimeters, meters)":
-          _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0).ShouldBe(autoCountOriginalRotationPropertiesMetric.primaryAutoCountSearchName);
-          _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0).ShouldBe(autoCountOriginalRotationPropertiesMetric.primaryAutoCountSearchCount);
+          Assert.Equal(autoCountOriginalRotationPropertiesMetric.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountOriginalRotationPropertiesMetric.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
           break;
 
         default:
-          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -124,17 +124,17 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0).ShouldBe(autoCountNinetyRotationPropertiesImperial.primaryAutoCountSearchName);
-          _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0).ShouldBe(autoCountNinetyRotationPropertiesImperial.primaryAutoCountSearchCount);
+          Assert.Equal(autoCountNinetyRotationPropertiesImperial.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountNinetyRotationPropertiesImperial.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
           break;
 
         case "Metric (centimeters, meters)":
-          _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0).ShouldBe(autoCountNinetyRotationPropertiesMetric.primaryAutoCountSearchName);
-          _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0).ShouldBe(autoCountNinetyRotationPropertiesMetric.primaryAutoCountSearchCount);
+          Assert.Equal(autoCountNinetyRotationPropertiesMetric.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountNinetyRotationPropertiesMetric.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
           break;
 
         default:
-          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }
@@ -167,17 +167,17 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.PrimaryAutoCount
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0).ShouldBe(autoCountCustomRotationPropertiesImperial.primaryAutoCountSearchName);
-          _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0).ShouldBe(autoCountCustomRotationPropertiesImperial.primaryAutoCountSearchCount);
+          Assert.Equal(autoCountCustomRotationPropertiesImperial.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountCustomRotationPropertiesImperial.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
           break;
 
         case "Metric (centimeters, meters)":
-          _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0).ShouldBe(autoCountCustomRotationPropertiesMetric.primaryAutoCountSearchName);
-          _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0).ShouldBe(autoCountCustomRotationPropertiesMetric.primaryAutoCountSearchCount);
+          Assert.Equal(autoCountCustomRotationPropertiesMetric.primaryAutoCountSearchName, _graphicalTakeoffAutoCountPage.ReturnTextAutoCountSearchName(0));
+          Assert.Equal(autoCountCustomRotationPropertiesMetric.primaryAutoCountSearchCount, _graphicalTakeoffAutoCountPage.ReturTextAutoCountSearchCount(0));
           break;
 
         default:
-          "invalidUoM".ShouldBe("Imperial or Metric UnitOfMeasure");
+          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
           break;
       }
     }

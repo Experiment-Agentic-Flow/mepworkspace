@@ -3,7 +3,7 @@ import { StateService } from '@hcworkspace/sxui/orders/feature';
 import { Injectable } from '@angular/core';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map } from 'rxjs/operators';
 
 @Injectable({

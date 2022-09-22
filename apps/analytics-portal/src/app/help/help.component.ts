@@ -170,7 +170,8 @@ export class HelpComponent implements OnInit, OnDestroy{
 
   public dataSharingSubmitted(preference: boolean) {
     this.stateService.setDataSharingAccepted(preference);
-    this.bsModalRef.hide();
+    // this.bsModalRef.hide();
+    this.modalService.hide(this.bsModalRef);
   }
 
   public openModalProfile(): void {
