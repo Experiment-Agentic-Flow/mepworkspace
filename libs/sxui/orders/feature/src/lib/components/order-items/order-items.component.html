@@ -4,18 +4,32 @@
     <div class="action-item" style="margin-bottom: 24px" #sendToERPButton>
       <button
         *ngIf="isSendToERPEnabled$ | async"
+        (click)="syncOrder()"
         id="btnSyncToERP"
         class="theme-button-outline action-item"
         [disabled]="!syncToERPButtonEnabled"
       >
         {{ t('sendToERP') }}
       </button>
-      <dx-tooltip [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <dx-tooltip *ngIf="!isSendToERPEnabled$" [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
         <p>
           {{ t('sendToERP') }}
         </p>
       </dx-tooltip>
     </div>
+  </div>
+
+  <div class="sync-order-container">
+    <mep-chip
+    *ngIf="syncCompleted"
+    text="{{ t('syncCompleted') }}"
+    [backgroundColor]="'#FFFFFF'"
+    [color]="'#006638'"
+    [borderColor]="'#1E8A44'"
+    [showClearButton]="false"
+    ></mep-chip>
+
+    <p>{{ syncDateTime }}</p>
   </div>
 
   <div id="order-items-grid-container" class="mep-grid mep-grid-compact">

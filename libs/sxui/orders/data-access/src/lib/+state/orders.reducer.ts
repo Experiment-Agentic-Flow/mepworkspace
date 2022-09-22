@@ -8,6 +8,7 @@ import * as OrdersActions from './orders.actions';
 export const ORDERS_FEATURE_KEY = 'orders';
 
 export interface OrdersState {
+  orderId: string;
   orderIds: string[];
   order: OrderViewModel;
   orders: OrderViewModel[];
@@ -20,6 +21,7 @@ export interface OrdersPartialState {
 }
 
 export const initialState: OrdersState = {
+  orderId: '',
   orderIds: [],
   order: undefined,
   orders: [],
@@ -31,6 +33,8 @@ const ordersReducer = createReducer(
   initialState,
   on(OrdersActions.createOrders, (state) => ({ ...state, orderIds: [] })),
   on(OrdersActions.createOrdersSuccess, (state, { orderIds: orderIds }) => ({ ...state, orderIds: orderIds })),
+  on(OrdersActions.syncOrder, (state) => ({ ...state, orderId: '' })),
+  on(OrdersActions.syncOrderSuccess, (state, { orderId: orderId }) => ({ ...state, orderId: orderId})),
   on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
     ...state,
     orderIds: [...state.orderIds.filter((orderId) => orderId !== id)],

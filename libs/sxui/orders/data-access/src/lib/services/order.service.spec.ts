@@ -1,11 +1,22 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
+  Billing,
+  CivicAddress,
+  Cost,
+  CreatedBy,
   CreateOrdersRequest,
+  CrossReference,
+  Delivery,
+  Distributor,
   MantaEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
+  Pricing,
+  PurchaseOrderItem,
+  SyncOrderRequest,
+  WorkBreakDown,
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
@@ -69,6 +80,90 @@ describe('OrderService', () => {
     },
   ] as OrderLineViewModel[];
 
+  const mockSyncOrderRequest = {
+    number: '1',
+    orderDate: '2022-01-01',
+    orderStatus: 'Draft',
+    glCode: '1515',
+    cost: {
+      subtotal: 10,
+      shipping: 0,
+      handling: 0,
+      tax: 0,
+      total: 10,
+      currency: "USD"
+    } as Cost,
+    createdBy: {
+      userId: '1234',
+      name: "name",
+      email: "test@gail.com"
+    } as CreatedBy,
+    project: {
+      projectId: '1',
+      name: 'TestProject',
+      number: '10'
+    },
+    distributor: {
+      distributorId: '5',
+      name: 'distributorName',
+      contactName: 'testContact',
+      contactEmail: 'test@gmail.com',
+      projectId: '1',
+      invoiceNumber: '2'
+    } as Distributor,
+    billing: {
+      paymentTerms: 'paymentTest',
+      billTo: {
+        address1: 'adr1',
+        address2: 'adr2',
+        city: 'city',
+        stateProvince: 'state',
+        postalCode: 'postalCode',
+        country: 'country'
+      } as CivicAddress
+    } as Billing,
+    delivery: {
+      method: 'method',
+      shipTo: {
+        address1: 'adr1',
+        address2: 'adr2',
+        city: 'city',
+        stateProvince: 'state',
+        postalCode: 'postalCode',
+        country: 'country'
+      } as CivicAddress,
+      dueDate: '2022-01-02',
+      specialInstructions: 'specialInstruction'
+    } as Delivery,
+    items: [
+      {
+        componentName: 'componentName',
+        productName: 'productName',
+        productType: 'productType',
+        manufacturerName: 'manufacturerName',
+        quantity: 1,
+        totalCost: 10,
+        pricing: {
+          currency: 'USD',
+          unitPrice: 1,
+          uom: 'M',
+          uomQuantity: 1,
+          uomType: '1'
+        } as Pricing,
+        references: [
+          {
+            source: 'sourceTest',
+            identifier: 'identifierTest'
+          }
+        ] as CrossReference[],
+        workBreakDown: {
+          costCode: 'costCodeTest',
+          phase: 'phaseTest'
+        } as WorkBreakDown
+      }
+    ] as PurchaseOrderItem[]
+  } as SyncOrderRequest
+
   beforeEach(() => {
     const config: OrdersDataAccessConfig = <any>{};
 
@@ -116,6 +211,28 @@ describe('OrderService', () => {
         projectName: 'project-name-1',
         items: [{ bomLineId: '1' }],
       } as CreateOrdersRequest);
+    });
+  });
+
+  describe('syncOrder', () => {
+    it('should sync order', () => {
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.contractorIntegrationURI = 'http://contractorintegrationuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(OrderService);
+
+      const results = [];
+      subject.syncOrder(mockSyncOrderRequest).subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne('http://contractorintegrationuri/purchaseOrders');
+      request.flush('1');
+
+      expect(results[0]).toEqual('1');
+
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.url).toEqual('http://contractorintegrationuri/purchaseOrders');
+      expect(request.request.body).toEqual(mockSyncOrderRequest);
     });
   });
 

@@ -30,6 +30,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://dev-services.trimbleplatform.ninja/procurementorder',
+  contractorIntegrationURI: 'https://dev-topaz.mepdevelopment.net/contractor-integration',
   //procurementOrderURI: 'http://localhost:52104/procurementorder',
   productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
   production: false,

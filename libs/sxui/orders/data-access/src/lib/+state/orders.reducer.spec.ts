@@ -3,7 +3,9 @@ import {
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
+  SyncOrderRequest,
 } from '@hcworkspace/sxui/orders/model';
+import { isEmptyObject } from 'jquery';
 import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
 
@@ -85,6 +87,24 @@ describe('Orders Reducer', () => {
       const result = reducer(initialState, action);
 
       expect(result.orderIds).toEqual(['1', '2']);
+    });
+  });
+
+  describe('Sync Order', () => {
+    it('should clear orderId when sync order', () => {
+      const action = OrdersActions.syncOrder({ syncOrderRequest: <SyncOrderRequest>{} });
+
+      const result = reducer({ orderId: '1' } as OrdersState, action);
+
+      expect(result.orderId).toEqual('');
+    });
+
+    it('should assign orderId when sync order got success', () => {
+      const action = OrdersActions.syncOrderSuccess({ orderId: '1' });
+
+      const result = reducer(initialState, action);
+
+      expect(result.orderId).toEqual('1');
     });
   });
 

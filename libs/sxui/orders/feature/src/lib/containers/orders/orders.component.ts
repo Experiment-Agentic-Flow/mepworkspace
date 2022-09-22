@@ -32,7 +32,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
-  private order: OrderViewModel;
+  public order: OrderViewModel;
 
   orderStatusIsOrdered: boolean;
   breadCrumbs: Breadcrumb[];
@@ -371,7 +371,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private checkOrderStatus(order: OrderViewModel) {
     this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
   }
-  
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }

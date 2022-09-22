@@ -10,11 +10,22 @@ import { OrdersFacade } from './orders.facade';
 import { OrdersPartialState, initialState } from './orders.reducer';
 
 import {
+  Billing,
+  CivicAddress,
+  Cost,
+  CreatedBy,
   CreateOrdersRequest,
+  CrossReference,
+  Delivery,
+  Distributor,
   MantaEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
+  Pricing,
+  PurchaseOrderItem,
+  SyncOrderRequest,
+  WorkBreakDown,
 } from '@hcworkspace/sxui/orders/model';
 
 describe('OrdersFacade', () => {
@@ -78,6 +89,90 @@ describe('OrdersFacade', () => {
       uom: 1,
     },
   ] as OrderLineViewModel[];
+
+  const mockSyncOrderRequest = {
+    number: '1',
+    orderDate: '2022-01-01',
+    orderStatus: 'Draft',
+    glCode: '1515',
+    cost: {
+      subtotal: 10,
+      shipping: 0,
+      handling: 0,
+      tax: 0,
+      total: 10,
+      currency: "USD"
+    } as Cost,
+    createdBy: {
+      userId: '1234',
+      name: "name",
+      email: "test@gail.com"
+    } as CreatedBy,
+    project: {
+      projectId: '1',
+      name: 'TestProject',
+      number: '10'
+    },
+    distributor: {
+      distributorId: '5',
+      name: 'distributorName',
+      contactName: 'testContact',
+      contactEmail: 'test@gmail.com',
+      projectId: '1',
+      invoiceNumber: '2'
+    } as Distributor,
+    billing: {
+      paymentTerms: 'paymentTest',
+      billTo: {
+        address1: 'adr1',
+        address2: 'adr2',
+        city: 'city',
+        stateProvince: 'state',
+        postalCode: 'postalCode',
+        country: 'country'
+      } as CivicAddress
+    } as Billing,
+    delivery: {
+      method: 'method',
+      shipTo: {
+        address1: 'adr1',
+        address2: 'adr2',
+        city: 'city',
+        stateProvince: 'state',
+        postalCode: 'postalCode',
+        country: 'country'
+      } as CivicAddress,
+      dueDate: '2022-01-02',
+      specialInstructions: 'specialInstruction'
+    } as Delivery,
+    items: [
+      {
+        componentName: 'componentName',
+        productName: 'productName',
+        productType: 'productType',
+        manufacturerName: 'manufacturerName',
+        quantity: 1,
+        totalCost: 10,
+        pricing: {
+          currency: 'USD',
+          unitPrice: 1,
+          uom: 'M',
+          uomQuantity: 1,
+          uomType: '1'
+        } as Pricing,
+        references: [
+          {
+            source: 'sourceTest',
+            identifier: 'identifierTest'
+          }
+        ] as CrossReference[],
+        workBreakDown: {
+          costCode: 'costCodeTest',
+          phase: 'phaseTest'
+        } as WorkBreakDown
+      }
+    ] as PurchaseOrderItem[]
+  } as SyncOrderRequest
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -254,6 +349,22 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('syncOrder', () => {
+    it('should dispatch an action to sync order', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.syncOrder(mockSyncOrderRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.syncOrder({
+          syncOrderRequest: mockSyncOrderRequest
+        })
+      );
+    });
+  });
+
   describe('deleteOrder', () => {
     it('should dispatch an action to delete order', () => {
       const storeMock = TestBed.inject(Store);
@@ -287,6 +398,30 @@ describe('OrdersFacade', () => {
       actions$.next(OrdersActions.createOrdersFailure());
 
       expect(emits[0]).toEqual(OrdersActions.createOrdersFailure());
+    });
+  });
+
+  describe('isSyncOrderSuccess$', () => {
+    it('should capture sync order success action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSyncOrderSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(OrdersActions.syncOrderSuccess({ orderId: '1' }));
+
+      expect(emits[0]).toEqual(OrdersActions.syncOrderSuccess({ orderId: '1' }));
+    });
+  });
+
+  describe('isSyncOrderFailure$', () => {
+    it('should capture sync order failure action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSyncOrderFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(OrdersActions.syncOrderFailure());
+
+      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure());
     });
   });
 

@@ -1,5 +1,11 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { CreateOrdersRequest, MantaEmailRequestModel, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import {
+  CreateOrdersRequest,
+  MantaEmailRequestModel,
+  OrderLineViewModel,
+  OrderViewModel,
+  SyncOrderRequest
+} from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createOrders = createAction(
@@ -10,6 +16,15 @@ export const createOrders = createAction(
 export const createOrdersSuccess = createAction('[Orders] Create Orders Success', props<{ orderIds: string[] }>());
 
 export const createOrdersFailure = createAction('[Orders] Create Orders Failure');
+
+export const syncOrder = createAction(
+  '[Orders] Sync Order',
+  props<{ syncOrderRequest: SyncOrderRequest }>()
+);
+
+export const syncOrderSuccess = createAction('[Orders] Sync Order Success',  props<{ orderId: string }>());
+
+export const syncOrderFailure = createAction('[Orders] Sync Order Failure');
 
 export const deleteOrder = createAction('[Orders] Delete Order', props<{ id: string }>());
 
