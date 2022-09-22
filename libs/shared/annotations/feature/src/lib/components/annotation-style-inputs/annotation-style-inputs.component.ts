@@ -215,11 +215,11 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
   ngOnInit(): void {
     this.updateAnnotationStyleForm = new FormGroup({
-      pointSize: new FormControl({ value: 0 }, [Validators.required, Validators.min(1), Validators.max(200)]),
-      pointLabel: new FormControl({ value: '' }),
-      linePattern: new FormControl({ value: this.linePatterns[0].name }, [Validators.required]),
-      strokeWidth: new FormControl({ value: 0 }, [Validators.required, Validators.min(1), Validators.max(50)]),
-      transparency: new FormControl({ value: 0 }),
+      pointSize: new FormControl({ value: 0, disabled: false }, [Validators.required, Validators.min(1), Validators.max(200)]),
+      pointLabel: new FormControl({ value: '', disabled: false }),
+      linePattern: new FormControl({ value: this.linePatterns[0].name, disabled: false }, [Validators.required]),
+      strokeWidth: new FormControl({ value: 0, disabled: false }, [Validators.required, Validators.min(1), Validators.max(50)]),
+      transparency: new FormControl({ value: 0, disabled: false }),
     });
 
     this.selectedAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAnnotations) => {
