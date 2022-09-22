@@ -198,16 +198,16 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should NOT set dataSource without topazItems$', () => {
-      const assembliesFacadeStub = TestBed.inject(AssembliesFacade);      
+      const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
       assembliesFacadeStub.assemblyItems$ = of([
         { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItem,
       ]);
       assembliesFacadeStub.topazItems$ = of([]);
-    
+
       const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-                              
+
       expect(component.gridOptions.dataSource).toEqual([]);
     });
 

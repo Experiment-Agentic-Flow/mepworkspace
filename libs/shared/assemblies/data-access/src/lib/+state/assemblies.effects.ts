@@ -101,7 +101,7 @@ export class AssembliesEffects {
       concatMap((action) => {
         return this.stateService.getItemsDetails(action.topazIds).pipe(
           map((items) => {
-            const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemToTopazItem(item));            
+            const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemToTopazItem(item));
             return AssembliesActions.addTopazItem({ topazItem: topazItems[0] });
           }),
           catchError((error) => {
@@ -242,14 +242,15 @@ export class AssembliesEffects {
   );
 }
 
+//TODO: after discovery refactors, check if can use a common model
 function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
   const topazItem: TopazItem = {
     id: item.id,
-    itemDescription: item.longDescription, 
-    size: item.size, 
+    itemDescription: item.longDescription,
+    size: item.size,
     price: item.usPrice ?? 0,
-    labor: item.trimbleLabor ?? 0, 
-    priceLaborUnit: Number(item.pricePerUnit) || 1, 
+    labor: item.trimbleLabor ?? 0,
+    priceLaborUnit: Number(item.pricePerUnit) || 1,
   };
 
   return topazItem;

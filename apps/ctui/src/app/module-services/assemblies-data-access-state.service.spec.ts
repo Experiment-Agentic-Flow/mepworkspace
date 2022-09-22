@@ -30,7 +30,7 @@ describe('AssembliesDataAccessStateService', () => {
   });
 
   describe('getItemsDetails', () => {
-    it('should call getItemsDetails from DiscoverySearchService and get DiscoveryItems', () => {
+    it('should call getMultipleItemsDetails from DiscoverySearchService', () => {
       const subject = TestBed.inject(AssembliesDataAccessStateService);
       const itemIds = ['1', '2'];
       subject.getItemsDetails(itemIds);
