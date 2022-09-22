@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { OrdersStateService } from './orders-state.service';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('Service: OrdersStateService', () => {
   beforeEach(() => {
