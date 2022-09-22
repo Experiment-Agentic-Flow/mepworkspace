@@ -17,7 +17,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
-import { MantaEmailRequestModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderEmailRequestModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -84,6 +84,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.contractorContactDetails = sessionToken.email;
     });
 
+    this.ordersFacade.activeOrderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeOrderLines) => {
+      this.numberOfItems = activeOrderLines.length.toString();
+    });
+
     this.ordersFacade.order$
       .pipe(
         filter((order) => !!order),
@@ -97,10 +101,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
-      map((lines) => {
-        this.numberOfItems = lines.length.toString();
-        return lines.some((line) => line.quantity === 0);
-      })
+      map((lines) => lines.some((line) => line.quantity === 0))
     );
 
     this.saveOrder$
@@ -345,67 +346,123 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private sendOrder() {
     this.isBusy = true;
     const language = this.translocoService.getActiveLang();
-    const emailRequest: MantaEmailRequestModel = {
-      htmlContent: `
-      <body style="word-spacing: normal; background-color: #f0f0f0;">
-        <table style="width: 100%; padding-top: 40px;">
-          <tbody>
-            <tr>
-              <td>
-                <div style="background-color: #ffffff; margin: 0px auto; max-width: 600px;">
-                  <table>
-                    <tbody>
+    const emailRequest: OrderEmailRequestModel = {
+      htmlContent: `<!DOCTYPE html>
+      <html>
+          <head>
+              <style>
+                  body {
+                      margin: 0;
+                      padding: 0;
+                  }
+      
+                  table {
+                      width: 100%;
+                      margin: 0px auto;
+                  }
+      
+                  td {
+                      font-family: Arial, Helvetica, Calibri, sans-serif;
+                      font-size: 13px;
+                      line-height: 1.2;
+                      word-break: break-word;
+                  }
+      
+                  .email-wrapper {
+                      background-color: #f0f0f0;
+                      height: 100%;
+                  }
+      
+                  .email-container {
+                      margin-top: 40px;
+                      width: 590px;
+                      max-width: 100%;
+                      background-color: #fff;
+                  }
+      
+                  .email-content {
+                      text-align: left;
+                      padding: 20px 30px 20px 30px;
+                  }
+      
+                  .copyright-content {
+                      text-align: center;
+                      font-size: 12px;
+                      color: #555555;
+                      padding: 20px 30px 20px 30px;
+                  }
+      
+                  .copyright-content a {
+                      text-decoration: none;
+                      color: #236fa1;
+                  }
+              </style>
+          </head>
+      
+          <body>
+              <table class="email-wrapper">
+                  <tbody>
                       <tr>
-                        <td style="font-family: Arial, Helvetica, Calibri, sans-serif; font-size: 13px; line-height: 1.2; text-align: left; padding: 20px 30px 20px 30px; word-break: break-word;">
-                          ${this.translocoService.translate('orders.sendOrder.emailTemplate', {
-                            contractorName: this.contractorName,
-                            contractorContactDetails: this.contractorContactDetails,
-                            projectName: this.order.projectName,
-                            needByDate: new Date(this.order.requiredByDate).toLocaleDateString(language),
-                            numberOfItems: this.numberOfItems,
-                            purchaseOrderId: this.order.purchaseOrderNo,
-                          })}
-                        </td>
+                          <td>
+                              <table class="email-container" <tbody>
+                                  <tr>
+                                      <td>
+                                          <table>
+                                              <tbody>
+                                                  <tr>
+                                                      <td class="email-content">
+                                                          ${this.translocoService.translate(
+                                                            'orders.sendOrder.emailTemplate',
+                                                            {
+                                                              contractorName: this.contractorName,
+                                                              contractorContactDetails: this.contractorContactDetails,
+                                                              projectName: this.order.projectName,
+                                                              needByDate: new Date(
+                                                                this.order.requiredByDate
+                                                              ).toLocaleDateString(language),
+                                                              numberOfItems: this.numberOfItems,
+                                                              purchaseOrderId: this.order.purchaseOrderNo,
+                                                            }
+                                                          )}
+                                                      </td>
+                                                  </tr>
+                                              </tbody>
+                                          </table>
+                                      </td>
+                                  </tr>
+                              </table>
+                              <table>
+                                  <tbody>
+                                      <tr>
+                                          <td>
+                                              <table>
+                                                  <tbody>
+                                                      <tr>
+                                                          <td class="copyright-content">
+                                                              © 2022 Trimble Inc. All rights reserved |
+                                                              <a href="http://www.trimble.com/privacy" target="_blank">
+                                                                  <u><b>Privacy Policy</b></u>
+                                                              </a>
+                                                              |
+                                                              <a href="https://mep.trimble.com/en/legal" target="_blank">
+                                                                  <u><b>Terms and Conditions</b></u>
+                                                              </a>
+                                                              <br />
+                                                              Trimble MEP 10368 | Westmoor Dr, Westminster, CO 80021
+                                                          </td>
+                                                      </tr>
+                                                  </tbody>
+                                              </table>
+                                          </td>
+                                      </tr>
+                                  </tbody>
+                              </table>
+                          </td>
                       </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <table style="width: 100%;">
-          <tbody>
-            <tr>
-              <td>
-                <div style="margin: 0px auto; max-width: 600px; ">
-                  <table style="width: 100%">
-                    <tbody>
-                      <tr>
-                        <td style="font-family: Arial, Helvetica, Calibri, sans-serif; font-size: 13px; line-height: 1.2; text-align: center; padding: 20px 30px 20px 30px; word-break: break-word; color: #555555;">
-                          <span style="font-size: 12px">© 2022 Trimble Inc. All rights reserved |
-                            <a style="font-size:12px; text-decoration: none; color: #236fa1; "href="http://www.trimble.com/privacy" target="_blank" rel="noopener">
-                             <u><b>Privacy Policy</b></u>
-                            </a>
-                              |
-                          <span style="color: #236fa1">
-                            <a style="font-size:12px; text-decoration: none; color: #236fa1; "href="#" target="_blank" rel="noopener">
-                              <u><b>Terms and Conditions</b></u>
-                            </a>
-                          </span>
-                          <br>
-                          <span style="font-size: 12px">Trimble MEP 10368 | Westmoor Dr, Westminster, CO 80021
-                          </span>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </body>`,
+                  </tbody>
+              </table>
+          </body>
+      </html>`,
       subject: this.translocoService.translateObject('orders.sendOrder.emailSubject'),
       fromDetails: {
         fromAddress: this.ADDRESS,
@@ -414,7 +471,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         }),
       },
     };
-    
+
     this.ordersFacade.sendOrder(this.order, emailRequest);
 
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -448,7 +505,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private checkOrderStatus(order: OrderViewModel) {
     this.orderStatusIsOrdered = order.status === OrderStatusEnum.Ordered;
   }
-  
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
