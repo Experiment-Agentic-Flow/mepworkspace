@@ -7,3 +7,15 @@ export * from './lib/models/order-status-enum';
 export * from './lib/models/order-view.model';
 export * from './lib/models/send-order-request.model';
 export * from './lib/sxui-orders-model.module';
+export * from './lib/models/SyncOrder/billing.model';
+export * from './lib/models/SyncOrder/civic-address.model';
+export * from './lib/models/SyncOrder/cost.model';
+export * from './lib/models/SyncOrder/created-by.model';
+export * from './lib/models/SyncOrder/cross-reference.model';
+export * from './lib/models/SyncOrder/delivery.model';
+export * from './lib/models/SyncOrder/distributor.model';
+export * from './lib/models/SyncOrder/pricing.model';
+export * from './lib/models/SyncOrder/project.model';
+export * from './lib/models/SyncOrder/purchase-order-item.model';
+export * from './lib/models/SyncOrder/sync-order-request.model'
+export * from './lib/models/SyncOrder/work-break-down.model';

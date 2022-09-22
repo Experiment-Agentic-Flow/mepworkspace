@@ -67,7 +67,14 @@
       "continue": "Oui, supprimer",
       "cancel": "Annuler"
     },
-    "deleteSuccess": "L'article a bien été supprimé de la commande"
+    "deleteSuccess": "L'article a bien été supprimé de la commande",
+    "syncConfirmation": {
+      "title": "Sync to your ERP?",
+      "message": "Are you sure you want to sync to ERP? Once synced, you will no longer be able to make changes to this purchase order.",
+      "continue": "Yes, sync",
+      "cancel": "No, do not sync"
+    },
+    "dateTimeFormat": "dd/MM/yyyy hh:mm"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} de {{ordersCount}} commandes"

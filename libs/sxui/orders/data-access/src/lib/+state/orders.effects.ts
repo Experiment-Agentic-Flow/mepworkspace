@@ -26,6 +26,21 @@ export class OrdersEffects {
     )
   );
 
+  syncOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.syncOrder),
+      switchMap((action) => {
+        return this.orderService.syncOrder(action.syncOrderRequest).pipe(
+          map((orderId) => {
+            return OrdersActions.syncOrderSuccess({ orderId: orderId });
+          }),
+          catchError(() => {
+            return of(OrdersActions.syncOrderFailure());
+          })
+        );
+      })
+    ));
+
   createOrdersSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.createOrdersSuccess),

@@ -2,18 +2,29 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import { OrderService } from '../services/order.service';
 import { OrdersEffects } from './orders.effects';
 import * as OrdersActions from './orders.actions';
 import {
+  Billing,
+  CivicAddress,
+  Cost,
+  CreatedBy,
   CreateOrdersRequest,
+  CrossReference,
+  Delivery,
+  Distributor,
   MantaEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
+  Pricing,
+  PurchaseOrderItem,
+  SyncOrderRequest,
+  WorkBreakDown,
 } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
+import { OrderService } from '../services/order.service';
 
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -76,9 +87,94 @@ describe('OrdersEffects', () => {
     },
   ] as OrderLineViewModel[];
 
+  const mockSyncOrderRequest = {
+    number: '1',
+    orderDate: '2022-01-01',
+    orderStatus: 'Draft',
+    glCode: '1515',
+    cost: {
+      subtotal: 10,
+      shipping: 0,
+      handling: 0,
+      tax: 0,
+      total: 10,
+      currency: "USD"
+    } as Cost,
+    createdBy: {
+      userId: '1234',
+      name: "name",
+      email: "test@gail.com"
+    } as CreatedBy,
+    project: {
+      projectId: '1',
+      name: 'TestProject',
+      number: '10'
+    },
+    distributor: {
+      distributorId: '5',
+      name: 'distributorName',
+      contactName: 'testContact',
+      contactEmail: 'test@gmail.com',
+      projectId: '1',
+      invoiceNumber: '2'
+    } as Distributor,
+    billing: {
+      paymentTerms: 'paymentTest',
+      billTo: {
+        address1: 'adr1',
+        address2: 'adr2',
+        city: 'city',
+        stateProvince: 'state',
+        postalCode: 'postalCode',
+        country: 'country'
+      } as CivicAddress
+    } as Billing,
+    delivery: {
+      method: 'method',
+      shipTo: {
+        address1: 'adr1',
+        address2: 'adr2',
+        city: 'city',
+        stateProvince: 'state',
+        postalCode: 'postalCode',
+        country: 'country'
+      } as CivicAddress,
+      dueDate: '2022-01-02',
+      specialInstructions: 'specialInstruction'
+    } as Delivery,
+    items: [
+      {
+        componentName: 'componentName',
+        productName: 'productName',
+        productType: 'productType',
+        manufacturerName: 'manufacturerName',
+        quantity: 1,
+        totalCost: 10,
+        pricing: {
+          currency: 'USD',
+          unitPrice: 1,
+          uom: 'M',
+          uomQuantity: 1,
+          uomType: '1'
+        } as Pricing,
+        references: [
+          {
+            source: 'sourceTest',
+            identifier: 'identifierTest'
+          }
+        ] as CrossReference[],
+        workBreakDown: {
+          costCode: 'costCodeTest',
+          phase: 'phaseTest'
+        } as WorkBreakDown
+      }
+    ] as PurchaseOrderItem[]
+  } as SyncOrderRequest
+
   beforeEach(() => {
     const orderServiceStub = MockService(OrderService, {
       createOrders: () => EMPTY,
+      syncOrder: () => EMPTY,
       getOrderById: () => EMPTY,
       getOrders: () => EMPTY,
       getOrderLinesByOrderId: () => EMPTY,
@@ -203,6 +299,41 @@ describe('OrdersEffects', () => {
       actions$.next(OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrder({ id: '1' }));
+    });
+  });
+
+  describe('syncOrder$', () => {
+    it('should return an action when sync order got success', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'syncOrder').and.returnValue(of('1'));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.syncOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.syncOrder({
+          syncOrderRequest: mockSyncOrderRequest
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.syncOrderSuccess({ orderId: '1' }));
+      expect(orderService.syncOrder).toHaveBeenCalledWith(mockSyncOrderRequest);
+    });
+
+    it('should return an action when sync order got failure', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'syncOrder').and.returnValue(throwError('error'));
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.syncOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.syncOrder({
+          syncOrderRequest: mockSyncOrderRequest
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure());
     });
   });
 
