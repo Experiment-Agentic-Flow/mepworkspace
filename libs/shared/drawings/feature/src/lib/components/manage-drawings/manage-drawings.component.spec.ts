@@ -12,7 +12,7 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
 
 describe('ManageDrawingComponent', () => {
   @Directive({ selector: '[mepSpinner]' })
-  class BusyStubDirective {
+  class MepSpinnerDirectiveStub {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;
   }
@@ -34,7 +34,7 @@ describe('ManageDrawingComponent', () => {
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
         ManageDrawingsComponent,
-        BusyStubDirective
+        MepSpinnerDirectiveStub
       ]
     })
       .compileComponents();

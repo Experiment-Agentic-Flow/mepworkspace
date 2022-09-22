@@ -23,7 +23,7 @@ import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 
 @Directive({ selector: '[mepSpinner]' })
-class BusyStubDirective {
+class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
 }
@@ -116,7 +116,7 @@ describe('Priced items component', () => {
           LocaleFormatterPipeStub,
           MepGroupingTestDoubleComponent,
           PriceUpdateTestDoubleComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
           MockComponent(SendQuoteComponent),
           MockDirective(FeatureToggleDirective),
         ],
