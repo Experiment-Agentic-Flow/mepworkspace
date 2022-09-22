@@ -218,6 +218,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
           this.syncDateTime = formatDate(this.order.syncDateTime, this.translocoService.translate(`${this.translationBaseSelector}.dateTimeFormat`), this.locale)
 
           this.ordersFacade.saveOrder(this.order);
+          this.ordersFacade.orderSelected(this.order.id);
         });
 
         this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
