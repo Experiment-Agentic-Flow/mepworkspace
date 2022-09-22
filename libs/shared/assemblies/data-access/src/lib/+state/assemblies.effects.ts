@@ -12,7 +12,7 @@ import { AssembliesFacade } from './assemblies.facade';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '../application-services/state.service';
 import { TopazItem } from '@hcworkspace/shared/assemblies/model';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable()
 export class AssembliesEffects {
@@ -242,14 +242,14 @@ export class AssembliesEffects {
   );
 }
 
-function mapDiscoveryItemToTopazItem(item: DiscoveryItem): TopazItem {
+function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
   const topazItem: TopazItem = {
     id: item.id,
-    itemDescription: item.itemDescription, //longDescription
-    size: item.size, //size
-    price: item.unitPrice ?? 0, //unitPrice
-    labor: item.laborHours ?? 0, //trimbleLabor
-    priceLaborUnit: item.priceLaborUnit || 1, //pricePerUnit and convert
+    itemDescription: item.longDescription, 
+    size: item.size, 
+    price: item.usPrice ?? 0,
+    labor: item.trimbleLabor ?? 0, 
+    priceLaborUnit: Number(item.pricePerUnit) || 1, 
   };
 
   return topazItem;
