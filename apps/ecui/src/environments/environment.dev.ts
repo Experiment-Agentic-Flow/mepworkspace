@@ -114,7 +114,6 @@ export const environment = {
     filters: false,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: true,

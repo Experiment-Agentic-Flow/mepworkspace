@@ -44,7 +44,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
-  enableInsertPoint$: Observable<boolean>;
   enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   showSegmentLength$: Observable<boolean>;
@@ -75,9 +74,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
-    );
-    this.enableInsertPoint$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_InsertPoint || environmentFeatures.insertPoint)
     );
     this.enableDrawingCompare$ = of(false);
     this.enableDimensionTool$ = featureFlagData$.pipe(
