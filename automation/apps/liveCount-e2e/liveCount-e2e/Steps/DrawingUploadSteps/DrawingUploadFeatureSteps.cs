@@ -4,8 +4,8 @@ using MEP.automation.drawingUpload.Pages;
 using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Helper;
 using TechTalk.SpecFlow;
-using Shouldly;
 using System;
+using Xunit;
 
 namespace liveCount_e2e.Steps.DrawingUploadSteps
 {
@@ -49,7 +49,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     [Then(@"the named (.*) populates the drawings list")]
     public void ThenTheNamedPopulatesTheDrawingsList(string drawing)
     {
-      _drawingsPage.ReturnTextDrawingName(0).ShouldBe(drawing);
+      Assert.Equal(drawing, _drawingsPage.ReturnTextDrawingName(0));
     }
 
     [Then(@"the uploaded date is defined")]
@@ -57,14 +57,14 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     {
       DateTime date = DateTime.Now;
       string uploadedDate = date.ToString("MM/dd/yyyy");
-      _drawingsPage.ReturnTextUploadedDate(0).ShouldBe(uploadedDate);
+      Assert.Equal(uploadedDate, _drawingsPage.ReturnTextUploadedDate(0));
     }
 
     [Then(@"the named drawings populate the drawings list")]
     public void ThenTheNamedDrawingsPopulateTheDrawingsList()
     {
       string[] ExpectedDrawingNames = { "4Page Page 1", "4Page Page 2", "4Page Page 3", "4Page Page 4" };
-      _drawingsHelper.ReturnTextActualDrawingNames().ShouldBe(ExpectedDrawingNames);
+      Assert.Equal(ExpectedDrawingNames, _drawingsHelper.ReturnTextActualDrawingNames());
     }
 
     [Then(@"the uploaded date is defined for each drawing")]
@@ -73,7 +73,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       DateTime date = DateTime.Now;
       string uploadedDate = date.ToString("MM/dd/yyyy");
       string[] ExpectedUploadedDate = { uploadedDate, uploadedDate, uploadedDate, uploadedDate };
-      _drawingsHelper.ReturnTextActualUploadedDate().ShouldBe(ExpectedUploadedDate);
+      Assert.Equal(ExpectedUploadedDate, _drawingsHelper.ReturnTextActualUploadedDate());
     }
   }
 }

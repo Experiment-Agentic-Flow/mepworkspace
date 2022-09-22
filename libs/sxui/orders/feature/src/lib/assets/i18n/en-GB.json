@@ -21,7 +21,9 @@
     "buttonLabel": "Send Order",
     "enabledButtonTooltip": "Send Order",
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Email order to supplier\" needs to be set to send an order",
-    "disabledButtonTooltipNeedValidOrderDetails": "Valid order details must be entered to send an order"
+    "disabledButtonTooltipNeedValidOrderDetails": "Valid order details must be entered to send an order",
+    "sendOrderSuccess": "Order successfully emailed and details saved",
+    "sendOrderFailure": "Failed to send the order email"
   },
   "returnToBOM": "Return to BOM",
   "ordering": "Ordering",
@@ -46,6 +48,7 @@
   },
   "orderItems": {
     "title": "Items in Order",
+    "sendToERP": "Sync to ERP",
     "itemDescription": "Item Description",
     "size": "Size",
     "price": "Price",
@@ -96,5 +99,6 @@
     "ok": "OK"
   },
   "requiredByDateWarning": "A Required By Date must be entered",
-  "shippingAddressWarning": "A shipping address must be entered"
+  "shippingAddressWarning": "A shipping address must be entered",
+  "search": "Search"
 }

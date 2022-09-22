@@ -1,11 +1,11 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { AssembliesConfig, AssembliesFacade, AssemblyBuilderService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesConfig, AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
@@ -15,14 +15,9 @@ import { FolderTreeComponent } from './folder-tree.component';
 describe('FolderTreeComponent', () => {
   let component: FolderTreeComponent;
   let fixture: ComponentFixture<FolderTreeComponent>;
-  let assemblyBuilderService: AssemblyBuilderService;
   let assembliesFacade: AssembliesFacade;
 
   beforeEach(() => {
-    assemblyBuilderService = MockService(AssemblyBuilderService);
-    spyOnAllFunctions(assemblyBuilderService);
-    assemblyBuilderService.restoreFolderTreeSelection$ = new Subject<boolean>();
-
     const config: AssembliesConfig = <any>{};
 
     assembliesFacade = MockService(AssembliesFacade);
@@ -48,11 +43,7 @@ describe('FolderTreeComponent', () => {
           provide: TRANSLOCO_CONFIG,
           useValue: { missingHandler: { logMissingKey: false } },
         },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
-        {
-          provide: AssemblyBuilderService,
-          useValue: assemblyBuilderService,
-        },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() { } }) }
       ],
     }).compileComponents();
   });
@@ -69,7 +60,12 @@ describe('FolderTreeComponent', () => {
 
       const assembliesFolders: AssemblyFolder = <any>{ folderName: 'Folder 1' };
 
-      component.onSelectionChanged(<any>{ selectedRowsData: [assembliesFolders] });
+      component.onSelectionChanged(<any>{
+        selectedRowsData: [assembliesFolders],
+        selectedRowKeys: [],
+        component: { navigateToRow(key) { } }
+      });
+      fixture.detectChanges();
 
       expect(assembliesFacade.selectedFolderChanged).toHaveBeenCalledTimes(1);
     });
@@ -591,6 +587,7 @@ describe('FolderTreeComponent', () => {
 
     it('should set isCreateFolderPopUpVisible to true when create item clicked', () => {
       initializeComponent();
+
       component.isCreateFolderPopUpVisible = false;
 
       component.setToolbarItems();
@@ -642,26 +639,6 @@ describe('FolderTreeComponent', () => {
       expect(component.assembliesFoldersDataSource).not.toBeNull();
     });
 
-    it('should call assemblyBuilderService.needToRestoreFolderTreeSelection with false after was set on true', () => {
-      initializeComponent();
-
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({ id: '10' } as AssemblyFolder);
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next([{ id: '10' } as AssemblyFolder]);
-      (assemblyBuilderService.restoreFolderTreeSelection$ as Subject<boolean>).next(true);
-
-      expect(assemblyBuilderService.restoreFolderTreeSelection).toHaveBeenCalledWith(false);
-    });
-
-    it('should not call assemblyBuilderService.needToRestoreFolderTreeSelection when needToRestoreAssembliesSelection was set on false', () => {
-      initializeComponent();
-
-      (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({ id: '10' } as AssemblyFolder);
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next([{ id: '10' } as AssemblyFolder]);
-      (assemblyBuilderService.restoreFolderTreeSelection$ as Subject<boolean>).next(false);
-
-      expect(assemblyBuilderService.restoreFolderTreeSelection).not.toHaveBeenCalled();
-    });
-
     it('should set folderIdsToExpand and selectedFolderId when restoreFolderTreeSelection was set on true', () => {
       initializeComponent();
 
@@ -673,12 +650,11 @@ describe('FolderTreeComponent', () => {
         { id: '5', parentId: '4' },
       ] as AssemblyFolder[];
 
+      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
       (assembliesFacade.selectedFolder$ as Subject<AssemblyFolder>).next({
         id: '3',
         parentId: '2',
       } as AssemblyFolder);
-      (assembliesFacade.folders$ as Subject<AssemblyFolder[]>).next(folders);
-      (assemblyBuilderService.restoreFolderTreeSelection$ as Subject<boolean>).next(true);
 
       expect(component.folderIdsToExpand).toEqual(['1', '2']);
       expect(component.selectedFolderId).toEqual('3');

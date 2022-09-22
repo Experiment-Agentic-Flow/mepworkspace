@@ -405,7 +405,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             // }
         } else if (/*event.key !== KeyboardEventKey.Tab &&*/ event.key !== KeyboardEventKey.ArrowDown && event.key !== KeyboardEventKey.ArrowUp) {
             this.textInput.errorCode = "";
-            if(!this.textInput.hasValue && this.textInput.value.length === 0) {
+            if(!this.textInput.hasValue && this.textInput.value?.length === 0) {
                 this.gotSuggestions();
             }
             // Ignore Tab since it can be fired from previous element!
