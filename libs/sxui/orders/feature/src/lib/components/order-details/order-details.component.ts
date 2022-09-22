@@ -149,7 +149,6 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private setupOrderForm() {
-    
     this.orderForm = this.formBuilder.group({
       status: null,
       isEmailToSupplier: false,

@@ -2,16 +2,17 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import {
-    MepAuthenticateGuard,
-    MepLoginAuthenticateGuard
+  MepAuthenticateGuard,
+  MepLoginAuthenticateGuard
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { AccessGuard } from '@hcworkspace/shared/application-guard/data-access';
 import {
-    AssembliesComponent,
-    AssemblyBuilderComponent,
-    AssemblyItemsResolverService
+  AssembliesComponent,
+  AssemblyBuilderComponent,
+  AssemblyItemsResolverService
 } from '@hcworkspace/shared/assemblies/feature';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license/feature';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 
@@ -35,7 +36,7 @@ const routes: Routes = [
   },
   {
     path: 'assemblies',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     component: AssembliesComponent,
     data: {
       topBarElements: {
@@ -49,12 +50,12 @@ const routes: Routes = [
   },
   {
     path: 'assembly-builder',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     component: AssemblyBuilderComponent,
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
-        isGainsightHidden: true,
+        isGainsightHidden: false,
         isUserSettingsHidden: false,
         isApplicationIconInteractive: true,
       } as TopBarElements,
@@ -63,7 +64,7 @@ const routes: Routes = [
   },
   {
     path: 'assembly-builder/:assemblyId',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     component: AssemblyBuilderComponent,
     data: {
       topBarElements: {
@@ -157,4 +158,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

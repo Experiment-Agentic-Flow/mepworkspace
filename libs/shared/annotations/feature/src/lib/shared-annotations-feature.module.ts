@@ -52,6 +52,7 @@ import { AnnotationStyleInputsComponent } from './components/annotation-style-in
 import { ColorPickerModule } from 'ngx-color-picker';
 import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
+import { AnnotationFlyoutComponent } from './components/annotation-flyout/annotation-flyout.component';
 
 @NgModule({
   imports: [
@@ -108,6 +109,7 @@ import { RenameDrawingComponent } from './components/rename-drawing/rename-drawi
     DrawingViewCanvasToolbarComponent,
     AnnotationStyleInputsComponent,
     RenameDrawingComponent,
+    AnnotationFlyoutComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,

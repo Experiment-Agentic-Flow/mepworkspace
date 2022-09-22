@@ -59,7 +59,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate details are displayed in estimates overview page grid")]
     public void ThenEstimateDetailsAreDisplayedInEstimatesOverviewPageGrid()
     {
-      _estimatesPage.ClickEstimatesLink();
+      _estimateHelper.NavigateToEstimates();
       Equals(_estimatesPage.IsEstimateDisplayedInGrid(createEstimateName), true);
       _projectHelper.DeleteAllProjects();
     }
@@ -80,7 +80,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"the estimator double click on the estimate in the grid")]
     public void WhenTheEstimatorDoubleClickOnTheEstimateInTheGrid()
     {
-      _estimatesPage.ClickEstimatesLink();
+      _estimateHelper.NavigateToEstimates();
       _estimateHelper.OpenEstimate(createEstimateName);
     }
 
@@ -100,7 +100,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"the estimator click on the estimate in the grid and click on edit icon")]
     public void WhenTheEstimatorClickOnTheEstimateInTheGridAndClickOnEditIcon()
     {
-      _estimatesPage.ClickEstimatesLink();
+      _estimateHelper.NavigateToEstimates();
       _estimatesPage.ClickFirstEstimateDisplayed(createEstimateName);
       _estimatesPage.ClickEditEstimateButton();
     }
@@ -135,7 +135,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"the estimator click on the estimate in the grid and click on delete icon")]
     public void WhenTheEstimatorClickOnTheEstimateInTheGridAndClickOnDeleteIcon()
     {
-      _estimatesPage.ClickEstimatesLink();
+      _estimateHelper.NavigateToEstimates();
       _estimatesPage.ClickFirstEstimateDisplayed(createEstimateName);
       _estimatesPage.ClickDeleteEstimateButton();
     }

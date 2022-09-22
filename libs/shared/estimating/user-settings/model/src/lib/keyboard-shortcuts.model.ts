@@ -20,6 +20,7 @@ export enum KEY_BINDING_ACTION {
   nextSelectedDrawing = 'nextSelectedDrawing',
   setActiveStyle = 'setActiveStyle',
   setActiveLayer = 'setActiveLayer',
+  toggleAddersAndElevations = 'toggleAddersAndElevations',
 }
 
 export type KeyboardShortcuts = {

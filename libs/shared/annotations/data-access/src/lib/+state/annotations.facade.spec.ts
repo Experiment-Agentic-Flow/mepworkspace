@@ -120,6 +120,16 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('cancelRun', () => {
+    it('should dispatch an action to cancel the takeoff', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.cancelRun();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.cancelRun());
+    });
+  });
+
   describe('resetCurrentTakeoff', () => {
     it('should dispatch an action to reset the takeoff', () => {
       const storeStub = TestBed.inject(Store);

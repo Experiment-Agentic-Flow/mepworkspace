@@ -46,10 +46,13 @@ describe('OrdersComponent', () => {
         orderSelected: () => {},
         deleteOrder: () => {},
         saveOrder: () => {},
+        sendOrder: () => {},
         isDeleteOrderSuccess$: EMPTY,
         isDeleteOrderFailure$: EMPTY,
         isSaveOrderSuccess$: EMPTY,
         isSaveOrderFailure$: EMPTY,
+        isSendOrderSuccess$: EMPTY,
+        isSendOrderFailure$: EMPTY,
       });
 
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -400,7 +403,7 @@ describe('OrdersComponent', () => {
 
           // Act
           getDeleteOrderToolbarItem().itemClicked({});
-          
+
           expect(ordersFacade.deleteOrder).not.toHaveBeenCalled();
         });
       });
@@ -627,6 +630,29 @@ describe('OrdersComponent', () => {
         expect(sendOrderButton.templateCssClass).toEqual(expected.templateCssClass);
       });
 
+      it('should show spinner when clicked and send is in-progress', () => {
+        const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
+        const validOrderLines = <any>[{ quantity: 10 }];
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+        ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
+
+        initComponent();
+
+        orderLinesSubject.next(validOrderLines);
+        component.isOrderDetailsInvalid$.next(false);
+        component.isEmailToSupplierChecked$.next(true);
+
+        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderLineEditingChanged(false);
+
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        sendOrderToolbarItem.itemClicked(null);
+
+        const busySpinner = getMepSpinnerDirective();
+        expect(busySpinner.mepSpinner).toBeTruthy();
+      });
+
       describe('Disabled State and Tooltips', () => {
         it('should be disabled with tooltip when order details are not valid', () => {
           const expectedStatus = {
@@ -744,6 +770,107 @@ describe('OrdersComponent', () => {
         });
       });
     });
+
+    describe('Success', () => {
+      const sendSuccessSubject = new Subject<any>();
+
+      beforeEach(() => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.isSendOrderSuccess$ = sendSuccessSubject.asObservable();
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+      });
+
+      it('should stop the busy spinner', () => {
+        initComponent();
+        component.isBusy = true;
+        fixture.detectChanges();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        sendOrderToolbarItem.itemClicked({});
+
+        // Act
+        sendSuccessSubject.next(true);
+        fixture.detectChanges();
+
+        // Assert
+        const busySpinner = getMepSpinnerDirective();
+        expect(busySpinner.mepSpinner).toBeFalsy();
+      });
+
+      it('should show toast message', () => {
+        const toastService = TestBed.inject(MepToastService);
+        toastService.success = jasmine.createSpy('success');
+
+        mockTranslateObject('orders.sendOrderSuccess', 'Send Order Success');
+
+        initComponent();
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        sendOrderToolbarItem.itemClicked({});
+
+        // Act
+        sendSuccessSubject.next(true);
+        fixture.detectChanges();
+
+        expect(toastService.success).toHaveBeenCalledWith('Send Order Success');
+      });
+    });
+
+    describe('Failure', () => {
+      const sendFailureSubject = new Subject<any>();
+
+      beforeEach(() => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.isSendOrderFailure$ = sendFailureSubject.asObservable();
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+      });
+
+      it('should stop the busy spinner', () => {
+        initComponent();
+        component.isBusy = true;
+        fixture.detectChanges();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        sendOrderToolbarItem.itemClicked({});
+
+        // Act
+        sendFailureSubject.next(true);
+        fixture.detectChanges();
+
+        // Assert
+        const busySpinner = getMepSpinnerDirective();
+        expect(busySpinner.mepSpinner).toBeFalsy();
+      });
+
+      it('should show toast message', () => {
+        const toastService = TestBed.inject(MepToastService);
+        toastService.error = jasmine.createSpy('error');
+
+        mockTranslateObject('orders.sendOrderFailure', 'Send Order Failure');
+
+        initComponent();
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        saveOrderToolbarItem.itemClicked({});
+
+        // Act
+        sendFailureSubject.next(true);
+        fixture.detectChanges();
+
+        expect(toastService.error).toHaveBeenCalledWith('Send Order Failure');
+      });
+    });
+
   });
 
   describe('Busy Spinner', () => {
@@ -943,5 +1070,28 @@ describe('OrdersComponent', () => {
 
       expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
     });
+  });
+
+  describe('checkOrderStatus', () => {
+
+    it('should set orderStatusIsOrdered to true when order status is "Ordered"', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+       
+      initComponent();
+      component.onOrderStatusChanged(OrderStatusEnum.Ordered);
+
+      expect(component.orderStatusIsOrdered).toBeTruthy();
+    });
+    
+    it('should set orderStatusIsOrdered to false when order status is not "Ordered"', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+       
+      initComponent();
+      component.onOrderStatusChanged(OrderStatusEnum.Submitted);
+
+      expect(component.orderStatusIsOrdered).toBeFalsy();
+    })
   });
 });

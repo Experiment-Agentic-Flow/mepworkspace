@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 
 import { CostLibraryService } from './costlibrary.service';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
-import { CostLibrary } from '../../../../../../twineui/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
-import { CostLibraryConfig } from '../../../../../../twineui/cost-library/data-access/src/lib/config/cost-library.config';
+import { CostLibraryConfig } from '../config/cost-library.config';
+import { CostLibrary } from '../+state/costlibraries/costlibraries.reducer';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 

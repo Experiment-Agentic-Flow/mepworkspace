@@ -84,7 +84,13 @@
     "line-label": "Linie"
   },
   "canvas": {
-    "calibratedScaleName": "Kalibriert"
+    "calibratedScaleName": "Kalibriert",
+    "flyout":{
+      "totalCount": "Gesamtanzahl",
+      "totalSegments": "Segmente insgesamt",
+      "totalLength": "Gesamtlänge",
+      "of": "von"
+    }
   },
   "drawings": {
     "deleteDrawing": "Zeichnung löschen",
