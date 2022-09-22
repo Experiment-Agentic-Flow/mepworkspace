@@ -290,6 +290,7 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   it('should select suggestion and hide dropdown with onKeyDownItem', () => {
+    let e: WheelEvent;
     let item: ISearchType;
     const provider = new UnitSearchProvider();
     const unit1 = new UnitDto();
@@ -307,6 +308,7 @@ describe(AutoCompleteComponent.name, () => {
     item ={ toString:()=>'meter', getValue:()=> unit};
     component.onRowEnter(item);
     component.onRowLeave(item);    
+    component.onWheel(e);
     component.onKeyDownItem({ key: KeyboardEventKey.End } as KeyboardEvent, item);
     const spy = spyOn(component, 'selectSuggestion')
     component.onKeyDownItem(({ key: KeyboardEventKey.Enter } || { key: KeyboardEventKey.Space }) as KeyboardEvent, item);
