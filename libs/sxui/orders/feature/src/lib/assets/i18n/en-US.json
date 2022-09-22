@@ -102,5 +102,6 @@
     "ok": "OK"
   },
   "requiredByDateWarning": "A Required By Date must be entered",
-  "shippingAddressWarning": "A shipping address must be entered"
+  "shippingAddressWarning": "A shipping address must be entered",
+  "search": "Search"
 }

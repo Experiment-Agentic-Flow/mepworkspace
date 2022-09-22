@@ -2,6 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { browser } from 'protractor';
 import { AppPage } from '../support/app.po';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
@@ -23,6 +24,8 @@ describe('Quick connector App - errors tests', async () => {
   describe('Quick connector App - unknown errors', async () => {
     beforeEach(async () => {
       await page.navigateTo(accessToken, undefined!);
+      await browser.waitForAngular();
+      await browser.sleep(1000);
     });
 
     it('Test 01 - should display unknown error message', async () => {
@@ -44,6 +47,8 @@ describe('Quick connector App - errors tests', async () => {
   describe('Quick connector App - no solutions', async () => {
     beforeEach(async () => {
       await page.navigateTo(accessToken, 'e2e-testing-no-solutions');
+      await browser.waitForAngular();
+      await browser.sleep(1000);
     });
 
     it('Test 01 - should display "No solutions found" error message', async () => {
