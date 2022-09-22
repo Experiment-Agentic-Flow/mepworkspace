@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Assembly, TopazItem } from '@hcworkspace/shared/assemblies/model';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -540,13 +540,13 @@ describe('AssembliesEffects', () => {
       const topazItems = [
         {
           id: '1',
-          itemDescription: 'dimmer',
+          longDescription: 'dimmer',
           size: 'size',
-          unitPrice: 20,
-          laborHours: 30,
-          priceLaborUnit: 40,
+          usPrice: 20,
+          trimbleLabor: 30,
+          pricePerUnit: '40',
         },
-      ] as DiscoveryItem[];
+      ] as DiscoveryItemViewModel[];
 
       const topazItem = {
         id: '1',
@@ -571,9 +571,10 @@ describe('AssembliesEffects', () => {
       const topazItems = [
         {
           id: '1',
-          itemDescription: 'dimmer',
+          longDescription: 'dimmer',          
+          pricePerUnit: '9BX9',
         },
-      ] as DiscoveryItem[];
+      ] as DiscoveryItemViewModel[];
 
       const topazItem = {
         id: '1',

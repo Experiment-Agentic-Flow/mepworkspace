@@ -30,64 +30,11 @@ describe('AssembliesDataAccessStateService', () => {
   });
 
   describe('getItemsDetails', () => {
-    it('should call getItemsDetails from DiscoverySearchService and get DiscoveryItems', (done) => {
+    it('should call getItemsDetails from DiscoverySearchService and get DiscoveryItems', () => {
       const subject = TestBed.inject(AssembliesDataAccessStateService);
       const itemIds = ['1', '2'];
-      const discoveryItemResponses = [
-        {
-          componentId: 'component-id-1',
-          componentName: 'NULL',
-          references: {
-            catalogNumber: 'catalog-number-1',
-          },
-          product: {
-            class: 'class-1',
-            description: 'description-1',
-            manufacturerName: 'manufacturer-name-1',
-          },
-          attributes: {
-            measureType: 'measure-type-1',
-          },
-          contributors: [
-            {
-              provider: 'traser',
-              data: {
-                column3Price: 1000,
-                uomQuantity: 100,
-              },
-            },
-            {
-              provider: 'accubid',
-              data: {
-                accubidLabor: 100,
-                uomQuantity: 10,
-              },
-            },
-          ],
-        },
-      ] as DiscoveryItemResponse[];
-
-      const expectedDiscoveryItem: DiscoveryItem = new DiscoveryItem();
-      expectedDiscoveryItem.catalogNumber = 'catalog-number-1';
-      expectedDiscoveryItem.id = 'component-id-1';
-      expectedDiscoveryItem.itemDescription = 'description-1';
-      expectedDiscoveryItem.itemType = 'class-1';
-      expectedDiscoveryItem.laborHours = 1000;
-      expectedDiscoveryItem.laborQuantity = 10;
-      expectedDiscoveryItem.manufacturerName = 'manufacturer-name-1';
-      expectedDiscoveryItem.measureType = 'measure-type-1';
-      expectedDiscoveryItem.size = 'No Size';
-      expectedDiscoveryItem.priceLaborUnit = 100;
-      expectedDiscoveryItem.priceQuantity = 100;
-      expectedDiscoveryItem.unitPrice = 1000;
-
-      (discoverySearchService.getItemsDetails as jasmine.Spy).and.returnValue(of(discoveryItemResponses));
-
-      subject.getItemsDetails(itemIds).subscribe((items) => {
-        expect(items[0]).toEqual(expectedDiscoveryItem);
-        done();
-      });
-      expect(discoverySearchService.getItemsDetails).toHaveBeenCalledWith(itemIds);
+      subject.getItemsDetails(itemIds);
+      expect(discoverySearchService.getMultipleItemsDetails).toHaveBeenCalledWith(itemIds);
     });
   });
 });
