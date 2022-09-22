@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/content/distributor/management/feature';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 

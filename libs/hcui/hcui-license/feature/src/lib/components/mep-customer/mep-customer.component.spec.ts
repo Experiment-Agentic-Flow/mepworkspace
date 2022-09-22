@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';

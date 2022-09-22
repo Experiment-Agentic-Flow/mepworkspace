@@ -122,6 +122,11 @@
       "@hcworkspace/shared-platform-mep-sites-feature": ["libs/shared/platform/mep-sites/feature/src/index.ts"],
       "@hcworkspace/shared/platform/mep-sites/model": ["libs/shared/platform/mep-sites/model/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-ui": ["libs/shared/platform/mep-sites/ui/src/index.ts"],
+      "@hcworkspace/shared/platform/mep-license/data-access": [
+        "libs/shared/platform/mep-license/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/platform/mep-license/feature": ["libs/shared/platform/mep-license/feature/src/index.ts"],
+      "@hcworkspace/shared/platform/mep-license/model": ["libs/shared/platform/mep-license/model/src/index.ts"],
       "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
       "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
       "@hcworkspace/shared/annotations/model": ["libs/shared/annotations/model/src/index.ts"],
@@ -224,9 +229,6 @@
       "@hcworkspace/shared/login-orchestration/data-access": [
         "libs/shared/login-orchestration/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/mep-license/data-access": ["libs/shared/mep-license/data-access/src/index.ts"],
-      "@hcworkspace/shared/mep-license/feature": ["libs/shared/mep-license/feature/src/index.ts"],
-      "@hcworkspace/shared/mep-license/model": ["libs/shared/mep-license/model/src/index.ts"],
       "@hcworkspace/shared/navigation/data-access": ["libs/shared/navigation/data-access/src/index.ts"],
       "@hcworkspace/shared/navigation/feature": ["libs/shared/navigation/feature/src/index.ts"],
       "@hcworkspace/shared/navigation/model": ["libs/shared/navigation/model/src/index.ts"],

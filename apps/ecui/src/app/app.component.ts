@@ -8,7 +8,7 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FormatParse, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
