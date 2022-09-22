@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ReportsDefaultComponent } from './reports-default.component';
 import { UserService } from '../../../services/user.service';
 import { StateService } from '../../../services/state.service';
@@ -31,7 +31,7 @@ describe('ReportsDefaultComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ReportsDefaultComponent, ChooseCompanyComponent],
-      providers: [BsModalService,
+      providers: [
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ErrorService, useClass: MockErrorService },
         { provide: LogService, useClass: MockLogService },
