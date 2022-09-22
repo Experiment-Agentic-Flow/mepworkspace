@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { StateService } from '@hcworkspace/shared/application-settings/feature';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
