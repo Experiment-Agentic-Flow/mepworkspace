@@ -6,7 +6,7 @@ import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 
 import { TrimbimPlugin } from '@technology/web3d-plugin-trimbim';
-import { Fly, Orbit, Pan, QualityPreset, SelectionTool, Web3DViewer, Matrix4, Zoom, Color } from '@technology/web3d';
+import { Fly, Orbit, Pan, QualityPreset, SelectionTool, Web3DViewer, Matrix4, Zoom, Color, Quaternion } from '@technology/web3d';
 
 import { NodeSolution, Transform } from '../util/element-model';
 import * as fromQCState from '../+state/quick-connector-shell.reducer';
@@ -21,6 +21,13 @@ export class SolutionDetailsComponent implements OnInit {
   selectSolutionLabel = 'selectSolution';
   trbExtension = '.trb';
   isSelectedSolution = false;
+
+  //Default quaternion for the camera angle
+  cameraRotation : Quaternion = { 
+    w: 0.742,
+    x: 0.550,
+    y: 0.228,
+    z: 0.307} 
 
   selectedSolution: NodeSolution;
   deserializedSolution: any;
@@ -92,12 +99,15 @@ export class SolutionDetailsComponent implements OnInit {
             var matrixTransform = this.convertVector3AxisToMatrix4(element.propertySet.transform);
             if (matrixTransform != null) {
               this.getGeometryAsFile(articleData.trimbnail, element.id + this.trbExtension).then(async (file) => {
-                this.viewer.load(file, { fitToView: true, transform: matrixTransform });
+                this.viewer.load(file, {transform: matrixTransform });
               });
             }
           }
         });
       });
+
+      //Reset camera after loading the preview
+      this.viewer.camera.quaternion = this.cameraRotation;
       this.viewer.camera.fitToView();
     }
   }
