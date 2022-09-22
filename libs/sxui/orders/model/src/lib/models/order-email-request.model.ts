@@ -3,7 +3,7 @@ export class FromDetails {
   fromName: string;
 }
 
-export class MantaEmailRequestModel {
+export class OrderEmailRequestModel {
   subject: string;
   htmlContent: string;
   fromDetails?: FromDetails;
