@@ -8,6 +8,7 @@ import { TestOptions } from './playwright.base';
 const config: PlaywrightTestConfig<TestOptions> = {
   testDir: './src/integration',
   timeout: 30 * 3000,
+  reporter: ''
   expect: {
     timeout: 5000,
   },
@@ -48,7 +49,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
       },
     },
     {
-      name: 'prod',
+      name: 'production',
       use: {
         username: 'taftester2+MEP2@trimbleautomation.com',
         password: '1gx6XBKD1j4AMXIce9r7ULaEqNaDyIP0',
