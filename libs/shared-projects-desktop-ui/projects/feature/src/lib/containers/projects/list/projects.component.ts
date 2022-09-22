@@ -39,10 +39,8 @@ export class ProjectsComponent implements OnInit {
     this.projectsGrid.toolbarItemDisabled$.subscribe((isDisabled) => {
       this.toolbarItemDisabled$.next(isDisabled);
       if(isDisabled) {
-        this.selectTooltipText$.next(this.translocoService.translate('procurementProjects.selectProjectTooltip'));
         this.editTooltipText$.next('');
       } else {
-        this.selectTooltipText$.next('');
         this.editTooltipText$.next('');
       }
     });
