@@ -637,9 +637,11 @@ describe('EstimatesComponent', () => {
     expect(component.importData.isImport).toBeFalsy();
     component.closeImportModal(false);
 
+    const estimateUpdateSpy = spyOn(component, 'estimateUpdated');
     component.moreClicked(component.estimates[0].id, EstimatesComponent.moveKey);
     fixture.detectChanges();
     component.closeImportModal(true);
+    expect(estimateUpdateSpy).toHaveBeenCalled();
   });
 
   it('can update moved estimate', () => {
