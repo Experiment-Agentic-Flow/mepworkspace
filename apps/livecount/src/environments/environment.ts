@@ -92,7 +92,6 @@ export const environment: IEnvironment = {
     filters: false,
     mergeSplit: true,
     canvasRendering: false,
-    insertPoint: false,
     createJobs: false,
     drawingCompare: false,
     keyboardShortcuts: false,
