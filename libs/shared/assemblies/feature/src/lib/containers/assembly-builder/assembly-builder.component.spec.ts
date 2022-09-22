@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import {
   AssembliesFacade,
   AssembliesService,
-  AssemblyBuilderService,
   AssetManagerConfig,
   AssetManagerService,
 } from '@hcworkspace/shared/assemblies/data-access';
@@ -25,16 +24,12 @@ describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
   let assembliesFacade: AssembliesFacade;
-  let assemblyBuilderService: AssemblyBuilderService;
 
   const router: Router = <any>{
     navigate() {},
   };
 
   beforeEach(() => {
-    assemblyBuilderService = MockService(AssemblyBuilderService);
-    spyOnAllFunctions(assemblyBuilderService);
-
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
@@ -91,10 +86,6 @@ describe('AssemblyBuilderComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AssembliesService, useFactory: () => MockService(AssembliesService) },
         { provide: AssetManagerConfig, useFactory: () => assetManager },
-        {
-          provide: AssemblyBuilderService,
-          useValue: assemblyBuilderService,
-        },
         { provide: Router, useFactory: () => router },
       ],
     }).compileComponents();
@@ -215,8 +206,6 @@ describe('AssemblyBuilderComponent', () => {
     it('should initiate viewer', () => {
       const assetManagerService = TestBed.inject(AssetManagerService);
       spyOn(assetManagerService, 'getViewer');
-      const fixture = TestBed.createComponent(AssemblyBuilderComponent);
-      const component = fixture.componentInstance;
 
       initComponent();
 
@@ -465,15 +454,6 @@ describe('AssemblyBuilderComponent', () => {
       component.onCloseAssembly();
 
       expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
-    });
-
-    it('should restore selection for folders and assemblies', () => {
-      initComponent();
-
-      component.onCloseAssembly();
-
-      expect(assemblyBuilderService.restoreFolderTreeSelection).toHaveBeenCalledWith(true);
-      expect(assemblyBuilderService.restoreAssembliesSelection).toHaveBeenCalledWith(true);
     });
   });
 });

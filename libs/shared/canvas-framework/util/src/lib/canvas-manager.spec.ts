@@ -2905,13 +2905,6 @@ describe('CanvasManager', () => {
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
-
-      it('should take pointText from ActiveTool', () => {
-        ActiveTool.properties.pointText = '_test_PointText_';
-        canvasManager.drawSearchResults(resultsToDraw);
-
-        expect(fabricCircle.pointText).toEqual('_test_PointText_');
-      });
     });
 
     describe('drawReviewResults', () => {
