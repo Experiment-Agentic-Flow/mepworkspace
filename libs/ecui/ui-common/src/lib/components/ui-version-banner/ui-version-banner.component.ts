@@ -1,6 +1,6 @@
 import { Component, OnInit, ElementRef, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from "apps/ecui/src/environments/environment";
+//import { environment } from "apps/ecui/src/environments/environment";
 
 export interface Ping {
   PingResponse: ClientVersion
@@ -52,8 +52,9 @@ export class UiVersionBannerComponent implements OnInit {
     private _locationProvider: BannerLocationProvider,
     private _httpClient: HttpClient,
     private _host: ElementRef) {
+    const environment_env = localStorage.getItem("environment_env");
 
-    if (environment.env === "dev")
+    if (environment_env === "dev")
       this.versionTooltip = this.deployedJiraTickets;
   }
 
