@@ -79,7 +79,6 @@ interface IEnvironmentFeatures {
   filters: boolean;
   mergeSplit: boolean;
   canvasRendering: boolean;
-  insertPoint: boolean;
   createJobs: boolean;
   drawingCompare: boolean;
   keyboardShortcuts: boolean;

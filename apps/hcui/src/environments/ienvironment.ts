@@ -121,7 +121,6 @@ interface IEnvironmentFeatures {
   filters: boolean;
   mergeSplit: boolean;
   canvasRendering: boolean;
-  insertPoint: boolean;
   drawingCompare: boolean;
   keyboardShortcuts: boolean;
   multiPageRuns: boolean;
