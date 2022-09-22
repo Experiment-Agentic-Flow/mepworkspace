@@ -3,6 +3,7 @@ import { createColumnOptions, getDateFormatter, createRangeRule } from '@hcworks
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
+import { OrderNotificationCellTemplateComponent } from '../templates/order-notification-cell-template.component';
 import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
 
 @Injectable()
@@ -121,8 +122,12 @@ export class BomGridColumnDefinition {
 
   order = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.Order#'),
-    dataField: 'order',
+    dataField: 'orders',
     name: 'order',
+    customCellTemplate: {
+      templateName: 'orderNotificationCellTemplate',
+      component: OrderNotificationCellTemplateComponent,
+    },
   });
 
   localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>

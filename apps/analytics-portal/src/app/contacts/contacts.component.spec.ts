@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
+import { MockComponent } from 'ng-mocks';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { MockContactService } from '../../../src/testing/mocks/mock-contacts-service';
 import { MockCustomerService } from '../../../src/testing/mocks/mock-customer.service';
@@ -9,6 +11,7 @@ import { FilterPipe } from '../pipes/list-filter.pipe';
 import { ContactService } from '../services/contact.service';
 import { CustomerService } from '../services/customer.service';
 import { StateService } from '../services/state.service';
+import { SuggestedConnectionDetailComponent } from './components/suggested-connection-detail/suggested-connection-detail.component';
 
 import { ContactsComponent } from './contacts.component';
 
@@ -18,13 +21,16 @@ describe('ContactsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ContactsComponent, FilterPipe],
+      declarations: [
+        ContactsComponent,
+        FilterPipe,
+        MockComponent(SuggestedConnectionDetailComponent)],
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: ContactService, useClass: MockContactService }
       ],
-      imports: [TabsModule.forRoot()]
+      imports: [TabsModule.forRoot(), ReactiveFormsModule]
     })
       .compileComponents();
   });

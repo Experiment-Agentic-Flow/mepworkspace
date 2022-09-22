@@ -16,7 +16,7 @@ import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Observable, of, throwError } from 'rxjs';
 import { DataType, FormatParse } from "@hcworkspace/ecui/utils-common";
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { GrandCostItem, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { nameof } from 'libs/ecui/utils-common/src/lib/components/common/nameof';

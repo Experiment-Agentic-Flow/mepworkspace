@@ -2,6 +2,10 @@
   {
     // Merge Annotation into itself - Failure Message
     "toasterMessage": "Annotation cannot be merged with itself. Please select a different annotation to complete the merge."
+  },
+  {
+    // Merge Annotation into itself - Failure Message
+    "toasterMessage": "Merge cannot be completed. Please select an unlinked annotation of the same type to complete the merge."
   }
 ]
 
