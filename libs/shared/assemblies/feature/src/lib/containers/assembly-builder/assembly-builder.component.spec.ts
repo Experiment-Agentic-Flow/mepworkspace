@@ -370,7 +370,7 @@ describe('AssemblyBuilderComponent', () => {
       (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
       (assetManagerService.addedItem$ as Subject<Item>).next(item);
 
-      expect(assembliesFacade.searchForTopazItems).not.toHaveBeenCalledWith(['2']);
+      expect(assembliesFacade.searchForTopazItems).not.toHaveBeenCalled();
     });
 
     it('should call assembliesFacade to delete assembly item', () => {

@@ -2,7 +2,7 @@ export interface TopazItem {
   id: string;
   itemDescription: string;
   size: string;
-  price: number; //usprice
-  labor: number; //trimbleLabor
-  priceLaborUnit: number; //
+  price: number;
+  labor: number;
+  priceLaborUnit: number;
 }
