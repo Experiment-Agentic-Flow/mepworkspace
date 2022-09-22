@@ -55,7 +55,7 @@ describe('DrawingListComponent', () => {
     }
 
     @Directive({ selector: '[mepSpinner]' })
-    class BusyStubDirective {
+    class MepSpinnerDirectiveStub  {
         @Input() mepSpinner;
         @Input() mepSpinnerSize;
     }
@@ -88,7 +88,7 @@ describe('DrawingListComponent', () => {
                 DxTemplateStubDirective,
                 DxLoadIndicatorStubComponent,
                 DxoItemDraggingStubComponent,
-                BusyStubDirective
+                MepSpinnerDirectiveStub
             ],
             providers: [
 

@@ -73,7 +73,7 @@ describe('ProjectsComponent', () => {
   ];
 
   @Directive({ selector: '[mepSpinner]' })
-  class BusyStubDirective {
+  class MepSpinnerDirectiveStub  {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;
   }
@@ -149,7 +149,7 @@ describe('ProjectsComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         ProjectsComponent,
-        BusyStubDirective,
+        MepSpinnerDirectiveStub,
         MockComponent(MEPGridComponent),
         MockComponent(MepToolbarComponent),
         MockDirective(SpinnerDirective),

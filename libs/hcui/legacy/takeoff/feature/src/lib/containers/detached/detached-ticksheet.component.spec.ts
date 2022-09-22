@@ -34,7 +34,7 @@ class MepTicksheetTotalsTestDoubleComponent {
 class FakeComponent {}
 
 @Directive({ selector: '[mepSpinner]' })
-class BusyStubDirective {
+class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
   @Input() mepSpinnerPosition;
@@ -122,7 +122,7 @@ describe('DetachedTicksheetComponent', () => {
           MepTicksheetTotalsTestDoubleComponent,
           MockComponent(TakeoffTicksheetComponent),
           FakeComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

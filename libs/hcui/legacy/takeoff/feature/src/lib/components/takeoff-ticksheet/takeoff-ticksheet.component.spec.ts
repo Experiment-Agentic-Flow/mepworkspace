@@ -47,7 +47,7 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Directive, Input } from '@angular/core';
 
 @Directive({ selector: '[mepSpinner]' })
-class BusyStubDirective {
+class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
 }
@@ -308,7 +308,7 @@ describe('TakeoffTicksheetComponent', () => {
           MockComponent(DrawingScaleComponent),
           MockComponent(JobItemComponent),
           MockComponent(NewSizeComponent),
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
           MockComponent(ContentSearchDialogComponent),
         ],
         providers: [

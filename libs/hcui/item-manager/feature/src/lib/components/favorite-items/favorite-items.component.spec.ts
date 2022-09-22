@@ -31,7 +31,7 @@ class SliderPanelStub {
 }
 
 @Directive({ selector: '[mepSpinner]' })
-  class BusyStubDirective {
+  class MepSpinnerDirectiveStub  {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;
   }
@@ -123,7 +123,7 @@ describe('FavoriteItemsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [FormsModule, TranslocoTestingModule],
-      declarations: [FavoriteItemsComponent, GridStub, SliderPanelStub, NoItemsStub, BusyStubDirective],
+      declarations: [FavoriteItemsComponent, GridStub, SliderPanelStub, NoItemsStub, MepSpinnerDirectiveStub],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },

@@ -41,7 +41,7 @@ describe('ItemManagerListComponent', () => {
   let itemManagerFacadeStub;
 
   @Directive({ selector: '[mepSpinner]' })
-  class BusyStubDirective {
+  class MepSpinnerDirectiveStub {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;
     @Input() mepSpinnerPosition;
@@ -171,7 +171,7 @@ describe('ItemManagerListComponent', () => {
           MockComponent(CreateCustomItemComponent),
           MockComponent(SliderPanelComponent),
           NoItemsComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
         ],
         providers: [
           FormBuilder,

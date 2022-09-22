@@ -25,7 +25,7 @@ class NoItemsStub {
 }
 
 @Directive({ selector: '[mepSpinner]' })
-class BusyStubDirective {
+class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
 }
@@ -116,7 +116,7 @@ describe('FavoriteListsComponent', () => {
         MockComponent(MEPGridComponent),
         UniqueItemNameStubDirective,
         NoItemsStub,
-        BusyStubDirective,
+        MepSpinnerDirectiveStub,
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -580,7 +580,7 @@ describe('FavoriteListsComponent', () => {
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
       component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
       component.allIndustriesList = [
-        { industry: 'Electrical', localisedIndustry: 'Électricité' }, 
+        { industry: 'Electrical', localisedIndustry: 'Électricité' },
         { industry: 'Mechanical', localisedIndustry: 'CVS' }
       ];
 
@@ -617,7 +617,7 @@ describe('FavoriteListsComponent', () => {
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
       component.industryList = [{ industry: 'Mechanical', localisedIndustry: 'CVS' }];
       component.allIndustriesList = [
-        { industry: 'Electrical', localisedIndustry: 'Électricité' }, 
+        { industry: 'Electrical', localisedIndustry: 'Électricité' },
         { industry: 'Mechanical', localisedIndustry: 'CVS' }
       ];
 

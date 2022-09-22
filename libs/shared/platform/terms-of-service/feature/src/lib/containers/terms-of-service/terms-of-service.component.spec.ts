@@ -19,7 +19,7 @@ class TermsViewComponent {
 }
 
 @Directive({ selector: '[mepSpinner]' })
-class BusyStubDirective {
+class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
 }
@@ -40,7 +40,7 @@ describe('TermsOfServiceComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [DxPopupModule, RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
-      declarations: [TermsOfServiceComponent, BusyStubDirective, MockComponent(TermsViewComponent)],
+      declarations: [TermsOfServiceComponent, MepSpinnerDirectiveStub, MockComponent(TermsViewComponent)],
       providers: [
         { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
