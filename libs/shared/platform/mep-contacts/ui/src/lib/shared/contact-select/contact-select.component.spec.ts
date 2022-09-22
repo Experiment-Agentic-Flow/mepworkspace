@@ -874,5 +874,21 @@ describe('ContactSelectComponent', () => {
       let requiredErrorLabel = fixture.debugElement.nativeElement.querySelector("[data-test-error='required']");
       expect(requiredErrorLabel).toBeNull();
     });
+
+    it('should NOT display a validation error when the form has been touched and the isRequired input property changes to false', () => {
+      component.isRequired = true;
+      spyOnProperty(component.formDirective, 'touched', 'get').and.returnValue(true);
+      component.ngOnChanges({ isRequired: { previousValue: false, currentValue: true, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      // Act
+      component.isRequired = false;
+      component.ngOnChanges({ isRequired: { previousValue: true, currentValue: false, firstChange: false, isFirstChange: () => false } });
+      fixture.detectChanges();
+
+      // Assert
+      let requiredErrorLabel = fixture.debugElement.nativeElement.querySelector("[data-test-error='required']");
+      expect(requiredErrorLabel).toBeNull();
+    });
   });
 });
