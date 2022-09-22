@@ -56,7 +56,9 @@ export class ModalService {
 
   public hideAll(): void {
     this.modals.forEach((modal: BsModalRef) => {
-      this.hide(modal);
+      if (modal){
+        this.hide(modal);
+      }
     });
   }
 
