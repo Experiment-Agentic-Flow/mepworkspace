@@ -1,17 +1,18 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, AnnotationPropertiesToUpdate } from '@hcworkspace/shared/annotations/model';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { DxSelectBoxModule } from 'devextreme-angular';
-const { GROUP_TYPE, TYPE } = AnnotationsConstants;
-
+import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { PointStyleViewerComponent } from 'libs/shared/canvas-framework/feature/src/lib/components/point-style-viewer/point-style-viewer.component';
+import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import { CIRCLE_STYLES, SymbolPoint } from '@hcworkspace/data-models/estimate-models';
+const { GROUP_TYPE } = AnnotationsConstants;
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
   @Input() formGroup;
@@ -21,7 +22,25 @@ describe('AnnotationStyleInputsComponent', () => {
   let component: AnnotationStyleInputsComponent;
   let fixture: ComponentFixture<AnnotationStyleInputsComponent>;
   let annotationsFacade: AnnotationsFacade;
+  let symbolPointsFacade: SymbolPointsFacade;
   const formBuilder: FormBuilder = new FormBuilder();
+
+  const mockSymbolPoints = [
+    {
+      id: 'mock-symbol1',
+      name: 'mock-symbol1',
+      fileType: 'svg',
+      tags: [],
+      url: 'mockUrl',
+    },
+    {
+      id: 'mock-symbol2',
+      name: 'mock-symbol2',
+      fileType: 'svg',
+      tags: [],
+      url: 'mockUrl',
+    },
+  ];
 
   beforeEach(async () => {
     component = undefined;
@@ -31,20 +50,25 @@ describe('AnnotationStyleInputsComponent', () => {
     annotationsFacade.selectedAnnotationIds$ = EMPTY;
     annotationsFacade.annotationGroupType$ = EMPTY;
 
+    symbolPointsFacade = MockService(SymbolPointsFacade);
+    spyOnAllFunctions(symbolPointsFacade);
+    symbolPointsFacade.selectedSymbolPoints$ = of(mockSymbolPoints);
+
     await TestBed.configureTestingModule({
       imports: [
-        DxSelectBoxModule,
         TranslocoTestingModule,
         FormsModule,
+        MockModule(DxSelectBoxModule),
+        MockModule(DxTextBoxModule),
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],
-      declarations: [AnnotationStyleInputsComponent, FormGroupStubDirective],
+      declarations: [AnnotationStyleInputsComponent, FormGroupStubDirective, MockComponent(PointStyleViewerComponent)],
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: TranslocoService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
       ],
     }).compileComponents();
   });
@@ -100,6 +124,88 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(component.linePattern.value).toEqual(1);
       expect(component.strokeWidth.value).toEqual([8]);
       expect(component.transparency.value).toEqual([30]);
+    });
+
+    it('should have set the symbol points list', () => {
+      createComponent();
+
+      expect(component.allPointStyles).toEqual([
+        { label: 'en.stylesFeature.style.circle', pointStyle: CIRCLE_STYLES.circle, symbolPointId: null },
+        { label: 'en.stylesFeature.style.circleOutline', pointStyle: CIRCLE_STYLES.circleOutline, symbolPointId: null },
+        { label: 'en.stylesFeature.style.cross', pointStyle: CIRCLE_STYLES.cross, symbolPointId: null },
+        { label: 'en.stylesFeature.style.diagonalCross', pointStyle: CIRCLE_STYLES.crossDiagonal, symbolPointId: null },
+        { label: 'en.stylesFeature.style.square', pointStyle: CIRCLE_STYLES.square, symbolPointId: null },
+        { label: 'en.stylesFeature.style.squareOutline', pointStyle: CIRCLE_STYLES.squareOutline, symbolPointId: null },
+        { label: 'en.stylesFeature.style.triangle', pointStyle: CIRCLE_STYLES.triangle, symbolPointId: null },
+        {
+          label: 'en.stylesFeature.style.triangleOutline',
+          pointStyle: CIRCLE_STYLES.triangleOutline,
+          symbolPointId: null,
+        },
+        ...mockSymbolPoints.map((sb) => ({
+          label: sb.name,
+          pointStyle: CIRCLE_STYLES.symbolPoint,
+          symbolPointId: sb.id,
+        })),
+      ]);
+    });
+
+    it('should have set selectedPointStyle for selected annotation', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            circleStyle: CIRCLE_STYLES.crossDiagonal,
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+      component.ngOnInit();
+
+      expect(component.selectedPointStyle).toEqual({
+        label: 'en.stylesFeature.style.diagonalCross',
+        pointStyle: CIRCLE_STYLES.crossDiagonal,
+        symbolPointId: null,
+      });
+    });
+
+    it('should have set selectedPointStyle as symbol point for selected annotation', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            circleStyle: CIRCLE_STYLES.symbolPoint,
+            symbolPointId: 'symbolPoint_Id2',
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+      symbolPointsFacade.selectedSymbolPoints$ = of([
+        { id: 'symbolPoint_Id1', name: 'symbolPoint_name1' } as SymbolPoint,
+        { id: 'symbolPoint_Id2', name: 'symbolPoint_name2' } as SymbolPoint,
+        { id: 'symbolPoint_Id3', name: 'symbolPoint_name3' } as SymbolPoint,
+      ]);
+
+      createComponent();
+      component.ngOnInit();
+
+      expect(component.selectedPointStyle).toEqual({
+        label: 'symbolPoint_name2',
+        pointStyle: CIRCLE_STYLES.symbolPoint,
+        symbolPointId: 'symbolPoint_Id2',
+      });
     });
   });
 
@@ -413,6 +519,70 @@ describe('AnnotationStyleInputsComponent', () => {
           expect(allowed).toEqual(expected);
           done();
         });
+      });
+    });
+  });
+
+  describe('onPointStyleChanged()', () => {
+    it('should not call annotationFacade.updateProperties if point style is not changed', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            circleStyle: CIRCLE_STYLES.symbolPoint,
+            symbolPointId: 'symbolPoint_Id2',
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+      symbolPointsFacade.selectedSymbolPoints$ = of([
+        { id: 'symbolPoint_Id1', name: 'symbolPoint_name1' } as SymbolPoint,
+        { id: 'symbolPoint_Id2', name: 'symbolPoint_name2' } as SymbolPoint,
+        { id: 'symbolPoint_Id3', name: 'symbolPoint_name3' } as SymbolPoint,
+      ]);
+
+      createComponent();
+      component.ngOnInit();
+
+      component.onPointStyleChanged({ value: component.selectedPointStyle });
+
+      expect(annotationsFacade.updateAnnotationProperties).not.toHaveBeenCalled();
+    });
+
+    it('should call annotationsFacade.updateAnnotationProperties when pointStyle value changed', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            groupId: 'group_Id1',
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            circleStyle: CIRCLE_STYLES.symbolPoint,
+            linePattern: { name: 'en.stylesFeature.style.dashed', strokeDashArray: [10, 3] },
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+      component.ngOnInit();
+
+      component.onPointStyleChanged({
+        value: { label: 'symbolPoint_Name', pointStyle: CIRCLE_STYLES.symbolPoint, symbolPointId: 'symbolPoint_Id' },
+      });
+
+      expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
+        groupId: 'group_Id1',
+        selectedAnnotationIds: ['id_1'],
+        circleStyle: CIRCLE_STYLES.symbolPoint,
+        symbolPointId: 'symbolPoint_Id',
       });
     });
   });

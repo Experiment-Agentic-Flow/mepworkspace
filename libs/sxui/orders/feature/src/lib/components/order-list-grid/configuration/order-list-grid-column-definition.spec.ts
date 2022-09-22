@@ -23,7 +23,8 @@ describe('OrderListGridColumnDefinition', () => {
           name: 'po',
           sortOrder: 'asc',
           allowResizing: true,
-          minWidth: 50
+          minWidth: 50,
+          allowSearch: true
         }
       },
       {
@@ -31,7 +32,8 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'supplierName',
           name: 'supplier',
-          allowResizing: true
+          allowResizing: true,
+          allowSearch: true
         }
       },
       {
@@ -39,7 +41,8 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'projectName',
           name: 'projectName',
-          allowResizing: true
+          allowResizing: true,
+          allowSearch: true
         }
       },
       {
@@ -47,7 +50,8 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'bomName',
           name: 'bomName',
-          allowResizing: true
+          allowResizing: true,
+          allowSearch: true
         }
       },
       {
@@ -89,7 +93,8 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'status',
           name: 'status',
-          allowResizing: true
+          allowResizing: true,
+          allowSearch: true
         }
       }
     ];

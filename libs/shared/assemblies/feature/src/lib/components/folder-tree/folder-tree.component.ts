@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { AssembliesFacade, AssemblyBuilderService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import {
@@ -7,14 +7,14 @@ import {
   defaultAddToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
-  MEPToolbarItem,
+  MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent, DxTreeListComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 export const ROOT_FOLDER = 'root';
 @Component({
@@ -31,6 +31,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   assembliesFoldersDataSource: DataSource;
   toolbarItems = [];
   isCreateFolderPopUpVisible: boolean;
+  //ToDo: only the id of the selected folder is needed. So keep only <c>selectedFolderId</c> amake necessary changes
   selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
   isSpinnerVisible = false;
   noDataText = '';
@@ -40,9 +41,8 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
-    private confirmationDialog: ConfirmationDialog,
-    private assemblyBuilderService: AssemblyBuilderService
-  ) {}
+    private confirmationDialog: ConfirmationDialog
+  ) { }
 
   ngOnInit() {
     this.isSpinnerVisible = true;
@@ -59,18 +59,15 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
     this.setToolbarItems();
 
-    combineLatest([
-      this.assemblyBuilderService.restoreFolderTreeSelection$,
-      this.assembliesFacade.folders$,
-      this.assembliesFacade.selectedFolder$,
-    ])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([restoreFolderTreeSelection, folders, selectedFolder]) => {
-        if (restoreFolderTreeSelection) {
+    this.assembliesFacade.selectedFolder$.pipe(
+      withLatestFrom(this.assembliesFacade.folders$),
+      takeUntil(this.unsubscribe$),
+      filter(([selectedFolder, folders]) => (Boolean(folders) && Boolean(selectedFolder))))
+      .subscribe(([selectedFolder, folders]) => {
+        if (this.selectedFolder.value?.id !== selectedFolder.id) {
           this.folderIdsToExpand = this.getFolderIdsToExpand(folders, selectedFolder);
-          this.selectedFolderId = selectedFolder.id;
-          this.assemblyBuilderService.restoreFolderTreeSelection(false);
         }
+        this.selectedFolderId = selectedFolder.id;
       });
   }
 
@@ -97,6 +94,9 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     if (selectedRowData.length === 1) {
       this.selectedFolder.next(selectedRowData[0]);
       this.assembliesFacade.selectedFolderChanged(this.selectedFolder.value);
+      //this is needed when the page is reached from a redirect, from assembly-builder with "Close" for ex.
+      //because the selected folder might be outside the view (somwhere down in the list)
+      e.component.navigateToRow(e.selectedRowKeys[0]);
     }
   }
 
