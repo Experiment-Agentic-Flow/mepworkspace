@@ -253,7 +253,7 @@ export class StateMocks {
         uniqueArticleData: [
           {
             count: 1,
-            descriptionToDisplay: 'Unspecified Copper 2M short',
+            descriptionToDisplay: 'Unspecified Copper 2M short    ',
             category: '',
             trimbleId: '25269580-5548-4003-a541-7685e624d795',
             trimbnail: ''

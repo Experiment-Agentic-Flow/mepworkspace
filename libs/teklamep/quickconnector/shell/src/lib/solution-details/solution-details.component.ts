@@ -92,14 +92,13 @@ export class SolutionDetailsComponent implements OnInit {
             var matrixTransform = this.convertVector3AxisToMatrix4(element.propertySet.transform);
             if (matrixTransform != null) {
               this.getGeometryAsFile(articleData.trimbnail, element.id + this.trbExtension).then(async (file) => {
-                this.viewer.load(file, { transform: matrixTransform });
-                this.viewer.camera.fitToView();
+                this.viewer.load(file, { fitToView: true, transform: matrixTransform });
               });
             }
           }
         });
       });
-
+      this.viewer.camera.fitToView();
     }
   }
 
