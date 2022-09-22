@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Estimate, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseType } from '@hcworkspace/shared/mep-license/model';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';
 import { EstimatesConfig } from '../config/estimates.config';
 

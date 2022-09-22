@@ -20,6 +20,9 @@
 .settings/
 *.sublime-workspace
 
+# Angular
+/.angular
+
 # IDE - VSCode
 .vscode/*
 !.vscode/settings.json
@@ -64,6 +67,8 @@ bld/
 
 
 **/testreports
+
+apps/hcui-e2e/LivingDoc.html
 
 apps/hcui-e2e/.env
 .favorites.json

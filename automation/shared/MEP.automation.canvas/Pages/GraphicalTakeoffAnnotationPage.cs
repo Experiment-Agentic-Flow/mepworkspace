@@ -16,6 +16,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _annotationCanvas = By.ClassName("upper-canvas");
     private By _rectangleAnnotationButton = By.Id("canvasToolRectangle");
     private By _lengthAnnotationButton = By.Id("canvasToolLength");
+    private By _autoCountAnnotationButton = By.Id("canvasToolAutoCount");
     private By _verticalLengthCommitButton = By.Id("commitButton");
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
     private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
@@ -24,6 +25,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public IWebElement annotationCanvas => WebDriver.FindElement(_annotationCanvas);
     private IWebElement rectangleAnnotationButton => WebDriver.FindElement(_rectangleAnnotationButton);
     private IWebElement lengthAnnotationButton => WebDriver.FindElement(_lengthAnnotationButton);
+    private IWebElement autoCountAnnotationButton => WebDriver.FindElement(_autoCountAnnotationButton);
     private IWebElement VerticalLengthCommitButton => WebDriver.FindElement(_verticalLengthCommitButton);
     private IWebElement VerticalLengthTextField => WebDriver.FindElement(_byVerticalLengthTextField);
     private IWebElement VerticalLengthTextFieldEditable => WebDriver.FindElement(_byVerticalLengthTextFieldEditable);
@@ -39,6 +41,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
         case "UnlinkedLength":
           ActionsHelper.Click(lengthAnnotationButton);
+        break;
+
+        case "AutoCount":
+          ActionsHelper.Click(autoCountAnnotationButton);
         break;
 
         default:
