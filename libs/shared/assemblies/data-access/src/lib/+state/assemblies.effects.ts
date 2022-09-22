@@ -245,11 +245,11 @@ export class AssembliesEffects {
 function mapDiscoveryItemToTopazItem(item: DiscoveryItem): TopazItem {
   const topazItem: TopazItem = {
     id: item.id,
-    itemDescription: item.itemDescription,
-    size: item.size,
-    price: item.unitPrice ?? 0,
-    labor: item.laborHours ?? 0,
-    priceLaborUnit: item.priceLaborUnit || 1,
+    itemDescription: item.itemDescription, //longDescription
+    size: item.size, //size
+    price: item.unitPrice ?? 0, //unitPrice
+    labor: item.laborHours ?? 0, //trimbleLabor
+    priceLaborUnit: item.priceLaborUnit || 1, //pricePerUnit and convert
   };
 
   return topazItem;

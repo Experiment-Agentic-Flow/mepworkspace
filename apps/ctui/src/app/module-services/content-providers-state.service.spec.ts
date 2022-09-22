@@ -4,9 +4,7 @@ import { ContentProvidersStateService } from './content-providers-state.service'
 describe('ContentProvidersStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        ContentProvidersStateService,
-      ]
+      providers: [ContentProvidersStateService],
     });
   });
 

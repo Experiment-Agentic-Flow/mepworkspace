@@ -40,10 +40,6 @@ export class DiscoverySearchService {
   }
 
   getMultipleItemsDetails(itemIds: string[]) {
-    // const discoveryItemResponse = this.getItemsDetails(itemIds);
-    // return discoveryItemResponse.pipe(
-    //   map((multiItemResponse) => multiItemResponse.map((topazItem) => this.mapTopazResponseToViewModel(topazItem)))
-    // );
     return this.httpClient
       .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/Components`, { ComponentIds: itemIds })
       .pipe(
