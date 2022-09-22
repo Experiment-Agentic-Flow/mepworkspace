@@ -1,0 +1,1506 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
+// Use this instead of HttpClientModule, or you may get Uncaught [object Object]
+// See https://stackoverflow.com/questions/48101519/karma-start-fails-headlesschrome-error-uncaught-object-object
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+// ActivatedRoute needs it
+import { RouterTestingModule } from '@angular/router/testing';
+import { MatIconModule, MatIcon } from '@angular/material/icon';
+import { FormsModule } from '@angular/forms';
+import { UnitService } from '@hcworkspace/ecui/shared/units/data-access';
+import { CostLibraryComponent } from './cost-library.component';
+import { ItemsContainerComponent, Expanded } from '../../components/items/ItemsContainer/ItemsContainerComponent';
+import { ItemRowContainerComponent } from '../../components/items/ItemRowContainer/ItemRowContainerComponent';
+import { CostLibrarySettingsComponent } from '../../components/cost-libraries/cost-library-settings/cost-library-settings.component';
+import {
+  LibraryData as LibraryDataVM,
+  LibraryDataDto,
+  Assembly,
+  AssemblyToggleItem,
+  AssembliesFacade,
+  CostCenterService,
+  CostLibraryConfig,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import {
+  CostLibraryService,
+  Item,
+  ItemDto,
+  Item as ItemVM,
+  CostDto,
+  CostCenterDto,
+  Cost as CostVM,
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import {
+  WbsService,
+  WbsType as WbsTypeVM,
+  WbsTypeService,
+  Wbs as WbsItem,
+  WbsTypeDto,
+  WbsDto,
+  WorkBreakdownStructuresConfig,
+  WbsHierarchy
+} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { of, throwError } from 'rxjs';
+import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { Router, ActivatedRoute } from '@angular/router';
+import { ItemRow } from '@hcworkspace/ecui/shared/cost-library/feature';
+import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
+import { EditAssembliesContainerComponent } from '../../components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
+//TODO: Import should start with @hcworkspace/ecui/
+import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import {
+  NoneCondition,
+  StartWithCondition,
+  ChipPanelService,
+  ChipSelection,
+  CostCenterErrorCodes,
+  KeyboardEventKey,
+  FilterSource,
+  TrackableChangeUpdate,
+  TextInputComponent,
+  SimpleTextInputWithAutoSuggestOptionsComponent,
+  UiCommonModule,
+  FilterItem,
+} from '@hcworkspace/ecui/ui-common';
+import { RowHelper, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { TestHelper, MockMatIconComponent } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
+import {
+  ItemFormItemRowComponent,
+  ItemFormCostRowComponent,
+  ItemFormGrandRowComponent,
+  UserAppDataViewModel,
+  UserDataModelValue,
+} from '@hcworkspace/ecui/shared/components';
+import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { MockComponent, MockService } from 'ng-mocks';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { ElementRef } from '@angular/core';
+import { catchError } from 'rxjs/operators';
+import { cold } from 'jasmine-marbles';
+
+describe(CostLibraryComponent.name, () => {
+  let component: CostLibraryComponent;
+  let fixture: ComponentFixture<CostLibraryComponent>;
+  // Cost center panel id
+  let ccpId = 'panelCostCenters';
+  const costCenters: CostCenterVM[] = [];
+  const costTypes: CostTypeVM[] = [];
+  const systemWbsTypeDtos = Array<WbsTypeDto>();
+  const systemWbsDtos = Array<WbsDto>();
+  const systemCostTypes = Array<CostTypeDto>();
+  const units = Array<UnitDto>();
+
+  const names = [
+    { id: '1', name: 'East' },
+    { id: '2', name: 'West' },
+  ];
+  names.forEach((name) => {
+    const ccvm = new CostCenterVM();
+    ccvm.id = name.id;
+    ccvm.name = name.name;
+    costCenters.push(ccvm);
+  });
+
+  const cost = new CostVM();
+  cost.code = '001';
+  cost.costType = new CostTypeVM();
+  cost.costType.code = '01:001';
+
+  const item: ItemVM = new ItemVM();
+  item.id = '1';
+  item.libraryId = 'L1';
+  item.code = 'Labor';
+  item.costs = { cost };
+
+  let ctVm = new CostTypeVM();
+  ctVm.id = '1';
+  ctVm.code = 'CostDto';
+  costTypes.push(ctVm);
+
+  ctVm = new CostTypeVM();
+  ctVm.id = '2';
+  ctVm.code = 'Other';
+  ctVm.isDeleted = true;
+  costTypes.push(ctVm);
+
+  const jobCostCategoryWbsItems = new Array<WbsItem>();
+  const wbsItem = new WbsItem();
+  wbsItem.id = '1';
+  wbsItem.code = '001';
+  wbsItem.libraryId = 'L1';
+  jobCostCategoryWbsItems.push(wbsItem);
+
+  const wbsHierarchies = new Array<WbsHierarchy>();
+  let wbsHierarchy = new WbsHierarchy();
+  wbsHierarchy.id = '1';
+  wbsHierarchy.name = 'wbsType 1';
+  wbsHierarchy.isOnline = true;
+  wbsHierarchies.push(wbsHierarchy);
+
+  let wbs = new WbsTypeVM();
+  wbs.id = '1';
+  wbs.name = 'wbsType 1 Level 1';
+  wbs.code = 'code';
+  wbs.isJobCostCategory = false;
+  wbs.isOnline = true;
+  wbsHierarchy.wbsTypes = [wbs];
+  wbs.wbsHierarchy = wbsHierarchy;
+
+  wbsHierarchy = new WbsHierarchy();
+  wbsHierarchy.id = '2';
+  wbsHierarchy.name = 'wbsType 2';
+  wbsHierarchy.isOnline = true;
+  wbsHierarchies.push(wbsHierarchy);
+
+  wbs = new WbsTypeVM();
+  wbs.id = '2';
+  wbs.name = 'wbsType 2 Level 1';
+  wbs.code = 'code';
+  wbs.isJobCostCategory = false;
+  wbs.isOnline = true;
+  wbsHierarchy.wbsTypes = [wbs];
+  wbs.wbsHierarchy = wbsHierarchy;
+
+  wbsHierarchy = new WbsHierarchy();
+  wbsHierarchy.id = '3';
+  wbsHierarchy.name = 'wbsType 3';
+  wbsHierarchy.isOnline = false;
+  wbsHierarchies.push(wbsHierarchy);
+
+  wbs = new WbsTypeVM();
+  wbs.id = '3';
+  wbs.name = 'wbsType 3 Level 1';
+  wbs.isJobCostCategory = true;
+  wbs.isOnline = false;
+  wbs.wbses = [];
+  wbs.wbses.push(wbsItem);
+  wbsHierarchy.wbsTypes = [wbs];
+  wbs.wbsHierarchy = wbsHierarchy;
+
+  const wbsDto = new WbsDto();
+  wbsDto.id = '1';
+  wbsDto.code = '100_1';
+  wbsDto.name = 'General Conditions';
+  systemWbsDtos.push(wbsDto);
+
+  const wbsTypeDto = new WbsTypeDto();
+  wbsTypeDto.id = '1';
+  wbsTypeDto.code = '1_10';
+  wbsTypeDto.name = 'Wbs Type 1';
+  wbsTypeDto.isJobCostCategory = true;
+  wbsTypeDto.wbses = [];
+  wbsTypeDto.wbses.push(wbsDto);
+  systemWbsTypeDtos.push(wbsTypeDto);
+
+  const costDto = new CostDto();
+  costDto.code = '007';
+  costDto.costTypeId = '1';
+  costDto.costCenterId = '1';
+  costDto.jobCostCategoryId = '1';
+
+  const itemDto = new ItemDto();
+  itemDto.id = '3';
+  itemDto.libraryId = 'L12';
+  itemDto.code = 'Labor';
+  itemDto.costs = { costDto };
+  itemDto.workBreakDownIds = { [wbsTypeDto.code]: '1_10' };
+
+  const libraryDto = new LibraryDataDto();
+  libraryDto.id = '01';
+  libraryDto.name = 'Library1';
+  libraryDto.notes = '';
+  libraryDto.workBreakdownTypeIds = [];
+  libraryDto.isOnline = true;
+  libraryDto.costCenters = costCenters;
+
+  const costType = new CostTypeDto();
+  costType.id = '1';
+  costType.name = 'Labor';
+  systemCostTypes.push(costType);
+
+  const unit = new UnitDto();
+  unit.id = '1';
+  unit.name = 'Labor';
+  units.push(unit);
+
+  beforeEach(waitForAsync(() => {
+    const costLibrariesServiceStub = <any>{
+      getLibraryForSpreadsheet(id: string) {
+        return of({ items: undefined });
+      },
+      getCostLibraryAssemblies(id: string) {
+        return of({ assemblies: undefined });
+      },
+      getById(id: string) {
+        return of({ items: undefined });
+      },
+      update(id: string, patch: JsonPatch) {
+        return of([]);
+      },
+      add: (value: any) => {},
+      delete: (id: string) => {},
+      get() {
+        return of([]);
+      },
+      importItems(id: string, formData: FormData) {
+        return of({ items: libraryDto });
+      },
+
+      removeWbs(id: string, wbsIds: string[]) {
+        return of({ items: libraryDto });
+      },
+    };
+
+    const costCenterServiceStub = <any>{
+      add: (value: any) => {},
+      delete(id: string) {
+        return of([]);
+      },
+    };
+
+    const wbsTypeServiceStub = <any>{
+      get() {
+        return of([]);
+      },
+      getWbsTypes() {
+        return of([]);
+      },
+    };
+    const wbsServiceStub = <any>{
+      get() {
+        return of([]);
+      },
+      getAllWbsEstimateIntersects: (estimateId: string) => of([]),
+      getWbsEstimateIntersects: (estimateId: string, wbsTypeId: string) => of({}),
+      addWbsEstimateIntersects: (items: object[]) => of([]),
+      updateWbsEstimateIntersect: (items: object[]) => of([]),
+      deleteWbsEstimateIntersect: (items: object[]) => of(true),
+      deleteIntersectsByEstimate: (estimateId: string) => of(true),
+      restoreIntersectsByEstimate: (estimateId: string) => of([]),
+    };
+    const costtypeServiceStub = <any>{
+      getAllCostTypes() {
+        return of({ items: undefined });
+      },
+    };
+
+    const unitServiceStub = <any>{
+      getUnitsMetaData() {
+        return of({ uom: [], unitType: [], unitSystem: [] });
+      },
+    };
+
+    const appSettingsFacadeStub = <any>{
+      get userAppData$() {
+        return of({ value: {} });
+      },
+      saveUserAppSettings: () => {},
+    };
+
+    const assembliesFacadeStub = <any>{
+      get allAssemblies$() {
+        return of(null);
+      },
+      get assembliesByLibraryId$() {
+        return of(null);
+      },
+      get deletedAssemblyId$() {
+        return of(null);
+      },
+      loadAllAssemblies() {},
+      loadAssembliesByLibraryId(libraryId: string) {},
+      clearDeletedAssembly() {},
+    };
+
+    const navigationFacadeStub = {
+      get isSidebarExpanded$() {
+        return of(true);
+      },
+    };
+    const activatedRouteStub = <any>{
+      get params() {
+        return of({ costLibraryId: '1' });
+      },
+    };
+
+    TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule.withRoutes([{ path: 'libraries', component: CostLibraryComponent }]),
+        MatIconModule,
+        ScrollingModule,
+        HttpClientTestingModule,
+        FormsModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        UiCommonModule,
+        UtilsCommonModule,
+      ],
+      // Don't declare UiCommonModule's components here
+      declarations: [
+        FormatDatePipe,
+        CostLibraryComponent,
+        ItemsContainerComponent,
+        ItemRowContainerComponent,
+        ItemFormItemRowComponent,
+        ItemFormCostRowComponent,
+        ItemFormGrandRowComponent,
+        MockComponent(CostLibrarySettingsComponent),
+        EditAssembliesContainerComponent,
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: CostLibraryConfig,
+          useValue: {
+            costLibraryURI: 'http://localhost:49792/costlibraries',
+            unitURI: 'http://localhost:49791/units',
+          },
+        },
+        {
+          provide: WorkBreakdownStructuresConfig,
+          useValue: {
+            wbsURI: 'http://localhost:60888/workbreakdowns',
+          },
+        },
+        { provide: CostLibraryService, useFactory: () => costLibrariesServiceStub },
+        { provide: CostCenterService, useFactory: () => costCenterServiceStub },
+        { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        { provide: WbsService, useFactory: () => wbsServiceStub },
+        { provide: CosttypeService, useFactory: () => costtypeServiceStub },
+        { provide: UnitService, useFactory: () => unitServiceStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+        { provide: NavigationFacade, useFactory: () => navigationFacadeStub }, //MockService(NavigationFacade, navigationFacadeStub)
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+      ],
+    })
+      .overrideModule(MatIconModule, {
+        remove: {
+          declarations: [MatIcon],
+          exports: [MatIcon],
+        },
+        add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent],
+        },
+      })
+      .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(CostLibraryComponent);
+    component = fixture.componentInstance;
+
+    const libraryData = new LibraryDataVM();
+    libraryData.items = [];
+    let item = new ItemVM();
+    item.id = '1';
+    item.code = '1';
+    item.costs = {};
+    libraryData.items.push(item);
+
+    item = new ItemVM();
+    item.id = '2';
+    item.code = '2';
+    item.costs = {};
+    libraryData.items.push(item);
+
+    item = new ItemVM();
+    item.id = '3';
+    item.code = '3';
+    item.costs = {};
+    libraryData.items.push(item);
+
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.library = libraryData;
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.panelCostCentersEditor = new TextInputComponent(null);
+    localStorage.setItem('selectedFeature', 'libraries');
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('should create', () => {
+    component.library.systemCostTypes = [];
+    expect(component).toBeTruthy();
+  });
+
+  // Auto test will cover user interactions
+  it('Should check ngOnInit calls', () => {
+    component.itemSelected = true;
+    fixture.detectChanges();
+
+    libraryDto.items = [];
+    libraryDto.items.push(itemDto);
+
+    const spy = spyOn(TestBed.inject(CostLibraryService), 'getLibraryForSpreadsheet').and.returnValue(
+      of(libraryDto) as any
+    );
+    const wtSvcSpy = spyOn(TestBed.inject(WbsTypeService), 'get').and.returnValue(of(systemWbsTypeDtos) as any);
+    const wSvcSpy = spyOn(TestBed.inject(WbsService), 'get').and.returnValue(of(systemWbsDtos) as any);
+    const ctSvcSpy = spyOn(TestBed.inject(CosttypeService), 'getAllCostTypes').and.returnValue(
+      of(systemCostTypes) as any
+    );
+    const asmSpy = spyOn(TestBed.inject(CostLibraryService), 'getCostLibraryAssemblies').and.returnValue(of([]) as any);
+    const urSpy = spyOn(component.unitRepository, 'getUnits').and.returnValue(of([]) as any);
+    const frSpy = spyOn(component.formulaRepository, 'getFormulas').and.returnValue(of([]) as any);
+    const spyOnUnitsReset = spyOn(component.unitRepository, 'reset');
+    const spyOnFormulasReset = spyOn(component.formulaRepository, 'reset');
+
+    component.ngOnInit();
+
+    expect(spyOnUnitsReset).toHaveBeenCalled();
+    expect(spyOnFormulasReset).toHaveBeenCalled();
+    expect(frSpy).toHaveBeenCalled();
+    expect(urSpy).toHaveBeenCalled();
+    expect(asmSpy).toHaveBeenCalled();
+    expect(ctSvcSpy).toHaveBeenCalled();
+    expect(wSvcSpy).toHaveBeenCalled();
+    expect(wtSvcSpy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
+    expect(component.selectedChipWbsHierarchies).toBeDefined();
+    // This will cause: Statements   : Unknown% ( 0/0 )
+    //spy.and.returnValue(throwError('error'));
+    //component.ngOnInit();
+  });
+
+  it('else part of userAppData$', () => {
+    const settingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(undefined) as any);
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should check userAppData$ call', () => {
+    const userAppData = new UserAppDataViewModel();
+    userAppData.value = {
+      addItemsToEstimateBrowser: { selectedCostLibraryId: '1', selectedCostCenterId: '1', selectedWbsHierarchyId: '1' },
+      settings: { dontAskClipboardFF: false, Views: {} },
+      itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
+    } as UserDataModelValue;
+    const settingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    const spy = spyOnProperty(settingsFacade, 'userAppData$').and.returnValue(of(userAppData) as any);
+
+    component.ngOnInit();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should have required UI items', () => {
+    component.itemSelected = true;
+    fixture.detectChanges();
+    const helper = new TestHelper(fixture.debugElement);
+    // Must have buttons
+    helper.mustHaveIds([
+      "add-item", 
+      /* "filter", */
+      /* "gridonButton",*/ 
+      "import", 
+      "panelWbsTypes"]);
+
+    // Can't have cost center panel for library w/o pricing
+    helper.cantHaveIds([ccpId]);
+  });
+
+  it('should have panel with cost centers', () => {
+    component.library.costCenters = [];
+    component.library.costCenters = [...costCenters];
+    component.itemSelected = true;
+    fixture.detectChanges();
+    ccpId = 'panelCostCenters';
+
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds([ccpId, `${ccpId}Error`]);
+
+    // TODO: FIX! onAddingCostCenter seems to have changed.
+    // component.onAddingCostCenter();
+    // fixture.detectChanges();
+    // expect(component.addingCostCenter).toBeTruthy();
+
+    const dto = new CostCenterDto();
+    dto.id = dto.name = 'Central';
+    component.library = new LibraryDataVM();
+    component.library.items = [];
+    component.library.costCenters = [];
+    const itemsContainerComponent = spyOn(component.itemsContainerComponent, 'costCenterAdded');
+    itemsContainerComponent.and.returnValue();
+    component.costCenterAdded(dto);
+
+    fixture.detectChanges();
+    const newby = helper.getById(`${ccpId}-${dto.name}-text`) as HTMLElement;
+    expect(newby).toBeDefined();
+  });
+
+  it('can filter by item code with condition', () => {
+    const filterColumnValues = ['1'];
+    let condition = new NoneCondition();
+    let result = CostLibraryComponent.filterByItemCode(item, 'library', filterColumnValues, condition);
+    expect(result).toBeFalsy();
+
+    result = CostLibraryComponent.filterByItemCode(item, 'code', filterColumnValues, condition);
+    expect(result).toBeTruthy();
+
+    condition = new StartWithCondition();
+    condition.input1 = 'a';
+
+    result = CostLibraryComponent.filterByItemCode(item, 'code', filterColumnValues, condition);
+    expect(result).toBeFalsy();
+
+    item.id = undefined;
+    result = CostLibraryComponent.filterByItemCode(item, 'code', filterColumnValues, condition);
+    expect(result).toBeFalsy();
+  });
+
+  it('can filter by cost category', () => {
+    const itemVM = new ItemVM();
+    itemVM.id = '1';
+    itemVM.costs = {};
+
+    const filterColumnValues = ['0', '2'];
+    let result = CostLibraryComponent.filterByCostType(itemVM, 'costs', filterColumnValues);
+    expect(result).toBeTruthy();
+
+    itemVM.costs['code1'] = { code: 'code1', costType: { id: '2' } as CostTypeVM } as CostVM;
+    result = CostLibraryComponent.filterByCostType(itemVM, 'costs', filterColumnValues);
+    expect(result).toBeTruthy();
+  });
+
+  it('else part - can filter by cost category', () => {
+    const itemVM = new ItemVM();
+    itemVM.id = '1';
+    itemVM.costs = {};
+
+    const filterColumnValues = [];
+    itemVM.costs['code1'] = { code: 'code1', costType: { id: '2' } as CostTypeVM } as CostVM;
+    const result = CostLibraryComponent.filterByCostType(itemVM, 'costs', filterColumnValues);
+    expect(result).toBeFalsy();
+  });
+
+  it('can update cost types in items', () => {
+    const library = new LibraryDataVM();
+    library.systemCostTypes = [];
+    library.items = [];
+
+    library.systemCostTypes = costTypes;
+    library.items.push(item);
+
+    item.costs['Labor'] = new CostVM();
+    item.costs['Other'] = new CostVM();
+
+    library.updateItemCostTypes();
+
+    expect(library.itemUsesCostTypeByCode('Labor')).toBe(false);
+    expect(library.itemUsesCostTypeById('2')).toBeTruthy();
+  });
+
+  it('Should set Breadcrumbs', () => {
+    const lib = '';
+    component.library.items = [];
+    item.costs = {};
+    component.library.items.push(item);
+    component.library.systemCostTypes = [];
+
+    const library = new LibraryDataVM();
+    library.systemCostTypes = [];
+    library.items = [];
+    library.systemCostTypes = costTypes;
+    component.library.systemCostTypes = library.systemCostTypes;
+
+    component.setBreadcrumbs(lib);
+    const element = document.getElementById('add-itemButton');
+    expect(element.focus).toBeTruthy();
+  });
+
+  it('Should Add Item', () => {
+    component.itemSelected = true;
+    component.library = new LibraryDataVM();
+    component.library.systemCostTypes = [];
+    component.library.items = new Array();
+    component.library.id = 'L1';
+    fixture.detectChanges();
+
+    const costCenters = new Array<CostCenterVM>();
+    const names = [
+      { id: '1', name: 'East' },
+      { id: '2', name: 'West' },
+    ];
+    names.forEach((n) => {
+      const ccvm = new CostCenterVM();
+      ccvm.id = n.id;
+      ccvm.name = n.name;
+      costCenters.push(ccvm);
+    });
+
+    const addItemSpy = spyOn(component.itemsContainerComponent, 'addItemRow');
+    addItemSpy.and.returnValue(true as any);
+
+    // component.itemsContainerComponent.currentCostCentersSelected = [...costCenter];
+    // component.itemsContainerComponent.library = new LibraryDataVM();
+    // component.itemsContainerComponent.library.costCenters = [...costCenter];
+    component.itemSelected = true;
+    component.showFilter = true;
+    component.addItem();
+    expect(component.library.items.length).toBe(1);
+
+    component.showFilter = false;
+    component.addItem();
+    expect(component.library.items.length).toBe(2);
+
+    // Else part
+    component.itemSelected = false;
+    addItemSpy.and.returnValue(false as any);
+    component.addItem();
+    expect(component.library.items.length).toBe(2);
+  });
+
+  it('it should return wbs type suggestion on add', () => {
+    component.library.wbsTypes = new Array<WbsTypeVM>();
+    component.library.wbsHierarchies = new Array<WbsHierarchy>();
+
+    const wbsHierarchies: WbsHierarchy[] = [];
+    const wbsTypes: WbsTypeVM[] = [];
+
+    let wbsHierarchy = WbsHierarchy.createSimpleHierarchy('Test1');
+    wbsHierarchy.isOnline = true;
+    wbsHierarchy.wbsTypes[0].isOnline = true;
+    wbsHierarchies.push(wbsHierarchy);
+    wbsTypes.push(wbsHierarchy.wbsTypes[0]);
+
+    wbsHierarchy = WbsHierarchy.createSimpleHierarchy('Test2');
+    wbsHierarchy.isOnline = true;
+    wbsHierarchy.wbsTypes[0].isOnline = true;
+    wbsHierarchies.push(wbsHierarchy);
+    wbsTypes.push(wbsHierarchy.wbsTypes[0]);
+
+    wbsHierarchy = WbsHierarchy.createSimpleHierarchy('Test3');
+    wbsHierarchy.isOnline = false;
+    wbsHierarchy.isJobCostCategory = true;
+    wbsHierarchy.wbsTypes[0].isOnline = false;
+    wbsHierarchy.wbsTypes[0].isJobCostCategory = true;
+    wbsHierarchies.push(wbsHierarchy);
+    wbsTypes.push(wbsHierarchy.wbsTypes[0]);
+
+    component.library.wbsHierarchies = wbsHierarchies;
+    component.library.wbsTypes = wbsTypes;
+
+    component.library.allSelectableWbsHierarchies = [...wbsHierarchies];
+
+    wbsHierarchy = WbsHierarchy.createSimpleHierarchy('Test4');
+    wbsHierarchy.isOnline = true;
+    wbsHierarchy.wbsTypes[0].isOnline = true;
+    component.library.allSelectableWbsHierarchies.push(wbsHierarchy);
+
+    let value = '4';
+    let result = new Array<WbsHierarchy>();
+    result = component.getAddWbsHierarchySuggestions(value);
+    expect(result.length).toBe(1);
+
+    value = 'xx';
+    result = new Array<WbsHierarchy>();
+    result = component.getAddWbsHierarchySuggestions(value);
+    expect(result.length).toBe(0);
+  });
+
+  it('should be able to get cost centers chip details', () => {
+    const costCenters = new Array();
+    const names = [
+      { id: '1', name: 'East' },
+      { id: '2', name: 'West' },
+    ];
+    names.forEach((n) => {
+      const ccvm = new CostCenterVM();
+      ccvm.id = n.id;
+      ccvm.name = n.name;
+      costCenters.push(ccvm);
+    });
+
+    component.library = new LibraryDataVM();
+    component.library.costCenters = [];
+    component.library.systemCostTypes = [];
+    component.library.items = [];
+    component.library.id = 'L1';
+    component.library.costCenters = [...costCenters];
+
+    let result: CostCenterVM[];
+    result = component.getChipCostCenters();
+    expect(result.length).toBe(2);
+
+    const service = TestBed.inject(ChipPanelService);
+    const spy = spyOn(service.chipRenamed, 'emit');
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.costCenterInput.value = 'New cost center';
+    const costCenterService = TestBed.inject(CostCenterService);
+    const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto) as any);
+    component.addCostCenter();
+    expect(svc).toHaveBeenCalled();
+
+    component.library.items = undefined;
+    component.itemsContainerComponent = undefined;
+    component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
+    component.costCenterInput.value = 'East';
+    costCenters[0].name = 'new';
+    component.onCostCenterRenamed(costCenters[0]);
+
+    let item = new ItemVM();
+    item.code = 'code';
+    item.id = '3';
+    item.costs = { '1': { costType: new CostType() } as CostVM };
+    component.library.items = [item];
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
+    component.costCenterInput.value = 'East';
+    costCenters[0].name = 'new';
+    component.onCostCenterRenamed(costCenters[0]);
+    component.costCenterInput.value = 'a';
+    costCenters[0].name = 'b';
+
+    const CLservice = TestBed.inject(CostLibraryService);
+    spyOn(CLservice, 'getById').and.returnValue(throwError('error'));
+
+    item = new ItemVM();
+    item.code = 'code';
+    item.id = '3';
+    item.costs = { '1': { costType: new CostType() } as CostVM };
+    component.library.items = [item];
+    component.onCostCenterRenamed(costCenters[0]);
+    expect(component.costCenterInput.errorCode).toBeDefined;
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should be able to get wbs chip details', () => {
+    component.library = new LibraryDataVM();
+    component.library.wbsTypes = [];
+    component.library.systemCostTypes = [];
+    component.library.items = [];
+    component.library.id = 'L1';
+    component.library.wbsHierarchies = [];
+    const names = ['WbsHierarchy 1', 'WbsHierarchy 2'];
+    names.forEach((name) => {
+      const ccvm = new WbsHierarchy();
+      ccvm.id = ccvm.name = name;
+      ccvm.wbsTypes = [new WbsTypeVM(name + 'Level 1', name + 'Level 1', name + 'Level 1')];
+      component.library.wbsHierarchies.push(ccvm);
+      component.library.wbsTypes.push(ccvm.wbsTypes[0]);
+    });
+
+    let result: WbsHierarchy[];
+    result = component.getChipWbsHierarchies();
+    expect(result.length).toBe(2);
+  });
+
+  it('Should Add WBS Type', (done) => {
+    let wbsHierarchy: WbsHierarchy;
+    component.selectedChipWbsHierarchies = [];
+    component.onWbsHierarchyAdd(wbsHierarchy);
+
+    wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = '4';
+    wbsHierarchy.code = 'wbsHierarchy4';
+    wbsHierarchy.name = 'wbsHierarchy 4';
+    //wbs.isJobCostCategory = false;
+    wbsHierarchy.isOnline = true;
+
+    component.selectedChipWbsHierarchies = [];
+    component.library.allSelectableWbsHierarchies = [...wbsHierarchies];
+    component.library.wbsHierarchies = [];
+
+    const Service = TestBed.inject(CostLibraryService);
+    const svc = spyOn(Service, 'update').and.returnValue(of(libraryDto) as any);
+    //component.library.wbsHierarchies = [];
+
+    component.onWbsHierarchyAdd(wbsHierarchy);
+    fixture.detectChanges();
+    expect(component.selectedChipWbsHierarchies.length).toBe(1);
+
+    svc.and.returnValue(throwError('error'));
+    //component.library.wbsHierarchies = [];
+
+    component.onWbsHierarchyAdd(wbsHierarchy);
+    fixture.detectChanges();
+    done();
+  });
+
+  it('Should not Add WBS Type if pending wbs type is exist', () => {
+    component.pendingAddWbsHierarchyIds = ['1', '2'];
+    const wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = '1';
+    const Service = TestBed.inject(CostLibraryService);
+    const svc = spyOn(Service, 'update').and.returnValue(of(libraryDto) as any);
+    component.onWbsHierarchyAdd(wbsHierarchy);
+    expect(svc).not.toHaveBeenCalled();
+  });
+
+  it('Should be able to remove WBS Type', () => {
+    component.library = new LibraryDataVM();
+    component.library.wbsHierarchies = [];
+    // component.library.items = [new Item()];
+
+    component.library.wbsHierarchies = wbsHierarchies;
+
+    component.selectedChipWbsHierarchies = wbsHierarchies;
+
+    const Service = TestBed.inject(CostLibraryService);
+    spyOn(Service, 'update').and.returnValue(of(libraryDto) as any);
+    component.onRemoveWbsHierarchy('2');
+    expect(component.library.wbsHierarchies.length).toBe(2);
+
+    //TODO: fix it
+    // const item = new Item();
+    // item.id = '1';
+    // const wbsItem = new WbsItem();
+    // item.wbses= {};
+    // component.library.items = [item];
+
+    // component.onRemoveWbsHierarchy('2');
+    // expect(component.library.wbsHierarchies.length).toBe(2);
+    // expect(component.library.items.length).toBe(1);
+    // expect(component.library.items[0].wbses['code']).toBeUndefined();
+  });
+
+  it('Should be able to select WBS Type', () => {
+    const selection: ChipSelection = new ChipSelection();
+    const wbsHierarchyIdsSelected = ['panelWbsTypes-3', 'panelWbsTypes-4'];
+    selection.selected = wbsHierarchyIdsSelected;
+
+    component.library.wbsHierarchies = new Array<WbsHierarchy>();
+    component.library.allSelectableWbsHierarchies = [];
+
+    let wbs = new WbsHierarchy();
+    wbs.id = '1';
+    wbs.name = 'panelWbsHierarchies 1';
+    component.library.allSelectableWbsHierarchies.push(wbs);
+
+    wbs = new WbsHierarchy();
+    wbs.id = '2';
+    wbs.name = 'panelWbsHierarchies 2';
+    component.library.allSelectableWbsHierarchies.push(wbs);
+
+    wbs = new WbsHierarchy();
+    wbs.id = '3';
+    wbs.name = 'panelWbsHierarchies 3';
+    component.library.allSelectableWbsHierarchies.push(wbs);
+    component.onSelectWbsHierarchy(selection);
+    expect(component.selectedChipWbsHierarchies.length).toBe(1);
+
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent.expanded = new Expanded();
+    component.itemsContainerComponent.expanded.itemRow = new ItemRow(new Item(), undefined, [
+      {
+        id: '1',
+        code: 'code',
+        name: 'name',
+        unit: '',
+        keyQuantityType: '',
+        wbsType: undefined,
+        parentWbsItem: undefined,
+      },
+    ]);
+    component.onSelectWbsHierarchy(selection);
+    expect(component.selectedChipWbsHierarchies.length).toBe(1);
+  });
+
+  it('Should be able to format WBS type to string', () => {
+    const wbs = new WbsTypeVM();
+    wbs.id = '1';
+    wbs.name = 'panelWbsHierarchies 1';
+    const result = component.wbsTypeToStringFormatter(wbs);
+    expect(result).toBe(wbs.name);
+
+    const result1 = component.wbsTypeToStringFormatter(undefined);
+    expect(result1).toEqual('');
+  });
+  it('Should select Radio button', () => {
+    component.library.items.push(new ItemVM());
+    component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
+    component.onRadioButtonSelected('itemSelected');
+    expect(component.costCenterInput.value).toBe('');
+    expect(component.costCenterInput.errorCode).toBe('');
+    expect(component.costCenterInput.errorArgs).toBeUndefined();
+
+    component.costCenterInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
+    component.onRadioButtonSelected('assembliesSelected');
+    expect(component.costCenterInput.value).toBe('');
+    expect(component.costCenterInput.errorCode).toBe('');
+    expect(component.costCenterInput.errorArgs).toBeUndefined();
+
+    component.library.items = undefined;
+    component.onRadioButtonSelected('assembliesSelected');
+    expect(component.itemSelected).toBeFalsy();
+  });
+
+  it('On Adding Cost Center', () => {
+    component.library.costCenters = new Array();
+    const selectedChip = new ChipSelection();
+    selectedChip.selected = [];
+    component.library.costCenters = [...costCenters];
+    selectedChip.selected.push('1');
+
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    const spy = spyOn(component.itemsContainerComponent, 'filterCostCenters');
+    component.onSelectCostCenter(selectedChip);
+    expect(spy).toHaveBeenCalled();
+
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.itemsContainerComponent.expanded = new Expanded();
+    component.itemsContainerComponent.expanded.itemRow = new ItemRow(new Item(), undefined, [
+      {
+        id: '1',
+        code: 'code',
+        name: 'name',
+        unit: '',
+        keyQuantityType: '',
+        wbsType: undefined,
+        parentWbsItem: undefined,
+      },
+    ]);
+    component.onSelectCostCenter(selectedChip);
+    expect(spy).toHaveBeenCalled();
+
+    selectedChip.selected.push('');
+    component.onSelectCostCenter(selectedChip);
+  });
+
+  it('Should be able to Delete Cost Center', () => {
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.library.costCenters = [];
+    component.library.costCenters = [...costCenters];
+    component.removeCostCenter('1');
+
+    component.library.costCenters = [];
+    const names = [{ id: '1', name: 'East' }];
+    names.forEach((n) => {
+      const ccvm = new CostCenterVM();
+      ccvm.id = n.id;
+      ccvm.name = n.name;
+      component.library.costCenters.push(ccvm);
+    });
+
+    const costCenterService = TestBed.inject(CostCenterService);
+    const svc = spyOn(costCenterService, 'delete').and.returnValue(of(true) as any);
+    component.removeCostCenter('1');
+    fixture.detectChanges();
+    expect(component.library.costCenters.length).toBe(0);
+  });
+
+  it('On Updating Library', () => {
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    const library = new LibraryDataDto();
+    library.id = '1';
+    library.name = 'Lib1';
+    library.isOnline = true;
+    library.costCenters = [];
+    const names = [
+      { id: '1', name: 'East' },
+      { id: '2', name: 'West' },
+    ];
+    names.forEach((n) => {
+      const ccvm = new CostCenterVM();
+      ccvm.id = n.id;
+      ccvm.name = n.name;
+      library.costCenters.push(ccvm);
+    });
+    component.library = new LibraryDataVM();
+    let item = new ItemVM();
+    item.code = 'code';
+    item.id = '3';
+    item.costs = {};
+    component.library.items = [item];
+    component.library.costCenters = [];
+    component.setBreadcrumbs(library.name);
+
+    const costCenterService = TestBed.inject(CostCenterService);
+    const svc = spyOn(costCenterService, 'add').and.returnValue(of(library) as any);
+
+    const value = { library, fieldName: 'name', extra: '' };
+    component.onLibraryUpdated(value);
+    expect(component.library.name === library.name).toBeTruthy();
+
+    const value1 = { library, fieldName: 'isOnline', extra: '' };
+    component.onLibraryUpdated(value1);
+    expect(component.library.isOnline === library.isOnline).toBeTruthy();
+
+    const value2 = { library, fieldName: 'costCenters', extra: 'new' };
+    component.library.costCenters = [];
+    const service = TestBed.inject(ChipPanelService);
+    const spy = spyOn(service.chipAdded, 'emit');
+    component.onLibraryUpdated(value2);
+    expect(svc).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
+
+    // else part
+    const undefinedValue = { library: undefined, fieldName: '', extra: '' };
+    component.onLibraryUpdated(undefinedValue);
+  });
+
+  it('On Cost Center Editor Focus Out', () => {
+    component.costCenterInput.errorCode = '';
+    const service = TestBed.inject(ChipPanelService);
+    const spy = spyOn(service.doneAdding, 'emit');
+    component.onCostCenterEditorFocusOut();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('On Cost Center Editor should get Focus Out if cost center input has error', () => {
+    component.costCenterInput.errorCode = 'something went wrong';
+    const service = TestBed.inject(ChipPanelService);
+    const spy = spyOn(service.doneAdding, 'emit');
+    component.onCostCenterEditorFocusOut();
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('Should navigate to the URL on enter', () => {
+    const event = { key: KeyboardEventKey.Space } as KeyboardEvent;
+    const url = '/libraries';
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    component.onKeyUpBreadcrumb(event, url);
+
+    expect(routerSpy).toHaveBeenCalled();
+  });
+
+  it('else part - Should navigate to the URL on enter', () => {
+    const event = { key: KeyboardEventKey.ArrowUp } as KeyboardEvent;
+    const url = '/libraries';
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    component.onKeyUpBreadcrumb(event, url);
+
+    expect(routerSpy).not.toHaveBeenCalled();
+  });
+
+  it('Should trigger on Field change', () => {
+    component.library.items = [];
+    component.library.items.push(item);
+    component.library.systemCostTypes = [];
+
+    let library = new LibraryDataVM();
+    library.systemCostTypes = [];
+    library.items = [];
+    library.systemCostTypes = costTypes;
+
+    component.library.systemCostTypes = library.systemCostTypes;
+
+    const item1 = new ItemVM();
+    item1.id = '1';
+    item1.code = '001';
+    item1.description = 'Desc';
+    item1.libraryId = 'L1';
+
+    library = new LibraryDataVM();
+    library.id = 'L1';
+    library.name = 'Library 1';
+
+    const itemRow = new ItemRow(item1, library, jobCostCategoryWbsItems);
+    let trackableChangeUpdate = new TrackableChangeUpdate('', '', '', 'description', item1.description, 'hello');
+    let event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
+
+    const costCenterService = TestBed.inject(CostLibraryService);
+    const svc = spyOn(costCenterService, 'getById').and.returnValue(of(libraryDto) as any);
+    component.setBreadcrumbs('');
+    component.onItemFieldChanged(event);
+    expect(svc).toHaveBeenCalled();
+
+    svc.and.returnValue(throwError('error'));
+    component.dataItemCode = new FilterSource('code', 'code');
+    let fitem = new FilterItem();
+    fitem.value = item1.id;
+    component.dataItemCode.dispalySource = [fitem];
+    trackableChangeUpdate = new TrackableChangeUpdate('', '', '', 'code', item1.code, '123');
+    event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
+    component.onItemFieldChanged(event);
+    expect(svc).toHaveBeenCalled();
+
+    trackableChangeUpdate = new TrackableChangeUpdate('', '', '', 'costTypes', item1.costs, '123');
+    event = { item: item1, trackableChangeUpdate: trackableChangeUpdate };
+    component.onItemFieldChanged(event);
+    expect(svc).toHaveBeenCalled();
+  });
+
+  it('on add WbsType Validator', () => {
+    const result = component.addWbsTypeValidator('');
+    expect(result).toBeUndefined();
+  });
+
+  it('Should add cost center', () => {
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.library = new LibraryDataVM();
+    component.library.items = [];
+    component.library.costCenters = [];
+
+    component.costCenterInput.value = '';
+    const result = component.addCostCenter();
+    expect(result).toBeUndefined();
+
+    component.costCenterInput.value = 'New cost center';
+    const costCenterService = TestBed.inject(CostCenterService);
+    const svc = spyOn(costCenterService, 'add').and.returnValue(of(libraryDto) as any);
+    component.addCostCenter();
+    expect(svc).toHaveBeenCalled();
+  });
+
+  it('Should validate CostCenter InputKey', () => {
+    component.costCenterInput.value = 'Big name for cost center Input validation';
+    expect(component.validateCostCenterInputKey()).toBeFalsy();
+    expect(component.costCenterInput.errorCode).toBe('chipNameMaxLength');
+
+    component.costCenterInput.value = 'new';
+    expect(component.validateCostCenterInputKey()).toBeTruthy();
+    expect(component.costCenterInput.errorCode).toBe('');
+  });
+
+  it('Should validate CostCenter InputBlur', () => {
+    component.library.costCenters = [];
+    component.library.costCenters = [...costCenters];
+
+    component.costCenterInput.value = 'south';
+    component.costCenterInput.dirty = true;
+    expect(component.validateCostCenterInputBlur()).toBeTruthy();
+    expect(component.costCenterInput.validateBlur()).toBeTruthy();
+
+    component.costCenterInput.value = 'East';
+    component.costCenterInput.dirty = true;
+    expect(component.validateCostCenterInputBlur()).toBeFalsy();
+    expect(component.costCenterInput.errorCode).toBe(CostCenterErrorCodes.costCenterAlreadyExists);
+
+    component.costCenterInput.dirty = false;
+    component.validateCostCenterInputBlur();
+  });
+
+  it('Should toggle Filter', () => {
+    const showFilter = component.showFilter;
+    component.toggleFilter();
+    expect(showFilter === component.showFilter).toBeFalsy();
+    expect(component.filterSourceComp).toEqual([]);
+
+    component.toggleFilter();
+    expect(showFilter === component.showFilter).toBeTruthy();
+    expect(component.filterSourceComp).toEqual([]);
+  });
+
+  it('Should update Search Result', () => {
+    const itemList = new Array<ItemVM>();
+    itemList.push(item);
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    const spy = spyOn(component.itemsContainerComponent, 'itemsFiltered');
+    component.updateSearchResult(itemList);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('else part for subject in ngOnDestroy()', () => {
+    component.ngOnDestroy();
+    expect(component.sub).toBeUndefined();
+  });
+
+  //TODO: fix intermittent failure: Error getting library
+  xit('should catchError when an error happens - ngOnInit()', () => {
+    const Service = TestBed.inject(CostLibraryService);
+    spyOn(Service, 'getLibraryForSpreadsheet').and.returnValue(throwError('error') as any);
+    spyOn(window.console, 'log').and.returnValue((<any>{ log: 'error' }) as any);
+    component.ngOnInit();
+    catchError(() => of());
+    expect(window.console.log).toHaveBeenCalledWith('Error getting library', 'error');
+  });
+
+  it('should catchError when an error happens - onLibraryUpdated', () => {
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    const error = 'Error adding cost center';
+    const library = new LibraryDataDto();
+    library.id = '1';
+    library.name = 'Lib1';
+    library.isOnline = true;
+    library.costCenters = [];
+    const names = [
+      { id: '1', name: 'East' },
+      { id: '2', name: 'West' },
+    ];
+    names.forEach((n) => {
+      const ccvm = new CostCenterVM();
+      ccvm.id = n.id;
+      ccvm.name = n.name;
+      library.costCenters.push(ccvm);
+    });
+
+    const costCenterService = TestBed.inject(CostCenterService);
+    const response = cold('#', null, { error: 'Error' });
+    const spy = spyOn(costCenterService, 'add').and.returnValue(response as any);
+    spyOn(window.console, 'log').and.returnValue((<any>{ log: error }) as any);
+    component.library = new LibraryDataVM();
+    component.library.items = [];
+    component.library.costCenters = [];
+
+    const value = { library, fieldName: 'costCenters', extra: 'new' };
+    component.onLibraryUpdated(value);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  // TODO: Fix
+  it('should add item field change', () => {
+    component.setBreadcrumbs('1');
+    component.showFilter = true;
+    component.dataItemCode = new FilterSource('code', 'code');
+    component.dataItemCode.filterComponent = { originalRecordSrc: [{ id: '1' }] };
+    fixture.detectChanges();
+
+    let trackableChangeUpdate = new TrackableChangeUpdate('', '', '', 'id', '0', '1');
+    let item = new ItemVM();
+    item.id = '1';
+    let change = { trackableChangeUpdate: trackableChangeUpdate, item: item };
+    component.onItemFieldChanged(change);
+
+    item.id = '1000000';
+    component.onItemFieldChanged(change);
+
+    expect(component.dataItemCode.filterComponent.originalRecordSrc.length).toBeGreaterThan(0);
+  });
+
+  it('should delete item', () => {
+    component.setBreadcrumbs('1');
+    component.showFilter = true;
+    fixture.detectChanges();
+
+    let item1 = new ItemVM();
+    item1.code = 'code';
+    item1.id = '1';
+    item1.costs = {};
+    component.onItemDeleted(item1);
+
+    component.dataItemCode.filterComponent = { originalRecordSrc: ['1'] };
+    component.onItemDeleted(item1);
+
+    expect(component.dataItemCode.filterComponent.originalRecordSrc.length).toBeGreaterThan(0);
+  });
+
+  it('should catchError when an error happens when add cc using costCenterService', () => {
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    const error = 'Error adding cost center';
+    component.costCenterInput.value = 'New cost center';
+    const costCenterService = TestBed.inject(CostCenterService);
+    const response = cold('#', null, { error: 'Error' });
+    const spy = spyOn(costCenterService, 'add').and.returnValue(response as any);
+    spyOn(window.console, 'log').and.returnValue((<any>{ log: error }) as any);
+
+    component.addCostCenter();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should catchError when an error happens when remove cc using costCenterService', () => {
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    const error = 'Error deleting cost center';
+    component.library.costCenters = costCenters;
+    const costCenterService = TestBed.inject(CostCenterService);
+    const response = cold('#', null, { error: 'Error' });
+    const spy = spyOn(costCenterService, 'delete').and.returnValue(response as any);
+    spyOn(window.console, 'log').and.returnValue((<any>{ log: error }) as any);
+
+    component.removeCostCenter('1');
+
+    const costCentersVM = Array<CostCenterVM>();
+    const ccvm = new CostCenterVM();
+    ccvm.id = '1';
+    ccvm.name = 'East';
+    costCentersVM.push(ccvm);
+
+    component.library.costCenters = costCentersVM;
+    component.removeCostCenter('1');
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('Should pass value to cost type if cost item has no cost type', () => {
+    const costDto = new CostDto();
+    costDto.code = 'Other';
+    costDto.costTypeId = '9876';
+    costDto.costCenterId = '';
+    costDto.jobCostCategoryId = '';
+
+    const itemDtoWithCostAndWbs = new ItemDto();
+    itemDtoWithCostAndWbs.id = '3';
+    itemDtoWithCostAndWbs.libraryId = 'L12';
+    itemDtoWithCostAndWbs.code = 'Labor';
+    itemDtoWithCostAndWbs.costs = { costDto };
+    itemDtoWithCostAndWbs.workBreakDownIds = { [wbsTypeDto.code]: '' };
+
+    const itemDtoWithOutCostAndWbs = new ItemDto();
+    itemDtoWithOutCostAndWbs.id = '3';
+    itemDtoWithOutCostAndWbs.libraryId = 'L12';
+    itemDtoWithOutCostAndWbs.code = 'Labor';
+
+    let wbsTypes: WbsTypeVM[] = [];
+    wbsHierarchies.forEach((wh) => (wbsTypes = [...wbsTypes, ...wh.wbsTypes]));
+
+    Item.fromDto(itemDtoWithCostAndWbs, wbsTypes, [], costTypes, []);
+
+    Item.fromDto(itemDtoWithOutCostAndWbs, wbsTypes, jobCostCategoryWbsItems, costTypes, costCenters);
+
+    const item = new ItemDto();
+    const cost1 = new CostDto();
+    cost1.jobCostCategoryId = '1';
+    item.costs = { cost1 };
+    Item.fromDto(item, [], [], [], []);
+    CostVM.fromDto(cost1, wbsTypes, [], []);
+
+    // CostVM.isCostItemEmpty(cost);
+    // const cost2 = new CostVM();
+    // cost2.conversion = 2;
+    // CostVM.isCostItemEmpty(cost2);
+    // const cost3 = new CostVM();
+    // cost3.unit = 'sqft';
+    // CostVM.isCostItemEmpty(cost3);
+    // const cost4 = new CostVM();
+    // cost4.unitCost = 3;
+    // CostVM.isCostItemEmpty(cost4);
+    // const cost5 = new CostVM();
+    // cost5.rate = 2;
+    // CostVM.isCostItemEmpty(cost5);
+    // const cost6 = new CostVM();
+    // cost6.quantityAdjustment = 6;
+    // CostVM.isCostItemEmpty(cost6);
+  });
+
+  it('should pass value to Radio Button to Select item or assemblies', () => {
+    component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Tab } as KeyboardEvent, 'itemSelected');
+    component.itemsOrAssembliesSelections = [
+      { selectedCostLibraryId: '1', itemsSelected: true },
+      { selectedCostLibraryId: '2', itemsSelected: false },
+    ];
+    component.itemSelected = true;
+    component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Enter } as KeyboardEvent, 'assembliesSelected');
+    expect(component.showFilter).toBe(false);
+
+    component.library = new LibraryDataVM();
+    component.library.systemCostTypes = [];
+    component.library.items = new Array();
+    component.library.id = undefined;
+
+    component.itemSelected = false;
+    component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Space } as KeyboardEvent, 'item');
+    expect(component.itemSelected).toBe(false);
+
+    component.onKeyUpRadioButtonSelection({ key: KeyboardEventKey.Space } as KeyboardEvent, 'itemSelected');
+    expect(component.itemSelected).toBe(true);
+  });
+
+  it('breadcrumb navigation to items', () => {
+    component.navigateToItems();
+    expect(component.addAssembly).toBeFalsy();
+    expect(component.assemblyData).toBeUndefined();
+    expect(component.assemblyNameHasError).toBeFalsy();
+  });
+
+  it('On assembly header', () => {
+    let assemblyNameError = false;
+    component.assemblyNameError(assemblyNameError);
+    expect(component.assemblyNameHasError).toBeFalsy();
+
+    assemblyNameError = true;
+    component.assemblyNameError(assemblyNameError);
+    expect(component.assemblyNameHasError).toBeTruthy();
+
+    let assembly = new Assembly();
+    assembly.id = '1';
+    (assembly.code = '1'), (assembly.description = 'test');
+    component.assemblyList(assembly);
+    expect(component.assemblyData).toBeDefined();
+
+    assembly = undefined;
+    component.assemblyList(assembly);
+    expect(component.assemblyData).toBeUndefined();
+
+    let assemblyToggle = new AssemblyToggleItem();
+    assemblyToggle.assemblyMember = true;
+    assemblyToggle.formula = false;
+    assemblyToggle.variable = true;
+    assemblyToggle.workBreakdowns = false;
+    component.assemblyToggle(assemblyToggle);
+    expect(component.assemblyToggleItem).toBeDefined();
+
+    assemblyToggle = undefined;
+    component.assemblyToggle(assemblyToggle);
+    expect(component.assemblyToggleItem).toBeUndefined();
+  });
+
+  it('edit assembly', () => {
+    const assembly = new Assembly();
+    assembly.id = '1';
+    assembly.code = '1';
+    assembly.note = 'test';
+
+    component.editAssembly(assembly);
+    expect(component.addAssembly).toBeTruthy();
+    expect(component.assemblyData).toBeDefined();
+    expect(component.isEditAssembly).toBeTruthy();
+  });
+
+  it('should focus out in addWbs input while giving shift+tab', () => {
+    component.panelWbsTypesEditor = new SimpleTextInputWithAutoSuggestOptionsComponent();
+    component.panelWbsTypesEditor.input = { nativeElement: { blur: () => {} } };
+    component.onKeyDown({ key: KeyboardEventKey.Tab, shiftKey: true } as KeyboardEvent);
+    expect(component.panelWbsTypesEditor.input.nativeElement).toBeDefined();
+
+    component.panelWbsTypesEditor.input = { nativeElement: undefined };
+    component.onKeyDown({ key: KeyboardEventKey.Tab, shiftKey: true } as KeyboardEvent);
+    expect(component.panelWbsTypesEditor.input.nativeElement).toBeUndefined();
+
+    component.panelWbsTypesEditor.input = { nativeElement: undefined };
+    component.onKeyDown({ key: KeyboardEventKey.Tab } as KeyboardEvent);
+    expect(component.panelWbsTypesEditor.input.nativeElement).toBeUndefined();
+  });
+
+  it('wbs Loaded', () => {
+    component.removeWbsHierarchyIds = ['1'];
+    component.wbsLoaded(false);
+    expect(component.removeWbsHierarchyIds.length).toEqual(1);
+
+    component.wbsLoaded(true);
+    expect(component.removeWbsHierarchyIds.length).toEqual(0);
+  });
+
+  it('should save UserApp Data', () => {
+    component.userAppData.value = undefined;
+    component.saveUserAppData();
+    expect(component.userAppData.value).toBeDefined();
+  });
+
+  it('should get textInput Position Top and left', () => {
+    component.panelCostCentersEditor = new TextInputComponent(null);
+    component.panelCostCentersEditor.input = { nativeElement: document.createElement('input') } as ElementRef;
+    expect(component.textInputPositionLeft.length).toBeGreaterThan(0);
+    expect(component.textInputPositionTop).toEqual('-156px');
+  });
+
+  it('should import items', () => {
+    const filelist: FileList = { [0]: new File(new Array('none'), 'test.csv'), length: 1, item: null };
+    const file: File = filelist[0];
+    component.costLibraryItemsImportOptions.file = file;
+    component.importItems(component.costLibraryItemsImportOptions);
+    expect(component.busy).toBeFalsy();
+  });
+
+  it('on match case button Clicked', () => {
+    component.onmatchcaseClick();
+    expect(component.findMatchCase).toBeTruthy();
+    expect(component.findMatchWholeWord).toBeFalsy();
+  });
+
+  it('on match wholeword button Clicked', () => {
+    component.onmatchwholewordClick();
+    expect(component.findMatchWholeWord).toBeTruthy();
+    expect(component.findMatchCase).toBeFalsy();
+  });
+
+  xit('should find the TextIn', () => {
+    component.library = new LibraryDataVM();
+    component.library.items = [item];
+    component.findLogic.value = '1';
+    component.findTextOnKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
+    expect(component.findResultsIndex.length).toBe(1);
+    expect(component.currentSelectionIndex).toBe(0);
+  });
+});

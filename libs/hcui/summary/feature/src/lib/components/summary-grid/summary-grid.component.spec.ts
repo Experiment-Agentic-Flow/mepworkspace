@@ -17,7 +17,7 @@ import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distr
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { SelectProjectComponent } from '@hcworkspace/shared/projects/feature';
 import {
     CustomizeExcelCellOptions,
@@ -1768,21 +1768,40 @@ describe('SummaryGridComponent', () => {
       describe('Pricing Item Mapping', () => {
         cases = [
           {
-            item: { itemDescription: 'description', priceLaborUnitDisplayValue: '' },
+            item: {
+              itemDescription: 'description',
+              priceLaborUnitDisplayValue: '',
+              isSplitPriceLabourUnitEnabled: false,
+            },
             expected: { itemDescription: 'description' },
           },
-          { item: { quantity: 10, priceLaborUnitDisplayValue: '' }, expected: { quantity: 10 } },
-          { item: { sizeString: '1x1x1', priceLaborUnitDisplayValue: '' }, expected: { size: '1x1x1' } },
-          { item: { priceLaborUnitDisplayValue: '1' }, expected: { uom: 1 } },
-          { item: { priceTotal: 200, priceLaborUnitDisplayValue: '' }, expected: { budget: 200 } },
+          {
+            item: { quantity: 10, priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: false },
+            expected: { quantity: 10 },
+          },
+          {
+            item: { sizeString: '1x1x1', priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: false },
+            expected: { size: '1x1x1' },
+          },
+          { item: { priceLaborUnitDisplayValue: '1', isSplitPriceLabourUnitEnabled: false }, expected: { uom: 1 } },
+          {
+            item: { priceTotal: 200, priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: false },
+            expected: { budget: 200 },
+          },
+          {
+            item: { priceQuantity: 1, priceLaborUnitDisplayValue: '', isSplitPriceLabourUnitEnabled: true },
+            expected: { uom: 1 },
+          },
         ].forEach((testCase) => {
           it(`should map item property '${testCase.item[0]}' when publishing`, () => {
             const stateService = TestBed.inject(StateService);
+            stateService.isSplitPriceLabourUnitEnabled$ = of(testCase.item.isSplitPriceLabourUnitEnabled);
             spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
               jasmine.anything(),
               jasmine.anything(),
               jasmine.arrayContaining([jasmine.objectContaining<PricingItem>(testCase.expected)])
             );
+            fixture.componentInstance.ngOnInit();
             fixture.componentInstance.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [testCase.item] });
 
             // Act

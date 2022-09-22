@@ -1,8 +1,7 @@
 import { ItemDto } from '../dto/costlibraries/item';
 import { CostCenter as CostCenterVM } from './costcenter';
-//import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/twineui/cost-library/data-access';
 //TODO: Import should start with @hcworkspace/ecui/
-import { Wbs as WbsVM, WbsType as WbsTypeVM } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { Wbs as WbsVM, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { Cost as CostVM } from './cost';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
