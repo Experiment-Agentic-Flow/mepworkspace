@@ -2,8 +2,8 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { MockCrudService } from '@hcworkspace/ecui/twine-persist';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { CostLibraryConfig } from '../../../../../../twineui/cost-library/data-access/src/lib/config/cost-library.config';
 import { DomSanitizer } from '@angular/platform-browser';
+import { CostLibraryConfig } from '../config/cost-library.config';
 // TODO: Phase it out???
 /*
 @Injectable({

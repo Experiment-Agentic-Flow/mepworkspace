@@ -8,6 +8,10 @@ import { NotificationViewModel } from '../models/notification-view-model';
 import { NotificationsComponent } from './notifications.component';
 import * as moment from 'moment';
 import { NotificationDisplayStatus } from '../models/notification-display-status';
+import { MockStateService } from '../../testing/mocks/mock-state.service';
+import { MockLifeCycleService } from '../../testing/mocks/mock-life-cycle.service';
+import { LifeCycleService } from '../services/life-cycle.service';
+import { StateService } from '../services/state.service';
 
 const getMockNotificationViewModel = (): NotificationViewModel => {
   const viewModel = new NotificationViewModel();
@@ -27,7 +31,10 @@ describe('NotificationsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [NotificationsComponent],
-      providers: [BsModalService],
+      providers: [
+        { provide: StateService, useClass: MockStateService },
+        { provide: LifeCycleService, useClass: MockLifeCycleService }
+      ],
       imports: [ModalModule.forRoot(), OAuthModule.forRoot(), HttpClientTestingModule, RouterModule.forRoot([])]
     })
       .compileComponents();

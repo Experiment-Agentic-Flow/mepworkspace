@@ -1,6 +1,6 @@
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -43,7 +43,7 @@ describe('OrderListComponent', () => {
       declarations: [
         OrderListComponent,
         MockComponent(MepBreadcrumbComponent),
-        MockComponent(OrderListGridComponent)
+        MockComponent(OrderListGridComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -58,12 +58,10 @@ describe('OrderListComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  afterEach(() => {
-    fixture.destroy();
-    TestBed.resetTestingModule();
-  });
-
   it('should create', () => {
+    fixture = TestBed.createComponent(OrderListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     expect(component).toBeTruthy();
   });
 
@@ -162,6 +160,9 @@ describe('OrderListComponent', () => {
       stateService.selectedProject$ = of({ id: '1', name: 'test-project' } as ProjectResponse);
       spyOn(ordersFcade, 'loadOrdersByProjectId');
 
+      fixture = TestBed.createComponent(OrderListComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
       component.ngOnInit();
 
       expect(ordersFcade.loadOrdersByProjectId).toHaveBeenCalledWith('1');

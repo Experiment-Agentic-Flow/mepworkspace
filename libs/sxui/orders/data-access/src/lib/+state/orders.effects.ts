@@ -116,6 +116,33 @@ export class OrdersEffects {
     )
   );
 
+  sendOrder$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(OrdersActions.sendOrder),
+    withLatestFrom(this.ordersFacade.orderLines$),
+    switchMap(([action, orderLines]) => {
+      return this.orderService
+        .sendOrder(
+          action.order,
+          orderLines,
+          action.emailRequest
+        )
+        .pipe(
+          map((isSaved) => {
+            if (isSaved) {
+              return OrdersActions.sendOrderSuccess();
+            } else {
+              return OrdersActions.sendOrderFailure();
+            }
+          }),
+          catchError(() => {
+            return of(OrdersActions.sendOrderFailure());
+          })
+        );
+    })
+  )
+);
+
   loadOrdersByProjectId$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.loadOrdersByProjectId),
