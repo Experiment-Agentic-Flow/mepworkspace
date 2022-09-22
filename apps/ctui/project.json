@@ -77,6 +77,16 @@
         "stylePreprocessorOptions": {
           "includePaths": ["apps/ctui/src/styles"]
         },
+        "allowedCommonJsDependencies": [
+          "devextreme",
+          "devextreme-angular",
+          "devextreme-aspnet-data-nojquery",
+          "lodash",
+          "jquery",
+          "flat",
+          "rxjs/Rx",
+          "@technology"
+        ],
         "scripts": [],
         "vendorChunk": true,
         "extractLicenses": false,

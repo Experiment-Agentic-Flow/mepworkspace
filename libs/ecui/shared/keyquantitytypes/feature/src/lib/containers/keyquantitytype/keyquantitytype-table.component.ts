@@ -7,7 +7,8 @@ import {
   SortingColumnHeadersLogic,
   DropdownItem,
   MoreKeys,
-  TableComponent
+  TableComponent,
+  EmptyStateData
 } from "@hcworkspace/ecui/ui-common";
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
 import { EditingKeyQuantityTypeRow } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row";
@@ -24,6 +25,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   private translationLanguageChanged: TranslationLanguageChanged;
   private focusHelper = new FocusHelper();
+  public emptyStateData: EmptyStateData;
   initialSortFieldName = "";
 
   keyQuantityTypesLoaded: boolean = false;
@@ -53,11 +55,21 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
   }
 
   getAllSucceeded(dtos: KeyQuantityTypeDto[]) {
-    this.allKeyQuantityTypes = dtos.filter(dto => ! dto.isDeleted).map(dto => new EditingKeyQuantityTypeRow(KeyQuantityType.fromDto(dto)));
-    this.selectedKeyQuantityType = this.allKeyQuantityTypes[0];
-    this.keyQuantityTypesLoaded = true;
+      this.allKeyQuantityTypes = dtos.filter(dto => ! dto.isDeleted).map(dto => new EditingKeyQuantityTypeRow(KeyQuantityType.fromDto(dto)));
+      this.selectedKeyQuantityType = this.allKeyQuantityTypes[0];
+      this.keyQuantityTypesLoaded = true;
+      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
+  setEmptyState(turnOn: boolean) {
+      if (turnOn) {
+          this.emptyStateData = new EmptyStateData();
+          this.emptyStateData.title = this.translate("noRowsTitle");
+          this.emptyStateData.innerHtml = this.translate("noRowsText");
+      } else {
+          this.emptyStateData = undefined;
+      }
+  }
 
   ngOnDestroy(): void {
       this.translationLanguageChanged.destroy();
@@ -91,22 +103,17 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
   }  
 
   invokeCommandOnRow(event: { row: EditingKeyQuantityTypeRow, menuItem: string }) {
-      if (event) {
-          const command = event.menuItem;
-          if (command === MoreKeys.Delete) {
-              this.deleteKeyQuantityType(event.row)
-          }
+      if (event && event.menuItem === MoreKeys.Delete) {
+          this.deleteKeyQuantityType(event.row)
       }
   }
 
   deleteKeyQuantityType(item: EditingKeyQuantityTypeRow) {
 
-    let index = this.allKeyQuantityTypes.indexOf(item);
-    const keyQuantityType = item.keyQuantityType;
     if (item.isNewItem)
-        this.allKeyQuantityTypes.removeAtIndex(index);
+        this.deleteSucceeded(item);
     else {
-        this.keyQuantityTypeService.delete(keyQuantityType.id).subscribe(uselessResult => {
+        this.keyQuantityTypeService.delete(item.keyQuantityType.id).subscribe(uselessResult => {
             this.deleteSucceeded(item);
         },
         error => {
@@ -124,6 +131,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
           index = this.allKeyQuantityTypes.length - 1;
 
       this.selectedKeyQuantityType = index >= 0 ? this.allKeyQuantityTypes[index] : undefined;
+
+      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
   deleteFailed(item: EditingKeyQuantityTypeRow, error: any) {
@@ -169,10 +178,9 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
       this.allKeyQuantityTypes = [...this.allKeyQuantityTypes, newKeyQuantityType];
 
       this.selectedKeyQuantityType = newKeyQuantityType;
-
-      const rowIndex = this.allKeyQuantityTypes.indexOf(this.selectedKeyQuantityType);
-      if (rowIndex >= 0)
-          this.focusHelper.requestFocusOnId(TableComponent.getTextInputId(this.selectedKeyQuantityType.id, 0));    
+      this.focusHelper.requestFocusOnId(TableComponent.getTextInputId(this.selectedKeyQuantityType.id, 0));   
+      
+      this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
   // do not use "this" in here 
@@ -202,22 +210,30 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
       this.selectedKeyQuantityType.keyQuantityType.name = newValue;
       if (oldValue != newValue) {
           if ( ! this.selectedKeyQuantityType.isNewItem) {
-              const patch = new JsonPatch();
-              patch.replace("name", newValue);
-              this.keyQuantityTypeService.update(this.selectedKeyQuantityType.id, patch).subscribe(result => {
-                  if (result) {
-                      Object.assign(this.selectedKeyQuantityType.keyQuantityType, result);
-                  }
-              });
+              this.updateName(newValue);
           } else {
-              this.keyQuantityTypeService.add(this.selectedKeyQuantityType.keyQuantityType).subscribe(result => {
-                  if (result) {
-                    this.selectedKeyQuantityType.isNewItem = false;
-                    Object.assign(this.selectedKeyQuantityType.keyQuantityType, result);
-                  }
-              });
+              this.addRecord(this.selectedKeyQuantityType.keyQuantityType);
           }
       }
+  }
+
+  updateName(newValue: string) {
+    const patch = new JsonPatch();
+    patch.replace("name", newValue);
+    this.keyQuantityTypeService.update(this.selectedKeyQuantityType.id, patch).subscribe(result => {
+        if (result) {
+            Object.assign(this.selectedKeyQuantityType.keyQuantityType, result);
+        }
+    });
+  }
+
+  addRecord(keyQuantityType: KeyQuantityType) {
+    this.keyQuantityTypeService.add(keyQuantityType).subscribe(result => {
+      if (result) {
+        this.selectedKeyQuantityType.isNewItem = false;
+        Object.assign(this.selectedKeyQuantityType.keyQuantityType, result);
+      }
+    });
   }
 
   setBreadcrumbs() {
