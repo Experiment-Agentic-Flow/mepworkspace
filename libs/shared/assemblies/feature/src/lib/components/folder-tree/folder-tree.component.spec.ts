@@ -81,6 +81,36 @@ describe('FolderTreeComponent', () => {
     });
   });
 
+  describe('onCellClick', () => {
+    it('when clicked row is not selected, should not call stopImmediatePropagation', () => {
+      initializeComponent();
+
+      const eventStub = {
+        row: { isSelected: false },
+        event: { stopImmediatePropagation() { } }
+      } as any;
+      const stopImmediatePropagationSpy = spyOn(eventStub.event, 'stopImmediatePropagation');
+
+      component.onCellClick(eventStub);
+
+      expect(stopImmediatePropagationSpy).not.toHaveBeenCalled();
+    });
+
+    it('when clicked row is selected, should call stopImmediatePropagation', () => {
+      initializeComponent();
+
+      const eventStub = {
+        row: { isSelected: true },
+        event: { stopImmediatePropagation() { } }
+      } as any;
+      const stopImmediatePropagationSpy = spyOn(eventStub.event, 'stopImmediatePropagation');
+
+      component.onCellClick(eventStub);
+     
+      expect(stopImmediatePropagationSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('isRowSelected', () => {
     [null, undefined].forEach((value) =>
       it('should return false when tree component is ${value}', () => {
