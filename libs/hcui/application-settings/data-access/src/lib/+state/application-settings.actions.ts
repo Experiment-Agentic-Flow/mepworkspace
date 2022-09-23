@@ -4,17 +4,17 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 export const loadApplicationSettings = createAction('[ApplicationSettings] Load ApplicationSettings');
 
 export const saveApplicationWbsForest = createAction(
-  '[ApplicationSettings] Save Application Wbs Forest',
+  '[HCUI ApplicationSettings] Save Application Wbs Forest',
   props<{ applicationSettings: ApplicationSettings }>()
 );
 
 export const saveApplicationWbsForestSuccess = createAction(
-  '[ApplicationSettings] Save Application Wbs Forest Success',
+  '[HCUI ApplicationSettings] Save Application Wbs Forest Success',
   props<{ applicationSettings: ApplicationSettings }>()
 );
 
 export const saveApplicationWbsForestFailure = createAction(
-  '[ApplicationSettings] Save Application Wbs Forest Failure',
+  '[HCUI ApplicationSettings] Save Application Wbs Forest Failure',
   props<{ error: any }>()
 );
 

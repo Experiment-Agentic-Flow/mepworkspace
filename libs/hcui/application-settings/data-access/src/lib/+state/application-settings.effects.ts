@@ -14,7 +14,6 @@ export class HcuiApplicationSettingsEffects extends ApplicationSettingsEffects {
     this.actions$.pipe(
       ofType(HcuiApplicationSettingsActions.saveApplicationWbsForest),
       exhaustMap((action) => {
-        console.log("updateWbsForest");
         return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
           map((applicationSettings) => {
             return HcuiApplicationSettingsActions.saveApplicationWbsForestSuccess({ applicationSettings: applicationSettings });
