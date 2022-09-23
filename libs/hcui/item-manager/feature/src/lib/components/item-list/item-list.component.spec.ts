@@ -40,11 +40,11 @@ describe('ItemManagerListComponent', () => {
   let fixture: ComponentFixture<ItemManagerListComponent>;
   let itemManagerFacadeStub;
 
-  @Directive({ selector: '[mepBusy]' })
-  class BusyStubDirective {
-    @Input() mepBusy;
-    @Input() mepBusySize;
-    @Input() mepBusyPosition;
+  @Directive({ selector: '[mepSpinner]' })
+  class MepSpinnerDirectiveStub {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+    @Input() mepSpinnerPosition;
   }
 
   const activatedRouteMock = <any>{
@@ -171,7 +171,7 @@ describe('ItemManagerListComponent', () => {
           MockComponent(CreateCustomItemComponent),
           MockComponent(SliderPanelComponent),
           NoItemsComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
         ],
         providers: [
           FormBuilder,
