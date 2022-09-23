@@ -289,7 +289,7 @@ describe('AssembliesGridComponent', () => {
       spyOn(component, 'deleteSelectedAssembly');
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
-      expect(component.deleteSelectedAssembly).toHaveBeenCalledWith({ id: '1' });
+      expect(component.deleteSelectedAssembly).toHaveBeenCalledWith({ id: '1' } as Assembly);
     });
   });
 
@@ -614,6 +614,7 @@ describe('AssembliesGridComponent', () => {
       expect(deleteRowFromGridDataSourceSpy).toHaveBeenCalledTimes(1);
       expect(toastServiceSuccessSpy).toHaveBeenCalledTimes(1);
       expect(component.isSpinnerVisible).toBeFalsy();
+      expect(component.selectedRow.value).not.toBeDefined();
     });
 
     it('should enter on error subscription when deleteAssembly throws error', () => {

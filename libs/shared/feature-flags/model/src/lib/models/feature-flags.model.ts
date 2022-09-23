@@ -34,7 +34,6 @@ export interface IFeatureToggle {
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
-  TruEst_LC_Filters: boolean;
   TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
@@ -110,7 +109,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_Styles: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
-  TruEst_LC_Filters: boolean;
   TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
@@ -190,7 +188,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_Styles: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_AreaAnnotation: false,
-  TruEst_LC_Filters: false,
   TruEst_TopazDiscovery: false,
   TruEst_CX_Supplier_Pricing: false,
   TruEst_AutomaticFittings: false,

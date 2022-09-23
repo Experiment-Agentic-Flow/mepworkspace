@@ -20,7 +20,7 @@ describe('DrawingViewToolbarComponent', () => {
   beforeEach(async () => {
     stateService = MockService(StateService);
     spyOnAllFunctions(stateService);
-    stateService.featureFlagData$ = of({ TruEst_LC_Filters: true } as FeatureToggleData);
+    stateService.featureFlagData$ = of({ } as FeatureToggleData);
     stateService.enableDetachedWindowSelect$ = of(true);
 
     await TestBed.configureTestingModule({
@@ -60,7 +60,7 @@ describe('DrawingViewToolbarComponent', () => {
       const featureFlagData: any = [];
       component.featureFlagData$.subscribe((result) => featureFlagData.push(result));
 
-      expect(featureFlagData[0]).toEqual({ TruEst_LC_Filters: true });
+      expect(featureFlagData[0]).toEqual({ });
       expect(navigationToolsSpy).toHaveBeenCalled();
       expect(component.navigationTools).toEqual([{ name: 'test' } as CanvasCommand]);
     });
@@ -166,39 +166,13 @@ describe('DrawingViewToolbarComponent', () => {
     });
   });
 
-  describe('feature flag for filter button', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should not show the filter button if TruEst_LC_Filters is false', () => {
-      component.featureFlagData$ = of({ TruEst_LC_Filters: false } as FeatureToggleData);
-
-      fixture.detectChanges();
-
-      const filterButton = fixture.debugElement.query(By.css('#filterAnnotations'));
-
-      expect(filterButton).toBeNull();
-    });
-
-    it('should show the filter button if TruEst_LC_Filters is true', () => {
-      component.featureFlagData$ = of({ TruEst_LC_Filters: true } as FeatureToggleData);
-
-      fixture.detectChanges();
-
-      const filterButton = fixture.debugElement.query(By.css('#filterAnnotations'));
-
-      expect(filterButton).not.toBeUndefined();
-    });
-  });
-
   describe('feature flag for views button', () => {
     beforeEach(() => {
       createComponent();
     });
 
     it('should not show the views button if TruEst_LC_PinnedViews is false', () => {
-      component.featureFlagData$ = of({ TruEst_LC_Filters: false } as FeatureToggleData);
+      component.featureFlagData$ = of({ TruEst_LC_PinnedViews: false } as FeatureToggleData);
 
       fixture.detectChanges();
 
@@ -207,7 +181,7 @@ describe('DrawingViewToolbarComponent', () => {
       expect(filterButton).toBeNull();
     });
 
-    it('should show the filter button if TruEst_LC_Filters is true', () => {
+    it('should show the filter button if TruEst_LC_PinnedViews is true', () => {
       component.featureFlagData$ = of({ TruEst_LC_PinnedViews: true } as FeatureToggleData);
 
       fixture.detectChanges();
