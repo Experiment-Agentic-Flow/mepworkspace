@@ -34,6 +34,9 @@
       "@hcworkspace/ecui/shared/components": ["libs/ecui/shared/components/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/data-access": ["libs/ecui/shared/formulas/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/formulas/feature": ["libs/ecui/shared/formulas/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/takeoff-calculator/feature": [
+        "libs/ecui/shared/takeoff-calculator/feature/src/index.ts"
+      ],
       "@hcworkspace/ecui/shared/units/data-access": ["libs/ecui/shared/units/data-access/src/index.ts"],
       "@hcworkspace/ecui/twine-persist": ["libs/ecui/twine-persist/src/index.ts"],
       "@hcworkspace/ecui/ui-common": ["libs/ecui/ui-common/src/index.ts"],
