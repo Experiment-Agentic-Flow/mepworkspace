@@ -1,5 +1,5 @@
 import { estimateItemsReducer, initialEstimateItemsState, EstimateItemsState } from "./estimate-items.reducer";
-import { EstimateItemsSelected, SelectEstimateItemsError, EstimateItemAdded, AddEstimateItemError, ClearEstimateItemsState, EstimateItemDeleted, DeleteEstimateItemError } from "./estimate-items.actions";
+import { EstimateItemsSelected, SelectEstimateItemsError, EstimateItemAdded, AddEstimateItemError, ClearEstimateItemsState, EstimateItemDeleted, DeleteEstimateItemError, SelectEstimateItem } from "./estimate-items.actions";
 import { MEPAuditViewEstimateItemDto } from "../../models/dto/estimate-item";
 
 describe('EstimateItems Reducer', () => {
@@ -88,6 +88,17 @@ describe('EstimateItems Reducer', () => {
       expect(errorResult.error).toBeDefined();
       expect(errorResult.error.type).toBe('delete');
       expect(errorResult.error.message).toBe('error');
+    });
+
+    it('should update the select estimate item state with the latest payload', () => {
+      const estimateItem = { id: '1', takeoffUnit: 'sqft' };
+      const selectedEstimateItemAction = new SelectEstimateItem(<any>estimateItem);
+      const selectedEstimateItemResult: EstimateItemsState = estimateItemsReducer(
+        initialEstimateItemsState,
+        selectedEstimateItemAction
+      );
+
+      expect(selectedEstimateItemResult.selectedEstimateItem).toEqual(<any>estimateItem);
     });
   })
 });
