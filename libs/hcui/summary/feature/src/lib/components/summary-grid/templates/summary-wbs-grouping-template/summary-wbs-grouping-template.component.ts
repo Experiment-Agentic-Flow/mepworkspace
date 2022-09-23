@@ -9,5 +9,4 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
 export class SummaryWbsGroupingTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
-
 }

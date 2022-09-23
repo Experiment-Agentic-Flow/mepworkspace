@@ -37,6 +37,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
     } else {
       this.selectedTags = [];
     }
+
     return this.categoryActiveNodes;
   }
 

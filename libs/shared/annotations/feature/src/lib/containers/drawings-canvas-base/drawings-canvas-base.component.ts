@@ -1254,7 +1254,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   //Feed these values in from the settings management epic
-  getDefaultUserSettings() {
+  private getDefaultUserSettings() {
     return this.defaultUserSettings = {
       userId: this.userId,
       activeIndustry: 0,

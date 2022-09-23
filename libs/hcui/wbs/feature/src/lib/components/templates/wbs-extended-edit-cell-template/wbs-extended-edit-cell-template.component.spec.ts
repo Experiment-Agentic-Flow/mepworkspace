@@ -64,6 +64,32 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
     expect(component.categoryActiveNodes).toEqual(wbsNodes);
   });
 
+  it('loadItems() should return CategoryActiveNodes if wbsNodes and previousCategoryActiveNodes are same', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Level 1',
+      },
+    ];
+
+    const fixture = TestBed.createComponent(WbsExtendedEditCellTemplateComponent);
+    const component = fixture.componentInstance;
+    const cellInfo: any = { value: 'Level 1' };
+    component.categoryActiveNodes = wbsNodes;
+
+    fixture.detectChanges();
+    const cellLookupData = { wbsNodes: wbsNodes };
+    fixture.componentInstance.extensionMethods = <WBSGridExtensionMethods>{
+      loadWbsLookUpData: () => cellLookupData,
+      customerForestId: 'testForestId',
+    };
+    component.previousCategoryActiveNodes = wbsNodes;
+
+    const result = component.loadItems(cellInfo);
+    expect(result).toEqual(component.previousCategoryActiveNodes);
+  });
+
   it('loadItems() should not set selected tags if cellInfo.value is null', () => {
     const wbsNodes: WbsNode[] = [
       <any>{

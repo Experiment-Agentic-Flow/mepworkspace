@@ -30,7 +30,8 @@
     </ng-container>
 
     <ng-template #unlinkedQuantity>
-      {{ extensionMethods.lengthAndCountCellLookupData(cell).cellText | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+      <span id="unlinkedCellText">{{ extensionMethods.lengthAndCountCellLookupData(cell).cellText | translocoDecimal: {
+        minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</span>
     </ng-template>
   </div>
 </div>

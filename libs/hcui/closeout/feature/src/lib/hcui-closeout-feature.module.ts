@@ -59,7 +59,7 @@ import { SubgrouplistComponent } from './components/subgrouplist/subgrouplist.co
 import { SubquoteComponent } from './components/subquote/subquote.component';
 import { SubquotelistComponent } from './components/subquotelist/subquotelist.component';
 import { SwitchRateComponent } from './components/switch-rate/switch-rate.component';
-import { WorkBreakdownCategoryColorDirective } from './components/work-breakdown-category-color.directive';
+import { WorkBreakdownCategoryColorDirective } from './components/break-work-breakdown-structure/work-breakdown-category-color.directive';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
 

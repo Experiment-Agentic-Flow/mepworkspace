@@ -11,11 +11,9 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   @Input() extensionMethods: TakeoffAuditTrailGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-
   constructor() {
     super();
   }
-
 
   showAnnotation(cellData) {
     const { showAnnotationIcon } = this.extensionMethods.lengthAndCountCellLookupData(cellData);

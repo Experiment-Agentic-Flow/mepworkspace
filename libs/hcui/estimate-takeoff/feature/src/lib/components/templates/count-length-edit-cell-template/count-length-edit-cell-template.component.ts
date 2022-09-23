@@ -11,11 +11,9 @@ export class CountLengthEditCellTemplateComponent extends BaseCellTemplateCompon
   @Input() extensionMethods: TakeoffAuditTrailGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-
   constructor() {
     super();
   }
-
 
   onDataChange($event, cellInfo) {
     cellInfo.setValue($event.value);
