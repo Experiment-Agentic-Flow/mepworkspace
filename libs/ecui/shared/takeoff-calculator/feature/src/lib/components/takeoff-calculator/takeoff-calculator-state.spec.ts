@@ -137,7 +137,7 @@ describe('TakeoffCalculatorState coverage', () => {
 
         formula.formulaDefinition = 'Length of Wall 1';
         const engine = new MockFormulaEngineManager();
-        state.formulaEngineManager = <any>engine;
+        // state.formulaEngineManager = <any>engine;
 
         [MockEngineModes.noResult, MockEngineModes.FirstHasError].forEach(mode => {
             engine.mode = mode;

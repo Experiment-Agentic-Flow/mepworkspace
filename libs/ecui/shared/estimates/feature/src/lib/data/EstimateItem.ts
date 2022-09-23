@@ -783,9 +783,11 @@ export class EstimateItem extends EstimateItemBase {
       return false;
     }
 
+    public isNormalItem: boolean = this._isNormalItem;
+
     // not a group row or assembly header or footer.  
     // I am not perfectly happy with this name.  This returns true for regular items and assembly mmember items
-    public get isNormalItem(): boolean {
+    private get _isNormalItem(): boolean {
       return ! (this instanceof EstimateItemParentHeader || this instanceof EstimateItemParentFooter || this instanceof EstimateItemGroupRow);
     }
 
@@ -797,9 +799,11 @@ export class EstimateItem extends EstimateItemBase {
         return this.childItems !== undefined ? this.childItems.length > 0 : false;
     }
 
-    get isAssemblyHeader(): boolean {
-      if (!this.assemblyHeaderId)
-        return false;
+    public isAssemblyHeader: boolean = this._isAssemblyHeader;
+
+    private get _isAssemblyHeader(): boolean {
+      if (!this.assemblyHeaderId) 
+            return false;
 
       return this.assemblyMemberId ? false : ! (this instanceof EstimateItemParentFooter);
     }
@@ -817,10 +821,12 @@ export class EstimateItem extends EstimateItemBase {
         return this instanceof EstimateItemParentFooter;
     }
 
-    get isAssemblyMember(): boolean {
-        if (!this.assemblyHeaderId)
-            return false;
+    public isAssemblyMember: boolean = this._isAssemblyMember;
 
+    private get _isAssemblyMember(): boolean {
+        if (!this.assemblyHeaderId) 
+                return false;
+                
         return this.assemblyMemberId ? true : false;
     }
     /* TODO: Uncomment if needed
@@ -1724,7 +1730,7 @@ export class EstimateItem extends EstimateItemBase {
             }
 
         } catch (error) {
-            console.log("recalcOnTotalChange", error);
+            console.log("exception in recalcOnTotalChange:", error);
         }
 
         this.grossUnitCost = this.totalUnitCost;
