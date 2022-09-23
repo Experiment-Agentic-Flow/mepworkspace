@@ -89,6 +89,14 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
     return tree?.isRowSelected(currentRowKey);
   }
 
+  onCellClick(e) {
+    //if raw is already selected, stop propagation of the event and 'onSelectionChanged' won't be fired
+    //this is used to avoid deselecting a node with CTRL+mose_click on selected node
+    if (e.row.isSelected) {
+      e.event.stopImmediatePropagation();
+    }
+  }
+
   onSelectionChanged(e) {
     const selectedRowData: any[] = e.selectedRowsData;
     if (selectedRowData.length === 1) {
