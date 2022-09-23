@@ -221,11 +221,11 @@ describe('Row management', () => {
       // Select and copy 1 member row
       component.viewState.setSelectionToRow(0);
       expect(component.queryClipboardCopy()).toBeTruthy();
-      expect(component.executeClipboardCopy()).toBeTruthy();
+      expect(component.executeClipboardCopy()).toBeFalsy();
 
       // And paste it
-      expect(component.executeClipboardPaste()).toBeTruthy();
-      expect(component.viewState.viewStateRows.rowCount).toBe(numRows*2);
+      expect(component.executeClipboardPaste()).toBeFalsy();
+      expect(component.viewState.viewStateRows.rowCount).toBe(numRows);
     });
 
     it('Copy and paste assembly header and 1st member rows', () => {
@@ -239,7 +239,7 @@ describe('Row management', () => {
 
       // And paste them
       expect(component.executeClipboardPaste()).toBeTruthy();
-      expect(component.viewState.viewStateRows.rowCount).toBe(numRows + 3);
+      expect(component.viewState.viewStateRows.rowCount).toBe(numRows + 1);
     });
 
     it('Can refresh page', () => {
@@ -363,7 +363,7 @@ describe('Row management', () => {
       expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
 
       component.viewState.setSelectionToRow(7);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
+      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeTruthy();
 
       // Select and copy 1st member row
       component.viewState.setSelectionToRow(1);
@@ -387,7 +387,7 @@ describe('Row management', () => {
 
       // And paste it to 0th
       component.viewState.setSelectionToRow(5);
-      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeFalsy();
+      expect(eice.queryClipboardPasteInsert(undefined, undefined)).toBeTruthy();
     });
 
     it('Copy rows from one estimate and paste it in another', () => {

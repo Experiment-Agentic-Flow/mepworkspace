@@ -111,7 +111,7 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
 
       const treeMock = {
-        isRowSelected() {
+        isRowSelected(rowId: string) {
           return false;
         },
       };

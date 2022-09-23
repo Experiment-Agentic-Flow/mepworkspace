@@ -27,7 +27,7 @@ export const environment: IEnvironment = {
   procurementOrderURI: "",
   productId: "",
   production: false,
-  redirectUrl: "",
+  redirectUrl: "https://stg-shared-projects-desktop-ui.trimbleplatform.ninja/login",
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',

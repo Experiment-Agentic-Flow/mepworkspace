@@ -21,14 +21,12 @@ describe('Quick connector App - basic tests', async () => {
   const connectButtonText = 'Connect';
 
   beforeAll(async () => {
-    await browser.restart();
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
     accessToken = requestResponse.accessToken;
   });
 
   beforeEach(async () => {
-    await browser.restart();
     await page.navigateTo(accessToken, 'e2e-testing');
     await browser.waitForAngular();
     await browser.sleep(sleepTime);
