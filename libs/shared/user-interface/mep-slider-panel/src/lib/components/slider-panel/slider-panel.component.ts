@@ -74,22 +74,13 @@ export class SliderPanelComponent implements AfterViewInit, OnChanges {
   get slideDirectionClassCss() {
     switch (this.slideDirection) {
       case 'left':
-        return 'side-panel side-panel-left';
+        return 'side-panel slider-container';
       case 'right':
-        return 'side-panel side-panel-right';
+        return 'side-panel slider-container';
       case 'top':
         return 'vertical-panel vertical-panel-top';
       case 'bottom':
         return 'vertical-panel vertical-panel-bottom';
-    }
-  }
-
-  get additionalButtonsSlideDirectionClassCss() {
-    switch (this.slideDirection) {
-      case 'left':
-        return 'additional-button-area additional-button-area-left';
-      case 'right':
-        return 'additional-button-area additional-button-area-right';
     }
   }
 
