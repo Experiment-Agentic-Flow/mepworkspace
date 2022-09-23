@@ -128,13 +128,13 @@ export interface AnnotationPropertiesToUpdate {
   baseStroke?: string;
   baseVertexStroke?: string;
   baseFill?: string;
-  baseStrokeDashArray?: string;
+  baseStrokeDashArray?: number[];
   strokeWidth?: number;
   styleId?: string;
   pointText?: string;
   circleStyle?: string;
   opacity?: number;
-  strokeDashArray?: string;
+  strokeDashArray?: number[];
   symbolPointId?: string;
   radius?: number;
   linePattern?: any;
