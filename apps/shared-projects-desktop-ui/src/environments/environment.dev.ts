@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -27,7 +27,7 @@ export const environment: IEnvironment = {
   procurementOrderURI: 'https://dev-services.trimbleplatform.ninja/procurementorder',
   productId: '45b59d64-4284-48f5-9e74-5004e5c4da1e',
   production: false,
-  redirectUrl: 'https://dev-sxui.trimbleplatform.ninja/login',
+  redirectUrl: 'https://dev-shared-projects-desktop-ui.trimbleplatform.ninja/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',

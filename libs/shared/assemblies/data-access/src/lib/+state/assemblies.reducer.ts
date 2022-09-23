@@ -1,4 +1,4 @@
-import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
@@ -12,6 +12,7 @@ export interface AssembliesState {
   selectedAssembly: Assembly;
   error: any;
   saveFolderStatus: string;
+  topazItems: TopazItem[];
 }
 
 export interface AssembliesPartialState {
@@ -25,6 +26,7 @@ export const initialState: AssembliesState = {
   selectedAssembly: null,
   error: null,
   saveFolderStatus: null,
+  topazItems: [],
 };
 
 const assembliesReducer = createReducer(
@@ -71,17 +73,15 @@ const assembliesReducer = createReducer(
     }),
   })),
 
-  on(AssembliesActions.addAssemblyItemSuccess, (state, action) => ({
-    ...state,
-    assemblyItems: [action.assemblyItem, ...state.assemblyItems],
-  })),
   on(AssembliesActions.loadAssemblyItems, (state) => ({
     ...state,
     assemblyItems: [],
+    topazItems:[]
   })),
   on(AssembliesActions.createAssembly, (state) => ({
     ...state,
     assemblyItems: [],
+    topazItems:[],
     selectedAssembly: null,
   })),
   on(AssembliesActions.deleteFolderSuccess, (state, action) => {
@@ -129,7 +129,23 @@ const assembliesReducer = createReducer(
       ...state,
       assemblyItems: assemblyItemsWithoutDeleted,
     };
-  })
+  }),
+  on(AssembliesActions.addTopazItem, (state, action) => {
+    const allTopazItems: TopazItem[] = [action.topazItem, ...state.topazItems];
+    const uniqueTopazItems = [...new Map(allTopazItems.map((item) => [item.id, item])).values()];
+    return {
+      ...state,
+      topazItems: [...uniqueTopazItems],
+    };
+  }),
+  on(AssembliesActions.addAssemblyItem, (state, action) => ({
+    ...state,
+    assemblyItems: [action.assemblyItem, ...state.assemblyItems],
+  })),
+  on(AssembliesActions.saveAssemblySuccess, (state, action) => ({
+    ...state,
+    selectedAssembly: action.assembly,
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

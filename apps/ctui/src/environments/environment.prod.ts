@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -28,4 +28,5 @@ export const environment: IEnvironment = {
   tpassUrl: 'https://id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_prod&response_type=code&redirect_uri=',
   type: 'prod',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
+  topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz/discovery/v3',
 };

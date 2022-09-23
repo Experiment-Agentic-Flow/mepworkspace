@@ -11,6 +11,7 @@ import { OrdersPartialState, initialState } from './orders.reducer';
 
 import {
   CreateOrdersRequest,
+  MantaEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
@@ -20,7 +21,7 @@ describe('OrdersFacade', () => {
   let store: MockStore<OrdersPartialState>;
   let actions$: ReplaySubject<any>;
 
-  const mockOrder1: OrderViewModel = {
+  const mockOrder1 = {
     accountNo: 'account-no-1',
     billingAddress: 'billing-address-1',
     bomName: 'bom-name-1',
@@ -36,10 +37,10 @@ describe('OrdersFacade', () => {
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-1',
     totalOrderCost: 1000,
-    totalOrderQuantity: 10
-  };
+    totalOrderQuantity: 10,
+  } as OrderViewModel;
 
-  const mockOrder2: OrderViewModel = {
+  const mockOrder2 = {
     accountNo: 'account-no-2',
     billingAddress: 'billing-address-2',
     bomName: 'bom-name-2',
@@ -55,15 +56,12 @@ describe('OrdersFacade', () => {
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-2',
     totalOrderCost: 1000,
-    totalOrderQuantity: 10
-  };
+    totalOrderQuantity: 10,
+  } as OrderViewModel;
 
-  const mockOrderViews: OrderViewModel[] = [
-    mockOrder1,
-    mockOrder2
-  ];
+  const mockOrderViews = [mockOrder1, mockOrder2] as OrderViewModel[];
 
-  const mockOrderLineViews: OrderLineViewModel[] = [
+  const mockOrderLineViews = [
     {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
@@ -79,7 +77,7 @@ describe('OrdersFacade', () => {
       unitPrice: 10,
       uom: 1,
     },
-  ];
+  ] as OrderLineViewModel[];
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -87,6 +85,10 @@ describe('OrdersFacade', () => {
       providers: [OrdersFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
     store = TestBed.inject(Store) as MockStore<OrdersPartialState>;
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
 
   describe('orderIds$', () => {
@@ -131,7 +133,7 @@ describe('OrdersFacade', () => {
     it('should return orders', () => {
       const store = TestBed.inject(Store);
       spyOn(store, 'select').and.callFake((selector) => {
-        if(selector === OrdersSelectors.getOrders){
+        if (selector === OrdersSelectors.getOrders) {
           return of(mockOrderViews);
         }
 
@@ -146,8 +148,56 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('activeOrderLines$', () => {
+    it('should return the active order lines', () => {
+      const orderLineViews = <OrderLineViewModel[]>[
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
+
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(OrdersSelectors.getActiveOrderLines, orderLineViews);
+
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.activeOrderLines$.subscribe((orderIds) => emits.push(orderIds));
+
+      expect(emits[0]).toEqual(orderLineViews);
+    });
+  });
+
   describe('orderLines$', () => {
     it('should return order lines', () => {
+      const orderLineViews = <OrderLineViewModel[]>[
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ];
       const store = TestBed.inject(Store);
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === OrdersSelectors.getOrderLines) {
@@ -264,15 +314,91 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('saveOrder', () => {
+    it('should dispatch an action to save order', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      const order = { id: '1' } as OrderViewModel;
+      subject.saveOrder(order);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.saveOrder({ order }));
+    });
+  });
+
+  describe('isSaveOrderSuccess$', () => {
+    it('should capture save order success action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSaveOrderSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(OrdersActions.saveOrderSuccess());
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderSuccess());
+    });
+  });
+
+  describe('isSaveOrderFailure$', () => {
+    it('should capture save order failure action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSaveOrderFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(OrdersActions.saveOrderFailure());
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
+    });
+  });
+
+  describe('sendOrder', () => {
+    it('should dispatch an action to send order', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      const order =  { id: '1' } as OrderViewModel;
+      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+
+      subject.sendOrder(order, emailRequest);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.sendOrder({ order, emailRequest }));
+    });
+  });
+
+  describe('isSendOrderSuccess$', () => {
+    it('should capture send order success action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSendOrderSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(OrdersActions.sendOrderSuccess());
+
+      expect(emits[0]).toEqual(OrdersActions.sendOrderSuccess());
+    });
+  });
+
+  describe('isSendOrderFailure$', () => {
+    it('should capture send order failure action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSendOrderFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(OrdersActions.sendOrderFailure());
+
+      expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
+    });
+  });
+
   describe('isLoadOrder$', () => {
     it('should capture load order action', () => {
       const subject = TestBed.inject(OrdersFacade);
       const emits = [];
       subject.isLoadOrder$.subscribe((action) => emits.push(action));
 
-      actions$.next(OrdersActions.loadOrder({id: '1'}));
+      actions$.next(OrdersActions.loadOrder({ id: '1' }));
 
-      expect(emits[0]).toEqual(OrdersActions.loadOrder({id: '1'}));
+      expect(emits[0]).toEqual(OrdersActions.loadOrder({ id: '1' }));
     });
   });
 
@@ -312,6 +438,18 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('loadOrdersByProjectId', () => {
+    it('should dispatch an action to load orders by projectId', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.loadOrdersByProjectId('1');
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrdersByProjectId({ projectId: '1' }));
+    });
+  });
+
   describe('setOrdersBreadcrumbs', () => {
     it('should dispatch an action to set orders breadcrumbs', () => {
       const storeMock = TestBed.inject(Store);
@@ -344,7 +482,7 @@ describe('OrdersFacade', () => {
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(OrdersFacade);
-      subject.orderLineQuantityUpdated('line-id',  2);
+      subject.orderLineQuantityUpdated('line-id', 2);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         OrdersActions.orderLineQuantityUpdated({

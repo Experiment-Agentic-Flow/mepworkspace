@@ -1,4 +1,4 @@
-import { Assembly, AssemblyFolder, AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadFolders = createAction('[Assemblies] Load Folders', props<{ parentFolderId: string }>());
@@ -28,15 +28,12 @@ export const createFolderStructure = createAction('[Assemblies] CreateFolderStru
 
 export const createFolderStructureSuccess = createAction('[Assemblies] CreateFolderStructureSuccess');
 
-export const addAssemblyItem = createAction('[Assemblies] AddAssemblyItem', props<{ item: AssemblyItem }>());
-export const addAssemblyItemSuccess = createAction(
-  '[Assemblies] AddAssemblyItemSuccess',
-  props<{ assemblyItem: AssemblyItem }>()
-);
+export const addAssemblyItemIn3D = createAction('[Assemblies] Add Assembly Item In 3D', props<{ item: TopazItem }>());
+
 export const addAssemblyItemIn3DSuccess = createAction(
-  '[Assemblies] AddAssemblyItemIn3DSuccess'  
+  '[Assemblies] Add Assembly Item In 3D Success'
 );
-export const addAssemblyItemFailure = createAction('[Assemblies] AddAssemblyItemFailure', props<{ error: any }>());
+export const addAssemblyItemIn3DFailure = createAction('[Assemblies] Add Assembly Item In 3D Failure', props<{ error: any }>());
 
 export const deleteAssemblyItem = createAction('[Assemblies] DeleteAssemblyItem', props<{ id: string }>());
 export const deleteAssemblyItemSuccess = createAction(
@@ -57,7 +54,7 @@ export const loadAssemblyItems = createAction(
   props<{ selectedAssemblyId: string }>()
 );
 export const loadAssemblyItemsSuccess = createAction(
-  '[Assemblies] LoadAssemblyItemsSuccess'  
+  '[Assemblies] LoadAssemblyItemsSuccess'
 );
 export const loadAssemblyItemsFailure = createAction('[Assemblies] Create Folder Failure', props<{ error: any }>());
 
@@ -80,5 +77,9 @@ export const selectAssembly = createAction('[Assemblies] Select Assembly', props
 export const createAssembly = createAction('[Assemblies] Create Assembly');
 
 export const saveAssembly = createAction('[Assemblies] Save Assembly', props<{ name: string }>());
-export const saveAssemblySuccess = createAction('[Assemblies] Save Assembly Success');
+export const saveAssemblySuccess = createAction('[Assemblies] Save Assembly Success', props<{ assembly: Assembly }>());
 export const saveAssemblyFailure = createAction('[Assemblies] Save Assembly Failure', props<{ error: any }>());
+
+export const addTopazItem = createAction('[Assemblies] Add Topaz Item', props<{ topazItem: TopazItem }>());
+export const addAssemblyItem = createAction('[Assemblies] Add Assembly Item', props<{ assemblyItem: AssemblyItem }>());
+

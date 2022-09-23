@@ -12,6 +12,8 @@ import { RouterModule } from '@angular/router';
 
 import { AuthenticatedHeaderComponent } from './authenticated-header.component';
 import { CustomerRole } from '../../../models/customer-role';
+import { ModalService } from '../../../services/modal.service';
+import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
 
 describe('AuthenticatedHeaderComponent', () => {
   let component: AuthenticatedHeaderComponent;
@@ -26,6 +28,7 @@ describe('AuthenticatedHeaderComponent', () => {
         { provide: IdentityService, useClass: MockIdentityService },
         { provide: UserService, useClass: MockUserService },
         { provide: StateService, useClass: MockStateService },
+        { provide: ModalService, useClass: MockModalService}
       ]
     });
   });

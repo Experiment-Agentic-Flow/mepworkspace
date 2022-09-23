@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { StateService } from '@hcworkspace/shared/drawings/feature';
-import { map } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { environment } from '../../environments/environment';
+import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/estimates/data-access';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '@hcworkspace/shared/drawings/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {

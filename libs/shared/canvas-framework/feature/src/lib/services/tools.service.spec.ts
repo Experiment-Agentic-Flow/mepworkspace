@@ -503,6 +503,7 @@ describe('ToolsService', () => {
     it('should return all mode tools if all features are enabled', () => {
       stateService.enableLegend$ = of(true);
       stateService.enablePolarModeTool$ = of(true);
+      stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getModeTools();
 
@@ -525,12 +526,15 @@ describe('ToolsService', () => {
         toolsProvider.nextSelectedDrawing,
         toolsProvider.openLayerSelector,
         toolsProvider.openStyleSelector,
+        toolsProvider.toggleAddersAndElevations,
       ]);
     });
 
     it('should not include legend if not enabled', () => {
       stateService.enableLegend$ = of(false);
+
       const tools = TestBed.inject(ToolsService).getModeTools();
+
       expect(tools).not.toContain(toolsProvider.legend);
     });
 
@@ -541,6 +545,14 @@ describe('ToolsService', () => {
 
       expect(tools).not.toContain(toolsProvider.polar);
       expect(tools).not.toContain(toolsProvider.togglePolarOverride);
+    });
+
+    it('should not include toggle Adders/Elevations if not enabled', () => {
+      stateService.enableAddersElevation$ = of(false);
+
+      const tools = TestBed.inject(ToolsService).getModeTools();
+
+      expect(tools).not.toContain(toolsProvider.toggleAddersAndElevations);
     });
   });
 
@@ -555,6 +567,11 @@ describe('ToolsService', () => {
       stateService.enableDrawingCompare$ = of(false);
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).not.toContain(toolsProvider.drawingCompare);
+    });
+
+    it('should include rename drawing tool', () => {
+      const tools = TestBed.inject(ToolsService).getDrawingTools();
+      expect(tools).toContain(toolsProvider.renameCurrentDrawing);
     });
   });
 

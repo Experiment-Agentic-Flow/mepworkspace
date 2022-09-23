@@ -5,7 +5,8 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { MyOrdersComponent } from './my-orders.component';
-import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('MyOrdersComponent', () => {
   let component: MyOrdersComponent;
@@ -27,6 +28,8 @@ describe('MyOrdersComponent', () => {
       });
 
       TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule,
+          TranslocoLocaleModule.init()],
         declarations: [ MyOrdersComponent ],
         providers: [
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub }

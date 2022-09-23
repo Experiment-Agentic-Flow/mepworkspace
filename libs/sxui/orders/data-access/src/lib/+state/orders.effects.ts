@@ -5,7 +5,6 @@ import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { OrderService } from '../services/order.service';
 import { TranslocoService } from '@ngneat/transloco';
-
 import * as OrdersActions from './orders.actions';
 import { OrdersFacade } from './orders.facade';
 
@@ -81,13 +80,82 @@ export class OrdersEffects {
       switchMap((_) =>
         this.orderService.getOrders().pipe(
           map((orderViews: OrderViewModel[]) =>
-            OrdersActions.loadOrdersSuccess({ orderViews: orderViews })
+            OrdersActions.loadOrdersSuccess({ orderViews })
           ),
           catchError(() => {
             return of(OrdersActions.loadOrdersFailure());
           })
         )
       )
+    )
+  );
+
+  saveOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.saveOrder),
+      withLatestFrom(this.ordersFacade.orderLines$),
+      switchMap(([action, orderLines]) => {
+        return this.orderService
+          .saveOrder(
+            action.order,
+            orderLines
+          )
+          .pipe(
+            map((isSaved) => {
+              if (isSaved) {
+                return OrdersActions.saveOrderSuccess();
+              } else {
+                return OrdersActions.saveOrderFailure();
+              }
+            }),
+            catchError(() => {
+              return of(OrdersActions.saveOrderFailure());
+            })
+          );
+      })
+    )
+  );
+
+  sendOrder$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(OrdersActions.sendOrder),
+    withLatestFrom(this.ordersFacade.orderLines$),
+    switchMap(([action, orderLines]) => {
+      return this.orderService
+        .sendOrder(
+          action.order,
+          orderLines,
+          action.emailRequest
+        )
+        .pipe(
+          map((isSaved) => {
+            if (isSaved) {
+              return OrdersActions.sendOrderSuccess();
+            } else {
+              return OrdersActions.sendOrderFailure();
+            }
+          }),
+          catchError(() => {
+            return of(OrdersActions.sendOrderFailure());
+          })
+        );
+    })
+  )
+);
+
+  loadOrdersByProjectId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.loadOrdersByProjectId),
+      switchMap((action) => {
+        return this.orderService.getOrders(action.projectId).pipe(
+          map((orderViews: OrderViewModel[]) =>
+            OrdersActions.loadOrdersByProjectIdSuccess({ orderViews })
+          ),
+          catchError(() => {
+            return of(OrdersActions.loadOrdersByProjectIdFailure());
+          })
+        );
+      })
     )
   );
 
@@ -103,21 +171,26 @@ export class OrdersEffects {
       ofType(OrdersActions.orderLineQuantityUpdated),
       withLatestFrom(this.ordersFacade.orderLines$),
       switchMap(([action, orderLines]) => {
-        let orderLineItem = orderLines.find(ol => ol.id === action.lineId);
-        return this.orderService.calculateOrderLineTotalPrice(orderLineItem.unitPrice, orderLineItem.uom, action.newQuantity).pipe(
-          map((totalPrice) =>
-            OrdersActions.orderLineRecalculateSuccess({
-              lineId: action.lineId,
-              newQuantity: action.newQuantity,
-              newTotalPrice: totalPrice,
+        let orderLineItem = orderLines.find((ol) => ol.id === action.lineId);
+        return this.orderService
+          .calculateOrderLineTotalPrice(orderLineItem.unitPrice, orderLineItem.uom, action.newQuantity)
+          .pipe(
+            map((totalPrice) =>
+              OrdersActions.orderLineRecalculateSuccess({
+                lineId: action.lineId,
+                newQuantity: action.newQuantity,
+                newTotalPrice: totalPrice,
+              })
+            ),
+            catchError(() => {
+              return of(
+                OrdersActions.orderLineRecalculateFailure({
+                  lineId: action.lineId,
+                  oldQuantity: orderLineItem.quantity,
+                })
+              );
             })
-          ),
-          catchError(() => {
-            return of(
-              OrdersActions.orderLineRecalculateFailure({ lineId: action.lineId, oldQuantity: orderLineItem.quantity })
-            );
-          })
-        );
+          );
       })
     )
   );

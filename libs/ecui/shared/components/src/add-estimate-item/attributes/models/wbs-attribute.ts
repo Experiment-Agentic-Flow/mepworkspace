@@ -1,4 +1,4 @@
-import { WbsDto, WbsHierarchy } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { WbsDto, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 // Renamed to WbsAttribute avoiding confusion w/ Attribute directive

@@ -1,7 +1,6 @@
 using MEP.automation.core;
-using MEP.automation.core.Pages;
 using OpenQA.Selenium;
-using System;
+using System.Threading;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -17,8 +16,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement actualSizeButton => WebDriver.FindElement(By.Id("canvasToolZoomActualSize"));
     private IWebElement fitToWindowButton => WebDriver.FindElement(By.Id("canvasToolFitToWindow"));
 
-    // Methods
-    public void ClickActualSizeButton() => ActionsHelper.Click(actualSizeButton);
-    public void ClickFitToWindowButton() => ActionsHelper.Click(fitToWindowButton);
+    // Methods - the Thread.Sleep it is provisional until the HON-18031 task is completed.
+    public void ClickActualSizeButton()
+    {
+      Thread.Sleep(3000);
+      ActionsHelper.Click(actualSizeButton);
+    }
+    public void ClickFitToWindowButton()
+    {
+      Thread.Sleep(3000);
+      ActionsHelper.Click(fitToWindowButton);
+    }
   }
 }

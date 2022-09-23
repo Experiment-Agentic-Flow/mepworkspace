@@ -1,14 +1,14 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { HttpinterceptService } from './httpintercept.service';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { using } from 'jasmine-test-cases';
+import { inject, TestBed } from '@angular/core/testing';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { WbsConfig } from '@hcworkspace/hcui/wbs/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { using } from 'jasmine-test-cases';
+import { of, throwError } from 'rxjs';
+import { HttpinterceptService } from './httpintercept.service';
 
 describe('HttpinterceptService', () => {
   const wbsConfig: WbsConfig = <any>{ organizerURI: 'org.connect', connectEcomURI: 'ecom.connect' };

@@ -7,6 +7,8 @@
   "createNewButton": "Create New",
   "delete": "Delete",
   "edit": "Edit",
+  "code": "Code",
+  "name": "Name",
   "owner": "Owner",
   "confirm": "confirm",
   "confirmButton": "Confirm",
@@ -51,6 +53,7 @@
   "permanentlyDeleteItem": "Permanently Delete Item?",
   "yesDelete": "Yes, Delete",
   "browse": "Browse",
+  "enterNamePlaceholder": "Enter a name",  
   "app": {
     "signOutButton": "Sign Out",
     "help": "Help",
@@ -164,8 +167,7 @@
     "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
     "costCenterLabelName": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
-    "multiPricingOn": "By turning this on, items will support the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
-    "defaultCostLibraryName": "Cost Library {{level}}{{value}}"
+    "multiPricingOn": "By turning this on, items will support the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences"
   },
   "wbsCreationWizard": {
     "escTextWbs": "Esc",
@@ -180,8 +182,6 @@
     "cancelButton": "Previous",
     "previousButton": "Cancel",
     "nextButton": "Next",
-    "defaultHierarchyName": "Work Breakdown Structure [{{value}}]",
-    "defaultAlternateName": "Alternate [{{value}}]",
     "defaultWbsTypeName": "Level {{value}}",
     "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
@@ -215,9 +215,11 @@
       "newTable": "New Table",
       "tableName": {
         "costTypeTable": "Cost Type Table",
+        "keyQuantityTypeTable": "Key Quantity Type Table",
         "wbsTable": "Work Breakdown Structures (WBS)",
         "unitsTable": "Units Table",
         "costTypes": "Cost Types",
+        "keyQuantityTypes": "Key Quantity Types",
         "units": "Units",
         "formulas": "Formulas",
         "formulasTable": "Formulas Table"
@@ -244,9 +246,25 @@
       }
     }
   },
+  "keyQuantityTypes": {
+    "typeName": "Key Quantity Type",
+    "title": "Key Quantity Types System-Level Table",
+    "breadcrumbTitle": "System-Level Tables",
+    "breadcrumbTableName": "Key Quantity Type Table",
+    "addButton": "Add",
+    "addSuccess": "Key Quantity Type successfully added.",
+    "deleteSuccess": "Key Quantity Type successfully deleted",
+    "noRowsTitle": "No Key Quantity Types To Display",
+    "noRowsText": "Click <span style='color: #0063A3; font-weight: 700'>+Add</span> to create a new Key Quantity Type.",
+    "keyQuantityTypeNamePlaceHolder": "Enter a key quantity type name",
+    "keyQuantityTypesHeader": {
+      "keyQuantityType": "Key Quantity Type",
+      "dateModified": "Date Modified"
+    }
+  },  
   "costTypes": {
     "title": "Cost Types System-Level Table",
-    "breadcrumbTitle": "Cost Types",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Cost Type Table",
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
@@ -276,7 +294,7 @@
   },
   "units": {
     "title": "Units System-Level Table",
-    "breadcrumbTitle": "Units",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Units Table",
     "addButton": "Add",
     "addSuccess": "Unit successfully added",
@@ -331,7 +349,7 @@
   },
   "formulas": {
     "title": "Formulas System-Level Table",
-    "breadcrumbTitle": "Formulas",
+    "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Formulas Table",
     "addButton": "Add",
     "addSuccess": "Formula successfully added",
@@ -383,7 +401,7 @@
     "fieldMustBeCtrlCharFree": "This field cannot contain characters like Tab, CarriageReturn, NewLine, etc.",
     "charNotAllowedUnit": "This field must only have letters, numbers, space, or any of -./^*&apos;&quot;@#$%&amp;[]",
     "nameAlreadyExists": "This name is already in use by another {{assetType}}",
-    "fieldValueAlreadyExists": "This {{value}} is already in use by another {{value}}",
+    "nameAlreadyExists2": "This name is already in use",
     "fieldIsRequired": "This field is required",
     "chipNameCannotBeBlank": "Name cannot be blank",
     "costCenterAlreadyExists": "Duplicate Cost Center names not permitted",
@@ -620,6 +638,7 @@
     "takeoffQuantityMultiplier": "Multiplier",
     "takeoffQuantityAdjusted": "Adjusted Quantity",
     "takeoffUnit": "Unit",
+    "keyQuantityType": "Key Quantity Type",
     "formulaId": "Formula Name",
     "costTypes": "Cost Types",
     "wbs": "WBS",
@@ -629,6 +648,7 @@
       "description": "Optional",
       "takeoffUnit": "Choose",
       "formulaName": "Choose",
+      "keyQuantityType": "Choose",
       "costTypes": "Select",
       "wbs": "Select one or more WBS"
     },
@@ -671,7 +691,7 @@
     "filterByValues": "Filter by Values",
     "selectAll": "Select All",
     "clear": "Clear",
-    "okButton": "Ok",
+    "okButton": "OK",
     "cancelButton": "Cancel",
     "filterByConditions": "Filter by Conditions"
   },
@@ -979,7 +999,7 @@
       "printOption": {
         "title": "Print Options",
         "showGridlines": "Show gridlines on print:",
-        "okButton": "Ok",
+        "okButton": "OK",
         "cancelButton": "Cancel"
       },
       "alternate": {
@@ -990,6 +1010,7 @@
         "noAlternate": "No WBS Hierarchy Chosen As Alternate",
         "selectedAlternateWbs": "WBS Hierarchy: ",
         "estimateLevel": "Estimate Level",
+        "baseEstimateName": "Base Estimate",
         "systemLevel": "System Level",
         "createPanelTitle": "Define Alternates WBS Hierarchy",
         "changeTableButton": "Change Table",
@@ -1043,7 +1064,7 @@
       "projectPlaceholder": "Choose the project you wish to import from",
       "estimateLabel": "Estimate",
       "estimatePlaceholder": "Choose the estimate you wish to import",
-      "optionsLabel": "Option:",
+      "optionsLabel": "Options:",
       "importItemsAndAssemblies": "Import Estimate Items and Assemblies",
       "clearQuantities": "Clear Takeoff Quantities",
       "importEstWbs": "Import Estimate-Level Work Breakdown Structures",
@@ -1191,7 +1212,7 @@
       "takeoffQuantityAdjusted": "Takeoff Quantity - Adjusted",
       "takeoffQuantityMultiplier": "Takeoff Multiplier",
       "takeoffUnit": "Takeoff Unit",
-      "keyQuantityType": "Key Quantity Type",      
+      "keyQuantityType": "Key Quantity Type",
       "isTaxable": "Taxable",
       "description": "Description",
       "code": "Code",
@@ -1784,5 +1805,8 @@
       "nextButton": "Next",
       "cancelButton": "Cancel"
     }
+  },
+  "labeqdbs": {
+    "title": "Labor Databases"
   }
 }

@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { OrderService } from '../services/order.service';
 import { OrdersEffects } from './orders.effects';
 import * as OrdersActions from './orders.actions';
 import {
   CreateOrdersRequest,
+  MantaEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
@@ -17,7 +18,7 @@ import { OrdersFacade } from './orders.facade';
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
 
-  const mockOrder1: OrderViewModel = {
+  const mockOrder1 = {
     accountNo: 'account-no-1',
     billingAddress: 'billing-address-1',
     bomName: 'bom-name-1',
@@ -33,10 +34,10 @@ describe('OrdersEffects', () => {
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-1',
     totalOrderCost: 1000,
-    totalOrderQuantity: 10
-  };
+    totalOrderQuantity: 10,
+  } as OrderViewModel;
 
-  const mockOrder2: OrderViewModel = {
+  const mockOrder2 = {
     accountNo: 'account-no-2',
     billingAddress: 'billing-address-2',
     bomName: 'bom-name-2',
@@ -52,15 +53,12 @@ describe('OrdersEffects', () => {
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-2',
     totalOrderCost: 1000,
-    totalOrderQuantity: 10
-  };
+    totalOrderQuantity: 10,
+  } as OrderViewModel;
 
-  const mockOrderViews: OrderViewModel[] = [
-    mockOrder1,
-    mockOrder2
-  ];
+  const mockOrderViews = [mockOrder1, mockOrder2] as OrderViewModel[];
 
-  const mockOrderLineViews: OrderLineViewModel[] = [
+  const mockOrderLineViews = [
     {
       bomLineId: 'bom-line-id-1',
       catalogNumber: 'catalog-number-1',
@@ -76,7 +74,7 @@ describe('OrdersEffects', () => {
       unitPrice: 10,
       uom: 1,
     },
-  ];
+  ] as OrderLineViewModel[];
 
   beforeEach(() => {
     const orderServiceStub = MockService(OrderService, {
@@ -86,6 +84,8 @@ describe('OrdersEffects', () => {
       getOrderLinesByOrderId: () => EMPTY,
       calculateOrderLineTotalPrice: () => EMPTY,
       deleteOrder: () => EMPTY,
+      saveOrder: () => EMPTY,
+      sendOrder: () => EMPTY
     });
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -256,8 +256,195 @@ describe('OrdersEffects', () => {
     });
   });
 
+  describe('saveOrder$', () => {
+    it('should return an action when save order succeeds', () => {
+      const order = {
+        id: '1',
+      } as OrderViewModel;
+      const orderLines = [
+        {
+          id: '1',
+        },
+        {
+          id: '2',
+          isDeleted: true,
+        },
+      ] as OrderLineViewModel[];
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(of(true));
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.saveOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.saveOrder({ order }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderSuccess());
+    });
+
+    it('should return an action when save order fails', () => {
+      const order = {
+        id: '1',
+      } as OrderViewModel;
+      const orderLines = [
+        {
+          id: '1',
+        },
+      ] as OrderLineViewModel[];
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(of(false));
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.saveOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.saveOrder({ order }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
+    });
+
+    it('should return an action when save order throws an error', () => {
+      const order = {
+        id: '1',
+      } as OrderViewModel;
+      const orderLines = [
+        {
+          id: '1',
+        },
+      ] as OrderLineViewModel[];
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(throwError('error'));
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.saveOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.saveOrder({ order }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrderFailure());
+    });
+  });
+
+  describe('sendOrder$', () => {
+    it('should return an action when send order succeeds', () => {
+      const order = { id: '1' } as OrderViewModel;
+      const emailRequest =  { subject: 'testSubject' } as MantaEmailRequestModel;
+      const orderLines = [
+        {
+          id: '1',
+        },
+        {
+          id: '2',
+          isDeleted: true,
+        },
+      ] as OrderLineViewModel[];
+
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(true));
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.sendOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
+
+      expect(emits[0]).toEqual(OrdersActions.sendOrderSuccess());
+    });
+
+    it('should return an action when send order fails', () => {
+      const order = { id: '1' } as OrderViewModel;
+      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const orderLines = [
+        {
+          id: '1',
+        },
+        {
+          id: '2',
+          isDeleted: true,
+        },
+      ] as OrderLineViewModel[];
+
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(false));
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.sendOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
+
+      expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
+    });
+
+    it('should return an action when send order throws an error', () => {
+      const order = { id: '1' } as OrderViewModel;
+      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const orderLines = [
+        {
+          id: '1',
+        },
+        {
+          id: '2',
+          isDeleted: true,
+        },
+      ] as OrderLineViewModel[];
+
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(throwError('error'));
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.sendOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
+
+      expect(emits[0]).toEqual(OrdersActions.sendOrderFailure());
+    });
+  });
+
   describe('loadOrder$', () => {
     it('should return an action when load order got success', () => {
+      const orderView = {
+        accountNo: 'account-no-1',
+        billingAddress: 'billing-address-1',
+        bomName: 'bom-name-1',
+        contactEmails: ['contact-email-1'],
+        id: 'id-1',
+        internalNotes: 'internal-notes-1',
+        isDigital: false,
+        isEmailToSupplier: false,
+        projectName: 'project-name-1',
+        purchaseOrderNo: 'purchase-order-no-1',
+        requiredByDate: new Date(),
+        shippingAddress: 'shipping-address-1',
+        status: OrderStatusEnum.Draft,
+        supplierName: 'supplier-name-1',
+        totalOrderCost: 1000,
+        totalOrderQuantity: 10,
+      } as OrderViewModel;
+      const orderLineViews = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ] as OrderLineViewModel[];
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'getOrderById').withArgs('1').and.returnValue(of(mockOrder1));
       spyOn(orderService, 'getOrderLinesByOrderId').withArgs('1').and.returnValue(of(mockOrderLineViews));
@@ -280,6 +467,23 @@ describe('OrdersEffects', () => {
     });
 
     it('should return failure action when get order by id got failure', () => {
+      const orderLineViews = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        },
+      ] as OrderLineViewModel[];
       const orderService = TestBed.inject(OrderService);
       spyOn(orderService, 'getOrderById').withArgs('1').and.returnValue(throwError('error'));
       spyOn(orderService, 'getOrderLinesByOrderId').withArgs('1').and.returnValue(of(mockOrderLineViews));
@@ -317,19 +521,15 @@ describe('OrdersEffects', () => {
   describe('loadOrders$', () => {
     it('should return an action when load orders got success', () => {
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'getOrders').and.returnValues(of(mockOrderViews))
+      spyOn(orderService, 'getOrders').and.returnValues(of(mockOrderViews));
 
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.loadOrders$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        OrdersActions.loadOrders()
-      );
+      actions$.next(OrdersActions.loadOrders());
 
-      expect(emits[0]).toEqual(
-        OrdersActions.loadOrdersSuccess({ orderViews: mockOrderViews })
-      );
+      expect(emits[0]).toEqual(OrdersActions.loadOrdersSuccess({ orderViews: mockOrderViews }));
     });
 
     it('should return failure action when get orders got failure', () => {
@@ -340,11 +540,49 @@ describe('OrdersEffects', () => {
       const emits = [];
       effects.loadOrders$.subscribe((result) => emits.push(result));
 
-      actions$.next(
-        OrdersActions.loadOrders()
-      );
+      actions$.next(OrdersActions.loadOrders());
 
       expect(emits[0]).toEqual(OrdersActions.loadOrdersFailure());
+    });
+  });
+
+  describe('loadOrdersByProjectId$', () => {
+    it('should return an action when load orders by projectId got success', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'getOrders').withArgs('1').and.returnValue(of(mockOrderViews));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.loadOrdersByProjectId$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.loadOrdersByProjectId({
+          projectId:'1'
+        })
+      );
+
+      expect(emits[0]).toEqual(
+        OrdersActions.loadOrdersByProjectIdSuccess({
+          orderViews: mockOrderViews
+        })
+      );
+    });
+
+    it('should return failure action when get orders by projectId got failure', () => {
+      const orderService = TestBed.inject(OrderService);
+      spyOn(orderService, 'getOrders').withArgs('1').and.returnValue(throwError('error'));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.loadOrdersByProjectId$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.loadOrdersByProjectId({
+          projectId:'1'
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.loadOrdersByProjectIdFailure());
     });
   });
 
@@ -363,7 +601,7 @@ describe('OrdersEffects', () => {
   describe('orderLineRecalculated$', () => {
     it('should return an action when order line quantity update was successful', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      const orderLines: OrderLineViewModel[] = [
+      const orderLines = [
         {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
@@ -394,7 +632,7 @@ describe('OrdersEffects', () => {
           unitPrice: 10,
           uom: 1,
         },
-      ];
+      ] as OrderLineViewModel[];
       ordersFacade.orderLines$ = of(<any>orderLines);
 
       const orderService = TestBed.inject(OrderService);
@@ -417,7 +655,7 @@ describe('OrdersEffects', () => {
 
     it('should return an action when order line quantity update failed', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
-      const orderLines: OrderLineViewModel[] = [
+      const orderLines = [
         {
           bomLineId: 'bom-line-id-1',
           catalogNumber: 'catalog-number-1',
@@ -448,7 +686,7 @@ describe('OrdersEffects', () => {
           unitPrice: 10,
           uom: 1,
         },
-      ];
+      ] as OrderLineViewModel[];
       ordersFacade.orderLines$ = of(<any>orderLines);
 
       const orderService = TestBed.inject(OrderService);

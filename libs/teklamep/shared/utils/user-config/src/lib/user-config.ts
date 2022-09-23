@@ -23,9 +23,9 @@ export class UserConfig {
   private static readonly wpfDisciplineUrlParam = 'discipline';
   private static readonly wpfShapeUrlParam = 'shape';
 
-  private static openMode: string = OpenMode.ForFittings.toString();
-  private static discipline: string = UserConfig.stringEmpty;
-  private static shape: string = UserConfig.stringEmpty;
+  private static openMode = OpenMode.ForFittings.toString();
+  private static discipline = UserConfig.stringEmpty;
+  private static shape = UserConfig.stringEmpty;
   private static editTrimbleId = UserConfig.stringEmpty;
   private static preselectedProductType = UserConfig.stringEmpty;
   private static preselectedComponentGroup = UserConfig.stringEmpty;
@@ -36,12 +36,13 @@ export class UserConfig {
   private static commonProperties: Record<string, string> = {};
   private static inputObjectName = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
-  private static isDisciplineGiven: boolean = false;
-  private static isShapeGiven: boolean = false;
-  private static isEditMode: boolean = false;
+  private static isDisciplineGiven = false;
+  private static isShapeGiven = false;
+  private static isEditMode = false;
   private static consent = UserConfig.stringEmpty;
   private static content = UserConfig.stringEmpty;
   private static preselectedDiscipline = UserConfig.stringEmpty;
+  private static clearCache = false;
   private static possibleCommonProperties = [
     'productType',
     'type',
@@ -56,6 +57,7 @@ export class UserConfig {
   ];
 
   public static showBendablePipes = 'ShowBendablePipes';
+  public static showSearchBar = 'ShowSearchBar';
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -145,6 +147,10 @@ export class UserConfig {
     return UserConfig.isShapeGiven;
   }
 
+  static get ClearCache(): boolean {
+    return UserConfig.clearCache;
+  }
+
   static resetEditTrimbleId() {
     this.editTrimbleId = UserConfig.stringEmpty;
   }
@@ -175,6 +181,7 @@ export class UserConfig {
    */
   private static getParametersFromURL(params: URL): void {
     const showbendablepipes = 'showbendablepipes';
+    const showSearchBar = 'showsearchbar';
     const inputObjectParameter = 'input_object_name';
     const e2eTrimbleId = 'e2etrimbleid';
     const e2eAccessToken = 'e2etoken';
@@ -182,6 +189,7 @@ export class UserConfig {
     const preselectedProductType = 'producttype';
     const preselectedComponentGroup = 'componentgroup';
     const editmode = 'editmode';
+    const clearCache = 'clearcache';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
@@ -219,6 +227,8 @@ export class UserConfig {
       ? params.searchParams.get(this.wpfShapeUrlParam).toString().toLowerCase()
       : undefined;
 
+    this.clearCache = params.searchParams.get(clearCache) === 'true';
+
     this.commonProperties = {};
 
     for (const property of this.possibleCommonProperties) {
@@ -239,6 +249,9 @@ export class UserConfig {
 
     if (params.searchParams.get(showbendablepipes)) {
       this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
+    }
+    if (params.searchParams.get(showSearchBar)) {
+      this.featureFlags[UserConfig.showSearchBar] = params.searchParams.get(showSearchBar) === 'true';
     }
   }
 

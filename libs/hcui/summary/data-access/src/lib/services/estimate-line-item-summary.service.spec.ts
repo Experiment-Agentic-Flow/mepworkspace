@@ -400,7 +400,7 @@ describe('Estimate Line Item Summary Service', () => {
 
       subject.applyEstimateLineItemsForPriceUpdate(estimateId, updates).subscribe();
 
-      const expectedUrl = config.estimateLineItemURI + '/estimatelineitem/records/priceupdate/' + estimateId;
+      const expectedUrl = config.estimateLineItemURI + '/summary/priceupdate/' + estimateId;
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
     });
