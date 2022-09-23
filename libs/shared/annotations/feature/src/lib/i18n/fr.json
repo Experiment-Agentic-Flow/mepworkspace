@@ -81,7 +81,8 @@
     "close": "Fermer",
     "fill-label": "Remplissage",
     "outline-label": "Contour",
-    "line-label": "Ligne"
+    "line-label": "Ligne",
+    "selectAnyAnnotation": "Sélectionnez une annotation sur le dessin pour voir son style, son calque et ses propriétés."
   },
   "canvas": {
     "calibratedScaleName": "Calibré",

@@ -187,8 +187,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   allCountableAnnotations: Annotation[] = [];
 
   isAnnotationPanelEnabled$: Observable<boolean>;
-  isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
+  isAnnotationPropertiesOpen$: Observable<boolean>;
 
   isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
@@ -208,6 +207,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     height: 'inherit',
     overflow: 'visible',
   };
+  showNoSelectedAnnotationMessageInPanel: boolean;
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
@@ -341,6 +341,41 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       })
     );
     this.getScalesData();
+    this.isAnnotationPropertiesOpen$ = combineLatest([
+      this.annotationsFacade.selectedAnnotationGroup$,
+      this.annotationsFacade.isAnnotationDetailsPanelPinned$,
+      this.annotationsFacade.isAnnotationDetailsPanelOpen$
+    ]).pipe(
+      map(([annotationGroup, pinState, isAnnotationDetailsPanelOpen]) => {
+        // We are removing the message to the user in case panel is pinned and no annotation is selected
+        this.showNoSelectedAnnotationMessageInPanel = false;
+        
+        // We are showing details panel only for annotation of legend and linked view type
+        const selectedAnnotationGroupExists =
+          annotationGroup &&
+          annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
+          annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
+
+        // When pin state is false, we are showing the panel based on the fact an annotation is selected or not
+        if (!pinState) {
+          this.annotationsFacade.toggleAnnotationDetailsPanel(selectedAnnotationGroupExists);
+          return selectedAnnotationGroupExists;
+        }
+
+        // If the pin state is true, and panel is already closed, we don't open it anymore
+        if (!isAnnotationDetailsPanelOpen) {
+          return false;
+        }
+
+        // In this case, the panel is pinned, open and no annotation is selected, therefore we inform the user he should select one
+        if (!selectedAnnotationGroupExists) {
+          this.showNoSelectedAnnotationMessageInPanel = true;
+        }
+
+        // Pin state is true, the panel is already open, therefore the panel will still be open
+        return true;
+      })
+    );
   }
 
   onLinkedViewNextBtnClicked() {
@@ -630,9 +665,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
 
-    this.annotationsFacade.showRenameCurrentDrawingForm$.pipe(takeUntil(this.unsubscribe)).subscribe((showRenameDrawingWindow) => {
-      this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
-    });
+    this.annotationsFacade.showRenameCurrentDrawingForm$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((showRenameDrawingWindow) => {
+        this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
+      });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -724,7 +761,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.drawingChanged = true;
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
-    this.isAnnotationPropertiesOpen.next(false);
 
     this.stateService.loadAllScales();
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -1042,10 +1078,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         ].filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
-        const shouldOpen =
-          groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
-          groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
-        this.isAnnotationPropertiesOpen.next(shouldOpen);
         break;
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
@@ -1054,7 +1086,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleDebugToolsPanel();
         break;
       case CANVAS_CALLBACK_NAME.selectionClearedCallBack:
-        this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         this.annotationsFacade.clearSelectedAnnotationIds();
         break;
@@ -1160,10 +1191,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     } else {
       this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
     }
-  }
-
-  onAnnotationPropertiesCancelled() {
-    this.isAnnotationPropertiesOpen.next(false);
   }
 
   private toggleQuantityPopup(state: boolean): void {

@@ -21,6 +21,8 @@ import {
 })
 export class SliderPanelComponent implements AfterViewInit, OnChanges {
   @ViewChild('panel') public panel: ElementRef<any>;
+  @ViewChild('additionalButton') public additionalButtonArea: ElementRef<any>;
+  @ContentChild('additionalButtonTemplate') public additionalButtonTemplate: TemplateRef<any>;
   @ContentChild('headerTitleTemplate') public headerTitleTemplate: TemplateRef<any>;
   @ContentChild('panelContent') public panelContent: TemplateRef<any>;
   @ContentChild('panelFooter') public panelFooter: TemplateRef<any>;
@@ -81,6 +83,16 @@ export class SliderPanelComponent implements AfterViewInit, OnChanges {
         return 'vertical-panel vertical-panel-bottom';
     }
   }
+
+  get additionalButtonsSlideDirectionClassCss() {
+    switch (this.slideDirection) {
+      case 'left':
+        return 'additional-button-area additional-button-area-left';
+      case 'right':
+        return 'additional-button-area additional-button-area-right';
+    }
+  }
+
 
   constructor(private render: Renderer2) {}
 

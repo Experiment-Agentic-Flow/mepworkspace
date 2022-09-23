@@ -19,12 +19,18 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @Input() showPointText = false;
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
+  @Input() showNoSelectedAnnotationMessage = false;
 
   @Output() annotationPropertiesCancelled = new EventEmitter();
 
   private readonly unsubscribe$ = new Subject();
+  pinState = false;
 
-  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
+  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {
+    this.annotationsFacade.isAnnotationDetailsPanelPinned$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((pinState) => (this.pinState = pinState));
+  }
 
   canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
@@ -100,6 +106,15 @@ export class AnnotationPropertiesComponent implements OnDestroy {
 
   onPanelClosed() {
     this.cancelForm();
+  }
+
+  changePinState(): void {
+    this.annotationsFacade.pinAnnotationDetailsPanel(!this.pinState);
+  }
+
+  assetPath(fileName: string) {
+    // this asset path must be set up to for the app in angular.json
+    return `/assets/estimation/images/${fileName}`;
   }
 
   private cancelForm() {

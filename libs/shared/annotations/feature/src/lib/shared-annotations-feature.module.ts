@@ -15,6 +15,7 @@ import {
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
@@ -81,6 +82,7 @@ import { AnnotationFlyoutComponent } from './components/annotation-flyout/annota
     DxSelectBoxModule,
     DxTextBoxModule,
     SharedUserInterfaceMepInfographicModule,
+    AngularSvgIconModule,
   ],
   declarations: [
     DrawingsCanvasBaseComponent,

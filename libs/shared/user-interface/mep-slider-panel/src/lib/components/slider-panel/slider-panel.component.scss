@@ -44,31 +44,13 @@
   }
 }
 
-.side-panel {
-  height: 100%;
+.slider-container {
   position: fixed;
   top: 0;
   z-index: 1501;
   background-color: $col_white;
   overflow-x: hidden;
   transition: 0.3s;
-  margin-top: 103px;
-  border: 1px solid $col_gray_2;
-
-  &-right {
-    right: -400px;
-
-    &.open {
-      right: 0;
-    }
-  }
-  &-left {
-    left: -400px;
-
-    &.open {
-      left: 0;
-    }
-  }
 
   &::-webkit-scrollbar {
     width: 0.4em;
@@ -80,6 +62,18 @@
     background-color: darkgrey;
     outline: 1px solid slategrey;
   }
+}
+
+.additional-button-area {
+  margin-top: 119px !important;
+  border-radius: 2px 0px 0px 2px;
+  box-shadow: 0px 0px 4px rgb(54 53 69 / 40%);
+}
+
+.side-panel {
+  height: 100%;
+  margin-top: 103px;
+  border: 1px solid $col_gray_2;
 }
 
 .header {
