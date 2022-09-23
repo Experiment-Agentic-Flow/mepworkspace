@@ -15,7 +15,7 @@
   [style.width]="panelWidth + 'px'"
   [style.height]="panelHeight ? panelHeight : null"
   [style.margin-top]="panelTopPosition ? panelTopPosition : null"
-  class="side-panel slider-container"
+  [class]="slideDirectionClassCss"
   [style.right]="slideDirection === 'right' ? (isOpen ? 0 : '-' + panelWidth + 'px') : 'unset'"
   [style.left]="slideDirection === 'left' ? (isOpen ? 0 : '-' + panelWidth + 'px') : 'unset'"
   [cdkTrapFocus]="isOpen && canTrapFocus"
