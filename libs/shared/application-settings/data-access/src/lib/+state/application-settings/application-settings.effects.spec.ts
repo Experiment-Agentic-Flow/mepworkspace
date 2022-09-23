@@ -41,14 +41,13 @@ describe('ApplicationSettingsEffects', () => {
     };
 
     const appSettingsStateService: StateService = <any>{
-      improveIndustrySelectionEnabled$: of(false)
+      improveIndustrySelectionEnabled$: of(false),
     };
 
     const toastServiceStub: ToastService = <any>{
       error() {},
       success() {},
     };
-
 
     const logsFacadeStub: LogsFacade = <any>{
       saveLog() {},
@@ -243,7 +242,6 @@ describe('ApplicationSettingsEffects', () => {
         regionSettings: euSettings,
         isEditMode: true,
       };
-     
 
       actions$ = of(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
@@ -257,7 +255,7 @@ describe('ApplicationSettingsEffects', () => {
       subject.saveApplicationSettings$.subscribe((d) => resultActions.push(d));
 
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
-      expect(toastServiceSpy).toHaveBeenCalledWith("en.region.industriesResetSuccessfully");
+      expect(toastServiceSpy).toHaveBeenCalledWith('en.region.industriesResetSuccessfully');
     });
 
     it('should emit ApplicationSettingsError when an error happens', () => {
@@ -393,63 +391,6 @@ describe('ApplicationSettingsEffects', () => {
       expect(resultActions.length).toEqual(1);
       expect(resultActions[0]).toEqual(
         ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: expectedSettings })
-      );
-    });
-  });
-
-  describe('updateWbsForest$', () => {
-    it('should return SaveCompanyWbsForestSuccess action', () => {
-      const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222',
-      };
-      const settings: ApplicationSettings = <any>{
-        region: 'UK',
-        industry: 'Mechanical',
-        tenant: 'customer accountId',
-        regionSettings: euSettings,
-        isEditMode: false,
-      };
-
-      actions$ = of(ApplicationSettingsActions.saveApplicationWbsForest({ applicationSettings: settings }));
-
-      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const serviceSpy = spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(of(settings));
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-
-      const resultActions = [];
-      subject.updateWbsForest$.subscribe((res) => {
-        resultActions.push(res);
-        expect(res).toEqual(
-          ApplicationSettingsActions.saveApplicationWbsForestSuccess({ applicationSettings: settings })
-        );
-      });
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should catchError when an error happens', () => {
-      const euSettings: EUSettings = {
-        luckinsIdentifier: '1222222222222',
-      };
-      const settings: ApplicationSettings = <any>{
-        region: 'UK',
-        industry: 'Mechanical',
-        tenant: 'customer accountId',
-        regionSettings: euSettings,
-        isEditMode: false,
-      };
-
-      actions$ = hot('a', {
-        a: ApplicationSettingsActions.saveApplicationWbsForest({ applicationSettings: settings }),
-      });
-
-      const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const error = 'error!';
-      spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(cold('#', {}, error));
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-
-      expect(subject.updateWbsForest$).toBeObservable(
-        hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error: error }) })
       );
     });
   });

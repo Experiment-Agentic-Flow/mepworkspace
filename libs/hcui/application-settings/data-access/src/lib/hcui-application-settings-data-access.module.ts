@@ -1,11 +1,10 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import { APPLICATION_SETTINGS_FEATURE_KEY, hcuiInitialState,reducer } from './+state/application-settings.reducer';
+import { APPLICATION_SETTINGS_FEATURE_KEY, hcuiInitialState, reducer } from './+state/application-settings.reducer';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HcuiApplicationSettingsEffects } from './+state/application-settings.effects';
-
 
 @NgModule({
   imports: [
@@ -17,5 +16,3 @@ import { HcuiApplicationSettingsEffects } from './+state/application-settings.ef
   exports: [SharedApplicationSettingsDataAccessModule],
 })
 export class HcuiApplicationSettingsDataAccessModule {}
-
-
