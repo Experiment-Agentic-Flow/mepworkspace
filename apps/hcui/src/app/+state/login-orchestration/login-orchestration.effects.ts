@@ -330,7 +330,6 @@ export class LoginOrchestrationEffects {
       ofType(WbsActions.createCustomerForestWbsSuccess),
       withLatestFrom(this.appSettingsFacade.applicationSettings$),
       map(([action, applicationSettings]) => {
-        console.log("updateSettingsWithCustomerWbsForest");
         const applicationSettingsToUpdate = cloneDeep(applicationSettings);
         applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.wbsTreeResponse.forestId,
@@ -345,7 +344,6 @@ export class LoginOrchestrationEffects {
       ofType(WbsActions.updateWbsForestAndTrees),
       withLatestFrom(this.appSettingsFacade.applicationSettings$),
       map(([action, applicationSettings]) => {
-        console.log("updateWbsForestAndAdditionalTrees");
         const applicationSettingsToUpdate = cloneDeep(applicationSettings);
         applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.forestId,
