@@ -2123,39 +2123,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('objectsSelectedCallBack', () => {
-      it('should set isAnnotationPropertiesOpen to true', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: {
-            targetObject: { groupId: 'id-123', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
-            takeoffId: '123456',
-          },
-        } as CanvasCallback;
-
-        component.onNotifyUser(event);
-
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
-      });
-
-      ['legend', 'linkedView'].forEach((groupType) => {
-        it(`should set isAnnotationPropertiesOpen to false for ${groupType} group`, () => {
-          const event = {
-            name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-            data: {
-              targetObject: { groupId: groupType + 'Id', groupType: AnnotationsConstants.GROUP_TYPE[groupType] },
-            },
-          } as CanvasCallback;
-
-          component.onNotifyUser(event);
-
-          component.isAnnotationPropertiesOpen$.subscribe((value) => {
-            expect(value).toEqual(false);
-          });
-        });
-      });
-
       it('should set the selectedAnnotationGroup to the target objects groupId if exists', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
@@ -2173,9 +2140,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('id-123');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith(['1245', 'id_5678']);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should set the selectedAnnotationGroup to the group objects first annotations groupId if targetObject is falsy and group has an annotation ', () => {
@@ -2198,9 +2162,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('group1');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should set the selectedAnnotationGroup to empty if the group has no objects and target object is falsy', () => {
@@ -2217,9 +2178,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should set the selectedAnnotationGroup to empty if data is null', () => {
@@ -2232,9 +2190,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
@@ -2364,7 +2319,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('toggleAutoCountResults', () => {
-      it('should toggle isAnnotationPropertiesOpen on toggleAutoCountResults', () => {
+      it('should toggle isAutoCountPanelOpen on toggleAutoCountResults', () => {
         const event = { name: CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback } as CanvasCallback;
         component.isAutoCountPanelOpen = false;
 
@@ -3420,14 +3375,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             expect(component.isAnnotationPanelEnabled$).toBeObservable(hot('a', { a: value }));
           })
         );
-      });
-
-      describe('onAnnotationPropertiesCancelled', () => {
-        it(`should set isAnnotationPropertiesOpen false value on onAnnotationPropertiesCancelled()`, () => {
-          component.onAnnotationPropertiesCancelled();
-          fixture.detectChanges();
-          expect(component.isAnnotationPropertiesOpen$).toBeObservable(hot('a', { a: false }));
-        });
       });
     });
 
@@ -4859,5 +4806,115 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
     });
+  });
+
+  describe('isAnnotationPropertiesOpen', () => {
+    [
+      null,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
+    ].forEach((annotationGroup) =>
+      it(`isAnnotationPropertiesOpen returns selected annotation value when pin is false`, (done) => {
+        annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(false);
+        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
+        component.ngOnInit();
+
+        const emits = [];
+        component.isAnnotationPropertiesOpen$.subscribe((value) => {
+          emits.push(value);
+          done();
+        });
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(1);
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBe(
+          annotationGroup &&
+            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
+            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
+        );
+      })
+    );
+
+    it(`isAnnotationPropertiesOpen returns false when pin is true and panel is closed`, (done) => {
+      const annotationGroup = {
+        annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }],
+      } as AnnotationGroup;
+      annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+      annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+      annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
+      component.ngOnInit();
+
+      const emits = [];
+      component.isAnnotationPropertiesOpen$.subscribe((value) => {
+        emits.push(value);
+        done();
+      });
+      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBe(false);
+    });
+
+    it(`isAnnotationPropertiesOpen returns false when pin is true and panel is closed`, (done) => {
+      const annotationGroup = {
+        annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }],
+      } as AnnotationGroup;
+      annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+      annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+      annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
+      component.ngOnInit();
+
+      const emits = [];
+      component.isAnnotationPropertiesOpen$.subscribe((value) => {
+        emits.push(value);
+        done();
+      });
+      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBe(false);
+    });
+
+    it(`isAnnotationPropertiesOpen returns true and doesn't display any panel message to user when pin is true, panel is open, and selection is valid`, (done) => {
+      const annotationGroup = {
+        annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }],
+      } as AnnotationGroup;
+      annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+      annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+      annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
+      component.ngOnInit();
+
+      const emits = [];
+      component.isAnnotationPropertiesOpen$.subscribe((value) => {
+        emits.push(value);
+        done();
+      });
+      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
+      expect(component.showNoSelectedAnnotationMessageInPanel).toBe(false);
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBe(true);
+    });
+
+    [
+      null,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
+    ].forEach((annotationGroup) =>
+      it(`isAnnotationPropertiesOpen returns true and displays a panel message to user when pin is true, panel is open, and selection is invalid`, (done) => {
+        annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
+        component.ngOnInit();
+
+        const emits = [];
+        component.isAnnotationPropertiesOpen$.subscribe((value) => {
+          emits.push(value);
+          done();
+        });
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
+        expect(component.showNoSelectedAnnotationMessageInPanel).toBe(true);
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBe(true);
+      })
+    );
   });
 });

@@ -6,7 +6,7 @@ import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interfa
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { AnnotationAdderElevationComponent } from '../annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationDetailsComponent } from '../annotation-details/annotation-details.component';
@@ -26,6 +26,7 @@ describe('AnnotationPropertiesComponent', () => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
     annotationsFacade.annotationGroupType$ = EMPTY;
+    annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -38,7 +39,7 @@ describe('AnnotationPropertiesComponent', () => {
         MockComponent(AnnotationLayerComponent),
         MockComponent(AnnotationDetailsComponent),
         MockComponent(AnnotationAdderElevationComponent),
-        MockComponent(AnnotationStyleInputsComponent)
+        MockComponent(AnnotationStyleInputsComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -208,6 +209,34 @@ describe('AnnotationPropertiesComponent', () => {
 
         expect(component.getLineLabel$).toBeObservable(hot('b', { b: testCase.expected }));
       });
+    });
+
+    describe('changePinState()', () => {
+      beforeEach(() => {
+        createComponent();
+      });
+      [false, true].forEach((pinStateValue) =>
+        it('changePinState() should call facade pin method', () => {
+          component.pinState = pinStateValue;
+          component.changePinState();
+
+          expect(annotationsFacade.pinAnnotationDetailsPanel).toHaveBeenCalled();
+          expect(annotationsFacade.pinAnnotationDetailsPanel).toHaveBeenCalledWith(!pinStateValue);
+        })
+      );
+    });
+
+    describe('assetPath()', () => {
+      beforeEach(() => {
+        createComponent();
+      });
+        it('assetPath() should return correct url', () => {
+          const fileName = 'fileName';
+          const assetPath = component.assetPath(fileName);
+
+          expect(assetPath).toBe(`/assets/estimation/images/${fileName}`);
+        }
+      );
     });
   });
 });

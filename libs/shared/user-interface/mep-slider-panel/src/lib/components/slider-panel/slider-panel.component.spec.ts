@@ -1,8 +1,7 @@
 import { Directive, Input } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { MockDirective } from 'ng-mocks';
 import { SliderPanelComponent } from './slider-panel.component';
 
@@ -95,6 +94,19 @@ describe('SliderPanelComponent', () => {
     expect(component.slideDirectionClassCss).toEqual('vertical-panel vertical-panel-bottom');
   });
 
+  it('additionalButtonsSlideDirectionClassCss should return additional-button-area-left if slideDirection is left', () => {
+    component.slideDirection = 'left';
+
+    expect(component.additionalButtonsSlideDirectionClassCss).toEqual('additional-button-area additional-button-area-left');
+  });
+
+  it('additionalButtonsSlideDirectionClassCss should return additional-button-area-right if slideDirection is right', () => {
+    component.slideDirection = 'right';
+
+    expect(component.additionalButtonsSlideDirectionClassCss).toEqual('additional-button-area additional-button-area-right');
+  });
+
+
   it('closePanel should cause close EventEmitter to emit true', () => {
     spyOn(component.close, 'emit');
 
@@ -144,12 +156,17 @@ describe('SliderPanelComponent', () => {
     component.isOpen = true;
 
     let panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLElement;
+    let additionalButton = testFixture.debugElement.query(By.css('#additional-button-area')).nativeElement as HTMLElement;
+    
     expect(panel.classList).not.toContain('open');
+    expect(additionalButton.classList).not.toContain('open');
 
     testFixture.detectChanges();
 
     panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLElement;
+    additionalButton = testFixture.debugElement.query(By.css('#additional-button-area')).nativeElement as HTMLElement;
     expect(panel.classList).toContain('open');
+    expect(additionalButton.classList).toContain('open');
   });
 
   it('should close the panel when input changes from open to closed', () => {
@@ -162,7 +179,9 @@ describe('SliderPanelComponent', () => {
     testFixture.detectChanges();
 
     const panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLElement;
+    const additionalButton = testFixture.debugElement.query(By.css('#additional-button-area')).nativeElement as HTMLElement;
     expect(panel.classList).not.toContain('open');
+    expect(additionalButton.classList).not.toContain('open');
   });
 
   it('should open the panel when input changes from closed to open', () => {
@@ -175,7 +194,9 @@ describe('SliderPanelComponent', () => {
     testFixture.detectChanges();
 
     const panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLElement;
+    const additionalButton = testFixture.debugElement.query(By.css('#additional-button-area')).nativeElement as HTMLElement;
     expect(panel.classList).toContain('open');
+    expect(additionalButton.classList).toContain('open');
   });
 
   it('should ignore changes to open the panel when the panel has not yet been initialized', () => {
@@ -184,6 +205,8 @@ describe('SliderPanelComponent', () => {
     component.ngOnChanges({ isOpen: { currentValue: true, firstChange: true } });
 
     const panel = testFixture.debugElement.query(By.css('#sidePanel')).nativeElement as HTMLElement;
+    const additionalButton = testFixture.debugElement.query(By.css('#additional-button-area')).nativeElement as HTMLElement;
     expect(panel.classList).not.toContain('open');
+    expect(additionalButton.classList).not.toContain('open');
   });
 });

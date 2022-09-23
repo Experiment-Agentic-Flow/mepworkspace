@@ -27,7 +27,7 @@
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
     [isDebugToolsEnabled]="isDebugToolsPanelOpen"
-    [isRenameDrawingEnabled]="showRenameCurrentDrawingWindow"
+    [isRenameDrawingEnabled]="showRenameCurrentDrawingForm"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-canvas-toolbar>
@@ -289,7 +289,7 @@
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
-  (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()"
+  [showNoSelectedAnnotationMessage] = "showNoSelectedAnnotationMessageInPanel"
 >
 </mep-annotation-properties>
 
