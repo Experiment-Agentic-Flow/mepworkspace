@@ -25,7 +25,6 @@ describe('Quick connector App - advanced tests', async () => {
   });
 
   beforeEach(async () => {
-    await browser.restart();
     await page.navigateTo(accessToken, 'e2e-testing');
     await browser.waitForAngular();
     await browser.sleep(sleepTime);
@@ -108,20 +107,6 @@ describe('Quick connector App - advanced tests', async () => {
     await browserWaitHelper.waitForTextToBePresentInElement(
       page.getAvailableConnectionsLabel(),
       `${availableConnections} (${availableSolutionsCount})`
-    );
-  });
-
-  it('Test 06 - should display image in detail area', async () => {
-    const firstElementIndex = 0;
-    const firstElement = page.getElementFromGridContainer().get(firstElementIndex);
-    await browserWaitHelper.waitForElementToBeClickable(firstElement, 'First element from grid is not clickable');
-
-    await firstElement.click();
-    await browser.sleep(sleepTime);
-
-    await browserWaitHelper.waitForElementToBePresent(
-      page.getImageFromDetailArea(),
-      'Image from detail area is not present'
     );
   });
 

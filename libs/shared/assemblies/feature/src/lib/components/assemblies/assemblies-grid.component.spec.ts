@@ -289,7 +289,7 @@ describe('AssembliesGridComponent', () => {
       spyOn(component, 'deleteSelectedAssembly');
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
-      expect(component.deleteSelectedAssembly).toHaveBeenCalledWith({ id: '1' });
+      expect(component.deleteSelectedAssembly).toHaveBeenCalledWith({ id: '1' } as Assembly);
     });
   });
 
