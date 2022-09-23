@@ -114,7 +114,7 @@ describe('LabEqDbRowComponent', () => {
   });
 
   it('should saveOrUpdate', () => {
-    const emit = spyOn(component.changed, "emit");
+    const emit = spyOn(component.nameChanged, "emit");
     component.nameLogic.value = "New Name";
     component.saveOrUpdate();
     expect(emit).toHaveBeenCalled();

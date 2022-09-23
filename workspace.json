@@ -28,6 +28,7 @@
     "ecui-shared-formulas-data-access": "libs/ecui/shared/formulas/data-access",
     "ecui-shared-formulas-feature": "libs/ecui/shared/formulas/feature",
     "ecui-shared-labor-equip-databases-data-access": "libs/ecui/shared/labor-equip-databases/data-access",
+    "ecui-shared-takeoff-calculator-feature": "libs/ecui/shared/takeoff-calculator/feature",
     "ecui-twine-persist": "libs/ecui/twine-persist",
     "ecui-ui-common": "libs/ecui/ui-common",
     "ecui-shared-units-data-access": "libs/ecui/shared/units/data-access",
