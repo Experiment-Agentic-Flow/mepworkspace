@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { StateService } from '@hcworkspace/shared-projects-desktop-ui/projects/feature';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';

@@ -2,6 +2,7 @@ import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from "@angular/core";
 import { OrderStatusCellTemplateComponent } from '../templates/order-status-cell-template.components';
+import { OrderProjectNameCellTemplateComponent } from '../templates/order-project-name-cell-template.component';
 
 @Injectable()
 export class OrderListGridColumnDefinition {
@@ -16,7 +17,8 @@ export class OrderListGridColumnDefinition {
       dataField: 'purchaseOrderNo',
       name: 'po',
       sortOrder: 'asc',
-      minWidth: 50
+      minWidth: 50,
+      allowSearch: true
     });
   }
 
@@ -26,6 +28,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
       dataField: 'supplierName',
       name: 'supplier',
+      allowSearch: true
     });
   }
 
@@ -34,7 +37,12 @@ export class OrderListGridColumnDefinition {
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.projectName`),
       dataField: 'projectName',
-      name: 'projectName'
+      name: 'projectName',
+      customCellTemplate : {
+        templateName: 'projectNameTemplate',
+        component: OrderProjectNameCellTemplateComponent
+      },
+      allowSearch: true
     });
   }
 
@@ -43,7 +51,8 @@ export class OrderListGridColumnDefinition {
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.bomName`),
       dataField: 'bomName',
-      name: 'bomName'
+      name: 'bomName',
+      allowSearch: true
     });
   }
 
@@ -97,7 +106,8 @@ export class OrderListGridColumnDefinition {
       customCellTemplate : {
         templateName: 'statusTemplate',
         component: OrderStatusCellTemplateComponent
-      }
+      },
+      allowSearch: true
     });
   }
 }

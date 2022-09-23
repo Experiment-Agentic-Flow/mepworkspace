@@ -260,6 +260,10 @@ describe('FavoriteListsComponent', () => {
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
         { industry: 'Electrical', localisedIndustry: 'region.electrical' },
       ]);
+      expect(component.allIndustriesList).toEqual([
+        { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
+        { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+      ]);
     });
 
     it('should create array of industries matching selected company ones when TruEstImproveIndustrySelection flag is on (single)', () => {
@@ -288,6 +292,10 @@ describe('FavoriteListsComponent', () => {
       component.ngOnInit();
 
       expect(component.industryList).toEqual([
+        { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
+        { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+      ]);
+      expect(component.allIndustriesList).toEqual([
         { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
         { industry: 'Electrical', localisedIndustry: 'region.electrical' },
       ]);
@@ -509,7 +517,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it(`should set companyIndustry to the 1st value in industryList when selectIndustryEnabled is true AND not found in local storage`, () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
 
       fixture = TestBed.createComponent(FavoriteListsComponent);
@@ -525,7 +533,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it(`should set companyIndustry to the previously used industry when selectIndustryEnabled is true`, () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
 
       fixture = TestBed.createComponent(FavoriteListsComponent);
@@ -543,7 +551,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it(`should set companyIndustry to the 1st value in industryList when selectIndustryEnabled is true BUT previously used industry isn't available`, () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
 
       fixture = TestBed.createComponent(FavoriteListsComponent);
@@ -562,15 +570,59 @@ describe('FavoriteListsComponent', () => {
   });
 
   describe('editItem', () => {
-    it('should set the modal parameters', () => {
+    it('should set the modal parameters with TruEstImproveIndustrySelection flag off', () => {
       const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const appSettingsStateService = TestBed.inject(StateService);
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(false);
 
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
       component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
+      component.allIndustriesList = [
+        { industry: 'Electrical', localisedIndustry: 'Électricité' }, 
+        { industry: 'Mechanical', localisedIndustry: 'CVS' }
+      ];
 
       component.editItem();
+      fixture.detectChanges();
+
+      expect(component.modalParameters.action).toEqual('edit');
+      expect(component.modalParameters.type).toEqual('');
+      expect(component.modalParameters.title).toEqual('itemManager.favorites.editList');
+      expect(component.modalParameters.name.label).toEqual('name');
+      expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
+      expect(component.modalParameters.name.value).toEqual('Favorito');
+      expect(component.modalParameters.industry.label).toEqual('itemManager.industry');
+      expect(component.modalParameters.industry.value).toEqual({
+        industry: 'Electrical',
+        localisedIndustry: 'Électricité',
+      });
+      expect(component.modalParameters.cancel).toEqual('cancel');
+      expect(component.modalParameters.submit).toEqual('save');
+      expect(component.modalParameters.sender).toEqual(component);
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.favorites.duplicateNameMessage');
+      expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
+      expect(component.modalHeight).toBeTruthy();
+      expect(languageSpy).toHaveBeenCalled();
+    });
+
+    it('should set the modal parameters with TruEstImproveIndustrySelection flag on', () => {
+      const fixture = TestBed.createComponent(FavoriteListsComponent);
+      const appSettingsStateService = TestBed.inject(StateService);
+      const component = fixture.componentInstance;
+      component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
+      appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
+
+      const languageSpy = spyOn(component, 'setupContentLanguageSelection');
+      component.industryList = [{ industry: 'Mechanical', localisedIndustry: 'CVS' }];
+      component.allIndustriesList = [
+        { industry: 'Electrical', localisedIndustry: 'Électricité' }, 
+        { industry: 'Mechanical', localisedIndustry: 'CVS' }
+      ];
+
+      component.editItem();
+      fixture.detectChanges();
 
       expect(component.modalParameters.action).toEqual('edit');
       expect(component.modalParameters.type).toEqual('');
@@ -619,7 +671,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should store the selected industry in local storage if TruEst_ImproveIndustrySelection is true', () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(true);
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
@@ -638,7 +690,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should not store the selected industry in local storage if TruEst_ImproveIndustrySelection is false', () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(StateService);
       appSettingsStateService.improveIndustrySelectionEnabled$ = of(false);
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
@@ -653,7 +705,7 @@ describe('FavoriteListsComponent', () => {
       };
       component.modalCallback(mockData);
 
-      expect(window.localStorage.setItem).not.toHaveBeenCalledWith();
+      expect(window.localStorage.setItem).not.toHaveBeenCalled();
     });
   });
 

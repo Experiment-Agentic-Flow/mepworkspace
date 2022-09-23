@@ -8,29 +8,26 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
-import { EMPTY, of, Subject } from 'rxjs';
 import { OrdersComponent } from './orders.component';
 import {
   defaultCustomButtonToolbarItem,
-  defaultSecondaryButtonToolbarItem,
   MepToolbarComponent,
-  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrderSelectionComponent } from '../../components/order-selection/order-selection.component';
 import { OrderItemsComponent } from '../../components/order-items/order-items.component';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { Navigation, NavigationExtras, Router } from '@angular/router';
-import { featureScopeName } from '../../transloco.scope';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
+import { featureScopeName } from '../../transloco.scope';
+import { Navigation, NavigationExtras, Router } from '@angular/router';
 import { map } from 'rxjs/operators';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
-
   beforeEach(
     waitForAsync(() => {
       const projectsFacadeStub = MockService(SxuiProjectsFacade, {
@@ -39,6 +36,7 @@ describe('OrdersComponent', () => {
       });
 
       const ordersFacadeStub = MockService(OrdersFacade, {
+        activeOrderLines$: EMPTY,
         order$: EMPTY,
         orders$: EMPTY,
         orderLines$: EMPTY,
@@ -47,8 +45,14 @@ describe('OrdersComponent', () => {
         ordersBreadcrumbs$: EMPTY,
         orderSelected: () => {},
         deleteOrder: () => {},
+        saveOrder: () => {},
+        sendOrder: () => {},
         isDeleteOrderSuccess$: EMPTY,
         isDeleteOrderFailure$: EMPTY,
+        isSaveOrderSuccess$: EMPTY,
+        isSaveOrderFailure$: EMPTY,
+        isSendOrderSuccess$: EMPTY,
+        isSendOrderFailure$: EMPTY,
       });
 
       const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
@@ -86,634 +90,1008 @@ describe('OrdersComponent', () => {
           { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
-
-      fixture = TestBed.createComponent(OrdersComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
     })
   );
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  const initComponent = () => {
+    fixture = TestBed.createComponent(OrdersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  };
+
+  const mockTranslateObject = (translationKey, translationValue) => {
+    const transloco = TestBed.inject(TranslocoService);
+
+    transloco.translateObject = jasmine
+      .createSpy('translateObject')
+      .withArgs(jasmine.any(String))
+      .and.returnValue(undefined)
+      .withArgs(translationKey)
+      .and.returnValue(translationValue);
+  };
+
+  const getMepSpinnerDirective = () =>
+    fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+  describe('Return to BOM', () => {
+    it('should be first item in the toolbar', () => {
+      initComponent();
+
+      const returnToBOM = component.ordersToolbarItems[0];
+
+      expect(returnToBOM.location).toEqual('before');
+    });
+
+    it('should navigate to BOM when clicked', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      initComponent();
+      component.breadCrumbs = [
+        { name: '', path: '/bom' },
+        { name: '', path: '/orders' },
+      ];
+
+      // Act
+      component.performReturnToBom();
+
+      // Assert
+      expect(router.navigate).toHaveBeenCalledWith(['/bom']);
+    });
   });
 
-  describe('Toolbar', () => {
-    let ordersToolbarItems: MEPToolbarItem[];
-    let orderIdsSubject: Subject<string[]>;
-    let orderSubject: Subject<OrderViewModel>;
-    let orderLinesSubject: Subject<OrderLineViewModel[]>;
-    let router: Router;
-    beforeEach(() => {
-      orderIdsSubject = new Subject();
-      orderSubject = new Subject();
-      orderLinesSubject = new Subject();
+  describe('Order Selection', () => {
+    const getOrderSelectionToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'order-selection');
+
+    it('should assign id for order selection', () => {
+      initComponent();
+      const orderSelectionToolbarItem = getOrderSelectionToolbarItem();
+      expect(orderSelectionToolbarItem.id).toEqual('order-selection');
+    });
+
+    it('should place order selection center of the toolbar', () => {
+      initComponent();
+      const orderSelectionToolbarItem = getOrderSelectionToolbarItem();
+      expect(orderSelectionToolbarItem.location).toEqual('center');
+    });
+
+    it('should assign order selection component as html template ref', () => {
+      initComponent();
+      const orderSelectionToolbarItem = getOrderSelectionToolbarItem();
+      expect(orderSelectionToolbarItem.htmlTemplateRef).toEqual(fixture.componentInstance.orderSelectionComponent);
+    });
+
+    it('should hide order selection toolbar item when there is less than equal one order', () => {
+      const orderIdSubject = new BehaviorSubject<string[]>(['1', '2']);
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.orderIds$ = orderIdsSubject.asObservable();
+      ordersFacade.orderIds$ = orderIdSubject.asObservable();
+      initComponent();
+
+      const orderSelectionToolbarItem = getOrderSelectionToolbarItem();
+      let emits: boolean[] = [];
+      orderSelectionToolbarItem.hideItem$.subscribe((result) => emits.push(result));
+      orderIdSubject.next(['1']);
+
+      expect(emits).toEqual([false, true]);
+    });
+  });
+
+  describe('Delete Order', () => {
+    const getDeleteOrderToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'delete-order');
+
+    it('should provide id to identify delete order toolbar item', () => {
+      expect(getDeleteOrderToolbarItem().id).toEqual('delete-order');
+    });
+
+    it('should show tooltip when hover on the delete order toolbar item', () => {
+      mockTranslateObject('en.orders.deleteOrderConfirmation', 'Delete Order');
+      initComponent();
+
+      expect(getDeleteOrderToolbarItem().tooltipText).toEqual('Delete Order');
+    });
+
+    describe('Delete Order Click', () => {
+      it('should show the delete confirmation dialog', () => {
+        const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+        initComponent();
+
+        // Act
+        getDeleteOrderToolbarItem().itemClicked({});
+
+        // Assert
+        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+          'orders.deleteOrderConfirmation.title',
+          'orders.deleteOrderConfirmation.message',
+          'orders.deleteOrderConfirmation.continue',
+          'orders.deleteOrderConfirmation.cancel'
+        );
+      });
+
+      describe('Delete Order Confirmed', () => {
+        beforeEach(() => {
+          const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+          confirmationDialog.customOkConfirmation = jasmine
+            .createSpy('customOkConfirmation')
+            .and.returnValue({ afterClosed$: of(true) });
+
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.order$ = of({ id: '1' } as any);
+          ordersFacade.orderIds$ = of(<any>['1', '2', '3']);
+        });
+
+        it('should show spinner when delete order in progress', () => {
+          initComponent();
+          component.isBusy = false;
+          fixture.detectChanges();
+
+          // Act
+          getDeleteOrderToolbarItem().itemClicked({});
+          fixture.detectChanges();
+
+          // Assert
+          const busySpinner = getMepSpinnerDirective();
+          expect(busySpinner.mepSpinner).toBeTruthy();
+        });
+
+        it('should delete the order when the user confirms on the delete order prompt', () => {
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.deleteOrder = jasmine.createSpy('deleteOrder');
+          initComponent();
+
+          // Act
+          getDeleteOrderToolbarItem().itemClicked({});
+          fixture.detectChanges();
+
+          expect(ordersFacade.deleteOrder).toHaveBeenCalledWith('1');
+        });
+
+        describe('Delete Order Success', () => {
+          let isDeleteOrderSuccessSubject;
+
+          beforeEach(() => {
+            isDeleteOrderSuccessSubject = new Subject();
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccessSubject.asObservable();
+          });
+
+          it('should stop the busy spinner when order is successfully deleted', () => {
+            initComponent();
+
+            // Act
+            getDeleteOrderToolbarItem().itemClicked({});
+            isDeleteOrderSuccessSubject.next();
+            fixture.detectChanges();
+
+            // Assert
+            const busySpinner = fixture.debugElement
+              .query(By.directive(SpinnerDirective))
+              .injector.get(SpinnerDirective);
+            expect(busySpinner.mepSpinner).toBeFalsy();
+          });
+
+          it('should show toast message when order is successfully deleted', () => {
+            mockTranslateObject('en.orders.deleteOrderSuccess', 'Delete Order Success');
+            const toastService = TestBed.inject(MepToastService);
+            toastService.success = jasmine.createSpy('success');
+            initComponent();
+
+            // Act
+            getDeleteOrderToolbarItem().itemClicked({});
+            isDeleteOrderSuccessSubject.next();
+
+            // Assert
+            expect(toastService.success).toHaveBeenCalledWith('Delete Order Success');
+          });
+        });
+
+        describe('Delete Order Failure', () => {
+          let isDeleteOrderFailureSubject: Subject<any>;
+
+          beforeEach(() => {
+            isDeleteOrderFailureSubject = new Subject();
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailureSubject.asObservable();
+          });
+
+          it('should stop the busy spinner when order deletion failed', () => {
+            initComponent();
+            component.isBusy = true;
+            fixture.detectChanges();
+
+            // Act
+            getDeleteOrderToolbarItem().itemClicked({});
+            isDeleteOrderFailureSubject.next();
+            fixture.detectChanges();
+
+            // Assert
+            const busySpinner = fixture.debugElement
+              .query(By.directive(SpinnerDirective))
+              .injector.get(SpinnerDirective);
+            expect(busySpinner.mepSpinner).toBeFalsy();
+          });
+
+          it('should show toast message when order deletion failed', () => {
+            mockTranslateObject('en.orders.deleteOrderFailure', 'Delete Order Failure');
+            const toastService = TestBed.inject(MepToastService);
+            toastService.error = jasmine.createSpy('success');
+            initComponent();
+
+            // Act
+            getDeleteOrderToolbarItem().itemClicked({});
+            isDeleteOrderFailureSubject.next();
+
+            // Assert
+            expect(toastService.error).toHaveBeenCalledWith('Delete Order Failure');
+          });
+        });
+      });
+
+      describe('Select Next Order/Return to previous page After Delete Success', () => {
+        let orderIdsSubject: Subject<string[]>;
+        let orderSubject: Subject<OrderViewModel>;
+        let deleteSuccessSubject: Subject<any>;
+
+        beforeEach(() => {
+          orderIdsSubject = new Subject();
+          orderSubject = new Subject();
+          deleteSuccessSubject = new Subject();
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.orderIds$ = orderIdsSubject.asObservable();
+          ordersFacade.order$ = orderSubject.asObservable();
+          ordersFacade.isDeleteOrderSuccess$ = deleteSuccessSubject.asObservable();
+
+          const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+          confirmationDialog.customOkConfirmation = jasmine
+            .createSpy('customOkConfirmation')
+            .and.returnValue({ afterClosed$: of(true) });
+        });
+
+        [
+          { orderId: '1', nextSelectionOrderId: '2' },
+          { orderId: '2', nextSelectionOrderId: '3' },
+          { orderId: '3', nextSelectionOrderId: '2' },
+        ].forEach(({ orderId, nextSelectionOrderId }) => {
+          it(`should select order with id: "${nextSelectionOrderId}" after successfully deleted order with id:"${orderId}"`, () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            spyOn(ordersFacade, 'orderSelected');
+
+            initComponent();
+            orderIdsSubject.next(['1', '2', '3']);
+            orderSubject.next(<OrderViewModel>{ id: orderId });
+
+            // Act
+            getDeleteOrderToolbarItem().itemClicked({});
+            deleteSuccessSubject.next();
+
+            expect(ordersFacade.orderSelected).toHaveBeenCalledWith(nextSelectionOrderId);
+          });
+        });
+
+        it('should return previous page when all orders have been deleted', () => {
+          const router = TestBed.inject(Router);
+          spyOn(router, 'navigate');
+
+          initComponent();
+          component.breadCrumbs = [
+            { name: '', path: '/bom' },
+            { name: '', path: '/orders' },
+          ];
+
+          orderIdsSubject.next(['1']);
+          orderSubject.next(<OrderViewModel>{ id: '1' });
+
+          getDeleteOrderToolbarItem().itemClicked({});
+          deleteSuccessSubject.next();
+
+          expect(router.navigate).toHaveBeenCalledWith(['/bom']);
+        });
+      });
+
+      describe('Delete Order Cancelled', () => {
+        it('should not delete the order when delete order confirmation is cancelled', () => {
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.order$ = of({ id: '1' } as any);
+          ordersFacade.orderIds$ = of(<any>['1']);
+          ordersFacade.deleteOrder = jasmine.createSpy('deleteOrder');
+
+          const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+          confirmationDialog.customOkConfirmation = jasmine
+            .createSpy('customOkConfirmation')
+            .and.returnValue({ afterClosed$: of(false) });
+
+          initComponent();
+
+          // Act
+          getDeleteOrderToolbarItem().itemClicked({});
+
+          expect(ordersFacade.deleteOrder).not.toHaveBeenCalled();
+        });
+      });
+    });
+  });
+
+  describe('Save Order', () => {
+    describe('Button', () => {
+      it('should provide an id to identify save toolbar item', () => {
+        initComponent();
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        expect(saveOrderToolbarItem.id).toEqual('save-order-button');
+      });
+
+      it('should have translated text', () => {
+        mockTranslateObject('orders.save', 'save');
+        initComponent();
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        expect(saveOrderToolbarItem.text).toEqual('save');
+      });
+
+      it('should show spinner when clicked and save is in-progress', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+        initComponent();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderLineEditingChanged(false);
+
+        // Act
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked(null);
+
+        // Assert
+        const busySpinner = getMepSpinnerDirective();
+        expect(busySpinner.mepSpinner).toBeTruthy();
+      });
+    });
+
+    describe('Validation', () => {
+      it('should ignore the save request if an order line is currently being edited ', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+        ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+        initComponent();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderLineEditingChanged(true);
+
+        // Act
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked(null);
+
+        // Assert
+        expect(ordersFacade.saveOrder).not.toHaveBeenCalled();
+      });
+
+      it('should display a warning dialog when there are zero quantity items AND status is NOT Draft', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
+
+        const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+
+        initComponent();
+        component.onOrderStatusChanged(OrderStatusEnum.Submitted);
+
+        // Act
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked({});
+
+        // Assert
+        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+          'orders.zeroQtyItemsDialog.title',
+          'orders.zeroQtyItemsDialog.message',
+          'orders.zeroQtyItemsDialog.ok'
+        );
+      });
+
+      it('should NOT display the dialog when there are zero quantity items AND status is Draft', () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Submitted } as any);
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
+
+        const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
+
+        initComponent();
+        component.onOrderStatusChanged(OrderStatusEnum.Draft);
+
+        // Act
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked({});
+
+        // Assert
+        expect(confirmationDialog.customOkConfirmation).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('Success', () => {
+      const saveSuccessSubject = new Subject<any>();
+
+      beforeEach(() => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+      });
+
+      it('should stop the busy spinner', () => {
+        initComponent();
+        component.isBusy = true;
+        fixture.detectChanges();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked({});
+
+        // Act
+        saveSuccessSubject.next(true);
+        fixture.detectChanges();
+
+        // Assert
+        const busySpinner = getMepSpinnerDirective();
+        expect(busySpinner.mepSpinner).toBeFalsy();
+      });
+
+      it('should show toast message', () => {
+        const toastService = TestBed.inject(MepToastService);
+        toastService.success = jasmine.createSpy('success');
+
+        mockTranslateObject('orders.saveOrderSuccess', 'Save Order Success');
+
+        initComponent();
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked({});
+
+        // Act
+        saveSuccessSubject.next(true);
+        fixture.detectChanges();
+
+        expect(toastService.success).toHaveBeenCalledWith('Save Order Success');
+      });
+    });
+
+    describe('Failure', () => {
+      const saveFailureSubject = new Subject<any>();
+
+      beforeEach(() => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.isSaveOrderFailure$ = saveFailureSubject.asObservable();
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+      });
+
+      it('should stop the busy spinner', () => {
+        initComponent();
+        component.isBusy = true;
+        fixture.detectChanges();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked({});
+
+        // Act
+        saveFailureSubject.next(true);
+        fixture.detectChanges();
+
+        // Assert
+        const busySpinner = getMepSpinnerDirective();
+        expect(busySpinner.mepSpinner).toBeFalsy();
+      });
+
+      it('should show toast message', () => {
+        const toastService = TestBed.inject(MepToastService);
+        toastService.error = jasmine.createSpy('error');
+
+        mockTranslateObject('orders.saveOrderFailure', 'Save Order Failure');
+
+        initComponent();
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
+        saveOrderToolbarItem.itemClicked({});
+
+        // Act
+        saveFailureSubject.next(true);
+        fixture.detectChanges();
+
+        expect(toastService.error).toHaveBeenCalledWith('Save Order Failure');
+      });
+    });
+  });
+
+  describe('Send Order', () => {
+    describe('Buttton', () => {
+      it('should configure a default custom toolbar item primary button', () => {
+        const expected = {
+          ...defaultCustomButtonToolbarItem,
+          id: 'send-order-button',
+          text: 'Send Order',
+          templateCssClass: 'theme-button-primary'
+        };
+
+        mockTranslateObject('en.orders.sendOrder.buttonLabel', 'Send Order');
+
+        initComponent();
+
+        const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+
+        expect(sendOrderButton).toBeDefined();
+        expect(sendOrderButton.id).toEqual(expected.id);
+        expect(sendOrderButton.text).toEqual(expected.text);
+        expect(sendOrderButton.templateCssClass).toEqual(expected.templateCssClass);
+      });
+
+      it('should show spinner when clicked and send is in-progress', () => {
+        const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
+        const validOrderLines = <any>[{ quantity: 10 }];
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+        ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
+
+        initComponent();
+
+        orderLinesSubject.next(validOrderLines);
+        component.isOrderDetailsInvalid$.next(false);
+        component.isEmailToSupplierChecked$.next(true);
+
+        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderLineEditingChanged(false);
+
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        sendOrderToolbarItem.itemClicked(null);
+
+        const busySpinner = getMepSpinnerDirective();
+        expect(busySpinner.mepSpinner).toBeTruthy();
+      });
+
+      describe('Disabled State and Tooltips', () => {
+        it('should be disabled with tooltip when order details are not valid', () => {
+          const expectedStatus = {
+            isDisabled: true,
+            tooltipText: 'en.orders.sendOrder.disabledButtonTooltipNeedValidOrderDetails',
+          };
+
+          const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
+          const validOrderLines = <any>[{ quantity: 10 }];
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.isEmailToSupplierChecked$.next(true);
+
+          // Act
+          component.isOrderDetailsInvalid$.next(true);
+
+          // Assert
+          let actualDisabled;
+          let actualTooltip;
+          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+          sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
+          sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
+
+          expect(actualDisabled).toEqual(expectedStatus.isDisabled);
+          expect(actualTooltip).toEqual(expectedStatus.tooltipText);
+        });
+
+        it('should be disabled with tooltip when lines with zero quantity exist', () => {
+          const expectedStatus = {
+            isDisabled: true,
+            tooltipText: 'en.orders.sendOrder.disabledButtonTooltipNeedValidOrderDetails',
+          };
+
+          const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
+          const invalidOrderLines = <any>[{ quantity: 0 }];
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+
+          initComponent();
+
+          component.isEmailToSupplierChecked$.next(true);
+          component.isOrderDetailsInvalid$.next(false);
+
+          // Act
+          orderLinesSubject.next(invalidOrderLines);
+
+          // Assert
+          let actualDisabled;
+          let actualTooltip;
+          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+          sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
+          sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
+
+          expect(actualDisabled).toEqual(expectedStatus.isDisabled);
+          expect(actualTooltip).toEqual(expectedStatus.tooltipText);
+        });
+
+        it('should be disabled with tooltip when the email to supplier option has not been checked', () => {
+          const expectedStatus = {
+            isDisabled: true,
+            tooltipText: 'en.orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier',
+          };
+
+          const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
+          const validOrderLines = <any>[{ quantity: 10 }];
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.isOrderDetailsInvalid$.next(false);
+
+          // Act
+          component.isEmailToSupplierChecked$.next(false);
+
+          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+
+          let actualDisabled;
+          let actualTooltip;
+          sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
+          sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
+
+          expect(actualDisabled).toEqual(expectedStatus.isDisabled);
+          expect(actualTooltip).toEqual(expectedStatus.tooltipText);
+        });
+
+        it('should be enabled when both order details and order lines are valid and option to email has been checked', () => {
+          const expectedStatus = { isDisabled: false, tooltipText: 'en.orders.sendOrder.enabledButtonTooltip' };
+
+          const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
+          const validOrderLines = <any>[{ quantity: 10 }];
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.isOrderDetailsInvalid$.next(false);
+          component.isEmailToSupplierChecked$.next(true);
+
+          const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
+
+          let actualDisabled;
+          let actualTooltip;
+          sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
+          sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
+
+          expect(actualDisabled).toEqual(expectedStatus.isDisabled);
+          expect(actualTooltip).toEqual(expectedStatus.tooltipText);
+        });
+      });
+    });
+
+    describe('Success', () => {
+      const sendSuccessSubject = new Subject<any>();
+
+      beforeEach(() => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.isSendOrderSuccess$ = sendSuccessSubject.asObservable();
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+      });
+
+      it('should stop the busy spinner', () => {
+        initComponent();
+        component.isBusy = true;
+        fixture.detectChanges();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        sendOrderToolbarItem.itemClicked({});
+
+        // Act
+        sendSuccessSubject.next(true);
+        fixture.detectChanges();
+
+        // Assert
+        const busySpinner = getMepSpinnerDirective();
+        expect(busySpinner.mepSpinner).toBeFalsy();
+      });
+
+      it('should show toast message', () => {
+        const toastService = TestBed.inject(MepToastService);
+        toastService.success = jasmine.createSpy('success');
+
+        mockTranslateObject('orders.sendOrderSuccess', 'Send Order Success');
+
+        initComponent();
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        sendOrderToolbarItem.itemClicked({});
+
+        // Act
+        sendSuccessSubject.next(true);
+        fixture.detectChanges();
+
+        expect(toastService.success).toHaveBeenCalledWith('Send Order Success');
+      });
+    });
+
+    describe('Failure', () => {
+      const sendFailureSubject = new Subject<any>();
+
+      beforeEach(() => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.isSendOrderFailure$ = sendFailureSubject.asObservable();
+        ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+      });
+
+      it('should stop the busy spinner', () => {
+        initComponent();
+        component.isBusy = true;
+        fixture.detectChanges();
+
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        sendOrderToolbarItem.itemClicked({});
+
+        // Act
+        sendFailureSubject.next(true);
+        fixture.detectChanges();
+
+        // Assert
+        const busySpinner = getMepSpinnerDirective();
+        expect(busySpinner.mepSpinner).toBeFalsy();
+      });
+
+      it('should show toast message', () => {
+        const toastService = TestBed.inject(MepToastService);
+        toastService.error = jasmine.createSpy('error');
+
+        mockTranslateObject('orders.sendOrderFailure', 'Send Order Failure');
+
+        initComponent();
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+
+        const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        saveOrderToolbarItem.itemClicked({});
+
+        // Act
+        sendFailureSubject.next(true);
+        fixture.detectChanges();
+
+        expect(toastService.error).toHaveBeenCalledWith('Send Order Failure');
+      });
+    });
+
+  });
+
+  describe('Busy Spinner', () => {
+    it('should show busy spinner on navigating to orders page', () => {
+      initComponent();
+
+      const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(busySpinner.mepSpinner).toBeTruthy();
+    });
+
+    it('should show busy spinner while loading orders', () => {
+      const isLoadOrderSubject = new Subject<any>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({} as any);
+      ordersFacade.isLoadOrder$ = isLoadOrderSubject.asObservable();
+
+      initComponent();
+      component.isBusy = false;
+      fixture.detectChanges();
+
+      // Act
+      isLoadOrderSubject.next({});
+      fixture.detectChanges();
+
+      // Assert
+      const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(busySpinner.mepSpinner).toBeTruthy();
+    });
+
+    it('should stop busy spinner after order details have been received', () => {
+      const orderSubject = new Subject<any>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject.asObservable();
-      ordersFacade.orderLines$ = orderLinesSubject.asObservable();
-      ordersFacade.ordersBreadcrumbs$ = of([
+
+      initComponent();
+
+      // Act
+      orderSubject.next({} as any);
+      fixture.detectChanges();
+
+      // Assert
+      const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(busySpinner.mepSpinner).toBeFalsy();
+    });
+  });
+
+  describe('Breadcrumbs', () => {
+    it('should save breadcrumbs which is from current navigation extras', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        extras: <NavigationExtras>{
+          state: {
+            breadCrumbs: [
+              {
+                name: 'orders',
+                path: '/orders',
+              },
+            ],
+          },
+        },
+      });
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'setOrdersBreadcrumbs');
+
+      initComponent();
+
+      expect(ordersFacade.setOrdersBreadcrumbs).toHaveBeenCalledWith([
         {
           name: 'orders',
           path: '/orders',
         },
       ]);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translateObject').and.callFake((key) => {
-        if (key === 'orders.returnToBOM') {
-          return 'returnToBOM';
-        }
-        if (key === 'orders.save') {
-          return 'save';
-        }
-        if (key === 'orders.deleteOrderTooltip') {
-          return 'Delete Order';
-        }
-        if (key === 'orders.deleteOrderSuccess') {
-          return 'Delete Order Success';
-        }
-        if (key === 'orders.deleteOrderFailure') {
-          return 'Delete Order Failure';
-        }
-        if (key === 'orders.sendOrder.buttonLabel') {
-          return 'Send Order';
-        }
-        if (key === 'orders.ordering') {
-          return 'ordering';
-        }
-
-        return <any>'';
-      });
-      router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-      fixture = TestBed.createComponent(OrdersComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      const mepToolbarComponent = fixture.debugElement
-        .query(By.directive(MepToolbarComponent))
-        .injector.get(MepToolbarComponent);
-      ordersToolbarItems = mepToolbarComponent.toolbarItems;
     });
 
-    describe('Return to BOM', () => {
-      it('should be first item in the toolbar', () => {
-        const returnToBOM = ordersToolbarItems[0];
+    it('should setup breadcrumbs with current page name', () => {
+      mockTranslateObject('en.orders.ordering', 'ordering');
 
-        expect(returnToBOM.location).toEqual('before');
-      });
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.ordersBreadcrumbs$ = of([
+        {
+          path: '/orders',
+          name: 'orders',
+        },
+      ]);
 
-      it('should navigate to BOM when clicked', () => {
-        component.performReturnToBom();
+      initComponent();
 
-        expect(router.navigate).toHaveBeenCalledWith(['/orders']);
-      });
+      const breadCrumbComponent = fixture.debugElement
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
+
+      expect(breadCrumbComponent.breadcrumbList).toEqual([
+        {
+          path: '/orders',
+          name: 'orders',
+        },
+        {
+          path: null,
+          name: 'ordering',
+        },
+      ]);
+    });
+  });
+
+  describe('CanDeactivate', () => {
+    it('should select another order if no save changes happened on the current order', () => {
+      initComponent();
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'orderSelected');
+
+      component.onOrderSelected('1');
+
+      expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
     });
 
-    describe('Order Selection', () => {
-      let orderSelectionToolbarItem: MEPToolbarItem;
+    it('should show unsaved changes dialog on another order selection while current order has changes', () => {
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
 
-      beforeEach(() => {
-        orderSelectionToolbarItem = ordersToolbarItems[1];
-      });
+      initComponent();
 
-      it('should assign id for order selection', () => {
-        expect(orderSelectionToolbarItem.id).toEqual('order-selection');
-      });
+      const orderDetailsComponent = fixture.debugElement
+        .query(By.directive(OrderDetailsComponent))
+        .injector.get(OrderDetailsComponent);
+      orderDetailsComponent.detailsChanged.emit();
 
-      it('should place order selection center of the toolbar', () => {
-        expect(orderSelectionToolbarItem.location).toEqual('center');
-      });
+      component.onOrderSelected('1');
 
-      it('should assign order selection component as html template ref', () => {
-        expect(orderSelectionToolbarItem.htmlTemplateRef).toEqual(fixture.componentInstance.orderSelectionComponent);
-      });
-
-      it('should hide order selection toolbar item there is less than equal one order', () => {
-        let emit: boolean;
-        orderSelectionToolbarItem.hideItem$.subscribe((result) => (emit = result));
-
-        orderIdsSubject.next(['1']);
-
-        expect(emit).toBeTruthy();
-      });
+      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
+      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+        translationKey + 'title',
+        translationKey + 'message',
+        translationKey + 'continue',
+        translationKey + 'cancel'
+      );
     });
 
-    describe('Delete Order', () => {
-      let deleteOrderToolbarItem: MEPToolbarItem;
+    it('should show unsaved changes dialog on another order selection while current order items have changes due to item deletion', () => {
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
 
-      beforeEach(() => {
-        deleteOrderToolbarItem = ordersToolbarItems[2];
-      });
+      initComponent();
 
-      it('should provide id to identify delete order toolbar item', () => {
-        expect(deleteOrderToolbarItem.id).toEqual('delete-order');
-      });
+      const orderDetailsComponent = fixture.debugElement
+        .query(By.directive(OrderItemsComponent))
+        .injector.get(OrderItemsComponent);
+      orderDetailsComponent.orderLineDeleted.emit();
 
-      it('should show tooltip when hover on the delete order toolbar item', () => {
-        expect(deleteOrderToolbarItem.tooltipText).toEqual('Delete Order');
-      });
+      component.onOrderSelected('1');
 
-      describe('Delete Order Click', () => {
-        let deleteOrderConfirmationSubject: Subject<boolean>;
-        let confirmationDialog: MepConfirmationDialogService;
-        let ordersFacade: OrdersFacade;
-        beforeEach(() => {
-          deleteOrderConfirmationSubject = new Subject();
-          confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-          spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({
-            afterClosed$: deleteOrderConfirmationSubject.asObservable(),
-          });
-          ordersFacade = TestBed.inject(OrdersFacade);
-          spyOn(ordersFacade, 'deleteOrder');
-          deleteOrderToolbarItem.itemClicked({});
-        });
-
-        it('should show the delete confirmation dialog', () => {
-          expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-            'orders.deleteOrderConfirmation.title',
-            'orders.deleteOrderConfirmation.message',
-            'orders.deleteOrderConfirmation.continue',
-            'orders.deleteOrderConfirmation.cancel'
-          );
-        });
-
-        describe('Delete Order Confirmed', () => {
-          let isDeleteOrderSuccessSubject;
-          let isDeleteOrderFailureSubject;
-          let toastService: MepToastService;
-
-          beforeEach(() => {
-            isDeleteOrderSuccessSubject = new Subject();
-            ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccessSubject.asObservable();
-            isDeleteOrderFailureSubject = new Subject();
-            ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailureSubject.asObservable();
-            orderIdsSubject.next(['1', '2']);
-            orderSubject.next(<OrderViewModel>{ id: '1' });
-            toastService = TestBed.inject(MepToastService);
-            spyOn(toastService, 'success');
-            spyOn(toastService, 'error');
-
-            deleteOrderConfirmationSubject.next(true);
-            fixture.detectChanges();
-          });
-
-          it('should show spinner when delete order in progress', () => {
-            const busySpinner = fixture.debugElement
-              .query(By.directive(SpinnerDirective))
-              .injector.get(SpinnerDirective);
-            expect(busySpinner.mepSpinner).toBeTruthy();
-          });
-
-          it('should delete the order when delete order is confirmed', () => {
-            expect(ordersFacade.deleteOrder).toHaveBeenCalledWith('1');
-          });
-
-          describe('Delete Order Success', () => {
-            beforeEach(() => {
-              isDeleteOrderSuccessSubject.next();
-              fixture.detectChanges();
-            });
-
-            it('should stop the busy spinner when order is successfully deleted', () => {
-              const busySpinner = fixture.debugElement
-                .query(By.directive(SpinnerDirective))
-                .injector.get(SpinnerDirective);
-              expect(busySpinner.mepSpinner).toBeFalsy();
-            });
-
-            it('should show toast message when order is successfully deleted', () => {
-              expect(toastService.success).toHaveBeenCalledWith('Delete Order Success');
-            });
-          });
-
-          describe('Delete Order Failure', () => {
-            beforeEach(() => {
-              isDeleteOrderFailureSubject.next();
-              fixture.detectChanges();
-            });
-
-            it('should stop the busy spinner when order deletion failed', () => {
-              const busySpinner = fixture.debugElement
-                .query(By.directive(SpinnerDirective))
-                .injector.get(SpinnerDirective);
-              expect(busySpinner.mepSpinner).toBeFalsy();
-            });
-
-            it('should show toast message when order deletion failed', () => {
-              expect(toastService.error).toHaveBeenCalledWith('Delete Order Failure');
-            });
-          });
-        });
-
-        describe('Select Next Order/Return to previous page After Delete Success', () => {
-          [
-            { orderId: '1', nextSelectionOrderId: '2' },
-            { orderId: '2', nextSelectionOrderId: '3' },
-            { orderId: '3', nextSelectionOrderId: '2' },
-          ].forEach(({ orderId, nextSelectionOrderId }) => {
-            it(`should select order with id: "${nextSelectionOrderId}" after successfully deleted order with id:"${orderId}"`, () => {
-              orderIdsSubject.next(['1', '2', '3']);
-              orderSubject.next(<OrderViewModel>{ id: orderId });
-              ordersFacade.isDeleteOrderSuccess$ = of(<any>{});
-              spyOn(ordersFacade, 'orderSelected');
-
-              deleteOrderConfirmationSubject.next(true);
-
-              expect(ordersFacade.orderSelected).toHaveBeenCalledWith(nextSelectionOrderId);
-            });
-          });
-
-          it('should return previous page when all orders have been deleted', () => {
-            orderIdsSubject.next(['1']);
-            orderSubject.next(<OrderViewModel>{ id: '1' });
-            ordersFacade.isDeleteOrderSuccess$ = of(<any>{});
-
-            deleteOrderConfirmationSubject.next(true);
-
-            expect(router.navigate).toHaveBeenCalledWith(['/orders']);
-          });
-        });
-
-        describe('Delete Order Cancelled', () => {
-          it('should not delete the order when delete order confirmation is cancelled', () => {
-            deleteOrderConfirmationSubject.next(false);
-            expect(ordersFacade.deleteOrder).not.toHaveBeenCalled();
-          });
-        });
-      });
+      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
+      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+        translationKey + 'title',
+        translationKey + 'message',
+        translationKey + 'continue',
+        translationKey + 'cancel'
+      );
     });
 
-    describe('Save Button', () => {
-      it('should use default secondary toolbar button', () => {
-        const saveButton = ordersToolbarItems[3];
+    it('should show unsaved changes dialog on another order selection while current order items have changes due to item edit', () => {
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
 
-        expect(saveButton).toEqual(jasmine.objectContaining({ ...defaultSecondaryButtonToolbarItem }));
-      });
+      initComponent();
 
-      it('should have translated text', () => {
-        const saveButton = ordersToolbarItems[3];
+      const orderDetailsComponent = fixture.debugElement
+        .query(By.directive(OrderItemsComponent))
+        .injector.get(OrderItemsComponent);
+      orderDetailsComponent.orderLineChanged.emit();
 
-        expect(saveButton.text).toEqual('save');
-      });
+      component.onOrderSelected('1');
+
+      const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
+      expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
+        translationKey + 'title',
+        translationKey + 'message',
+        translationKey + 'continue',
+        translationKey + 'cancel'
+      );
     });
 
-    describe('Send Order Button', () => {
-      it('should use default custom button toolbar item', () => {
-        const sendOrderButton = ordersToolbarItems[4];
-        const expected = {
-          ...defaultCustomButtonToolbarItem,
-          id: 'send-order-button',
-          text: 'Send Order',
-          disableItem$: component.sendOrderButtonStatus$.pipe(map((status) => status.isDisabled)),
-          tooltipText$: component.sendOrderButtonStatus$.pipe(map((status) => status.tooltipText)),
-        };
+    it('should select another order if you click continue to discard changes happened on the current order', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      spyOn(ordersFacade, 'orderSelected');
+      const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
+      spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(true) });
 
-        expect(sendOrderButton).toBeDefined();
-        expect(sendOrderButton.id).toEqual(expected.id);
-        expect(sendOrderButton.text).toEqual(expected.text);
-      });
+      initComponent();
 
-      it('onOrderEmailToSupplierCheckChanged event should change isEmailToSupplierCheckValid$', () => {
-        component.onOrderEmailToSupplierCheckChanged(true);
+      const orderDetailsComponent = fixture.debugElement
+        .query(By.directive(OrderDetailsComponent))
+        .injector.get(OrderDetailsComponent);
+      orderDetailsComponent.detailsChanged.emit();
 
-        expect(component.isEmailToSupplierCheckValid$.value).toEqual(true);
-      });
+      component.onOrderSelected('1');
 
-      it('onOrderRequiredDetailsValidationChanged event should change areRequiredOrderDetailsValid$', () => {
-        component.onOrderRequiredDetailsValidationChanged(true);
-
-        expect(component.areRequiredOrderDetailsValid$.value).toEqual(true);
-      });
-
-      it('onOrderLineQuantityValidationChanged event should change isUserModifiedOrderLineQuantityValid$', () => {
-        component.onOrderLineQuantityValidationChanged(true);
-
-        expect(component.isUserModifiedOrderLineQuantityValid$.value).toEqual(true);
-      });
-
-      describe('Status - Enabling and Tooltips', () => {
-        it('sendOrderButtonStatus$ should call status calculation with according parameters when all order conditions are met', () => {
-          const sendOrderButton = ordersToolbarItems[4];
-          const calculateStatusSpy = spyOn(component, 'calculateSendOrderButtonStatus').and.callThrough();
-          const validOrderLines = <any>[{ quantity: 10 }];
-          const expectedStatus = { isDisabled: false, tooltipText: 'en.orders.sendOrder.enabledButtonTooltip' };
-          const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.orderLines$ = of(validOrderLines);
-
-          let actualStatus;
-          let actualDisabled;
-          let actualTooltip;
-          component.sendOrderButtonStatus$.subscribe((status) => (actualStatus = status));
-          sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
-          sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
-
-          orderLinesSubject.next(validOrderLines);
-          component.isEmailToSupplierCheckValid$.next(true);
-          component.areRequiredOrderDetailsValid$.next(true);
-          component.isUserModifiedOrderLineQuantityValid$.next(true);
-          component.ngOnInit();
-
-          expect(calculateStatusSpy).toHaveBeenCalledWith(true, true, true);
-          expect(actualStatus).toEqual(expectedStatus);
-          expect(actualDisabled).toEqual(expectedStatus.isDisabled);
-          expect(actualTooltip).toEqual(expectedStatus.tooltipText);
-        });
-
-        it('sendOrderButtonStatus$ should call status calculation with according parameters when email to supplier condition is not met', () => {
-          const sendOrderButton = ordersToolbarItems[4];
-          const calculateStatusSpy = spyOn(component, 'calculateSendOrderButtonStatus').and.callThrough();
-          const validOrderLines = <any>[{ quantity: 10 }];
-          const expectedStatus = {
-            isDisabled: true,
-            tooltipText: 'en.orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier',
-          };
-          const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.orderLines$ = of(validOrderLines);
-
-          let actualStatus;
-          let actualDisabled;
-          let actualTooltip;
-          component.sendOrderButtonStatus$.subscribe((status) => (actualStatus = status));
-          sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
-          sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
-
-          orderLinesSubject.next(validOrderLines);
-          component.isEmailToSupplierCheckValid$.next(false);
-          component.areRequiredOrderDetailsValid$.next(true);
-          component.isUserModifiedOrderLineQuantityValid$.next(true);
-          component.ngOnInit();
-
-          expect(calculateStatusSpy).toHaveBeenCalledWith(false, true, true);
-          expect(actualStatus).toEqual(expectedStatus);
-          expect(actualDisabled).toEqual(expectedStatus.isDisabled);
-          expect(actualTooltip).toEqual(expectedStatus.tooltipText);
-        });
-
-        it('sendOrderButtonStatus$ should call status calculation with according parameters when required order details conditions are not met', () => {
-          const sendOrderButton = ordersToolbarItems[4];
-          const calculateStatusSpy = spyOn(component, 'calculateSendOrderButtonStatus').and.callThrough();
-          const validOrderLines = <any>[{ quantity: 10 }];
-          const expectedStatus = {
-            isDisabled: true,
-            tooltipText: 'en.orders.sendOrder.disabledButtonTooltipNeedValidOrderDetails',
-          };
-          const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.orderLines$ = of(validOrderLines);
-
-          let actualStatus;
-          let actualDisabled;
-          let actualTooltip;
-          component.sendOrderButtonStatus$.subscribe((status) => (actualStatus = status));
-          sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
-          sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
-
-          orderLinesSubject.next(validOrderLines);
-          component.isEmailToSupplierCheckValid$.next(true);
-          component.areRequiredOrderDetailsValid$.next(false);
-          component.isUserModifiedOrderLineQuantityValid$.next(true);
-          component.ngOnInit();
-
-          expect(calculateStatusSpy).toHaveBeenCalledWith(true, false, true);
-          expect(actualStatus).toEqual(expectedStatus);
-          expect(actualDisabled).toEqual(expectedStatus.isDisabled);
-          expect(actualTooltip).toEqual(expectedStatus.tooltipText);
-        });
-
-        it('sendOrderButtonStatus$ should call status calculation with according parameters when order lines quantity condition is not met', () => {
-          const sendOrderButton = ordersToolbarItems[4];
-          const calculateStatusSpy = spyOn(component, 'calculateSendOrderButtonStatus').and.callThrough();
-          const invalidOrderLines = <any>[{ quantity: 0 }];
-          const expectedStatus = {
-            isDisabled: true,
-            tooltipText: 'en.orders.sendOrder.disabledButtonTooltipNeedValidOrderDetails',
-          };
-          const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.orderLines$ = of(invalidOrderLines);
-
-          let actualStatus;
-          let actualDisabled;
-          let actualTooltip;
-          component.sendOrderButtonStatus$.subscribe((status) => (actualStatus = status));
-          sendOrderButton.disableItem$.subscribe((disabled) => (actualDisabled = disabled));
-          sendOrderButton.tooltipText$.subscribe((tooltipText) => (actualTooltip = tooltipText));
-
-          orderLinesSubject.next(invalidOrderLines);
-          component.isEmailToSupplierCheckValid$.next(true);
-          component.areRequiredOrderDetailsValid$.next(true);
-          component.isUserModifiedOrderLineQuantityValid$.next(false);
-          component.ngOnInit();
-
-          expect(calculateStatusSpy).toHaveBeenCalledWith(true, true, false);
-          expect(actualStatus).toEqual(expectedStatus);
-          expect(actualDisabled).toEqual(expectedStatus.isDisabled);
-          expect(actualTooltip).toEqual(expectedStatus.tooltipText);
-        });
-      });
+      expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
     });
+  });
 
-    describe('Busy Spinner', () => {
-      it('should show busy spinner after navigating to orders page', () => {
-        const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-        expect(busySpinner.mepSpinner).toBeTruthy();
-      });
+  describe('checkOrderStatus', () => {
 
-      it('should show busy spinner while loading order', () => {
-        const isLoadOrderSubject = new Subject<any>();
-        const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.order$ = of({
-          accountNo: 'account-no-1',
-          billingAddress: 'billing-address-1',
-          bomName: 'bom-name-1',
-          contactEmails: ['contact-email-1'],
-          id: 'id-1',
-          internalNotes: 'internal-notes-1',
-          isDigital: false,
-          isEmailToSupplier: false,
-          projectName: 'project-name-1',
-          purchaseOrderNo: 'purchase-order-no-1',
-          requiredByDate: new Date(),
-          shippingAddress: 'shipping-address-1',
-          status: OrderStatusEnum.Draft,
-          supplierName: 'supplier-name-1',
-          totalOrderCost: 1000,
-          totalOrderQuantity: 10,
-        });
-        ordersFacade.isLoadOrder$ = isLoadOrderSubject.asObservable();
-        fixture = TestBed.createComponent(OrdersComponent);
-        fixture.detectChanges();
+    it('should set orderStatusIsOrdered to true when order status is "Ordered"', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+       
+      initComponent();
+      component.onOrderStatusChanged(OrderStatusEnum.Ordered);
 
-        isLoadOrderSubject.next({});
-        fixture.detectChanges();
-
-        const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-        expect(busySpinner.mepSpinner).toBeTruthy();
-      });
-
-      it('should stop busy spinner while order details have been received', () => {
-        const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.order$ = of({
-          accountNo: 'account-no-1',
-          billingAddress: 'billing-address-1',
-          bomName: 'bom-name-1',
-          contactEmails: ['contact-email-1'],
-          id: 'id-1',
-          internalNotes: 'internal-notes-1',
-          isDigital: false,
-          isEmailToSupplier: false,
-          projectName: 'project-name-1',
-          purchaseOrderNo: 'purchase-order-no-1',
-          requiredByDate: new Date(),
-          shippingAddress: 'shipping-address-1',
-          status: OrderStatusEnum.Draft,
-          supplierName: 'supplier-name-1',
-          totalOrderCost: 1000,
-          totalOrderQuantity: 10,
-        });
-
-        fixture = TestBed.createComponent(OrdersComponent);
-        fixture.detectChanges();
-
-        const busySpinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-        expect(busySpinner.mepSpinner).toBeFalsy();
-      });
+      expect(component.orderStatusIsOrdered).toBeTruthy();
     });
+    
+    it('should set orderStatusIsOrdered to false when order status is not "Ordered"', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
+       
+      initComponent();
+      component.onOrderStatusChanged(OrderStatusEnum.Submitted);
 
-    describe('Breadcrumbs', () => {
-      it('should save breadcrumbs which is from current navigation extras', () => {
-        const router = TestBed.inject(Router);
-        spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-          extras: <NavigationExtras>{
-            state: {
-              breadCrumbs: [
-                {
-                  name: 'orders',
-                  path: '/orders',
-                },
-              ],
-            },
-          },
-        });
-        const ordersFacade = TestBed.inject(OrdersFacade);
-        spyOn(ordersFacade, 'setOrdersBreadcrumbs');
-
-        fixture = TestBed.createComponent(OrdersComponent);
-
-        expect(ordersFacade.setOrdersBreadcrumbs).toHaveBeenCalledWith([
-          {
-            name: 'orders',
-            path: '/orders',
-          },
-        ]);
-      });
-
-      it('should setup breadcrumbs with current page name', () => {
-        const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.ordersBreadcrumbs$ = of([
-          {
-            path: '/orders',
-            name: 'orders',
-          },
-        ]);
-
-        fixture = TestBed.createComponent(OrdersComponent);
-        fixture.detectChanges();
-
-        const breadCrumbComponent = fixture.debugElement
-          .query(By.directive(MepBreadcrumbComponent))
-          .injector.get(MepBreadcrumbComponent);
-        expect(breadCrumbComponent.breadcrumbList).toEqual([
-          {
-            path: '/orders',
-            name: 'orders',
-          },
-          {
-            path: null,
-            name: 'ordering',
-          },
-        ]);
-      });
-    });
-
-    describe('Candeactivate', () => {
-      it('should select another order if no save changes happened on the current order', () => {
-        const ordersFacade = TestBed.inject(OrdersFacade);
-        spyOn(ordersFacade, 'orderSelected');
-
-        component.onOrderSelected('1');
-
-        expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
-      });
-
-      it('should show unsaved changes dialog on another order selection while current order has changes', () => {
-        const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
-        const orderDetailsComponent = fixture.debugElement
-          .query(By.directive(OrderDetailsComponent))
-          .injector.get(OrderDetailsComponent);
-        orderDetailsComponent.orderDetailsChanged.emit();
-
-        component.onOrderSelected('1');
-
-        const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
-        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-          translationKey + 'title',
-          translationKey + 'message',
-          translationKey + 'continue',
-          translationKey + 'cancel'
-        );
-      });
-
-      it('should show unsaved changes dialog on another order selection while current order items have changes due to item deletion', () => {
-        const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
-        const orderDetailsComponent = fixture.debugElement
-          .query(By.directive(OrderItemsComponent))
-          .injector.get(OrderItemsComponent);
-        orderDetailsComponent.orderLineDeleted.emit();
-
-        component.onOrderSelected('1');
-
-        const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
-        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-          translationKey + 'title',
-          translationKey + 'message',
-          translationKey + 'continue',
-          translationKey + 'cancel'
-        );
-      });
-
-      it('should show unsaved changes dialog on another order selection while current order items have changes due to item edit', () => {
-        const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
-        const orderDetailsComponent = fixture.debugElement
-          .query(By.directive(OrderItemsComponent))
-          .injector.get(OrderItemsComponent);
-        orderDetailsComponent.orderLineChanged.emit();
-
-        component.onOrderSelected('1');
-
-        const translationKey = `${featureScopeName}.unsavedChangesWarningDialog.`;
-        expect(confirmationDialog.customOkConfirmation).toHaveBeenCalledWith(
-          translationKey + 'title',
-          translationKey + 'message',
-          translationKey + 'continue',
-          translationKey + 'cancel'
-        );
-      });
-
-      it('should select another order if you click continue to discard changes happened on the current order', () => {
-        const ordersFacade = TestBed.inject(OrdersFacade);
-        spyOn(ordersFacade, 'orderSelected');
-        const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
-        spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(true) });
-        const orderDetailsComponent = fixture.debugElement
-          .query(By.directive(OrderDetailsComponent))
-          .injector.get(OrderDetailsComponent);
-        orderDetailsComponent.orderDetailsChanged.emit();
-
-        component.onOrderSelected('1');
-
-        expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
-      });
-    });
+      expect(component.orderStatusIsOrdered).toBeFalsy();
+    })
   });
 });

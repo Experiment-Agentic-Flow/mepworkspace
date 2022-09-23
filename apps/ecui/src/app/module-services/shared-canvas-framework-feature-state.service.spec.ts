@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { environment } from '../../environments/environment';
+import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;

@@ -1,7 +1,15 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Observable } from 'rxjs';
+
+import {
+  CreateOrdersRequest,
+  MantaEmailRequestModel,
+  OrderLineViewModel,
+  OrderViewModel,
+  SaveOrderRequest,
+  SendOrderRequest,
+} from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
 @Injectable({
@@ -22,8 +30,8 @@ export class OrderService {
     return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/order/${id}`);
   }
 
-  getOrders(): Observable<OrderViewModel[]> {
-    return this.httpClient.get<OrderViewModel[]>(`${this.config.procurementOrderURI}/order`);
+  getOrders(projectId = ''): Observable<OrderViewModel[]> {
+    return this.httpClient.get<OrderViewModel[]>(`${this.config.procurementOrderURI}/order?projectId=${projectId}`);
   }
 
   getOrderLinesByOrderId(orderId: string): Observable<OrderLineViewModel[]> {
@@ -32,12 +40,29 @@ export class OrderService {
     );
   }
 
+  saveOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]): Observable<boolean> {
+    const saveOrderRequest = {
+      order,
+      orderLines,
+    } as SaveOrderRequest;
+    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/saveorder`, saveOrderRequest);
+  }
+
+  sendOrder(order: OrderViewModel, orderLines: OrderLineViewModel[], emailRequest: MantaEmailRequestModel) {
+    const sendOrderRequest = {
+      order,
+      orderLines,
+      emailRequest
+    } as SendOrderRequest;
+    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/sendorder`, sendOrderRequest);
+  }
+
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {
     const request = {
       unitPrice: unitPrice,
       uom: uom,
       quantity: newQuantity,
     };
-    return this.httpClient.post<number>(`${this.config.procurementOrderURI}/orderline/calculateTotalPrice`, request);
+    return this.httpClient.post<number>(`${this.config.procurementOrderURI}/orderline/calculatetotalprice`, request);
   }
 }

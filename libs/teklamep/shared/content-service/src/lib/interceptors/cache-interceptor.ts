@@ -18,6 +18,7 @@ export class CacheInterceptor implements HttpInterceptor {
     if (
       req.url.includes('ProductClassifications') ||
       req.url.includes('Components?') ||
+      req.url.includes('ComponentSearches') ||
       req.url.includes('ComponentViews?viewName')
     ) {
       let key = req.url + req.body;

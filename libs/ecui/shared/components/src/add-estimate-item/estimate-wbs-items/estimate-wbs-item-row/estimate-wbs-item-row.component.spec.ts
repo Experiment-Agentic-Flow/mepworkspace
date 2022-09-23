@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsItemRowComponent } from './estimate-wbs-item-row.component';
-import { BrowserListWbsItem } from '@hcworkspace/ecui/estimates/data-access';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
 
 describe('EstimateWbsItemRowComponent', () => {

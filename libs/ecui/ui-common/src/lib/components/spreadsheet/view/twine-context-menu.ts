@@ -6,7 +6,7 @@ import { CommandInfo } from 'libs/ecui/ui-common/src/lib/components/ui-commands/
 import { FlexGridUpdatableWrapper } from './flexgrid-updatable-wrapper';
 import { SpreadsheetColumnCommandNames } from '../spreadsheet-command/spreadsheetcolumn-commandnames';
 import { SpreadsheetRowCellCommandNames } from '../spreadsheet-command/spreadsheetrowcell-commandnames';
-import { EstimateItemCommandNames } from "libs/ecui/twineui/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
+import { EstimateItemCommandNames } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/services/estimateitem-commandnames";
 
 export class ContextMenuCommand extends UiCommand {
   protected _hitTest: HitTestInfo;

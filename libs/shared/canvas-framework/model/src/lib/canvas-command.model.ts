@@ -72,6 +72,7 @@ export enum COMMAND {
   togglePolar = 'togglePolar',
   togglePolarOverride = 'togglePolarOverride',
   togglePointText = 'togglePointText',
+  toggleAddersAndElevations = 'toggleAddersAndElevations',
   toolActivationRequested = 'toolActivationRequested',
   startRun = 'startRun',
   endRun = 'endRun',
@@ -122,5 +123,6 @@ export enum COMMAND {
   nextSelectedDrawing = 'nextSelectedDrawing',
   openStyleSelector = 'openStyleSelector',
   openLayerSelector = 'openLayerSelector',
-  updateAnnotationProperties = "updateAnnotationProperties"
+  updateAnnotationProperties = "updateAnnotationProperties",
+  renameCurrentDrawing = 'renameCurrentDrawing',
 }

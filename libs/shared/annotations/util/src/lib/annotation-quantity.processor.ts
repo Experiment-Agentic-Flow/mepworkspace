@@ -11,9 +11,27 @@ import { AnnotationsConstants } from './config/annotation-constants';
 export class AnnotationQuantityProcessor {
   constructor(private annotationSerializer: AnnotationSerializer, private annotationObjectInfo: AnnotationObjectInfo) {}
 
-  getGroupQuantities(annotationGroup: AnnotationGroup) {
+  getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false) {
     if (this.annotationObjectInfo.isMultiPageRun(annotationGroup)) {
-      return this.getGroupQuantitiesFromAllCounts(annotationGroup);
+      const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(annotationGroup);
+
+      if (!includePendingRun) {
+        return multiPageQuantities;
+      }
+
+      const annotations = this.annotationSerializer.ungroup(annotationGroup);
+      const currentRunQuantities = this.getQuantities(annotations);
+
+      return {
+        totalCount: multiPageQuantities.totalCount + currentRunQuantities.totalCount,
+        countedCount: multiPageQuantities.countedCount + currentRunQuantities.countedCount,
+        totalSegments: multiPageQuantities.totalSegments + currentRunQuantities.totalSegments,
+        countedSegments: multiPageQuantities.countedSegments + currentRunQuantities.countedSegments,
+        totalLength: Number((multiPageQuantities.totalLength + currentRunQuantities.totalLength).toFixed(2)),
+        countedLength:  Number((multiPageQuantities.countedLength + currentRunQuantities.countedLength).toFixed(2)),
+        adderCounts: multiPageQuantities.adderCounts.concat(currentRunQuantities.adderCounts),
+        totalArea: multiPageQuantities.totalArea + currentRunQuantities.totalArea,
+      };
     } else {
       const annotations = this.annotationSerializer.ungroup(annotationGroup);
       return this.getQuantities(annotations);
@@ -80,79 +98,75 @@ export class AnnotationQuantityProcessor {
     const adderCounts: number[] = [];
     let i = 0;
     annotations = sortBy(annotations, 'ordinal'); //always count groups in an ordinal order
-    for (let obj in annotations) {
-      if (annotations.hasOwnProperty(obj)) {
-        i++;
-        const thisObject = annotations[obj];
-        const hasLength = thisObject.length && thisObject.length > 0;
-        let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
-        const isConnectedPoint =
-          thisObject.type === AnnotationsConstants.TYPE.circle &&
-          thisObject.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
+    annotations.forEach((thisObject, i) => {
+      const hasLength = thisObject.length && thisObject.length > 0;
+      let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
+      const isConnectedPoint =
+        thisObject.type === AnnotationsConstants.TYPE.circle &&
+        thisObject.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
 
-        if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
-          addCountedLength = false;
-        }
+      if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
+        addCountedLength = false;
+      }
 
-        if (addCountedLength && thisObject.counted === true) {
-          totalLength = totalLength + thisObject.length;
-          countedLength += thisObject.length;
-        }
+      if (addCountedLength && thisObject.counted === true) {
+        totalLength = totalLength + thisObject.length;
+        countedLength += thisObject.length;
+      }
 
-        if (!thisObject.elevation) {
-          thisObject.elevation = 0;
-        }
+      if (!thisObject.elevation) {
+        thisObject.elevation = 0;
+      }
 
-        //only start counting elevation at the second circle
-        if (i >= 2) {
-          if (isConnectedPoint && thisObject.elevation !== undefined && thisObject.elevation !== null) {
-            let delta = 0;
-            if (annotations.length > 2 && i >= 2) {
-              delta = Math.abs(thisObject.elevation - annotations[i - 2].elevation);
-            } else {
-              // first point elevation doesn't get added
-            }
-            totalLength += delta;
-            if (thisObject.counted) {
-              countedLength += delta;
-              //if point is at an elevation change it counts as 2
-              if (delta > 0) {
-                countedCount++; //elevation change points count as 2
-              }
-            }
-          }
-        }
-
-        if (isConnectedPoint && thisObject.adder && thisObject.adder > 0) {
-          hasAdders = true;
-          if (adderCounts[thisObject.adder]) {
-            adderCounts[thisObject.adder] += thisObject.adder;
+      //only start counting elevation at the second circle
+      if (i >= 2) {
+        if (isConnectedPoint && thisObject.elevation !== undefined && thisObject.elevation !== null) {
+          let delta = 0;
+          if (annotations.length > 2) {
+            delta = Math.abs(thisObject.elevation - annotations[i - 2].elevation);
           } else {
-            adderCounts[thisObject.adder] = thisObject.adder;
+            // first point elevation doesn't get added
           }
-
-          totalLength += thisObject.adder;
-          countedLength += thisObject.adder;
-        }
-
-        if (thisObject.type === 'circle') {
-          totalCount++;
+          totalLength += delta;
           if (thisObject.counted) {
-            countedCount++;
+            countedLength += delta;
+            //if point is at an elevation change it counts as 2
+            if (delta > 0) {
+              countedCount++; //elevation change points count as 2
+            }
           }
-        }
-        if (thisObject.type === 'line') {
-          totalSegments++;
-          if (thisObject.counted) {
-            countedSegments++;
-          }
-        }
-
-        if (!isConnectedPoint && thisObject.area > 0) {
-          totalArea += thisObject.area;
         }
       }
-    }
+
+      if (isConnectedPoint && thisObject.adder && thisObject.adder > 0) {
+        hasAdders = true;
+        if (adderCounts[thisObject.adder]) {
+          adderCounts[thisObject.adder] += thisObject.adder;
+        } else {
+          adderCounts[thisObject.adder] = thisObject.adder;
+        }
+
+        totalLength += thisObject.adder;
+        countedLength += thisObject.adder;
+      }
+
+      if (thisObject.type === 'circle') {
+        totalCount++;
+        if (thisObject.counted) {
+          countedCount++;
+        }
+      }
+      if (thisObject.type === 'line') {
+        totalSegments++;
+        if (thisObject.counted) {
+          countedSegments++;
+        }
+      }
+
+      if (!isConnectedPoint && thisObject.area > 0) {
+        totalArea += thisObject.area;
+      }
+    });
 
     if (annotations[1]?.totalIsoLength && annotations[1]?.groupType === 'connectedLine') {
       totalLength = annotations[1].totalIsoLength;
