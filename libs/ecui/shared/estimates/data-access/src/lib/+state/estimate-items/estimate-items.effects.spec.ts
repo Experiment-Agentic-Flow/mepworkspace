@@ -11,7 +11,6 @@ import { NxModule, DataPersistence } from '@nrwl/angular';
 
 import { EstimateItemsEffects } from './estimate-items.effects';
 import { EstimateItemService } from '../../services/estimate-items.service';
-import { hot, cold } from '@nrwl/angular/testing';
 import {
   SelectEstimateItems,
   EstimateItemsSelected,
@@ -25,10 +24,11 @@ import {
   DeleteEstimateItemError,
   UpdateEstimateItem,
   EstimateItemUpdated,
-  EstimateItemUpdateError
+  EstimateItemUpdateError,
 } from './estimate-items.actions';
 import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { hot, cold } from 'jasmine-marbles';
 
 describe('EstimateItemsEffects', () => {
   let actions: Observable<any>;
@@ -52,8 +52,8 @@ describe('EstimateItemsEffects', () => {
         EstimateItemsEffects,
         DataPersistence,
         provideMockActions(() => actions),
-        { provide: EstimateItemService, useFactory: () => serviceStub }
-      ]
+        { provide: EstimateItemService, useFactory: () => serviceStub },
+      ],
     });
 
     effects = TestBed.inject(EstimateItemsEffects);
@@ -125,7 +125,7 @@ describe('EstimateItemsEffects', () => {
   describe('updateCostLibrary$', () => {
     it('should work', () => {
       const data = new MEPAuditViewEstimateItemDto();
-      data.itemId = '1';     
+      data.itemId = '1';
       const patch = new JsonPatch();
       const id = '2';
       spyOn(serviceStub, 'update').and.returnValue(of(data));
@@ -136,7 +136,7 @@ describe('EstimateItemsEffects', () => {
 
     it('should emit an appropriate action error', () => {
       const data = new MEPAuditViewEstimateItemDto();
-      data.itemId = '1';     
+      data.itemId = '1';
       const patch = new JsonPatch();
       const id = '2';
       const response = cold('#', null, 'Error');

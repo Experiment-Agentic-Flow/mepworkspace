@@ -28,7 +28,6 @@ describe('SubgroupComponent', () => {
     TestBed.configureTestingModule({
       imports:[ 
         DevextremeTestDoublesModule, 
-        MockModule(HcuiSharedLegacyUiModule), 
         FormsModule, 
         TranslocoTestingModule 
       ],

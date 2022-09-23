@@ -7,6 +7,8 @@
   "createNewButton": "nl - Create New",
   "delete": "Wis",
   "edit": "nl - Edit",
+  "code": "Code",
+  "name": "Naam",
   "owner": "Eigenaar",
   "confirm": "nl - confirm",
   "confirmButton": "nl - Confirm",
@@ -163,8 +165,7 @@
     "createButton": "Aanmaken",
     "enableMultiDimension": "Multidimensionale prijzen voor artikelen inschakelen",
     "costCenterLabelName": "Voer kostenplaats- of locatienamen in en druk op Enter, of klik op Nieuwe kostenplaats/locatie toevoegen",
-    "multiPricingOn": "Door dit in te schakelen, bieden artikelen de mogelijkheid om meerdere prijzen voor een bepaald artikel te definiëren, om verschillende kostenplaatsen of regionale prijsverschillen te ondersteunen",
-    "defaultCostLibraryName": "Kostenbibliotheek [{{value}}]"
+    "multiPricingOn": "Door dit in te schakelen, bieden artikelen de mogelijkheid om meerdere prijzen voor een bepaald artikel te definiëren, om verschillende kostenplaatsen of regionale prijsverschillen te ondersteunen"
   },
   "wbsCreationWizard": {
     "escTextWbs": "Esc",
@@ -179,8 +180,6 @@
     "cancelButton": "nl - Previous",
     "previousButton": "nl - Cancel",
     "nextButton": "nl - Next",
-    "defaultHierarchyName": "Werkverdelingsstructuur [{{value}}]",
-    "defaultAlternateName": "nl - Alternate [{{value}}]",
     "defaultWbsTypeName": "Niveau {{value}}",
     "defaultWbsTypeLabel": "Hiërarchieniveau {{value}}"
   },
@@ -248,7 +247,7 @@
   "keyQuantityTypes": {
     "typeName": "nl - Key Quantity Type",
     "title": "nl - Key Quantity Types System-Level Table",
-    "breadcrumbTitle": "nl - Key Quantity Types",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Key Quantity Type Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Key Quantity Type successfully added.",
@@ -261,7 +260,7 @@
   },  
   "costTypes": {
     "title": "Kostentypen systeemniveautabel",
-    "breadcrumbTitle": "nl - Cost Types",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Cost Type Table",
     "addButton": "Toevoegen\t",
     "addSuccess": "Kostentype is toegevoegd.",
@@ -291,7 +290,7 @@
   },
   "units": {
     "title": "Eenheden systeemniveautabel",
-    "breadcrumbTitle": "nl - Units",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Units Table",
     "addButton": "Toevoegen",
     "addSuccess": "Eenheid is toegevoegd",
@@ -347,7 +346,7 @@
 
   "formulas": {
     "title": "nl - Formulas System-Level Table",
-    "breadcrumbTitle": "nl - Formulas",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Formulas Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
@@ -1780,10 +1779,10 @@
     }
   },
   "labeqdbs": {
-    "title": "nl - Labor Databases",
-    "name": "nl - Name",
-    "lastModified": "nl - Last Modified",
-    "addButton":"nl - Create",
-    "namePlaceHolder": "nl - Enter a labor database name"
+    "title": "nl - Labor Databases"
+  },
+  "canvasSidePanel": {
+    "annotationProperties": "nl - Annotation Properties",
+    "close": "nl - Close"
   }
 }
