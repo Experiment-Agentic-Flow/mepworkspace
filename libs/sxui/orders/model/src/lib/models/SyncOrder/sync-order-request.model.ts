@@ -1,3 +1,4 @@
+import { DateTime } from '@grapecity/wijmo';
 import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { OrderLineViewModel } from "../order-line-view.model";
 import { OrderViewModel } from "../order-view.model";
@@ -31,7 +32,7 @@ export class SyncOrderRequest {
 
     // Base Fields
     erpOrder.number = order.purchaseOrderNo.toString();
-    erpOrder.orderDate = order.requiredByDate.toLocaleDateString();
+    erpOrder.orderDate = new Date().toLocaleDateString();
     erpOrder.orderStatus = "Confirmed";
     erpOrder.glCode = '1515';
 
@@ -63,6 +64,11 @@ export class SyncOrderRequest {
     erpOrder.distributor.distributorId = '500';
     erpOrder.distributor.name = order.supplierName;
     erpOrder.distributor.contactEmail = order.contactEmails[0];
+
+    //Delivery Fields
+    erpOrder.delivery = new Delivery();
+    erpOrder.delivery.dueDate = order.requiredByDate.toLocaleDateString();
+    erpOrder.delivery.specialInstructions = order.internalNotes;
 
     // Billing Fields
     erpOrder.billing = new Billing();

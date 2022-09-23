@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Inject, Input, LOCALE_ID, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
@@ -19,7 +19,6 @@ import { OrderLineViewModel, OrderViewModel, SyncOrderRequest} from '@hcworkspac
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
-import { formatDate } from '@angular/common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
@@ -37,7 +36,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Output() orderLineChanged = new EventEmitter<string>();
 
   private unsubscribe$ = new Subject();
-  private selectedOrderLines: OrderLineViewModel[];
+  public selectedOrderLines: OrderLineViewModel[];
 
   public syncCompleted: boolean;
   public syncDateTime: Date;
@@ -49,7 +48,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   isSendToERPEnabled$: Observable<boolean>;
 
   constructor(
-    @Inject(LOCALE_ID) private locale: string,
     private gridConfig: OrderItemsGridConfig,
     private ordersColumnsDefinitions: OrderItemsGridColumnDefinitions,
     private translocoService: TranslocoService,
@@ -60,7 +58,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private stateService: StateService,
     private mepAuthenticateFacade: MepAuthenticateFacade
   ) {
-    this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$ = of(true);
+    this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
 
   ngOnInit(): void {
@@ -70,7 +68,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
       this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
         this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
-        this.gridOptions.dataSource = selectedOrderLines;
+        this.gridOptions.dataSource = this.selectedOrderLines;
       });
     });
   }
@@ -101,12 +99,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isOrderSynchronized(): void {
-    if(this.order.hasSynced === true) {
+    if(this.order?.hasSynced === true) {
       this.isSendToERPEnabled$ = of(false);
       this.syncCompleted = true;
       this.syncDateTime =  this.order.syncDateTime;
     } else {
-      this.isSendToERPEnabled$ = of(true);
       this.syncCompleted = false;
       this.syncDateTime = undefined;
     }
@@ -207,33 +204,30 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       '400px'
     );
 
-    result.afterClosed$
-      .pipe(
-        filter((isSuccess) => !!isSuccess),
-        take(1)
-      )
-      .subscribe(() => {
-        let orderRequest = new SyncOrderRequest().createOrderRequest(this.order, this.selectedOrderLines, this.mepAuthenticateFacade);
-        this.ordersFacade.syncOrder(orderRequest);
+    result.afterClosed$.subscribe(() => {
+      let orderRequest = new SyncOrderRequest().createOrderRequest(this.order, this.selectedOrderLines, this.mepAuthenticateFacade);
+      this.ordersFacade.syncOrder(orderRequest);
 
-        this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-          this.isSendToERPEnabled$ = of(false);
-          this.syncCompleted = true;
+      this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isSendToERPEnabled$ = of(false);
+      this.syncCompleted = true;
 
-          this.order.hasSynced = true;
-          this.order.syncDateTime = new Date();
-          this.syncDateTime = this.order.syncDateTime;
+      this.order.hasSynced = true;
+      this.order.syncDateTime = new Date();
+      this.syncDateTime = this.order.syncDateTime;
 
-          this.ordersFacade.saveOrder(this.order);
-          this.ordersFacade.orderSelected(this.order.id);
-        });
+      this.ordersFacade.saveOrder(this.order);
+      this.ordersFacade.orderSelected(this.order.id);
+    });
 
-        this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-          this.isSendToERPEnabled$ = of(true);
-          this.toastService.error('Order don`t was sync successfully');
-        });
-      });
-  }
+    this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      const orderNumber = this.order.purchaseOrderNo;
+
+      this.isSendToERPEnabled$ = of(true);
+      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber }));
+    });
+  });
+}
 
   ngOnDestroy() {
     this.unsubscribe$.next();

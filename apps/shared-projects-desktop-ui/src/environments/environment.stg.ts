@@ -25,6 +25,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: "",
   procurementOrderURI: "",
+  contractorIntegrationURI:"",
   productId: "",
   production: false,
   redirectUrl: "",
