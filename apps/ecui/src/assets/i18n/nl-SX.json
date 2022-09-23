@@ -1780,5 +1780,9 @@
   },
   "labeqdbs": {
     "title": "nl - Labor Databases"
+  },
+  "canvasSidePanel": {
+    "annotationProperties": "nl - Annotation Properties",
+    "close": "nl - Close"
   }
 }

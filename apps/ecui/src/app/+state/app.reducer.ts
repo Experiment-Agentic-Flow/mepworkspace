@@ -4,7 +4,7 @@ import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localsto
 import { AppAction, AppActionTypes } from './app.actions';
 import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { ESTIMATEITEMS_FEATURE_KEY, ESTIMATES_FEATURE_KEY } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
@@ -69,7 +69,8 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       STYLES_FEATURE_KEY,
       LAYERS_FEATURE_KEY,
       ORCHESTRATION_FEATURE_KEY,
-      TERMS_FEATURE_KEY
+      TERMS_FEATURE_KEY,
+      ESTIMATEITEMS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
