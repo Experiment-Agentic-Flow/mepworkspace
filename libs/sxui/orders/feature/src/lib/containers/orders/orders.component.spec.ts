@@ -844,21 +844,24 @@ describe('OrdersComponent', () => {
       it('should call generate template', () => {
         const orderTemplateService = TestBed.inject(OrderTemplateService);
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').withArgs('en.orders.sendOrder.emailTemplate', {
-          contractorName: 'Contractor Name',
-          contractorContactDetails: 'Contractor Details',
-          projectName: 'Project Name',
-          needByDate: new Date(2022, 1, 1),
-          numberOfItems: 2,
-          purchaseOrderId: 'PO123',
-        }).and.returnValue('Email Template');
-        
-        spyOn(orderTemplateService,'generateTemplate');
-
+        spyOn(translocoService, 'translate').and.callFake((key, param) => {
+          if (
+            key === 'orders.sendOrder.emailTemplate' &&
+            param.contractorName === 'accountName' &&
+            param.contractorContactDetails === 'test@example.com' &&
+            param.projectName === 'projectName' &&
+            param.numberOfItems === '1' &&
+            param.purchaseOrderId === 'PO13'
+          ) {
+            return 'Email Template';
+          }
+          return <any>'';
+        });
+        spyOn(orderTemplateService, 'generateTemplate');
         initComponent();
+        fixture.detectChanges();
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
-
         const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
         sendOrderToolbarItem.itemClicked({});
 
