@@ -1,4 +1,3 @@
-import { DateTime } from '@grapecity/wijmo';
 import { OrderStatusEnum } from "./order-status-enum";
 
 export class OrderViewModel {

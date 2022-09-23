@@ -104,13 +104,16 @@ describe('OrderDetailsComponent', () => {
       billingAddress: 'billing-address-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
+      hasSynced: true,
       id: 'id-1',
       internalNotes: 'internal-notes-1',
       isDigital: false,
       isEmailToSupplier: false,
       projectName: 'project-name-1',
+      projectId: 'project-id-1',
       purchaseOrderNo: 'purchase-order-no-1',
       requiredByDate,
+      syncDateTime: new Date(),
       shippingAddress: 'shipping-address-1',
       status: OrderStatusEnum.Draft,
       supplierName: 'supplier-name-1',
@@ -143,12 +146,15 @@ describe('OrderDetailsComponent', () => {
       billingAddress: 'billing-address-2',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-2'],
+      hasSynced: true,
       id: 'id-1',
       internalNotes: 'internal-notes-2',
       isEmailToSupplier: false,
       projectName: 'project-name-1',
+      projectId: 'project-id-1',
       purchaseOrderNo: 'purchase-order-no-2',
       requiredByDate,
+      syncDateTime: new Date(),
       shippingAddress: 'shipping-address-2',
       status: OrderStatusEnum.Draft,
       supplierName: 'Trimble Dev Testing - Distributor 4',
@@ -185,12 +191,15 @@ describe('OrderDetailsComponent', () => {
       billingAddress: 'billing-address-3',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-3'],
+      hasSynced: true,
       id: 'id-1',
       internalNotes: 'internal-notes-3',
       isEmailToSupplier: false,
       projectName: 'project-name-1',
+      projectId: 'project-id-1',
       purchaseOrderNo: 'purchase-order-no-3',
       requiredByDate,
+      syncDateTime: new Date(),
       shippingAddress: 'shipping-address-3',
       status: OrderStatusEnum.Draft,
       supplierName: 'Trimble Dev Testing - Distributor 3',
@@ -224,13 +233,16 @@ describe('OrderDetailsComponent', () => {
       billingAddress: 'billing-address-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
+      hasSynced: true,
       id: 'id-1',
       internalNotes: 'internal-notes-1',
       isDigital: false,
       isEmailToSupplier: false,
       projectName: 'project-name-1',
+      projectId: 'project-id-1',
       purchaseOrderNo: 'purchase-order-no-1',
       requiredByDate,
+      syncDateTime: new Date(),
       shippingAddress: 'shipping-address-1',
       status: OrderStatusEnum.Draft,
       supplierName: 'supplier-name-1',
@@ -385,9 +397,9 @@ describe('OrderDetailsComponent', () => {
   describe('Load Order', () => {
     it('should populate the order form with the values from the order model', () => {
       component.orderForm.reset = jasmine.createSpy('reset');
-      
-      const expected = { 
-        id:'order-2', 
+
+      const expected = {
+        id:'order-2',
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: true,
         contactEmails: ['contact-1@email.com'],
@@ -398,7 +410,7 @@ describe('OrderDetailsComponent', () => {
 
       // Act
       orderBehaviorSubject$.next(expected);
-      
+
       // Assert
       expect(component.orderForm.reset).toHaveBeenCalledWith({
         status: expected.status,
@@ -412,9 +424,9 @@ describe('OrderDetailsComponent', () => {
 
     it('should populate the order contacts', () => {
       component.orderForm.reset = jasmine.createSpy('reset');
-      
-      const expected = { 
-        id:'order-2', 
+
+      const expected = {
+        id:'order-2',
         status: OrderStatusEnum.Draft,
         contactEmails: ['contact-1@email.com', 'contact-2@email.com'],
       } as OrderViewModel;
@@ -427,7 +439,7 @@ describe('OrderDetailsComponent', () => {
 
       // Assert
       expect(actualContacts).toEqual([
-        { id: 'contact-1@email.com', email: 'contact-1@email.com' }, 
+        { id: 'contact-1@email.com', email: 'contact-1@email.com' },
         { id: 'contact-2@email.com', email: 'contact-2@email.com'}]
       );
     });
@@ -435,13 +447,13 @@ describe('OrderDetailsComponent', () => {
     it('should NOT trigger order details changed events', () => {
       component.orderForm.reset = jasmine.createSpy('reset');
       component.orderForm.markAsPristine = jasmine.createSpy('markAsPristine');
-  
+
       component.orderForm.markAsDirty();
       component.isEmailToSupplierControl.setValue(false);
-      
+
       // Act
       orderBehaviorSubject$.next({ id:'order-2', isEmailToSupplier: true } as any);
-      
+
       // Assert
       expect(component.orderForm.markAsPristine).toHaveBeenCalledTimes(1);
       expect(component.orderForm.reset).toHaveBeenCalledWith(jasmine.anything(), { emitEvent: false});
