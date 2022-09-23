@@ -4,19 +4,25 @@ import { MockService } from 'ng-mocks';
 import { OrdersStateService } from './orders-state.service';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('Service: OrdersStateService', () => {
   beforeEach(() => {
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProjectId$: EMPTY,
-      selectedProject$: EMPTY
+      selectedProject$: EMPTY,
     });
+
+    const licenseFacadeStub = <any>{
+      featureFlagData$: of({ SX_DEV_SendERP: true }),
+    };
 
     TestBed.configureTestingModule({
       providers: [
         OrdersStateService,
-        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub }
-       ]
+        { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+      ],
     });
   });
 
@@ -49,6 +55,17 @@ describe('Service: OrdersStateService', () => {
 
       subject.selectedProject$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(null);
+    });
+  });
+
+  describe('isSendToERPEnabled$', () => {
+    it('should provide true when SX_DEV_SendERP is true', () => {
+      const ordersStateService = TestBed.inject(OrdersStateService);
+      const licenseFacadeStub = TestBed.inject(LicenseFacade);
+      licenseFacadeStub.featureFlagData$ = of(<any>{ SX_DEV_SendERP: true });
+      ordersStateService.isSendToERPEnabled$.subscribe((data) => {
+        expect(data).toBeTruthy();
+      });
     });
   });
 });
