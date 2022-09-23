@@ -118,7 +118,6 @@ interface IEnvironmentFeatures {
   layers: boolean;
   autoCountTool: boolean;
   areaTool: boolean;
-  filters: boolean;
   mergeSplit: boolean;
   canvasRendering: boolean;
   insertPoint: boolean;

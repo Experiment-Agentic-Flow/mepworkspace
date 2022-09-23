@@ -1,13 +1,21 @@
 .table-row {
   background-color: white;
-  border-bottom: 1px solid #e2e2e7;
-  padding-left: 8px;
+  border-bottom: 1px solid #B7B9C3;
+  padding-left: 16px;
+  padding-top: 5px;
+  height: 48px;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .table-row-selected {
-  background-color: #cfe1ee; /* pale blue */
-  border-bottom: 1px solid #e2e2e7;
-  padding-left: 8px;
+  background-color: #DCEDF9; /* pale blue */
+  border-bottom: 1px solid #B7B9C3;
+  padding-left: 16px;
+  padding-top: 5px;
+  height: 48px;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .disabledExistingRows {
