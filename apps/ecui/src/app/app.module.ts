@@ -196,6 +196,7 @@ import { SharedAutocountFeatureStateService } from './module-services/shared-aut
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { SharedKeyQuantityTypesFeatureModule } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module";
+import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
@@ -333,6 +334,7 @@ const env = browserWindow['__environment'] || {};
     EcuiGraphicalTakeoffFeatureModule,
     SharedProjectsFeatureModule,
     SharedWorkBreakdownStructuresFeatureModule,
+    EcuiSharedTakeoffCalculatorFeatureModule,
     TwineSharedComponentsModule,
     SharedCostTypesFeatureModule,
     SharedCostLibraryFeatureModule,
