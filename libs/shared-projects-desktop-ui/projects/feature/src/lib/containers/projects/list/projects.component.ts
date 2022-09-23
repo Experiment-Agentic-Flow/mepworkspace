@@ -38,11 +38,6 @@ export class ProjectsComponent implements OnInit {
   ngOnInit(): void {
     this.projectsGrid.toolbarItemDisabled$.subscribe((isDisabled) => {
       this.toolbarItemDisabled$.next(isDisabled);
-      if(isDisabled) {
-        this.editTooltipText$.next('');
-      } else {
-        this.editTooltipText$.next('');
-      }
     });
   }
 
@@ -84,7 +79,6 @@ export class ProjectsComponent implements OnInit {
         id: 'selectToolbarButton',
         disableItem$: this.toolbarItemDisabled$,
         text: this.translocoService.translate('procurementProjects.selectProject'),
-        // location: 'after',
         itemClicked: (e) => {
           this.selectProject(e);
         },
