@@ -27,7 +27,8 @@ describe('EstimateItems Selectors', () => {
     storeState = {
       estimateItems: {
         item: [createEstimateItem('1'), createEstimateItem('2')],
-        error: undefined
+        error: undefined,
+        selectedEstimateItem: createEstimateItem('21')
       }
     };
   });
@@ -53,5 +54,12 @@ describe('EstimateItems Selectors', () => {
     expect(item.groupId).toBe('1');
     expect(error.message).toBe('error');
     expect(error.type).toBe('add');
+  });
+
+  it('should check getSelectedEstimateItems', () => {
+    const expected = createEstimateItem('21');
+    let selectedEstimateItem = estimateItemsQuery.getSelectedEstimateItem(storeState);
+
+    expect(selectedEstimateItem).toEqual(<any>expected);
   });
 });

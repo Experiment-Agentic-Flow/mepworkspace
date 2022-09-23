@@ -121,7 +121,7 @@ describe('Estimate Line Item Summary Service', () => {
 
     it('should be configured to update the summary estimate line items', () => {
       const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item';
+      config.estimateLineItemURIV2 = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 

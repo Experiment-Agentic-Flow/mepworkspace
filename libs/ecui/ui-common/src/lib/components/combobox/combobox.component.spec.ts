@@ -413,7 +413,31 @@ describe(ComboBoxComponent.name, () => {
   describe(ComboHelper.name, () => {
     it("scrollIfNeeded", () => {
       component.keyIndex = 1;
-      ComboHelper.scrollIfNeeded(3, 5);
+      let element = {
+        offsetHeight: 3,
+        offsetTop: 5
+      } as any as WheelEvent;
+
+      let container = {
+        scrollTop: 3,
+        offsetHeight: 4
+      } as any as WheelEvent;
+
+      ComboHelper.scrollIfNeeded(element, container);
+      expect(component.keyIndex).toBeDefined();
+
+      element = {
+        offsetHeight: 3,
+        offsetTop: 3
+      } as any as WheelEvent;
+
+      container = {
+        scrollTop: 5,
+        offsetHeight: 4
+      } as any as WheelEvent;
+
+      component.keyIndex = 1;
+      ComboHelper.scrollIfNeeded(element, container);
       expect(component.keyIndex).toBeDefined();
     });
   });

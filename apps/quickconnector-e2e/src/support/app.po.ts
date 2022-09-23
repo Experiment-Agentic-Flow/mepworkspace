@@ -78,9 +78,9 @@ export class AppPage {
 
   getPropertyValuesFromDetailArea(index: any) {
     return this.getConnectionDetailContainer()
-      .all(by.className('flex-row'))
+      .all(by.className('no-margin properties-div'))
       .get(index)
-      .all(by.className('prop-description'));
+      .all(by.className('element-description'));
   }
 
   getErrorMessage() {
