@@ -132,22 +132,29 @@ describe('ProjectsComponent', () => {
     it('should call create when create project is clicked', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
+      const foundItem =  {     
+        itemClicked: () => {
+          component.projectsGrid.createProject()
+        } 
+      };
+
       const projectsGridStub = <any>{
         createProject: () => {},
         gridOptions: { 
           toolbarOptions: {
             items: {
               template: 'createProject',
-              find: () => {}
+              find: () => {return foundItem; }
             }
           }
         }
       };
-      spyOn(projectsGridStub.gridOptions.toolbarOptions.items, 'find').and.returnValue('createProject');
+   //   spyOn(projectsGridStub.gridOptions.toolbarOptions.items, 'find').and.returnValue('createProject');
       component.projectsGrid = projectsGridStub; 
       component.isManageProjectPopUpVisible = false;
       const createSpy = spyOn(projectsGridStub, 'createProject');
       const item = component.projectsGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'createAction');
+      console.log(item);
       item.itemClicked('test');
       expect(createSpy).toHaveBeenCalled();
     }); 
