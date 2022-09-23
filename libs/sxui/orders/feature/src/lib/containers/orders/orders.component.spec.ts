@@ -111,7 +111,7 @@ describe('OrdersComponent', () => {
     fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
 
   describe('Load Orders By Order Ids', () => {
-    it('should load ordery by order ids which is from route query params', () => {
+    it('should load orders by order ids which is from route query params', () => {
       const route = TestBed.inject(ActivatedRoute);
       route.queryParams = of({ orderIds: ['1', '2'] });
       const ordersFacade = TestBed.inject(OrdersFacade);
