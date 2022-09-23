@@ -21,6 +21,7 @@ import { OrderEmailRequestModel, OrderStatusEnum, OrderViewModel } from '@hcwork
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
+import { OrderTemplateService } from '../../services/order-template.service';
 
 @Component({
   selector: 'mep-orders',
@@ -58,7 +59,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private router: Router,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
-    private confirmationDialog: MepConfirmationDialogService
+    private confirmationDialog: MepConfirmationDialogService,
+    private orderTemplateService: OrderTemplateService
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
@@ -347,122 +349,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.isBusy = true;
     const language = this.translocoService.getActiveLang();
     const emailRequest: OrderEmailRequestModel = {
-      htmlContent: `<!DOCTYPE html>
-      <html>
-          <head>
-              <style>
-                  body {
-                      margin: 0;
-                      padding: 0;
-                  }
-      
-                  table {
-                      width: 100%;
-                      margin: 0px auto;
-                  }
-      
-                  td {
-                      font-family: Arial, Helvetica, Calibri, sans-serif;
-                      font-size: 13px;
-                      line-height: 1.2;
-                      word-break: break-word;
-                  }
-      
-                  .email-wrapper {
-                      background-color: #f0f0f0;
-                      height: 100%;
-                  }
-      
-                  .email-container {
-                      margin-top: 40px;
-                      width: 590px;
-                      max-width: 100%;
-                      background-color: #fff;
-                  }
-      
-                  .email-content {
-                      text-align: left;
-                      padding: 20px 30px 20px 30px;
-                  }
-      
-                  .copyright-content {
-                      text-align: center;
-                      font-size: 12px;
-                      color: #555555;
-                      padding: 20px 30px 20px 30px;
-                  }
-      
-                  .copyright-content a {
-                      text-decoration: none;
-                      color: #236fa1;
-                  }
-              </style>
-          </head>
-      
-          <body>
-              <table class="email-wrapper">
-                  <tbody>
-                      <tr>
-                          <td>
-                              <table class="email-container" <tbody>
-                                  <tr>
-                                      <td>
-                                          <table>
-                                              <tbody>
-                                                  <tr>
-                                                      <td class="email-content">
-                                                          ${this.translocoService.translate(
-                                                            'orders.sendOrder.emailTemplate',
-                                                            {
-                                                              contractorName: this.contractorName,
-                                                              contractorContactDetails: this.contractorContactDetails,
-                                                              projectName: this.order.projectName,
-                                                              needByDate: new Date(
-                                                                this.order.requiredByDate
-                                                              ).toLocaleDateString(language),
-                                                              numberOfItems: this.numberOfItems,
-                                                              purchaseOrderId: this.order.purchaseOrderNo,
-                                                            }
-                                                          )}
-                                                      </td>
-                                                  </tr>
-                                              </tbody>
-                                          </table>
-                                      </td>
-                                  </tr>
-                              </table>
-                              <table>
-                                  <tbody>
-                                      <tr>
-                                          <td>
-                                              <table>
-                                                  <tbody>
-                                                      <tr>
-                                                          <td class="copyright-content">
-                                                              © 2022 Trimble Inc. All rights reserved |
-                                                              <a href="http://www.trimble.com/privacy" target="_blank">
-                                                                  <u><b>Privacy Policy</b></u>
-                                                              </a>
-                                                              |
-                                                              <a href="https://mep.trimble.com/en/legal" target="_blank">
-                                                                  <u><b>Terms and Conditions</b></u>
-                                                              </a>
-                                                              <br />
-                                                              Trimble MEP 10368 | Westmoor Dr, Westminster, CO 80021
-                                                          </td>
-                                                      </tr>
-                                                  </tbody>
-                                              </table>
-                                          </td>
-                                      </tr>
-                                  </tbody>
-                              </table>
-                          </td>
-                      </tr>
-                  </tbody>
-              </table>
-          </body>
-      </html>`,
+      htmlContent: this.orderTemplateService.generateTemplate(
+        this.translocoService.translate('orders.sendOrder.emailTemplate', {
+          contractorName: this.contractorName,
+          contractorContactDetails: this.contractorContactDetails,
+          projectName: this.order.projectName,
+          needByDate: new Date(this.order.requiredByDate).toLocaleDateString(language),
+          numberOfItems: this.numberOfItems,
+          purchaseOrderId: this.order.purchaseOrderNo,
+        })
+      ),
       subject: this.translocoService.translateObject('orders.sendOrder.emailSubject'),
       fromDetails: {
         fromAddress: this.ADDRESS,
