@@ -19,7 +19,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 
-import { environment } from "apps/ecui/src/environments/environment";
+//import { environment } from "apps/ecui/src/environments/environment";
 import { ConnectEmbed, destroyListeners } from '@twebcomponents/tc-emb-api';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
@@ -117,6 +117,8 @@ export class ProjectComponent implements OnInit, OnDestroy {
   }
 
   private connectTc() {
+    const environment_env = localStorage.getItem("environment_env");
+
     ConnectEmbed(
       {
         embed: 'filemgmt',
@@ -124,7 +126,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
         accessToken: this.accessToken,
         projectId: this.project.connectId,
         rootId: this.project.rootFolderId,
-        env: environment.env === 'prod'? 'prod' : 'stage',
+        env: environment_env === 'prod' ? 'prod' : 'stage',
         controller: (me: MessageEvent) => this.onTcEmbed(me),
       },
       document.getElementById('tcEmbedDiv')

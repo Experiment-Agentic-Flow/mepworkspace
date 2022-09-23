@@ -19,6 +19,10 @@ import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
+//import { environment } from "../environments/environment";
+
+
+
 @Component({
   selector: 'twine-root',
   templateUrl: './app.component.html',
@@ -111,6 +115,9 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
+    // temporary pending input from Satbir Bains, MEPTW-4165
+    const environment = {env: "prod", production: true};
+
     if (this.idleTimeout > 0) {
       // this.bnIdle.startWatching(this.credentialsService.setIdleTimeoutMinutes * 60).subscribe((isTimedOut: boolean) => {
       //  if (isTimedOut) this.signOut();
@@ -141,7 +148,9 @@ export class AppComponent implements OnInit {
         localStorage.setItem('userName', this.userName);
         localStorage.setItem('userEmail', this.userEmail);
         localStorage.setItem('userId', x.uuid);
-
+        localStorage.setItem('environment_env', environment.env);
+        localStorage.setItem('environment_production', environment.production ? "true" : "false");
+        
         if (lr) {
           this.aptrinsicService.initializeGainsight();
           // if (this.env.logRocketProjectId) {

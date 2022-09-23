@@ -7,6 +7,8 @@
   "createNewButton": "Create New",
   "delete": "Delete",
   "edit": "Edit",
+  "code": "Code",
+  "name": "Name",
   "owner": "Owner",
   "confirm": "confirm",
   "confirmButton": "Confirm",
@@ -1805,10 +1807,10 @@
     }
   },
   "labeqdbs": {
-    "title": "Labor Databases",
-    "name": "Name",
-    "lastModified": "Last Modified",
-    "addButton":"Create",
-    "namePlaceHolder": "Enter a labor database name"
+    "title": "Labor Databases"
+  },
+  "canvasSidePanel": {
+    "annotationProperties": "Annotation Properties",
+    "close": "Close"
   }
 }
