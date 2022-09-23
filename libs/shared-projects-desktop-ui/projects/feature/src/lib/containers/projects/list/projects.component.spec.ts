@@ -10,6 +10,9 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectsComponent } from './projects.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { ProjectsGridConfig } from 'libs/shared/projects/feature/src/lib/components/projects-grid/configuration/projects-grid.config';
 
 describe('ProjectsComponent', () => {
   beforeEach(async () => {
@@ -17,11 +20,59 @@ describe('ProjectsComponent', () => {
       navigateByUrl() {},
     };
 
+    const projectsGridConfigStub = {
+      getGridOptions() {
+        return {
+          editing: {
+            mode: '',
+            refreshMode: '',
+          },
+          scrolling: {
+            showScrollbar: '',
+            rowRenderingMode: '',
+            mode: '',
+          },
+          paging: {
+            pageSize: 0,
+          },
+          toolbarOptions: {
+            visible: false,
+            items: [],
+          },
+          remoteOperations: false,
+          wordWrapEnabled: false,
+          hoverStateEnabled: false,
+        };
+      },
+    };
+    
+    const translocoServiceStub: TranslocoService = <any>{
+      translateObject() {
+        return {};
+      },
+      translate(item) {
+        return item;
+      },
+      getActiveLang() {
+        return '';
+      },
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
     const projectsFacadeStub = <any>{
       selectProject() {},
       clearSelectedProjectUsers() {},
       getProject() {},
     };
+
+    const projectsGridStub = <any>{
+      toolbarItemDisabled$: of()
+    }
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -33,6 +84,9 @@ describe('ProjectsComponent', () => {
       providers: [
         { provide: SharedProjectsDesktopUiProjectsFacade, useFactory: () => MockService(SharedProjectsDesktopUiProjectsFacade, projectsFacadeStub) },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: SharedProjectsComponent, useFactory: () => projectsGridStub },
+        { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },
       ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
@@ -41,9 +95,62 @@ describe('ProjectsComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(ProjectsComponent);
     const component = fixture.componentInstance;
+    const projectsGridStub = <any>{
+      toolbarItemDisabled$: of()
+    }
+    component.projectsGrid = projectsGridStub;
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  describe('Toolbar Items', () => {
+    it('should call onEditClick when edit button clicked', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const projectsGridStub = <any>{
+        createProject: () => {}
+      } 
+      component.projectsGrid = projectsGridStub; 
+      component.isManageProjectPopUpVisible = false;
+      const editSpy = spyOn(projectsGridStub, 'onEditClick');
+      const item = component.projectsGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'editAction');
+      item.itemClicked('test');
+      expect(editSpy).toHaveBeenCalled();
+    });  
+
+    it('should call selectProject when select project button is clicked', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      component.isManageProjectPopUpVisible = false;
+      const selectSpy = spyOn(component, 'selectProject');
+      const item = component.projectsGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'selectAction');
+      item.itemClicked('test');
+      expect(selectSpy).toHaveBeenCalled();
+    });  
+
+    it('should call create when create project is clicked', () => {
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+      const projectsGridStub = <any>{
+        createProject: () => {},
+        gridOptions: { 
+          toolbarOptions: {
+            items: {
+              template: 'createProject',
+              find: () => {}
+            }
+          }
+        }
+      };
+      spyOn(projectsGridStub.gridOptions.toolbarOptions.items, 'find').and.returnValue('createProject');
+      component.projectsGrid = projectsGridStub; 
+      component.isManageProjectPopUpVisible = false;
+      const createSpy = spyOn(projectsGridStub, 'createProject');
+      const item = component.projectsGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'createAction');
+      item.itemClicked('test');
+      expect(createSpy).toHaveBeenCalled();
+    }); 
   });
 
   describe('onChildGridRowDblClick', () => {
