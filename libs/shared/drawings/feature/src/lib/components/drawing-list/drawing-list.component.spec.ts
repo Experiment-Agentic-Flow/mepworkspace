@@ -54,10 +54,10 @@ describe('DrawingListComponent', () => {
         @Output() acceptEditClick = new EventEmitter<DrawingListModel>();
     }
 
-    @Directive({ selector: '[mepBusy]' })
-    class BusyStubDirective {
-        @Input() mepBusy;
-        @Input() mepBusySize;
+    @Directive({ selector: '[mepSpinner]' })
+    class MepSpinnerDirectiveStub  {
+        @Input() mepSpinner;
+        @Input() mepSpinnerSize;
     }
 
     let fixture: ComponentFixture<DrawingListComponent>;
@@ -88,7 +88,7 @@ describe('DrawingListComponent', () => {
                 DxTemplateStubDirective,
                 DxLoadIndicatorStubComponent,
                 DxoItemDraggingStubComponent,
-                BusyStubDirective
+                MepSpinnerDirectiveStub
             ],
             providers: [
 
@@ -326,7 +326,7 @@ describe('DrawingListComponent', () => {
                     .queryAll(By.directive(BusyStubDirective))
                     .map(e => e.injector.get(BusyStubDirective))[0];
 
-                expect(busyStub.mepBusy).toBeFalsy();
+                expect(busyStub.mepSpinner).toBeFalsy();
             });
 
             fixture.detectChanges();
@@ -334,7 +334,7 @@ describe('DrawingListComponent', () => {
                 .queryAll(By.directive(BusyStubDirective))
                 .map(e => e.injector.get(BusyStubDirective))[0];
 
-            expect(busyStub.mepBusy).toBeTruthy();
+            expect(busyStub.mepSpinner).toBeTruthy();
             canDeleteSource$.next(false);
         });
     });
