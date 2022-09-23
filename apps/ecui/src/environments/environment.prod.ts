@@ -112,7 +112,6 @@ export const environment = {
     areaTool: true,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: true,
