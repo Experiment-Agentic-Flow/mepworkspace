@@ -11,7 +11,7 @@ import { ManageProcurementProjectComponent } from '../../../components/manage-pr
 import { ProjectsComponent } from './projects.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { ProjectsGridConfig } from 'libs/shared/projects/feature/src/lib/components/projects-grid/configuration/projects-grid.config';
 
 describe('ProjectsComponent', () => {
@@ -20,32 +20,6 @@ describe('ProjectsComponent', () => {
       navigateByUrl() {},
     };
 
-    const projectsGridConfigStub = {
-      getGridOptions() {
-        return {
-          editing: {
-            mode: '',
-            refreshMode: '',
-          },
-          scrolling: {
-            showScrollbar: '',
-            rowRenderingMode: '',
-            mode: '',
-          },
-          paging: {
-            pageSize: 0,
-          },
-          toolbarOptions: {
-            visible: false,
-            items: [],
-          },
-          remoteOperations: false,
-          wordWrapEnabled: false,
-          hoverStateEnabled: false,
-        };
-      },
-    };
-    
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() {
         return {};
@@ -86,7 +60,6 @@ describe('ProjectsComponent', () => {
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SharedProjectsComponent, useFactory: () => projectsGridStub },
-        { provide: ProjectsGridConfig, useFactory: () => projectsGridConfigStub },
       ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
@@ -104,60 +77,100 @@ describe('ProjectsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('On init', () => {
+    [[true, false, true],
+    [false, true, false],
+    [false, false, false],
+    [true, true, true]].forEach(scenario => {
+      it('toolbarItemDisabled$ should be set with projectsGrid.toolbarItemDisabled$', () => {
+        const fixture = TestBed.createComponent(ProjectsComponent);
+        const component = fixture.componentInstance;
+        const projectsGridStub = <any>{
+          toolbarItemDisabled$: of(scenario[0])
+        };
+        component.projectsGrid = projectsGridStub;
+        component.toolbarItemDisabled$ = new BehaviorSubject(scenario[1]);
+        fixture.detectChanges();
+
+        expect(component.toolbarItemDisabled$.value).toBe(scenario[2]);
+      });
+    });
+  });
+
   describe('Toolbar Items', () => {
     it('should call onEditClick when edit button clicked', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
       const projectsGridStub = <any>{
-        createProject: () => {}
-      } 
-      component.projectsGrid = projectsGridStub; 
-      component.isManageProjectPopUpVisible = false;
-      const editSpy = spyOn(projectsGridStub, 'onEditClick');
-      const item = component.projectsGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'editAction');
-      item.itemClicked('test');
-      expect(editSpy).toHaveBeenCalled();
-    });  
+        editProject: () => {},
+      };
+      component.projectsGrid = projectsGridStub;
+
+      const editSpy = spyOn(projectsGridStub, 'editProject');
+
+      component.setProjectToolbarItems();
+
+      let subscriptionCheck = false;
+
+      component.toolbarItems$.subscribe((items) => {
+        const item = items.find(x => x.template === 'editAction');
+        item.itemClicked(null);
+
+        subscriptionCheck = true;
+
+        expect(editSpy).toHaveBeenCalled();
+      });
+
+      expect(subscriptionCheck).toBeTruthy();
+    });
 
     it('should call selectProject when select project button is clicked', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
-      component.isManageProjectPopUpVisible = false;
+
       const selectSpy = spyOn(component, 'selectProject');
-      const item = component.projectsGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'selectAction');
-      item.itemClicked('test');
-      expect(selectSpy).toHaveBeenCalled();
-    });  
+
+      component.setProjectToolbarItems();
+
+      let subscriptionCheck = false;
+
+      component.toolbarItems$.subscribe((items) => {
+        const item = items.find(x => x.template === 'selectAction');
+        item.itemClicked('test');
+
+        subscriptionCheck = true;
+
+        expect(selectSpy).toHaveBeenCalledWith('test');
+      });
+
+      expect(subscriptionCheck).toBeTruthy();
+    });
 
     it('should call create when create project is clicked', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
-      const foundItem =  {     
-        itemClicked: () => {
-          component.projectsGrid.createProject()
-        } 
-      };
-
       const projectsGridStub = <any>{
         createProject: () => {},
-        gridOptions: { 
-          toolbarOptions: {
-            items: {
-              template: 'createProject',
-              find: () => {return foundItem; }
-            }
-          }
-        }
       };
-   //   spyOn(projectsGridStub.gridOptions.toolbarOptions.items, 'find').and.returnValue('createProject');
-      component.projectsGrid = projectsGridStub; 
-      component.isManageProjectPopUpVisible = false;
+      component.projectsGrid = projectsGridStub;
+
       const createSpy = spyOn(projectsGridStub, 'createProject');
-      const item = component.projectsGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'createAction');
-      console.log(item);
-      item.itemClicked('test');
-      expect(createSpy).toHaveBeenCalled();
-    }); 
+
+      component.setProjectToolbarItems();
+
+      let subscriptionCheck = false;
+
+      component.toolbarItems$.subscribe((items) => {
+        const item = items.find(x => x.template === 'createAction');
+        item.itemClicked(null);
+
+        subscriptionCheck = true;
+
+        expect(createSpy).toHaveBeenCalled();
+      });
+
+      expect(subscriptionCheck).toBeTruthy();
+    });
   });
 
   describe('onChildGridRowDblClick', () => {
