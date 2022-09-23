@@ -17,5 +17,3 @@ export const saveApplicationWbsForestFailure = createAction(
   '[HCUI ApplicationSettings] Save Application Wbs Forest Failure',
   props<{ error: any }>()
 );
-
-
