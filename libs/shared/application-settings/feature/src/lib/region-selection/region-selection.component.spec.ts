@@ -137,7 +137,7 @@ describe('RegionSelectionComponent', () => {
       ]);
     });
 
-    it('should set selectedIndustries to an empty array if current industrty has not been set', () => {
+    it('should set selectedIndustries to an empty array if current industry has not been set', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{
         region: 'UK',
