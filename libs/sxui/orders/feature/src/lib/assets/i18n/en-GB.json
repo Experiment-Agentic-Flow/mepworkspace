@@ -74,7 +74,9 @@
       "continue": "Yes, sync",
       "cancel": "No, do not sync"
     },
-    "dateTimeFormat": "dd/MM/yyyy hh:mm"
+    "syncCompleted": "Sync to ERP Completed",
+    "dateTimeFormat": "dd/MM/yyyy @ h:mma z",
+    "syncedOn": "Synced on"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} of {{ordersCount}} orders"

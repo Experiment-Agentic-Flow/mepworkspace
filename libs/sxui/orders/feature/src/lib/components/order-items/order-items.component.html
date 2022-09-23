@@ -1,5 +1,5 @@
 <div id="order-items-container" *transloco="let t; read: translationBaseSelector">
-  <div fxLayout="row" class="title" fxLayoutAlign="space-between center">
+  <div fxLayout="row" class="title" fxLayoutAlign="space-between">
     <h3 id="order-items-title">{{ t('title') }}</h3>
     <div class="action-item" style="margin-bottom: 24px" #sendToERPButton>
       <button
@@ -11,25 +11,24 @@
       >
         {{ t('sendToERP') }}
       </button>
-      <dx-tooltip *ngIf="!isSendToERPEnabled$" [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <dx-tooltip [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
         <p>
           {{ t('sendToERP') }}
         </p>
       </dx-tooltip>
     </div>
-  </div>
 
-  <div class="sync-order-container">
-    <mep-chip
-    *ngIf="syncCompleted"
-    text="{{ t('syncCompleted') }}"
-    [backgroundColor]="'#FFFFFF'"
-    [color]="'#006638'"
-    [borderColor]="'#1E8A44'"
-    [showClearButton]="false"
-    ></mep-chip>
+    <div *ngIf="syncCompleted" class="sync-order-container">
+      <mep-chip
+      text="{{ t('syncCompleted') }}"
+      [backgroundColor]="'#FFFFFF'"
+      [color]="'#006638'"
+      [borderColor]="'#1E8A44'"
+      [showClearButton]="false"
+      ></mep-chip>
 
-    <p>{{ syncDateTime }}</p>
+    <p class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</p>
+    </div>
   </div>
 
   <div id="order-items-grid-container" class="mep-grid mep-grid-compact">

@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { OrderLineViewModel } from "../order-line-view.model";
 import { OrderViewModel } from "../order-view.model";

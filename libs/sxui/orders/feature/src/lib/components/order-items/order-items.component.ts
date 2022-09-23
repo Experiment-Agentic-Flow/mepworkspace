@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Inject, Input, LOCALE_ID, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, LOCALE_ID, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
@@ -28,7 +28,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   styleUrls: ['./order-items.component.scss'],
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
 })
-export class OrderItemsComponent implements OnInit, OnDestroy {
+export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
 
@@ -39,8 +39,8 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   private selectedOrderLines: OrderLineViewModel[];
 
-  public syncCompleted = false;
-  public syncDateTime: string;
+  public syncCompleted: boolean;
+  public syncDateTime: Date;
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -67,13 +67,16 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
       this.setupToolbar();
-      this.isOrderSynchronized();
 
       this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
         this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
         this.gridOptions.dataSource = selectedOrderLines;
       });
     });
+  }
+
+  ngOnChanges(): void {
+    this.isOrderSynchronized();
   }
 
   setupGridOptions(): void {
@@ -101,7 +104,11 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
     if(this.order.hasSynced === true) {
       this.isSendToERPEnabled$ = of(false);
       this.syncCompleted = true;
-      this.syncDateTime = formatDate(this.order.syncDateTime, this.translocoService.translate(`${this.translationBaseSelector}.dateTimeFormat`), this.locale)
+      this.syncDateTime =  this.order.syncDateTime;
+    } else {
+      this.isSendToERPEnabled$ = of(true);
+      this.syncCompleted = false;
+      this.syncDateTime = undefined;
     }
   }
 
@@ -215,7 +222,7 @@ export class OrderItemsComponent implements OnInit, OnDestroy {
 
           this.order.hasSynced = true;
           this.order.syncDateTime = new Date();
-          this.syncDateTime = formatDate(this.order.syncDateTime, this.translocoService.translate(`${this.translationBaseSelector}.dateTimeFormat`), this.locale)
+          this.syncDateTime = this.order.syncDateTime;
 
           this.ordersFacade.saveOrder(this.order);
           this.ordersFacade.orderSelected(this.order.id);
