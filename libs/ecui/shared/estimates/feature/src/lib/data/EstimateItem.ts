@@ -18,12 +18,10 @@ import { FieldInfo, FieldValueRec } from "@hcworkspace/ecui/utils-common";
 import { TypeId } from "./TypeId";
 import { Undefined } from "@hcworkspace/ecui/utils-common";;
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
-// import { environment } from "apps/ecui/src/environments/environment";
 import { Formula } from "@hcworkspace/ecui/twine-persist";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AddSubtractZero, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
 import { Cost, Item } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { environment } from "apps/ecui/src/environments/environment";
 import { isThisISOWeek } from "date-fns";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 // tslint:disable:member-ordering
@@ -785,9 +783,11 @@ export class EstimateItem extends EstimateItemBase {
       return false;
     }
 
+    public isNormalItem: boolean = this._isNormalItem;
+
     // not a group row or assembly header or footer.  
     // I am not perfectly happy with this name.  This returns true for regular items and assembly mmember items
-    public get isNormalItem(): boolean {
+    private get _isNormalItem(): boolean {
       return ! (this instanceof EstimateItemParentHeader || this instanceof EstimateItemParentFooter || this instanceof EstimateItemGroupRow);
     }
 
@@ -799,9 +799,11 @@ export class EstimateItem extends EstimateItemBase {
         return this.childItems !== undefined ? this.childItems.length > 0 : false;
     }
 
-    get isAssemblyHeader(): boolean {
-      if (!this.assemblyHeaderId)
-        return false;
+    public isAssemblyHeader: boolean = this._isAssemblyHeader;
+
+    private get _isAssemblyHeader(): boolean {
+      if (!this.assemblyHeaderId) 
+            return false;
 
       return this.assemblyMemberId ? false : ! (this instanceof EstimateItemParentFooter);
     }
@@ -819,10 +821,12 @@ export class EstimateItem extends EstimateItemBase {
         return this instanceof EstimateItemParentFooter;
     }
 
-    get isAssemblyMember(): boolean {
-        if (!this.assemblyHeaderId)
-            return false;
+    public isAssemblyMember: boolean = this._isAssemblyMember;
 
+    private get _isAssemblyMember(): boolean {
+        if (!this.assemblyHeaderId) 
+                return false;
+                
         return this.assemblyMemberId ? true : false;
     }
     /* TODO: Uncomment if needed
@@ -1726,7 +1730,7 @@ export class EstimateItem extends EstimateItemBase {
             }
 
         } catch (error) {
-            console.log("recalcOnTotalChange", error);
+            console.log("exception in recalcOnTotalChange:", error);
         }
 
         this.grossUnitCost = this.totalUnitCost;
@@ -2893,6 +2897,8 @@ export class EstimateItem extends EstimateItemBase {
         costTypes: { code: string; name: string; iconName: string }[],
         wbsCategoryLabel: string
     ): DisplayCategory[] {
+        const environment_production = localStorage.getItem('environment_production') === "true";
+
         //const frequentLabel = "Frequent Fields"; // TODO: localize
         //const frequentIcon = "ticons ticons-favorite";
         const displayCategories: DisplayCategory[] = [];
@@ -2907,7 +2913,7 @@ export class EstimateItem extends EstimateItemBase {
 
         // remove any any id fields.
         // NOTE: comment this out if you are debugging and want to insert some id fields
-        if (environment.production) {
+        if (environment_production) {
           members = members.filter(f => !(f.fieldName === "id" || f.fieldName.endsWith("Id")));
         }
         
@@ -2916,7 +2922,7 @@ export class EstimateItem extends EstimateItemBase {
 
         // The Takeoff order field is user-addable field in WinEst, and it is helpful for the user at times.
         // but for now I will make it a dev mode only field, since I suspect Mala will not like it
-        if (environment.production) {
+        if (environment_production) {
             const orderField = members.firstOrDefault(f => f.fieldName === EstimateItem.nameof("order"));
             if (orderField) {
                 members.remove(orderField);
