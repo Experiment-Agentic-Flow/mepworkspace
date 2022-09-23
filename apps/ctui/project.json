@@ -194,7 +194,7 @@
           "browserTarget": "ctui:build:prod-eu"
         },
         "prod": {
-          "browserTarget": "ctui:build:prod-na"
+          "browserTarget": "ctui:build:prod"
         }
       }
     },
