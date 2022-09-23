@@ -68,7 +68,6 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     areaTool: false,
-    filters: false,
     mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,

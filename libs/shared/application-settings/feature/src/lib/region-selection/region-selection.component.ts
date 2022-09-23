@@ -92,10 +92,8 @@ export class RegionSelectionComponent implements OnInit {
       this.isIndustrySaved = !!applicationSettings.industry;
     });
 
-    if (
-      !this.applicationSettingsModel.selectedIndustries ||
-      this.applicationSettingsModel.selectedIndustries.length < 1
-    ) {
+    if ((!this.applicationSettingsModel.selectedIndustries || this.applicationSettingsModel.selectedIndustries.length < 1) 
+      && this.applicationSettingsModel.industry){
       this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
     }
 
