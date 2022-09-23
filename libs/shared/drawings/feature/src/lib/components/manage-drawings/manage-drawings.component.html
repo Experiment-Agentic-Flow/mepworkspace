@@ -7,7 +7,7 @@
     </dx-button>
   </div>
 
-  <div class="drawing-list-grid-holder" [mepBusy]="showBusy$ | async" mepBusySize="large">
+  <div class="drawing-list-grid-holder" [mepSpinner]="showBusy$ | async" mepSpinnerSize="large">
     <dx-data-grid id="physicalDrawingsGrid" #physicalDrawingsGrid [dataSource]="dataSource$ | async"
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true" keyExpr="id"
       [columnMinWidth]="40"
