@@ -97,7 +97,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
   // not using the filter feature for now
-  //@ViewChild('filter') filterButton: IconButtonComponent;
+  // @ViewChild('filter') filterButton: IconButtonComponent;
   @ViewChild('panelCostCentersEditor') panelCostCentersEditor: TextInputComponent;
   @ViewChild('chipPanelRow') chipPanelRow: ElementRef;
   @ViewChild('panelWbsTypesEditor') panelWbsTypesEditor: SimpleTextInputWithAutoSuggestOptionsComponent;
@@ -612,10 +612,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Filtering and adding item are kind of exclusive: It makes no sense to filter the only expanded item, and new item added from expansion
       // may be filtered out if filter condition isn't met. So for adding item, filtering must be turned off; but for filtering, collapsing expanded item
       // may hide errors (like duplicate code) returned from server after collapsing.
-      if (this.showFilter) {
-        // not using the filter feature for now
-        //this.filterButton.buttonClicked();
-      }
+      // not using the filter feature for now but leaving code here for now
+      // if (this.showFilter) {
+      //    this.filterButton.buttonClicked();
+      //}
 
       const item = new ItemVM();
       item.libraryId = this.library.id;

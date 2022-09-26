@@ -101,6 +101,7 @@ describe('SolutionDetailsComponent', () => {
         {
           count: 1,
           trimbleId: 'dummy',
+          category: '',
           descriptionToDisplay: 'description',
           trimbnail: 'dummy-url',
         },
@@ -122,6 +123,7 @@ describe('SolutionDetailsComponent', () => {
         {
           count: 1,
           trimbleId: 'dummy',
+          category: '',
           descriptionToDisplay: 'description',
           trimbnail: 'Unknown',
         },
@@ -143,6 +145,7 @@ describe('SolutionDetailsComponent', () => {
          {
            count: 1,
            trimbleId: 'trimbleId-1',
+           category: '',
            descriptionToDisplay: 'description',
            trimbnail: 'dummy-url',
          },
@@ -164,6 +167,7 @@ describe('SolutionDetailsComponent', () => {
          {
            count: 1,
            trimbleId: 'trimbleId-1',
+           category: '',
            descriptionToDisplay: 'description',
            trimbnail: 'dummy-url',
          },
@@ -188,6 +192,7 @@ describe('SolutionDetailsComponent', () => {
         {
           count: 1,
           trimbleId: 'trimbleId-1',
+          category: '',
           descriptionToDisplay: 'description',
           trimbnail: 'dummy-url',
         },

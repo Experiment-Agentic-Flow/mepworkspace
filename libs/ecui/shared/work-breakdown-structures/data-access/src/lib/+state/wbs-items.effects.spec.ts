@@ -1,5 +1,5 @@
 import { TestBed, async } from '@angular/core/testing';
-import { HttpClientModule } from "@angular/common/http"
+import { HttpClientModule } from '@angular/common/http';
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 
 import { Observable, of } from 'rxjs';
@@ -10,22 +10,32 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { hot, cold } from '@nrwl/angular/testing';
 
 import { WbsItemsEffects } from './wbs-items.effects';
-import { LoadWbsItems, WbsItemsLoaded, CreateWbsItem, WbsItemCreated, WbsItemDelete, WbsItemDeleted, WbsItemsLoadError, WbsItemDeleteError, WbsItemEdit, WbsItemEdited } from './wbs-items.actions';
+import {
+  LoadWbsItems,
+  WbsItemsLoaded,
+  CreateWbsItem,
+  WbsItemCreated,
+  WbsItemDelete,
+  WbsItemDeleted,
+  WbsItemsLoadError,
+  WbsItemDeleteError,
+  WbsItemEdit,
+  WbsItemEdited,
+} from './wbs-items.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsItem } from './wbs-items.reducer';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { WbsDto } from '../models/dto/wbs';
 import { WbsService } from '../services/wbs.service';
+import { hot, cold } from 'jasmine-marbles';
 
 describe('WbsItemsEffects', () => {
   let actions: Observable<any>;
   let effects: WbsItemsEffects;
 
   beforeEach(() => {
-
     const mockWbsService = jasmine.createSpyObj('WbsService', ['getWbses']);
     mockWbsService.getWbses.and.returnValue(of([]) as any);
 
@@ -33,23 +43,33 @@ describe('WbsItemsEffects', () => {
       getWbses() {
         return of([]);
       },
-      add: (wbsItem: WbsItem) => { },
-      delete: () => { },
-      update: (id: string, patch: JsonPatch) => { },
+      add: (wbsItem: WbsItem) => {},
+      delete: () => {},
+      update: (id: string, patch: JsonPatch) => {},
       getAllWbsEstimateIntersects: (estimateId: string) => of([]),
       getWbsEstimateIntersects: (estimateId: string, wbsTypeId: string) => of({}),
       addWbsEstimateIntersects: (items: object[]) => of([]),
       updateWbsEstimateIntersect: (items: object[]) => of([]),
-      deleteWbsEstimateIntersect: (items: object[]) => of(true),    
+      deleteWbsEstimateIntersect: (items: object[]) => of(true),
       deleteIntersectsByEstimate: (estimateId: string) => of(true),
-      restoreIntersectsByEstimate: (estimateId: string) => of([])  
-    }
+      restoreIntersectsByEstimate: (estimateId: string) => of([]),
+    };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
-      providers: [WbsItemsEffects, DataPersistence, provideMockActions(() => actions),
+      imports: [
+        HttpClientModule,
+        NxModule.forRoot(),
+        StoreModule.forRoot({}),
+        EffectsModule.forRoot([]),
+        HttpClientTestingModule,
+      ],
+      providers: [
+        WbsItemsEffects,
+        DataPersistence,
+        provideMockActions(() => actions),
         { provide: WbsService, useFactory: () => wbsServiceStub },
-        { provide: TwinePersistConfigService, useValue: { } }]
+        { provide: TwinePersistConfigService, useValue: {} },
+      ],
     });
 
     effects = TestBed.inject(WbsItemsEffects);
@@ -129,5 +149,4 @@ describe('WbsItemsEffects', () => {
     actions = hot('-a', { a: new WbsItemEdit(<any>{ id: 'wbsItem-id' }, patch) });
     expect(effects.editWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
   });
-
 });
