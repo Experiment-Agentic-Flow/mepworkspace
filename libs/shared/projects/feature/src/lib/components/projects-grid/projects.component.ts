@@ -27,6 +27,7 @@ export class ProjectsComponent implements OnInit {
   @Input() toolbarItems$: Observable<MEPToolbarItem[]>;
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
+  @Output() projectSelectedEvent = new EventEmitter();
 
   unsubscribe = new Subject();
   gridOptions: MEPGridOptions;
@@ -200,6 +201,7 @@ export class ProjectsComponent implements OnInit {
     if (project?.length > 0) {
       this.selectedProject = project[0];
       this.projectsFacade.selectProject(this.selectedProject.id);
+      this.projectSelectedEvent.emit(this.selectedProject);
 
       if (this.selectedProject.currentUserRole === 'ADMIN') {
         this.toolbarItemDisabled$.next(false);
