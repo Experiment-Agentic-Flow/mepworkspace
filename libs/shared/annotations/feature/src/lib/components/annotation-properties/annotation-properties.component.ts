@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, Input, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
@@ -20,8 +20,6 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
   @Input() showNoSelectedAnnotationMessage = false;
-
-  @Output() annotationPropertiesCancelled = new EventEmitter();
 
   private readonly unsubscribe$ = new Subject();
   pinState = false;
@@ -104,10 +102,6 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     this.unsubscribe$.next();
   }
 
-  onPanelClosed() {
-    this.cancelForm();
-  }
-
   changePinState(): void {
     this.annotationsFacade.pinAnnotationDetailsPanel(!this.pinState);
   }
@@ -115,10 +109,5 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   assetPath(fileName: string) {
     // this asset path must be set up to for the app in angular.json
     return `/assets/estimation/images/${fileName}`;
-  }
-
-  private cancelForm() {
-    this.isOpen = false;
-    this.annotationPropertiesCancelled.emit();
   }
 }

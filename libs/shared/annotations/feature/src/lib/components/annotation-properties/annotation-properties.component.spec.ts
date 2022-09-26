@@ -4,6 +4,8 @@ import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { AnnotationLayerComponent } from '@hcworkspace/shared/layers/feature';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -29,7 +31,7 @@ describe('AnnotationPropertiesComponent', () => {
     annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, AngularSvgIconModule, HttpClientTestingModule,],
       declarations: [
         AnnotationPropertiesComponent,
         SliderPanelTestDoubleComponent,
@@ -57,19 +59,6 @@ describe('AnnotationPropertiesComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-  });
-
-  describe('onPanelClosed()', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('onPanelClosed() should emit annotationPropertiesCancelled', () => {
-      const annotationPropertiesCancelledSpy = spyOn(component.annotationPropertiesCancelled, 'emit');
-      component.onPanelClosed();
-      fixture.detectChanges();
-      expect(annotationPropertiesCancelledSpy).toHaveBeenCalled();
-    });
   });
 
   describe('canApplyFillColor$', () => {
