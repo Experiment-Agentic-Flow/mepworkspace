@@ -137,6 +137,38 @@ describe('RegionSelectionComponent', () => {
       ]);
     });
 
+    it('should set selectedIndustries to an empty array if current industry has not been set', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'UK',
+        selectedIndustries: null,
+        industry: null,
+      });
+
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.applicationSettingsModel.selectedIndustries.length).toEqual(0);
+    });
+
+    it('should set selectedIndustries to the current industry if an industry has been set', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.applicationSettings$ = of(<any>{
+        region: 'UK',
+        selectedIndustries: null,
+        industry: DiscriminatorIndustry.Electrical,
+      });
+
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
+    });
+
     it('should set industry checked to true if the industry is in the selectedIndustries list ', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{

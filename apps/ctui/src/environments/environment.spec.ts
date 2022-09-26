@@ -1,8 +1,7 @@
 import { environment as defaults } from './environment';
 import { environment as dev } from './environment.dev';
 import { environment as stg } from './environment.stg';
-import { environment as prodEu } from './environment.prod-eu';
-import { environment as prodNa } from './environment.prod-na';
+import { environment as prod } from './environment.prod';
 import { IEnvironmentTest } from './ienvironment';
 
 describe('Environment File Validations', () => {
@@ -34,8 +33,7 @@ describe('Environment File Validations', () => {
     { name: 'default', file: defaults },
     { name: 'dev', file: dev },
     { name: 'stage', file: stg },
-    { name: 'prod EU', file: prodEu },
-    { name: 'prod NA', file: prodNa },
+    { name: 'prod NA', file: prod },
   ].forEach((testCase) => {
     it(`${testCase.name} environment file should contain valid values for all fields in the environment interface`, () => {
       const result = validateKeys(testCase.file);
