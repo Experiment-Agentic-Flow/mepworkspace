@@ -82,32 +82,27 @@ describe('FolderTreeComponent', () => {
   });
 
   describe('onCellClick', () => {
-    it('when clicked row is not selected, should not call stopImmediatePropagation', () => {
-      initializeComponent();
+    [
+      { selected: true, ctrlOn: true, stopPropagationCalledTimes: 1 },
+      { selected: true, ctrlOn: false, stopPropagationCalledTimes: 0 },
+      { selected: false, ctrlOn: true, stopPropagationCalledTimes: 0 }
+    ].forEach((testData) => {
+      it(`when clicked row selected=${testData.selected} and CTRLKyePressed=${testData.ctrlOn}, stopImmediatePropagation calls=${testData.stopPropagationCalledTimes}`, () => {
+        initializeComponent();
 
-      const eventStub = {
-        row: { isSelected: false },
-        event: { stopImmediatePropagation() { } }
-      } as any;
-      const stopImmediatePropagationSpy = spyOn(eventStub.event, 'stopImmediatePropagation');
+        const eventStub = {
+          row: { isSelected: testData.selected },
+          event: {
+            ctrlKey: testData.ctrlOn,
+            stopImmediatePropagation() { }
+          }
+        } as any;
+        const stopImmediatePropagationSpy = spyOn(eventStub.event, 'stopImmediatePropagation');
 
-      component.onCellClick(eventStub);
+        component.onCellClick(eventStub);
 
-      expect(stopImmediatePropagationSpy).not.toHaveBeenCalled();
-    });
-
-    it('when clicked row is selected, should call stopImmediatePropagation', () => {
-      initializeComponent();
-
-      const eventStub = {
-        row: { isSelected: true },
-        event: { stopImmediatePropagation() { } }
-      } as any;
-      const stopImmediatePropagationSpy = spyOn(eventStub.event, 'stopImmediatePropagation');
-
-      component.onCellClick(eventStub);
-     
-      expect(stopImmediatePropagationSpy).toHaveBeenCalledTimes(1);
+        expect(stopImmediatePropagationSpy).toHaveBeenCalledTimes(testData.stopPropagationCalledTimes);
+      });
     });
   });
 
