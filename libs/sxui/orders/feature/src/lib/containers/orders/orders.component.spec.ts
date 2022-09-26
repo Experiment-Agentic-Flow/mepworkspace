@@ -665,7 +665,6 @@ describe('OrdersComponent', () => {
         component.isOrderDetailsInvalid$.next(false);
         component.isOrderEmailToSupplier$.next(true);
 
-        component.onOrderDetailsValidationChanged({ isFormValid: false });
         component.onOrderLineEditingChanged(false);
 
         const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
