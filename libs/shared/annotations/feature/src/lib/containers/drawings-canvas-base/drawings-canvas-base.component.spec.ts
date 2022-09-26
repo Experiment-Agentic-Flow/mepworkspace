@@ -139,8 +139,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() showPointText;
     @Input() showAddersElevation;
     @Input() isIsometric;
-    @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
-    @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
   }
 
   @Component({ selector: 'mep-quantity-popup', template: '' })
