@@ -38,7 +38,6 @@ export interface IFeatureToggle {
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
-  TruEst_LC_InsertPoint: boolean;
   TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_LC_DetachedWindows: boolean;
@@ -114,7 +113,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_CanvasRendering: boolean;
-  TruEst_LC_InsertPoint: boolean;
   LC_CreateJobs: boolean;
   TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_KeyboardShortcuts: boolean;
@@ -193,7 +191,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
   TruEst_LC_CanvasRendering: false,
-  TruEst_LC_InsertPoint: false,
   LC_CreateJobs: false,
   TruEst_LC_DrawingCompare: false,
   TruEst_LC_KeyboardShortcuts: false,
