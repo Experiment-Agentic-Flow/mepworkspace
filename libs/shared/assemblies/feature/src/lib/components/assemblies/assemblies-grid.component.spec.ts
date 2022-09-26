@@ -615,6 +615,7 @@ describe('AssembliesGridComponent', () => {
       expect(deleteRowFromGridDataSourceSpy).toHaveBeenCalledTimes(1);
       expect(toastServiceSuccessSpy).toHaveBeenCalledTimes(1);
       expect(component.isSpinnerVisible).toBeFalsy();
+      expect(component.selectedRow.value).not.toBeDefined();
     });
 
     it('should enter on error subscription when deleteAssembly throws error', () => {
