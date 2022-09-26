@@ -43,7 +43,6 @@ export abstract class StateService {
   abstract enableAddersElevation$: Observable<boolean>;
 
   abstract enableMultiPageRuns$: Observable<boolean>;
-  abstract enableInsertPoint$: Observable<boolean>;
 
   abstract canvasSettings$: Observable<CanvasSettings>;
 
