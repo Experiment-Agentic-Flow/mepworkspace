@@ -1,4 +1,4 @@
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
@@ -32,8 +32,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
-  public order: OrderViewModel;
 
+  order: OrderViewModel;
   orderStatusIsOrdered: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];

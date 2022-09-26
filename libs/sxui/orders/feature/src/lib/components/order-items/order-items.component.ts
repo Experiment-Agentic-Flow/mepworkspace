@@ -19,7 +19,7 @@ import { OrderLineViewModel, OrderViewModel, SyncOrderRequest} from '@hcworkspac
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -36,10 +36,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Output() orderLineChanged = new EventEmitter<string>();
 
   private unsubscribe$ = new Subject();
-  public selectedOrderLines: OrderLineViewModel[];
 
-  public syncCompleted: boolean;
-  public syncDateTime: Date;
+  selectedOrderLines: OrderLineViewModel[];
+  syncCompleted: boolean;
+  syncDateTime: Date;
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -205,7 +205,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     );
 
     result.afterClosed$.subscribe(() => {
-      let orderRequest = new SyncOrderRequest().createOrderRequest(this.order, this.selectedOrderLines, this.mepAuthenticateFacade);
+      let sessionToken: SessionToken;
+
+      this.mepAuthenticateFacade.sessionToken$.subscribe((result)=> {
+        sessionToken = result;
+      });
+
+      let orderRequest = new SyncOrderRequest().createOrderRequest(this.order, this.selectedOrderLines, sessionToken);
       this.ordersFacade.syncOrder(orderRequest);
 
       this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {

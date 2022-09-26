@@ -26,7 +26,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
   procurementOrderURI: 'https://euservices.trimbleplatform.com/procurementorder',
-  contractorIntegrationURI: 'https://prod-topaz.trimbleplatform.net/contractor-integration',
+  contractorIntegrationURI: 'https://cloud.api.trimble.com/topaz/contractor-integration/v3',
   productId: '',
   production: true,
   redirectUrl: '',

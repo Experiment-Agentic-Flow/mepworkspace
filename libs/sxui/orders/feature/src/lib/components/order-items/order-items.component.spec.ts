@@ -1,3 +1,4 @@
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -82,9 +83,7 @@ describe('OrderItemsComponent', () => {
       });
 
       const mepAuthenticateFacadeStub = <any>{
-        userName$: of(),
-        userEmail$: of(),
-        userId$: of()
+        sessionToken$: EMPTY
       };
 
       TestBed.configureTestingModule({
@@ -577,6 +576,7 @@ describe('OrderItemsComponent', () => {
     let toastService: MepToastService;
     let dialogConfirmation: Subject<boolean>;
     let confirmationDialog: MepConfirmationDialogService;
+    let mepAuthenticate: MepAuthenticateFacade;
     let isSyncOrderSuccessSubject: Subject<any>;
     let isSyncOrderFailureSubject: Subject<any>;
 
@@ -589,6 +589,8 @@ describe('OrderItemsComponent', () => {
       isSyncOrderSuccessSubject = new Subject();
       isSyncOrderFailureSubject = new Subject();
 
+      mepAuthenticate = TestBed.inject(MepAuthenticateFacade);
+
       toastService = TestBed.inject(MepToastService);
       spyOn(toastService, 'success');
       spyOn(toastService, 'error');
@@ -598,6 +600,13 @@ describe('OrderItemsComponent', () => {
       spyOn(ordersFacade, 'saveOrder');
       spyOn(ordersFacade, 'orderSelected');
 
+      const sessionToken = {
+        uuid: 'uuid-test',
+        name: 'name-test',
+        email: 'email-test'
+      } as SessionToken
+
+      mepAuthenticate.sessionToken$ = of(sessionToken);
       ordersFacade.isSyncOrderSuccess$ = isSyncOrderSuccessSubject.asObservable();
       ordersFacade.isSyncOrderFailure$ = isSyncOrderFailureSubject.asObservable();
 

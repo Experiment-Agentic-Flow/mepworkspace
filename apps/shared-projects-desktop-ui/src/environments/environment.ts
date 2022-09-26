@@ -28,7 +28,6 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/construction-xchange',
   procurementOrderURI: 'https://dev-services.trimbleplatform.ninja/procurementorder',
   //procurementOrderURI: 'http://localhost:52104/procurementorder',
-  contractorIntegrationURI: 'https://dev-topaz.mepdevelopment.net/contractor-integration',
   productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
