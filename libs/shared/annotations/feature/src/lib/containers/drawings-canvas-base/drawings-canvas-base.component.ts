@@ -170,6 +170,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
+  @Input() isAnnotationPropertiesVisible: boolean = true;
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
