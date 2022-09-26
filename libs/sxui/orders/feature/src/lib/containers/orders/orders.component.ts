@@ -1,6 +1,6 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of,  Subject } from 'rxjs';
 import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -22,6 +22,7 @@ import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
 import { OrderTemplateService } from '../../services/order-template.service';
+import { OrderDetailsComponent } from '../../components/order-details/order-details.component';
 
 @Component({
   selector: 'mep-orders',
@@ -31,7 +32,8 @@ import { OrderTemplateService } from '../../services/order-template.service';
 export class OrdersComponent implements OnInit, CanComponentDeactivate {
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
   @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
-
+  @ViewChild(OrderDetailsComponent) orderDetailsComponent: OrderDetailsComponent;
+  
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
   private order: OrderViewModel;
@@ -47,11 +49,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   sendOrderButtonDisabledStatus$: Observable<any>;
-  isEmailToSupplierChecked$ = new BehaviorSubject<boolean>(false);
-  isOrderDetailsInvalid$ = new BehaviorSubject<boolean>(false);
+  isOrderEmailToSupplier$ = new BehaviorSubject<boolean>(false);
+  isOrderDetailsInvalid$ = new BehaviorSubject<boolean>(true);
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
   saveOrder$ = new Subject<void>();
-
+  sendOrder$ = new Subject<void>();
+  
   constructor(
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
@@ -99,6 +102,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.order = cloneDeep(order);
         this.isBusy = false;
         this.hasUnsavedChanges$.next(false);
+        this.isOrderEmailToSupplier$.next(this.order.isEmailToSupplier);
         this.checkOrderStatus(order);
       });
 
@@ -106,34 +110,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       map((lines) => lines.some((line) => line.quantity === 0))
     );
 
-    this.saveOrder$
-      .pipe(
-        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
-        switchMap((_) => {
-          return hasZeroQuantityLines$.pipe(take(1));
-        }),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((hasZeroQuantityLines) => {
-        if (hasZeroQuantityLines && this.order.status !== OrderStatusEnum.Draft) {
-          this.showZeroQuantityItemsErrorDialog();
-        } else {
-          this.saveOrder();
-        }
-      });
-
-    this.sendOrderButtonDisabledStatus$ = combineLatest([
-      this.isEmailToSupplierChecked$,
-      this.isOrderDetailsInvalid$,
-      hasZeroQuantityLines$,
-    ]).pipe(
-      takeUntil(this.unsubscribe$),
-      map(([isEmailToSupplierChecked, hasOrderDetailsErrors, hasZeroQuantityLines]) =>
-        this.calculateSendOrderButtonStatus(isEmailToSupplierChecked, hasOrderDetailsErrors, hasZeroQuantityLines)
-      )
-    );
-
+    this.setupSaveOrderStream(hasZeroQuantityLines$);
+    this.setupSendOrderStream(hasZeroQuantityLines$);
+    this.setupSendButtonDisabledStream();
+      
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupBreadCrumbs();
       this.setupToolbar();
@@ -178,7 +158,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onOrderEmailToSupplierCheckChanged(event) {
-    this.isEmailToSupplierChecked$.next(event);
+    this.isOrderEmailToSupplier$.next(event);
   }
 
   onOrderDetailsValidationChanged(e: { isFormValid: boolean }) {
@@ -186,21 +166,15 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   calculateSendOrderButtonStatus(
-    isEmailToSupplierChecked: boolean,
-    hasOrderDetailsErrors: boolean,
-    hasZeroQuantityLines: boolean
+    isEmailToSupplier: boolean,
+    isDigitalOrder
   ) {
-    if (!isEmailToSupplierChecked) {
+    if (!isEmailToSupplier && !isDigitalOrder) {
       return {
         isDisabled: true,
         tooltipText: this.translocoService.translate(
           'orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier'
         ),
-      };
-    } else if (hasOrderDetailsErrors || hasZeroQuantityLines) {
-      return {
-        isDisabled: true,
-        tooltipText: this.translocoService.translate('orders.sendOrder.disabledButtonTooltipNeedValidOrderDetails'),
       };
     } else {
       return {
@@ -273,7 +247,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         disableItem$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.isDisabled)),
         tooltipText$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
-          this.sendOrder();
+          this.orderDetailsComponent.submit();
+          this.sendOrder$.next()
         },
       },
     ] as MEPToolbarItem[];
@@ -396,6 +371,58 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isBusy = false;
       this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
     });
+  }
+
+  private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>)
+  {
+    this.saveOrder$
+      .pipe(
+        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
+        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+        switchMap((_) => {
+          return hasZeroQuantityLines$.pipe(take(1));
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((hasZeroQuantityLines) => {
+        if (hasZeroQuantityLines && this.order.status !== OrderStatusEnum.Draft) {
+          this.showZeroQuantityItemsErrorDialog();
+        } else {
+          this.saveOrder();
+        }
+      });
+  }
+
+  private setupSendOrderStream(hasZeroQuantityLines$: Observable<boolean>)
+  {
+    this.sendOrder$
+    .pipe(
+      withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
+      filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+      switchMap((_) => {
+        return hasZeroQuantityLines$.pipe(take(1));
+      }),
+      takeUntil(this.unsubscribe$)
+    )
+    .subscribe((hasZeroQuantityLines) => {
+      if (hasZeroQuantityLines) {
+        this.showZeroQuantityItemsErrorDialog();
+      } else {
+        this.sendOrder();
+      }
+    });
+  }
+
+  private setupSendButtonDisabledStream() {
+    this.sendOrderButtonDisabledStatus$ = combineLatest([
+      this.ordersFacade.order$.pipe(map(order => order?.isDigital)),
+      this.isOrderEmailToSupplier$,
+    ]).pipe(
+      takeUntil(this.unsubscribe$),
+      map(([isEmailToSupplier, isDigitalOrder]) =>
+        this.calculateSendOrderButtonStatus(isEmailToSupplier, isDigitalOrder)
+      )
+    );
   }
 
   private checkOrderStatus(order: OrderViewModel) {
