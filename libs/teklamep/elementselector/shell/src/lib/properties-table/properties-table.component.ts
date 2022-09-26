@@ -396,12 +396,12 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         this.filterUnselectedColumns();
         this.filterSelectedColumns();
         this.makeSoftSelection();
-      }else{
-        if (this.selectedItems.length === Object.keys(this.selectableProperties).length)
-        {
+      } else {
+        this.selectedItemStore.dispatch(fromESActions.foundTrimbleId({ trimbleId: util.emptyString }));
+        if (this.selectedItems.length === Object.keys(this.selectableProperties).length) {
           this.selectedItemStore.dispatch(
             fromESActions.foundTrimbleId({
-              trimbleId: this.findTrimbleIdBasedOnProperties(this.selectedItems),
+              trimbleId: this.findTrimbleIdForUnspecifiedPls(),
             })
           );
         }
@@ -640,15 +640,14 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     return this.editcomponentId && this.editcomponentId === validTrimbleId ? util.emptyString : validTrimbleId;
   }
 
-
-     /**
-   * Finds trimble id based on properties
-   * @returns trimble id based on properties
+  /**
+   * Finds trimble id based on type
+   * @returns trimble id based on type
    */
-     private findTrimbleIdBasedOnType(): string {
-      //to_do
-      return '';
-    }
+  private findTrimbleIdForUnspecifiedPls(): string {
+    const foundComponent = this.dataLists[0];
+    return this.contentService.getJsonProperty(foundComponent, this.componentId, EType.String);
+  }
   /**
    * Check if the dataList is valid for finding the trimble id based on properties
    *
