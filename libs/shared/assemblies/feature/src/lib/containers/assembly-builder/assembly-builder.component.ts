@@ -45,7 +45,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
 
   add3dViewer() {
     if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
-      return this.viewerParent.nativeElement.appendChild(this.viewer);;
+      return this.viewerParent.nativeElement.appendChild(this.viewer);
     }
   }
 
@@ -59,18 +59,18 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.assetManager.addedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
       const assemblyItem: AssemblyItem = {
         id: item.id,
-        topazId: item.topazId,
+        topazId: item.id,
         quantity: 1,
-        base: 'Count'
+        base: 'Count',
       };
       //TODO: remove when individual items in the assembly will be gathered from topaz, HON-16439
       const topazItem: TopazItem = {
-        id: item.topazId,
-        itemDescription: item.name,
-        size: item.metadata.get('size')?.toString(),
-        price: Number(item.metadata.get('price')),
-        labor: Number(item.metadata.get('labor')),
-        priceLaborUnit: Number(item.metadata.get('priceLaborUnit')),
+        id: item.id,
+        itemDescription: item.assemblyItemData.description,
+        size: item.assemblyItemData.size,
+        price: 0,
+        labor: 0,
+        priceLaborUnit: 0,
       };
       this.assembliesFacade.addAssemblyItem(assemblyItem);
       //TODO: remove when individual items in the assembly will be gathered from topaz, HON-16439

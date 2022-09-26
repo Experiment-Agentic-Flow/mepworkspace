@@ -144,18 +144,20 @@ export class AssembliesEffects {
   addAssemblyItemIn3D$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.addAssemblyItemIn3D),
-      switchMap((action) => {
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+      switchMap(([action, sessionToken]) => {
         const metadata = new Map(Object.keys(action.item).map((k) => [k, action.item[k].toString()]));
         return this.assetManagerService
           .addItem(
             {
-              id: action.item.id,
-              binaryUrl: '',
-              name: action.item.itemDescription,
-              owner: '',
-              creationDate: new Date().toString(),
+              sourceId: action.item.id,
+              description: action.item.itemDescription,
+              size: action.item.size,
+              base: 'Cnt',
+              measureType: 'Length',
+              quantity: 1,
             },
-            metadata as Map<string, string>
+            sessionToken.accessToken
           )
           .pipe(
             map(() => {
