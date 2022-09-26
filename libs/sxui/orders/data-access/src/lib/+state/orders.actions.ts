@@ -22,7 +22,7 @@ export const syncOrder = createAction(
   props<{ syncOrderRequest: SyncOrderRequest }>()
 );
 
-export const syncOrderSuccess = createAction('[Orders] Sync Order Success',  props<{ orderId: string }>());
+export const syncOrderSuccess = createAction('[Orders] Sync Order Success');
 
 export const syncOrderFailure = createAction('[Orders] Sync Order Failure');
 

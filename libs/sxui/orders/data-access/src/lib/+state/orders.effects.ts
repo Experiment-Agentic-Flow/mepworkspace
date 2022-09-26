@@ -32,7 +32,7 @@ export class OrdersEffects {
       switchMap((action) => {
         return this.orderService.syncOrder(action.syncOrderRequest).pipe(
           map((orderId) => {
-            return OrdersActions.syncOrderSuccess({ orderId: orderId });
+            return OrdersActions.syncOrderSuccess();
           }),
           catchError(() => {
             return of(OrdersActions.syncOrderFailure());

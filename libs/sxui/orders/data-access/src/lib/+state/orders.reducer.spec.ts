@@ -91,20 +91,28 @@ describe('Orders Reducer', () => {
   });
 
   describe('Sync Order', () => {
-    it('should clear orderId when sync order', () => {
+    it('should clear all when sync order', () => {
       const action = OrdersActions.syncOrder({ syncOrderRequest: <SyncOrderRequest>{} });
-
-      const result = reducer({ orderId: '1' } as OrdersState, action);
-
-      expect(result.orderId).toEqual('');
-    });
-
-    it('should assign orderId when sync order got success', () => {
-      const action = OrdersActions.syncOrderSuccess({ orderId: '1' });
 
       const result = reducer(initialState, action);
 
-      expect(result.orderId).toEqual('1');
+      expect(result.order).toEqual(undefined);
+      expect(result.orderIds).toEqual([]);
+      expect(result.orderLines).toEqual([]);
+      expect(result.orders).toEqual([]);
+      expect(result.ordersBreadcrumbs).toEqual([]);
+    });
+
+    it('should not assign nothing when sync order got success', () => {
+      const action = OrdersActions.syncOrderSuccess();
+
+      const result = reducer(initialState, action);
+
+      expect(result.order).toEqual(undefined);
+      expect(result.orderIds).toEqual([]);
+      expect(result.orderLines).toEqual([]);
+      expect(result.orders).toEqual([]);
+      expect(result.ordersBreadcrumbs).toEqual([]);
     });
   });
 

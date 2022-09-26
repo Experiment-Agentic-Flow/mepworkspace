@@ -316,7 +316,7 @@ describe('OrdersEffects', () => {
         })
       );
 
-      expect(emits[0]).toEqual(OrdersActions.syncOrderSuccess({ orderId: '1' }));
+      expect(emits[0]).toEqual(OrdersActions.syncOrderSuccess());
       expect(orderService.syncOrder).toHaveBeenCalledWith(mockSyncOrderRequest);
     });
 

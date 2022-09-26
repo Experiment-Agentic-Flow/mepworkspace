@@ -71,7 +71,6 @@ describe('Orders Selectors', () => {
   beforeEach(() => {
     storeState = {
       orders: {
-        orderId: '',
         orderIds: [],
         order: undefined,
         orders: [],

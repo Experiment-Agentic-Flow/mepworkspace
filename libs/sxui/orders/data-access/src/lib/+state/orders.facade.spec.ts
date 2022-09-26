@@ -407,9 +407,9 @@ describe('OrdersFacade', () => {
       const emits = [];
       subject.isSyncOrderSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(OrdersActions.syncOrderSuccess({ orderId: '1' }));
+      actions$.next(OrdersActions.syncOrderSuccess());
 
-      expect(emits[0]).toEqual(OrdersActions.syncOrderSuccess({ orderId: '1' }));
+      expect(emits[0]).toEqual(OrdersActions.syncOrderSuccess());
     });
   });
 

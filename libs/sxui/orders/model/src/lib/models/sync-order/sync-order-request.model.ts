@@ -1,5 +1,3 @@
-import { DateTime } from '@grapecity/wijmo';
-import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { OrderLineViewModel } from "../order-line-view.model";
 import { OrderViewModel } from "../order-view.model";
 import { Billing } from "./billing.model";
@@ -27,7 +25,7 @@ export class SyncOrderRequest {
   delivery: Delivery;
   items: PurchaseOrderItem[];
 
-  public createOrderRequest(order: OrderViewModel, orderLines: OrderLineViewModel[], mepAuthenticateFacade: MepAuthenticateFacade){
+  public createOrderRequest(order: OrderViewModel, orderLines: OrderLineViewModel[], sessionToken: any){
     const erpOrder: SyncOrderRequest = new SyncOrderRequest();
 
     // Base Fields
@@ -43,15 +41,10 @@ export class SyncOrderRequest {
 
     // Created By Fields
     erpOrder.createdBy = new CreatedBy();
-    mepAuthenticateFacade.userId$.subscribe((userId)=> {
-      erpOrder.createdBy.userId = userId;
-    });
-    mepAuthenticateFacade.userName$.subscribe((userName)=> {
-      erpOrder.createdBy.name = userName;
-    });
-    mepAuthenticateFacade.userEmail$.subscribe((userEmail)=> {
-      erpOrder.createdBy.email = userEmail;
-    });
+
+    erpOrder.createdBy.userId = sessionToken.uuid;
+    erpOrder.createdBy.name = sessionToken.name;
+    erpOrder.createdBy.email = sessionToken.email;
 
     // Project Fields
     erpOrder.project = new Project();
