@@ -10,6 +10,7 @@ import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
 import { category, ContentService, EType, Property } from '@hcworkspace/teklamep/shared/content-service';
 import { map, switchMap } from 'rxjs/operators';
+import { Dimension } from 'libs/teklamep/shared/content-service/src/lib/dimension';
 
 @Injectable()
 export class UtilsService {
@@ -22,6 +23,9 @@ export class UtilsService {
   ]);
 
   readonly unspecifiedPLS = 'unspecified';
+
+  unspecifiedPlsConnectionTypes: Record<string, string> = {};
+  unspecifiedPlsCategoryData: Record<string, string>[] = [];
   constructor(private readonly contentService: ContentService) {}
 
   /**
@@ -49,11 +53,13 @@ export class UtilsService {
     if (productLine.toLowerCase().includes(this.unspecifiedPLS)) {
       return forkJoin([
         this.contentService.getCollectionList(fitting, discipline, shape, productLine),
-        this.contentService.getDimensionsForUnspecifiedPLs(category),
+        this.contentService.getDimensionsForUnspecifiedPLs(fitting),
       ]).pipe(
-        map(([componentsData, openingsData]) => {
+        map(([componentsData, dimensions]) => {
+          this.unspecifiedPlsConnectionTypes = dimensions.connectionTypes;
+          this.unspecifiedPlsCategoryData = dimensions.categoryData;
           components = componentsData;
-          this.addSelectableItemsForUnspecifiedPLS(selectableItems, componentsData, openingsData, properties);
+          this.addSelectableItemsForUnspecifiedPLS(selectableItems, dimensions, properties);
           return { selectableItems, components };
         })
       );
@@ -77,6 +83,13 @@ export class UtilsService {
         return { selectableItems, components };
       })
     );
+  }
+
+  getUnspecifiedPlsConnectionTypes() {
+    return { ...this.unspecifiedPlsConnectionTypes };
+  }
+  getUnspecifiedPlsCategoryData() {
+    return this.unspecifiedPlsCategoryData;
   }
 
   /**
@@ -170,7 +183,11 @@ export class UtilsService {
     return noOfSelectableProperties;
   }
 
-  //
+  /**
+   * Create a SelectableItem object from a string value
+   * @param valueToAdd
+   * @returns
+   */
   private transformToSelectableItem(valueToAdd: string): SelectableItem {
     return {
       displayValue: valueToAdd,
@@ -181,29 +198,34 @@ export class UtilsService {
     };
   }
 
+  /**
+   * Add the selectable items based on the dimension object recieved
+   * @param selectableItems
+   * @param dimensions
+   * @param properties
+   */
   private addSelectableItemsForUnspecifiedPLS(
     selectableItems: SelectableProperties,
-    components: any[],
-    openings: Record<string, string[]>,
+    dimensions: Dimension,
     properties: Property[]
   ) {
-    // fill type property from Topaz for Unspecified pls
-    let typeProperty = properties.find((property) => property.propertyName == 'type');
-    components.forEach((component: any) => {
-      this.populateSelectableItems(selectableItems, typeProperty, component);
+    let typeProperty = properties.find((property) => property.propertyName === 'type');
+    if (!selectableItems[typeProperty.propertyName]) {
+      selectableItems[typeProperty.propertyName] = new Array<SelectableItem>();
+    }
+    const listOfTypes = dimensions.categoryData.map((item) => item['type']);
+    listOfTypes.forEach((type) => {
+      selectableItems[typeProperty.propertyName].addSelectableItem(this.transformToSelectableItem(type));
     });
 
-    (Object.keys(openings) as Array<string>).forEach((opening) => {
-      let openingProperty = properties.find((property) => property.propertyName == opening);
+    (Object.keys(dimensions.openings) as Array<string>).forEach((opening) => {
+      let openingProperty = properties.find((property) => property.propertyName === opening);
       if (!selectableItems[openingProperty.propertyName]) {
         selectableItems[openingProperty.propertyName] = new Array<SelectableItem>();
       }
 
-      openings[opening].forEach((openingValue) => {
-        selectableItems[openingProperty.propertyName].addSelectableItem(
-          // should use populatePropertySet or not ?
-          this.transformToSelectableItem(openingValue)
-        );
+      dimensions.openings[opening].forEach((openingValue) => {
+        selectableItems[openingProperty.propertyName].addSelectableItem(this.transformToSelectableItem(openingValue));
       });
     });
 
