@@ -1,5 +1,4 @@
 {
-  "root": "apps/ctui",
   "sourceRoot": "apps/ctui/src",
   "projectType": "application",
   "prefix": "mep",
@@ -132,7 +131,7 @@
           "vendorChunk": false,
           "buildOptimizer": true
         },
-        "prod-eu": {
+        "prod": {
           "budgets": [
             {
               "type": "anyComponentStyle",
@@ -142,28 +141,7 @@
           "fileReplacements": [
             {
               "replace": "apps/ctui/src/environments/environment.ts",
-              "with": "apps/ctui/src/environments/environment.prod-eu.ts"
-            }
-          ],
-          "optimization": false,
-          "outputHashing": "all",
-          "sourceMap": false,
-          "namedChunks": false,
-          "extractLicenses": true,
-          "vendorChunk": false,
-          "buildOptimizer": true
-        },
-        "prod-na": {
-          "budgets": [
-            {
-              "type": "anyComponentStyle",
-              "maximumWarning": "6kb"
-            }
-          ],
-          "fileReplacements": [
-            {
-              "replace": "apps/ctui/src/environments/environment.ts",
-              "with": "apps/ctui/src/environments/environment.prod-na.ts"
+              "with": "apps/ctui/src/environments/environment.prod.ts"
             }
           ],
           "optimization": false,
@@ -190,11 +168,8 @@
         "stg": {
           "browserTarget": "ctui:build:stg"
         },
-        "prod-eu": {
-          "browserTarget": "ctui:build:prod-eu"
-        },
-        "prod-na": {
-          "browserTarget": "ctui:build:prod-na"
+        "prod": {
+          "browserTarget": "ctui:build:prod"
         }
       }
     },

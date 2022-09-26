@@ -1,0 +1,10 @@
+[
+  {
+    // Scenario : Cancel Merge for unlinked manual count - group 1
+    "totalCount": "2 of 2"
+  },
+  {
+    // Scenario : Cancel Merge for unlinked manual count - group 2
+    "totalCount": "3 of 3"
+  }
+]

@@ -17,7 +17,7 @@
 */
 
 import { Injectable } from '@angular/core';
-import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { BsModalRef } from 'ngx-bootstrap/modal';
 import { ModalSize } from '../../../src/app/services/modal.service';
 
 @Injectable({
@@ -29,7 +29,10 @@ export class MockModalService {
   constructor() { }
 
   public show(content: any, size: ModalSize, ignoreBackdropClick: boolean = false): BsModalRef {
-    return {} as BsModalRef;
+    const result = new BsModalRef();
+    result.content = new content();
+    this.modals.push(result);
+    return result;
   }
 
   public hide(bsModalRef: BsModalRef): void {

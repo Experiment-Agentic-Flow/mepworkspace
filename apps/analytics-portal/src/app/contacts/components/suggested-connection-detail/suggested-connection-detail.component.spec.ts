@@ -1,5 +1,6 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { ContactViewModel } from '../../../../../src/app/models/contact-view-model';
@@ -18,7 +19,7 @@ describe('SuggestedConnectionDetailComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ SuggestedConnectionDetailComponent ],
       providers: [ {provide: ContactService, useClass: MockContactService}, { provide: StateService, useClass:  MockStateService } ],
-      imports: [HttpClientModule, RouterTestingModule]
+      imports: [HttpClientModule, RouterTestingModule, ReactiveFormsModule]
     });
   });
 

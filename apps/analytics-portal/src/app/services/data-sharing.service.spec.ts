@@ -51,17 +51,17 @@ describe('DataSharingService', () => {
   it('should set the data sharing preference, hide the modal, and call the navigate method when accept submitted', () => {
     let testNavVar = null;
     const testNav = () => testNavVar = 'test';
-    service.modalRef = new BsModalRef();
-    service.modalRef.content = {
-      acceptedResponse: new EventEmitter(),
-      rejectedResponse: new EventEmitter(),
-      acceptSubmitted: new EventEmitter(),
-      rejectSubmitted: new EventEmitter(),
-      errorResponse: new EventEmitter(),
-      closeEvent: new EventEmitter()
-    };
+    // service.modalRef = new BsModalRef();
+    // service.modalRef.content = {
+    //   acceptedResponse: new EventEmitter(),
+    //   rejectedResponse: new EventEmitter(),
+    //   acceptSubmitted: new EventEmitter(),
+    //   rejectSubmitted: new EventEmitter(),
+    //   errorResponse: new EventEmitter(),
+    //   closeEvent: new EventEmitter()
+    // };
 
-    const hideSpy = spyOn(service.modalRef, 'hide');
+    const hideSpy = spyOn(service.modalService, 'hide');
     const dataSharingPrefSpy = spyOn(service.stateService, 'setDataSharingAccepted');
 
     service.dataSharingSubmitted(true, testNav);
@@ -74,17 +74,17 @@ describe('DataSharingService', () => {
   it('should set the data sharing preference, hide the modal, and call the navigate method when accept submitted', () => {
     let testNavVar = null;
     const testNav = () => testNavVar = 'test';
-    service.modalRef = new BsModalRef();
-    service.modalRef.content = {
-      acceptedResponse: new EventEmitter(),
-      rejectedResponse: new EventEmitter(),
-      acceptSubmitted: new EventEmitter(),
-      rejectSubmitted: new EventEmitter(),
-      errorResponse: new EventEmitter(),
-      closeEvent: new EventEmitter()
-    };
+    // service.modalRef = new BsModalRef();
+    // service.modalRef.content = {
+    //   acceptedResponse: new EventEmitter(),
+    //   rejectedResponse: new EventEmitter(),
+    //   acceptSubmitted: new EventEmitter(),
+    //   rejectSubmitted: new EventEmitter(),
+    //   errorResponse: new EventEmitter(),
+    //   closeEvent: new EventEmitter()
+    // };
 
-    const hideSpy = spyOn(service.modalRef, 'hide');
+    const hideSpy = spyOn(service.modalService, 'hide');
     const dataSharingPrefSpy = spyOn(service.stateService, 'setDataSharingAccepted');
 
     service.dataSharingSubmitted(false, testNav);
@@ -96,17 +96,17 @@ describe('DataSharingService', () => {
 
   it('should set the data sharing preference, hide the modal, and call the navigate method when reject submitted', () => {
 
-    service.modalRef = new BsModalRef();
-    service.modalRef.content = {
-      acceptedResponse: new EventEmitter(),
-      rejectedResponse: new EventEmitter(),
-      acceptSubmitted: new EventEmitter(),
-      rejectSubmitted: new EventEmitter(),
-      errorResponse: new EventEmitter(),
-      closeEvent: new EventEmitter()
-    };
+    // service.modalRef = new BsModalRef();
+    // service.modalRef.content = {
+    //   acceptedResponse: new EventEmitter(),
+    //   rejectedResponse: new EventEmitter(),
+    //   acceptSubmitted: new EventEmitter(),
+    //   rejectSubmitted: new EventEmitter(),
+    //   errorResponse: new EventEmitter(),
+    //   closeEvent: new EventEmitter()
+    // };
 
-    const hideSpy = spyOn(service.modalRef, 'hide');
+    const hideSpy = spyOn(service.modalService, 'hide');
     const dataSharingPrefSpy = spyOn(service.stateService, 'setDataSharingAccepted');
 
     service.dataSharingSubmitted(false);
