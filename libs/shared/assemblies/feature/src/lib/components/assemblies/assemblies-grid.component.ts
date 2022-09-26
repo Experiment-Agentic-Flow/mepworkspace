@@ -79,8 +79,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
 
   ngAfterViewInit(): void {
     //https://thewebdev.info/2022/04/13/how-to-fix-viewchild-annotation-returns-undefined-with-angular/
-    this.mepGrids.changes.pipe(take(1)).subscribe((comps: QueryList<MEPGridComponent>) => {
-      this.mepGrid = comps.first;
+    this.mepGrids.changes.pipe(takeUntil(this.unsubscribe$)).subscribe((comps: QueryList<MEPGridComponent>) => {
+      if(comps.first){
+        this.mepGrid = comps.first;
+      }
       if (this.mepGrid.dxGrid) {
         this.mepGrid.dxGrid.selectedRowKeys = [this.selectedAssemblyId];
       }
@@ -105,6 +107,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
       () => {
         const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
         this.deleteRowFromGridDataSource(selectedRowKey);
+        this.selectedRow.next(undefined);
         this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'));
         this.isSpinnerVisible = false;
       },

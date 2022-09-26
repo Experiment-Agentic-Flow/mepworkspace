@@ -1,3 +1,4 @@
+import { OrderLineModel } from './order-line-model';
 import { PriceOrigin } from './price-origin.enum';
 
 export interface BomLineModel {
@@ -14,4 +15,5 @@ export interface BomLineModel {
   priceQuantity: number;
   requiredQuantity: number;
   lastUpdatedDate: Date;
+  orders: OrderLineModel[];
 }
