@@ -24,7 +24,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
   private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
-  private assemblyItemViews: AssemblyItemView[];
+  private assemblyItemViews: AssemblyItemView[] = [];
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
@@ -38,6 +38,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([assemblyItems, topazItems]) => {
+        if (topazItems.length === 0) {
+          return;
+        }
         const items = assemblyItems.map((item) => ({
           ...(topazItems?.find((i) => i.id === item.topazId) ?? {}),
           ...item,
