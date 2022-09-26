@@ -1,23 +1,17 @@
 <div
   [ngClass]="isSelected ? 'table-row-selected' : 'table-row'"
-  *transloco="let tl; read: 'labeqdbs'"
+  *transloco="let tl;"
   tabindex="-1"
   (click)="onClick($event)"
 >
-  <div
-    class="row align-items-center w-100"
-    style="height: 56px; font-size: 14px;"
-  >
-    <div
-      class="col-8"
-      [ngClass]="isDisabled ? 'disabledExistingRows' : 'enabledExistingDiv'"
-    >
+  <div class="row align-items-center w-100">
+    <div class="col-8">
       <div style="width:90%">
         <text-input
           #textInput
           [id]="'database-name-' + id"
           [textInput]="nameLogic"
-          placeHolder="{{ tl('namePlaceHolder') }}"
+          placeHolder="{{ tl('name') }}"
           [maxLength]="nameMaxLength"
           [isCssMedium]="true"
           [backgroundColor]="getColor"
