@@ -15,6 +15,12 @@ import { BehaviorSubject, of } from 'rxjs';
 import { ProjectsGridConfig } from 'libs/shared/projects/feature/src/lib/components/projects-grid/configuration/projects-grid.config';
 
 describe('ProjectsComponent', () => {
+  const projectsGridStub = <any>{
+    toolbarItemDisabled$: of(),
+    createProject: () => {},
+    editProject: () => {}
+  }
+
   beforeEach(async () => {
     const routerStub: Router = <any>{
       navigateByUrl() {},
@@ -44,10 +50,6 @@ describe('ProjectsComponent', () => {
       getProject() {},
     };
 
-    const projectsGridStub = <any>{
-      toolbarItemDisabled$: of()
-    }
-
     await TestBed.configureTestingModule({
       declarations: [
         ProjectsComponent,
@@ -68,9 +70,6 @@ describe('ProjectsComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(ProjectsComponent);
     const component = fixture.componentInstance;
-    const projectsGridStub = <any>{
-      toolbarItemDisabled$: of()
-    }
     component.projectsGrid = projectsGridStub;
     fixture.detectChanges();
 
@@ -101,9 +100,6 @@ describe('ProjectsComponent', () => {
     it('should call onEditClick when edit button clicked', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
-      const projectsGridStub = <any>{
-        editProject: () => {},
-      };
       component.projectsGrid = projectsGridStub;
 
       const editSpy = spyOn(projectsGridStub, 'editProject');
@@ -149,9 +145,6 @@ describe('ProjectsComponent', () => {
     it('should call create when create project is clicked', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
-      const projectsGridStub = <any>{
-        createProject: () => {},
-      };
       component.projectsGrid = projectsGridStub;
 
       const createSpy = spyOn(projectsGridStub, 'createProject');
