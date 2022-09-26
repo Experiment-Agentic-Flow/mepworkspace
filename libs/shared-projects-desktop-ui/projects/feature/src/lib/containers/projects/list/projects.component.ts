@@ -50,11 +50,24 @@ export class ProjectsComponent implements OnInit {
     this.projectsFacade.clearSelectedProjectUsers();
   }
 
+  onSelectProject(e){
+    console.log(e);
+    this.projectsFacade.selectProject(e.id);
+  }
+
   onEditClick(event) {
+    console.log(event);
     this.projectsFacade.getProject(event);
   }
 
+  onProjectSelected(event) {
+    console.log(event);
+  }
+
   selectProject(e) {
+    //this.projectsFacade.getProject(e);
+    console.log(e);
+    console.log(e.data);
     this.projectsFacade.selectProject(e.data.id);
     this.projectsGrid.selectedProject = e;
   }
@@ -70,6 +83,7 @@ export class ProjectsComponent implements OnInit {
         id: 'editToolbarButton',
         disableItem$: this.toolbarItemDisabled$,
         itemClicked: (e) => {
+          console.log(e);
           this.projectsGrid.editProject();
         },
         tooltipText$: this.editTooltipText$,
@@ -80,6 +94,7 @@ export class ProjectsComponent implements OnInit {
         disableItem$: this.toolbarItemDisabled$,
         text: this.translocoService.translate('procurementProjects.selectProject'),
         itemClicked: (e) => {
+          console.log(e);
           this.selectProject(e);
         },
         tooltipText$: this.selectTooltipText$
