@@ -41,9 +41,8 @@ Scenario: Deleting the variable that is used by the formula definition should pu
   * added a variable with the following details
     | Variable Name | Unit | Minimum | Initial | Maximum |
     | Height        | cm | 1       | 2       | 3       |
-  * the following formula information were entered in the formula card
-    | Unit | Variable Name |
-    | m    | Height        |
+  * "m" is selected as the formula unit
+  * the newly added variable is used in the formula definition
   When the cost library admin deletes the variable
   Then that variable has to be dropped from the variables card
   And "Error at Line 1:The name 'Deleted_Length' does not exist." error should appear below the formula definition text input
