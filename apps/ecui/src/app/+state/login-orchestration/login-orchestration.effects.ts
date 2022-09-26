@@ -8,7 +8,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared-user-settings-data-access';
 import * as OrchestrationActions from '../orchestration.actions';
 import { ROUTE_PATHS } from '../../app.constants';
 

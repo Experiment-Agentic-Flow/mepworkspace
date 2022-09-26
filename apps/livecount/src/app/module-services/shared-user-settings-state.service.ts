@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { StateService } from '@hcworkspace/shared/estimating/user-settings/feature';
+import { StateService } from '@hcworkspace/shared-estimating-canvas-user-settings-feature';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -8,7 +8,8 @@ import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
-import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';
+import { KeyboardShortcuts } from '@hcworkspace/shared-estimating-canvas-user-settings-model';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared-user-settings-data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -27,16 +28,20 @@ export class SharedUserSettingsStateService extends StateService {
   enableKeyboardShortcutsFeature$: Observable<boolean>;
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   enableSelectionOutlineFeature$: Observable<boolean>;
+  userSettings$ : Observable<any>;
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
     private licenseFacade: LicenseFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private sharedUserSettingsDataAccessStateService: SharedUserSettingsDataAccessStateService
+    private sharedUserSettingsDataAccessStateService: SharedUserSettingsDataAccessStateService,
+    private sharedUserSettingsFacade: SharedUserSettingsFacade
   ) {
     super();
     const environmentFeatures = environment.features;
 
+    this.userSettings$ = this.sharedUserSettingsFacade.userSettings$;
+    
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
     this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(
@@ -85,5 +90,9 @@ export class SharedUserSettingsStateService extends StateService {
 
   public setDefaultMeasurementUnits(measurementUnits: MeasurementUnits) {
     this.applicationSettingsFacade.setDefaultMeasurementUnits(measurementUnits);
+  }
+
+  public saveUserSettings(settings){
+    this.sharedUserSettingsFacade.saveUserSettings(settings);
   }
 }

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { UserData } from '@hcworkspace/data-models/estimate-models';
-import { UserAppData } from '@hcworkspace/shared/estimating/user-settings/model';
+import { UserAppData } from '@hcworkspace/shared-estimating-canvas-user-settings-model';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';

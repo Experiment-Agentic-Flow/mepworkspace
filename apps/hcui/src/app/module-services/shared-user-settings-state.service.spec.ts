@@ -6,7 +6,7 @@ import { hot } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared-estimating-canvas-user-settings-model';
 
 describe('SharedUserSettingsStateService', () => {
   const licenseFacadeStub = <any>{
