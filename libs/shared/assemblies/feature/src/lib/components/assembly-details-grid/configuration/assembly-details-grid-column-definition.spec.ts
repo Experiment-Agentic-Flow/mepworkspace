@@ -3,11 +3,11 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
 
 describe('AssemblyDetailsGridColumnDefinition', () => {
-  beforeEach(async () => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [AssemblyDetailsGridColumnDefinition]
-    }).compileComponents();
+    });
   });
 
   describe('configure assemblies details grid columns', () => {
@@ -69,11 +69,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         transloco.translate = () => {
           return <any>'caption';
         };
-
-        const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+        const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
-          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+          expect(columnDefinitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
     })
@@ -81,6 +80,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
 
   describe('validateQuantity', () => {
     it(`should return true for quantity > 0`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'caption';
+      };
       const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
 
       const result = columnDefinitions.validateQuantity({ value: 3 });
@@ -90,6 +93,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
 
     [0, -2].forEach((quantity) => {
       it(`should return false for quantity < 0`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
         const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
 
         const result = columnDefinitions.validateQuantity({ value: quantity });
