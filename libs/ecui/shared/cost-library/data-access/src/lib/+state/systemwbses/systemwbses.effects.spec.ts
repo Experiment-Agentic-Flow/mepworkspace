@@ -8,12 +8,24 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { hot, cold } from '@nrwl/angular/testing';
 
 import { SystemwbsesEffects } from './systemwbses.effects';
-import { 
-  LoadSystemwbses, SystemwbsesLoaded, SystemwbsesLoadError, CreateWbsType, WbsTypesSelected, WbsTypeCreateError, DeleteWbsType, WbsTypeDeleteError, 
-  UpdateWbsType, WbsTypeUpdateError, SelectWbsTypes, WbsTypeUpdated, ImportItems, ItemsImported, ItemsImportError
+import {
+  LoadSystemwbses,
+  SystemwbsesLoaded,
+  SystemwbsesLoadError,
+  CreateWbsType,
+  WbsTypesSelected,
+  WbsTypeCreateError,
+  DeleteWbsType,
+  WbsTypeDeleteError,
+  UpdateWbsType,
+  WbsTypeUpdateError,
+  SelectWbsTypes,
+  WbsTypeUpdated,
+  ImportItems,
+  ItemsImported,
+  ItemsImportError,
 } from './systemwbses.actions';
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -21,6 +33,7 @@ import { WbsTypeService, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsTypeServiceStub } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec";
+import { cold, hot } from 'jasmine-marbles';
 
 describe('systemWbses.effects', () => {
   let actions: Observable<any>;
@@ -42,14 +55,23 @@ describe('systemWbses.effects', () => {
     // }
 
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
+      imports: [
+        HttpClientModule,
+        NxModule.forRoot(),
+        StoreModule.forRoot({}),
+        EffectsModule.forRoot([]),
+        HttpClientTestingModule,
+      ],
       providers: [
         SystemwbsesEffects,
         DataPersistence,
         WbsTypeServiceStub.provide(),
-        { provide: WorkBreakdownStructuresConfig, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } },
-        provideMockActions(() => actions)
-      ]
+        {
+          provide: WorkBreakdownStructuresConfig,
+          useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' },
+        },
+        provideMockActions(() => actions),
+      ],
     });
 
     effects = TestBed.inject(SystemwbsesEffects);
@@ -60,7 +82,7 @@ describe('systemWbses.effects', () => {
     const wbsType = new WbsTypeDto();
     wbsType.parentWorkBreakDownTypeId = '1';
     wbsType.rootWorkBreakDownTypeId = 'xyz';
-    
+
     const wbsType1 = new WbsTypeDto();
     wbsType1.id = '2';
     wbsType1.rootWorkBreakDownTypeId = '2';
@@ -148,16 +170,16 @@ describe('systemWbses.effects', () => {
 
     spyOn(serviceStub, 'importItems').and.returnValue(of(true) as any);
 
-    actions = hot('-a-|', { a: new ImportItems(systemWbses.id,new FormData()) });
+    actions = hot('-a-|', { a: new ImportItems(systemWbses.id, new FormData()) });
     expect(effects.importItems$).toBeObservable(hot('-a-|', { a: new ItemsImported(true) }));
-  })
+  });
 
   it('should emit an error action when there has been error importing items', () => {
     const serviceStub = TestBed.inject(WbsTypeService);
     const response = cold('#', null, 'error');
     const systemWbses = new WbsTypeDto();
     spyOn(serviceStub, 'importItems').and.returnValue(response as any);
-    actions = hot('-a', { a: new ImportItems(systemWbses.id,new FormData()) });
+    actions = hot('-a', { a: new ImportItems(systemWbses.id, new FormData()) });
     expect(effects.importItems$).toBeObservable(hot('-a', { a: new ItemsImportError('error') }));
   });
 });

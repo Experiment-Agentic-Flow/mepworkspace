@@ -109,5 +109,6 @@
     "ok": "OK"
   },
   "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
-  "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden"
+  "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden",
+  "search": "Suche"
 }
