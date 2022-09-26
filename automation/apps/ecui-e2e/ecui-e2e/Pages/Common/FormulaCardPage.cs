@@ -35,9 +35,9 @@ namespace ecui_e2e.Pages.Common
       _formula.FormulaUnit = GetFormulaUnit();
     }
     public string GetFormulaUnit() => ActionsHelper.ReturnAttributeValue(_formulaUnitComboInputs, _byFormulaUnitComboInputs, "title");
-    public void AddAFormulaDefinition(string name)
+    public void DefineTheFormula(string formulaDefinition)
     {
-      ActionsHelper.SendKeys(_formulaDefinitionInputField, name);
+      ActionsHelper.SendKeys(_formulaDefinitionInputField, formulaDefinition);
       ActionsHelper.HitTabKey();
       Thread.Sleep(1000);
       _formula.FormulaDefinition = GetFormulaDefinition();

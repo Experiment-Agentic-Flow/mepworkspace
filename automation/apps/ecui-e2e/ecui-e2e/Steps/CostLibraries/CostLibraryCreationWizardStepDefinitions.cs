@@ -4,7 +4,8 @@ using ecui_e2e.Pages.CostLibraries;
 using ecui_e2e.Pages.NavigationMenu;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helpers;
+using MEP.automation.core.Helpers;
+
 using System;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -45,7 +46,7 @@ namespace ecui_e2e.Steps.CostLibraries
       }
     }
 
-    [When(@"the user clicks the Create button in the cost library creation wizard")]
+    [When(@"the user clicks the create button in the cost library creation wizard")]
     public void WhenUserClicksTheCreateButtonInTheCostLibraryCreationWizard()
     {
       _scenarioContext["costLibraryName"] = _costLibraryCreationWizardPage.GetCostLibraryName();
