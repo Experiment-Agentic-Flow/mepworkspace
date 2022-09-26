@@ -65,7 +65,7 @@ module.exports = () => {
     logLevel: constants.LOG_INFO,
     autoWatch: true,
     browserNoActivityTimeout: 60000,
-    failOnEmptyTestSuite: false,
+    failOnEmptyTestSuite: true,
     singleRun: false,
     captureTimeout: 120000,
     browserDisconnectTolerance: 1,
