@@ -283,7 +283,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.selectAnnotationsByTakeoffId(takeoffId);
       });
 
-      this.getDefaultUserSettings();
+       this.defaultUserSettings = this.getDefaultUserSettings();
   }
 
   getScalesData() {
@@ -1255,7 +1255,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   //Feed these values in from the settings management epic
   private getDefaultUserSettings() {
-    return this.defaultUserSettings = {
+    return {
       userId: this.userId,
       activeIndustry: 0,
       activeJobid: '',
