@@ -22,11 +22,10 @@ module.exports = () => {
     ],
     client: {
       jasmine: {
-         //seed: '04793',
+        //seed: '04793',
       },
       clearContext: false, // leave Jasmine Spec Runner output visible in browser
     },
-    
 
     junitReporter: {
       outputDir: 'testreports',
@@ -48,7 +47,7 @@ module.exports = () => {
           subdir: 'html',
         },
       },
-      fixWebpackSourcePaths: true,
+
       skipFilesWithNoCoverage: true,
       check: {
         emitWarning: false,
@@ -60,7 +59,7 @@ module.exports = () => {
         },
       },
     },
-    reporters: ['progress', 'junit', 'coverage','jasmine-order'],
+    reporters: ['progress', 'junit', 'coverage', 'jasmine-order'],
     port: 9876,
     colors: true,
     logLevel: constants.LOG_INFO,

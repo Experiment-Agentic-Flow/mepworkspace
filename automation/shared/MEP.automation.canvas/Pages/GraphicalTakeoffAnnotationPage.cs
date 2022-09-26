@@ -19,7 +19,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _autoCountAnnotationButton = By.Id("canvasToolAutoCount");
     private By _verticalLengthCommitButton = By.Id("commitButton");
     private By _byVerticalLengthTextField = By.Id("adderElevationInput");
-    private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input");
+    private By _byVerticalLengthTextFieldEditable = By.CssSelector(".dx-texteditor-input"); 
+    private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
 
     // IWebElement elements
     public IWebElement annotationCanvas => WebDriver.FindElement(_annotationCanvas);
@@ -29,6 +30,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement VerticalLengthCommitButton => WebDriver.FindElement(_verticalLengthCommitButton);
     private IWebElement VerticalLengthTextField => WebDriver.FindElement(_byVerticalLengthTextField);
     private IWebElement VerticalLengthTextFieldEditable => WebDriver.FindElement(_byVerticalLengthTextFieldEditable);
+    private IWebElement ManualCountButton => WebDriver.FindElement(_byCanvasToolManualCount);
 
     // Methods
     public void ClickAnnotationIconDrawToolbar(string annotationType)
@@ -43,6 +45,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
           ActionsHelper.Click(lengthAnnotationButton);
         break;
 
+        case "UnlinkedManualCount":
+          ActionsHelper.Click(ManualCountButton);
+          break;
+
         case "AutoCount":
           ActionsHelper.Click(autoCountAnnotationButton);
         break;
@@ -50,6 +56,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
         default:
           Console.WriteLine("Annotation Type is invalid !!!" + annotationType);
         break;
+
+
       }
     }
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(VerticalLengthCommitButton);
