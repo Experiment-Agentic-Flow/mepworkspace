@@ -7,6 +7,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { DxSelectBoxModule, DxValidatorModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { MepCustomerComponent } from './components/mep-customer/mep-customer.component';
 import { LicenseExpiredComponent } from './components/license-expired/license-expired.component';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @NgModule({
   declarations: [MepCustomerComponent, LicenseExpiredComponent],
@@ -16,11 +17,13 @@ import { LicenseExpiredComponent } from './components/license-expired/license-ex
     NgSelectModule,
     ReactiveFormsModule,
     SharedLegacyUtilsCommonModule,
+    SharedLegacyUiModule,
     DxSelectBoxModule,
     DxValidatorModule,
     DxPopupModule,
     DxButtonModule,
     TranslocoModule,
+
   ],
   exports: [MepCustomerComponent, LicenseExpiredComponent],
 })
