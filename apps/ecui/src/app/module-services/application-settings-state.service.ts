@@ -11,7 +11,6 @@ import { map } from 'rxjs/operators';
 })
 export class ApplicationSettingsStateService extends StateService {
   selectedCustomer$: Observable<Customer>;
-  improveIndustrySelectionEnabled$: Observable<boolean>;
 
   constructor(private customerFacade: CustomerFacade, private licenseFacade: LicenseFacade) {
     super();
