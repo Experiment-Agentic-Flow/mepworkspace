@@ -1,13 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentProvidersStateService } from './content-providers-state.service';
 
 describe('ContentProvidersStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        ContentProvidersStateService,
-      ]
+      providers: [ContentProvidersStateService],
     });
   });
 
