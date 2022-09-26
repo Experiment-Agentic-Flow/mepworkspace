@@ -18,5 +18,7 @@ namespace liveCount_e2e.TestData
     public string userName { get; set; }
     public string workspaceName { get; set; }
     public string workspaceScale { get; set; }
+    public string strokeWidth { get; set; }
+    public string transparency { get; set; }
   }
 }
