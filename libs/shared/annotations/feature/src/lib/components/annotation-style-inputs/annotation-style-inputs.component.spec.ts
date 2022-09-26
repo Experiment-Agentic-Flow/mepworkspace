@@ -93,11 +93,11 @@ describe('AnnotationStyleInputsComponent', () => {
       component.ngOnInit();
 
       expect(component.updateAnnotationStyleForm).toBeDefined();
-      expect(component.pointSize.value).toEqual({ value: 0 });
-      expect(component.pointLabel.value).toEqual({ value: '' });
-      expect(component.linePattern.value).toEqual({ value: 0 });
-      expect(component.strokeWidth.value).toEqual({ value: 0 });
-      expect(component.transparency.value).toEqual({ value: 0 });
+      expect(component.pointSize.value).toEqual(0);
+      expect(component.pointLabel.value).toEqual('');
+      expect(component.linePattern.value).toEqual(0);
+      expect(component.strokeWidth.value).toEqual(0);
+      expect(component.transparency.value).toEqual(0);
     });
 
     it('should populate the input style formGroup with the style of the selected annotation', () => {
