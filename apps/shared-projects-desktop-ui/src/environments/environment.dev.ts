@@ -14,7 +14,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
-  consumerKey: '7110a809-a1e0-438e-84d8-e81ff61bbbe9',
+  consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
   contentPricingSignalrURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects',
