@@ -77,3 +77,7 @@
     }
   }
 }
+
+::ng-deep .dx-loadpanel-wrapper {
+  z-index:999 !important
+}
