@@ -1463,6 +1463,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const contentElement = e.component.content();
     if (e.element.id === this.autoCountSearchResultPopupId || e.element.id === this.autoCountRepeatSearchPopupId) {
       contentElement.style.padding = '0 16px';
+
+      // see: https://supportcenter.devexpress.com/ticket/details/t228438/it-is-not-possible-to-scroll-the-content-inside-dxpopup-drop-down-window-using-mouse-wheel
+      contentElement.onmousewheel = function (e) {
+        // only stop propagation on ng option, otherwise scroll view
+        // would not be scrollable.
+        if (e.target.classList.contains('ng-option')) {
+          e.stopPropagation();
+        }
+      };
     } else if (e.element.id === this.autoCountSearchPatternPopupId) {
       contentElement.style.padding = '0';
       contentElement.parentElement.style.overflow = 'visible';
