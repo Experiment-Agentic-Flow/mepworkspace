@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Assembly } from '@hcworkspace/shared/assemblies/model';
-import { IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
-import AssemblyItemData from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { Subject, from, Observable, of } from 'rxjs';
 
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
@@ -37,7 +36,11 @@ export class AssetManagerService {
   }
 
   addItem(assemblyItemData: AssemblyItemData, accessToken: string): Observable<boolean> {
-    this.assetManager.createLengthTypeItem(assemblyItemData, accessToken);
+    if (assemblyItemData.measureType === 'Count') {
+      this.assetManager.createCountTypeItem(assemblyItemData, accessToken);
+    } else {
+      this.assetManager.createLengthTypeItem(assemblyItemData, accessToken);
+    }
     return of(true);
   }
 

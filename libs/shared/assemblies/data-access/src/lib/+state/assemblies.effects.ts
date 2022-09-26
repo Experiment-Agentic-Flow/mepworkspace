@@ -146,7 +146,6 @@ export class AssembliesEffects {
       ofType(AssembliesActions.addAssemblyItemIn3D),
       withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
       switchMap(([action, sessionToken]) => {
-        const metadata = new Map(Object.keys(action.item).map((k) => [k, action.item[k].toString()]));
         return this.assetManagerService
           .addItem(
             {
@@ -154,7 +153,7 @@ export class AssembliesEffects {
               description: action.item.itemDescription,
               size: action.item.size,
               base: 'Cnt',
-              measureType: 'Length',
+              measureType: 'Length', // get it from topaz
               quantity: 1,
             },
             sessionToken.accessToken
