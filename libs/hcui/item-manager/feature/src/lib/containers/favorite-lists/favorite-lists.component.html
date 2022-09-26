@@ -1,6 +1,6 @@
 <input #importFilePicker id="importFilePicker" type="file" accept=".json" hidden (change)="onFilesSelected($event)" multiple>
 
-<div class="favorite-lists-view-container" fxFlexFill fxLayout="column"  data-dismiss="selected" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
+<div class="favorite-lists-view-container" fxFlexFill fxLayout="column" data-dismiss="selected" [mepSpinner]="!isDataLoaded" mepSpinnerSize="large" mepSpinnerPosition="centre">
   <mep-grid *ngIf="hasFavourites; else showNoItems"
     id="favoriteListsGrid"
     [gridOptions]="gridOptions"
