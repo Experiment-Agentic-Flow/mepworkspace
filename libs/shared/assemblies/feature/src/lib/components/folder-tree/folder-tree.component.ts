@@ -90,9 +90,9 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   }
 
   onCellClick(e) {
-    //if raw is already selected, stop propagation of the event and 'onSelectionChanged' won't be fired
-    //this is used to avoid deselecting a node with CTRL+mose_click on selected node
-    if (e.row.isSelected) {
+    //if raw is already selected and Ctrl key is also pressed, stop propagation of the event and 'onSelectionChanged' won't be fired
+    //this way is avoided deselecting a node with Ctrl+'mose_click on selected node'
+    if (e.row.isSelected && e.event.ctrlKey) {
       e.event.stopImmediatePropagation();
     }
   }
