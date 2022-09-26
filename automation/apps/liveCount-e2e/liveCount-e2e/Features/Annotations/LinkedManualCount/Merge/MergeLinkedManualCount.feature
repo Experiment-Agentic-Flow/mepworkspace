@@ -29,30 +29,28 @@ Scenario: Merge existing unlinked manual count into existing linked manual count
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @mergeCount @invalidMerge
+@mergeCount @invalidMerge
 Scenario: Merge placed linked manual count annotation to unlinked length
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws one segment linked manual count annotation on default layer with default style
-  And the estimator draws a unlinked length run
+  When the estimator draws a two point linked manual count point group and an unlinked length run on default layer with default style 
   Then the estimator merges the two separate annotation groups
-  And the estimator validates the toaster message
+  And the estimator validates the toaster message for invalid annotation type merge
   
        Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@ignore @mergeCount @invalidMerge
+@mergeCount @invalidMerge
 Scenario: Merge placed linked manual count annotation to linked length
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws manual count on default layer with default style
-  And the estimator draws a linked length run
+  When the estimator draws a two point linked manual count point group and a linked length run on default layer with default style
   Then the estimator merges the two separate annotation groups
-  And the estimator validates the toaster message
+  And the estimator validates the toaster message for invalid annotation type merge
   
        Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -80,8 +78,8 @@ Scenario: Merge placed linked manual count annotation into another linked manual
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws 2 separate linked manual count point groups on default layer with default style
-  Then the estimator merges the two separate linked manual count groups
-  And the estimator validates the toaster message for merged linked manual counts
+  Then the estimator merges the two separate annotation groups
+  And the estimator validates the toaster message for invalid merge of two linked manual point groups
  
       Examples: 
     | regionIndustry | unitOfMeasure                | 
@@ -96,8 +94,8 @@ Scenario: Cancel linked manual count group merge
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a linked manual count point group and an unlinked manual count point group on default layer with default style 
   Then the estimator launches then cancels annotation merge
-  And the estimator validates the first linked manual count via the Annotation Properties Side Panel for <unitOfMeasure>  
-  And the estimator validates the second linked manual count via the Annotation Properties Side Panel for <unitOfMeasure>  
+  And the estimator validates the first linked manual count via the Annotation Properties Side Panel 
+  And the estimator validates the second linked manual count via the Annotation Properties Side Panel 
  
       Examples: 
     | regionIndustry | unitOfMeasure                | 
