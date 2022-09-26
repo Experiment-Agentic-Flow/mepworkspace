@@ -71,17 +71,17 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
     this.positionDropDown();
   }
 
-  protected getDivs() {
-    this.divDropDown = this.getDiv(`${this.id}DropDown`);
-    this.divBar = this.getDiv(`${this.id}Bar`);
-  }
+  // protected getDivs() {
+  //   this.divDropDown = this.getDiv(`${this.id}DropDown`);
+  //   this.divBar = this.getDiv(`${this.id}Bar`);
+  // }
 
-  protected getDiv(str: string): HTMLElement {
-    const div = Object.throwIfUndefined(document.getElementById(str));
-    // tslint:disable-next-line: no-string-throw
-    if (div == undefined) throw 'Missing div with id ' + str;
-    return div;
-  }
+  // protected getDiv(str: string): HTMLElement {
+  //   const div = Object.throwIfUndefined(document.getElementById(str));
+  //   // tslint:disable-next-line: no-string-throw
+  //   if (div == undefined) throw 'Missing div with id ' + str;
+  //   return div;
+  // }
 
   protected positionDropDown() {
     if (this.divDropDown) {
@@ -112,57 +112,57 @@ export class BaseComboComponent<TItem> implements AfterContentChecked {
 
   // Keyboard scrolling
   
-  rowBgColor(item: TItem) {
-    const str = this.itemToString(item);
-    if (this.keyItem === str) return '#e9e9e7';
-    return this.hoverRow === str ? '#e2e2e7' : 'white';
-  }
+  // rowBgColor(item: TItem) {
+  //   const str = this.itemToString(item);
+  //   if (this.keyItem === str) return '#e9e9e7';
+  //   return this.hoverRow === str ? '#e2e2e7' : 'white';
+  // }
 
-  protected clearScroll() {
-    this.keyItem = '';
-    this.topIndex = this.keyIndex = -1;
-    this.scrollHeight = this.itemsSource.length > this.maxScrollHeight ? this.maxScrollHeight : this.itemsSource.length;
-    // Reset scroll to top
-    if (this.itemsSource.length > 0) {
-      const divs = this.divDropDown.getElementsByTagName('DIV');
-      if (divs && divs.length > 0)
-        divs[0].scrollIntoView({
-          behavior: 'auto', // instance was not valid value.  Options are auto or smooth.
-          block: 'start',
-          inline: 'nearest'
-        });
-    }
-  }
+  // protected clearScroll() {
+  //   this.keyItem = '';
+  //   this.topIndex = this.keyIndex = -1;
+  //   this.scrollHeight = this.itemsSource.length > this.maxScrollHeight ? this.maxScrollHeight : this.itemsSource.length;
+  //   // Reset scroll to top
+  //   if (this.itemsSource.length > 0) {
+  //     const divs = this.divDropDown.getElementsByTagName('DIV');
+  //     if (divs && divs.length > 0)
+  //       divs[0].scrollIntoView({
+  //         behavior: 'auto', // instance was not valid value.  Options are auto or smooth.
+  //         block: 'start',
+  //         inline: 'nearest'
+  //       });
+  //   }
+  // }
 
-  protected onDownKey() {
-    if (this.itemsSource.length > 0 && this.keyIndex < this.itemsSource.length - 1) {
-      this.keyItem = this.itemToString(this.itemsSource[++this.keyIndex]);
+  // protected onDownKey() {
+  //   if (this.itemsSource.length > 0 && this.keyIndex < this.itemsSource.length - 1) {
+  //     this.keyItem = this.itemToString(this.itemsSource[++this.keyIndex]);
 
-      if (this.keyIndex === this.topIndex + this.scrollHeight) {
-        this.topIndex++;
-        // Don't call scrollIntoView() since it may scroll the whole page:
-        // https://stackoverflow.com/questions/11039885/scrollintoview-causing-the-whole-page-to-move
-        // Or just use bootstrap's drop down
-        // Element to scroll must be div
-        const target = this.divDropDown.getElementsByTagName('DIV')[this.keyIndex] as HTMLElement;
-        // tslint:disable-next-line: no-use-before-declare
-        ComboHelper.scrollIfNeeded(target, this.divDropDown);
-      }
-    }
-  }
+  //     if (this.keyIndex === this.topIndex + this.scrollHeight) {
+  //       this.topIndex++;
+  //       // Don't call scrollIntoView() since it may scroll the whole page:
+  //       // https://stackoverflow.com/questions/11039885/scrollintoview-causing-the-whole-page-to-move
+  //       // Or just use bootstrap's drop down
+  //       // Element to scroll must be div
+  //       const target = this.divDropDown.getElementsByTagName('DIV')[this.keyIndex] as HTMLElement;
+  //       // tslint:disable-next-line: no-use-before-declare
+  //       ComboHelper.scrollIfNeeded(target, this.divDropDown);
+  //     }
+  //   }
+  // }
 
-  protected onUpKey() {
-    if (this.itemsSource.length > 0 && this.keyIndex > 0) {
-      this.keyItem = this.itemToString(this.itemsSource[--this.keyIndex]);
+  // protected onUpKey() {
+  //   if (this.itemsSource.length > 0 && this.keyIndex > 0) {
+  //     this.keyItem = this.itemToString(this.itemsSource[--this.keyIndex]);
 
-      if (this.keyIndex < this.topIndex) {
-        this.topIndex--;
-        const target = this.divDropDown.getElementsByTagName('DIV')[this.keyIndex] as HTMLElement;
-        // tslint:disable-next-line: no-use-before-declare
-        ComboHelper.scrollIfNeeded(target, this.divDropDown);
-      }
-    }
-  }
+  //     if (this.keyIndex < this.topIndex) {
+  //       this.topIndex--;
+  //       const target = this.divDropDown.getElementsByTagName('DIV')[this.keyIndex] as HTMLElement;
+  //       // tslint:disable-next-line: no-use-before-declare
+  //       ComboHelper.scrollIfNeeded(target, this.divDropDown);
+  //     }
+  //   }
+  // }
 }
 
 export class ComboHelper {

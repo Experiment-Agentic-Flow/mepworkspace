@@ -8,7 +8,6 @@
       "strict": true
     }
   },
-  "root": "apps/mep-content-portal",
   "sourceRoot": "apps/mep-content-portal/src",
   "prefix": "app",
   "targets": {
@@ -21,13 +20,8 @@
         "polyfills": "apps/mep-content-portal/src/polyfills.ts",
         "tsConfig": "apps/mep-content-portal/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
-        "assets": [
-          "apps/mep-content-portal/src/favicon.ico",
-          "apps/mep-content-portal/src/assets"
-        ],
-        "styles": [
-          "apps/mep-content-portal/src/styles.scss"
-        ],
+        "assets": ["apps/mep-content-portal/src/favicon.ico", "apps/mep-content-portal/src/assets"],
+        "styles": ["apps/mep-content-portal/src/styles.scss"],
         "scripts": []
       },
       "configurations": {
@@ -133,18 +127,11 @@
         "tsConfig": "apps/mep-content-portal/tsconfig.spec.json",
         "karmaConfig": "apps/mep-content-portal/karma.conf.js",
         "inlineStyleLanguage": "scss",
-        "assets": [
-          "apps/mep-content-portal/src/favicon.ico",
-          "apps/mep-content-portal/src/assets"
-        ],
-        "styles": [
-          "apps/mep-content-portal/src/styles.scss"
-        ],
+        "assets": ["apps/mep-content-portal/src/favicon.ico", "apps/mep-content-portal/src/assets"],
+        "styles": ["apps/mep-content-portal/src/styles.scss"],
         "scripts": []
       },
-      "outputs": [
-        "testreports/mep-content-portal"
-      ]
+      "outputs": ["testreports/mep-content-portal"]
     }
   }
 }
