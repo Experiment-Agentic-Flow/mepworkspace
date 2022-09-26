@@ -71,9 +71,8 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
-import { InternalProjectIdComponent } from 'libs/shared-projects-desktop-ui/projects/feature/src/lib/components/internal-project-id/internal-project-id.component'
 @NgModule({
-  declarations: [AppComponent, InternalProjectIdComponent],
+  declarations: [AppComponent],
   providers: [
     {
       provide: HTTP_INTERCEPTORS,

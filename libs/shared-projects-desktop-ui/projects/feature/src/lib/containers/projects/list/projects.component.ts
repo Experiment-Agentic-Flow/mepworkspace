@@ -1,7 +1,6 @@
 import { Component, ViewChild } from '@angular/core';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
-import { InternalProjectIdComponent } from '../../../components/internal-project-id/internal-project-id.component';
 
 @Component({
   selector: 'mep-shared-projects-desktop-ui-projects',
