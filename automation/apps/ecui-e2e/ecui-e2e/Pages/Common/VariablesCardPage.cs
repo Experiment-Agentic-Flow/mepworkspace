@@ -50,19 +50,19 @@ namespace ecui_e2e.Pages.Common
     public void ClickAddVariableButton() => ActionsHelper.Click(_addVariableButton);
     public void ClickVariableRow(int index) => ActionsHelper.Click(_variableRows.ElementAt(0));
     public void ClickUnitSettingsTab() => ActionsHelper.Click(_unitSettingsTab);
-    public void EnterMinimumValue(double value)
+    public void EditMinimumValue(double value)
     {
-      ActionsHelper.SendKeys(_minimumTextInputField, value.ToString());
+      ActionsHelper.ClearAndSendKeys(_minimumTextInputField, value.ToString());
       _formula.Minimum = Convert.ToDouble(GetMinimValue());
     }
-    public void EnterInitialValue(double value)
+    public void EditInitialValue(double value)
     {
-      ActionsHelper.SendKeys(_initialTextInputField, value.ToString());
+      ActionsHelper.ClearAndSendKeys(_initialTextInputField, value.ToString());
       _formula.InitialValue = Convert.ToDouble(GetInitialValue());
     }
-    public void EnterMaximumValue(double value)
+    public void EditMaximumValue(double value)
     {
-      ActionsHelper.SendKeys(_maximumTextInputField, value.ToString());
+      ActionsHelper.ClearAndSendKeys(_maximumTextInputField, value.ToString());
       _formula.Maximum = Convert.ToDouble(GetMaximumValue());
     }
     public void AddANote(string name)
@@ -80,9 +80,7 @@ namespace ecui_e2e.Pages.Common
     public string GetMinimValue() => ActionsHelper.ReturnAttributeValue(_minimumTextInputField, _byMinimumTextInputField, "title");
     public string GetInitialValue() => ActionsHelper.ReturnAttributeValue(_initialTextInputField, _byInitialTextInputField, "title");
     public string GetMaximumValue() => ActionsHelper.ReturnAttributeValue(_maximumTextInputField, _byMaximumTextInputField, "title");
-    public void WaitUntilVariableRowCountChanges() => WaitHelper.WaitUntilCountChanges(_byVariableRows, 0);
-    public void WaitUntilVariableRowIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byVariableRows);
-    public List<string> GetVariableRowValues()
+    public List<string> GetValuesFromAVariableRow()
     {
       return ActionsHelper.ReturnTexts(_variableRowValues, _byVariableRowValues);
     }

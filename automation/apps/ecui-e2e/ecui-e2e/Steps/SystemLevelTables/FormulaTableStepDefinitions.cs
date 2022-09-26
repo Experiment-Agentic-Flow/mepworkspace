@@ -17,7 +17,6 @@ namespace ecui_e2e.Steps.SystemLevelTables
   public class FormulaTableStepDefinitions
   {
     private ActionsHelper _actionsHelper;
-    private ScenarioContext _scenarioContext;
     private WebDriverManager _webDriverManager;
     private FormulasTablePage _formulasTablePage;
     private EditSystemFormulaPage _editSystemFormulaPage;
@@ -29,13 +28,10 @@ namespace ecui_e2e.Steps.SystemLevelTables
     private FormulaCardPage _formulaCardPage;
     private Formula _formula;
     private Formula _formulaExpected;
-    private string _formulaName;
-    private List<string> variableRowInfo;
 
-    public FormulaTableStepDefinitions(ActionsHelper actionsHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, FormulasTablePage formulasTablePage, SpinnerContainerPage spinnerContainerPage, RandomGeneratorHelper randomGeneratorHelper, BreadcrumbsPage breadcrumbsPage, EditSystemFormulaPage editSystemFormulaPage, UnitsComboBoxPage unitsComboBoxPage, VariablesCardPage variablesCardPage, FormulaCardPage formulaCardPage, Formula formula, Formula formulaExpected)
+    public FormulaTableStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, FormulasTablePage formulasTablePage, SpinnerContainerPage spinnerContainerPage, RandomGeneratorHelper randomGeneratorHelper, BreadcrumbsPage breadcrumbsPage, EditSystemFormulaPage editSystemFormulaPage, UnitsComboBoxPage unitsComboBoxPage, VariablesCardPage variablesCardPage, FormulaCardPage formulaCardPage, Formula formula, Formula formulaExpected)
     {
       _actionsHelper = actionsHelper;
-      _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
       _formulasTablePage = formulasTablePage;
       _spinnerContainerPage = spinnerContainerPage;
@@ -49,8 +45,8 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _formulaExpected = formulaExpected;
     }
 
-    [Given(@"the cost library admin has navigated to the formula table page")]
-    public void GivenTheCostLibraryAdminHasNavigatedToTheFormulaTablePage()
+    [Given(@"the cost library admin is on the formulas table page")]
+    public void GivenTheCostLibraryAdminIsOnTheFormulaTablePage()
     {
       string currentUrl = _actionsHelper.GetUrl();
       if (currentUrl != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/formulas/formulastable")
@@ -60,54 +56,54 @@ namespace ecui_e2e.Steps.SystemLevelTables
       }
     }
 
-    [When(@"the cost library admin clicked the \+Add button on the formula table page")]
-    public void WhenTheCostLibraryAdminClickedTheAddButtonOnTheFormulaTablePage()
+    [When(@"the cost library admin clicks the Add button on the formulas table page")]
+    public void WhenTheCostLibraryAdminClicksTheAddButtonOnTheFormulasTablePage()
     {
       _formulasTablePage.ClickAddButton();
       _editSystemFormulaPage.WaitUntilTextToBePresentInFormulaNameInputField();
     }
 
-    [Then(@"opens the edit system formula page")]
-    public void ThenOpensTheEditSystemFormulaPage()
+    [Then(@"the edit system formula page should be opened")]
+    public void ThenTheEditSystemFormulaPageShouldBeOpened()
     {
       string currentUrl = _actionsHelper.GetUrl();
       Assert.Contains(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/formulas/formulastable/", currentUrl);
     }
 
-    [When(@"the breadcrumb in the edit system formula page is clicked")]
-    public void WhenTheBreadcrumbInTheEditSystemFormulaPageIsClicked()
+    [When(@"returns to the formulas table page")]
+    public void WhenReturnsToTheFormulasTablePage()
     {
       _formulaName = _editSystemFormulaPage.GetFormulaName();
-      _breadcrumbsPage.Click0thBreadcrumb();
+      _breadcrumbsPage.ClickBreadcrumbAt0thPosition();
       _formulasTablePage.WaitUntilFormulaNameIsVisible();
     }
 
-    [Then(@"a new system formula is added")]
-    public void ThenANewSystemFormulaIsAdded()
+    [Then(@"the formulas table should contain the new system formula")]
+    public void ThenTheFormulasTableShouldContainTheNewSystemFormula()
     {
       Assert.Contains(_formulaName, _formulasTablePage.GetListOfFormulas());
     }
 
-    [Given(@"the cost library admin has added a new system formula")]
-    public void GivenTheCostLibraryAdminHasAddedANewSystemFormula()
+    [Given(@"a new system formula is added to the formulas table")]
+    public void GivenANewSystemFormulaIsAddedToTheFormulasTable()
     {
       _formulasTablePage.ClickAddButton();
       _editSystemFormulaPage.WaitUntilTextToBePresentInFormulaNameInputField();
       _formulaName = _editSystemFormulaPage.GetFormulaName();
-      _breadcrumbsPage.Click0thBreadcrumb();
+      _breadcrumbsPage.ClickBreadcrumbAt0thPosition();
       _formulasTablePage.WaitUntilFormulaNameIsVisible();
     }
 
-    [Given(@"clicked the formula more button")]
-    public void GivenClickedTheFormulaMoreButton()
+    [Given(@"the more button for the system formula is clicked")]
+    public void GivenTheMoreButtonForTheSystemFormulaIsClicked()
     {
-      _formulasTablePage.ClickSpecifiedMoreButton(_formulaName);
+      _formulasTablePage.ClickMoreButtonByFormulaName(_formulaName);
     }
 
-    [When(@"selected the delete option from the formula more menu")]
-    public void WhenSelectedTheDeleteOptionFromTheFormulaMoreMenu()
+    [When(@"the cost library admin selects the delete option from the formula more menu")]
+    public void WhenTheCostLibraryAdminSelectsTheDeleteOptionFromTheFormulaMoreMenu()
     {
-      _formulasTablePage.ClickSpecifiedMoreDelete(_formulaName);
+      _formulasTablePage.ClickMoreDeleteByFormulaName(_formulaName);
       _formulasTablePage.WaitUntilFormulaRowCountChanges();
     }
 
@@ -117,20 +113,20 @@ namespace ecui_e2e.Steps.SystemLevelTables
       Assert.DoesNotContain(_formulaName, _formulasTablePage.GetListOfFormulas());
     }
 
-    [Given(@"The cost library admin navigated to the system formula page to update")]
-    public void GivenTheCostLibraryAdminNavigatedToTheSystemFormulaPageToUpdate()
+    [Given(@"edit system formula page is opened")]
+    public void GivenEditSystemFormulaPageIsOpened()
     {
       _formulasTablePage.ClickAddButton();
       _editSystemFormulaPage.WaitUntilTextToBePresentInFormulaNameInputField();
       _formulaName = _editSystemFormulaPage.GetFormulaName();
-      _breadcrumbsPage.Click0thBreadcrumb();
+      _breadcrumbsPage.ClickBreadcrumbAt0thPosition();
       _formulasTablePage.WaitUntilFormulaNameIsVisible();
-      _formulasTablePage.ClickSpecifiedMoreButton(_formulaName);
-      _formulasTablePage.ClickSpecifiedMoreEdit(_formulaName);
+      _formulasTablePage.ClickMoreButtonByFormulaName(_formulaName);
+      _formulasTablePage.ClickMoreEditByFormulaName(_formulaName);
     }
 
-    [Given(@"the admin edit the formula with a ""([^""]*)"" name")]
-    public void GivenTheAdminEditTheFormulaWithAName(string expression)
+    [Given(@"formula name is updated with a ""([^""]*)"" value")]
+    public void GivenFormulaNameIsUpdatedWithAValue(string expression)
     {
       if (expression == "unique")
       {
@@ -138,18 +134,18 @@ namespace ecui_e2e.Steps.SystemLevelTables
       }
     }
 
-    [Given(@"The cost library administrator added an variable with the following details")]
-    public void GivenTheCostLibraryAdministratorAddedAnVariableWithTheFollowingDetails(Table table)
+    [Given(@"added a variable with the following details")]
+    public void GivenAddedAVariableWithTheFollowingDetails(Table table)
     {
-      var variableInfo = table.CreateInstance<(string variableName, string unit, double minimum, double initial, double maximum)>();
       _variablesCardPage.ClickAddVariableButton();
+      var variableInfo = table.CreateInstance<(string variableName, string unit, double minimum, double initial, double maximum)>();
       _variablesCardPage.EditVariableName(variableInfo.variableName);
       _variablesCardPage.AddANote(_randomGeneratorHelper.RandomString(4));
       _variablesCardPage.ClickUnitSettingsTab();
       _variablesCardPage.SelectAUnit(variableInfo.unit);
-      _variablesCardPage.EnterMinimumValue(variableInfo.minimum);
-      _variablesCardPage.EnterInitialValue(variableInfo.initial);
-      _variablesCardPage.EnterMaximumValue(variableInfo.maximum);
+      _variablesCardPage.EditMinimumValue(variableInfo.minimum);
+      _variablesCardPage.EditInitialValue(variableInfo.initial);
+      _variablesCardPage.EditMaximumValue(variableInfo.maximum);
 
     }
 
@@ -158,7 +154,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
     {
       var formulaInfo = table.CreateInstance<(string unit, string variableName)>();
       _formulaCardPage.SelectAFormulaUnit(formulaInfo.unit);
-      _formulaCardPage.AddAFormulaDefinition(formulaInfo.variableName);
+      _formulaCardPage.DefineTheFormula(formulaInfo.variableName);
     }
 
     [Then(@"the formula must be saved with the changes made")]
@@ -171,12 +167,12 @@ namespace ecui_e2e.Steps.SystemLevelTables
     public void GetFormulaHelper()
     {
       _formulaExpected.FormulaName = _editSystemFormulaPage.GetFormulaName();
-      variableRowInfo = _variablesCardPage.GetVariableRowValues();
-      _formulaExpected.VariableName = variableRowInfo[0];
-      _formulaExpected.Unit = variableRowInfo[1];
-      _formulaExpected.Minimum = Convert.ToDouble(variableRowInfo[2]);
-      _formulaExpected.InitialValue = Convert.ToDouble(variableRowInfo[3]);
-      _formulaExpected.Maximum = Convert.ToDouble(variableRowInfo[4]);
+      List<string> variableInfo = _variablesCardPage.GetValuesFromAVariableRow();
+      _formulaExpected.VariableName = variableInfo[0];
+      _formulaExpected.Unit = variableInfo[1];
+      _formulaExpected.Minimum = Convert.ToDouble(variableInfo[2]);
+      _formulaExpected.InitialValue = Convert.ToDouble(variableInfo[3]);
+      _formulaExpected.Maximum = Convert.ToDouble(variableInfo[4]);
       _formulaExpected.FormulaUnit = _formulaCardPage.GetFormulaUnit();
       _formulaExpected.FormulaDefinition = _formulaCardPage.GetFormulaDefinition();
     }
@@ -187,8 +183,8 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _variablesCardPage.ClickMoreButtonByIndex(0);
     }
 
-    [Given(@"selected the delete option from the variable more menu")]
-    public void GivenSelectedTheDeleteOptionFromTheVariableMoreMenu()
+    [When(@"the cost library admin selects the delete option from the variable more menu")]
+    public void WhenTheCostLibraryAdminSelectsTheDeleteOptionFromTheVariableMoreMenu()
     {
       _variablesCardPage.ClickMoreDeleteByIndex(0);
     }
@@ -199,7 +195,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _variablesCardPage.DeleteAUsedVariable();
     }
 
-    [Then(@"""([^""]*)"" this error should be mentioned in the formula definition")]
+    [Then(@"""([^""]*)"" error should appear below the formula definition text input")]
     public void ThenThisErrorShouldBeMentionedInTheFormulaDefinition(string notification)
     {
       _formulaCardPage.WaitUntilFormulaDefinitionError();

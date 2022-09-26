@@ -20,6 +20,6 @@ namespace ecui_e2e.Pages.Common
     private IWebElement _breadcrumbCLName => WebDriver.FindElement(_byBreadcrumbCLName);
     private IWebElement _breadcrumb0 => WebDriver.FindElement(_byBreadcrumb0);
     public string GetTextFrom1stBreadcrumb() => ActionsHelper.ReturnText(_breadcrumbCLName, _byBreadcrumbCLName);
-    public void Click0thBreadcrumb() => _breadcrumb0.Click();
+    public void ClickBreadcrumbAt0thPosition() => _breadcrumb0.Click();
   }
 }

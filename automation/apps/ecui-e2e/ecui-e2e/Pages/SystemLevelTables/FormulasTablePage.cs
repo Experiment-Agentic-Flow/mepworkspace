@@ -13,43 +13,43 @@ namespace ecui_e2e.Pages.SystemLevelTables
     public FormulasTablePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
-    // IWebElement elements
-    private By _byFormulaNameText = By.CssSelector("div[id*='name']");
+
+    private By _byFormulaNames = By.CssSelector("div[id*='name']");
     private By _byMoreButton = By.CssSelector("button[id*='more']");
+
     private IWebElement _addButton => WebDriver.FindElement(By.Id("add-itemButton"));
-    private IReadOnlyCollection<IWebElement> _formulaNameText => WebDriver.FindElements(_byFormulaNameText);
+
+    private IReadOnlyCollection<IWebElement> _formulaNames => WebDriver.FindElements(_byFormulaNames);
     private IReadOnlyCollection<IWebElement> _moreButton => WebDriver.FindElements(_byMoreButton);
+
     private IWebElement _moreDelete => WebDriver.FindElement(By.Id("bsdropdown-noroute-item-Delete"));
 
     public void ClickAddButton() => ActionsHelper.Click(_addButton);
-    public List<string> GetListOfFormulas() => ActionsHelper.ReturnAttributeValues(_formulaNameText, _byFormulaNameText, "title");
-    public void WaitUntilFormulaNameIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byFormulaNameText);
-    public void ClickSpecifiedMoreDelete(string formulaName)
+    public List<string> GetListOfFormulas() => ActionsHelper.ReturnAttributeValues(_formulaNames, _byFormulaNames, "title");
+    public void WaitUntilFormulaNameIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byFormulaNames);
+    public void ClickMoreDeleteByFormulaName(string formulaName)
     {
-      var title = formulaName;
-      var formulaRow = By.XPath("//div[@class='row']/div[@class='col-10 pl-2 useEllipses' and @title='" + title + "']/ancestor::div[3]/div[2]/more-menu/div/ul/li[2]");
-      ActionsHelper.Click(formulaRow);
+      var deleteOption = By.XPath("//div[@class='row']/div[@class='col-10 pl-2 useEllipses' and @title='" + formulaName + "']/ancestor::div[3]/div[2]/more-menu/div/ul/li[2]");
+      ActionsHelper.Click(deleteOption);
     }
-    public void ClickSpecifiedMoreButton(string formulaName)
+    public void ClickMoreButtonByFormulaName(string formulaName)
     {
-      var title = formulaName;
-      var formulaRow = By.XPath("//div[@class='row']/div[@class='col-10 pl-2 useEllipses' and @title='" + title + "']/ancestor::div[3]/div[2]/more-menu");
-      ActionsHelper.Click(formulaRow);
+      var moreButton = By.XPath("//div[@class='row']/div[@class='col-10 pl-2 useEllipses' and @title='" + formulaName + "']/ancestor::div[3]/div[2]/more-menu");
+      ActionsHelper.Click(moreButton);
     }
-    public void ClickSpecifiedMoreEdit(string formulaName)
+    public void ClickMoreEditByFormulaName(string formulaName)
     {
-      var title = formulaName;
-      var formulaRow = By.XPath("//div[@class='row']/div[@class='col-10 pl-2 useEllipses' and @title='" + title + "']/ancestor::div[3]/div[2]/more-menu/div/ul/li[1]");
-      ActionsHelper.Click(formulaRow);
+      var editOption = By.XPath("//div[@class='row']/div[@class='col-10 pl-2 useEllipses' and @title='" + formulaName + "']/ancestor::div[3]/div[2]/more-menu/div/ul/li[1]");
+      ActionsHelper.Click(editOption);
     }
-    public int GetFormulaRowsCount()
+    public int GetSystemFormulasCount()
     {
-      return _formulaNameText.Count();
+      return _formulaNames.Count();
     }
     public void WaitUntilFormulaRowCountChanges()
     {
-      int count = GetFormulaRowsCount();
-      WaitHelper.WaitUntilCountChanges(_byFormulaNameText, count);
+      int count = GetSystemFormulasCount();
+      WaitHelper.WaitUntilCountChanges(_byFormulaNames, count);
     }
   }
 }
