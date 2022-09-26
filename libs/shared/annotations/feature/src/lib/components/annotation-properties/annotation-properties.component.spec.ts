@@ -53,7 +53,6 @@ describe('AnnotationPropertiesComponent', () => {
   function createComponent() {
     fixture = TestBed.createComponent(AnnotationPropertiesComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   }
 
   it('should create', () => {
