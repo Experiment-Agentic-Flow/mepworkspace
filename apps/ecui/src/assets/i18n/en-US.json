@@ -1736,6 +1736,7 @@
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
+    "renameDrawing":"Rename Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -1811,6 +1812,10 @@
   },
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
-    "close": "Close"
+    "close": "Close",
+    "takeoffCalculator": "Takeoff Calculator",
+    "fill-label": "Fill",
+    "outline-label": "Outline",
+    "line-label": "Line"
   }
 }

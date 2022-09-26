@@ -12,6 +12,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
   styleUrls: ['./annotation-properties.component.scss'],
 })
 export class AnnotationPropertiesComponent implements OnDestroy {
+  @Input() isVisible: boolean;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;

@@ -1,5 +1,6 @@
 <div class="annotationPropertiesContainer" *transloco="let t; read: 'sharedAnnotations.sidebar'">
   <mep-slider-panel
+    *ngIf="isVisible"
     id="annotationPropertiesSlider"
     [canTrapFocus]="false"
     [panelWidth]="382"
