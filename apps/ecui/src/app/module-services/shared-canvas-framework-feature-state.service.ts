@@ -8,13 +8,13 @@ import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared-user-settings-data-access';
 import {
   CanvasSettings,
   KeyboardShortcuts,
   PolarSettings,
   SegmentLengths,
-} from '@hcworkspace/shared/estimating/user-settings/model';
+} from '@hcworkspace/shared-estimating-canvas-user-settings-model';
 import { combineLatest, Observable, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -113,7 +113,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableStyles$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles));
     this.enableLayers$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
-    this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
@@ -121,17 +120,20 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns)
     );
     this.enableDebugTool$ = of(environmentFeatures.debugTools);
-    this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
+    
+    this.canvasSettings$ = this.sharedUserSettingsFacade.userSettings$.pipe(map(userSettings => userSettings?.canvasSettings as CanvasSettings));
+    this.polarSettings$ = this.canvasSettings$.pipe(map(canvasSettings=> canvasSettings?.polarSettings));
+
     this.showSegmentLength$ = combineLatest([
-      this.sharedUserSettingsFacade.canvasSettings$.pipe(pluck('showSegmentLength')),
+      this.canvasSettings$.pipe(pluck('showSegmentLength')),
       this.drawingsFacade.selectedDrawing$.pipe(pluck('scale', 'scaleType')),
     ]).pipe(
       map(([selectedSegmentLength, scaleType]) => {
         return selectedSegmentLength === SegmentLengths.showWhenSelected && scaleType !== ScaleType.NoScale;
       })
     );
-    this.showVerticalLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(pluck('showVerticalLength'));
-    this.showPointText$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(pluck('showPointText'));
+    this.showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
+    this.showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
 
     this.selectedOrDefaultStyle$ = combineLatest([
       this.enableStyles$,
@@ -158,7 +160,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       })
     );
 
-    this.keyboardShortcuts$ = this.sharedUserSettingsFacade.keyboardShortcuts$;
+    this.keyboardShortcuts$ = sharedUserSettingsFacade.userSettings$.pipe(map(settings => settings?.keyboardShortcuts as KeyboardShortcuts));
     this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );

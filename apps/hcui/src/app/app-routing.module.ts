@@ -424,7 +424,7 @@ const appRoutes: Routes = [
   {
     path: 'settings',
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+      import('@hcworkspace/shared-estimating-canvas-user-settings-feature').then((m) => m.SharedUserSettingsFeatureModule),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

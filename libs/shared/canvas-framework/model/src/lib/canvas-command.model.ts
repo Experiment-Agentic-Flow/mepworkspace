@@ -1,4 +1,4 @@
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared-estimating-canvas-user-settings-model';
 import { CanvasTool } from './canvas-tool';
 
 export interface CanvasCommand {

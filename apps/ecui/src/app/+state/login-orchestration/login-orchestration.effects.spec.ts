@@ -15,7 +15,7 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared-user-settings-data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as OrchestrationActions from '../orchestration.actions';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';

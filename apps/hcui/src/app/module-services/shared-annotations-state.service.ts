@@ -15,8 +15,8 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared-user-settings-data-access';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared-estimating-canvas-user-settings-model';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { combineLatest, Observable, of } from 'rxjs';
@@ -144,7 +144,7 @@ export class SharedAnnotationStateService extends StateService {
         return styleId;
       })
     );
-    this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
+    this.canvasSettings$ = this.userSettingsFacade.userSettings$.pipe(map(userSettings => userSettings?.canvasSettings as CanvasSettings));
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
     this.enableLayers$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
 
@@ -169,7 +169,7 @@ export class SharedAnnotationStateService extends StateService {
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
     );
-    this.keyboardShortcuts$ = this.userSettingsFacade.keyboardShortcuts$;
+    this.keyboardShortcuts$ = this.userSettingsFacade.userSettings$.pipe(map(usersettings=> usersettings?.keyboardShortcuts as KeyboardShortcuts));
     this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
     this.selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
 
