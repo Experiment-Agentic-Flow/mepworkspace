@@ -2,6 +2,7 @@ import { Action } from '@ngrx/store';
 import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
 //TODO: Import should start with @hcworkspace/ecui/
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 
 export enum EstimateItemsActionTypes {
   SelectEstimateItems = '[EstimateItems] Select Estimate Items',
@@ -17,7 +18,9 @@ export enum EstimateItemsActionTypes {
   DeleteEstimateItemError = '[EstimateItem] Delete Estimate Item Error',
   UpdateEstimateItem = '[EstimateItem] Update Estimate Item',
   EstimateItemUpdated = '[EstimateItem] Estimate Item Updated',
-  UpdateEstimateItemError = '[EstimateItem] Update Estimate Item Error'
+  UpdateEstimateItemError = '[EstimateItem] Update Estimate Item Error',
+
+  SelectEstimateItem = '[EstimateItems] Select Estimate Item',
 }
 
 export class SelectEstimateItems implements Action {
@@ -93,6 +96,11 @@ export class EstimateItemUpdated implements Action {
   readonly type = EstimateItemsActionTypes.EstimateItemUpdated;
 }
 
+export class SelectEstimateItem implements Action {
+  readonly type = EstimateItemsActionTypes.SelectEstimateItem;
+  constructor(public payload: EstimateItem) { }
+}
+
 export type EstimateItemsAction = 
 SelectEstimateItems | 
 EstimateItemsSelected | 
@@ -106,7 +114,8 @@ EstimateItemDeleted |
 DeleteEstimateItemError |
 UpdateEstimateItem |
 EstimateItemUpdated |
-EstimateItemUpdateError;
+EstimateItemUpdateError | 
+SelectEstimateItem;
 
 export const fromEstimateItemsActions = {
   SelectEstimateItems,
@@ -121,5 +130,6 @@ export const fromEstimateItemsActions = {
   DeleteEstimateItemError,
   UpdateEstimateItem,
   EstimateItemUpdated,
-  EstimateItemUpdateError
+  EstimateItemUpdateError,
+  SelectEstimateItem
 };

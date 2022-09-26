@@ -48,6 +48,21 @@
     // xy360CanvasCoordinates
     "xCoord": 360,
     "yCoord": 360
+  },
+  {
+    // xy80CanvasCoordinates
+    "xCoord": 80,
+    "yCoord": 80
+  },
+  {
+    // xy90CanvasCoordinates
+    "xCoord": 90,
+    "yCoord": 90
+  },
+  {
+    // xy105CanvasCoordinates
+    "xCoord": 105,
+    "yCoord": 105
   }
 ]
 

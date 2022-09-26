@@ -757,6 +757,10 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       newEst.modifiedDate = newEst.createdDate;
       newEst.estimatorName = this.userName;
       newEst.customPayload = this.duplicatingEstimate.sourceEstimate.customPayload;
+      const project = this.projects.firstOrDefault((projectId) => projectId.id === this.duplicatingEstimate.sourceEstimate.projectId);
+      if (project) {
+        newEst.projectName = project.name;
+      }
       this.estimates.push(newEst);
     }
 

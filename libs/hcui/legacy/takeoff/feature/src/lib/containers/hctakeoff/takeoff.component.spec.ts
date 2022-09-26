@@ -65,11 +65,11 @@ import { TakeoffComponent } from './takeoff.component';
 @Component({ template: '' })
 class FakeComponent {}
 
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
-  @Input() mepBusyPosition;
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+  @Input() mepSpinnerPosition;
 }
 
 describe('TakeoffComponent', () => {
@@ -313,7 +313,7 @@ describe('TakeoffComponent', () => {
           DrawingListItemComponent,
           DrawingScaleComponent,
           DrawingRotationComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
           FakeComponent,
           MockComponent(CanvasComponent),
           MockComponent(NotificationPanelComponent),
