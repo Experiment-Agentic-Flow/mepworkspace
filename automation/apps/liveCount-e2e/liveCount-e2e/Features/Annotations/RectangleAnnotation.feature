@@ -1,27 +1,29 @@
 @RectangleAnnotation
 Feature: Rectangle Annotation Create and Modify
 
+@basicRectangleDrawDefaultLayerAndStyle
 Scenario: Draw rectangle annotation using default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a rectangle annotation on default layer with default style
   And the estimator selects the annotation
-  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
+  Then the estimator validates the rectangle drawn on default layer and style on the Annotation Properties Side Panel for <unitOfMeasure>
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |    
   
-@ignore
+@basicRectangleDrawCustomLayerAndStyle
 Scenario: Draw rectangle annotation using custom layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a rectangle annotation on custom layer with custom style  
   And the estimator selects the annotation
-  Then the estimator validates the rectangle Annotation Properties Side Panel for <unitOfMeasure>
+  Then the estimator validates the rectangle drawn on custom layer and style on the Annotation Properties Side Panel for <unitOfMeasure>
+  And the estimator deletes the custom style
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
