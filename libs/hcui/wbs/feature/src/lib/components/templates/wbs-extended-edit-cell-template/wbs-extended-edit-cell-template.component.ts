@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
@@ -7,6 +7,7 @@ import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-
   selector: 'mep-wbs-extended-edit-cell-template',
   templateUrl: './wbs-extended-edit-cell-template.component.html',
   styleUrls: ['./wbs-extended-edit-cell-template.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   extensionMethods: WBSGridExtensionMethods;
@@ -24,12 +25,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
 
   loadItems(cell) {
     const { wbsNodes } = this.extensionMethods.loadWbsLookUpData(cell);
-    if (wbsNodes === this.previousCategoryActiveNodes) {
-      return this.categoryActiveNodes;
-    }
     this.categoryActiveNodes = wbsNodes;
-    this.previousCategoryActiveNodes = this.categoryActiveNodes;
-
     const currentTag = this.categoryActiveNodes.find((node) => node.nodeName === cell.value);
     if (currentTag) {
       //selectedTags should contain only one element for cell update

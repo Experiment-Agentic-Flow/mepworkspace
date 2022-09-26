@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
 
@@ -6,6 +6,7 @@ import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail
   selector: 'mep-count-length-edit-cell-template',
   templateUrl: './count-length-edit-cell-template.component.html',
   styleUrls: ['./count-length-edit-cell-template.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CountLengthEditCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: TakeoffAuditTrailGridExtensionMethods;
