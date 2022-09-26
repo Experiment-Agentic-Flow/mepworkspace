@@ -1,11 +1,12 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule } from "@angular/material/icon";
+import { MatIcon, MatIconModule } from "@angular/material/icon";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
 import { CheckBoxComboBoxComponent } from "./checkbox-combobox.component";
 import { EventEmitter } from "@angular/core";
 import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.component";
+import { MockMatIconComponent } from "libs/ecui/utils-common/src/lib/test/test-helper";
 
 describe(CheckBoxComboBoxComponent.name, () => {
   let component: CheckBoxComboBoxComponent;
@@ -15,7 +16,17 @@ describe(CheckBoxComboBoxComponent.name, () => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule],
       declarations: [CheckBoxComboBoxComponent, CustomCheckBoxComponent]
-    }).compileComponents();
+    })
+    .overrideModule(MatIconModule, {
+      remove: {
+         declarations: [MatIcon],
+         exports: [MatIcon]
+      },
+      add: {
+          declarations: [MockMatIconComponent],
+          exports: [MockMatIconComponent]
+     }
+     }).compileComponents();
   }));
 
   beforeEach(() => {
