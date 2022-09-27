@@ -3,7 +3,7 @@
   id="additional-button-area"
   #additionalButton
   [style.margin-top]="panelTopPosition ? panelTopPosition : null"
-  class="additional-button-area slider-container"
+  class="additional-button-area"
   [style.right]="slideDirection === 'right' ? (isOpen ? panelWidth + 'px' : 0) : 'unset'"
   [style.left]="slideDirection === 'left' ? (isOpen ? panelWidth + 'px' : 0) : 'unset'"
 >
@@ -16,8 +16,6 @@
   [style.height]="panelHeight ? panelHeight : null"
   [style.margin-top]="panelTopPosition ? panelTopPosition : null"
   [class]="slideDirectionClassCss"
-  [style.right]="slideDirection === 'right' ? (isOpen ? 0 : '-' + panelWidth + 'px') : 'unset'"
-  [style.left]="slideDirection === 'left' ? (isOpen ? 0 : '-' + panelWidth + 'px') : 'unset'"
   [cdkTrapFocus]="isOpen && canTrapFocus"
 >
   <div class="header" [hidden]="isHeaderHidden" [style.width]="panelWidth + 'px'">
