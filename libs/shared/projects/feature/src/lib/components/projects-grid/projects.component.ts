@@ -27,7 +27,6 @@ export class ProjectsComponent implements OnInit {
   @Input() toolbarItems$: Observable<MEPToolbarItem[]>;
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
-  @Output() projectSelectedEvent = new EventEmitter();
 
   unsubscribe = new Subject();
   gridOptions: MEPGridOptions;
@@ -59,7 +58,7 @@ export class ProjectsComponent implements OnInit {
   ngOnInit(): void {
     this.setEmptyGridToolbarItems();
 
-    this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe), 
+    this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe),
       withLatestFrom(this.toolbarItems$)).subscribe(([projects, items]) => {
       this.toolbarItems = items;
       this.configureGridOptions();
@@ -201,7 +200,6 @@ export class ProjectsComponent implements OnInit {
     if (project?.length > 0) {
       this.selectedProject = project[0];
       this.projectsFacade.selectProject(this.selectedProject.id);
-      this.projectSelectedEvent.emit(this.selectedProject);
 
       if (this.selectedProject.currentUserRole === 'ADMIN') {
         this.toolbarItemDisabled$.next(false);
