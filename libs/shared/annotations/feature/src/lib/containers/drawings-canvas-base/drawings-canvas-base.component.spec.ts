@@ -1706,6 +1706,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             drawingLength: 1,
           };
 
+          spyOn(component,'calculateScaleMultiplierRatio');
           spyOn(component, 'updateAnnotationsForScaleChange');
         });
 
@@ -1776,6 +1777,7 @@ describe('DrawingsCanvasBaseComponent', () => {
                 name: '10.00cm = 1.00m',
               })
             );
+            expect(component.calculateScaleMultiplierRatio).toHaveBeenCalledBefore(stateService.setScaleOnDrawing);
             expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
             expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
           });
@@ -1790,6 +1792,7 @@ describe('DrawingsCanvasBaseComponent', () => {
                 name: '10.00" = 1\'',
               })
             );
+            expect(component.calculateScaleMultiplierRatio).toHaveBeenCalledBefore(stateService.setScaleOnDrawing);
             expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
             expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
           });

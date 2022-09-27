@@ -957,9 +957,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private applyCalculatedScaleToActiveDrawing() {
     this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
+    this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
     this.stateService.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
 
-    this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
     this.updateAnnotationsForScaleChange(this.activeDrawing.id, this.scaleMultiplier);
   }
 
