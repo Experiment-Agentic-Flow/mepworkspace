@@ -37,7 +37,7 @@ import {
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, RefreshDrawingsSuccess } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
@@ -207,7 +207,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     height: 'inherit',
     overflow: 'visible',
   };
-  showNoSelectedAnnotationMessageInPanel: boolean;
 
   get hasVisibleAnnotations(): boolean {
     return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
@@ -340,42 +339,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         });
       })
     );
+
     this.getScalesData();
-    this.isAnnotationPropertiesOpen$ = combineLatest([
-      this.annotationsFacade.selectedAnnotationGroup$,
-      this.annotationsFacade.isAnnotationDetailsPanelPinned$,
-      this.annotationsFacade.isAnnotationDetailsPanelOpen$
-    ]).pipe(
-      map(([annotationGroup, pinState, isAnnotationDetailsPanelOpen]) => {
-        // We are removing the message to the user in case panel is pinned and no annotation is selected
-        this.showNoSelectedAnnotationMessageInPanel = false;
-        
-        // We are showing details panel only for annotation of legend and linked view type
-        const selectedAnnotationGroupExists =
-          annotationGroup &&
-          annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
-          annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
 
-        // When pin state is false, we are showing the panel based on the fact an annotation is selected or not
-        if (!pinState) {
-          this.annotationsFacade.toggleAnnotationDetailsPanel(selectedAnnotationGroupExists);
-          return selectedAnnotationGroupExists;
-        }
-
-        // If the pin state is true, and panel is already closed, we don't open it anymore
-        if (!isAnnotationDetailsPanelOpen) {
-          return false;
-        }
-
-        // In this case, the panel is pinned, open and no annotation is selected, therefore we inform the user he should select one
-        if (!selectedAnnotationGroupExists) {
-          this.showNoSelectedAnnotationMessageInPanel = true;
-        }
-
-        // Pin state is true, the panel is already open, therefore the panel will still be open
-        return true;
-      })
-    );
+    this.isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
   }
 
   onLinkedViewNextBtnClicked() {

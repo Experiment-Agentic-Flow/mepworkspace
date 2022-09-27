@@ -2,17 +2,32 @@
 @import 'trimbleStyles/colors.scss';
 @import 'trimbleStyles/inputs.scss';
 
-.mep-spinner-background {
+.mep-busy-background {
   position: absolute; // prevent spinner background from bleeding across entire screen.
+}
+
+.additional-button-area, .vertical-panel, .side-panel {
+  z-index: 1501;
+  position:fixed;
+  background-color: $col_white;
+  transition: 0.3s;
+}
+
+.additional-button-area {
+  position: fixed;
+  top: 0;
+  z-index: 1501;
+  background-color: $col_white;
+  overflow-x: hidden;
+  transition: 0.3s;
+  margin-top: 119px !important;
+  border-radius: 2px 0px 0px 2px;
+  box-shadow: 0px 0px 4px rgb(54 53 69 / 40%);
 }
 
 .vertical-panel {
   width: calc(100% - 48px)!important;
-  position: fixed;
   border: 1px solid $col_gray_2;
-  transition: 0.3s;
-  background-color: $col_white;
-  z-index: 1501;
 
   &-top {
     height: 300px;
@@ -44,13 +59,27 @@
   }
 }
 
-.slider-container {
-  position: fixed;
+.side-panel {
   top: 0;
-  z-index: 1501;
-  background-color: $col_white;
+
   overflow-x: hidden;
-  transition: 0.3s;
+  margin-top: 103px;
+  border: 1px solid $col_gray_2;
+
+  &-right {
+    right: -400px;
+
+    &.open {
+      right: 0;
+    }
+  }
+  &-left {
+    left: -400px;
+
+    &.open {
+      left: 0;
+    }
+  }
 
   &::-webkit-scrollbar {
     width: 0.4em;
@@ -62,18 +91,6 @@
     background-color: darkgrey;
     outline: 1px solid slategrey;
   }
-}
-
-.additional-button-area {
-  margin-top: 119px !important;
-  border-radius: 2px 0px 0px 2px;
-  box-shadow: 0px 0px 4px rgb(54 53 69 / 40%);
-}
-
-.side-panel {
-  height: 100%;
-  margin-top: 103px;
-  border: 1px solid $col_gray_2;
 }
 
 .header {

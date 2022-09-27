@@ -6,7 +6,7 @@
     [panelHeight]="showNoSelectedAnnotationMessage ? 'calc(100% - 39px)' : 'calc(100% - 86px)'"
     [panelTopPosition]="'39px'"
     direction="right"
-    [isOpen]="isOpen"
+    [isOpen]="isOpen$ | async"
     [showCloseBtn]="false"
     [isFooterHidden]="showNoSelectedAnnotationMessage"
     [isHeaderHidden]="showNoSelectedAnnotationMessage"
