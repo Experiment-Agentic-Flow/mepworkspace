@@ -265,16 +265,19 @@ describe('OrdersEffects', () => {
     });
   });
 
-  describe('syncOrderSyccess$', () => {
+  describe('syncOrderSuccess$', () => {
     it('should save and load order when sync order got success', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(mockOrder1).asObservable();
       const effects = TestBed.inject(OrdersEffects);
-      const emits = [];
-      effects.syncOrderSyccess$.subscribe((result) => emits.push(result));
 
+      const emits = [];
+
+      effects.syncOrderSuccess$.subscribe((result) => emits.push(result));
       actions$.next(OrdersActions.syncOrderSuccess({ order: mockOrder1 }));
 
       expect(emits[0]).toEqual(OrdersActions.saveOrder({ order: mockOrder1 }));
-      expect(emits[1]).toEqual(OrdersActions.orderSelected({ id: mockOrder1.id }));
+      expect(emits[1]).toEqual(OrdersActions.loadOrder({ id: mockOrder1.id }));
     });
   });
 
