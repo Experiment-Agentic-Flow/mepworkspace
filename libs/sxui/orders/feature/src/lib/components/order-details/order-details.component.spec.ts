@@ -842,4 +842,4 @@ describe('OrderDetailsComponent', () => {
       expect(result).toEqual(OrderStatusEnum.Declined);
     });
   });
-})
+});
