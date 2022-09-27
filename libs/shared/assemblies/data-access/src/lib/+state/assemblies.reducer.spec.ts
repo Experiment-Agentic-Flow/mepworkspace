@@ -290,6 +290,7 @@ describe('Assemblies Reducer', () => {
         price: 1,
         priceLaborUnit: 3,
         size: '2',
+        measureType: "Count"
       };
       initialState.topazItems = [
         {
@@ -299,6 +300,7 @@ describe('Assemblies Reducer', () => {
           price: 1,
           priceLaborUnit: 3,
           size: '2',
+          measureType: "Count"
         },
       ];
       const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
@@ -314,6 +316,7 @@ describe('Assemblies Reducer', () => {
             price: 1,
             priceLaborUnit: 3,
             size: '2',
+            measureType: "Count"
           },
           {
             id: '2',
@@ -322,6 +325,7 @@ describe('Assemblies Reducer', () => {
             price: 1,
             priceLaborUnit: 3,
             size: '2',
+            measureType: "Count"
           },
         ],
       });
@@ -335,6 +339,7 @@ describe('Assemblies Reducer', () => {
         price: 1,
         priceLaborUnit: 3,
         size: '2',
+        measureType: "Count"
       };
       initialState.topazItems = [
         {
@@ -344,6 +349,7 @@ describe('Assemblies Reducer', () => {
           price: 1,
           priceLaborUnit: 3,
           size: '2',
+          measureType: "Count"
         },
       ];
       const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });

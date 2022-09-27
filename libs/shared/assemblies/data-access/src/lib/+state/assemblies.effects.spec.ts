@@ -398,6 +398,7 @@ describe('AssembliesEffects', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        measureType: "Count"
       };
 
       actions$ = hot('-a', {
@@ -428,6 +429,7 @@ describe('AssembliesEffects', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        measureType: "Count"
       };
       actions$ = hot('-a', {
         a: AssembliesActions.addAssemblyItemIn3D({ item }),
@@ -571,7 +573,7 @@ describe('AssembliesEffects', () => {
       const topazItems = [
         {
           id: '1',
-          longDescription: 'dimmer',          
+          longDescription: 'dimmer',
           pricePerUnit: '9BX9',
         },
       ] as DiscoveryItemViewModel[];
