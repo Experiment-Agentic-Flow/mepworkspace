@@ -46,7 +46,6 @@ export class AlertsComponent implements OnInit, OnDestroy {
     if(this.customerService.getCustomerRoleFromString(this.stateService.currentUser.customerRole) !== CustomerRole.manufacturer){
       this.router.navigateByUrl('/home');
     }
-    /*
     this.stateService.showModalProgress('Getting Alerts...');
     this.subscriptions.push(this.alertsService.getAlerts().subscribe((response: ResponseModel<GetAlertViewModel[]>) => {
       const alerts: AlertViewModel[] = [];
@@ -76,7 +75,6 @@ export class AlertsComponent implements OnInit, OnDestroy {
       this.stateService.hideModalProgress();
       this.errorService.navigateToErrorPage();
     }));
-    */
     this.items = this.stateService.alerts$;
     this.items.subscribe((items) => this.hasItems = items.length > 0);
   }

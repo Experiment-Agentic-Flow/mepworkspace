@@ -287,17 +287,17 @@ export class AlertSetupComponent implements OnInit {
       case AlertTrigger.Daily:
         // notificationDateValidation parameters:
         // Count boolean, min date for validator, min date for date picker, default date
-        this.notificationDateValidation(false, 1, 2, 1);
+        this.notificationDateValidation(false, 1, 2);
         break;
       case AlertTrigger.Weekly:
-        this.notificationDateValidation(false, 7, 8, 7);
+        this.notificationDateValidation(false, 7, 8);
         break;
       case AlertTrigger.Monthly:
-        this.notificationDateValidation(false, 31, 30, 30);
+        this.notificationDateValidation(false, 31, 30);
         break;
       case AlertTrigger.Count:
         this.alertForm.get('triggerCount').addValidators([Validators.required]);
-        this.notificationDateValidation(true, 1, 2, 1);
+        this.notificationDateValidation(true, 1, 2);
         break;
       default:
         break;
@@ -306,11 +306,14 @@ export class AlertSetupComponent implements OnInit {
     this.alertForm.get('triggerCount').updateValueAndValidity();
   }
 
-  notificationDateValidation(count: boolean, futureDays: number, minDate: number, defaultEnd: number){
+  notificationDateValidation(count: boolean, futureDays: number, minDate: number){
+    if(this.adjustedDate){
+      this.alertForm.get('notificationEndDate').patchValue(new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z')));
+    }
     this.adjustedDate = false;
     this.alertForm.get('notificationEndDate').setValidators([Validators.required, this.dateValidator(futureDays)]);
     this.alertForm.get('notificationEndDate').updateValueAndValidity();
-    this.minDate = new Date(moment.utc().add(minDate, 'days').format('YYYY-MM-DD'));
+    this.minDate = new Date(moment().add(minDate, 'days').format('YYYY-MM-DD z'));
     if(count){
       this.alertForm.controls['start'].enable();
       if(this.alert.dataStartDate === undefined){
@@ -327,12 +330,12 @@ export class AlertSetupComponent implements OnInit {
     }
 
     if(this.alert.notificationEndDate !== undefined &&
-       (new Date(moment.utc(this.alert.notificationEndDate).format('YYYY-MM-DD'))) < this.minDate){
+       (new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))) < this.minDate){
         this.adjustedDate = true;
     }
 
     if(this.alert.notificationEndDate === undefined || this.adjustedDate){
-      this.alertForm.get('notificationEndDate').patchValue(new Date(moment.utc().add(minDate, 'days').format('YYYY-MM-DD z')));
+      this.alertForm.get('notificationEndDate').patchValue(this.minDate);
     }
   }
 
@@ -376,7 +379,7 @@ export class AlertSetupComponent implements OnInit {
       commodities: this.sortCommodities(),
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
-      notificationEndDate: this.alertForm.value.notificationEndDate,
+      notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
       isNotifiedByEmail: this.alertForm.value.sendEmail,
     };
 
