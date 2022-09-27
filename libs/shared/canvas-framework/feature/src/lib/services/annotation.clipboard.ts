@@ -6,7 +6,7 @@ import {
   AnnotationObjectStyler,
   AnnotationObjectInfo,
   ObjectUtils,
-} from '@hcworkspace/shared/annotations/util';
+} from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasManager,
   ObjectFactory,
