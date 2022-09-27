@@ -104,10 +104,8 @@ export const environment = {
       ads: 'de2bac42-5bb5-4f20-a9d5-84bca31b9cad',
       itemSearch: '3fb53426-20f7-465f-838a-3a8f662137c9',
       downloads: 'f4989b6c-be46-4a92-a25f-da2a63e3f40a',
-      marketShare: '46586ea8-d50e-48fa-82ec-b222abecfb8f',
       estimates: 'cd96219c-4198-4321-b756-f3125c587846',
       quotes: 'ddc69f63-bc24-4dcb-af4b-f0a5783d10f2',
-      projectInsights: '72063e3c-fe2b-4f77-952f-a2c2c72ba68c',
       models: '8f617de0-4739-40bd-894c-ad6b8231e7fd'
     },
     contractor: {

@@ -15,6 +15,7 @@ import { OrderLineViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { StateService } from '../../application-services/state.service';
 
 describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
@@ -31,6 +32,10 @@ describe('OrderItemsComponent', () => {
 
       const gridConfigFactoryStub = MockService(OrderItemsGridConfig, {
         getGridOptions: () => mockGridOptions(),
+      });
+
+      const stateServiceStub = MockService(StateService, {
+        isSendToERPEnabled$: EMPTY,
       });
 
       const gridColumndefinitionsStub = MockService(OrderItemsGridColumnDefinitions, {
@@ -80,6 +85,7 @@ describe('OrderItemsComponent', () => {
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
           { provide: MepToastService, useFactory: () => toastServiceStub },
           { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
         ],
       }).compileComponents();
 
@@ -396,31 +402,91 @@ describe('OrderItemsComponent', () => {
 
     describe('Cell editing changed event', () => {
       it('should emit an event to notify a cell is editing when a cell edit starts', () => {
-        component.editingChanged.emit =jasmine.createSpy('emit');
-  
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        component.editingChanged.emit = jasmine.createSpy('emit');
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         mepGrid.gridOptions.onEditingStart({} as any);
-  
+
         expect(component.editingChanged.emit).toHaveBeenCalledWith(true);
       });
-  
+
       it('should emit an event to notify a cell is no longer being edited when editing is cancelled', () => {
-        component.editingChanged.emit =jasmine.createSpy('emit');
-        
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        component.editingChanged.emit = jasmine.createSpy('emit');
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         mepGrid.gridOptions.onEditCanceled({} as any);
-  
+
         expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
       });
-  
+
       it('should emit an event to notify a cell is no longer being edited when editing is complete', () => {
-        component.editingChanged.emit =jasmine.createSpy('emit');
-        
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        component.editingChanged.emit = jasmine.createSpy('emit');
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         mepGrid.gridOptions.onRowUpdated({} as any);
-  
+
         expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
       });
+    });
+  });
+  describe('Sync to ERP button', () => {
+    
+    it('should be visible when isSendToERPEnabled$ is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSendToERPEnabled$ = of(true);
+
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('orders.orderItems.sendToERP', undefined, 'en')
+        .and.returnValue('translated-label');
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
+      expect(btnSyncToERP.textContent).toContain('translated-label');
+    });
+
+    it('should not be visible when isSendToERPEnabled$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSendToERPEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP'));
+      expect(btnSyncToERP).toBeNull();
+    });
+
+    it('should be disable when order status is not "Ordered"', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSendToERPEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.componentInstance.syncToERPButtonEnabled = false;
+      fixture.detectChanges();
+
+      const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
+      expect(btnSyncToERP.disabled).toBeTruthy();
+    });
+
+    it('should be enabled when order status is "Ordered"', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSendToERPEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.componentInstance.syncToERPButtonEnabled = true;
+      fixture.detectChanges();
+
+      const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
+      expect(btnSyncToERP.disabled).toBeFalsy();
     });
   });
 });

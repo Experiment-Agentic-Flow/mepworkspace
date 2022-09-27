@@ -1,12 +1,12 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   applicationHome: 'assemblies',
   applicationId: 'craft-table',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
-  aptrinsicKey: '',
+  aptrinsicKey: 'AP-DWFABTWVGCBM-2-2',
   assetURI: 'https://stg-services.trimbleplatform.ninja/asset',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
@@ -17,7 +17,7 @@ export const environment: IEnvironment = {
   licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  logRocketKey: '',
+  logRocketKey: 'nrtgow/crafttablestg',
   productId: 'c15509fe-8cfd-44f5-a7df-ea045a3e26dc',
   production: true,
   redirectUrl: 'https://stg-ctui.trimbleplatform.ninja/login',

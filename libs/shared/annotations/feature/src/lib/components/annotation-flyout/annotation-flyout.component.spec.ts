@@ -76,7 +76,6 @@ describe('AnnotationFlyoutComponent', () => {
         expect(component.countedLength).toEqual(0);
         expect(component.countedSegments).toEqual(0);
         expect(component.totalCount).toEqual(0);
-        expect(component.totalLength).toEqual(0);
         expect(component.totalSegments).toEqual(0);
       });
     });
@@ -110,7 +109,6 @@ describe('AnnotationFlyoutComponent', () => {
         expect(component.countedLength).toEqual(45.68);
         expect(component.countedSegments).toEqual(6);
         expect(component.totalCount).toEqual(10);
-        expect(component.totalLength).toEqual(22.35);
         expect(component.totalSegments).toEqual(7);
       });
     });

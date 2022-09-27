@@ -29,6 +29,7 @@ namespace MEP.automation.project.Helper
     {
       ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
       CreateProjectPopUpPage createProjectPopUpPage = new CreateProjectPopUpPage(_webDriverManager);
+      projectsPage.WaitUntilSpinnerIsNotVisible();
       projectsPage.ClickCreateProjectButton();
       createProjectPopUpPage.EnterProjectName(ProjectName);
       createProjectPopUpPage.ClickCreateButton();
@@ -70,6 +71,7 @@ namespace MEP.automation.project.Helper
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
 
       _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
+      projectsPage.WaitUntilSpinnerIsNotVisible();
       projectsPage.WaitUntilProjectNameVisible();
 
       var count = projectsPage.ReturnNumberOfProjects();

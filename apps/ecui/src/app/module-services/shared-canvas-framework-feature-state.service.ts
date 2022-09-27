@@ -6,7 +6,7 @@ import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import {
@@ -36,7 +36,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;
-  enableFilters$: Observable<boolean>;
   enableStyles$: Observable<boolean>;
   enableLayers$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
@@ -44,7 +43,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
-  enableInsertPoint$: Observable<boolean>;
   enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   showSegmentLength$: Observable<boolean>;
@@ -75,9 +73,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
-    );
-    this.enableInsertPoint$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_InsertPoint || environmentFeatures.insertPoint)
     );
     this.enableDrawingCompare$ = of(false);
     this.enableDimensionTool$ = featureFlagData$.pipe(
@@ -110,14 +105,13 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
     );
-    this.enableFilters$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Filters || environmentFeatures.filters));
     this.enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingLegend || environmentFeatures.drawingLegend)
     );
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
-    this.enableStyles$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.filters));
+    this.enableStyles$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles));
     this.enableLayers$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(

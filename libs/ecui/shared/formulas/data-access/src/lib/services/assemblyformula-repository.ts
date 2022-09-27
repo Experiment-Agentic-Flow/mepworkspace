@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { Formula, FormulaDto, FormulaMetaData } from '@hcworkspace/ecui/twine-persist';
 import { Observable, Subject, of } from 'rxjs';
 import { map, first} from 'rxjs/operators';
-import { Assembly } from '@hcworkspace/ecui/cost-library/data-access';
+import { Assembly } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { AssemblyDto, CostLibraryAssemblyService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar.service';

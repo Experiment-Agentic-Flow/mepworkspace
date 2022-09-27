@@ -2,8 +2,9 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { StateService } from '@hcworkspace/shared/application-settings/feature';
-import { Customer } from '@hcworkspace/shared/mep-license/model';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -11,8 +12,11 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 export class ApplicationSettingsStateService extends StateService {
   selectedCustomer$: Observable<Customer>;
 
-  constructor(private customerFacade: CustomerFacade) {
+  constructor(private customerFacade: CustomerFacade, private licenseFacade: LicenseFacade) {
     super();
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
+    this.improveIndustrySelectionEnabled$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_ImproveIndustrySelection)
+    );
   }
 }
