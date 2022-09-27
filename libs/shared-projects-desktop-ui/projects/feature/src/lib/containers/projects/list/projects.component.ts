@@ -6,6 +6,7 @@ import { MEPToolbarItem, defaultSelectToolbarItem, defaultEditToolbarItem, defau
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/mep-grid.component';
 import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
+import { withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-shared-projects-desktop-ui-projects',
@@ -24,7 +25,7 @@ export class ProjectsComponent implements OnInit {
   isNewProject: boolean;
   toolbarItems$: Observable<MEPToolbarItem[]>;
   hasProjects = false;
-  selectedProject: ProjectModel;
+  selectedProjectId: string;
   isManageProjectPopUpVisible: boolean;
   initialLoadDone = false;
   isDataLoaded = false;
@@ -36,8 +37,11 @@ export class ProjectsComponent implements OnInit {
     }
 
   ngOnInit(): void {
-    this.projectsGrid.toolbarItemDisabled$.subscribe((isDisabled) => {
+    this.projectsGrid.toolbarItemDisabled$
+    .pipe(withLatestFrom(this.projectsFacade.selectedProjectId$))
+    .subscribe(([isDisabled, selectedProjectId]) => {
       this.toolbarItemDisabled$.next(isDisabled);
+      this.selectedProjectId = selectedProjectId;
     });
   }
 
@@ -50,11 +54,6 @@ export class ProjectsComponent implements OnInit {
     this.projectsFacade.clearSelectedProjectUsers();
   }
 
-  onSelectProject(e){
-    console.log(e);
-    this.projectsFacade.selectProject(e.id);
-  }
-
   onEditClick(event) {
     console.log(event);
     this.projectsFacade.getProject(event);
@@ -65,11 +64,8 @@ export class ProjectsComponent implements OnInit {
   }
 
   selectProject(e) {
-    //this.projectsFacade.getProject(e);
-    console.log(e);
-    console.log(e.data);
-    this.projectsFacade.selectProject(e.data.id);
-    this.projectsGrid.selectedProject = e;
+    console.log("a", this.selectedProjectId);
+    this.projectsFacade.selectProject(this.selectedProjectId);
   }
 
   getCreateText(): string {
