@@ -30,7 +30,7 @@ export const initialState: OrdersState = {
 const ordersReducer = createReducer(
   initialState,
   on(OrdersActions.createOrders, (state) => ({ ...state, orderIds: [] })),
-  on(OrdersActions.createOrdersSuccess, (state, { orderIds: orderIds }) => ({ ...state, orderIds: orderIds })),
+  on(OrdersActions.loadOrdersByOrderIds, (state, { orderIds: orderIds }) => ({ ...state, orderIds })),
   on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
     ...state,
     orderIds: [...state.orderIds.filter((orderId) => orderId !== id)],

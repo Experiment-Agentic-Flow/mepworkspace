@@ -3227,40 +3227,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.setFocusOnItem();
   }
 
-  showTakeoff2DPopup(variablesList: Variable[]) {
-    const sourceInfo = this.getTakeoff2DModelInfo(variablesList);
-    const data = { sourceInfo: sourceInfo, translationKeyPath: "estimates.estimate.Takeoff2DPopup.", popupMessage: this.translation.translate("estimates.estimate.Takeoff2DPopup.popupDescription") };
-    this.selectDialogComponent.id = 'takeoff-2D-popup';
-    this.selectDialogComponent.init(data);
-    this.selectModal.show();
-  }
-
-  getTakeoff2DModelInfo(variablesList: Variable[]): SourceInfo {
-    const takeoffToolsList = this.loadTakeoffTools();
-    const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
-    const sourceInfo = new SourceInfo();
-    sourceInfo.sourceId = estimateItem.id;
-    sourceInfo.sourceName = estimateItem.description;
-    sourceInfo.itemsSourceList = [{ dropdownName: 'dimensionVariables', dropdownList: variablesList }, { dropdownName: 'takeoffTool', dropdownList: takeoffToolsList }];
-    sourceInfo.sourceItemCode = estimateItem.code;
-    sourceInfo.sourceItemDescription = estimateItem.description;
-    return sourceInfo;
+  navigateToDrawingsPage(){
+    const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+    window.open(url, '_blank');
   }
 
   get selectModalStyle(): { [key: string]: string } {
     return { width: '600px', left: 'calc(50% - 305px)', minheight: '484px', height: 'auto', top: 'calc(50% - 245px)' };
-  }
-
-  selectPopupApplyClicked(event: selectionInfo) {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
-    if (modalAdapter) {
-      modalAdapter.confirmClicked(event);
-    } 
-    if (this.selectDialogComponent.id === 'takeoff-2D-popup') {
-      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-      window.open(url, '_blank');
-      this.selectDialogComponent.id = 'cost-center-dialog';
-    }
   }
 
   loadTakeoffTools(): any[] {
