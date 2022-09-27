@@ -33,7 +33,7 @@
       "styleext": "scss"
     },
     "@nrwl/angular:application": {
-      "style": "css",
+      "style": "scss",
       "linter": "none",
       "unitTestRunner": "karma",
       "e2eTestRunner": "protractor"
@@ -43,7 +43,7 @@
       "unitTestRunner": "karma"
     },
     "@nrwl/angular:component": {
-      "style": "css"
+      "style": "scss"
     }
   },
   "targetDependencies": {
