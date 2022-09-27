@@ -83,6 +83,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterVi
   }
 
   onAnnotationPropertiesCancelled() {
-    this.canvasBase?.isAnnotationPropertiesOpen.next(false);
+    //this.canvasBase?.isAnnotationPropertiesOpen.next(false);
   }
 }

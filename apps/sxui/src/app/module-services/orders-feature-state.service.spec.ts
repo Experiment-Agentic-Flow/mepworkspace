@@ -4,6 +4,8 @@ import { MockService } from 'ng-mocks';
 import { OrdersFeatureStateService } from './orders-feature-state.service';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
 describe('Service: OrdersFeatureStateService', () => {
@@ -11,6 +13,14 @@ describe('Service: OrdersFeatureStateService', () => {
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProjectId$: EMPTY,
       selectedProject$: EMPTY,
+    });
+
+    const customerFacadeStub = MockService(CustomerFacade, {
+      selectedCustomer$: EMPTY,
+    });
+
+    const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
+      sessionToken$: EMPTY,
     });
 
     const licenseFacadeStub = <any>{
@@ -21,6 +31,8 @@ describe('Service: OrdersFeatureStateService', () => {
       providers: [
         OrdersFeatureStateService,
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     });
@@ -56,6 +68,28 @@ describe('Service: OrdersFeatureStateService', () => {
       subject.selectedProject$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(null);
     });
+  });
+
+  it('should provide the customer name', () => {
+    const customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.selectedCustomer$ = of(<any>{ accountName: 'Account Name' });
+
+    const emits = [];
+    const subject = TestBed.inject(OrdersStateService);
+    subject.selectedCustomer$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual({ accountName: 'Account Name' });
+  });
+
+  it('should set "sessionToken$" to value of "sessionToken$" observable in the mep authenticate facade', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.sessionToken$ = of(<any>{ accessToken: 'Access Token' });
+
+    const emits = [];
+    const subject = TestBed.inject(OrdersStateService);
+    subject.sessionToken$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual({ accessToken: 'Access Token' });
   });
 
   describe('isSendToERPEnabled$', () => {
