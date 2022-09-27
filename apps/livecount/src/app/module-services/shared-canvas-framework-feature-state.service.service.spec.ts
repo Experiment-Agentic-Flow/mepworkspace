@@ -177,6 +177,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
   describe('enableMultiPageRuns$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -193,15 +194,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLayers$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-  describe('enableInsertPoint$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_InsertPoint: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableInsertPoint$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

@@ -82,4 +82,8 @@ export class AssembliesFacade {
   addAssemblyItem (assemblyItem: AssemblyItem) {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
   }
+
+  searchForTopazItems(topazIds: string[]) {
+    this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
+  }
 }

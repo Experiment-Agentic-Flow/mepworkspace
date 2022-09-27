@@ -662,6 +662,14 @@ describe('EstimatesComponent', () => {
 
     component.estimateUpdated(dto);
     expect(dto.projectName).toBe(project.name);
+
+    //if part for duplicate estimatedata
+    component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
+    component.confirmOk({});
+    dto.name = component.duplicatingEstimate.name
+    component.duplicatingEstimate.sourceEstimate.projectId = '2'
+    component.duplicateEstimateData('4');
+    expect(dto.projectName).toBe(project.name);
   });
 
   it('should import estimate', () => {
