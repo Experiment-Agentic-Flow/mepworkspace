@@ -36,7 +36,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
-  private order: OrderViewModel;
   private contractorName: string;
   private contractorContactDetails: string;
   private numberOfItems: string;

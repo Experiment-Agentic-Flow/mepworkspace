@@ -12,16 +12,7 @@ import { map } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-<<<<<<< HEAD:apps/sxui/src/app/module-services/orders-feature-state.service.ts
 export class OrdersFeatureStateService extends StateService {
-  selectedProject$: Observable<ProjectResponse>;
-  isSendToERPEnabled$: Observable<boolean>;
-
-  constructor(
-    private projectsFacade: ProjectsFacade,
-    private licensefacade: LicenseFacade) {
-=======
-export class OrdersStateService extends StateService {
   selectedCustomer$: Observable<Customer>;
   sessionToken$: Observable<SessionToken>;
   selectedProject$: Observable<ProjectResponse>;
@@ -32,7 +23,6 @@ export class OrdersStateService extends StateService {
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade
   ) {
->>>>>>> develop:apps/sxui/src/app/module-services/orders-state.service.ts
     super();
     this.selectedProject$ = this.projectsFacade.selectedProject$;
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;

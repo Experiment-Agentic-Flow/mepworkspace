@@ -1,21 +1,11 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
-  Billing,
-  CivicAddress,
-  Cost,
-  CreatedBy,
   CreateOrdersRequest,
-  CrossReference,
-  Delivery,
-  Distributor,
   OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel,
-  Pricing,
-  PurchaseOrderItem,
-  WorkBreakDown,
+  OrderViewModel
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
