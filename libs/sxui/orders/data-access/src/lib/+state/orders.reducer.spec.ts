@@ -95,7 +95,7 @@ describe('Orders Reducer', () => {
 
       const result = reducer({ order: mockOrder1 } as OrdersState, action);
 
-      expect(result.order).toEqual(undefined);
+      expect(result.order).toEqual(mockOrder1);
     });
 
     it('should assign order object when sync order got success', () => {
