@@ -7,7 +7,7 @@ import { OrdersEffects } from './orders.effects';
 import * as OrdersActions from './orders.actions';
 import {
   CreateOrdersRequest,
-  MantaEmailRequestModel,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
@@ -195,12 +195,24 @@ describe('OrdersEffects', () => {
   });
 
   describe('createOrdersSuccess$', () => {
-    it('should load first order when create order got success', () => {
+    it('should load orders when create order got success', () => {
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.createOrdersSuccess$.subscribe((result) => emits.push(result));
 
       actions$.next(OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] }));
+
+      expect(emits[0]).toEqual(OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] }));
+    });
+  });
+
+  describe('createOrdersSuccess$', () => {
+    it('should load first order when load multiple orders', () => {
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.loadOrdersByOrderIds$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrder({ id: '1' }));
     });
@@ -331,7 +343,7 @@ describe('OrdersEffects', () => {
   describe('sendOrder$', () => {
     it('should return an action when send order succeeds', () => {
       const order = { id: '1' } as OrderViewModel;
-      const emailRequest =  { subject: 'testSubject' } as MantaEmailRequestModel;
+      const emailRequest =  { subject: 'testSubject' } as OrderEmailRequestModel;
       const orderLines = [
         {
           id: '1',
@@ -357,7 +369,7 @@ describe('OrdersEffects', () => {
 
     it('should return an action when send order fails', () => {
       const order = { id: '1' } as OrderViewModel;
-      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
       const orderLines = [
         {
           id: '1',
@@ -383,7 +395,7 @@ describe('OrdersEffects', () => {
 
     it('should return an action when send order throws an error', () => {
       const order = { id: '1' } as OrderViewModel;
-      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
       const orderLines = [
         {
           id: '1',
