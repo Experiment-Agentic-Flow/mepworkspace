@@ -5,8 +5,7 @@ import { MockService } from 'ng-mocks';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('Service: OrdersFeatureStateService', () => {
   beforeEach(() => {
