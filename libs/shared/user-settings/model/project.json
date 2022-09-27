@@ -11,12 +11,15 @@
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/shared/user-settings/model"],
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
-        "jestConfig": "libs/shared/user-settings/model/jest.config.ts",
-        "passWithNoTests": true
-      }
+        "main": "libs/shared/user-settings/model/src/test.ts",
+        "tsConfig": "libs/shared/user-settings/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-settings/model/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/shared-user-settings-model"
+      ]
     }
   },
   "tags": ["scope:shared", "type:model"]
