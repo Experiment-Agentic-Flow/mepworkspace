@@ -39,6 +39,10 @@
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Neuberechnung der bearbeiteten Artikelwerte fehlgeschlagen"
   },
+  "region": {
+    "mechanical": "Gebäudetechnik",
+    "electrical": "Elektro"
+  },
   "countries": {
     "AF": "Afghanistan",
     "EG": "Ägypten",
