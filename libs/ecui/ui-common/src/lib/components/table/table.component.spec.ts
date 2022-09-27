@@ -426,7 +426,7 @@ describe('TableComponent', () => {
     component.setColumnInfos = [colData];
     component.initializeTextInputRows();
 
-    //component.textInputEditComplete({} as Event, 1, 0);
+    component.textInputEditComplete({} as Event, 0, 0);
     //component.textInputEditComplete({} as Event, 0, 0);
   });
 
