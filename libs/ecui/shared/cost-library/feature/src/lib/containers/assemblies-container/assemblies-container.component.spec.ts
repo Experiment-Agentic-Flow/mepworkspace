@@ -259,4 +259,19 @@ describe('AssembliesContainerComponent', () => {
     component.moreClicked(MoreKeys.Duplicate, assembly.id);
     expect(component.assemblies.length).toBeGreaterThan(0);
   });
+
+  it('current assembly need to be updated with created assembly', () => {
+    const assembly = new AssemblyDto();
+    assembly.id = '1';
+    assembly.description = "test";
+    assembly.code = '2';
+    assembly.note = 'test';
+
+    spyOnProperty(assembliesFacadeStub, 'createdAssembly$', 'get').and.returnValue(of(assembly));
+    const fixture = TestBed.createComponent(AssembliesContainerComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.assembly).toEqual(assembly);
+  });
 });
