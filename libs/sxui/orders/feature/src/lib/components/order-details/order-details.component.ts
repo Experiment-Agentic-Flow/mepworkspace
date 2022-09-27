@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
@@ -18,7 +18,6 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 })
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
-
   @Output() detailsChanged = new EventEmitter();
   @Output() statusChanged = new EventEmitter<OrderStatusEnum>();
   @Output() emailToSupplierCheckChanged = new EventEmitter<boolean>();
@@ -52,12 +51,19 @@ export class OrderDetailsComponent implements OnInit {
     return this.order.status;
   }
 
+  isSubmitted = false;
+
   constructor(
     private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService
   ) {}
+
+  submit() {
+    this.isSubmitted = true;
+    this.validate();
+  }
 
   ngOnInit(): void {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
@@ -66,11 +72,10 @@ export class OrderDetailsComponent implements OnInit {
 
     this.setupOrderForm();
 
-    this.orderContacts$ = this.ordersFacade.order$
-      .pipe(
-        filter((order) => !!order),
-        map(order => order.contactEmails ? order.contactEmails.map(email => ({ id: email, email: email})) : [])
-      )
+    this.orderContacts$ = this.ordersFacade.order$.pipe(
+      filter((order) => !!order),
+      map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
+    );
 
     this.ordersFacade.order$
       .pipe(
@@ -84,14 +89,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onStatusChanged(event) {
-    this.validate();
     this.statusChanged.emit(this.order.status);
-  }
-
-  private validate() {
-    this.contactEmailsControl.updateValueAndValidity();
-    this.requiredByDateControl.updateValueAndValidity();
-    this.shippingAddressControl.updateValueAndValidity();
   }
 
   onSelectedContactsChange(contacts) {
@@ -101,30 +99,39 @@ export class OrderDetailsComponent implements OnInit {
     this.contactEmailsControl.setValue(contactEmails);
   }
 
-  onIsEmailToSupplierCheckChange(event) {
-    this.contactEmailsControl.updateValueAndValidity();
-    this.emailToSupplierCheckChanged.emit(event.value);
-  }
-
-  whitespaceValidator(control: AbstractControl) {
-    const value = control?.value?.toString() || '';
-    const isEmpty = value.trim() === '';
-    return isEmpty && this.order.status !== OrderStatusEnum.Draft ? { whitespace: true } : null;
+  onIsEmailToSupplierCheckChange(e: { value: boolean }) {
+    this.isSubmitted = false;
+    
+    this.emailToSupplierCheckChanged.emit(e.value);
+    this.validate();
   }
 
   contactEmailsValidator(control: AbstractControl) {
     const value = control?.value || [];
     const isEmpty = value.length === 0;
-    if (this.isEmailToSupplierControl?.value && !this.contactSelectComponent?.validateSelectedContacts()) {
-      return isEmpty ? { required: true } : null;
+    if (isEmpty && this.isEmailToSupplierControl?.value && !this.contactSelectComponent?.validateSelectedContacts()) {
+      return { required: true }
     }
     return null;
   }
 
-  requiredByDateValidator(control: AbstractControl) {
-    const value = control?.value || undefined;
-    const isEmpty = !value;
-    return isEmpty && this.order.status !== OrderStatusEnum.Draft ? { required: true } : null;
+  requiredValidator(control: AbstractControl) {
+    const value = control?.value;
+    const isEmpty = !value || (typeof(value) === 'string' && value.trim() === '');
+
+    if (isEmpty && this.isFormValidationEnabled()) {
+      return { required: true };
+    }
+    return null;
+  }
+
+  getStatusTranslation(statusKey) {
+    const orderStatus = this.orderStatuses.find((obj) => obj.key === statusKey);
+    return orderStatus.translation;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 
   private setupOrderStatuses() {
@@ -149,13 +156,12 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private setupOrderForm() {
-    
     this.orderForm = this.formBuilder.group({
       status: null,
       isEmailToSupplier: false,
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
-      requiredByDate: [null, [this.requiredByDateValidator.bind(this)]],
-      shippingAddress: [null, [this.whitespaceValidator.bind(this)]],
+      requiredByDate: [null, [this.requiredValidator.bind(this)]],
+      shippingAddress: [null, [this.requiredValidator.bind(this)]],
       internalNotes: null,
     });
 
@@ -170,39 +176,44 @@ export class OrderDetailsComponent implements OnInit {
         this.order.requiredByDate = this.requiredByDateControl.value;
         this.order.shippingAddress = this.shippingAddressControl.value;
         this.order.internalNotes = this.internalNotesControl.value;
-        
+
         this.detailsChanged.emit(this.order);
       });
 
     this.orderForm.statusChanges
       .pipe(
-        filter(() => !this.orderForm.pristine),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(_ => {
+      .subscribe((_) => {
         this.validationChanged.emit({ isFormValid: this.orderForm.valid });
       });
   }
 
   private resetForm() {
+    this.isSubmitted = false;
     this.contactSelectComponent?.clearSelectedContacts();
-    this.orderForm.markAsPristine()
-    this.orderForm.reset({
-      status: this.order.status,
-      isEmailToSupplier: this.order.isEmailToSupplier,
-      contactEmails: this.order.contactEmails,
-      requiredByDate: this.order.requiredByDate,
-      shippingAddress: this.order.shippingAddress,
-      internalNotes: this.order.internalNotes,
-    }, { emitEvent: false});
+    this.orderForm.markAsPristine();
+    this.orderForm.reset(
+      {
+        status: this.order.status,
+        isEmailToSupplier: this.order.isEmailToSupplier,
+        contactEmails: this.order.contactEmails,
+        requiredByDate: this.order.requiredByDate,
+        shippingAddress: this.order.shippingAddress,
+        internalNotes: this.order.internalNotes,
+      },
+      { emitEvent: false }
+    );
   }
 
-  getStatusTranslation(statusKey) {
-    const orderStatus = this.orderStatuses.find((obj) => obj.key === statusKey);
-    return orderStatus.translation;
+  private validate() {
+    this.contactEmailsControl.updateValueAndValidity();
+    this.requiredByDateControl.updateValueAndValidity();
+    this.shippingAddressControl.updateValueAndValidity();
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
+  private isFormValidationEnabled() {
+    var validationEnabled = (this.order.status && this.order.status !== OrderStatusEnum.Draft) || this.isEmailToSupplierControl?.value || this.order.isDigital;
+    return validationEnabled;
   }
 }

@@ -4,11 +4,10 @@ import { DataPersistence } from '@nrwl/angular';
 import { catchError, map, switchMap } from 'rxjs/operators';
 
 import {
-    AutoSelectCustomer, CustomerActionTypes, CustomerLoaded,
-    CustomerLoadError, CustomerSelected, LoadCustomer, NoCustomerAvailable, ShowCustomerSelection
+    AutoSelectCustomer, CustomerActionTypes, CustomerLoaded, CustomerLoadError, CustomerSelected, LoadCustomer, NoCustomerAvailable, ShowCustomerSelection
 } from './customer.actions';
 
-import { Customer } from '@hcworkspace/shared/mep-license/model';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { of } from 'rxjs';
 import { RestLicenseService } from '../services/rest-license.service';
 import { CustomerState } from './customer.reducer';

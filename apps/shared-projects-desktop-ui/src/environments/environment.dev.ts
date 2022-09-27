@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -14,7 +14,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
-  consumerKey: '7110a809-a1e0-438e-84d8-e81ff61bbbe9',
+  consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
   contentPricingSignalrURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub',
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects',
@@ -27,12 +27,12 @@ export const environment: IEnvironment = {
   procurementOrderURI: 'https://dev-services.trimbleplatform.ninja/procurementorder',
   productId: '45b59d64-4284-48f5-9e74-5004e5c4da1e',
   production: false,
-  redirectUrl: 'https://dev-sxui.trimbleplatform.ninja/login',
+  redirectUrl: 'https://dev-shared-projects-desktop-ui.trimbleplatform.ninja/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_dev&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
   type: 'dev',
 };

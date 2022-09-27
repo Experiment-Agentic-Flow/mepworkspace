@@ -285,6 +285,42 @@ describe('ManageProjectComponent', () => {
 
       expect(component.selectedProjectUsers).toEqual([]);
     });
+
+    it('should not throw an exception if clearForm is called and projectForm is not defined', () => {
+      component.emailInput = <any>{ reset() {} };
+      component.projectForm = undefined;
+      component.selectedProjectUsers = ['a', 'b'] as any;
+
+      let err;
+
+      try{
+        component.clearForm();
+        fixture.detectChanges();
+      }
+      catch(e) {
+        err = e;
+      }
+
+      expect(err).not.toBeDefined();
+    });
+
+    it('should not throw an exception if clearForm is called and emailInput is not defined', () => {
+      component.projectForm = <any>{ reset() {} };
+      component.emailInput = undefined;
+      component.selectedProjectUsers = ['a', 'b'] as any;
+
+      let err;
+
+      try{
+        component.clearForm();
+        fixture.detectChanges();
+      }
+      catch(e) {
+        err = e;
+      }
+
+      expect(err).not.toBeDefined();
+    });
   });
 
   describe('setEditValues', () => {

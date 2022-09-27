@@ -7,9 +7,8 @@
             <div *ngIf="totalSegments">
                 <label> {{ t('totalSegments') }}: {{countedSegments}} {{t('of')}} {{totalSegments}} </label>
             </div>
-            <div *ngIf="totalLength">
-                <label> {{ t('totalLength') }}: {{countedLength}} {{t('of')}} {{totalLength}}
-                    {{annotationLengthUom}}</label>
+            <div *ngIf="countedLength">
+                <label> {{ t('totalLength') }}: {{countedLength}} {{annotationLengthUom}}</label>
             </div>
         </div>
     </div>

@@ -1,29 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { AssembliesFacade, AssembliesService, AssemblyBuilderService } from '@hcworkspace/shared/assemblies/data-access';
+import { AssembliesFacade, AssembliesService } from '@hcworkspace/shared/assemblies/data-access';
 import { Assembly, AssemblyFolder } from '@hcworkspace/shared/assemblies/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject, throwError } from 'rxjs';
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 
 describe('AssembliesGridComponent', () => {
-  let assemblyBuilderService: AssemblyBuilderService;
   let assembliesFacade: AssembliesFacade;
   let fixture: ComponentFixture<AssembliesGridComponent>;
   let component: AssembliesGridComponent;
 
   beforeEach(async () => {
-    assemblyBuilderService = MockService(AssemblyBuilderService);
-    spyOnAllFunctions(assemblyBuilderService);
-    assemblyBuilderService.restoreAssembliesSelection$ = new Subject<boolean>();
-
     const mockGridOptions = {
       columns: [{ dataField: 'name' }, { dataField: 'distributorId' }],
       editing: {
@@ -88,10 +83,6 @@ describe('AssembliesGridComponent', () => {
           provide: AssembliesFacade,
           useValue: assembliesFacade,
         },
-        {
-          provide: AssemblyBuilderService,
-          useValue: assemblyBuilderService,
-        },
       ],
     }).compileComponents();
   });
@@ -146,22 +137,31 @@ describe('AssembliesGridComponent', () => {
       expect(component.hasNoFolders).toEqual(false);
     });
 
-    it('should call assemblyBuilderService.needToRestoreAssembliesSelection with false after was set on true', () => {
+    [null, undefined].forEach((value) =>
+      it('should not set selectedAssemblyId when selectedAssembly is null or undefined', () => {
+        const assembliesFacade = TestBed.inject(AssembliesFacade);
+        const folders = [];
+        assembliesFacade.folders$ = of(folders);
+        assembliesFacade.selectedAssembly$ = of(value);
+        initializeComponent();
+        component.selectedAssemblyId = '5';
+
+        component.ngOnInit();
+
+        expect(component.selectedAssemblyId).toEqual('5');
+      })
+    );
+
+    it('should set selectedAssemblyId when selectedAssembly is set', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const folders = [];
+      assembliesFacade.folders$ = of(folders);
+      assembliesFacade.selectedAssembly$ = of({ id: '2' } as any);
       initializeComponent();
 
-      (assembliesFacade.selectedAssembly$ as Subject<Assembly>).next({ id: '10' } as Assembly);
-      (assemblyBuilderService.restoreAssembliesSelection$ as Subject<boolean>).next(true);
+      component.ngOnInit();
 
-      expect(assemblyBuilderService.restoreAssembliesSelection).toHaveBeenCalledWith(false);
-    });
-
-    it('should not call assemblyBuilderService.needToRestoreAssembliesSelection when needToRestoreAssembliesSelection was set on false', () => {
-      initializeComponent();
-
-      (assembliesFacade.selectedAssembly$ as Subject<Assembly>).next({ id: '10' } as Assembly);
-      (assemblyBuilderService.restoreAssembliesSelection$ as Subject<boolean>).next(false);
-
-      expect(assemblyBuilderService.restoreAssembliesSelection).not.toHaveBeenCalled();
+      expect(component.selectedAssemblyId).toEqual('2');
     });
   });
 
@@ -178,7 +178,7 @@ describe('AssembliesGridComponent', () => {
             createdBy: 'createdBy',
             modifiedDate: null,
             modifiedBy: 'modifiedBy',
-            assetName:'name'
+            assetName: 'name',
           },
         ])
       );
@@ -290,7 +290,7 @@ describe('AssembliesGridComponent', () => {
       spyOn(component, 'deleteSelectedAssembly');
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
-      expect(component.deleteSelectedAssembly).toHaveBeenCalledWith({ id: '1' });
+      expect(component.deleteSelectedAssembly).toHaveBeenCalledWith({ id: '1' } as Assembly);
     });
   });
 
@@ -317,13 +317,13 @@ describe('AssembliesGridComponent', () => {
           createdBy: 'createdBy',
           modifiedDate: null,
           modifiedBy: 'modifiedBy',
-          assetName:'name'
+          assetName: 'name',
         },
       ])
     );
 
     initializeComponent();
-    
+
     expect(component.isSpinnerVisible).toBeFalsy();
   });
 
@@ -332,7 +332,7 @@ describe('AssembliesGridComponent', () => {
     spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(of(undefined));
 
     initializeComponent();
-    
+
     expect(component.hasAssemblies).toBeFalsy();
   });
 
@@ -615,6 +615,7 @@ describe('AssembliesGridComponent', () => {
       expect(deleteRowFromGridDataSourceSpy).toHaveBeenCalledTimes(1);
       expect(toastServiceSuccessSpy).toHaveBeenCalledTimes(1);
       expect(component.isSpinnerVisible).toBeFalsy();
+      expect(component.selectedRow.value).not.toBeDefined();
     });
 
     it('should enter on error subscription when deleteAssembly throws error', () => {
