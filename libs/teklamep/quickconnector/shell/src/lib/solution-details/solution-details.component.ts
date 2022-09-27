@@ -107,9 +107,13 @@ export class SolutionDetailsComponent implements OnInit {
       });
 
       //Reset camera after loading the preview
-      this.viewer.camera.quaternion = this.cameraRotation;
-      this.viewer.camera.fitToView();
+      this.focusCamera();
     }
+  }
+
+  private focusCamera(){
+    this.viewer.camera.quaternion = this.cameraRotation;
+    this.viewer.camera.fitToView();
   }
 
   /**
