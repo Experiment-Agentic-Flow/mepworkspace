@@ -7,7 +7,7 @@ import { OrdersEffects } from './orders.effects';
 import * as OrdersActions from './orders.actions';
 import {
   CreateOrdersRequest,
-  MantaEmailRequestModel,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
@@ -343,7 +343,7 @@ describe('OrdersEffects', () => {
   describe('sendOrder$', () => {
     it('should return an action when send order succeeds', () => {
       const order = { id: '1' } as OrderViewModel;
-      const emailRequest =  { subject: 'testSubject' } as MantaEmailRequestModel;
+      const emailRequest =  { subject: 'testSubject' } as OrderEmailRequestModel;
       const orderLines = [
         {
           id: '1',
@@ -369,7 +369,7 @@ describe('OrdersEffects', () => {
 
     it('should return an action when send order fails', () => {
       const order = { id: '1' } as OrderViewModel;
-      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
       const orderLines = [
         {
           id: '1',
@@ -395,7 +395,7 @@ describe('OrdersEffects', () => {
 
     it('should return an action when send order throws an error', () => {
       const order = { id: '1' } as OrderViewModel;
-      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
       const orderLines = [
         {
           id: '1',

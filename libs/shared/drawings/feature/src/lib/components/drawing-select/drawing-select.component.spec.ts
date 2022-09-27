@@ -25,10 +25,10 @@ class RouterLinkTestDoubleDirective {
   @Input() routerLink;
 }
 
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub  {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
 }
 
 describe('DrawingSelectComponent', () => {
@@ -47,7 +47,7 @@ describe('DrawingSelectComponent', () => {
         DrawingSelectComponent,
         MockComponent(ManageDrawingsComponent),
         MockComponent(DrawingListComponent),
-        BusyStubDirective,
+        MepSpinnerDirectiveStub ,
         RouterLinkTestDoubleDirective],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

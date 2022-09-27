@@ -7,6 +7,8 @@
   "createNewButton": "nl - Create New",
   "delete": "Wis",
   "edit": "nl - Edit",
+  "code": "Code",
+  "name": "Naam",
   "owner": "Eigenaar",
   "confirm": "nl - confirm",
   "confirmButton": "nl - Confirm",
@@ -1777,10 +1779,10 @@
     }
   },
   "labeqdbs": {
-    "title": "nl - Labor Databases",
-    "name": "nl - Name",
-    "lastModified": "nl - Last Modified",
-    "addButton":"nl - Create",
-    "namePlaceHolder": "nl - Enter a labor database name"
+    "title": "nl - Labor Databases"
+  },
+  "canvasSidePanel": {
+    "annotationProperties": "nl - Annotation Properties",
+    "close": "nl - Close"
   }
 }

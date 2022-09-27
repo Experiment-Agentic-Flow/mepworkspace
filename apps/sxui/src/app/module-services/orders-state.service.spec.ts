@@ -4,25 +4,37 @@ import { MockService } from 'ng-mocks';
 import { OrdersStateService } from './orders-state.service';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('Service: OrdersStateService', () => {
   beforeEach(() => {
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProjectId$: EMPTY,
-      selectedProject$: EMPTY
+      selectedProject$: EMPTY,
     });
 
-    const licenseFacadeStub = <any> {
-      featureFlagData$: of({SX_DEV_SendERP:true}),
+    const customerFacadeStub = MockService(CustomerFacade, {
+      selectedCustomer$: EMPTY,
+    });
+
+    const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
+      sessionToken$: EMPTY,
+    });
+
+    const licenseFacadeStub = <any>{
+      featureFlagData$: of({ SX_DEV_SendERP: true }),
     };
 
     TestBed.configureTestingModule({
       providers: [
         OrdersStateService,
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-       ]
+      ],
     });
   });
 
@@ -58,16 +70,36 @@ describe('Service: OrdersStateService', () => {
     });
   });
 
+  it('should provide the customer name', () => {
+    const customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.selectedCustomer$ = of(<any>{ accountName: 'Account Name' });
+
+    const emits = [];
+    const subject = TestBed.inject(OrdersStateService);
+    subject.selectedCustomer$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual({ accountName: 'Account Name' });
+  });
+
+  it('should set "sessionToken$" to value of "sessionToken$" observable in the mep authenticate facade', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.sessionToken$ = of(<any>{ accessToken: 'Access Token' });
+
+    const emits = [];
+    const subject = TestBed.inject(OrdersStateService);
+    subject.sessionToken$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual({ accessToken: 'Access Token' });
+  });
+
   describe('isSendToERPEnabled$', () => {
     it('should provide true when SX_DEV_SendERP is true', () => {
-     const ordersStateService = TestBed.inject(OrdersStateService);
+      const ordersStateService = TestBed.inject(OrdersStateService);
       const licenseFacadeStub = TestBed.inject(LicenseFacade);
-      licenseFacadeStub.featureFlagData$ =  of(<any>{SX_DEV_SendERP: true});
-      ordersStateService.isSendToERPEnabled$.subscribe((data)=>{
+      licenseFacadeStub.featureFlagData$ = of(<any>{ SX_DEV_SendERP: true });
+      ordersStateService.isSendToERPEnabled$.subscribe((data) => {
         expect(data).toBeTruthy();
-      })
-
+      });
     });
-
   });
 });
