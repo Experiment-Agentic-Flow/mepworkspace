@@ -31,7 +31,7 @@ const ordersReducer = createReducer(
   initialState,
   on(OrdersActions.createOrders, (state) => ({ ...state, orderIds: [] })),
   on(OrdersActions.createOrdersSuccess, (state, { orderIds: orderIds }) => ({ ...state, orderIds: orderIds })),
-  on(OrdersActions.syncOrder, (state) => ({ ...state, order: undefined })),
+  on(OrdersActions.syncOrder, (state) => ({ ...state })),
   on(OrdersActions.syncOrderSuccess, (state, { order: order }) => ({ ...state, order: {...order, hasSynced: true, syncDateTime: new Date() }})),
   on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
     ...state,

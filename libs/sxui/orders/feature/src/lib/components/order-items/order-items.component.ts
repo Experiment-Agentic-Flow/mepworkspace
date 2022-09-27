@@ -216,7 +216,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private setVisibilityOfSyncButton() {
     this.isSendToERPEnabled$ = combineLatest([this.stateService.isSendToERPEnabled$,
-      this.ordersFacade.order$.pipe(map(order => order.hasSynced))])
+      this.ordersFacade.order$.pipe(map(order => order?.hasSynced))])
       .pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
   }
 
