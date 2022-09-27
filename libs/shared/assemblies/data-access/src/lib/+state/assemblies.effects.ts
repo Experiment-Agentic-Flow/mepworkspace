@@ -176,7 +176,7 @@ export class AssembliesEffects {
               description: action.item.itemDescription,
               size: action.item.size,
               base: 'Cnt',
-              measureType: 'Length', // get it from topaz
+              measureType: action.item.measureType,
               quantity: 1,
             },
             sessionToken.accessToken
@@ -252,6 +252,7 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     price: item.usPrice ?? 0,
     labor: item.trimbleLabor ?? 0,
     priceLaborUnit: Number(item.pricePerUnit) || 1,
+    measureType: item.measureType,
   };
 
   return topazItem;

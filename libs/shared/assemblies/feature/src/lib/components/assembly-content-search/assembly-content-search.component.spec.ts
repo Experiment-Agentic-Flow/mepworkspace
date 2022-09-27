@@ -98,6 +98,7 @@ describe('AssemblyContentSearchComponent', () => {
         price: 0,
         labor: 0,
         priceLaborUnit: 1,
+        measureType: "Count"
       }
 
       const item = {
@@ -107,6 +108,7 @@ describe('AssemblyContentSearchComponent', () => {
         unitPrice: undefined,
         laborHours: undefined,
         priceLaborUnit: 0,
+        measureType: "Count"
       };
       addItemSubject.next({ data: item });
 
@@ -135,6 +137,7 @@ describe('AssemblyContentSearchComponent', () => {
         price: 2,
         labor: 3,
         priceLaborUnit: 10,
+        measureType: "Count"
       }
 
       const item = {
@@ -144,6 +147,7 @@ describe('AssemblyContentSearchComponent', () => {
         unitPrice: 2,
         laborHours: 3,
         priceLaborUnit: 10,
+        measureType: "Count"
       };
       addItemSubject.next({ data: item });
 
