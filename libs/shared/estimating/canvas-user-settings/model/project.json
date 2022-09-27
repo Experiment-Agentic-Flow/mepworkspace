@@ -21,7 +21,7 @@
         "karmaConfig": "libs/shared/estimating/canvas-user-settings/model/karma.conf.js"
       },
       "outputs": [
-        "testreports/shared-estimating-user-settings-model"
+        "testreports/shared-estimating-canvas-user-settings-model"
       ]
     }
   },

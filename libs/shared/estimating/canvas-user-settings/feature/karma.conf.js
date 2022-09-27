@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-estimating-user-settings-feature',
-      outputFile: 'shared-estimating-user-settings-feature.xml',
+      outputDir: '../../../../../testreports/shared-estimating-canvas-user-settings-feature',
+      outputFile: 'shared-estimating-canvas-user-settings-feature.xml',
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/shared-estimating-user-settings-feature/coverage'),
+      dir: join(__dirname, '../../../../../testreports/shared-estimating-canvas-user-settings-feature/coverage'),
       check: {
         global: {
           statements: 98,
