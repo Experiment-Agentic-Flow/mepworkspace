@@ -143,7 +143,7 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     },
     {
       provide: AssetManagerConfig,
-      useFactory: () => new AssetManager('stg'),
+      useFactory: () => new AssetManager('dev'),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
