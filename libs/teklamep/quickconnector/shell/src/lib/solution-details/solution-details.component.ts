@@ -4,10 +4,8 @@
 
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-
 import { TrimbimPlugin } from '@technology/web3d-plugin-trimbim';
-import { Fly, Orbit, Pan, QualityPreset, SelectionTool, Web3DViewer, Matrix4, Zoom, Color, Quaternion } from '@technology/web3d';
-
+import {  Fly,  Orbit,  Pan,  QualityPreset,  SelectionTool,  Web3DViewer, Matrix4,  Zoom,  Color,  Quaternion} from '@technology/web3d';
 import { NodeSolution, Transform } from '../util/element-model';
 import * as fromQCState from '../+state/quick-connector-shell.reducer';
 
@@ -23,11 +21,12 @@ export class SolutionDetailsComponent implements OnInit {
   isSelectedSolution = false;
 
   //Default quaternion for the camera angle
-  cameraRotation : Quaternion = { 
+  cameraRotation: Quaternion = {
     w: 0.742,
-    x: 0.550,
+    x: 0.55,
     y: 0.228,
-    z: 0.307} 
+    z: 0.307,
+  };
 
   selectedSolution: NodeSolution;
   deserializedSolution: any;
@@ -99,7 +98,7 @@ export class SolutionDetailsComponent implements OnInit {
             var matrixTransform = this.convertVector3AxisToMatrix4(element.propertySet.transform);
             if (matrixTransform != null) {
               this.getGeometryAsFile(articleData.trimbnail, element.id + this.trbExtension).then(async (file) => {
-                this.viewer.load(file, {transform: matrixTransform });
+                this.viewer.load(file, { transform: matrixTransform });
               });
             }
           }
@@ -179,10 +178,23 @@ export class SolutionDetailsComponent implements OnInit {
 
     var matrix4 = new Matrix4();
     matrix4.set(
-      transform.AxisX.X, transform.AxisY.X, transform.AxisZ.X, transform.Origin.X,
-      transform.AxisX.Y, transform.AxisY.Y, transform.AxisZ.Y, transform.Origin.Y,
-      transform.AxisX.Z, transform.AxisY.Z, transform.AxisZ.Z, transform.Origin.Z,
-      0,      0,      0,      1);
+      transform.AxisX.X,
+      transform.AxisY.X,
+      transform.AxisZ.X,
+      transform.Origin.X,
+      transform.AxisX.Y,
+      transform.AxisY.Y,
+      transform.AxisZ.Y,
+      transform.Origin.Y,
+      transform.AxisX.Z,
+      transform.AxisY.Z,
+      transform.AxisZ.Z,
+      transform.Origin.Z,
+      0,
+      0,
+      0,
+      1
+    );
     return matrix4;
   }
 }
