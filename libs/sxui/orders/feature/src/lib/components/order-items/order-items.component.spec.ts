@@ -570,7 +570,6 @@ describe('OrderItemsComponent', () => {
       component.isSendToERPEnabled$.subscribe(val => {
         expect(val).toEqual(false);
       });
-      expect(component.syncCompleted).toEqual(true);
       expect(component.syncDateTime).toEqual(syncDateTime);
     });
 
@@ -609,7 +608,6 @@ describe('OrderItemsComponent', () => {
       component.isSendToERPEnabled$.subscribe(val => {
         expect(val).toEqual(true);
       });
-      expect(component.syncCompleted).toEqual(false);
       expect(component.syncDateTime).toEqual(undefined);
     });
   });
@@ -683,7 +681,6 @@ describe('OrderItemsComponent', () => {
       ordersFacade.order$ = of(mockOrder);
       component.order = mockOrder;
       component.selectedOrderLines = orderLineViews;
-      component.syncCompleted = false;
       component.syncDateTime = undefined;
 
       component.syncOrder();
@@ -713,7 +710,6 @@ describe('OrderItemsComponent', () => {
         component.isSendToERPEnabled$.subscribe(val => {
           expect(val).toEqual(false);
         });
-        expect(component.syncCompleted).toEqual(true);
         expect(component.syncDateTime).not.toEqual(undefined);
       });
     });
@@ -731,7 +727,6 @@ describe('OrderItemsComponent', () => {
         component.isSendToERPEnabled$.subscribe(val => {
           expect(val).toEqual(true);
         });
-        expect(component.syncCompleted).toEqual(false);
         expect(component.syncDateTime).toEqual(undefined);
       });
 
@@ -739,7 +734,6 @@ describe('OrderItemsComponent', () => {
         component.isSendToERPEnabled$.subscribe(val => {
           expect(val).toEqual(true);
         });
-        expect(component.syncCompleted).toEqual(false);
         expect(component.syncDateTime).toEqual(undefined);
         expect(toastService.error).not.toHaveBeenCalled();
       });
