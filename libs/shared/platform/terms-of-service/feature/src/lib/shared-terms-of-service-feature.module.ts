@@ -8,6 +8,7 @@ import { SharedTermsOfServiceUiModule } from '@hcworkspace/shared/platform/terms
 import { TermsRendererComponent } from './components/terms-renderer/terms-renderer.component';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @NgModule({
   imports: [
@@ -17,6 +18,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     TranslocoModule,
     SharedLegacyUtilsCommonModule,
     SharedTermsOfServiceUiModule,
+    SharedLegacyUiModule
   ],
   declarations: [TermsOfServiceComponent, TermsRendererComponent],
   providers: [
