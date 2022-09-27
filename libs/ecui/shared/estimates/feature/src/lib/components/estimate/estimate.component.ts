@@ -3227,7 +3227,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.setFocusOnItem();
   }
 
-  navigateToDrawings(){
+  navigateToDrawingsPage(){
     const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
     window.open(url, '_blank');
   }
