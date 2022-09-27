@@ -11,7 +11,7 @@ import { OrdersPartialState, initialState } from './orders.reducer';
 
 import {
   CreateOrdersRequest,
-  MantaEmailRequestModel,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
@@ -358,7 +358,7 @@ describe('OrdersFacade', () => {
 
       const subject = TestBed.inject(OrdersFacade);
       const order =  { id: '1' } as OrderViewModel;
-      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
 
       subject.sendOrder(order, emailRequest);
 
