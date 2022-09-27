@@ -1182,7 +1182,7 @@ describe('EstimateComponent', () => {
     const serializeUrlSpy = spyOn(router, 'serializeUrl');
     spyOn(window, 'open');
 
-    component.navigateToDrawings();
+    component.navigateToDrawingsPage();
 
     expect(serializeUrlSpy).toHaveBeenCalled();
   });
