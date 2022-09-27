@@ -127,11 +127,13 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.toolbarItems = [
       createToolbarItem({
         ...defaultDeleteToolbarItem,
+        id: 'deleteFavoriteItem',
         tooltipText: this.getRemoveItemTooltip(),
         disableItem$: this.menuItemDisabled$
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
+        id: 'createFavoriteItem',
         text: this.translocoService.translate('itemManager.favorites.addItemsButton'),
         tooltipText: this.getCreateItemTooltip(),
         disableItem$: this.addItemsDisabled$,
