@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import { OrdersStateService } from './orders-state.service';
+import { OrdersFeatureStateService } from './orders-feature-state.service';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 
-describe('Service: OrdersStateService', () => {
+describe('Service: OrdersFeatureStateService', () => {
   beforeEach(() => {
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProjectId$: EMPTY,
@@ -19,7 +19,7 @@ describe('Service: OrdersStateService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        OrdersStateService,
+        OrdersFeatureStateService,
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
@@ -27,7 +27,7 @@ describe('Service: OrdersStateService', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(OrdersStateService);
+    const subject = TestBed.inject(OrdersFeatureStateService);
     expect(subject).toBeTruthy();
   });
 
@@ -39,7 +39,7 @@ describe('Service: OrdersStateService', () => {
       projectsFacadeStub.selectedProject$ = of(project);
 
       const emits = [];
-      const subject = TestBed.inject(OrdersStateService);
+      const subject = TestBed.inject(OrdersFeatureStateService);
 
       subject.selectedProject$.subscribe((e) => emits.push(e));
 
@@ -51,7 +51,7 @@ describe('Service: OrdersStateService', () => {
       projectsFacadeStub.selectedProject$ = of(null);
 
       const emits = [];
-      const subject = TestBed.inject(OrdersStateService);
+      const subject = TestBed.inject(OrdersFeatureStateService);
 
       subject.selectedProject$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(null);
@@ -60,10 +60,10 @@ describe('Service: OrdersStateService', () => {
 
   describe('isSendToERPEnabled$', () => {
     it('should provide true when SX_DEV_SendERP is true', () => {
-      const ordersStateService = TestBed.inject(OrdersStateService);
+      const ordersFeatureStateService = TestBed.inject(OrdersFeatureStateService);
       const licenseFacadeStub = TestBed.inject(LicenseFacade);
       licenseFacadeStub.featureFlagData$ = of(<any>{ SX_DEV_SendERP: true });
-      ordersStateService.isSendToERPEnabled$.subscribe((data) => {
+      ordersFeatureStateService.isSendToERPEnabled$.subscribe((data) => {
         expect(data).toBeTruthy();
       });
     });

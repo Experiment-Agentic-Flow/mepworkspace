@@ -9,7 +9,7 @@ import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 @Injectable({
   providedIn: 'root',
 })
-export class OrdersStateService extends StateService {
+export class OrdersFeatureStateService extends StateService {
   selectedProject$: Observable<ProjectResponse>;
   isSendToERPEnabled$: Observable<boolean>;
 

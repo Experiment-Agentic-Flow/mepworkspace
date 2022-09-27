@@ -12,7 +12,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { OrderItemsComponent } from './order-items.component';
-import { OrderLineViewModel, OrderStatusEnum, OrderViewModel, SyncOrderRequest } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
@@ -82,10 +82,6 @@ describe('OrderItemsComponent', () => {
         error: () => {},
       });
 
-      const mepAuthenticateFacadeStub = <any>{
-        sessionToken$: EMPTY
-      };
-
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [OrderItemsComponent, MockComponent(MEPGridComponent)],
@@ -97,8 +93,7 @@ describe('OrderItemsComponent', () => {
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
           { provide: MepToastService, useFactory: () => toastServiceStub },
           { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
+          { provide: StateService, useFactory: () => stateServiceStub }
         ],
       }).compileComponents();
 
