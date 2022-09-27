@@ -25,7 +25,7 @@ namespace MEP.automation.project.Helper
       return _webDriverManager.WebDriver.Url;
     }
 
-    public void CreateProject(string ProjectName)
+    public void CreateProject(string ProjectName, string UrlName ="estimates")
     {
       ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
       CreateProjectPopUpPage createProjectPopUpPage = new CreateProjectPopUpPage(_webDriverManager);
@@ -33,7 +33,7 @@ namespace MEP.automation.project.Helper
       projectsPage.ClickCreateProjectButton();
       createProjectPopUpPage.EnterProjectName(ProjectName);
       createProjectPopUpPage.ClickCreateButton();
-      WaitHelper.WaitUntilUrlContains("estimates", Times.MINUTE);
+      WaitHelper.WaitUntilUrlContains(UrlName, Times.MINUTE);
     }
     public void CancelCreateProject(string ProjectName)
     {
@@ -78,10 +78,13 @@ namespace MEP.automation.project.Helper
 
       for (int i = 0; i < count; i++)
       {
+        projectsPage.WaitUntilCreateButtonVisible();
+        projectsPage.WaitUntilProjectNameVisible();
         projectsPage.ClickFirstProjectNameDisplayed();
         projectsPage.ClickDeleteIcon();
         deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
-        projectsPage.WaitUntilSpinnerIsNotVisible();
+        projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+        projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
       }
     }
 
