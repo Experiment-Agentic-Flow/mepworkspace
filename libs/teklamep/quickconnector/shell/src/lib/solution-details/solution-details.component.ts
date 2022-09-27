@@ -178,23 +178,10 @@ export class SolutionDetailsComponent implements OnInit {
 
     var matrix4 = new Matrix4();
     matrix4.set(
-      transform.AxisX.X,
-      transform.AxisY.X,
-      transform.AxisZ.X,
-      transform.Origin.X,
-      transform.AxisX.Y,
-      transform.AxisY.Y,
-      transform.AxisZ.Y,
-      transform.Origin.Y,
-      transform.AxisX.Z,
-      transform.AxisY.Z,
-      transform.AxisZ.Z,
-      transform.Origin.Z,
-      0,
-      0,
-      0,
-      1
-    );
+      transform.AxisX.X, transform.AxisY.X, transform.AxisZ.X, transform.Origin.X,
+      transform.AxisX.Y, transform.AxisY.Y, transform.AxisZ.Y, transform.Origin.Y,
+      transform.AxisX.Z, transform.AxisY.Z, transform.AxisZ.Z, transform.Origin.Z,
+      0,      0,      0,      1);
     return matrix4;
   }
 }
