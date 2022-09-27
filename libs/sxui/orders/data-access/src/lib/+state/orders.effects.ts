@@ -2,7 +2,7 @@ import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
-import { catchError, map, switchMap, mergeMap, concatMapTo, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, mergeMap, concatMapTo, withLatestFrom, take } from 'rxjs/operators';
 import { OrderService } from '../services/order.service';
 import { TranslocoService } from '@ngneat/transloco';
 import * as OrdersActions from './orders.actions';
@@ -56,7 +56,7 @@ export class OrdersEffects {
   syncOrderSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.syncOrderSuccess),
-      concatMapTo(this.ordersFacade.order$),
+      concatMapTo(this.ordersFacade.order$.pipe(take(1))),
       mergeMap((order) => {
         return [
           OrdersActions.saveOrder({ order: order }),

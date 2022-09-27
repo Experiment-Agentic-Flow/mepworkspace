@@ -115,6 +115,7 @@ describe('OrdersEffects', () => {
       langChanges$: of(),
     };
     const ordersFacade = {
+      order$: EMPTY,
       orderLines$: EMPTY,
     };
 
