@@ -82,6 +82,10 @@ describe('OrderItemsComponent', () => {
         error: () => {},
       });
 
+      const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
+        sessionToken$: EMPTY,
+      });
+
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [OrderItemsComponent, MockComponent(MEPGridComponent)],
@@ -93,6 +97,7 @@ describe('OrderItemsComponent', () => {
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
           { provide: MepToastService, useFactory: () => toastServiceStub },
           { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
+          { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
           { provide: StateService, useFactory: () => stateServiceStub }
         ],
       }).compileComponents();
@@ -522,7 +527,13 @@ describe('OrderItemsComponent', () => {
         totalOrderQuantity: 10,
       } as OrderViewModel
 
+      const stateService = TestBed.inject(StateService);
+      const ordersFacade = TestBed.inject(OrdersFacade);
+
+      stateService.isSendToERPEnabled$ = of(false);
+      ordersFacade.order$ = of(order);
       component.order = order;
+
       component.ngOnChanges();
 
       component.isSendToERPEnabled$.subscribe(val => {
@@ -555,7 +566,13 @@ describe('OrderItemsComponent', () => {
         totalOrderQuantity: 10,
       } as OrderViewModel
 
+      const stateService = TestBed.inject(StateService);
+      const ordersFacade = TestBed.inject(OrdersFacade);
+
+      stateService.isSendToERPEnabled$ = of(true);
+      ordersFacade.order$ = of(order);
       component.order = order;
+
       component.ngOnChanges();
 
       component.isSendToERPEnabled$.subscribe(val => {
@@ -572,6 +589,7 @@ describe('OrderItemsComponent', () => {
     let dialogConfirmation: Subject<boolean>;
     let confirmationDialog: MepConfirmationDialogService;
     let mepAuthenticate: MepAuthenticateFacade;
+    let stateService: StateService;
     let isSyncOrderSuccessSubject: Subject<any>;
     let isSyncOrderFailureSubject: Subject<any>;
 
@@ -584,10 +602,7 @@ describe('OrderItemsComponent', () => {
       isSyncOrderSuccessSubject = new Subject();
       isSyncOrderFailureSubject = new Subject();
 
-      mepAuthenticate = TestBed.inject(MepAuthenticateFacade);
-
       toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'success');
       spyOn(toastService, 'error');
 
       ordersFacade = TestBed.inject(OrdersFacade);
@@ -601,7 +616,12 @@ describe('OrderItemsComponent', () => {
         email: 'email-test'
       } as SessionToken
 
+      mepAuthenticate = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticate.sessionToken$ = of(sessionToken);
+
+      stateService = TestBed.inject(StateService);
+      stateService.isSendToERPEnabled$ = of(true);
+
       ordersFacade.isSyncOrderSuccess$ = isSyncOrderSuccessSubject.asObservable();
       ordersFacade.isSyncOrderFailure$ = isSyncOrderFailureSubject.asObservable();
 
@@ -651,6 +671,7 @@ describe('OrderItemsComponent', () => {
         }
       ] as OrderLineViewModel[];
 
+      ordersFacade.order$ = of(order);
       component.order = order;
       component.selectedOrderLines = orderLineViews;
       component.syncCompleted = false;
@@ -680,8 +701,6 @@ describe('OrderItemsComponent', () => {
         fixture.detectChanges();
 
         expect(ordersFacade.syncOrder).toHaveBeenCalled();
-        expect(ordersFacade.saveOrder).toHaveBeenCalled();
-        expect(ordersFacade.orderSelected).toHaveBeenCalled();
         component.isSendToERPEnabled$.subscribe(val => {
           expect(val).toEqual(false);
         });
@@ -700,8 +719,11 @@ describe('OrderItemsComponent', () => {
         fixture.detectChanges();
 
         expect(ordersFacade.syncOrder).toHaveBeenCalled();
-        expect(ordersFacade.saveOrder).not.toHaveBeenCalled();
-        expect(ordersFacade.orderSelected).not.toHaveBeenCalled();
+        component.isSendToERPEnabled$.subscribe(val => {
+          expect(val).toEqual(true);
+        });
+        expect(component.syncCompleted).toEqual(false);
+        expect(component.syncDateTime).toEqual(undefined);
       });
 
       it('should display error-toast message', () => {

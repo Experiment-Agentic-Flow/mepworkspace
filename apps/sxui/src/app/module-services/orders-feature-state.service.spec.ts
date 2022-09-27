@@ -1,7 +1,7 @@
+import { OrdersFeatureStateService } from './orders-feature-state.service';
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import { OrdersFeatureStateService } from './orders-feature-state.service';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -75,7 +75,7 @@ describe('Service: OrdersFeatureStateService', () => {
     customerFacade.selectedCustomer$ = of(<any>{ accountName: 'Account Name' });
 
     const emits = [];
-    const subject = TestBed.inject(OrdersStateService);
+    const subject = TestBed.inject(OrdersFeatureStateService);
     subject.selectedCustomer$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ accountName: 'Account Name' });
@@ -86,7 +86,7 @@ describe('Service: OrdersFeatureStateService', () => {
     mepAuthenticateFacade.sessionToken$ = of(<any>{ accessToken: 'Access Token' });
 
     const emits = [];
-    const subject = TestBed.inject(OrdersStateService);
+    const subject = TestBed.inject(OrdersFeatureStateService);
     subject.sessionToken$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ accessToken: 'Access Token' });

@@ -653,23 +653,6 @@ describe('OrderDetailsComponent', () => {
       });
     });
 
-        describe('Required Errors >', () => {
-          ['required-date', 'shipping-address'].forEach((selector) => {
-            it('should show validation errors when submitted and required fields are empty', () => {
-              spyOrderFormGetControl(fixture)
-                .withArgs('isEmailToSupplier')
-                .and.returnValue({ value: true } as any);
-
-              // Act
-              fixture.componentInstance.submit();
-              fixture.detectChanges();
-
-              // Assert
-              const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
-              expect(requiredDateLabel).not.toBe(null);
-              expect(Object.values(requiredDateLabel.nativeElement.classList)).toContain('t-input-error-message');
-            });
-
   describe('Digital order >', () => {
     it('Email order supplier checkbox details should not be available', async () => {
       const orderSubject = new Subject<OrderViewModel>();
@@ -858,4 +841,5 @@ describe('OrderDetailsComponent', () => {
       expect(result).toEqual(OrderStatusEnum.Declined);
     });
   });
-});
+  })
+})
