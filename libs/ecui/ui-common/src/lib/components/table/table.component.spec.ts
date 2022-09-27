@@ -81,7 +81,7 @@ describe('TableComponent', () => {
   it('should have inputs for column headers and row collections', () => {
     const rowData = { id: "1", data: 'abc' };
     component.setRowCollection = [];
-    component.initialSortFieldName = 'abc'
+    component.initialSortFieldName = rowData.data;
     component.setRowCollection = [rowData];
     component.setSelectedRow = rowData;
     expect(component.isSelectedRow(rowData)).toBeTruthy();
