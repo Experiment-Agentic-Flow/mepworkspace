@@ -5,7 +5,11 @@ import { Store } from '@ngrx/store';
 import * as OrdersActions from './orders.actions';
 import * as OrdersSelectors from './orders.selectors';
 
-import { CreateOrdersRequest, OrderEmailRequestModel, OrderViewModel, SendOrderRequest } from '@hcworkspace/sxui/orders/model';
+import {
+  CreateOrdersRequest,
+  OrderEmailRequestModel,
+  OrderViewModel,
+  SendOrderRequest } from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Injectable()
@@ -68,5 +72,9 @@ export class OrdersFacade {
 
   loadOrdersByProjectId(projectId: string) {
     this.store.dispatch(OrdersActions.loadOrdersByProjectId({ projectId }));
+  }
+
+  loadOrdersByOrderIds(orderIds: string[]) {
+    this.store.dispatch(OrdersActions.loadOrdersByOrderIds({ orderIds }));
   }
 }

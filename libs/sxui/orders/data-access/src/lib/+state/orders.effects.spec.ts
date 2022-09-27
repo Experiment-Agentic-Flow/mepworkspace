@@ -195,12 +195,24 @@ describe('OrdersEffects', () => {
   });
 
   describe('createOrdersSuccess$', () => {
-    it('should load first order when create order got success', () => {
+    it('should load orders when create order got success', () => {
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
       effects.createOrdersSuccess$.subscribe((result) => emits.push(result));
 
       actions$.next(OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] }));
+
+      expect(emits[0]).toEqual(OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] }));
+    });
+  });
+
+  describe('createOrdersSuccess$', () => {
+    it('should load first order when load multiple orders', () => {
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.loadOrdersByOrderIds$.subscribe((result) => emits.push(result));
+
+      actions$.next(OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrder({ id: '1' }));
     });
