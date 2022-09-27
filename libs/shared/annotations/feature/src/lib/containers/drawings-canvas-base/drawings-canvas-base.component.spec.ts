@@ -132,7 +132,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   @Component({ selector: 'mep-annotation-properties', template: '' })
   class MockAnnotationPropertiesComponent {
-    @Input() isVisible;
     @Input() isOpen;
     @Input() panelHeight: any;
     @Input() panelTopPosition: any;

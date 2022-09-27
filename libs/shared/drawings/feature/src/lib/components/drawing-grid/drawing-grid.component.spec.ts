@@ -627,7 +627,7 @@ describe('DrawingGridComponent', () => {
       };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       fixture.detectChanges();
-  
+
       mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
       const previousScale = { scaleId: 'testId' };
       fixture.detectChanges();
@@ -705,8 +705,8 @@ describe('DrawingGridComponent', () => {
     }
     fixture.detectChanges();
     flush();
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('status', 'sortIndex', 0);
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('status', 'sortOrder', 'asc')
+    expect(component.mepGrid.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('status', 'sortIndex',0);
+    expect(component.mepGrid.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('status', 'sortOrder', 'asc')
   }))
 
   it('should push the old scale data into the scales list when drawings have old scales on them', () => {

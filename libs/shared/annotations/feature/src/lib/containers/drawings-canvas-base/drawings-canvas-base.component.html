@@ -284,7 +284,7 @@
 </div>
 
 <mep-annotation-properties
-  [isVisible]="isAnnotationPropertiesVisible"
+  *ngIf="isAnnotationPropertiesVisible"
   [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block' : 'none'"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
