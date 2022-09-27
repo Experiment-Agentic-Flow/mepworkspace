@@ -265,7 +265,7 @@ describe('OrdersEffects', () => {
     });
   });
 
-  describe(' syncOrderSyccess$', () => {
+  describe('syncOrderSyccess$', () => {
     it('should save and load order when sync order got success', () => {
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
