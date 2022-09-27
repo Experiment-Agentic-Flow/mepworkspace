@@ -30,7 +30,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   assembliesFoldersDataSource: DataSource;
   toolbarItems = [];
-  isCreateFolderPopUpVisible: boolean;
+  isCreateFolderPopUpVisible = false;
   //ToDo: only the id of the selected folder is needed. So keep only <c>selectedFolderId</c> amake necessary changes
   selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
   isSpinnerVisible = false;
