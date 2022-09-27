@@ -99,6 +99,9 @@ describe('Orders Reducer', () => {
     });
 
     it('should assign order object when sync order got success', () => {
+      mockOrder1.hasSynced = true;
+      mockOrder1.syncDateTime = new Date();
+
       const action = OrdersActions.syncOrderSuccess({ order: mockOrder1 });
 
       const result = reducer(initialState, action);

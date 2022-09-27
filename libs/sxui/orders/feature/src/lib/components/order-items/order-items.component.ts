@@ -209,8 +209,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
         this.setVisibilityOfSyncButton();
         this.syncCompleted = true;
-        this.order.hasSynced = true;
-        this.order.syncDateTime = new Date();
         this.syncDateTime = this.order.syncDateTime;
       });
 
