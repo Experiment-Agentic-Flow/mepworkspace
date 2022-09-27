@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -24,17 +24,17 @@ describe('ObjectFactory', () => {
       fabric.LinkedView = function (properties) {
         return Object.assign(this, properties);
       } as any;
-      
+
       const options = {
-        groupType: "linkedVew",
-        left: 150, 
+        groupType: 'linkedVew',
+        left: 150,
         top: 25,
-      }
-      
-      spyOn(ObjectFactory,"getDefaults");
-      
+      };
+
+      spyOn(ObjectFactory, 'getDefaults');
+
       const results = <any>ObjectFactory.buildLinkedView(options);
-      
+
       expect(results.left).toEqual(options.left);
       expect(results.top).toEqual(options.top);
       expect(ObjectFactory.getDefaults).toHaveBeenCalled();
