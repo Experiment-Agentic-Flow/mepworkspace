@@ -2,8 +2,7 @@ import {
   CreateOrdersRequest,
   OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel,
-  SyncOrderRequest,
+  OrderViewModel
 } from '@hcworkspace/sxui/orders/model';
 import { isEmptyObject } from 'jquery';
 import * as OrdersActions from './orders.actions';
@@ -91,28 +90,20 @@ describe('Orders Reducer', () => {
   });
 
   describe('Sync Order', () => {
-    it('should clear all when sync order', () => {
-      const action = OrdersActions.syncOrder({ syncOrderRequest: <SyncOrderRequest>{} });
+    it('should clear order object when sync order', () => {
+      const action = OrdersActions.syncOrder({ order: mockOrder1, orderLines: mockOrderLineViews });
 
-      const result = reducer(initialState, action);
+      const result = reducer({ order: mockOrder1 } as OrdersState, action);
 
       expect(result.order).toEqual(undefined);
-      expect(result.orderIds).toEqual([]);
-      expect(result.orderLines).toEqual([]);
-      expect(result.orders).toEqual([]);
-      expect(result.ordersBreadcrumbs).toEqual([]);
     });
 
-    it('should not assign nothing when sync order got success', () => {
-      const action = OrdersActions.syncOrderSuccess();
+    it('should assign order object when sync order got success', () => {
+      const action = OrdersActions.syncOrderSuccess({ order: mockOrder1 });
 
       const result = reducer(initialState, action);
 
-      expect(result.order).toEqual(undefined);
-      expect(result.orderIds).toEqual([]);
-      expect(result.orderLines).toEqual([]);
-      expect(result.orders).toEqual([]);
-      expect(result.ordersBreadcrumbs).toEqual([]);
+      expect(result.order).toEqual(mockOrder1);
     });
   });
 

@@ -3,8 +3,7 @@ import {
   CreateOrdersRequest,
   MantaEmailRequestModel,
   OrderLineViewModel,
-  OrderViewModel,
-  SyncOrderRequest
+  OrderViewModel
 } from '@hcworkspace/sxui/orders/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -19,10 +18,10 @@ export const createOrdersFailure = createAction('[Orders] Create Orders Failure'
 
 export const syncOrder = createAction(
   '[Orders] Sync Order',
-  props<{ syncOrderRequest: SyncOrderRequest }>()
+  props<{ order: OrderViewModel, orderLines: OrderLineViewModel[] }>()
 );
 
-export const syncOrderSuccess = createAction('[Orders] Sync Order Success');
+export const syncOrderSuccess = createAction('[Orders] Sync Order Success', props<{ order: OrderViewModel }>());
 
 export const syncOrderFailure = createAction('[Orders] Sync Order Failure');
 

@@ -9,8 +9,7 @@ import {
   OrderLineViewModel,
   OrderViewModel,
   SaveOrderRequest,
-  SendOrderRequest,
-  SyncOrderRequest,
+  SendOrderRequest
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
@@ -22,10 +21,6 @@ export class OrderService {
 
   createOrders(createOrdersRequest: CreateOrdersRequest): Observable<string[]> {
     return this.httpClient.post<string[]>(`${this.config.procurementOrderURI}/order/createorders`, createOrdersRequest);
-  }
-
-  syncOrder(syncOrderRequest: SyncOrderRequest): Observable<string> {
-    return this.httpClient.post<string>(`${this.config.contractorIntegrationURI}/purchaseOrders`, syncOrderRequest);
   }
 
   deleteOrder(id: string): Observable<boolean> {

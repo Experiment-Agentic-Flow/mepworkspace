@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
-import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
@@ -15,11 +15,10 @@ import { OrderItemsGridColumnDefinitions } from './configuration/order-items-gri
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { OrderLineViewModel, OrderViewModel, SyncOrderRequest} from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -55,8 +54,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private confirmationDialogService: MepConfirmationDialogService,
     private toastService: MepToastService,
-    private stateService: StateService,
-    private mepAuthenticateFacade: MepAuthenticateFacade
+    private stateService: StateService
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
   }
@@ -100,10 +98,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   isOrderSynchronized(): void {
     if(this.order?.hasSynced === true) {
-      this.isSendToERPEnabled$ = of(false);
+      this.setVisibilityOfSyncButton();
       this.syncCompleted = true;
       this.syncDateTime =  this.order.syncDateTime;
     } else {
+      this.setVisibilityOfSyncButton();
       this.syncCompleted = false;
       this.syncDateTime = undefined;
     }
@@ -205,35 +204,29 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     );
 
     result.afterClosed$.subscribe(() => {
-      let sessionToken: SessionToken;
-
-      this.mepAuthenticateFacade.sessionToken$.subscribe((result)=> {
-        sessionToken = result;
-      });
-
-      let orderRequest = new SyncOrderRequest().createOrderRequest(this.order, this.selectedOrderLines, sessionToken);
-      this.ordersFacade.syncOrder(orderRequest);
+      this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
 
       this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.isSendToERPEnabled$ = of(false);
-      this.syncCompleted = true;
-
-      this.order.hasSynced = true;
-      this.order.syncDateTime = new Date();
-      this.syncDateTime = this.order.syncDateTime;
-
-      this.ordersFacade.saveOrder(this.order);
-      this.ordersFacade.orderSelected(this.order.id);
-    });
+        this.setVisibilityOfSyncButton();
+        this.syncCompleted = true;
+        this.order.hasSynced = true;
+        this.order.syncDateTime = new Date();
+        this.syncDateTime = this.order.syncDateTime;
+      });
 
     this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       const orderNumber = this.order.purchaseOrderNo;
 
-      this.isSendToERPEnabled$ = of(true);
       this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber }));
     });
   });
 }
+
+  private setVisibilityOfSyncButton() {
+    this.isSendToERPEnabled$ = combineLatest([this.stateService.isSendToERPEnabled$,
+      this.ordersFacade.order$.pipe(map(order => order.hasSynced))])
+      .pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
+  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();
