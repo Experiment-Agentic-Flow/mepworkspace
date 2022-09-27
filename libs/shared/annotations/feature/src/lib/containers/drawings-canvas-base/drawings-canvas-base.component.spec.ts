@@ -3881,6 +3881,58 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(contentElement.parentElement.style.overflow).toEqual('visible');
       expect(contentElement.style.padding).toEqual('0');
     });
+
+    it('it should let the dropdown from ng-select to be scrollable', () => {
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+      const contentElement = {
+        style: { padding: undefined },
+        parentElement: { style: { overflow: undefined } },
+        onmousewheel: null,
+      };
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'autoCountSearchResultPopup' },
+      };
+
+      let target = document.createElement('test');
+      target.className = 'ng-option';
+      const e = {
+        target,
+        stopPropagation: jasmine.createSpy(),
+      };
+
+      popup.onContentReady.emit(args);
+      contentElement.onmousewheel(e);
+
+      expect(e.stopPropagation).toHaveBeenCalledWith();
+    });
+
+    it('it should not stop propagation on mouse wheel event if target is not ng-option', () => {
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+      const contentElement = {
+        style: { padding: undefined },
+        parentElement: { style: { overflow: undefined } },
+        onmousewheel: null,
+      };
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'autoCountSearchResultPopup' },
+      };
+
+      let target = document.createElement('test');
+      target.className = '';
+      const e = {
+        target,
+        stopPropagation: jasmine.createSpy(),
+      };
+
+      popup.onContentReady.emit(args);
+      contentElement.onmousewheel(e);
+
+      expect(e.stopPropagation).not.toHaveBeenCalledWith();
+    });
   });
 
   describe('onReviewOnDrawing', () => {

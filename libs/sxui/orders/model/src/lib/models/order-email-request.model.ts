@@ -1,12 +1,10 @@
 export class FromDetails {
   fromAddress: string;
   fromName: string;
-  tenantName: string;
 }
 
-export class MantaEmailRequestModel {
+export class OrderEmailRequestModel {
   subject: string;
-  textContent: string;
   htmlContent: string;
   fromDetails?: FromDetails;
 }

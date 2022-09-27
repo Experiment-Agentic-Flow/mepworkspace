@@ -115,6 +115,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     this.toolbarItems = [
       createToolbarItem({
         ...defaultDeleteToolbarItem,
+        id: 'deleteFavoriteList',
         tooltipText: this.getDeleteItemTooltip(),
         disableItem$: this.menuItemDisabled$,
       }),
@@ -125,6 +126,7 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
+        id: 'createFavoriteList',
         disableItem$: of(false),
         text: this.translocoService.translate('itemManager.favorites.createList'),
       }),
