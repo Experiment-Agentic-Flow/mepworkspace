@@ -37,7 +37,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private unsubscribe$ = new Subject();
 
   selectedOrderLines: OrderLineViewModel[];
-  syncCompleted: boolean;
   syncDateTime: Date;
 
   readonly translationBaseSelector = 'orders.orderItems';
@@ -99,10 +98,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   isOrderSynchronized(): void {
     if(this.order?.hasSynced === true) {
-      this.syncCompleted = true;
       this.syncDateTime =  this.order.syncDateTime;
     } else {
-      this.syncCompleted = false;
       this.syncDateTime = undefined;
     }
   }
@@ -206,7 +203,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
 
       this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.syncCompleted = true;
         this.syncDateTime = this.order.syncDateTime;
       });
 
