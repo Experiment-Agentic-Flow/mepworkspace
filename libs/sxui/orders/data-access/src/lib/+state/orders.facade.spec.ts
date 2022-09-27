@@ -438,6 +438,18 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('loadOrdersByOrderIds', () => {
+    it('should dispatch an action to load orders by order ids', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.loadOrdersByOrderIds(['1', '2']);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] }));
+    });
+  });
+
   describe('loadOrdersByProjectId', () => {
     it('should dispatch an action to load orders by projectId', () => {
       const storeMock = TestBed.inject(Store);
