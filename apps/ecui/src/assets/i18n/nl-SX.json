@@ -1020,6 +1020,7 @@
       "chooseCostCenterPopup":{
         "title": "nl - Update Estimate Item Fields",
         "chooseCostCenterDescription": "nl - This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "costCenterDescription": "nl - Some or all of the estimate items selected can not be repriced as the associated cost center is no longer available.",
         "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
         "costcenter": "nl - Cost Center",
         "costCenterPlaceholder": "nl - Select Cost Center",

@@ -1023,6 +1023,7 @@
       "chooseCostCenterPopup":{
         "title": "Update Estimate Item Fields",
         "chooseCostCenterDescription": "This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "costCenterDescription": "Some or all of the estimate items selected can not be repriced as the associated cost center is no longer available.",
         "rememberCheckBoxDescription": "Remember this choice for all items in this update",
         "costCenter": "Cost Center",
         "costCenterPlaceholder": "Select Cost Center",
