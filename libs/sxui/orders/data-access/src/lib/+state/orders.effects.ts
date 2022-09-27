@@ -32,10 +32,19 @@ export class OrdersEffects {
   this.actions$.pipe(
     ofType(OrdersActions.createOrdersSuccess),
     map((action) => {
-      return OrdersActions.loadOrder({ id: action.orderIds[0] });
+      return OrdersActions.loadOrdersByOrderIds({ orderIds: action.orderIds });
     })
   )
-);
+  );
+
+  loadOrdersByOrderIds$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.loadOrdersByOrderIds),
+      map((action) => {
+        return OrdersActions.loadOrder({ id: action.orderIds[0] });
+      })
+    )
+  );
 
   syncOrder$ = createEffect(() =>
     this.actions$.pipe(
@@ -110,9 +119,7 @@ export class OrdersEffects {
       ofType(OrdersActions.loadOrders),
       switchMap((_) =>
         this.orderService.getOrders().pipe(
-          map((orderViews: OrderViewModel[]) =>
-            OrdersActions.loadOrdersSuccess({ orderViews })
-          ),
+          map((orderViews: OrderViewModel[]) => OrdersActions.loadOrdersSuccess({ orderViews })),
           catchError(() => {
             return of(OrdersActions.loadOrdersFailure());
           })
@@ -126,39 +133,28 @@ export class OrdersEffects {
       ofType(OrdersActions.saveOrder),
       withLatestFrom(this.ordersFacade.orderLines$),
       switchMap(([action, orderLines]) => {
-        return this.orderService
-          .saveOrder(
-            action.order,
-            orderLines
-          )
-          .pipe(
-            map((isSaved) => {
-              if (isSaved) {
-                return OrdersActions.saveOrderSuccess();
-              } else {
-                return OrdersActions.saveOrderFailure();
-              }
-            }),
-            catchError(() => {
-              return of(OrdersActions.saveOrderFailure());
-            })
-          );
+        return this.orderService.saveOrder(action.order, orderLines).pipe(
+          map((isSaved) => {
+            if (isSaved) {
+              return OrdersActions.saveOrderSuccess();
+            } else {
+              return OrdersActions.saveOrderFailure();
+            }
+          }),
+          catchError(() => {
+            return of(OrdersActions.saveOrderFailure());
+          })
+        );
       })
     )
   );
 
   sendOrder$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(OrdersActions.sendOrder),
-    withLatestFrom(this.ordersFacade.orderLines$),
-    switchMap(([action, orderLines]) => {
-      return this.orderService
-        .sendOrder(
-          action.order,
-          orderLines,
-          action.emailRequest
-        )
-        .pipe(
+    this.actions$.pipe(
+      ofType(OrdersActions.sendOrder),
+      withLatestFrom(this.ordersFacade.orderLines$),
+      switchMap(([action, orderLines]) => {
+        return this.orderService.sendOrder(action.order, orderLines, action.emailRequest).pipe(
           map((isSaved) => {
             if (isSaved) {
               return OrdersActions.sendOrderSuccess();
@@ -170,18 +166,16 @@ export class OrdersEffects {
             return of(OrdersActions.sendOrderFailure());
           })
         );
-    })
-  )
-);
+      })
+    )
+  );
 
   loadOrdersByProjectId$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.loadOrdersByProjectId),
       switchMap((action) => {
         return this.orderService.getOrders(action.projectId).pipe(
-          map((orderViews: OrderViewModel[]) =>
-            OrdersActions.loadOrdersByProjectIdSuccess({ orderViews })
-          ),
+          map((orderViews: OrderViewModel[]) => OrdersActions.loadOrdersByProjectIdSuccess({ orderViews })),
           catchError(() => {
             return of(OrdersActions.loadOrdersByProjectIdFailure());
           })

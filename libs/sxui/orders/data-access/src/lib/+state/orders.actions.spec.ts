@@ -73,6 +73,10 @@ describe('Orders Actions', () => {
     expect(OrdersActions.loadOrdersFailure.type).toEqual('[Orders] Load Orders Failure');
   });
 
+  it('should return load orders by order ids action', () => {
+    expect(OrdersActions.loadOrdersByOrderIds.type).toEqual('[Orders] Load Orders By Order Ids');
+  });
+
   it('should return load orders by projectId action', () => {
     expect(OrdersActions.loadOrdersByProjectId.type).toEqual('[Orders] Load Orders By ProjectId');
   });

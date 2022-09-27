@@ -79,14 +79,6 @@ describe('Orders Reducer', () => {
 
       expect(result.orderIds).toEqual([]);
     });
-
-    it('should assign order id(s) when creating orders got success', () => {
-      const action = OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] });
-
-      const result = reducer(initialState, action);
-
-      expect(result.orderIds).toEqual(['1', '2']);
-    });
   });
 
   describe('Sync Order', () => {
@@ -228,6 +220,16 @@ describe('Orders Reducer', () => {
       const result = reducer(initialState, action);
 
       expect(result.orders).toEqual(mockOrderViews);
+    });
+  });
+
+  describe('Load Orders By OrderIds', () => {
+    it('should assign order id(s) when load multiple orders', () => {
+      const action = OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] });
+
+      const result = reducer(initialState, action);
+
+      expect(result.orderIds).toEqual(['1', '2']);
     });
   });
 
