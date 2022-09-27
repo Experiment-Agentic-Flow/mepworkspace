@@ -88,6 +88,12 @@ export class AlertSetupComponent implements OnInit {
     }
   }
 
+  public formatDate(inputDate: string){
+    const date = moment(inputDate).utcOffset(0);
+    const local = date.local();
+    return local.format('MM/DD/yyyy');
+  }
+
 
   ngOnInit(): void {
     this.alertForm = new FormGroup({
@@ -358,6 +364,7 @@ export class AlertSetupComponent implements OnInit {
   }
 
   processNewAlert(): AlertViewModel{
+    console.log(this.alertForm.value.notificationEndDate);
     const ret: AlertViewModel = {
       name: this.alertForm.value.alertName,
       alertDefinitionId: this.alert.alertDefinitionId,
@@ -369,7 +376,7 @@ export class AlertSetupComponent implements OnInit {
       commodities: this.sortCommodities(),
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
-      notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
+      notificationEndDate: this.alertForm.value.notificationEndDate,
       isNotifiedByEmail: this.alertForm.value.sendEmail,
     };
 
