@@ -9,22 +9,14 @@
   "tasksRunnerOptions": {
     "default": {
       "options": {
-        "cacheableOperations": [
-          "build",
-          "lint",
-          "test"
-        ],
+        "cacheableOperations": ["build", "lint", "test"],
         "cacheDirectory": "tmp/nx",
         "parallel": 1
       }
     },
     "cicd": {
       "options": {
-        "cacheableOperations": [
-          "build",
-          "lint",
-          "test"
-        ],
+        "cacheableOperations": ["build", "lint", "test"],
         "cacheDirectory": "/tmp/nx"
       }
     }
@@ -41,6 +33,7 @@
       "styleext": "scss"
     },
     "@nrwl/angular:application": {
+      "style": "css",
       "linter": "none",
       "unitTestRunner": "karma",
       "e2eTestRunner": "protractor"
@@ -49,7 +42,9 @@
       "linter": "none",
       "unitTestRunner": "karma"
     },
-    "@nrwl/angular:component": {}
+    "@nrwl/angular:component": {
+      "style": "css"
+    }
   },
   "targetDependencies": {
     "build": [
