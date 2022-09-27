@@ -52,11 +52,6 @@ export class AppPage {
 
   async navigateToUrl(url: string) {
     await this.page.goto(url);
-    this.page.on('response', async (response) => {
-      if (response.status() === 401) {
-        await this.page.goto(url);
-      }
-    });
   }
 
   async getAccessToken() {
