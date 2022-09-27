@@ -55,17 +55,11 @@ export class ProjectsComponent implements OnInit {
   }
 
   onEditClick(event) {
-    console.log(event);
     this.projectsFacade.getProject(event);
   }
 
-  onProjectSelected(event) {
-    console.log(event);
-  }
-
   selectProject(e) {
-    console.log("a", this.selectedProjectId);
-    this.projectsFacade.selectProject(this.selectedProjectId);
+    // intentionally blank. This will call the CefSharp event.
   }
 
   getCreateText(): string {
@@ -79,7 +73,6 @@ export class ProjectsComponent implements OnInit {
         id: 'editToolbarButton',
         disableItem$: this.toolbarItemDisabled$,
         itemClicked: (e) => {
-          console.log(e);
           this.projectsGrid.editProject();
         },
         tooltipText$: this.editTooltipText$,
@@ -90,7 +83,6 @@ export class ProjectsComponent implements OnInit {
         disableItem$: this.toolbarItemDisabled$,
         text: this.translocoService.translate('procurementProjects.selectProject'),
         itemClicked: (e) => {
-          console.log(e);
           this.selectProject(e);
         },
         tooltipText$: this.selectTooltipText$
