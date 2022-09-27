@@ -205,7 +205,7 @@ describe('Assemblies Reducer', () => {
       modifiedDate: new Date(),
       modifiedBy: 'somebody',
       path: 'path',
-      assetName:'name',
+      assetName: 'name',
     };
     initialState.assemblyItems = [
       {
@@ -290,7 +290,7 @@ describe('Assemblies Reducer', () => {
         price: 1,
         priceLaborUnit: 3,
         size: '2',
-        measureType: "Count"
+        measureType: 'Count',
       };
       initialState.topazItems = [
         {
@@ -300,7 +300,7 @@ describe('Assemblies Reducer', () => {
           price: 1,
           priceLaborUnit: 3,
           size: '2',
-          measureType: "Count"
+          measureType: 'Count',
         },
       ];
       const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
@@ -316,7 +316,7 @@ describe('Assemblies Reducer', () => {
             price: 1,
             priceLaborUnit: 3,
             size: '2',
-            measureType: "Count"
+            measureType: 'Count',
           },
           {
             id: '2',
@@ -325,7 +325,7 @@ describe('Assemblies Reducer', () => {
             price: 1,
             priceLaborUnit: 3,
             size: '2',
-            measureType: "Count"
+            measureType: 'Count',
           },
         ],
       });
@@ -339,7 +339,7 @@ describe('Assemblies Reducer', () => {
         price: 1,
         priceLaborUnit: 3,
         size: '2',
-        measureType: "Count"
+        measureType: 'Count',
       };
       initialState.topazItems = [
         {
@@ -349,7 +349,7 @@ describe('Assemblies Reducer', () => {
           price: 1,
           priceLaborUnit: 3,
           size: '2',
-          measureType: "Count"
+          measureType: 'Count',
         },
       ];
       const action = AssembliesActions.addTopazItem({ topazItem: newTopazItem });
@@ -365,6 +365,7 @@ describe('Assemblies Reducer', () => {
             price: 1,
             priceLaborUnit: 3,
             size: '2',
+            measureType: 'Count',
           },
         ],
       });
@@ -404,6 +405,5 @@ describe('Assemblies Reducer', () => {
       const newState = reducer(initialState, selectAssemblyAction);
       expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem });
     });
-
   });
 });

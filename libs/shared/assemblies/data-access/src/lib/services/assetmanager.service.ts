@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { Assembly } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { Subject, from, Observable, of } from 'rxjs';
 
@@ -35,7 +35,15 @@ export class AssetManagerService {
     });
   }
 
-  addItem(assemblyItemData: AssemblyItemData, accessToken: string): Observable<boolean> {
+  addItem(topazItem: TopazItem, accessToken: string): Observable<boolean> {
+    const assemblyItemData: AssemblyItemData = {
+      sourceId: topazItem.id,
+      description: topazItem.itemDescription,
+      size: topazItem.size,
+      base: 'Cnt',
+      measureType: topazItem.measureType,
+      quantity: 1,
+    };
     if (assemblyItemData.measureType === 'Count') {
       this.assetManager.createCountTypeItem(assemblyItemData, accessToken);
     } else {

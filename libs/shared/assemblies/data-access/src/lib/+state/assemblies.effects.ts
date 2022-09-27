@@ -169,32 +169,20 @@ export class AssembliesEffects {
       ofType(AssembliesActions.addAssemblyItemIn3D),
       withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
       switchMap(([action, sessionToken]) => {
-        return this.assetManagerService
-          .addItem(
-            {
-              sourceId: action.item.id,
-              description: action.item.itemDescription,
-              size: action.item.size,
-              base: 'Cnt',
-              measureType: action.item.measureType,
-              quantity: 1,
-            },
-            sessionToken.accessToken
-          )
-          .pipe(
-            map(() => {
-              this.toastService.success(
-                this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
-              );
-              return AssembliesActions.addAssemblyItemIn3DSuccess();
-            }),
-            catchError((error) => {
-              this.toastService.error(
-                this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem')
-              );
-              return of(AssembliesActions.addAssemblyItemIn3DFailure({ error }));
-            })
-          );
+        return this.assetManagerService.addItem(action.item, sessionToken.accessToken).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
+            );
+            return AssembliesActions.addAssemblyItemIn3DSuccess();
+          }),
+          catchError((error) => {
+            this.toastService.error(
+              this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem')
+            );
+            return of(AssembliesActions.addAssemblyItemIn3DFailure({ error }));
+          })
+        );
       })
     )
   );
@@ -252,7 +240,7 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     price: item.usPrice ?? 0,
     labor: item.trimbleLabor ?? 0,
     priceLaborUnit: Number(item.pricePerUnit) || 1,
-    measureType: item.measureType,
+    measureType: item.measureType as 'Count' | 'Length',
   };
 
   return topazItem;
