@@ -652,6 +652,7 @@ describe('OrderDetailsComponent', () => {
         });
       });
     });
+  });
 
   describe('Digital order >', () => {
     it('Email order supplier checkbox details should not be available', async () => {
@@ -841,5 +842,4 @@ describe('OrderDetailsComponent', () => {
       expect(result).toEqual(OrderStatusEnum.Declined);
     });
   });
-  })
 })
