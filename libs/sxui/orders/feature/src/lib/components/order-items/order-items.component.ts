@@ -63,6 +63,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupGridOptions();
       this.setupToolbar();
+      this.setVisibilityOfSyncButton();
 
       this.ordersFacade.orderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedOrderLines) => {
         this.selectedOrderLines = cloneDeep(selectedOrderLines.filter((orderLine) => !orderLine.isDeleted));
@@ -98,11 +99,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   isOrderSynchronized(): void {
     if(this.order?.hasSynced === true) {
-      this.setVisibilityOfSyncButton();
       this.syncCompleted = true;
       this.syncDateTime =  this.order.syncDateTime;
     } else {
-      this.setVisibilityOfSyncButton();
       this.syncCompleted = false;
       this.syncDateTime = undefined;
     }
@@ -207,7 +206,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
 
       this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.setVisibilityOfSyncButton();
         this.syncCompleted = true;
         this.syncDateTime = this.order.syncDateTime;
       });

@@ -23,6 +23,27 @@ describe('OrderItemsComponent', () => {
   let component: OrderItemsComponent;
   let fixture: ComponentFixture<OrderItemsComponent>;
 
+  const mockOrder = {
+    accountNo: 'account-no-1',
+    billingAddress: 'billing-address-1',
+    bomName: 'bom-name-1',
+    contactEmails: ['contact-email-1'],
+    hasSynced: false,
+    id: 'id-1',
+    internalNotes: 'internal-notes-1',
+    isDigital: false,
+    isEmailToSupplier: false,
+    projectName: 'project-name-1',
+    projectId: 'project-id-1',
+    purchaseOrderNo: 'purchase-order-no-1',
+    syncDateTime: new Date(),
+    shippingAddress: 'shipping-address-1',
+    status: OrderStatusEnum.Draft,
+    supplierName: 'supplier-name-1',
+    totalOrderCost: 1000,
+    totalOrderQuantity: 10,
+  } as OrderViewModel
+
   beforeEach(
     waitForAsync(() => {
       const mockGridOptions = () => ({
@@ -60,6 +81,7 @@ describe('OrderItemsComponent', () => {
 
       const ordersFacadeStub = MockService(OrdersFacade, {
         orderLines$: EMPTY,
+        order$: EMPTY,
         isSyncOrderSuccess$: EMPTY,
         isSyncOrderFailure$: EMPTY,
         deleteOrderLine: () => {},
@@ -449,7 +471,10 @@ describe('OrderItemsComponent', () => {
 
     it('should be visible when isSendToERPEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
+      const ordersFacade = TestBed.inject(OrdersFacade);
+
       stateService.isSendToERPEnabled$ = of(true);
+      ordersFacade.order$ = of(mockOrder);
 
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
@@ -480,7 +505,10 @@ describe('OrderItemsComponent', () => {
 
     it('should be disable when order status is not "Ordered"', () => {
       const stateService = TestBed.inject(StateService);
+      const ordersFacade = TestBed.inject(OrdersFacade);
+
       stateService.isSendToERPEnabled$ = of(true);
+      ordersFacade.order$ = of(mockOrder);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.componentInstance.syncToERPButtonEnabled = false;
@@ -492,7 +520,10 @@ describe('OrderItemsComponent', () => {
 
     it('should be enabled when order status is "Ordered"', () => {
       const stateService = TestBed.inject(StateService);
+      const ordersFacade = TestBed.inject(OrdersFacade);
+
       stateService.isSendToERPEnabled$ = of(true);
+      ordersFacade.order$ = of(mockOrder);
 
       const fixture = TestBed.createComponent(OrderItemsComponent);
       fixture.componentInstance.syncToERPButtonEnabled = true;
@@ -631,28 +662,6 @@ describe('OrderItemsComponent', () => {
         afterClosed$: dialogConfirmation.asObservable(),
       });
 
-      const order = {
-        accountNo: 'account-no-1',
-        billingAddress: 'billing-address-1',
-        bomName: 'bom-name-1',
-        contactEmails: ['contact-email-1'],
-        hasSynced: true,
-        id: 'id-1',
-        internalNotes: 'internal-notes-1',
-        isDigital: false,
-        isEmailToSupplier: false,
-        projectName: 'project-name-1',
-        projectId: 'project-id-1',
-        purchaseOrderNo: 'purchase-order-no-1',
-        requiredByDate: new Date(),
-        syncDateTime: new Date(),
-        shippingAddress: 'shipping-address-1',
-        status: OrderStatusEnum.Draft,
-        supplierName: 'supplier-name-1',
-        totalOrderCost: 1000,
-        totalOrderQuantity: 10,
-      } as OrderViewModel
-
       const orderLineViews = [
         {
           bomLineId: 'bom-line-id-1',
@@ -671,8 +680,8 @@ describe('OrderItemsComponent', () => {
         }
       ] as OrderLineViewModel[];
 
-      ordersFacade.order$ = of(order);
-      component.order = order;
+      ordersFacade.order$ = of(mockOrder);
+      component.order = mockOrder;
       component.selectedOrderLines = orderLineViews;
       component.syncCompleted = false;
       component.syncDateTime = undefined;
