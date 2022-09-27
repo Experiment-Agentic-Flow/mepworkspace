@@ -25,7 +25,7 @@ export class SolutionDetailsComponent implements OnInit {
     w: 0.742,
     x: 0.55,
     y: 0.228,
-    z: 0.307,
+    z: 0.307
   };
 
   selectedSolution: NodeSolution;
