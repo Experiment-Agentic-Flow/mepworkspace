@@ -8,4 +8,5 @@ export interface AssemblyItemView {
   price: number;
   labor: number;
   priceLaborUnit: number;
+  measureType: 'Count' | 'Length';
 }
