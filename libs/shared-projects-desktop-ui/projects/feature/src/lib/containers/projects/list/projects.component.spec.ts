@@ -12,7 +12,6 @@ import { ProjectsComponent } from './projects.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
-import { ProjectsGridConfig } from 'libs/shared/projects/feature/src/lib/components/projects-grid/configuration/projects-grid.config';
 
 describe('ProjectsComponent', () => {
   const projectsGridStub = <any>{
@@ -20,6 +19,13 @@ describe('ProjectsComponent', () => {
     createProject: () => {},
     editProject: () => {}
   }
+
+  const projectsFacadeStub = <any>{
+    selectProject() {},
+    clearSelectedProjectUsers() {},
+    getProject() {},
+    selectedProjectId$: of()
+  };
 
   beforeEach(async () => {
     const routerStub: Router = <any>{
@@ -43,13 +49,7 @@ describe('ProjectsComponent', () => {
       },
       langChanges$: of(),
     };
-
-    const projectsFacadeStub = <any>{
-      selectProject() {},
-      clearSelectedProjectUsers() {},
-      getProject() {},
-    };
-
+    
     await TestBed.configureTestingModule({
       declarations: [
         ProjectsComponent,
@@ -82,6 +82,8 @@ describe('ProjectsComponent', () => {
     [false, false, false],
     [true, true, true]].forEach(scenario => {
       it('toolbarItemDisabled$ should be set with projectsGrid.toolbarItemDisabled$', () => {
+        const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+        projectsFacade.selectedProjectId$ = of('test');
         const fixture = TestBed.createComponent(ProjectsComponent);
         const component = fixture.componentInstance;
         const projectsGridStub = <any>{
@@ -124,7 +126,7 @@ describe('ProjectsComponent', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
 
-      const selectSpy = spyOn(component, 'selectProject');
+      const selectSpy = spyOn(component, 'selectProject').and.callThrough();
 
       component.setProjectToolbarItems();
 
@@ -167,17 +169,14 @@ describe('ProjectsComponent', () => {
   });
 
   describe('onChildGridRowDblClick', () => {
-    it('should call selectProject on the projectsFacade with the passed in data', () => {
-      const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-      const selectSpy = spyOn(projectsFacade, 'selectProject');
-      const testObject = {data: {id: "test"}};
-
+    it('should call selectProject on the component', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
+      const selectSpy = spyOn(component, 'selectProject');
 
-      component.onChildGridRowDblClick(testObject);
+      component.onChildGridRowDblClick(null);
 
-      expect(selectSpy).toHaveBeenCalledWith(testObject.data.id);
+      expect(selectSpy).toHaveBeenCalled();
     })
   });
 
