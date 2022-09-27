@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 
 import {
   CreateOrdersRequest,
-  MantaEmailRequestModel,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderViewModel,
   SaveOrderRequest,
@@ -49,7 +49,7 @@ export class OrderService {
     return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/saveorder`, saveOrderRequest);
   }
 
-  sendOrder(order: OrderViewModel, orderLines: OrderLineViewModel[], emailRequest: MantaEmailRequestModel) {
+  sendOrder(order: OrderViewModel, orderLines: OrderLineViewModel[], emailRequest: OrderEmailRequestModel) {
     const sendOrderRequest = {
       order,
       orderLines,

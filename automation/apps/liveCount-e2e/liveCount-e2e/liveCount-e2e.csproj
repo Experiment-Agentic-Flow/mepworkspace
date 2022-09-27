@@ -47,6 +47,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Update="Features\Annotations\LinkedManualCount\BasicDraw\BasicDrawLinkedManualCount.Feature.cs">
+      <DependentUpon>BasicDrawLinkedManualCount.feature</DependentUpon>
+    </Compile>
     <Compile Update="TestData\LinkedLength\AddToRun\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -87,6 +90,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\LinkedLength\VerticalTakeoff\Elevation\Metric.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
+    <Compile Update="TestData\LinkedManualCount\Common\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
     <Compile Update="TestData\UnlinkedManualCount\AddToRun\ImperialMetric.cs">
@@ -180,6 +186,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\LinkedLength\VerticalTakeoff\Elevation\Metric.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\LinkedManualCount\Common\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="TestData\UnlinkedManualCount\AddToRun\ImperialMetric.json">

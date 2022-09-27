@@ -14,7 +14,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
-  consumerKey: "",
+  consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
   contentPricingSignalrURI: "",
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects',
@@ -33,6 +33,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_dev&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
   type: 'dev',
 };

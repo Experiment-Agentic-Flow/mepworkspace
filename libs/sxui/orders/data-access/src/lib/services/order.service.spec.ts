@@ -9,7 +9,7 @@ import {
   CrossReference,
   Delivery,
   Distributor,
-  MantaEmailRequestModel,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel,
@@ -178,7 +178,7 @@ describe('OrderService', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
 
       const order = { id: '1' } as OrderViewModel;
-      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
       const orderLines = [
         {
           id: '1',
