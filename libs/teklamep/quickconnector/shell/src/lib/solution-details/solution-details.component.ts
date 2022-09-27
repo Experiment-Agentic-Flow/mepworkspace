@@ -5,7 +5,7 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { TrimbimPlugin } from '@technology/web3d-plugin-trimbim';
-import {  Fly,  Orbit,  Pan,  QualityPreset,  SelectionTool,  Web3DViewer, Matrix4,  Zoom,  Color,  Quaternion} from '@technology/web3d';
+import { Fly, Orbit, Pan, QualityPreset, SelectionTool, Web3DViewer, Matrix4, Zoom, Color, Quaternion } from '@technology/web3d';
 import { NodeSolution, Transform } from '../util/element-model';
 import * as fromQCState from '../+state/quick-connector-shell.reducer';
 
