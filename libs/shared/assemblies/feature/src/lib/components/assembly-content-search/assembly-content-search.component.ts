@@ -46,7 +46,7 @@ export class AssemblyContentSearchComponent implements OnInit {
         price: item.data.unitPrice ?? 0,
         labor: item.data.laborHours ?? 0,
         priceLaborUnit: item.data.priceLaborUnit || 1,
-        measureType: item.data.measureType
+        measureType: item.data.measureType,
       };
 
       this.assembliesFacade.addTopazItem(topazItem);
