@@ -1,10 +1,12 @@
 import { Injectable } from '@angular/core';
+import { AssemblyItemView } from '@hcworkspace/shared/assemblies/model';
 import { createColumnOptions, createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
+ 
   constructor(private translocoService: TranslocoService) {}
 
   itemDescription = createColumnOptions({
@@ -51,16 +53,34 @@ export class AssemblyDetailsGridColumnDefinition {
       templateName: 'quantityCellTemplate',
       component: QuantityCellTemplateComponent,
     },
+    setCellValue(newData, value, currentRowData) {
+      newData.oldQuantity = currentRowData.quantity;
+      newData.quantity = value;
+    },
     validationRules: [
       createCustomRule({
         reevaluate: false,
         message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assemblyQuantityMessage'),
-        validationCallback: this.validateQuantity
-      })
+        validationCallback: this.validateQuantity,
+      }),
+      createCustomRule({
+        message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assembly3DQuantityMessage'),
+        ignoreEmptyValue: false,
+        reevaluate: true,
+        validationCallback: this.validateQuantityForCountWith3D,
+      }),
     ],
   });
 
-  validateQuantity(eventArg) {
-    return eventArg.value > 0;
+  validateQuantity(eventArg): boolean { 
+    return eventArg.value > 0;   
+  }
+
+  validateQuantityForCountWith3D(eventArg): boolean {    
+    const data: AssemblyItemView = eventArg.data;
+    if (data.measureType === 'Count' && data.has3DImage) {
+      return eventArg.value >= data.oldQuantity ;
+    }
+    return true;
   }
 }
