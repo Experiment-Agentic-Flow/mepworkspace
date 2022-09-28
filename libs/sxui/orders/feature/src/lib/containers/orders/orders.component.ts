@@ -33,15 +33,15 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
   @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
   @ViewChild(OrderDetailsComponent) orderDetailsComponent: OrderDetailsComponent;
-  
+
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
-  private order: OrderViewModel;
   private contractorName: string;
   private contractorContactDetails: string;
   private numberOfItems: string;
   private readonly ADDRESS: string = 'mep@buildings.trimble.com';
 
+  order: OrderViewModel;
   orderStatusIsOrdered: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
@@ -54,7 +54,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
   saveOrder$ = new Subject<void>();
   sendOrder$ = new Subject<void>();
-  
+
   constructor(
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
@@ -118,7 +118,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupSaveOrderStream(hasZeroQuantityLines$);
     this.setupSendOrderStream(hasZeroQuantityLines$);
     this.setupSendButtonDisabledStream();
-      
+
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupBreadCrumbs();
       this.setupToolbar();

@@ -2,8 +2,9 @@ import {
   CreateOrdersRequest,
   OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel,
+  OrderViewModel
 } from '@hcworkspace/sxui/orders/model';
+import { isEmptyObject } from 'jquery';
 import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
 
@@ -77,6 +78,25 @@ describe('Orders Reducer', () => {
       const result = reducer({ orderIds: ['1'] } as OrdersState, action);
 
       expect(result.orderIds).toEqual([]);
+    });
+  });
+
+  describe('Sync Order', () => {
+    it('should clear order object when sync order', () => {
+      const action = OrdersActions.syncOrder({ order: mockOrder1, orderLines: mockOrderLineViews });
+
+      const result = reducer({ order: mockOrder1 } as OrdersState, action);
+
+      expect(result.order).toEqual(mockOrder1);
+    });
+
+    it('should assign order object when sync order got success', () => {
+      const action = OrdersActions.syncOrderSuccess({ order: mockOrder1 });
+
+      const result = reducer(initialState, action);
+
+      expect(result.order.hasSynced).toBeTruthy()
+      expect(result.order.syncDateTime).toBeDefined()
     });
   });
 
