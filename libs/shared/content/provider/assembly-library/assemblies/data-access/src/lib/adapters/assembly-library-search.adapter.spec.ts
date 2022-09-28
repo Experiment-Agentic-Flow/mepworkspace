@@ -57,7 +57,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, searchTerm })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(pageNumber, pageSize, searchTerm);
+      expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(pageSize, searchTerm);
     });
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
