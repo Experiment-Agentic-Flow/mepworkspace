@@ -1,6 +1,6 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, Observable, of,  Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -37,6 +37,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
   private contractorName: string;
+  private requestorName: string;
   private contractorContactDetails: string;
   private numberOfItems: string;
   private readonly ADDRESS: string = 'mep@buildings.trimble.com';
@@ -92,6 +93,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.stateService.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
       this.contractorContactDetails = sessionToken.email;
+      this.requestorName = sessionToken.name;
     });
 
     this.ordersFacade.activeOrderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeOrderLines) => {
@@ -170,10 +172,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.isOrderDetailsInvalid$.next(!e.isFormValid);
   }
 
-  calculateSendOrderButtonStatus(
-    isEmailToSupplier: boolean,
-    isDigitalOrder
-  ) {
+  calculateSendOrderButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
     if (!isEmailToSupplier && !isDigitalOrder) {
       return {
         isDisabled: true,
@@ -253,7 +252,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         tooltipText$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
           this.orderDetailsComponent.submit();
-          this.sendOrder$.next()
+          this.sendOrder$.next();
         },
       },
     ] as MEPToolbarItem[];
@@ -345,6 +344,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         fromName: this.translocoService.translate('orders.sendOrder.emailFromName', {
           name: this.ADDRESS,
         }),
+        contractorName: this.contractorName,
+        requestorName: this.requestorName,
       },
     };
 
@@ -378,8 +379,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>)
-  {
+  private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.saveOrder$
       .pipe(
         withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
@@ -398,29 +398,28 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
   }
 
-  private setupSendOrderStream(hasZeroQuantityLines$: Observable<boolean>)
-  {
+  private setupSendOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.sendOrder$
-    .pipe(
-      withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-      filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
-      switchMap((_) => {
-        return hasZeroQuantityLines$.pipe(take(1));
-      }),
-      takeUntil(this.unsubscribe$)
-    )
-    .subscribe((hasZeroQuantityLines) => {
-      if (hasZeroQuantityLines) {
-        this.showZeroQuantityItemsErrorDialog();
-      } else {
-        this.sendOrder();
-      }
-    });
+      .pipe(
+        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
+        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+        switchMap((_) => {
+          return hasZeroQuantityLines$.pipe(take(1));
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((hasZeroQuantityLines) => {
+        if (hasZeroQuantityLines) {
+          this.showZeroQuantityItemsErrorDialog();
+        } else {
+          this.sendOrder();
+        }
+      });
   }
 
   private setupSendButtonDisabledStream() {
     this.sendOrderButtonDisabledStatus$ = combineLatest([
-      this.ordersFacade.order$.pipe(map(order => order?.isDigital)),
+      this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
       this.isOrderEmailToSupplier$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
