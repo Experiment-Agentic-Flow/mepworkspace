@@ -1020,6 +1020,7 @@
       "chooseCostCenterPopup":{
         "title": "nl - Update Estimate Item Fields",
         "chooseCostCenterDescription": "nl - This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "costCenterDescription": "nl - Some or all of the estimate items selected can not be repriced as the associated cost center is no longer available.",
         "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
         "costcenter": "nl - Cost Center",
         "costCenterPlaceholder": "nl - Select Cost Center",
@@ -1707,7 +1708,8 @@
     "polygonWorkspaceLabel": "nl - Polygon Workspace",
     "calibratedScaleName": "nl - Calibrated",
     "stickyNoteText": "nl - Enter your note",
-    "drawingCompare": "Drawing Compare",
+    "drawingCompare": "nl - Drawing Compare",
+    "renameDrawing":"nl - Rename Drawing",
     "selection": {
       "onlyPoints": "nl - Only points can be selected",
       "onlyPointsFromSameGroup": "nl - Only points from the same run or group can be selected"
@@ -1783,6 +1785,10 @@
   },
   "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",
-    "close": "nl - Close"
+    "close": "nl - Close",
+    "takeoffCalculator": "nl - Takeoff Calculator",
+    "fill-label": "nl - Fill",
+    "outline-label": "nl - Outline",
+    "line-label": "nl - Line"
   }
 }

@@ -11,10 +11,10 @@ import { OrdersPartialState, initialState } from './orders.reducer';
 
 import {
   CreateOrdersRequest,
-  MantaEmailRequestModel,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel,
+  OrderViewModel
 } from '@hcworkspace/sxui/orders/model';
 
 describe('OrdersFacade', () => {
@@ -254,6 +254,23 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('syncOrder', () => {
+    it('should dispatch an action to sync order', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.syncOrder(mockOrder1, mockOrderLineViews);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        OrdersActions.syncOrder({
+          order: mockOrder1,
+          orderLines: mockOrderLineViews
+        })
+      );
+    });
+  });
+
   describe('deleteOrder', () => {
     it('should dispatch an action to delete order', () => {
       const storeMock = TestBed.inject(Store);
@@ -287,6 +304,30 @@ describe('OrdersFacade', () => {
       actions$.next(OrdersActions.createOrdersFailure());
 
       expect(emits[0]).toEqual(OrdersActions.createOrdersFailure());
+    });
+  });
+
+  describe('isSyncOrderSuccess$', () => {
+    it('should capture sync order success action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSyncOrderSuccess$.subscribe((success) => emits.push(success));
+
+      actions$.next(OrdersActions.syncOrderSuccess({ order: mockOrder1 }));
+
+      expect(emits[0]).toEqual(OrdersActions.syncOrderSuccess({ order: mockOrder1 }));
+    });
+  });
+
+  describe('isSyncOrderFailure$', () => {
+    it('should capture sync order failure action', () => {
+      const subject = TestBed.inject(OrdersFacade);
+      const emits = [];
+      subject.isSyncOrderFailure$.subscribe((failure) => emits.push(failure));
+
+      actions$.next(OrdersActions.syncOrderFailure());
+
+      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure());
     });
   });
 
@@ -358,7 +399,7 @@ describe('OrdersFacade', () => {
 
       const subject = TestBed.inject(OrdersFacade);
       const order =  { id: '1' } as OrderViewModel;
-      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
 
       subject.sendOrder(order, emailRequest);
 
@@ -435,6 +476,18 @@ describe('OrdersFacade', () => {
       subject.loadOrders();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrders());
+    });
+  });
+
+  describe('loadOrdersByOrderIds', () => {
+    it('should dispatch an action to load orders by order ids', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+      subject.loadOrdersByOrderIds(['1', '2']);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] }));
     });
   });
 

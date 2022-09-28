@@ -33,8 +33,6 @@ import {
   selectRegionForApplicationSettings,
   saveApplicationSettingsSuccess,
   loadApplicationSettings,
-  saveApplicationWbsForest,
-  saveApplicationWbsForestSuccess,
 } from '@hcworkspace/shared/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
@@ -60,6 +58,10 @@ import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-acc
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import {
+  saveApplicationWbsForest,
+  saveApplicationWbsForestSuccess,
+} from '@hcworkspace/hcui/application-settings/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
