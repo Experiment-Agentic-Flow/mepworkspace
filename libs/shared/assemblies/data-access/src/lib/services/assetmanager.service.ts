@@ -40,7 +40,7 @@ export class AssetManagerService {
       sourceId: topazItem.id,
       description: topazItem.itemDescription,
       size: topazItem.size,
-      base: 'Cnt',
+      base: 'Count',
       measureType: topazItem.measureType,
       quantity: 1,
     };

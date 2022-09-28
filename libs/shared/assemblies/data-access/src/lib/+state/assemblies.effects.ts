@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 import { AssembliesFacade } from './assemblies.facade';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '../application-services/state.service';
-import { TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { MeasureType, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable()
@@ -240,7 +240,7 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     price: item.usPrice ?? 0,
     labor: item.trimbleLabor ?? 0,
     priceLaborUnit: Number(item.pricePerUnit) || 1,
-    measureType: item.measureType as 'Count' | 'Length',
+    measureType: item.measureType as MeasureType,
   };
 
   return topazItem;
