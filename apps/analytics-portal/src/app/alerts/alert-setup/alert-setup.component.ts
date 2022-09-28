@@ -367,7 +367,6 @@ export class AlertSetupComponent implements OnInit {
   }
 
   processNewAlert(): AlertViewModel{
-    console.log(this.alertForm.value.notificationEndDate);
     const ret: AlertViewModel = {
       name: this.alertForm.value.alertName,
       alertDefinitionId: this.alert.alertDefinitionId,
