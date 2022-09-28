@@ -90,7 +90,6 @@ export const environment = {
     manufacturer: {
       ads: 'c80a56a7-e409-4942-b5e7-2547b906c894',
       downloads: '4b22fbf4-0b96-4259-bec8-71e868845364',
-      marketShare: 'b2391270-8ded-4316-a235-e1a672610f55',
       quoteLosses: '4b03a11b-6b3a-4e3c-89bb-b6374c57124b',
       quoteWins: 'efeb88bd-222a-41ba-82b1-aec7bfe85577',
       score: '0fa4accc-ad35-48dc-9d27-5712a1a2ff60',
