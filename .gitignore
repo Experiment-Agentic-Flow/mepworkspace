@@ -126,3 +126,5 @@ apps/livecount-e2e/.env
 
 # Replaced the angular.json with nx workspace.json
 angular.json
+
+.angular
