@@ -29,8 +29,8 @@ export class ScalesSettingsGridColumnDefinition {
         `scalesFeature.scaleUnitTypes.${rowData.screenUnitType}`
       )}`,
     allowSorting: true,
-    calculateSortValue: (rowData) =>
-      rowData.screenUnitType + ' ' + String(rowData.screenLength * 100).padStart(14, '0'),
+    sortingMethod: (value1, value2) => this.screenAndDrawingLengthSorter(value1, value2),
+    calculateSortValue: (rowData) => String(rowData.screenLength) + ' ' + rowData.screenUnitType,
   });
 
   drawingLength = createColumnOptions({
@@ -44,7 +44,25 @@ export class ScalesSettingsGridColumnDefinition {
         `scalesFeature.scaleUnitTypes.${rowData.drawingUnitType}`
       )}`,
     allowSorting: true,
-    calculateSortValue: (rowData) =>
-      rowData.drawingUnitType + ' ' + String(rowData.drawingLength * 100).padStart(14, '0'),
+    sortingMethod: (value1, value2) => this.screenAndDrawingLengthSorter(value1, value2),
+    calculateSortValue: (rowData) => String(rowData.drawingLength) + ' ' + rowData.drawingUnitType,
   });
+
+  screenAndDrawingLengthSorter(value1, value2) {
+    // Handling null values
+    if (!value1 && value2) return -1;
+    if (!value1 && !value2) return 0;
+    if (value1 && !value2) return 1;
+
+    const value1AsArray = value1.split(' ');
+    const value2AsArray = value2.split(' ');
+
+    if (value1AsArray[1] === value2AsArray[1]) {
+      if (Number(value1AsArray[0]) < Number(value2AsArray[0])) return -1;
+      if (Number(value1AsArray[0]) > Number(value2AsArray[0])) return 1;
+      if (Number(value1AsArray[0]) === Number(value2AsArray[0])) return 0;
+    } else {
+      return value1AsArray[1].localeCompare(value2AsArray[1]);
+    }
+  }
 }
