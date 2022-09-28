@@ -8,8 +8,8 @@ import * as OrdersSelectors from './orders.selectors';
 import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
-  OrderViewModel,
-  SendOrderRequest } from '@hcworkspace/sxui/orders/model';
+  OrderLineViewModel,
+  OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Injectable()
@@ -23,6 +23,8 @@ export class OrdersFacade {
 
   isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
   isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
+  isSyncOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.syncOrderSuccess));
+  isSyncOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.syncOrderFailure));
   isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
   isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
   isSaveOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.saveOrderSuccess));
@@ -36,6 +38,10 @@ export class OrdersFacade {
 
   createOrders(createOrdersRequest: CreateOrdersRequest) {
     this.store.dispatch(OrdersActions.createOrders({ createOrdersRequest }));
+  }
+
+  syncOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]) {
+    this.store.dispatch(OrdersActions.syncOrder({ order, orderLines }));
   }
 
   deleteOrder(id: string) {

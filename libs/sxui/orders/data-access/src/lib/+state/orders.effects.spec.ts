@@ -1,8 +1,8 @@
+import { SyncOrderService } from './../services/sync-order.service';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
-import { OrderService } from '../services/order.service';
 import { OrdersEffects } from './orders.effects';
 import * as OrdersActions from './orders.actions';
 import {
@@ -14,6 +14,9 @@ import {
 } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
+import { OrderService } from '../services/order.service';
+import { StateService } from '../application-services/state.service';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -76,6 +79,12 @@ describe('OrdersEffects', () => {
     },
   ] as OrderLineViewModel[];
 
+  const mocksSessionToken = {
+    uuid: 'uuid-test',
+    name: 'name-test',
+    email: 'email-test'
+  } as SessionToken
+
   beforeEach(() => {
     const orderServiceStub = MockService(OrderService, {
       createOrders: () => EMPTY,
@@ -88,6 +97,14 @@ describe('OrdersEffects', () => {
       sendOrder: () => EMPTY
     });
 
+    const syncOrderServiceStub = MockService(SyncOrderService, {
+      syncOrder: () => EMPTY
+    });
+
+    const stateServiceStub = MockService(StateService, {
+      sessionToken$: EMPTY
+    });
+
     const translocoServiceStub: TranslocoService = <any>{
       translate() {},
       config: {
@@ -98,6 +115,7 @@ describe('OrdersEffects', () => {
       langChanges$: of(),
     };
     const ordersFacade = {
+      order$: EMPTY,
       orderLines$: EMPTY,
     };
 
@@ -106,6 +124,8 @@ describe('OrdersEffects', () => {
       providers: [
         OrdersEffects,
         { provide: OrderService, useFactory: () => orderServiceStub },
+        { provide: SyncOrderService, useFactory: () => syncOrderServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacade },
         provideMockActions(() => actions$),
@@ -215,6 +235,62 @@ describe('OrdersEffects', () => {
       actions$.next(OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] }));
 
       expect(emits[0]).toEqual(OrdersActions.loadOrder({ id: '1' }));
+    });
+  });
+
+  describe('syncOrder$', () => {
+    it('should return an action when sync order got success', () => {
+      const syncOrderService = TestBed.inject(SyncOrderService);
+      spyOn(syncOrderService, 'syncOrder').and.returnValue(of('1'));
+      const stateService = TestBed.inject(StateService);
+      stateService.sessionToken$ = new BehaviorSubject(mocksSessionToken).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.syncOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.syncOrder({
+          order: mockOrder1,
+          orderLines: mockOrderLineViews
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.syncOrderSuccess({ order: mockOrder1 }));
+    });
+
+    it('should return an action when sync order got failure', () => {
+      const syncOrderService = TestBed.inject(SyncOrderService);
+      spyOn(syncOrderService, 'syncOrder').and.returnValue(throwError('error'));
+      const stateService = TestBed.inject(StateService);
+      stateService.sessionToken$ = new BehaviorSubject(mocksSessionToken).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.syncOrder$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.syncOrder({
+          order: mockOrder1,
+          orderLines: mockOrderLineViews
+        })
+      );
+
+      expect(emits[0]).toEqual(OrdersActions.syncOrderFailure());
+    });
+  });
+
+  describe('syncOrderSuccess$', () => {
+    it('should save and load order when sync order got success', () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = new BehaviorSubject(mockOrder1).asObservable();
+      const effects = TestBed.inject(OrdersEffects);
+
+      const emits = [];
+
+      effects.syncOrderSuccess$.subscribe((result) => emits.push(result));
+      actions$.next(OrdersActions.syncOrderSuccess({ order: mockOrder1 }));
+
+      expect(emits[0]).toEqual(OrdersActions.saveOrder({ order: mockOrder1 }));
+      expect(emits[1]).toEqual(OrdersActions.loadOrder({ id: mockOrder1.id }));
     });
   });
 
