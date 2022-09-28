@@ -137,4 +137,11 @@ describe('AssemblyLibrarySearchAdapter', () => {
       expect(toastService.error).not.toHaveBeenCalled();
     });
   });
+  
+  describe('Results Filtering', () => {
+    it('should be configured to not support results filtering', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      expect(subject.resultsFilteringSupported).toEqual(false);
+    });
+  });
 });
