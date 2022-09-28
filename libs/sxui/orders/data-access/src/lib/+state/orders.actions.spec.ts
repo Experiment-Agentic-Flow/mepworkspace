@@ -13,6 +13,18 @@ describe('Orders Actions', () => {
     expect(OrdersActions.createOrdersFailure.type).toEqual('[Orders] Create Orders Failure');
   });
 
+  it('should return sync order action', () => {
+    expect(OrdersActions.syncOrder.type).toEqual('[Orders] Sync Order');
+  });
+
+  it('should return sync order success action', () => {
+    expect(OrdersActions.syncOrderSuccess.type).toEqual('[Orders] Sync Order Success');
+  });
+
+  it('should return sync order failure action', () => {
+    expect(OrdersActions.syncOrderFailure.type).toEqual('[Orders] Sync Order Failure');
+  });
+
   it('should return delete order action', () => {
     expect(OrdersActions.deleteOrder.type).toEqual('[Orders] Delete Order');
   });
@@ -59,6 +71,10 @@ describe('Orders Actions', () => {
 
   it('should return load orders failure action', () => {
     expect(OrdersActions.loadOrdersFailure.type).toEqual('[Orders] Load Orders Failure');
+  });
+
+  it('should return load orders by order ids action', () => {
+    expect(OrdersActions.loadOrdersByOrderIds.type).toEqual('[Orders] Load Orders By Order Ids');
   });
 
   it('should return load orders by projectId action', () => {

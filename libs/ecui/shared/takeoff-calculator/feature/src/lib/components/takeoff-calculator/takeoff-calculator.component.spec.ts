@@ -284,5 +284,11 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorState.setErrorMessage('');
     component.ngOnChanges({'variablesList': new SimpleChange('',[],true)});
     expect(component.takeoffCalculatorState.errorMessage).toEqual('');
+  });
+
+  it('on 2D Takeoff Click',()=>{
+    const spy =  spyOn(component.takeoff2DButtonClicked, 'emit');
+    component.onTakeoff2DClicked();
+    expect(spy).toHaveBeenCalled();
   })
 });

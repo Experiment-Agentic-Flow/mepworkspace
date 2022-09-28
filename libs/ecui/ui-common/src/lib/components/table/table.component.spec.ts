@@ -81,6 +81,7 @@ describe('TableComponent', () => {
   it('should have inputs for column headers and row collections', () => {
     const rowData = { id: "1", data: 'abc' };
     component.setRowCollection = [];
+    component.initialSortFieldName = rowData.data;
     component.setRowCollection = [rowData];
     component.setSelectedRow = rowData;
     expect(component.isSelectedRow(rowData)).toBeTruthy();
@@ -134,10 +135,16 @@ describe('TableComponent', () => {
     item.id = '4';
     component.columnHeadersLogic.rows.push(item);
     component.onRowKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent, item);
+    component.textInputFocus(1,1);
+    expect(component.columnHeadersLogic.rows.length).toBe(2);
+    
+    component.onRowKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent, item);
+    component.textInputFocusOut(1,1);
     expect(component.columnHeadersLogic.rows.length).toBe(2);
 
-    component.onRowKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent, item);
-    expect(component.columnHeadersLogic.rows.length).toBe(2);
+    const spy1 = spyOn(component.rowClick, 'emit');
+    component.onRowKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent, item);
+    expect(spy1).toHaveBeenCalled();
 
     const spy = spyOn(component.onMoreMenuItem, 'emit');
     component.onRowKeyUp({ key: KeyboardEventKey.Delete } as KeyboardEvent, item);
@@ -276,6 +283,9 @@ describe('TableComponent', () => {
     const info: { isRowToDrag: boolean } = { isRowToDrag: false };
     component.getRowDragDropInfo = () => info;
     expect(component.getDragCursor(0)).toBeFalsy();
+
+    component.notDraggable = true;
+    expect(component.getDragCursor(0)).toBe(''); 
   });
 
   it('get row display info', () => {
@@ -337,6 +347,7 @@ describe('TableComponent', () => {
 
   it('initializeTextInputRows', () => {
     const rowData = { id: "1", data: 'abc' };
+    component.textInputFieldName = "data"; 
     component.setRowCollection = [];
 
     component.initializeTextInputRows();
@@ -355,6 +366,7 @@ describe('TableComponent', () => {
     expect(component.columnInfos.length).toBe(0);
  
     component.initializeTextInputRows();
+    component.initialSortFieldName = 'data';
     component.setColumnInfos = [colData];
     expect(component.columnInfos.length).toBe(1);
 
@@ -387,6 +399,11 @@ describe('TableComponent', () => {
     component.setColumnInfos = [colData];
     expect(component.columnInfos.length).toBe(1);
     expect(component.textColumnMaxLength(0)).toBe(undefined);
+    
+    colData.maxLengthOrValue = 1;    
+    component.textInputFieldName = "data";  
+    expect(component.textColumnMaxLength(0)).toBe(1);
+
 
     component.initializeTextInputRows();
     expect(component.columnInfos.length).toBe(1);
@@ -409,7 +426,7 @@ describe('TableComponent', () => {
     component.setColumnInfos = [colData];
     component.initializeTextInputRows();
 
-    //component.textInputEditComplete({} as Event, 1, 0);
+    component.textInputEditComplete({} as Event, 0, 0);
     //component.textInputEditComplete({} as Event, 0, 0);
   });
 
@@ -433,9 +450,15 @@ describe('TableComponent', () => {
     component.setTextInputFieldName = "data";    
     result = component.isTextColumn(colData);
     expect(result).toBeFalsy();    
-  });
+  });  
 
-  
+  it('set initial sort field Name', () => {
+    component.setInitialSortFieldName = '';
+    expect(component.initialSortFieldName).toBe(''); 
+
+    component.setInitialSortFieldName = "data";
+    expect(component.initialSortFieldName).toBe('data');    
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

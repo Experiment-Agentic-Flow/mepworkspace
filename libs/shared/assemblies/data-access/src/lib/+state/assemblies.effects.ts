@@ -10,6 +10,9 @@ import * as AssembliesActions from './assemblies.actions';
 import { Router } from '@angular/router';
 import { AssembliesFacade } from './assemblies.facade';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { StateService } from '../application-services/state.service';
+import { TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable()
 export class AssembliesEffects {
@@ -21,7 +24,8 @@ export class AssembliesEffects {
     private assembliesService: AssembliesService,
     private assembliesFacade: AssembliesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private router: Router
+    private router: Router,
+    private stateService: StateService
   ) {}
 
   loadFolders$ = createEffect(() =>
@@ -87,6 +91,25 @@ export class AssembliesEffects {
           })
         )
       )
+    )
+  );
+
+  searchForTopazItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.searchForTopazItems),
+      //can be change with switchMap when search for all topazIds in assembly
+      concatMap((action) => {
+        return this.stateService.getItemsDetails(action.topazIds).pipe(
+          map((items) => {
+            const topazItems: TopazItem[] = items.map((item) => mapDiscoveryItemToTopazItem(item));
+            return AssembliesActions.addTopazItem({ topazItem: topazItems[0] });
+          }),
+          catchError((error) => {
+            this.toastService.error(error.message);
+            return of(AssembliesActions.searchForTopazItemsFailure({ error }));
+          })
+        );
+      })
     )
   );
 
@@ -217,4 +240,18 @@ export class AssembliesEffects {
       })
     )
   );
+}
+
+//TODO: after discovery refactors, check if can use a common model
+function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
+  const topazItem: TopazItem = {
+    id: item.id,
+    itemDescription: item.longDescription,
+    size: item.size,
+    price: item.usPrice ?? 0,
+    labor: item.trimbleLabor ?? 0,
+    priceLaborUnit: Number(item.pricePerUnit) || 1,
+  };
+
+  return topazItem;
 }
