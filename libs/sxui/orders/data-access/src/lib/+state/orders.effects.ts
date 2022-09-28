@@ -2,11 +2,13 @@ import { OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, mergeMap, concatMapTo, withLatestFrom, take } from 'rxjs/operators';
 import { OrderService } from '../services/order.service';
 import { TranslocoService } from '@ngneat/transloco';
 import * as OrdersActions from './orders.actions';
 import { OrdersFacade } from './orders.facade';
+import { StateService } from '../application-services/state.service';
+import { SyncOrderService } from '../services/sync-order.service';
 
 @Injectable()
 export class OrdersEffects {
@@ -27,12 +29,12 @@ export class OrdersEffects {
   );
 
   createOrdersSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrdersActions.createOrdersSuccess),
-      map((action) => {
-        return OrdersActions.loadOrdersByOrderIds({ orderIds: action.orderIds });
-      })
-    )
+  this.actions$.pipe(
+    ofType(OrdersActions.createOrdersSuccess),
+    map((action) => {
+      return OrdersActions.loadOrdersByOrderIds({ orderIds: action.orderIds });
+    })
+  )
   );
 
   loadOrdersByOrderIds$ = createEffect(() =>
@@ -40,6 +42,35 @@ export class OrdersEffects {
       ofType(OrdersActions.loadOrdersByOrderIds),
       map((action) => {
         return OrdersActions.loadOrder({ id: action.orderIds[0] });
+      })
+    )
+  );
+
+  syncOrder$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.syncOrder),
+      withLatestFrom(this.stateService.sessionToken$),
+      switchMap(([action, sessionToken]) => {
+        return this.syncOrderService.syncOrder(action.order, action.orderLines, sessionToken).pipe(
+          map((_) => {
+            return OrdersActions.syncOrderSuccess({ order: action.order });
+          }),
+          catchError(() => {
+            return of(OrdersActions.syncOrderFailure());
+          })
+        );
+      })
+    ));
+
+  syncOrderSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.syncOrderSuccess),
+      concatMapTo(this.ordersFacade.order$.pipe(take(1))),
+      mergeMap((order) => {
+        return [
+          OrdersActions.saveOrder({ order: order }),
+          OrdersActions.loadOrder({ id: order.id })
+        ]
       })
     )
   );
@@ -192,6 +223,8 @@ export class OrdersEffects {
   constructor(
     private actions$: Actions,
     private orderService: OrderService,
+    private syncOrderService: SyncOrderService,
+    private stateService: StateService,
     protected translocoService: TranslocoService,
     private ordersFacade: OrdersFacade
   ) {}

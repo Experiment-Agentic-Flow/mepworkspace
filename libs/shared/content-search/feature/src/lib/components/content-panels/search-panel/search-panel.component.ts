@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, Input } from '@angular/core';
 import { ContentPanelBase } from '../content-panel-base.component';
-import { map, takeUntil } from 'rxjs/operators';
+import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { SearchProviderFacade, SearchFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
@@ -52,16 +52,22 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
     this.searchProviderFacade.selectedSearchProvider$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selectedProvider) => (component.selectedSearchProviderId = selectedProvider.id));
+
+    this.searchFacade.searchResults$
+      .pipe(
+        withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
+        map(([results, selectedProvider]) => {
+          return results.length > 0 && selectedProvider.searchAdapter.resultsFilteringSupported;
+        }),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((showFilterIcon) => (component.isFilterIconVisible = showFilterIcon));
   }
 
   bindComponentOutputs(component: ISearchPanelComponent) {
-    component.searchTermChange
-      .pipe(
-        map((searchTerm) => searchTerm.trim())
-      )
-      .subscribe((searchTerm) => {
-        this.searchFacade.updateSearchTerm(searchTerm);
-      });
+    component.searchTermChange.pipe(map((searchTerm) => searchTerm.trim())).subscribe((searchTerm) => {
+      this.searchFacade.updateSearchTerm(searchTerm);
+    });
 
     component.clearSearch.subscribe(() => {
       this.searchFacade.updateSearchTerm('');
