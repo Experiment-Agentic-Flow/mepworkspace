@@ -328,7 +328,7 @@ describe('FavoritesSearchAdapter', () => {
   });
 
   describe('Results Filtering', () => {
-    it('should be configured to support results filtering', () => {
+    it('should be configured to not support results filtering', () => {
       const subject = TestBed.inject(FavoritesSearchAdapter);
       expect(subject.resultsFilteringSupported).toEqual(false);
     });
