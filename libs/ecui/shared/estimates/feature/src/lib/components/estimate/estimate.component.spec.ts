@@ -1178,49 +1178,16 @@ describe('EstimateComponent', () => {
   })
 
   it('should open drawings page in new window when 2d takeoff button dialog applied', () => {
-    let mockModalAdapters: ModalAdapter[] = [];
-    mockModalAdapters.push(new ModalAdapter('selectModal', component.selectModal, component.selectDialogComponent));
-    component.modalAdapters = [];
-    component.modalAdapters = mockModalAdapters;
-
-    let mockVariablesList: Variable[] = [];
-    mockVariablesList.push(new Variable('1', 'x', 'cm'));
-
-    component.showTakeoff2DPopup(mockVariablesList);
-    expect(component.selectDialogComponent.id).toBe('takeoff-2D-popup');
-
     const router = TestBed.inject(Router);
     const serializeUrlSpy = spyOn(router, 'serializeUrl');
     spyOn(window, 'open');
 
-    let event = new selectionInfo();
-    event.applyForAll = true;
-    event.selectedId = '1';
-    event.sourceId = '11';
-    component.selectPopupApplyClicked(event);
+    component.navigateToDrawingsPage();
 
     expect(serializeUrlSpy).toHaveBeenCalled();
-    expect(component.selectDialogComponent.id).toBe('cost-center-dialog');
   });
 
-  it('should not open drawings page when cost center button dialog applied', () => {
-    let mockModalAdapters: ModalAdapter[] = [];
-    mockModalAdapters.push(new ModalAdapter('repriceModal', component.selectModal, component.selectDialogComponent));
-    component.modalAdapters = [];
-    component.modalAdapters = mockModalAdapters;
-
-    component.selectDialogComponent.id = 'cost-center-dialog';
-    const router = TestBed.inject(Router);
-    const serializeUrlSpy = spyOn(router, 'serializeUrl');
-    let event = new selectionInfo();
-    event.applyForAll = true;
-    event.selectedId = '2';
-    event.sourceId = '22';
-    component.selectPopupApplyClicked(event);
-
-    expect(serializeUrlSpy).not.toHaveBeenCalled();
-  }); 
-
+  
   //TODO:
   // it('Ctrl-cvxd', () => {
   //   setupViewColumns();
