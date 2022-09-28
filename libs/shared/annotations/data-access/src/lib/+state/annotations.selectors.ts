@@ -218,6 +218,16 @@ const getShowRenameCurrentDrawingForm = createSelector(
   (state) => state.showRenameCurrentDrawingForm
 )
 
+const getIsAnnotationDetailsPanelPinned = createSelector(
+  getAnnotationsState,
+  (state) => state.isDetailsPanelPinned
+)
+
+const getShowAnnotationDetailsPanel = createSelector(
+  getAnnotationsState,
+  (state) => state.showAnnotationDetailsPanel
+)
+
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
     selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine ||
@@ -256,4 +266,6 @@ export const annotationsQuery = {
   getIsCloneAndUnlinkAnnotationsComplete,
   getIsCloneAndUnlinkAnnotationsError,
   getShowRenameCurrentDrawingForm,
+  getIsAnnotationDetailsPanelPinned,
+  getShowAnnotationDetailsPanel,
 };

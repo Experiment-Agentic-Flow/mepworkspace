@@ -1196,4 +1196,26 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleRenameCurrentDrawingForm(true));
     });
   });
+
+  describe('pinAnnotationDetailsPanel', () => {
+    it('should dispatch action to pin the annotation details panel', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.pinAnnotationDetailsPanel(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.pinAnnotationDetailsPanel(true));
+    });
+  });
+
+  describe('toggleAnnotationDetailsPanel', () => {
+    it('should dispatch action to toggle annotation details panel', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.toggleAnnotationDetailsPanel(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleAnnotationDetailsPanel(true));
+    });
+  });
 });
