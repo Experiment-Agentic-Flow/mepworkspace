@@ -1708,7 +1708,8 @@
     "polygonWorkspaceLabel": "nl - Polygon Workspace",
     "calibratedScaleName": "nl - Calibrated",
     "stickyNoteText": "nl - Enter your note",
-    "drawingCompare": "Drawing Compare",
+    "drawingCompare": "nl - Drawing Compare",
+    "renameDrawing":"nl - Rename Drawing",
     "selection": {
       "onlyPoints": "nl - Only points can be selected",
       "onlyPointsFromSameGroup": "nl - Only points from the same run or group can be selected"
@@ -1784,6 +1785,10 @@
   },
   "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",
-    "close": "nl - Close"
+    "close": "nl - Close",
+    "takeoffCalculator": "nl - Takeoff Calculator",
+    "fill-label": "nl - Fill",
+    "outline-label": "nl - Outline",
+    "line-label": "nl - Line"
   }
 }
