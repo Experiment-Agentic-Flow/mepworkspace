@@ -344,13 +344,15 @@ describe('OrdersComponent', () => {
         });
 
         [
-          { orderId: '1', nextSelectionOrderId: '2' },
+          { orderId: '1', nextSelectionOrderId: '2' }, //modify here for delete routing
           { orderId: '2', nextSelectionOrderId: '3' },
           { orderId: '3', nextSelectionOrderId: '2' },
         ].forEach(({ orderId, nextSelectionOrderId }) => {
-          it(`should select order with id: "${nextSelectionOrderId}" after successfully deleted order with id:"${orderId}"`, () => {
+          fit(`should select order with id: "${nextSelectionOrderId}" after successfully deleted order with id:"${orderId}"`, () => {
             const ordersFacade = TestBed.inject(OrdersFacade);
+            const router = TestBed.inject(Router);
             spyOn(ordersFacade, 'orderSelected');
+            spyOn(router, 'navigate');
 
             initComponent();
             orderIdsSubject.next(['1', '2', '3']);
@@ -361,6 +363,7 @@ describe('OrdersComponent', () => {
             deleteSuccessSubject.next();
 
             expect(ordersFacade.orderSelected).toHaveBeenCalledWith(nextSelectionOrderId);
+            expect(router.navigate).toHaveBeenCalledWith([`/orders/${nextSelectionOrderId}`])
           });
         });
 
@@ -400,7 +403,7 @@ describe('OrdersComponent', () => {
 
           // Act
           getDeleteOrderToolbarItem().itemClicked({});
-          
+
           expect(ordersFacade.deleteOrder).not.toHaveBeenCalled();
         });
       });
@@ -754,7 +757,8 @@ describe('OrdersComponent', () => {
       expect(busySpinner.mepSpinner).toBeTruthy();
     });
 
-    it('should show busy spinner while loading orders', () => {
+    //modify here
+    fit('should show busy spinner while loading orders', () => {
       const isLoadOrderSubject = new Subject<any>();
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({} as any);

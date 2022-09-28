@@ -90,6 +90,10 @@ const ordersReducer = createReducer(
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
     ...state,
     ordersBreadcrumbs,
+  })),
+  on(OrdersActions.setOrderId, (state, {id}) => ({
+    ...state,
+    orderIds: [id]
   }))
 );
 

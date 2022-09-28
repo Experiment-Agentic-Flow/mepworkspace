@@ -1,3 +1,4 @@
+import { PurchaseOrderCellTemplateComponent } from './components/order-list-grid/templates/purchase-order-cell-template.component';
 import { OrderStatusCellTemplateComponent } from './components/order-list-grid/templates/order-status-cell-template.components';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -27,11 +28,6 @@ import { OrderListGridComponent } from './components/order-list-grid/order-list-
 
 export const ordersFeatureRoutes: Route[] = [
   {
-    path: '',
-    component: OrdersComponent,
-    canDeactivate: [CanDeactivateGuard]
-  },
-  {
     path: 'myorders',
     component: MyOrdersComponent,
     data:{
@@ -46,7 +42,12 @@ export const ordersFeatureRoutes: Route[] = [
       menuType: "Home",
       menuItemIds: ['menuProjects'],
     }
-  }
+  },
+  {
+    path: ':orderId',
+    component: OrdersComponent,
+    canDeactivate: [CanDeactivateGuard]
+  },
 ];
 
 @NgModule({
@@ -78,7 +79,8 @@ export const ordersFeatureRoutes: Route[] = [
     OrderListComponent,
     MyOrdersComponent,
     OrderListGridComponent,
-    OrderStatusCellTemplateComponent
+    OrderStatusCellTemplateComponent,
+    PurchaseOrderCellTemplateComponent
   ],
   providers: [
     {

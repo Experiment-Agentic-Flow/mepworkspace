@@ -20,6 +20,7 @@ import { environment } from '../../environments/environment';
 export class ProcurementProjectsStateService extends StateService {
   applicationName = environment.applicationName;
 
+  orderIds$: Observable<string[]>;
   license$: Observable<TrimbleLicense>;
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
@@ -40,6 +41,7 @@ export class ProcurementProjectsStateService extends StateService {
   ) {
     super();
 
+    this.orderIds$ = this.ordersFacade.orderIds$;
     this.license$ = this.licenseFacade.license$;
     this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;

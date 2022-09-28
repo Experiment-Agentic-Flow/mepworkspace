@@ -186,9 +186,10 @@ describe('BomComponent', () => {
         .query(By.directive(BomItemGridComponent))
         .injector.get(BomItemGridComponent);
 
-      bomItemGridComponent.createOrdersSuccess.emit();
+      bomItemGridComponent.createOrdersSuccess.emit("1");
 
-      expect(router.navigate).toHaveBeenCalledWith(['/orders'], {
+      //modify here
+      expect(router.navigate).toHaveBeenCalledWith(['/orders/1'], {
         state: {
           breadCrumbs: [
             {

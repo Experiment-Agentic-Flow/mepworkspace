@@ -40,11 +40,10 @@ export class BomComponent implements OnInit, OnDestroy {
     );
   }
 
-  onCreateOrdersSuccess() {
+  onCreateOrdersSuccess(orderId: string) {
     const breadCrumbs = this.setupBreadCrumb();
     breadCrumbs.splice(breadCrumbs.length - 1, 1, { name: this.selectedBomName, path: '/bom' });
-
-    this.router.navigate(['/orders'], {
+    this.router.navigate([`/orders/${orderId}`], {
       state: {
         breadCrumbs: [...breadCrumbs],
       },
