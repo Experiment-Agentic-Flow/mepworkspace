@@ -114,7 +114,7 @@ export class AssembliesContainerComponent implements OnInit, OnDestroy {
 
     this.assembliesFacade.createdAssembly$.pipe(takeUntil(this.unsubscribe)).subscribe(createdAssembly => {
       if (createdAssembly) {
-        this.assembly.id = createdAssembly.id;
+        this.assembly = createdAssembly;
         this.assemblies.push(this.assembly);
         this.showSnackbar(
           this.translation.translate('costLibrary.assembliesContainer.duplicateSuccess'),

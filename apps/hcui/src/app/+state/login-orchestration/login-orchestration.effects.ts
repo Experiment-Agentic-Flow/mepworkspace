@@ -11,11 +11,14 @@ import {
   clearApplicationSettings,
   saveApplicationSettingsSuccess,
   updateApplicationSettingsLoading,
-  saveApplicationWbsForest,
-  saveApplicationWbsForestSuccess,
+  
   applicationSettingsFailure,
   selectRegionForApplicationSettings,
 } from '@hcworkspace/shared/application-settings/data-access';
+import {
+  saveApplicationWbsForest,
+  saveApplicationWbsForestSuccess,
+} from '@hcworkspace/hcui/application-settings/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import {

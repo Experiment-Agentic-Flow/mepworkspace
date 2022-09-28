@@ -8,7 +8,8 @@ import {
   DropdownItem,
   MoreKeys,
   TableComponent,
-  EmptyStateData
+  EmptyStateData,
+  ValidateInputField
 } from "@hcworkspace/ecui/ui-common";
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
 import { EditingKeyQuantityTypeRow } from "libs/ecui/shared/keyquantitytypes/feature/src/lib/editing-keyquantitytype-row";
@@ -38,6 +39,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
   showSpace = false;
 
   moreMenuItems: DropdownItem[] = [];  
+  validateInputField: ValidateInputField;
 
   constructor(
       public keyQuantityTypeService: KeyQuantityTypeService,
@@ -46,6 +48,9 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
   ) {
       this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
       this.languageChanged();
+      this.validateInputField = new ValidateInputField();
+      this.validateInputField.testChangedValue = (kqy: EditingKeyQuantityTypeRow, fieldName: string, newValue: any) => { return this.validateName(kqy, newValue)};
+
   }
 
   ngOnInit() {
@@ -183,11 +188,10 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
       this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
 
-  // do not use "this" in here 
-  validateName(rows: EditingKeyQuantityTypeRow[], rowIndex: number, newValue: string): { errorCode: string, errorArgs: object } {
+ validateName(row: EditingKeyQuantityTypeRow, newValue: string): { errorCode: string, errorArgs: object } {
     const name = newValue.trim();
     const error = { errorCode: "", errorArgs: {} };
-    const row = rows[rowIndex];
+    const rows = this.allKeyQuantityTypes;
 
     if ( ! name) {
       if ( ! row.isNewItem)

@@ -1,9 +1,10 @@
 <div id="order-items-container" *transloco="let t; read: translationBaseSelector">
-  <div fxLayout="row" class="title" fxLayoutAlign="space-between center">
+  <div fxLayout="row" class="title" fxLayoutAlign="space-between">
     <h3 id="order-items-title">{{ t('title') }}</h3>
     <div class="action-item" style="margin-bottom: 24px" #sendToERPButton>
       <button
         *ngIf="isSendToERPEnabled$ | async"
+        (click)="syncOrder()"
         id="btnSyncToERP"
         class="theme-button-outline action-item"
         [disabled]="!syncToERPButtonEnabled"
@@ -15,6 +16,18 @@
           {{ t('sendToERP') }}
         </p>
       </dx-tooltip>
+    </div>
+
+    <div *ngIf="!(isSendToERPEnabled$ | async)" class="sync-order-container">
+      <mep-chip
+      text="{{ t('syncCompleted') }}"
+      [backgroundColor]="'#FFFFFF'"
+      [color]="'#006638'"
+      [borderColor]="'#1E8A44'"
+      [showClearButton]="false"
+      ></mep-chip>
+
+    <p class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</p>
     </div>
   </div>
 
