@@ -35,7 +35,7 @@ import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface
 export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  @Output() createOrdersSuccess = new EventEmitter();
+  @Output() createOrdersSuccess = new EventEmitter<string>();
   @Output() createOrdersFailure = new EventEmitter();
 
   private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
@@ -325,7 +325,9 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
 
     this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
-      this.createOrdersSuccess.emit();
+      let orderIds: string[] = [];
+      this.stateService.orderIds$.pipe(takeUntil(this.unsubscribe$)).subscribe((ids) => orderIds = ids);
+      this.createOrdersSuccess.emit(orderIds[0]);
     });
 
     this.stateService.isCreateOrdersFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {

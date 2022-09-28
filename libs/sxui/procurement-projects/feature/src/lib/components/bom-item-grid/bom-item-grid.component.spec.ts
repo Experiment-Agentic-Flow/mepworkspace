@@ -52,6 +52,7 @@ describe('BomGridComponent', () => {
         sessionToken$: EMPTY,
         userId$: EMPTY,
         isDigitalOrdersEnabled$: of(false),
+        orderIds$: EMPTY,
         createOrders: () => {},
         publishItemsForDistributorPricing: () => {},
       });
@@ -1027,6 +1028,8 @@ describe('BomGridComponent', () => {
     });
 
     it('should emit an event when create orders got success', () => {
+      // const stateService = TestBed.inject(StateService);
+      // stateService.orderIds$ = of(['1']);
       spyOn(fixture.componentInstance.createOrdersSuccess, 'emit');
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [

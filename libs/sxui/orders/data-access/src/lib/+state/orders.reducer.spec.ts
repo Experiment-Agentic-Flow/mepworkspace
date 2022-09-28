@@ -322,3 +322,12 @@ describe('Orders Reducer', () => {
     });
   });
 });
+
+describe('Set Order Id', () => {
+  it('should set order id', () => {
+    const action = OrdersActions.setOrderId({id: '1'});
+    const result = reducer(initialState, action);
+
+    expect(result.orderIds).toEqual(['1']);
+  })
+})

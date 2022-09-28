@@ -76,3 +76,8 @@ export const setOrdersBreadcrumbs = createAction(
   '[Orders] Set Orders BreadCrumbs',
   props<{ ordersBreadcrumbs: Breadcrumb[] }>()
 );
+
+export const setOrderId = createAction(
+  '[Orders] Set Order Id',
+  props<{id: string}>()
+)

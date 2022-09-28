@@ -14,7 +14,7 @@ import {
   defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
@@ -46,6 +46,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   saveOrder$ = new Subject<void>();
 
   constructor(
+    private activatedRoute: ActivatedRoute,
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
     private router: Router,
@@ -61,9 +62,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnInit() {
-    this.ordersFacade.isLoadOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.isBusy = true;
-    });
+    this.isBusy = true;
+    const currentOrderId = this.activatedRoute.snapshot.paramMap.get('orderId');
+    this.ordersFacade.loadOrder(currentOrderId);
 
     this.ordersFacade.orderIds$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderIds) => {
       this.orderIds = orderIds;
@@ -152,6 +153,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         if (canDeactivate) {
           this.hasUnsavedChanges$.next(false);
           this.ordersFacade.orderSelected(orderId);
+          this.router.navigate([`orders/${orderId}`]);
         }
       });
   }
@@ -310,6 +312,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'));
       if (!!nextSelectionOrderId) {
         this.ordersFacade.orderSelected(nextSelectionOrderId);
+        this.router.navigate([`/orders/${nextSelectionOrderId}`]);
       } else {
         this.performReturnToBom();
       }

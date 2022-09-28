@@ -96,4 +96,8 @@ describe('Orders Actions', () => {
   it('should return order line recalculation failure action', () => {
     expect(OrdersActions.orderLineRecalculateFailure.type).toEqual('[Orders] Order Line Recalculation Failure');
   });
+
+  it('should return set order id action', () => {
+    expect(OrdersActions.setOrderId.type).toEqual('[Orders] Set Order Id');
+  })
 });
