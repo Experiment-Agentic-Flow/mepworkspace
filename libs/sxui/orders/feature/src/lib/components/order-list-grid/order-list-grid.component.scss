@@ -26,3 +26,7 @@
   right: auto;
   padding: 0 6px !important;
 }
+
+:host ::ng-deep.dx-datagrid-search-panel {
+  margin: 0;
+}
