@@ -48,7 +48,7 @@ export class ScalesSettingsGridColumnDefinition {
     calculateSortValue: (rowData) => String(rowData.drawingLength) + ' ' + rowData.drawingUnitType,
   });
 
-  screenAndDrawingLengthSorter(value1, value2) {
+  private screenAndDrawingLengthSorter(value1, value2) {
     // Handling null values
     if (!value1 && value2) return -1;
     if (!value1 && !value2) return 0;
