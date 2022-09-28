@@ -21,7 +21,11 @@ import {
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, CanvasMode, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
-import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared-estimating-canvas-user-settings-model';
+import {
+  PointTexts,
+  PolarSettings,
+  VerticalLengths,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';

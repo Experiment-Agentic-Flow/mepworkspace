@@ -104,12 +104,6 @@
       "@hcworkspace/livecount/jobs/data-access": ["libs/livecount/jobs/data-access/src/index.ts"],
       "@hcworkspace/livecount/jobs/feature": ["libs/livecount/jobs/feature/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
-      "@hcworkspace/shared-estimating-canvas-user-settings-feature": [
-        "libs/shared/estimating/canvas-user-settings/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared-estimating-canvas-user-settings-model": [
-        "libs/shared/estimating/canvas-user-settings/model/src/index.ts"
-      ],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
       ],
@@ -126,6 +120,8 @@
       "@hcworkspace/shared-platform-mep-sites-data-access": ["libs/shared/platform/mep-sites/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-feature": ["libs/shared/platform/mep-sites/feature/src/index.ts"],
       "@hcworkspace/shared-platform-mep-sites-ui": ["libs/shared/platform/mep-sites/ui/src/index.ts"],
+      "@hcworkspace/shared/platform/user-settings-data-access": ["libs/shared/platform/user-settings/data-access/src/index.ts"],
+      "@hcworkspace/shared/platform/user-settings-model": ["libs/shared/platform/user-settings/model/src/index.ts"],
       "@hcworkspace/shared-projects-desktop-ui/projects/data-access": [
         "libs/shared-projects-desktop-ui/projects/data-access/src/index.ts"
       ],
@@ -140,7 +136,6 @@
       ],
       "@hcworkspace/shared/platform/mep-license/feature": ["libs/shared/platform/mep-license/feature/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/model": ["libs/shared/platform/mep-license/model/src/index.ts"],
-      "@hcworkspace/shared-user-settings-data-access": ["libs/shared/user-settings/data-access/src/index.ts"],
       "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
       "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
       "@hcworkspace/shared/annotations/model": ["libs/shared/annotations/model/src/index.ts"],
@@ -221,6 +216,12 @@
       ],
       "@hcworkspace/shared/estimating/estimates/feature": ["libs/shared/estimating/estimates/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/model": ["libs/shared/estimating/estimates/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/graphical-takeoff-settings-feature": [
+        "libs/shared/estimating/graphical-takeoff-settings/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": [
+        "libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"
+      ],
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
@@ -275,7 +276,6 @@
       "@hcworkspace/shared/user-interface/mep-snackbar": ["libs/shared/user-interface/mep-snackbar/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toast/util": ["libs/shared/user-interface/mep-toast/util/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-toolbar": ["libs/shared/user-interface/mep-toolbar/src/index.ts"],
-      "@hcworkspace/shared/user-settings/model": ["libs/shared/user-settings/model/src/index.ts"],
       "@hcworkspace/shared/utilities/routing": ["libs/shared/utilities/routing/src/index.ts"],
       "@hcworkspace/shared/views/data-access": ["libs/shared/views/data-access/src/index.ts"],
       "@hcworkspace/shared/views/feature": ["libs/shared/views/feature/src/index.ts"],

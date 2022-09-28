@@ -99,11 +99,14 @@ const appRoutes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/ecui/graphical-takeoff/feature').then((m) => m.EcuiGraphicalTakeoffFeatureModule),
     canActivate: [...authGuards]
+    canActivate: [...authGuards],
   },
   {
     path: ROUTE_PATHS.SETTINGS,
     loadChildren: () =>
-      import('@hcworkspace/shared-estimating-canvas-user-settings-feature').then((m) => m.SharedUserSettingsFeatureModule),
+      import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
+        (m) => m.SharedUserSettingsFeatureModule
+      ),
     canActivate: [...authGuards],
     data: {
       topBarElements: <TopBarElements>{

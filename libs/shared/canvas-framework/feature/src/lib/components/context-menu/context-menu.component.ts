@@ -11,7 +11,7 @@ import {
   CursorEventsProcessor,
   KeyboardEventsHandler,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { CanvasSettings } from '@hcworkspace/shared-estimating-canvas-user-settings-model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';

@@ -10,7 +10,7 @@ import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/styles/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access';
-import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared-user-settings-data-access';
+import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 
@@ -70,7 +70,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       LAYERS_FEATURE_KEY,
       ORCHESTRATION_FEATURE_KEY,
       TERMS_FEATURE_KEY,
-      ESTIMATEITEMS_FEATURE_KEY
+      ESTIMATEITEMS_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

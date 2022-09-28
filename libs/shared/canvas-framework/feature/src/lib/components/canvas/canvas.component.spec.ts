@@ -9,11 +9,15 @@ import {
   CANVAS_CALLBACK_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
-import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared-estimating-canvas-user-settings-model';
+import {
+  PointTexts,
+  PolarSettings,
+  VerticalLengths,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
@@ -238,7 +242,7 @@ describe('CanvasComponent', () => {
       (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
-      
+
       component.ngOnChanges({
         activeDrawing: new SimpleChange(null, component.activeDrawing, true),
       });
