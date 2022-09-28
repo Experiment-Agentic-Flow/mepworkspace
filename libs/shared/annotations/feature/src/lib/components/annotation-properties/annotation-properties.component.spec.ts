@@ -17,7 +17,6 @@ import { AnnotationStyleInputsComponent } from '../annotation-style-inputs/annot
 import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { create } from 'domain';
 
 describe('AnnotationPropertiesComponent', () => {
   let component: AnnotationPropertiesComponent;
@@ -33,7 +32,7 @@ describe('AnnotationPropertiesComponent', () => {
     annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, AngularSvgIconModule, HttpClientTestingModule,],
+      imports: [TranslocoTestingModule, AngularSvgIconModule, HttpClientTestingModule],
       declarations: [
         AnnotationPropertiesComponent,
         SliderPanelTestDoubleComponent,
@@ -99,7 +98,7 @@ describe('AnnotationPropertiesComponent', () => {
       annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
       annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
       annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
-      
+
       createComponent();
       component.ngOnInit();
 
@@ -336,17 +335,18 @@ describe('AnnotationPropertiesComponent', () => {
       );
     });
 
-    describe('assetPath()', () => {
-      beforeEach(() => {
+    describe('pinIconSrc', () => {
+      it('should be the correct url', () => {
         createComponent();
+        expect(component.pinIconSrc).toBe(`/assets/estimation/images/pin.svg`);
       });
-        it('assetPath() should return correct url', () => {
-          const fileName = 'fileName';
-          const assetPath = component.assetPath(fileName);
+    });
 
-          expect(assetPath).toBe(`/assets/estimation/images/${fileName}`);
-        }
-      );
+    describe('annotationIconSrc', () => {
+      it('should be the correct url', () => {
+        createComponent();
+        expect(component.annotationIconSrc).toBe(`/assets/estimation/images/annotation-graphical.svg`);
+      });
     });
   });
 });
