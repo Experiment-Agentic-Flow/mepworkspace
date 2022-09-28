@@ -3351,7 +3351,7 @@ describe('CanvasManager', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }));
 
-    it(`should adjust the images position if revised image transformation is only an x and y change, 
+   it(`should adjust the images position if revised image transformation is only an x and y change, 
       set the canvas size to the sum of the width of original image width and revised image width if the width is greater than the height
       set the viewport to the image with the largest width
       `, fakeAsync(() => {
@@ -3624,6 +3624,8 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
+      expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
+      expect(textureSpy).toHaveBeenCalledWith(4600);
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(originalImg);
       expect(textureSpy).toHaveBeenCalledWith(4600);
       expect(configureSpy).toHaveBeenCalledWith(drawingsConfig, transformMatrix);
@@ -3759,8 +3761,6 @@ describe('CanvasManager', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
     }));
 
-   
-
     it('should do nothing upon negative confirmation of notification with image undefined (this should never happen)', fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
@@ -3800,6 +3800,7 @@ describe('CanvasManager', () => {
         name: 'revised',
       };
       spyOn(canvasManager, 'resetDrawingCompare');
+      spyOn(canvasManager, 'fitImageToViewport');
       const confirmationDialog = TestBed.inject(ConfirmationDialog);
       const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({ afterClosed$: of(false) });
      

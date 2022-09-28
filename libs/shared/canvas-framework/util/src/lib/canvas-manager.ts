@@ -1954,6 +1954,7 @@ export class CanvasManager {
           delete imageOptions.top;
           delete imageOptions.left;
         }
+        
         image.setOptions(imageOptions);
         CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
         this.fitToViewport();
