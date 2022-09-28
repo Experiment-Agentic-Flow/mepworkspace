@@ -18,10 +18,7 @@ export class DataManagerService {
   private systemProperties: Array<SystemProperties>;
   private readonly disciplineList: Set<SystemManagerItem> = new Set<SystemManagerItem>();
 
-  constructor(
-    private readonly errorHandlerService: ErrorHandlerService,
-  ) {
-  }
+  constructor(private readonly errorHandlerService: ErrorHandlerService) {}
 
   /**
    * Retrives data from an outside source
@@ -93,9 +90,6 @@ export class DataManagerService {
       const systemPropertiesInstance = new SystemProperties();
       const systemPropertiesArray = Object.keys(systemPropertiesInstance);
       for (const element of this.systemProperties) {
-        if (element.disciplineKey === 'V') {
-          continue;
-        }
         systemPropertiesArray.forEach((prop) => {
           const nullableProps = systemPropertiesInstance.getNullableProperties();
           if (!nullableProps.includes(prop) && (!element[prop] || !element[prop].trim())) {
