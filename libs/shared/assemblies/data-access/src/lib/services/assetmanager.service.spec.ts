@@ -49,18 +49,28 @@ describe('AssetManagerService', () => {
   it('should return the assembly items', () => {
     const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
     const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-    const items: any[] = [
+    const items: Item[] = [
       {
         id: '1',
-        name: 'Item description 1',
-        count: 5,
-        metadata: {},
+        assemblyItemData: {
+          sourceId: '1',
+          description: 'descr',
+          size: '2',
+          base: 'Count',
+          measureType: 'Count',
+          quantity: 3
+        }
       },
       {
         id: '2',
-        name: 'Item description 2',
-        count: 1,
-        metadata: {},
+        assemblyItemData: {
+          sourceId: '1',
+          description: 'descr 2',
+          size: '2',
+          base: 'Count',
+          measureType: 'Count',
+          quantity: 3
+        }
       },
     ];
     spyOn(assetManagerConfig, 'getItems').and.returnValue(items);
