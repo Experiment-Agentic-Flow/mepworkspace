@@ -69,7 +69,7 @@ describe('ScalesSettingsGridColumnDefinition', () => {
 
   describe('calculateSortValue', () => {
     it(`should set the screenLength based on the rowData for correct sorting`, () => {
-      const expectedSortValue = 'Meters 00000000000500';
+      const expectedSortValue = '5 Meters';
       const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
 
       let colName = 'screenLength';
@@ -79,13 +79,106 @@ describe('ScalesSettingsGridColumnDefinition', () => {
     });
 
     it(`should set the drawingLength based on the rowData for correct sorting`, () => {
-      const expectedSortValue = 'Meters 00000000000500';
+      const expectedSortValue = '5 Meters';
       const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
 
       let colName = 'drawingLength';
       expect(definitions[colName].calculateSortValue({ drawingLength: 5, drawingUnitType: 'Meters' })).toEqual(
         expectedSortValue
       );
+    });
+  });
+
+  describe('sortingMethod', () => {
+    it(`should sort screenLength by imperial before metric`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'screenLength';
+      expect(definitions[colName].sortingMethod("1 Imperial_Inches","1 Metric_Centimeters")).toEqual(-1);
+    });
+
+    it(`should sort screenLength by imperial before metric`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'screenLength';
+      expect(definitions[colName].sortingMethod("1 Metric_Centimeters", "1 Imperial_Inches")).toEqual(1);
+    });
+
+    it(`should sort screenLength by smallest number value if both values are have the same unit type`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'screenLength';
+      expect(definitions[colName].sortingMethod("0.123456 Imperial_Inches","0.23456 Imperial_Inches")).toEqual(-1);
+    });
+
+    it(`should sort screenLength by smallest number value if both values are have the same unit type`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'screenLength';
+      expect(definitions[colName].sortingMethod("0.23456 Metric_Centimeters","0.123456 Metric_Centimeters")).toEqual(1);
+    });
+
+    it(`should not sort screenLength if both values are the same`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'screenLength';
+      expect(definitions[colName].sortingMethod("0.23456 Metric_Centimeters","0.23456 Metric_Centimeters")).toEqual(0);
+    });
+
+    it(`should return -1 if first value is falsy and second value is valid`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'screenLength';
+      expect(definitions[colName].sortingMethod(null,"0.123456 Metric_Centimeters")).toEqual(-1);
+    });
+
+    it(`should return 0 if both values are falsy`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'screenLength';
+      expect(definitions[colName].sortingMethod(null,"")).toEqual(0);
+    });
+
+    it(`should return 1 if first value is valid but second value is falsy`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'screenLength';
+      expect(definitions[colName].sortingMethod("0.123456 Metric_Centimeters", null)).toEqual(1);
+    });
+
+    it(`should sort drawingLength by imperial before metric`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'drawingLength';
+      expect(definitions[colName].sortingMethod("1 Imperial_Feet", "1 Metric_Meter")).toEqual(-1);
+    });
+
+    it(`should sort drawingLength by imperial before metric`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'drawingLength';
+      expect(definitions[colName].sortingMethod("1 Metric_Meter", "1 Imperial_Feet")).toEqual(1);
+    });
+
+    it(`should sort drawingLength by smallest number value if both values are have the same unit type`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'drawingLength';
+      expect(definitions[colName].sortingMethod("0.123456 Imperial_Feet","0.23456 Imperial_Feet")).toEqual(-1);
+    });
+
+    it(`should sort drawingLength by smallest number value if both values are have the same unit type`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'drawingLength';
+      expect(definitions[colName].sortingMethod("0.23456 Metric_Meter","0.123456 Metric_Meter")).toEqual(1);
+    });
+
+    it(`should not sort drawingLength if both values are the same`, () => {
+      const definitions = TestBed.inject(ScalesSettingsGridColumnDefinition);
+
+      let colName = 'drawingLength';
+      expect(definitions[colName].sortingMethod("0.23456 Metric_Meter","0.23456 Metric_Meter")).toEqual(0);
     });
   });
 });
