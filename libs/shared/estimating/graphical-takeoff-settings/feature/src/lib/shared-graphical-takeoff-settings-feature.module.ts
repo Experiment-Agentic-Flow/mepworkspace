@@ -28,7 +28,7 @@ import { KeyboardShortcutsManagementComponent } from './components/keyboard-shor
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { ColorPickerModule } from 'ngx-color-picker';
 
-export const userSettingsRoutes: Route[] = [
+export const graphicalTakeoffSettingsRoute: Route[] = [
   {
     path: '',
     component: SettingsManagementComponent,
@@ -53,7 +53,7 @@ export const userSettingsRoutes: Route[] = [
     DxCheckBoxModule,
     DxNumberBoxModule,
     NgSelectModule,
-    RouterModule.forChild(userSettingsRoutes),
+    RouterModule.forChild(graphicalTakeoffSettingsRoute),
     SharedScalesFeatureModule,
     SharedStylesFeatureModule,
     SharedLegacyUiModule,
@@ -82,7 +82,7 @@ export const userSettingsRoutes: Route[] = [
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SharedUserSettingsFeatureModule {
+export class SharedGraphicalTakeoffSettingsFeatureModule {
   static overrideTranslations(translation: any) {
     overrideTranslations(translation);
   }
