@@ -348,7 +348,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   }
 
   onTakeoff2DClicked() {
-    this.takeoff2DButtonClicked.emit(this.variable);
+    this.takeoff2DButtonClicked.emit();
   }
 
 

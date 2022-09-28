@@ -14,8 +14,10 @@ import {
   ManageProcurementProjectService,
   StateService as ProjectFeatureStateServiceInterface,
 } from '@hcworkspace/sxui/procurement-projects/feature';
-import { StateService as OrdersStateServiceInterface } from '@hcworkspace/sxui/orders/feature'
-import { OrdersStateService } from './module-services/orders-state.service';
+import { StateService as OrdersFeatureStateServiceInterface } from '@hcworkspace/sxui/orders/feature'
+import { OrdersFeatureStateService } from './module-services/orders-feature-state.service';
+import { StateService as OrdersDataAccessStateServiceInterface } from '@hcworkspace/sxui/orders/data-access';
+import { OrdersDataAccessStateService } from './module-services/orders-data-access-state.service';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
@@ -149,8 +151,12 @@ import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-acce
     },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
-      provide: OrdersStateServiceInterface,
-      useExisting: OrdersStateService,
+      provide: OrdersDataAccessStateServiceInterface,
+      useExisting: OrdersDataAccessStateService
+    },
+    {
+      provide: OrdersFeatureStateServiceInterface,
+      useExisting: OrdersFeatureStateService,
     },
     {
       provide: MepEmailConfig,

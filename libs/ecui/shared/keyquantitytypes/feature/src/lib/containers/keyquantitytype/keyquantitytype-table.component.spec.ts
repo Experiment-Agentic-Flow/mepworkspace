@@ -176,18 +176,18 @@ describe('KeyQuantityTypeTableComponent', () => {
     component.allKeyQuantityTypes = [row1, row2];
     component.selectedKeyQuantityType = row1;
 
-    let result = component.validateName(component.allKeyQuantityTypes, 1, "hello");
+    let result = component.validateName(row2, "hello");
     expect(result.errorCode).toBeFalsy();
 
-    result = component.validateName(component.allKeyQuantityTypes, 1, "test1");
+    result = component.validateName(row2, "test1");
     expect(result.errorCode).toBeTruthy();
 
     row1.isNewItem = true;
-    result = component.validateName(component.allKeyQuantityTypes, 0, " ");
+    result = component.validateName(row1, " ");
     expect(result.errorCode).toBeFalsy();
 
     row1.isNewItem = false;
-    result = component.validateName(component.allKeyQuantityTypes, 1, " ");
+    result = component.validateName(row2, " ");
     expect(result.errorCode).toBeTruthy();
 
   });
