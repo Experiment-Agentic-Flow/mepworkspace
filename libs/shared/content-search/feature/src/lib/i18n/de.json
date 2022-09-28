@@ -8,7 +8,8 @@
             "searchTextPlaceHolder": "Suchbegriff hier eingeben",
             "search": "Suchen",
             "clear": "Löschen",
-            "searchTermRequired": "Suchbegriff erforderlich"
+            "searchTermRequired": "Suchbegriff erforderlich",
+            "filterIconTooltip": "Ergebnisse filtern"
         },
         "searchResults": {
             "noResultsText": "Keine Ergebnisse gefunden",
