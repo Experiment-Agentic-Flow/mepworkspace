@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';

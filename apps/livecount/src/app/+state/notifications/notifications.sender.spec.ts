@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/annotations/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';

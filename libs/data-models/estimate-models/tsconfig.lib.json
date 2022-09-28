@@ -17,5 +17,5 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**\\*.ts"]
+  "include": ["**\\*.ts", "../../shared/estimating/estimates/model/src/lib/models/physical-drawing.model.ts", "../../hcui/item-manager/model/src/lib/quantity-is.ts"]
 }

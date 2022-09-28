@@ -10,7 +10,7 @@ import { CreateWorkspacePopupComponent } from './create-workspace-popup.componen
 import { SessionStorageService } from '@hcworkspace/shared/storage/util';
 import { ScalesService } from '../../services/scales.service';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { DxSelectBoxModule } from 'devextreme-angular';
 

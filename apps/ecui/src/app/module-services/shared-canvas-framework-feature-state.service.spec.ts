@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/shared/styles/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';

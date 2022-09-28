@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { createColumnOptions, createRequiredRule, MEPColumnOptions, createAsyncRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent, HasAnnotationsCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { ScalesService } from '../../../services/scales.service';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';

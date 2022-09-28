@@ -28,10 +28,9 @@ import {
   AssemblyType,
   CatalogTranslated,
   ItemMeasureType,
-  OriginTranslated,
-  WbsNode,
-  WorkBreakdownTree,
 } from '@hcworkspace/data-models/estimate-models';
+import { OriginTranslated } from '@hcworkspace/hcui/estimate-takeoff/model';
+import {   WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
