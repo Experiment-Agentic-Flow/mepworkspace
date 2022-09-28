@@ -296,9 +296,14 @@ describe('AssemblyBuilderComponent', () => {
 
       const item: Item = {
         id: '1',
-        topazId: '2',
-        name: 'itemDescription',
-        metadata,
+        assemblyItemData: {
+          sourceId: '2',
+          description: 'itemDescription',
+          base: 'Count',
+          size: '2',
+          measureType: 'Count',
+          quantity: 1,
+        },
       };
 
       const assemblyItem: AssemblyItem = {
@@ -328,8 +333,14 @@ describe('AssemblyBuilderComponent', () => {
     it('should call assembliesFacade to search for new topaz item', () => {
       const item: Item = {
         id: '1',
-        topazId: '2',
-        name: 'itemDescription',
+        assemblyItemData: {
+          sourceId: '2',
+          description: 'itemDescription',
+          base: 'Count',
+          size: '2',
+          measureType: 'Count',
+          quantity: 1,
+        },
       };
 
       const topazItems = [
@@ -352,8 +363,14 @@ describe('AssemblyBuilderComponent', () => {
     it('should NOT call assembliesFacade to search for topaz item if the topaz id is already in store', () => {
       const item: Item = {
         id: '1',
-        topazId: '2',
-        name: 'itemDescription',
+        assemblyItemData: {
+          sourceId: '2',
+          description: 'itemDescription',
+          base: 'Count',
+          size: '2',
+          measureType: 'Count',
+          quantity: 1,
+        },
       };
 
       const topazItems = [
