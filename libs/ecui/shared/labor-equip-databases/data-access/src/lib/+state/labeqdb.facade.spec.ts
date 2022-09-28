@@ -16,7 +16,7 @@ import { LabEqDbsState, initialLabEqDbState, LabEqDbsReducer, LABEQDBS_FEATURE_K
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { HttpClientModule } from '@angular/common/http';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
-import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { RouterTestingModule } from '@angular/router/testing';
 import { LabEqDbService } from '../services/labeqdbs.service';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';

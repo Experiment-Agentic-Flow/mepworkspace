@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { LabEqDbService } from './labeqdbs.service';
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
-import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
 import { of } from 'rxjs';
 

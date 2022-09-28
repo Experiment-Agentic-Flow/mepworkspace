@@ -5,7 +5,7 @@ import { HttpClient } from '@angular/common/http';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import { CrudService } from '@hcworkspace/ecui/twine-persist';
-import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with LabEqDbServiceStub (in spec)
 @Injectable({

@@ -344,7 +344,6 @@ const env = browserWindow['__environment'] || {};
     SharedCostLibraryDataAccessModule,
     SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
-    SharedLabEqDbDataAccessModule,
     SharedLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
