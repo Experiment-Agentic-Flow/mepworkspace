@@ -13,7 +13,7 @@ import { LabEqDbService, LabEqDbDto } from '@hcworkspace/ecui/shared/labor-equip
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { MoreMenuComponent, DropdownItem, MoreKeys, TextInputComponent, TextInputLogic, BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { Component, ElementRef, Input } from '@angular/core';
@@ -77,7 +77,7 @@ describe('LabEqDbRowComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/LabEqDbs' } },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: LabEqDbService, useFactory: () => LabEqDbServiceStub }
       ]
     }).overrideModule(MatIconModule, {

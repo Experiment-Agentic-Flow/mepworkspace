@@ -46,13 +46,13 @@ describe(LabEqDbsEffects.name, () => {
 
   beforeEach(() => {
     const serviceStub: LabEqDbService = <any>{
-      getAllLabEqDbs() {},
-      add() {},
-      update() {},
-      delete() {},
-      restore() {},
-      hardDeleteLabEqDb() {},
-      duplicateLabEqDb() {},
+      getAllLabEqDbs() { return of([]);},
+      add() { return of(); },
+      update() { return of(); },
+      delete() { return of(); },
+      restore() { return of(); },
+      hardDeleteLabEqDb() { return of(); },
+      duplicateLabEqDb() { return of(); },
     };
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
