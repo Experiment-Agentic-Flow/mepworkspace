@@ -483,7 +483,7 @@ describe(TextInputComponent.name, () => {
     // };
 
     number.value = 'test';
-    number.validateKey();
+    number.validateBlur();
     textInputError.errorMessagesComponent = new ErrorMessagesComponent(null);
     spyOn(translation, 'translate').and.returnValue('test');
 
