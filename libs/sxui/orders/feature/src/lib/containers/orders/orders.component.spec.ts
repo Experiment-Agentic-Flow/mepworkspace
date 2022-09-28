@@ -34,26 +34,26 @@ describe('OrdersComponent', () => {
       selectedBom$: of(<any>{}),
     });
 
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        activeOrderLines$: EMPTY,
-        order$: EMPTY,
-        orders$: EMPTY,
-        orderLines$: EMPTY,
-        isLoadOrder$: EMPTY,
-        orderIds$: EMPTY,
-        ordersBreadcrumbs$: EMPTY,
-        isDeleteOrderSuccess$: EMPTY,
-        isDeleteOrderFailure$: EMPTY,
-        isSaveOrderSuccess$: EMPTY,
-        isSaveOrderFailure$: EMPTY,
-        isSendOrderSuccess$: EMPTY,
-        isSendOrderFailure$: EMPTY,
-        orderSelected: () => {},
-        deleteOrder: () => {},
-        saveOrder: () => {},
-        sendOrder: () => {},
-        loadOrdersByOrderIds: () => {},
-      });
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      activeOrderLines$: EMPTY,
+      order$: EMPTY,
+      orders$: EMPTY,
+      orderLines$: EMPTY,
+      isLoadOrder$: EMPTY,
+      orderIds$: EMPTY,
+      ordersBreadcrumbs$: EMPTY,
+      isDeleteOrderSuccess$: EMPTY,
+      isDeleteOrderFailure$: EMPTY,
+      isSaveOrderSuccess$: EMPTY,
+      isSaveOrderFailure$: EMPTY,
+      isSendOrderSuccess$: EMPTY,
+      isSendOrderFailure$: EMPTY,
+      orderSelected: () => {},
+      deleteOrder: () => {},
+      saveOrder: () => {},
+      sendOrder: () => {},
+      loadOrdersByOrderIds: () => {},
+    });
 
     const stateServiceStub = MockService(StateService, {
       selectedCustomer$: EMPTY,
@@ -641,7 +641,7 @@ describe('OrdersComponent', () => {
         purchaseOrderNo: 'PO13',
       } as OrderViewModel);
       const stateService = TestBed.inject(StateService);
-      stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com' });
+      stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com', name: 'name' });
       stateService.selectedCustomer$ = of(<Customer>{ accountName: 'accountName' });
     });
 
