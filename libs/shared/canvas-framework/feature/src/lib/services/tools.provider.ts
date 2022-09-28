@@ -8,7 +8,7 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared-estimating-canvas-user-settings-model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 
@@ -597,7 +597,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('rename-drawing.svg'),
       enabled: true,
       active: false,
-      state: false
+      state: false,
     };
   }
 

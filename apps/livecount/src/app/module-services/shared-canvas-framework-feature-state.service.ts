@@ -9,16 +9,17 @@ import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared-user-settings-data-access';
 import {
   CanvasSettings,
+  defaultData,
   KeyboardShortcuts,
   PolarSettings,
   SegmentLengths,
-} from '@hcworkspace/shared-estimating-canvas-user-settings-model';
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { combineLatest, Observable } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -62,7 +63,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     private drawingsFacade: DrawingsFacade,
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
-    private sharedUserSettingsFacade: SharedUserSettingsFacade,
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
     private stylesFacade: StylesFacade
   ) {
     super();
@@ -129,8 +130,10 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns)
     );
-    this.canvasSettings$ = this.sharedUserSettingsFacade.userSettings$.pipe(map(userSettings => userSettings?.canvasSettings as CanvasSettings));
-    this.polarSettings$ = this.canvasSettings$.pipe(map(canvasSettings=> canvasSettings?.polarSettings));
+    this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
+      map((userSettings) => userSettings?.canvasSettings ?? defaultData.canvasSettings as CanvasSettings)
+    );
+    this.polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
 
     this.enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.LC_DebugTools || environmentFeatures.debugTools)
@@ -167,12 +170,14 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
           vertexStroke: '#084a91',
           fill: '#084a91',
           linePattern: linePatternMap[LinePatternType.Solid],
-          styleId: 'default'
+          styleId: 'default',
         };
       })
     );
 
-    this.keyboardShortcuts$ = sharedUserSettingsFacade.userSettings$.pipe(map(settings => settings?.keyboardShortcuts as KeyboardShortcuts));
+    this.keyboardShortcuts$ = sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
+      map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
+    );
 
     this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
