@@ -1027,9 +1027,8 @@ describe('BomGridComponent', () => {
       expect(spinnerDirective.mepSpinner).toBeTruthy();
     });
 
+    // modify here. Add more validation
     it('should emit an event when create orders got success', () => {
-      // const stateService = TestBed.inject(StateService);
-      // stateService.orderIds$ = of(['1']);
       spyOn(fixture.componentInstance.createOrdersSuccess, 'emit');
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [

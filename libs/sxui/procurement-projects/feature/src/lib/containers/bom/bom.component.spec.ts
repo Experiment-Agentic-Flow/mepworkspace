@@ -188,7 +188,6 @@ describe('BomComponent', () => {
 
       bomItemGridComponent.createOrdersSuccess.emit("1");
 
-      //modify here
       expect(router.navigate).toHaveBeenCalledWith(['/orders/1'], {
         state: {
           breadCrumbs: [
