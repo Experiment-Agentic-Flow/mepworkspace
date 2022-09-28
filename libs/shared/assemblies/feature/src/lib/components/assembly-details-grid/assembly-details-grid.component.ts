@@ -56,6 +56,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             price: item.price,
             labor: item.labor,
             priceLaborUnit: item.priceLaborUnit,
+            //TODO remove hard coded values
+            measureType: 'Count',
+            has3DImage: true,
+            oldQuantity: item.quantity,
           };
         });
         this.gridOptions.dataSource = this.assemblyItemViews;
@@ -144,6 +148,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(e) {
+    console.log('onSelectionChanged');
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 }
