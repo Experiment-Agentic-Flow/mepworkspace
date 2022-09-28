@@ -2,10 +2,10 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import {
   CreateOrdersRequest,
-  MantaEmailRequestModel,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel,
+  OrderViewModel
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
@@ -168,7 +168,7 @@ describe('OrderService', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
 
       const order = { id: '1' } as OrderViewModel;
-      const emailRequest = { subject: 'testSubject' } as MantaEmailRequestModel;
+      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
       const orderLines = [
         {
           id: '1',

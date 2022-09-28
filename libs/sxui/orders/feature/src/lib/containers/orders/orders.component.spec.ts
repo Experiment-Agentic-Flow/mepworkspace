@@ -19,18 +19,20 @@ import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
-import { Navigation, NavigationExtras, Router } from '@angular/router';
-import { map } from 'rxjs/operators';
+import { ActivatedRoute, Navigation, NavigationExtras, Router } from '@angular/router';
+import { StateService } from '../../application-services/state.service';
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { OrderTemplateService } from '../../services/order-template.service';
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
   let fixture: ComponentFixture<OrdersComponent>;
-  beforeEach(
-    waitForAsync(() => {
-      const projectsFacadeStub = MockService(SxuiProjectsFacade, {
-        selectedProject$: of(<any>{}),
-        selectedBom$: of(<any>{}),
-      });
+  beforeEach(waitForAsync(() => {
+    const projectsFacadeStub = MockService(SxuiProjectsFacade, {
+      selectedProject$: of(<any>{}),
+      selectedBom$: of(<any>{}),
+    });
 
       const ordersFacadeStub = MockService(OrdersFacade, {
         activeOrderLines$: EMPTY,
@@ -40,55 +42,65 @@ describe('OrdersComponent', () => {
         isLoadOrder$: EMPTY,
         orderIds$: EMPTY,
         ordersBreadcrumbs$: EMPTY,
-        orderSelected: () => {},
-        deleteOrder: () => {},
-        saveOrder: () => {},
-        sendOrder: () => {},
         isDeleteOrderSuccess$: EMPTY,
         isDeleteOrderFailure$: EMPTY,
         isSaveOrderSuccess$: EMPTY,
         isSaveOrderFailure$: EMPTY,
         isSendOrderSuccess$: EMPTY,
         isSendOrderFailure$: EMPTY,
+        orderSelected: () => {},
+        deleteOrder: () => {},
+        saveOrder: () => {},
+        sendOrder: () => {},
+        loadOrdersByOrderIds: () => {},
       });
 
-      const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
-        isTranslationLoaded$: of(true),
-      });
+    const stateServiceStub = MockService(StateService, {
+      selectedCustomer$: EMPTY,
+      sessionToken$: EMPTY,
+      selectedProject$: EMPTY,
+    });
 
-      const confirmationDialogStub = MockService(MepConfirmationDialogService, {
-        customOkConfirmation: () => ({
-          afterClosed$: EMPTY,
-        }),
-      });
+    const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
+      isTranslationLoaded$: of(true),
+    });
 
-      const toastServiceStub = MockService(MepToastService, {
-        success: () => {},
-        error: () => {},
-      });
+    const confirmationDialogStub = MockService(MepConfirmationDialogService, {
+      customOkConfirmation: () => ({
+        afterClosed$: EMPTY,
+      }),
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
-        declarations: [
-          OrdersComponent,
-          MockComponent(OrderDetailsComponent),
-          MockComponent(OrderItemsComponent),
-          MockComponent(MepBreadcrumbComponent),
-          MockComponent(MepToolbarComponent),
-          MockDirective(SpinnerDirective),
-          MockComponent(OrderSelectionComponent),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
-          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
-          { provide: MepToastService, useFactory: () => toastServiceStub },
-          { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    const toastServiceStub = MockService(MepToastService, {
+      success: () => {},
+      error: () => {},
+    });
+
+    const orderTemplateService = MockService(OrderTemplateService);
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterTestingModule],
+      declarations: [
+        OrdersComponent,
+        MockComponent(OrderDetailsComponent),
+        MockComponent(OrderItemsComponent),
+        MockComponent(MepBreadcrumbComponent),
+        MockComponent(MepToolbarComponent),
+        MockDirective(SpinnerDirective),
+        MockComponent(OrderSelectionComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: OrderTemplateService, useFactory: () => orderTemplateService },
+      ],
+    }).compileComponents();
+  }));
 
   const initComponent = () => {
     fixture = TestBed.createComponent(OrdersComponent);
@@ -109,6 +121,19 @@ describe('OrdersComponent', () => {
 
   const getMepSpinnerDirective = () =>
     fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+
+  describe('Load Orders By Order Ids', () => {
+    it('should load orders by order ids which is from route query params', () => {
+      const route = TestBed.inject(ActivatedRoute);
+      route.queryParams = of({ orderIds: ['1', '2'] });
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const loadOrderByOrderIdsSpyOn = spyOn(ordersFacade, 'loadOrdersByOrderIds');
+
+      initComponent();
+
+      expect(loadOrderByOrderIdsSpyOn.calls.all()[0].args[0]).toEqual(['1', '2']);
+    });
+  });
 
   describe('Return to BOM', () => {
     it('should be first item in the toolbar', () => {
@@ -608,7 +633,19 @@ describe('OrdersComponent', () => {
   });
 
   describe('Send Order', () => {
-    describe('Buttton', () => {
+    beforeEach(() => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of({
+        requiredByDate: new Date(2022, 1, 1),
+        projectName: 'projectName',
+        purchaseOrderNo: 'PO13',
+      } as OrderViewModel);
+      const stateService = TestBed.inject(StateService);
+      stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com' });
+      stateService.selectedCustomer$ = of(<Customer>{ accountName: 'accountName' });
+    });
+
+    describe('Button', () => {
       it('should configure a default custom toolbar item primary button', () => {
         const expected = {
           ...defaultCustomButtonToolbarItem,
@@ -642,11 +679,11 @@ describe('OrdersComponent', () => {
         component.isOrderDetailsInvalid$.next(false);
         component.isOrderEmailToSupplier$.next(true);
 
-        component.onOrderDetailsValidationChanged({ isFormValid: false });
         component.onOrderLineEditingChanged(false);
 
         const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
         sendOrderToolbarItem.itemClicked(null);
+        fixture.detectChanges();
 
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
@@ -878,6 +915,37 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
 
         expect(toastService.success).toHaveBeenCalledWith('Send Order Success');
+      });
+
+      it('should call generate template', () => {
+        const orderTemplateService = TestBed.inject(OrderTemplateService);
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.callFake((key, param) => {
+          if (
+            key === 'orders.sendOrder.emailTemplate' &&
+            param.contractorName === 'accountName' &&
+            param.contractorContactDetails === 'test@example.com' &&
+            param.projectName === 'projectName' &&
+            param.numberOfItems === '1' &&
+            param.purchaseOrderId === 'PO13'
+          ) {
+            return 'Email Template';
+          }
+          return <any>'';
+        });
+        spyOn(orderTemplateService, 'generateTemplate');
+        initComponent();
+        fixture.detectChanges();
+        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderLineEditingChanged(false);
+        const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'send-order-button');
+        sendOrderToolbarItem.itemClicked({});
+
+        // Act
+        sendSuccessSubject.next(true);
+        fixture.detectChanges();
+
+        expect(orderTemplateService.generateTemplate).toHaveBeenCalledWith('Email Template');
       });
     });
 
@@ -1132,25 +1200,24 @@ describe('OrdersComponent', () => {
   });
 
   describe('checkOrderStatus', () => {
-
     it('should set orderStatusIsOrdered to true when order status is "Ordered"', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
-       
+
       initComponent();
       component.onOrderStatusChanged(OrderStatusEnum.Ordered);
 
       expect(component.orderStatusIsOrdered).toBeTruthy();
     });
-    
+
     it('should set orderStatusIsOrdered to false when order status is not "Ordered"', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
-       
+
       initComponent();
       component.onOrderStatusChanged(OrderStatusEnum.Submitted);
 
       expect(component.orderStatusIsOrdered).toBeFalsy();
-    })
+    });
   });
 });
