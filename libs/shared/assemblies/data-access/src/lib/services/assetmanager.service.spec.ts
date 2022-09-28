@@ -89,7 +89,7 @@ describe('AssetManagerService', () => {
         sourceId: '121',
         description: 'name',
         size: '3',
-        base: 'Cnt',
+        base: 'Count',
         measureType: 'Count',
         quantity: 1,
       };
@@ -116,7 +116,7 @@ describe('AssetManagerService', () => {
         sourceId: '121',
         description: 'name',
         size: '3',
-        base: 'Cnt',
+        base: 'Count',
         measureType: 'Length',
         quantity: 1,
       };
