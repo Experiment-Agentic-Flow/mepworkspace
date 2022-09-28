@@ -41,9 +41,8 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     return this.stateService.effectiveRole === CustomerRole.internal;
   }
 
-
   ngAfterViewInit(): void {
-    this.addElementsToTabs();
+    this.addElementsToTiles();
     if(this.stateService.currentUser.customerRole.toLowerCase() === CustomerRole.internal.toLowerCase()){
       this.initReportsInternal();
     }
@@ -97,7 +96,7 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
     ];
   }
 
-  public addElementsToTabs() {
+  public addElementsToTiles() {
     this.reportViews.forEach((reportElement, index) => {
       this.reportTiles[index].element = reportElement;
     });
