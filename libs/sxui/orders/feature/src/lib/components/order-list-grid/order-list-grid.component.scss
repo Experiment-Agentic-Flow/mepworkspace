@@ -14,29 +14,6 @@
   padding: 10px 16px;
 }
 
-:host ::ng-deep.dx-searchbox {
-  .dx-icon-search {
-    right: 0px;
-  }
-
-  .dx-placeholder:before {
-    font-style: italic;
-    padding-left: 12px;
-  }
-
-  .dx-texteditor-input {
-    padding-left: 12px;
-  }
-
-  .dx-clear-button-area {
-    right: 6px;
-  }
-}
-
-:host ::ng-deep.dx-searchbox:not(.dx-texteditor-empty) div.dx-icon-search {
-  display: none;
-}
-
 :host ::ng-deep.dx-toolbar-items-container {
   display: flex;
   align-items: center;
@@ -48,8 +25,4 @@
   justify-content: left;
   right: auto;
   padding: 0 6px !important;
-}
-
-:host ::ng-deep.dx-datagrid-search-panel {
-  margin: 0;
 }
