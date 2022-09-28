@@ -4,7 +4,7 @@ import { fakeAsync, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Assembly, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
@@ -303,16 +303,7 @@ describe('AssembliesEffects', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
 
-      const metadata: Map<string, any> = new Map();
-      metadata.set('itemDescription', 'Item description 1');
-      metadata.set('size', '1/2');
-      metadata.set('base', 'Cnt');
-      metadata.set('quantity', 5);
-      metadata.set('price', 250);
-      metadata.set('labor', 12);
-      metadata.set('priceLaborUnit', 10);
-
-      const item = { id: '123', topazId: '123topazId', metadata };
+      const item: AssemblyItem = { id: '123', topazId: '123topazId', quantity: 1, base: 'Count'};
 
       const folderServiceResponse = cold('a', { a: [item] });
       const serviceSpy = spyOn(serviceStub, 'openAssembly').and.returnValue(folderServiceResponse);
