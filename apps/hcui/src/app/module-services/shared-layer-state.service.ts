@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/styles/model';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/layers/feature';

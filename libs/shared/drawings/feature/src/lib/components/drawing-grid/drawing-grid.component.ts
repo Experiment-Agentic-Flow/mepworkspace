@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,

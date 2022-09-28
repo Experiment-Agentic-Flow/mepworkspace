@@ -4,7 +4,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { ManageExtendedWbsGridColumnDefinition } from './manage-extended-wbs-grid-column-definition';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ManageExtendedWbsCellTemplateComponent } from '../templates/manage-extended-wbs-cell-template/manage-extended-wbs-cell-template.component';
 import { ManageExtendedGroupingCellTemplateComponent } from '../templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
 

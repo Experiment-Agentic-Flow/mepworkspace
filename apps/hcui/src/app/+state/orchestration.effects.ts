@@ -32,7 +32,8 @@ import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/drawing
 import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/hcui/hcui-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
-import { Catalog, Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,

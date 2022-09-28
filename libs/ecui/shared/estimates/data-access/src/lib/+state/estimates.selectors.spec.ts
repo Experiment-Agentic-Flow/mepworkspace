@@ -2,8 +2,8 @@ import { estimatesQuery } from './estimates.selectors';
 import { MEPEstimateDto } from '../models/dto/estimate';
 import { EstimateError } from '../models/model';
 import { Currency } from '@hcworkspace/ecui/utils-common';
-import {  PhysicalDrawing, Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem, EstimateStatus, SubJob, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, EstimateStatus, SubJob, LaborUnits, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Estimates Selectors', () => {
 

@@ -6,7 +6,7 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 import { TranslocoService } from '@ngneat/transloco';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/styles/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 
 @Component({

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { Scale, UnitOfMeasure } from '@hcworkspace/shared/scales/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';

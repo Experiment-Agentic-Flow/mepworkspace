@@ -4,10 +4,9 @@ import { Injectable, OnDestroy } from '@angular/core';
 import {
     ContentProvider,
     DiscriminatorIndustry,
-    PhysicalDrawing,
-    WbsNode,
-    WorkBreakdownTree
 } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';

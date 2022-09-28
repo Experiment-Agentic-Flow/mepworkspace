@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+
 import {
   ActionType,
   AnnotationGroup,
@@ -9,6 +9,7 @@ import {
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/annotations/model';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
