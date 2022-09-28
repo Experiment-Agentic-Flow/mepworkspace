@@ -23,7 +23,6 @@ const applicationSettingsReducer = createReducer(
   initialState,
   on(
     ApplicationSettingsActions.loadApplicationSettings,
-    ApplicationSettingsActions.saveApplicationWbsForest,
     (state) => ({
       ...state,
       loaded: false,
@@ -69,7 +68,6 @@ const applicationSettingsReducer = createReducer(
   })),
   on(
     ApplicationSettingsActions.saveApplicationSettingsSuccess,
-    ApplicationSettingsActions.saveApplicationWbsForestSuccess,
     ApplicationSettingsActions.saveDefaultMeasurementUnitsSuccess,
     (state, { applicationSettings }) => ({
       ...state,

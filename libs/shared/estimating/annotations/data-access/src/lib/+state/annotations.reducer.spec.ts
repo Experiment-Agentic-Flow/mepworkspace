@@ -2134,4 +2134,16 @@ describe('Annotations Reducer', () => {
     const result: AnnotationsState = annotationsReducer(initialState, action);
     expect(result.showRenameCurrentDrawingForm).toBe(true);
   });
+
+  it('pinAnnotationDetailsPanel should set isDetailsPanelPinned to true', () => {
+    const action = annotationsActions.pinAnnotationDetailsPanel(true);
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isDetailsPanelPinned).toBe(true);
+  });
+
+  it('toggleAnnotationDetailsPanel should set showAnnotationDetailsPanel to true', () => {
+    const action = annotationsActions.toggleAnnotationDetailsPanel(true);
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.showAnnotationDetailsPanel).toBe(true);
+  });
 });

@@ -17,6 +17,10 @@ export enum ButtonTypes {
   Dropdown = "Dropdown"
 }
 
+export class ValidateInputField {
+  testChangedValue: (item: object, fieldName: string, newValue: any) => { errorCode: string, errorArgs: object};
+}
+
 @Component({
   selector: 'twineworkspace-table',
   templateUrl: './table.component.html',
@@ -53,7 +57,7 @@ export class TableComponent implements OnInit {
   @Input() getRowToggleInfo: (args: any) => { hideToggle: boolean; disableToggle: boolean; state: boolean; };
   @Input() getRowDragDropInfo: (args: any) => { isRowToDrag: boolean };
   @Input() getRowDisplayInfo: (args: any) => { bkgdColor: string };
-  @Input() validateTextInput: (rows: object[], rowIndex: number, newValue: string) => { errorCode: string, errorArgs: object };
+  @Input() validateInputField: ValidateInputField;
   @Input() emptyStateData: EmptyStateData; 
   @Input() fullSize = false;
   @Input() border = false;
@@ -465,18 +469,17 @@ export class TableComponent implements OnInit {
     return "";//this.translation.translate("enterNamePlaceHolder");
   }
 
-  textInputEditComplete(event: Event, rowIndex: number, columnIdex: number) {
+  textInputEditComplete(event: Event, rowIndex: number, columnIndex: number) {
     let logic = this.getTextLogic(rowIndex);
     if (logic) {
+      logic.clearError();
       let error = {errorCode: "", errorArgs: {}};
       let newValue = logic.value;
-      if (this.validateTextInput) {
-        const errorReturn = this.validateTextInput(this._rowCollection, rowIndex, newValue);
-        logic.errorCode = "";
-        logic.errorArgs = {};
-        if (errorReturn && errorReturn.errorCode) {
-          logic.errorCode = errorReturn.errorCode;
-          logic.errorArgs = errorReturn.errorArgs;
+      if (this.validateInputField) {
+        error = this.validateInputField.testChangedValue(this._rowCollection[rowIndex], this.columnInfos[columnIndex].fieldName, newValue);
+        if (error && error.errorCode) {
+          logic.errorCode = error.errorCode;
+          logic.errorArgs = error.errorArgs;
         } 
       }
 

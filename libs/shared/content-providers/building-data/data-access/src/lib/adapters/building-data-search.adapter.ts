@@ -14,6 +14,7 @@ export class BuildingDataSearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
+  resultsFilteringSupported = false;
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
     const fittingDataFilter: FittingDataFilter = {

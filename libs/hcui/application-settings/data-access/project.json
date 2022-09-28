@@ -1,0 +1,33 @@
+{
+  "projectType": "library",
+  "root": "libs/hcui/application-settings/data-access",
+  "sourceRoot": "libs/hcui/application-settings/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/application-settings/data-access/**/*.ts",
+          "libs/hcui/application-settings/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/application-settings/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/application-settings/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/application-settings/data-access/karma.conf.js"
+      },
+      "outputs": [
+        "testreports/hcui-application-settings-data-access"
+      ]
+    }
+  },
+  "generators": {},
+  "tags": [
+    "scope:hcui",
+    "type:data-access"
+  ]
+}

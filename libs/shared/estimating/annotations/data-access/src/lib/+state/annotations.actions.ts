@@ -348,6 +348,16 @@ export const toggleRenameCurrentDrawingForm = createAction(
   (showRenameCurrentDrawingForm: boolean) => ({ showRenameCurrentDrawingForm })
 );
 
+export const pinAnnotationDetailsPanel = createAction(
+  '[Annotations] Change annotation details panel pinned state',
+  (isAnnotationDetailsPanelPinned: boolean) => ({isAnnotationDetailsPanelPinned})
+);
+
+export const toggleAnnotationDetailsPanel= createAction(
+  '[Annotations] Toggle annotation details panel',
+  (showAnnotationDetailsPanel: boolean) => ({showAnnotationDetailsPanel})
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -430,6 +440,8 @@ const allAnnotationActions = union({
   updateDescriptionsByTakeoffIdsError,
   saveAnnotationGroupBySagaSuccess,
   toggleRenameCurrentDrawingForm,
+  pinAnnotationDetailsPanel,
+  toggleAnnotationDetailsPanel,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

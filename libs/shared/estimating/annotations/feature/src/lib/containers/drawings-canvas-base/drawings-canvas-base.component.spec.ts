@@ -143,8 +143,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() showPointText;
     @Input() showAddersElevation;
     @Input() isIsometric;
-    @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
-    @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
   }
 
   @Component({ selector: 'mep-quantity-popup', template: '' })
@@ -2127,39 +2125,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('objectsSelectedCallBack', () => {
-      it('should set isAnnotationPropertiesOpen to true', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: {
-            targetObject: { groupId: 'id-123', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
-            takeoffId: '123456',
-          },
-        } as CanvasCallback;
-
-        component.onNotifyUser(event);
-
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
-      });
-
-      ['legend', 'linkedView'].forEach((groupType) => {
-        it(`should set isAnnotationPropertiesOpen to false for ${groupType} group`, () => {
-          const event = {
-            name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-            data: {
-              targetObject: { groupId: groupType + 'Id', groupType: AnnotationsConstants.GROUP_TYPE[groupType] },
-            },
-          } as CanvasCallback;
-
-          component.onNotifyUser(event);
-
-          component.isAnnotationPropertiesOpen$.subscribe((value) => {
-            expect(value).toEqual(false);
-          });
-        });
-      });
-
       it('should set the selectedAnnotationGroup to the target objects groupId if exists', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
@@ -2177,9 +2142,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('id-123');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith(['1245', 'id_5678']);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should set the selectedAnnotationGroup to the group objects first annotations groupId if targetObject is falsy and group has an annotation ', () => {
@@ -2202,9 +2164,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('group1');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should set the selectedAnnotationGroup to empty if the group has no objects and target object is falsy', () => {
@@ -2221,9 +2180,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should set the selectedAnnotationGroup to empty if data is null', () => {
@@ -2236,9 +2192,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
@@ -2368,7 +2321,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('toggleAutoCountResults', () => {
-      it('should toggle isAnnotationPropertiesOpen on toggleAutoCountResults', () => {
+      it('should toggle isAutoCountPanelOpen on toggleAutoCountResults', () => {
         const event = { name: CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback } as CanvasCallback;
         component.isAutoCountPanelOpen = false;
 
@@ -3424,14 +3377,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             expect(component.isAnnotationPanelEnabled$).toBeObservable(hot('a', { a: value }));
           })
         );
-      });
-
-      describe('onAnnotationPropertiesCancelled', () => {
-        it(`should set isAnnotationPropertiesOpen false value on onAnnotationPropertiesCancelled()`, () => {
-          component.onAnnotationPropertiesCancelled();
-          fixture.detectChanges();
-          expect(component.isAnnotationPropertiesOpen$).toBeObservable(hot('a', { a: false }));
-        });
       });
     });
 

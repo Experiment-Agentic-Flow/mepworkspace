@@ -81,7 +81,8 @@
     "close": "Schliessen",
     "fill-label": "Füllung",
     "outline-label": "Umriss",
-    "line-label": "Linie"
+    "line-label": "Linie",
+    "selectAnyAnnotation": "Wählen Sie eine beliebige Anmerkung in der Zeichnung aus, um deren Stil, Ebene und Eigenschaften anzuzeigen."
   },
   "canvas": {
     "calibratedScaleName": "Kalibriert",

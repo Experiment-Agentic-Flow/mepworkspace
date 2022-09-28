@@ -122,6 +122,8 @@ export class AnnotationsFacade {
   isCloneAndUnlinkAnnotationsComplete$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete);
   isCloneAndUnlinkAnnotationsError$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsError);
   showRenameCurrentDrawingForm$ = this.store.select(annotationsQuery.getShowRenameCurrentDrawingForm);
+  isAnnotationDetailsPanelPinned$ = this.store.select(annotationsQuery.getIsAnnotationDetailsPanelPinned);
+  isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -320,6 +322,14 @@ export class AnnotationsFacade {
 
   toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm: boolean) {
     this.store.dispatch(AnnotationActions.toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm));
+  }
+
+  pinAnnotationDetailsPanel(isAnnotationDetailsPanelPinned: boolean) {
+    this.store.dispatch(AnnotationActions.pinAnnotationDetailsPanel(isAnnotationDetailsPanelPinned));
+  }
+
+  toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean) {
+    this.store.dispatch(AnnotationActions.toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen));
   }
 
   saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {
