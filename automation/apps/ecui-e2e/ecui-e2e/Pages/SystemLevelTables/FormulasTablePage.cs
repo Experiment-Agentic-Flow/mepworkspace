@@ -16,13 +16,13 @@ namespace ecui_e2e.Pages.SystemLevelTables
 
     private By _byFormulaNames = By.CssSelector("div[id*='name']");
     private By _byMoreButton = By.CssSelector("button[id*='more']");
+    private By _byMoreDelete = By.Id("bsdropdown-noroute-item-Delete");
 
     private IWebElement _addButton => WebDriver.FindElement(By.Id("add-itemButton"));
 
     private IReadOnlyCollection<IWebElement> _formulaNames => WebDriver.FindElements(_byFormulaNames);
     private IReadOnlyCollection<IWebElement> _moreButton => WebDriver.FindElements(_byMoreButton);
-
-    private IWebElement _moreDelete => WebDriver.FindElement(By.Id("bsdropdown-noroute-item-Delete"));
+    private IReadOnlyCollection<IWebElement> _moreDelete => WebDriver.FindElements(_byMoreDelete);
 
     public void ClickAddButton() => ActionsHelper.Click(_addButton);
     public List<string> GetListOfFormulas() => ActionsHelper.ReturnAttributeValues(_formulaNames, _byFormulaNames, "title");
@@ -46,10 +46,7 @@ namespace ecui_e2e.Pages.SystemLevelTables
     {
       return _formulaNames.Count();
     }
-    public void WaitUntilFormulaRowCountChanges()
-    {
-      int count = GetSystemFormulasCount();
-      WaitHelper.WaitUntilCountChanges(_byFormulaNames, count);
-    }
+    public void WaitUntilFormulaRowCountChanges(int countBeforeTheChangeWasMade) => WaitHelper.WaitUntilCountChanges(_byFormulaNames, countBeforeTheChangeWasMade);
+    public void ClickFormulaRowByIndex(int index) => ActionsHelper.ClickByIndex(_formulaNames, index);
   }
 }
