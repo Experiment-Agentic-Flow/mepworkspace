@@ -1,9 +1,10 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { IAssetManager, Item, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssetManagerService } from './assetmanager.service';
+import { TopazItem } from '@hcworkspace/shared/assemblies/model';
 
 describe('AssetManagerService', () => {
   beforeEach(() => {
@@ -11,8 +12,9 @@ describe('AssetManagerService', () => {
 
     const assetManager: IAssetManager = {
       createAssembly() {},
-      addItem(topazItem: TopazItem, metadata?: Map<string, string>) {},
-      updateItem(itemId: string, metadata: Map<string, string>) {},
+      createLengthTypeItem(assemblyItemData: AssemblyItemData, accessToken: string) {},
+      createCountTypeItem(assemblyItemData: AssemblyItemData, accessToken: string) {},
+      updateItem(itemId: string, assemblyItemData: AssemblyItemData) {},
       deleteItem(itemId: string) {},
       getItems() {},
       getItem(id: string) {},
@@ -24,6 +26,9 @@ describe('AssetManagerService', () => {
       fitGridToView() {},
       subscribeItemDeleted(callback: (id: string) => void) {},
       subscribeItemInserted(callback: (assemblyItem: Item) => void) {},
+      assemblyItemsUpdated(callback: (assemblyItemList: Item[]) => void) {},
+      updateItemLength(id: string, length: number) {},
+      updateItemCount(id: string, count: number) {},
     } as IAssetManager;
 
     TestBed.configureTestingModule({
@@ -65,31 +70,60 @@ describe('AssetManagerService', () => {
     expect(result.length > 0);
   });
 
-  it('should add the item', () => {
-    const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
-    const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-    const spy = spyOn(assetManagerConfig, 'addItem').and.returnValue(Promise.resolve());
+  describe('addItem', () => {
+    it('should add count type  item', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spy = spyOn(assetManagerConfig, 'createCountTypeItem').and.returnValue(Promise.resolve());
 
-    const topazItem = {
-      binaryUrl: 'binaryUrl',
-      id: '121',
-      name: 'name',
-      owner: 'owner',
-      creationDate: new Date().toDateString(),
-    };
-    const metadata: Map<string, any> = new Map();
-    metadata.set('itemDescription', 'Item description 1');
-    metadata.set('size', '1/2');
-    metadata.set('base', 'Cnt');
-    metadata.set('quantity', 5);
-    metadata.set('price', 250);
-    metadata.set('labor', 12);
-    metadata.set('priceLaborUnit', 10);
-    metadata.set('topazId', '121');
+      const topazItem: TopazItem = {
+        id: '121',
+        itemDescription: 'name',
+        size: '3',
+        price: 3,
+        labor: 2,
+        priceLaborUnit: 1,
+        measureType: 'Count',
+      };
+      const assemblyItemData: AssemblyItemData = {
+        sourceId: '121',
+        description: 'name',
+        size: '3',
+        base: 'Cnt',
+        measureType: 'Count',
+        quantity: 1,
+      };
+      assembliesService.addItem(topazItem, 'accessToken');
 
-    assembliesService.addItem(topazItem, metadata);
+      expect(spy).toHaveBeenCalledWith(assemblyItemData, 'accessToken');
+    });
 
-    expect(spy).toHaveBeenCalledWith(topazItem, metadata);
+    it('should add length type  item', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spy = spyOn(assetManagerConfig, 'createLengthTypeItem').and.returnValue(Promise.resolve());
+
+      const topazItem: TopazItem = {
+        id: '121',
+        itemDescription: 'name',
+        size: '3',
+        price: 3,
+        labor: 2,
+        priceLaborUnit: 1,
+        measureType: 'Length',
+      };
+      const assemblyItemData: AssemblyItemData = {
+        sourceId: '121',
+        description: 'name',
+        size: '3',
+        base: 'Cnt',
+        measureType: 'Length',
+        quantity: 1,
+      };
+      assembliesService.addItem(topazItem, 'accessToken');
+
+      expect(spy).toHaveBeenCalledWith(assemblyItemData, 'accessToken');
+    });
   });
 
   it('should return the assembly when getAssembly is called', () => {

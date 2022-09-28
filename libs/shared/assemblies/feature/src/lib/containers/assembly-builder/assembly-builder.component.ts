@@ -45,7 +45,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
 
   add3dViewer() {
     if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
-      return this.viewerParent.nativeElement.appendChild(this.viewer);;
+      return this.viewerParent.nativeElement.appendChild(this.viewer);
     }
   }
 
@@ -60,13 +60,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.assetManager.addedItem$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
       .subscribe(([item, topazItems]) => {
-        if (topazItems.findIndex((topazItem) => topazItem.id === item.topazId) === -1) {
-          this.assembliesFacade.searchForTopazItems([item.topazId]);
+        if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
+          this.assembliesFacade.searchForTopazItems([item.assemblyItemData.sourceId]);
         }
 
         const assemblyItem: AssemblyItem = {
           id: item.id,
-          topazId: item.topazId,
+          topazId: item.assemblyItemData.sourceId,
           quantity: 1,
           base: 'Count',
         };

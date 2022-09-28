@@ -398,6 +398,7 @@ describe('AssembliesEffects', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        measureType: "Count"
       };
 
       actions$ = hot('-a', {
@@ -428,6 +429,7 @@ describe('AssembliesEffects', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        measureType: "Count"
       };
       actions$ = hot('-a', {
         a: AssembliesActions.addAssemblyItemIn3D({ item }),
@@ -545,6 +547,7 @@ describe('AssembliesEffects', () => {
           usPrice: 20,
           trimbleLabor: 30,
           pricePerUnit: '40',
+          measureType: 'Count'
         },
       ] as DiscoveryItemViewModel[];
 
@@ -555,6 +558,7 @@ describe('AssembliesEffects', () => {
         price: 20,
         labor: 30,
         priceLaborUnit: 40,
+        measureType: 'Count'
       } as TopazItem;
 
       stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
@@ -571,8 +575,9 @@ describe('AssembliesEffects', () => {
       const topazItems = [
         {
           id: '1',
-          longDescription: 'dimmer',          
+          longDescription: 'dimmer',
           pricePerUnit: '9BX9',
+          measureType: 'Count'
         },
       ] as DiscoveryItemViewModel[];
 
@@ -583,6 +588,7 @@ describe('AssembliesEffects', () => {
         price: 0,
         labor: 0,
         priceLaborUnit: 1,
+        measureType: 'Count'
       } as TopazItem;
 
       stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
