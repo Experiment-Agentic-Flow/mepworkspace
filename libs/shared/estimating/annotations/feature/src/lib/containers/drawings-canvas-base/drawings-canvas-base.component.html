@@ -27,7 +27,7 @@
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
     [isDebugToolsEnabled]="isDebugToolsPanelOpen"
-    [isRenameDrawingEnabled]="showRenameCurrentDrawingWindow"
+    [isRenameDrawingEnabled]="showRenameCurrentDrawingForm"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-canvas-toolbar>
@@ -284,12 +284,11 @@
 </div>
 
 <mep-annotation-properties
+  *ngIf="isAnnotationPropertiesVisible"
   [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block' : 'none'"
-  [isOpen]="isAnnotationPropertiesOpen$ | async"
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
-  (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()"
 >
 </mep-annotation-properties>
 

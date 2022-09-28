@@ -41,7 +41,7 @@ import {
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, RefreshDrawingsSuccess } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
@@ -174,6 +174,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
+  @Input() isAnnotationPropertiesVisible: boolean = true;
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -191,8 +192,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   allCountableAnnotations: Annotation[] = [];
 
   isAnnotationPanelEnabled$: Observable<boolean>;
-  isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
+  isAnnotationPropertiesOpen$: Observable<boolean>;
 
   isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
@@ -344,7 +344,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         });
       })
     );
+
     this.getScalesData();
+
+    this.isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
   }
 
   onLinkedViewNextBtnClicked() {
@@ -730,7 +733,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.drawingChanged = true;
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
-    this.isAnnotationPropertiesOpen.next(false);
 
     this.stateService.loadAllScales();
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -1048,10 +1050,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         ].filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
-        const shouldOpen =
-          groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
-          groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
-        this.isAnnotationPropertiesOpen.next(shouldOpen);
         break;
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
@@ -1060,7 +1058,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleDebugToolsPanel();
         break;
       case CANVAS_CALLBACK_NAME.selectionClearedCallBack:
-        this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         this.annotationsFacade.clearSelectedAnnotationIds();
         break;
@@ -1166,10 +1163,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     } else {
       this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
     }
-  }
-
-  onAnnotationPropertiesCancelled() {
-    this.isAnnotationPropertiesOpen.next(false);
   }
 
   private toggleQuantityPopup(state: boolean): void {

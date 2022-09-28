@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Annotation, DrawingCount, MultiDrawingLink } from 'libs/shared/annotations/model/src/lib/annotation.model';
+import { Annotation, DrawingCount, MultiDrawingLink } from 'libs/shared/estimating/annotations/model/src/lib/annotation.model';
 import { MockService } from 'ng-mocks';
 import { AnnotationQuantityProcessor } from './annotation-quantity.processor';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';

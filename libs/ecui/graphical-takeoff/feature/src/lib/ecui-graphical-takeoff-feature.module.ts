@@ -9,6 +9,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 export const graphicalTakeoffRoutes: Route[] = [
   {
     path: '',
@@ -18,8 +19,9 @@ export const graphicalTakeoffRoutes: Route[] = [
 
 @NgModule({
   imports: [CommonModule,
-    SharedAnnotationsFeatureModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
+    SharedAnnotationsFeatureModule,
+    SharedLayersFeatureModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepSliderPanelModule,
     EcuiSharedTakeoffCalculatorFeatureModule,
