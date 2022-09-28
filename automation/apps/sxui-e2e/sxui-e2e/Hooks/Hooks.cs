@@ -1,27 +1,26 @@
-using TechTalk.SpecFlow;
 using MEP.automation.authentication.Helper;
-using MEP.automation.core.Configuration;
 using MEP.automation.core;
+using MEP.automation.core.Configuration;
+using MEP.automation.core.Helpers;
+using MEP.automation.project.Pages;
 using System;
 using System.Collections;
 using System.Linq;
-using Xunit.Abstractions;
-using MEP.automation.core.Helper;
-using MEP.automation.core.Values;
-using MEP.automation.project.Pages;
+using TechTalk.SpecFlow;
 using Xunit;
+using Xunit.Abstractions;
 
 [assembly: CollectionBehavior(MaxParallelThreads = 1)]
 namespace sxui_e2e.Hooks
 {
   [Binding]
-  public class RegionHooks
+  public class Hooks
   {
-    public RegionHooks()
+    public Hooks()
     {
     }
     
-    public enum RegionIndustry
+    public enum User
     {
       ProjectOwner,
       ProjectOwner2      
@@ -31,29 +30,29 @@ namespace sxui_e2e.Hooks
     public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager,
       ITestOutputHelper outputHelper)
     {
-      var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      var scenarioUser = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
 
-      if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
+      if (!Enum.GetValues(typeof(User)).Cast<User>().Any(ri => ri.ToString() == scenarioUser))
       {
-        throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
+        throw new Exception($"The specified user is invalid: {scenarioUser}");
       }
       else
       {
         outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
-        webDriverManager.StartWebDriver(scenarioRegionIndustry);
+        webDriverManager.StartWebDriver(scenarioUser);
         var _projectsPage = new ProjectsPage(webDriverManager);
 
-        if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
+        if (!webDriverManager.IsWebDriverLoggedin(scenarioUser))
         {
           outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
           WaitHelper waitHelper = new WaitHelper(webDriverManager);
-          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
+          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioUser);
           new LoginHelper(webDriverManager).LoginToSite(
           login.UserName,
           login.Password);
           _projectsPage.WaitUntilCreateButtonVisible();
-          webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
+          webDriverManager.SetDriverLoggedIn(scenarioUser);
         }
         else
         {
@@ -68,7 +67,7 @@ namespace sxui_e2e.Hooks
         var _projectsPage = new ProjectsPage(webDriverManager);
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
         WaitHelper waitHelper = new WaitHelper(webDriverManager);
-        waitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+        waitHelper.WaitUntilUrlContains("projects");
         _projectsPage.WaitUntilCreateButtonVisible();
       }
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);

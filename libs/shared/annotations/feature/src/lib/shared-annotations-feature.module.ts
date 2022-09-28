@@ -117,7 +117,12 @@ import { AnnotationFlyoutComponent } from './components/annotation-flyout/annota
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     DrawingViewerComponent,
+    AdderElevationPaneComponent,
+    AnnotationDetailsComponent,
     FiltersAndViewsPanelComponent,
+    AnnotationStyleComponent,
+    AnnotationColorComponent,
+    AnnotationStyleInputsComponent,
   ],
   providers: [
     {
