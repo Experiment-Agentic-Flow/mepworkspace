@@ -70,7 +70,7 @@ describe('AssemblyLibrarySearchService', () => {
 
 
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      subject.getAssembliesByKeywordSearch(size, null, searchString).subscribe((result) => results.push(result));
+      subject.getAssembliesByKeywordSearch(size, searchString).subscribe((result) => results.push(result));
 
       const expectedUrl = `${config.assetServiceURI}/files/search?searchString=${searchString}&size=${size}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);

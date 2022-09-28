@@ -19,7 +19,6 @@ export class AssemblyLibrarySearchService {
 
   getAssembliesByKeywordSearch(
     resultSetsize: number,
-    startFrom: number,
     searchString: string
   ): Observable<AssemblyLibrarySearchResponse> {
 
