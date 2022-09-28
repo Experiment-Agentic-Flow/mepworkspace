@@ -66,7 +66,7 @@ import {
   FieldUtils,
   TwineException
 } from '@hcworkspace/ecui/utils-common';
-import { FindCommandExecuter, FindCommandNames, FindState, ViewGroupRow } from '@hcworkspace/ecui/ui-common';
+import { BsSimpleModalComponent, FindCommandExecuter, FindCommandNames, FindState, ViewGroupRow } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { EstimateItemHelper } from './helpers/EstimateItemHelper';
@@ -297,6 +297,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild('tableModal') tableModal: BsComponentModalComponent;
   @ViewChild('tablePopup') tablePopup: TablePopupComponent;
   @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;
+  @ViewChild('simpleModal', { static: true }) simpleModal: BsSimpleModalComponent;
 
   private destroying = false;
   //private entryOnBrowser: string;
@@ -1491,6 +1492,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent));
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
+    this.modalAdapters.push(new ModalAdapter("simpleModal",this.simpleModal));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
@@ -1506,6 +1508,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // setTimeout(() => {
     //   this.menuItems = this.getMenuItems();
     // }, 1);
+  }
+
+  simplePopupOk() {
+    
+    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "simpleModal");
+    if (modalAdapter) {
+      modalAdapter.confirmClicked();
+    }
+    this.simpleModal.hide();
   }
 
   showEstimateAddItemPopup() {
