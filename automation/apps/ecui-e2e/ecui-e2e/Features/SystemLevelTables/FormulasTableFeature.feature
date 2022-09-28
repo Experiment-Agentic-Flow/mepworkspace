@@ -27,24 +27,22 @@ Scenario: The cost library administrator should be allowed to update the attribu
   And formula name is updated with a "unique" value
   * added a variable with the following details
     | Variable Name | Unit | Minimum | Initial | Maximum |
-    | Length        | cm | 1       | 2       | 3       |
-  * the following formula information were entered in the formula card
-    | Unit | Variable Name |
-    | m    | Length        |
+    | Length        | cm   | 1       | 2       | 3       |
+  * "m" is selected as the formula unit
+  * the newly added "Length" variable is used in the formula definition
   When the cost library admin refreshes the page
   Then the formula must be saved with the changes made
 
 @Smoke
 Scenario: Deleting the variable that is used by the formula definition should put that formula definition into an error state
   Given edit system formula page is opened
-  And formula name is updated with a "unique" value
   * added a variable with the following details
     | Variable Name | Unit | Minimum | Initial | Maximum |
-    | Height        | cm | 1       | 2       | 3       |
+    | Height        | cm   | 1       | 2       | 3       |
   * "m" is selected as the formula unit
-  * the newly added variable is used in the formula definition
+  * the newly added "Height" variable is used in the formula definition
   When the cost library admin deletes the variable
   Then that variable has to be dropped from the variables card
-  And "Error at Line 1:The name 'Deleted_Length' does not exist." error should appear below the formula definition text input
+  And "Error at Line 1:The name 'Deleted_Height' does not exist." error should appear below the formula definition text input
 
 

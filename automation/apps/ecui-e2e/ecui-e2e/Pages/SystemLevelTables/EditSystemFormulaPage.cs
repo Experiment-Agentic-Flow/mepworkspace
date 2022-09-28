@@ -11,10 +11,8 @@ namespace ecui_e2e.Pages.SystemLevelTables
 {
   public class EditSystemFormulaPage : BasePageModel
   {
-    private Formula _formula;
-    public EditSystemFormulaPage(WebDriverManager webDriverManager, Formula formula) : base(webDriverManager)
+    public EditSystemFormulaPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _formula = formula;
     }
 
     private By _byFormulaNameTextInput = By.CssSelector("input[id='formula-name']");
@@ -25,7 +23,6 @@ namespace ecui_e2e.Pages.SystemLevelTables
     public void EditFormulaName(string name)
     {
       ActionsHelper.ClearAndSendKeys(_formulaNameTextInput, name);
-      _formula.FormulaName = GetFormulaName();
     }
 
   }
