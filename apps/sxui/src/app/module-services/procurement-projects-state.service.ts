@@ -4,8 +4,8 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/content/distrib
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { TrimbleLicense } from '@hcworkspace/shared/mep-license/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';

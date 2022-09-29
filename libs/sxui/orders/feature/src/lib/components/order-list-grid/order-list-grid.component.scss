@@ -13,3 +13,20 @@
 :host ::ng-deep mep-chip .colored-chip {
   padding: 10px 16px;
 }
+
+:host ::ng-deep.dx-toolbar-items-container {
+  display: flex;
+  align-items: center;
+}
+
+:host ::ng-deep.dx-toolbar .dx-toolbar-after {
+  display: flex;
+  align-items: center;
+  justify-content: left;
+  right: auto;
+  padding: 0 6px !important;
+}
+
+:host ::ng-deep.dx-datagrid-search-panel {
+  margin: 0;
+}

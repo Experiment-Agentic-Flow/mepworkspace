@@ -23,7 +23,6 @@ import {
 import CustomStore from 'devextreme/data/custom_store';
 import { DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { scopeName } from '../../transloco.scope';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -70,7 +69,6 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private dialog: DialogService,
     private distributorManagementService: DistributorManagementService,
-    private stateService: StateService,
     private router: Router
   ) {}
 
@@ -141,10 +139,6 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     options.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
-        hideItem$: this.stateService.isRecommendDistributorsEnabled$.pipe(
-          map((recommendDistributorsEnabled) => !recommendDistributorsEnabled),
-          takeUntil(this.unsubscribe$)
-        ),
         id: 'recommendSupplier',
         itemClicked: () => {
           this.onRecommendSupplierClicked();

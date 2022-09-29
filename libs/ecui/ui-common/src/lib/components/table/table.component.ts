@@ -9,12 +9,16 @@ import { DropdownItem } from '../bs-dropdown/base-dropdown/base-dropdown';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { EmptyStateData, TextInputLogic } from "@hcworkspace/ecui/ui-common";
 
 export enum ButtonTypes {
   None = "None",
   Primary = "Primary", 
   Dropdown = "Dropdown"
+}
+
+export class ValidateInputField {
+  testChangedValue: (item: object, fieldName: string, newValue: any) => { errorCode: string, errorArgs: object};
 }
 
 @Component({
@@ -23,8 +27,9 @@ export enum ButtonTypes {
   styleUrls: ['./table.component.scss']
 })
 export class TableComponent implements OnInit {
+  private focusOnTextInput = false;
   private _rowCollection: {id: string}[] = [];
-  private _selectedRow: {id: string};
+  private selectedRow: {id: string};
   public columnInfos: ColumnInfo[];
 
   @Input() id: string;
@@ -52,8 +57,8 @@ export class TableComponent implements OnInit {
   @Input() getRowToggleInfo: (args: any) => { hideToggle: boolean; disableToggle: boolean; state: boolean; };
   @Input() getRowDragDropInfo: (args: any) => { isRowToDrag: boolean };
   @Input() getRowDisplayInfo: (args: any) => { bkgdColor: string };
-  @Input() validateTextInput: (rows: object[], rowIndex: number, newValue: string) => { errorCode: string, errorArgs: object };
-
+  @Input() validateInputField: ValidateInputField;
+  @Input() emptyStateData: EmptyStateData; 
   @Input() fullSize = false;
   @Input() border = false;
   @Input() dropdownWidth: string;
@@ -94,7 +99,7 @@ export class TableComponent implements OnInit {
   }
 
   @Input('selectedRow') set setSelectedRow(row: {id: string}) {
-    this._selectedRow = row;
+    this.selectedRow = row;
   }
 
   // Bs button item options
@@ -286,7 +291,7 @@ export class TableComponent implements OnInit {
   }
 
   isSelectedRow(row: object): boolean {
-    return this._selectedRow === row;
+    return this.selectedRow === row;
   }
 
   newEntry(rowType: string | number | boolean) {
@@ -308,7 +313,7 @@ export class TableComponent implements OnInit {
     let disabled = false;
     if (this.moreMenuItems) {
       // catch case where we have toolbar buttons and ther eis no selected row
-      if (this.moreMenuAsToolbarButtons && !this._selectedRow)
+      if (this.moreMenuAsToolbarButtons && !this.selectedRow)
         disabled = true;
       else {
         let item = this.moreMenuItems.firstOrDefault(mmi => mmi.key == key);
@@ -354,6 +359,9 @@ export class TableComponent implements OnInit {
   }
 
   onRowKeyUp(event: KeyboardEvent, row: object) {
+    if (this.focusOnTextInput)
+      return;
+    
     if (event.key === KeyboardEventKey.Enter || event.key === KeyboardEventKey.Space) {
       this.onRowClick(row);
     }
@@ -364,6 +372,9 @@ export class TableComponent implements OnInit {
   }
 
   onKeyPressRow(event: KeyboardEvent) {
+    if (this.focusOnTextInput)
+      return;
+
     if (event.key === KeyboardEventKey.Space) {
       event.preventDefault();
       event.stopPropagation();
@@ -458,18 +469,17 @@ export class TableComponent implements OnInit {
     return "";//this.translation.translate("enterNamePlaceHolder");
   }
 
-  textInputEditComplete(event: Event, rowIndex: number, columnIdex: number) {
+  textInputEditComplete(event: Event, rowIndex: number, columnIndex: number) {
     let logic = this.getTextLogic(rowIndex);
     if (logic) {
+      logic.clearError();
       let error = {errorCode: "", errorArgs: {}};
       let newValue = logic.value;
-      if (this.validateTextInput) {
-        const errorReturn = this.validateTextInput(this._rowCollection, rowIndex, newValue);
-        logic.errorCode = "";
-        logic.errorArgs = {};
-        if (errorReturn && errorReturn.errorCode) {
-          logic.errorCode = errorReturn.errorCode;
-          logic.errorArgs = errorReturn.errorArgs;
+      if (this.validateInputField) {
+        error = this.validateInputField.testChangedValue(this._rowCollection[rowIndex], this.columnInfos[columnIndex].fieldName, newValue);
+        if (error && error.errorCode) {
+          logic.errorCode = error.errorCode;
+          logic.errorArgs = error.errorArgs;
         } 
       }
 
@@ -481,5 +491,14 @@ export class TableComponent implements OnInit {
   isDisabledRow(rowIndex: number) {
     return false;
   }
+
+  textInputFocus(rowIndex: number, columnIdex: number) {
+    this.focusOnTextInput = true;
+  }
+
+  textInputFocusOut(rowIndex: number, columnIdex: number) {
+    this.focusOnTextInput = false;
+  }
+
 
 }

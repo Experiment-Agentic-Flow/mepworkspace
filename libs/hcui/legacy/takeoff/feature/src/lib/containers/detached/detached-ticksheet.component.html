@@ -13,14 +13,14 @@
       [currency$]="currency$"
       [showTakeoffInstructions]="showTakeoffInstructions$ | async"
       [showScaleInstructions]="showScaleInstructions$ | async"
-      [mepBusy]="
+      [mepSpinner]="
         (loadTickSheetBusy$ | async) === false ||
         (takeoffSaving$ | async) ||
         (takeoffDeleting$ | async) ||
         (isCreatingJobItem$ | async)
       "
-      mepBusySize="large"
-      mepBusyPosition="centre"
+      mepSpinnerSize="large"
+      mepSpinnerPosition="centre"
     >
     </mep-takeoff-ticksheet>
   </div>

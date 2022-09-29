@@ -87,8 +87,9 @@ describe(AutoCompleteComponent.name, () => {
   it('on textinput KeyUp', () => {
     component.textInput.value = "";
     component.shouldGetSuggestions = false;
+    const gotSuggestionsSpy = spyOn<any>(component,'gotSuggestions');
     component.onKeyUp({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent);
-
+    expect(gotSuggestionsSpy).toHaveBeenCalled();
     component.id = "ac";
     component.onKeyUp({key: KeyboardEventKey.Space} as KeyboardEvent);
     expect(component.textInput.errorCode).toBe("");
@@ -132,6 +133,7 @@ describe(AutoCompleteComponent.name, () => {
     fixture.detectChanges();
     // expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
     expect(component.textInput.errorCode).toBe('noMatchesFound');
+    
   })
 
   it('ngAfterViewInit', () => {
@@ -290,6 +292,7 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   it('should select suggestion and hide dropdown with onKeyDownItem', () => {
+    let e: WheelEvent;
     let item: ISearchType;
     const provider = new UnitSearchProvider();
     const unit1 = new UnitDto();
@@ -306,6 +309,8 @@ describe(AutoCompleteComponent.name, () => {
     component.searchProvider = provider;
     item ={ toString:()=>'meter', getValue:()=> unit};
     component.onRowEnter(item);
+    component.onRowLeave(item);    
+    component.onWheel(e);
     component.onKeyDownItem({ key: KeyboardEventKey.End } as KeyboardEvent, item);
     const spy = spyOn(component, 'selectSuggestion')
     component.onKeyDownItem(({ key: KeyboardEventKey.Enter } || { key: KeyboardEventKey.Space }) as KeyboardEvent, item);

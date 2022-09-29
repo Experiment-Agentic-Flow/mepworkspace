@@ -370,7 +370,7 @@ export class CanvasManager {
       new LinkedViewTool(this.dataSerializer),
       new RectangleWorkspaceTool(this.utilities),
       new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
-      new PointGroupDrawingCompareTool(this.dataSerializer, this.utilities, this.decoration),
+      new PointGroupDrawingCompareTool(),
       new ConnectedLineTool(
         this.annotationQuantityProcessor,
         this.connection,
@@ -2012,7 +2012,6 @@ export class CanvasManager {
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
         const newShape = ObjectFactory.buildCircle(options, options.left, options.top) as any;
-        newShape.pointText = ActiveTool.properties.pointText;
         this.utilities.setObjectSpecialStyle(newShape);
 
         ActiveCanvas.canvas.add(newShape);

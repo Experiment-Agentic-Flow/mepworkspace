@@ -1,11 +1,14 @@
 import { Injectable } from "@angular/core";
 import { OrderListGridColumnDefinition } from './order-list-grid-column-definition';
 import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Pager, PagingBase } from "devextreme/ui/data_grid";
+import { TranslocoService } from "@ngneat/transloco";
 
 @Injectable()
 export class OrderListGridConfig {
-  constructor(public columnDefinitions: OrderListGridColumnDefinition) { }
+  constructor(
+    public translocoService: TranslocoService,
+    public columnDefinitions: OrderListGridColumnDefinition
+    ) { }
 
   private allowedPageSizes: number[] = [25, 50, 100];
 
@@ -13,7 +16,8 @@ export class OrderListGridConfig {
     createGridOptions({
       columns: this.getGridColumns(),
       paging: this.getPagingConfig(),
-      pager: this.getPagerConfig()
+      pager: this.getPagerConfig(),
+      searchPanel: this.getSearchPanelConfig()
     });
 
   private getGridColumns() {
@@ -42,6 +46,14 @@ export class OrderListGridConfig {
     return {
       allowedPageSizes: this.allowedPageSizes,
       showPageSizeSelector: true
+    }
+  }
+
+  private getSearchPanelConfig() {
+    return{
+      visible: true,
+      width: 265,
+      placeholder: `${this.translocoService.translate('orders.search')}`,
     }
   }
 }

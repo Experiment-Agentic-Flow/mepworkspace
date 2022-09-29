@@ -7,6 +7,8 @@
   "createNewButton": "nl - Create New",
   "delete": "Wis",
   "edit": "nl - Edit",
+  "code": "Code",
+  "name": "Naam",
   "owner": "Eigenaar",
   "confirm": "nl - confirm",
   "confirmButton": "nl - Confirm",
@@ -163,8 +165,7 @@
     "createButton": "Aanmaken",
     "enableMultiDimension": "Multidimensionale prijzen voor artikelen inschakelen",
     "costCenterLabelName": "Voer kostenplaats- of locatienamen in en druk op Enter, of klik op Nieuwe kostenplaats/locatie toevoegen",
-    "multiPricingOn": "Door dit in te schakelen, bieden artikelen de mogelijkheid om meerdere prijzen voor een bepaald artikel te definiëren, om verschillende kostenplaatsen of regionale prijsverschillen te ondersteunen",
-    "defaultCostLibraryName": "Kostenbibliotheek [{{value}}]"
+    "multiPricingOn": "Door dit in te schakelen, bieden artikelen de mogelijkheid om meerdere prijzen voor een bepaald artikel te definiëren, om verschillende kostenplaatsen of regionale prijsverschillen te ondersteunen"
   },
   "wbsCreationWizard": {
     "escTextWbs": "Esc",
@@ -179,8 +180,6 @@
     "cancelButton": "nl - Previous",
     "previousButton": "nl - Cancel",
     "nextButton": "nl - Next",
-    "defaultHierarchyName": "Werkverdelingsstructuur [{{value}}]",
-    "defaultAlternateName": "nl - Alternate [{{value}}]",
     "defaultWbsTypeName": "Niveau {{value}}",
     "defaultWbsTypeLabel": "Hiërarchieniveau {{value}}"
   },
@@ -248,7 +247,7 @@
   "keyQuantityTypes": {
     "typeName": "nl - Key Quantity Type",
     "title": "nl - Key Quantity Types System-Level Table",
-    "breadcrumbTitle": "nl - Key Quantity Types",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Key Quantity Type Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Key Quantity Type successfully added.",
@@ -261,7 +260,7 @@
   },  
   "costTypes": {
     "title": "Kostentypen systeemniveautabel",
-    "breadcrumbTitle": "nl - Cost Types",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Cost Type Table",
     "addButton": "Toevoegen\t",
     "addSuccess": "Kostentype is toegevoegd.",
@@ -291,7 +290,7 @@
   },
   "units": {
     "title": "Eenheden systeemniveautabel",
-    "breadcrumbTitle": "nl - Units",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Units Table",
     "addButton": "Toevoegen",
     "addSuccess": "Eenheid is toegevoegd",
@@ -347,7 +346,7 @@
 
   "formulas": {
     "title": "nl - Formulas System-Level Table",
-    "breadcrumbTitle": "nl - Formulas",
+    "breadcrumbTitle": "nl - System-Level Tables",
     "breadcrumbTableName": "nl - Formulas Table",
     "addButton": "nl - Add",
     "addSuccess": "nl - Formula successfully added",
@@ -1021,6 +1020,7 @@
       "chooseCostCenterPopup":{
         "title": "nl - Update Estimate Item Fields",
         "chooseCostCenterDescription": "nl - This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "costCenterDescription": "nl - Some or all of the estimate items selected can not be repriced as the associated cost center is no longer available.",
         "rememberCheckBoxDescription": "nl - Remember this choice for all items in this update",
         "costcenter": "nl - Cost Center",
         "costCenterPlaceholder": "nl - Select Cost Center",
@@ -1708,7 +1708,8 @@
     "polygonWorkspaceLabel": "nl - Polygon Workspace",
     "calibratedScaleName": "nl - Calibrated",
     "stickyNoteText": "nl - Enter your note",
-    "drawingCompare": "Drawing Compare",
+    "drawingCompare": "nl - Drawing Compare",
+    "renameDrawing":"nl - Rename Drawing",
     "selection": {
       "onlyPoints": "nl - Only points can be selected",
       "onlyPointsFromSameGroup": "nl - Only points from the same run or group can be selected"
@@ -1780,10 +1781,14 @@
     }
   },
   "labeqdbs": {
-    "title": "nl - Labor Databases",
-    "name": "nl - Name",
-    "lastModified": "nl - Last Modified",
-    "addButton":"nl - Create",
-    "namePlaceHolder": "nl - Enter a labor database name"
+    "title": "nl - Labor Databases"
+  },
+  "canvasSidePanel": {
+    "annotationProperties": "nl - Annotation Properties",
+    "close": "nl - Close",
+    "takeoffCalculator": "nl - Takeoff Calculator",
+    "fill-label": "nl - Fill",
+    "outline-label": "nl - Outline",
+    "line-label": "nl - Line"
   }
 }

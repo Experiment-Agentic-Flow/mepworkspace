@@ -3,18 +3,14 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { forkJoin, Observable, of } from 'rxjs';
 import './array.extend'; // Global declared extension cannot be used without this import
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import {
-  pipeFittingsProductClasses,
-  pipeProductClasses,
-} from './util-data';
-import { ContentService, EType, Property } from '@hcworkspace/teklamep/shared/content-service';
-import {  OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { map } from 'rxjs/operators';
+import { category, ContentService, EType, Property } from '@hcworkspace/teklamep/shared/content-service';
+import { map, switchMap } from 'rxjs/operators';
+import { Dimension } from 'libs/teklamep/shared/content-service/src/lib/dimension';
 
 @Injectable()
 export class UtilsService {
@@ -26,11 +22,10 @@ export class UtilsService {
     [MeasureUnit.m, /^(?<![wd])[0-9]+(([,|.][0-9]+)?)+M[^M]*$/im],
   ]);
 
-  private readonly openModeToProductClasses: Map<string, string[]> = new Map([
-    [OpenMode.ForFittings, pipeFittingsProductClasses],
-    [OpenMode.ForFlowpaths, pipeProductClasses],
-  ]);
+  readonly unspecifiedPLS = 'unspecified';
 
+  unspecifiedPlsConnectionTypes: Record<string, string> = {};
+  unspecifiedPlsCategoryData: Record<string, string>[] = [];
   constructor(private readonly contentService: ContentService) {}
 
   /**
@@ -48,61 +43,64 @@ export class UtilsService {
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
     const properties = fittingsMap.get(fitting);
     let components = [];
+
+    if (!productLine || !fitting) {
+      return of({ components, selectableItems: {} });
+    }
+
     const selectableItems: SelectableProperties = {};
-    return !productLine || !fitting
-      ? of({ components, selectableItems: {} })
-      : this.contentService.getCollectionList(fitting, discipline, shape, productLine).pipe(
-          map((data) => {
-            components = data;
 
-            if (components && components.length > 0 && properties && properties.length > 0) {
-              components.forEach((component: any) => {
-                properties.forEach((property) => {
-                  if (!selectableItems[property.propertyName]) {
-                    selectableItems[property.propertyName] = new Array<SelectableItem>();
-                  }
-                  selectableItems[property.propertyName].addSelectableItem(
-                    this.populatePropertySet(
-                      property,
-                      this.contentService.getComponentContributors(component, 'stabi').data.templateAttributes
-                    )
-                  );
-                });
-              });
+    if (productLine.toLowerCase().includes(this.unspecifiedPLS)) {
+      return forkJoin([
+        this.contentService.getCollectionList(fitting, discipline, shape, productLine),
+        this.contentService.getDimensionsForUnspecifiedPLs(fitting),
+      ]).pipe(
+        map(([componentsData, dimensions]) => {
+          this.unspecifiedPlsConnectionTypes = dimensions.connectionTypes;
+          this.unspecifiedPlsCategoryData = dimensions.categoryData;
+          components = componentsData;
+          this.addSelectableItemsForUnspecifiedPLS(selectableItems, dimensions, properties);
+          return { selectableItems, components };
+        })
+      );
+    }
 
-              properties.forEach((prop) => {
-                selectableItems[prop.propertyName] = Array.from(
-                  selectableItems[prop.propertyName]
-                ).sortSelectableItem();
-              });
-            }
+    return this.contentService.getCollectionList(fitting, discipline, shape, productLine).pipe(
+      map((data) => {
+        components = data;
 
-            return { selectableItems, components };
-          })
-        );
+        if (components && components.length > 0 && properties && properties.length > 0) {
+          components.forEach((component: any) => {
+            properties.forEach((property) => {
+              this.populateSelectableItems(selectableItems, property, component);
+            });
+          });
+
+          properties.forEach((prop) => {
+            selectableItems[prop.propertyName] = Array.from(selectableItems[prop.propertyName]).sortSelectableItem();
+          });
+        }
+        return { selectableItems, components };
+      })
+    );
   }
 
-  getValidEditComponent(editComponent: any): Observable<any> {
-    const productClass = editComponent?.product.class.toLowerCase();
-    return this.openModeToProductClasses.get(UserConfig.OpenMode)?.includes(productClass)
-      ? of(editComponent)
-      : of(null);
+  getUnspecifiedPlsConnectionTypes() {
+    return { ...this.unspecifiedPlsConnectionTypes };
+  }
+  getUnspecifiedPlsCategoryData() {
+    return this.unspecifiedPlsCategoryData;
   }
 
   /**
    * Populates property set getting data from collection
    * @param selectableProperty :Property
-   * @param collection :any
    * @returns pupulated property set
    */
-  populatePropertySet(
-    selectableProperty: Property,
-    contributorData: any,
-    propertiesMap: any = undefined
-  ): SelectableItem {
+  populatePropertySet(selectableProperty: Property, dataToAdd: any, propertiesMap: any = undefined): SelectableItem {
     const propertySet = new SelectableItem();
 
-    if (!selectableProperty || (propertiesMap ? false : !contributorData)) {
+    if (!selectableProperty || (propertiesMap ? false : !dataToAdd)) {
       return propertySet;
     }
 
@@ -113,17 +111,17 @@ export class UtilsService {
       valueToAdd = propertiesMap[selectableProperty.propertyName];
       sortingValueToAdd = propertiesMap[selectableProperty.sortingPropertyName];
     } else {
-      valueToAdd = this.contentService.getJsonProperty(contributorData, selectableProperty.propertyName, EType.String);
+      valueToAdd = this.contentService.getJsonProperty(dataToAdd, selectableProperty.propertyName, EType.String);
 
       sortingValueToAdd = this.contentService.getJsonProperty(
-        contributorData,
+        dataToAdd,
         selectableProperty.sortingPropertyName,
         EType.String
       );
 
       if (sortingValueToAdd === this.noPropValue) {
         sortingValueToAdd = this.contentService.getJsonProperty(
-          contributorData,
+          dataToAdd,
           selectableProperty.flexiblePropertyName,
           EType.String
         );
@@ -183,5 +181,68 @@ export class UtilsService {
       }
     }
     return noOfSelectableProperties;
+  }
+
+  /**
+   * Create a SelectableItem object from a string value
+   * @param valueToAdd
+   * @returns
+   */
+  private transformToSelectableItem(valueToAdd: string): SelectableItem {
+    return {
+      displayValue: valueToAdd,
+      value: valueToAdd,
+      measureUnit: this.determineMeasureUnit(valueToAdd),
+      disabled: false,
+      softSelected: false,
+    };
+  }
+
+  /**
+   * Add the selectable items based on the dimension object recieved
+   * @param selectableItems
+   * @param dimensions
+   * @param properties
+   */
+  private addSelectableItemsForUnspecifiedPLS(
+    selectableItems: SelectableProperties,
+    dimensions: Dimension,
+    properties: Property[]
+  ) {
+    let typeProperty = properties.find((property) => property.propertyName === 'type');
+    if (!selectableItems[typeProperty.propertyName]) {
+      selectableItems[typeProperty.propertyName] = new Array<SelectableItem>();
+    }
+    const listOfTypes = dimensions.categoryData.map((item) => item['type']);
+    listOfTypes.forEach((type) => {
+      selectableItems[typeProperty.propertyName].addSelectableItem(this.transformToSelectableItem(type));
+    });
+
+    (Object.keys(dimensions.openings) as Array<string>).forEach((opening) => {
+      let openingProperty = properties.find((property) => property.propertyName === opening);
+      if (!selectableItems[openingProperty.propertyName]) {
+        selectableItems[openingProperty.propertyName] = new Array<SelectableItem>();
+      }
+
+      dimensions.openings[opening].forEach((openingValue) => {
+        selectableItems[openingProperty.propertyName].addSelectableItem(this.transformToSelectableItem(openingValue));
+      });
+    });
+
+    properties.forEach((prop) => {
+      selectableItems[prop.propertyName] = Array.from(selectableItems[prop.propertyName]).sortSelectableItem();
+    });
+  }
+
+  private populateSelectableItems(selectableItems: SelectableProperties, property: Property, component: any) {
+    if (!selectableItems[property.propertyName]) {
+      selectableItems[property.propertyName] = new Array<SelectableItem>();
+    }
+    selectableItems[property.propertyName].addSelectableItem(
+      this.populatePropertySet(
+        property,
+        this.contentService.getComponentContributors(component, 'stabi').data.templateAttributes
+      )
+    );
   }
 }

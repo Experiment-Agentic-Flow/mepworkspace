@@ -1,5 +1,4 @@
 {
-  "root": "apps/ecui/",
   "sourceRoot": "apps/ecui/src",
   "projectType": "application",
   "prefix": "mep",

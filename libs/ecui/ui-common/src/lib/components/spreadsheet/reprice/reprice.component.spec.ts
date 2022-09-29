@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CostDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostItem, Estimate, EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { CostItem, Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of } from 'rxjs';
 import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
 
