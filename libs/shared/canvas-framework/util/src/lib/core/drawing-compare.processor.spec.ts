@@ -176,7 +176,6 @@ describe('DrawingCompareProcessor', () => {
       expect(setSrcSpy.calls.all()[0].args[0]).toEqual('blah://location/of/image1.svg');
       expect(setSrcSpy.calls.all()[0].args[2]).toEqual({ crossOrigin: 'anonymous' });
 
-      
       ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach((attr) => {
         expect(resultImage[attr]).toBe(true);
       });

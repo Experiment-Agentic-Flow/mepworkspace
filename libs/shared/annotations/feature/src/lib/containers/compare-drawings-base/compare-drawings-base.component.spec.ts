@@ -623,6 +623,7 @@ describe('CompareDrawingsBaseComponent', () => {
         <any>{left: 56, top: 25},
         <any>{left: 700, top: 600},
       ]
+
       const result = [
         {key: "a", value: 10},
         {key: "b", value: 5},
