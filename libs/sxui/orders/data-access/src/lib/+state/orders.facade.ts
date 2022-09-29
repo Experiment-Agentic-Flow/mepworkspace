@@ -80,15 +80,6 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.loadOrdersByProjectId({ projectId }));
   }
 
-  loadOrder(id: string){
-    this.store.dispatch(OrdersActions.loadOrder({id}));
-  }
-
-  setOrderId(id: string){
-    this.store.dispatch(OrdersActions.setOrderId({id}))
-  }
-
-
   loadOrdersByOrderIds(orderIds: string[]) {
     this.store.dispatch(OrdersActions.loadOrdersByOrderIds({ orderIds }));
   }

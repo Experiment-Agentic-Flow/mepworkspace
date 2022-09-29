@@ -545,33 +545,4 @@ describe('OrdersFacade', () => {
       );
     });
   });
-
-  describe('setOrderId', () => {
-    it('should dispatch an action to set order id', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(OrdersFacade);
-      subject.setOrderId('1');
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        OrdersActions.setOrderId({id: '1'})
-      );
-    });
-  });
-
-  describe('loadOrder', () => {
-    it('should dispatch an action to load order', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-
-      const subject = TestBed.inject(OrdersFacade);
-      subject.loadOrder('1');
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        OrdersActions.loadOrder({id: '1'})
-      );
-    });
-  });
-
 });
