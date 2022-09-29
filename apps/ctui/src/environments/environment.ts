@@ -7,7 +7,7 @@ export const environment: IEnvironment = {
   applicationId: 'craft-table',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   aptrinsicKey: 'AP-DWFABTWVGCBM-2',
-  assetURI: 'http://localhost:19832/asset', //'http://localhost:19832/asset',
+  assetURI: 'https://dev-services.trimbleplatform.ninja/asset', //'http://localhost:19832/asset',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
@@ -27,7 +27,7 @@ export const environment: IEnvironment = {
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices';
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_ctui_local&response_type=code&redirect_uri=',
-  type: 'local',
+  type: 'dev',
   topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
   topazDiscoveryURI: 'https://dev-topaz.mepdevelopment.net/discovery/v3',
 };
