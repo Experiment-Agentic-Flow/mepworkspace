@@ -1,0 +1,187 @@
+import { Injectable } from '@angular/core';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import sortBy from 'lodash/sortBy';
+import { AnnotationSerializer } from './annotation.serializer';
+import { AnnotationObjectInfo } from './canvas/annotation.object.info';
+import groupBy from 'lodash/groupBy';
+import { AnnotationsConstants } from './config/annotation-constants';
+@Injectable({
+  providedIn: 'root',
+})
+export class AnnotationQuantityProcessor {
+  constructor(private annotationSerializer: AnnotationSerializer, private annotationObjectInfo: AnnotationObjectInfo) {}
+
+  getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false) {
+    if (this.annotationObjectInfo.isMultiPageRun(annotationGroup)) {
+      const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(annotationGroup);
+
+      if (!includePendingRun) {
+        return multiPageQuantities;
+      }
+
+      const annotations = this.annotationSerializer.ungroup(annotationGroup);
+      const currentRunQuantities = this.getQuantities(annotations);
+
+      return {
+        totalCount: multiPageQuantities.totalCount + currentRunQuantities.totalCount,
+        countedCount: multiPageQuantities.countedCount + currentRunQuantities.countedCount,
+        totalSegments: multiPageQuantities.totalSegments + currentRunQuantities.totalSegments,
+        countedSegments: multiPageQuantities.countedSegments + currentRunQuantities.countedSegments,
+        totalLength: Number((multiPageQuantities.totalLength + currentRunQuantities.totalLength).toFixed(2)),
+        countedLength: Number((multiPageQuantities.countedLength + currentRunQuantities.countedLength).toFixed(2)),
+        adderCounts: multiPageQuantities.adderCounts.concat(currentRunQuantities.adderCounts),
+        totalArea: multiPageQuantities.totalArea + currentRunQuantities.totalArea,
+      };
+    } else {
+      const annotations = this.annotationSerializer.ungroup(annotationGroup);
+      return this.getQuantities(annotations);
+    }
+  }
+
+  private getGroupQuantitiesFromAllCounts(annotationGroup: AnnotationGroup): {
+    totalCount: number;
+    countedCount: number;
+    totalSegments: number;
+    countedSegments: number;
+    totalLength: number;
+    countedLength: number;
+    adderCounts: number[];
+    totalArea: number;
+  } {
+    let totalCount = 0;
+    let countedCount = 0;
+    let totalLength = 0;
+    let countedLength = 0;
+    let totalSegments = 0;
+    let totalArea = 0;
+    let countedSegments = 0;
+    const adderCounts: number[] = [];
+
+    const allCounts = annotationGroup.annotations.find((annotation) => annotation.multiDrawingLink).multiDrawingLink
+      .allCounts;
+
+    const drawingCountsByGroupId = groupBy(allCounts, 'groupId');
+    Object.keys(drawingCountsByGroupId).forEach((groupId) => {
+      const groupedDrawingCounts = drawingCountsByGroupId[groupId];
+      const drawingCount = groupedDrawingCounts[0];
+      countedCount += drawingCount.count;
+      totalCount += drawingCount.count;
+
+      countedSegments += drawingCount.segment;
+      totalSegments += drawingCount.segment;
+
+      countedLength += drawingCount.length;
+      totalLength += drawingCount.length;
+    });
+
+    return {
+      totalCount,
+      countedCount,
+      totalSegments,
+      countedSegments,
+      totalLength,
+      countedLength,
+      adderCounts,
+      totalArea,
+    };
+  }
+
+  getQuantities(annotations: Annotation[]) {
+    let totalCount = 0;
+    let countedCount = 0;
+    let totalLength = 0;
+    let countedLength = 0;
+    let totalSegments = 0;
+    let totalArea = 0;
+    let countedSegments = 0;
+    let hasAdders = false;
+    const adderCounts: number[] = [];
+    let i = 0;
+    annotations = sortBy(annotations, 'ordinal'); //always count groups in an ordinal order
+    annotations.forEach((thisObject, i) => {
+      const hasLength = thisObject.length && thisObject.length > 0;
+      let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
+      const isConnectedPoint =
+        thisObject.type === AnnotationsConstants.TYPE.circle &&
+        thisObject.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
+
+      if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
+        addCountedLength = false;
+      }
+
+      if (addCountedLength && thisObject.counted === true) {
+        totalLength = totalLength + thisObject.length;
+        countedLength += thisObject.length;
+      }
+
+      if (!thisObject.elevation) {
+        thisObject.elevation = 0;
+      }
+
+      //only start counting elevation at the second circle
+      if (i >= 2) {
+        if (isConnectedPoint && thisObject.elevation !== undefined && thisObject.elevation !== null) {
+          let delta = 0;
+          if (annotations.length > 2) {
+            delta = Math.abs(thisObject.elevation - annotations[i - 2].elevation);
+          } else {
+            // first point elevation doesn't get added
+          }
+          totalLength += delta;
+          if (thisObject.counted) {
+            countedLength += delta;
+            //if point is at an elevation change it counts as 2
+            if (delta > 0) {
+              countedCount++; //elevation change points count as 2
+            }
+          }
+        }
+      }
+
+      if (isConnectedPoint && thisObject.adder && thisObject.adder > 0) {
+        hasAdders = true;
+        if (adderCounts[thisObject.adder]) {
+          adderCounts[thisObject.adder] += thisObject.adder;
+        } else {
+          adderCounts[thisObject.adder] = thisObject.adder;
+        }
+
+        totalLength += thisObject.adder;
+        countedLength += thisObject.adder;
+      }
+
+      if (thisObject.type === 'circle') {
+        totalCount++;
+        if (thisObject.counted) {
+          countedCount++;
+        }
+      }
+      if (thisObject.type === 'line') {
+        totalSegments++;
+        if (thisObject.counted) {
+          countedSegments++;
+        }
+      }
+
+      if (!isConnectedPoint && thisObject.area > 0) {
+        totalArea += thisObject.area;
+      }
+    });
+
+    if (annotations[1]?.totalIsoLength && annotations[1]?.groupType === 'connectedLine') {
+      totalLength = annotations[1].totalIsoLength;
+      countedLength = annotations[1].totalIsoLength;
+    }
+
+    return {
+      totalCount,
+      countedCount,
+      totalSegments,
+      countedSegments,
+      totalLength: Number(totalLength.toFixed(2)),
+      countedLength: Number(countedLength.toFixed(2)),
+      adderCounts,
+      totalArea: Number(totalArea.toFixed(2)),
+    };
+  }
+}

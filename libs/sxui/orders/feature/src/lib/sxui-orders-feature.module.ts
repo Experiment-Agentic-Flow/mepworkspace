@@ -25,6 +25,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { OrderListComponent } from './containers/order-list/order-list.component';
 import { MyOrdersComponent } from './containers/my-orders/my-orders.component';
 import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -69,6 +70,7 @@ export const ordersFeatureRoutes: Route[] = [
     SharedLegacyUiModule,
     SharedContactsUiModule,
     SharedLegacyUtilsCommonModule,
+    SharedUserInterfaceMepChipsModule
   ],
   declarations: [
     OrdersComponent,

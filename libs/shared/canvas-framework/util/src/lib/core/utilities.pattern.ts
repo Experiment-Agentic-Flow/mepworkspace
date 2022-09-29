@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
@@ -39,7 +39,7 @@ export class PatternUtils {
     rectangle.strokeWidth = 2;
     rectangle.width += rectangle.strokeWidth;
     rectangle.height += rectangle.strokeWidth;
-    
+
     this.utilities.setObjectSpecialStyle(rectangle);
     rectangle.setCoords();
     return rectangle;
