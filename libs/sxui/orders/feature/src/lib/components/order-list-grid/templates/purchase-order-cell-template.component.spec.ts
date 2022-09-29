@@ -1,4 +1,4 @@
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { Router } from '@angular/router';
 import { PurchaseOrderCellTemplateComponent } from './purchase-order-cell-template.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DxTemplateModule } from 'devextreme-angular/core';
@@ -6,8 +6,6 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { waitForAsync } from '@angular/core/testing';
 import { Component } from "@angular/core";
-import { MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -24,35 +22,20 @@ class WrapperComponent{
 
   dataSource = [
     {
-      id: 'id',
+      id: '1',
       purchaseOrderNo: 'test'
     }
   ]
 
 }
 
-const ordersFacadeStub = MockService(OrdersFacade, {
-  order$: EMPTY,
-  orders$: EMPTY,
-  orderLines$: EMPTY,
-  isLoadOrder$: EMPTY,
-  orderIds$: EMPTY,
-  ordersBreadcrumbs$: EMPTY,
-  orderSelected: () => {},
-  deleteOrder: () => {},
-  isDeleteOrderSuccess$: EMPTY,
-  isDeleteOrderFailure$: EMPTY
-});
 
 describe('PurchaseOrderCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
         imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule],
-        declarations: [PurchaseOrderCellTemplateComponent, WrapperComponent],
-        providers: [
-          { provide: OrdersFacade, useFactory: () => ordersFacadeStub}
-        ]
+        declarations: [PurchaseOrderCellTemplateComponent, WrapperComponent]
       }).compileComponents()
     })
   );
@@ -87,28 +70,21 @@ describe('PurchaseOrderCellTemplateComponent', () => {
     expect(projectElement.innerText.trim()).toEqual('test');
   }))
 
-  it('should display orderId value from anchot tag', fakeAsync(() => {
+  it('should navigate to orders page with orderId when clicking on PO', fakeAsync(() => {
+    const router = TestBed.inject(Router);
+    const navigateSpyOn = spyOn(router, 'navigate');
     const fixture = TestBed.createComponent(WrapperComponent);
-    fixture.detectChanges();
 
+    fixture.detectChanges();
     tick(100);
 
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    const projectElement = cellTemplate.querySelector('a') as HTMLAnchorElement;
-    const routerLink = projectElement.getAttribute('href');
-    expect(routerLink).toEqual('orders/id');
-  }))
+    const purchaseOrderNo = cellTemplate.querySelector('a') as HTMLAnchorElement;
+    purchaseOrderNo.click();
 
-  // it('should set the orderId when setPurchaseOrderNumberId os called', () => {
-  //   const fixture = TestBed.createComponent(PurchaseOrderCellTemplateComponent);
-  //   const ordersFacade = TestBed.inject(OrdersFacade);
-  //   const component = fixture.componentInstance;
-
-  //   spyOn(ordersFacade, 'setOrderId');
-
-  //   component.setPurchaseOrderNumberId('1');
-
-  //   expect(ordersFacade.setOrderId).toHaveBeenCalledWith('1');
-  // })
+    expect(navigateSpyOn.calls.all()[0].args[1]).toEqual({
+      queryParams: { orderIds: ['1'] }
+    });
+  }));
 
 })
