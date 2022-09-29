@@ -134,10 +134,6 @@
       "@hcworkspace/shared-projects-desktop-ui/projects/model": [
         "libs/shared-projects-desktop-ui/projects/model/src/index.ts"
       ],
-      "@hcworkspace/shared/annotations/data-access": ["libs/shared/annotations/data-access/src/index.ts"],
-      "@hcworkspace/shared/annotations/feature": ["libs/shared/annotations/feature/src/index.ts"],
-      "@hcworkspace/shared/annotations/model": ["libs/shared/annotations/model/src/index.ts"],
-      "@hcworkspace/shared/annotations/util": ["libs/shared/annotations/util/src/index.ts"],
       "@hcworkspace/shared/application-error/feature": ["libs/shared/application-error/feature/src/index.ts"],
       "@hcworkspace/shared/application-guard/data-access": ["libs/shared/application-guard/data-access/src/index.ts"],
       "@hcworkspace/shared/application-settings/data-access": [
@@ -204,6 +200,12 @@
       "@hcworkspace/shared/drawings/feature": ["libs/shared/drawings/feature/src/index.ts"],
       "@hcworkspace/shared/drawings/model": ["libs/shared/drawings/model/src/index.ts"],
       "@hcworkspace/shared/drawings/ui": ["libs/shared/drawings/ui/src/index.ts"],
+      "@hcworkspace/shared/estimating/annotations/data-access": [
+        "libs/shared/estimating/annotations/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/annotations/feature": ["libs/shared/estimating/annotations/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/annotations/model": ["libs/shared/estimating/annotations/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/annotations/util": ["libs/shared/estimating/annotations/util/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/data-access": [
         "libs/shared/estimating/autocount/data-access/src/index.ts"
       ],

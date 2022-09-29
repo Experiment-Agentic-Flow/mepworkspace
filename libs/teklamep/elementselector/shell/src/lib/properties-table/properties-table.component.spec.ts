@@ -423,7 +423,7 @@ describe('PropertiesTableComponent', () => {
       'set placeholder',
       (showLoadingScreenOnSelectableProperties, selectedProductLineId, dataExist, expectedResult, noOfCalls) => {
         component.showLoadingScreenOnSelectableProperties = showLoadingScreenOnSelectableProperties;
-        component.selectedProductLineId = selectedProductLineId;
+        component.selectedProductLineName = selectedProductLineId;
         component.dataExist = dataExist;
 
         spyOn((component as any).translate, 'selectTranslateObject').and.returnValue(of(expectedResult));
@@ -664,6 +664,60 @@ describe('PropertiesTableComponent', () => {
       }
     );
 
+  it('test Select Deselect generic elements', () => {
+    const selectedItem = PropertiesTableComponentMocks.selectedItem;
+    component.selectedProductLineName = 'unspecifiedPls';
+    component.selectedItem = undefined;
+    component.searchValuesMap = {};
+    const propertyIndex = 0;
+
+    spyOn(component as any, 'clearPreviousFilters');
+    spyOn(component as any, 'updateSelection');
+    spyOn(component as any, 'filterUnselectedColumns');
+    spyOn(component as any, 'filterSelectedColumns');
+    spyOn(component as any, 'makeSoftSelection');
+    spyOn((component as any).selectedItemStore, 'dispatch');
+    spyOn(component as any, 'findTrimbleIdForUnspecifiedPls');
+
+    (component as any).selectDeselectElement(selectedItem, property.propertyName, propertyIndex);
+
+    expect((component as any).clearPreviousFilters).toHaveBeenCalledTimes(1);
+    expect((component as any).updateSelection).toHaveBeenCalledTimes(1);
+    expect((component as any).filterUnselectedColumns).toHaveBeenCalledTimes(0);
+    expect((component as any).filterSelectedColumns).toHaveBeenCalledTimes(0);
+    expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(0);
+    expect((component as any).findTrimbleIdForUnspecifiedPls).toHaveBeenCalledTimes(0);
+    expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledTimes(2);
+  });
+
+  it('test Select Deselect generic elements and send trimbleID', () => {
+    const selectedItem = PropertiesTableComponentMocks.selectedItem;
+    component.selectedProductLineName = 'unspecifiedPls';
+    component.selectedItem = undefined;
+    component.searchValuesMap = {};
+    component.selectedItems = [{ property: 'prop', selectedValue: undefined }];
+    component.selectableProperties = { selectedItem: [] };
+    const propertyIndex = 0;
+
+    spyOn(component as any, 'clearPreviousFilters');
+    spyOn(component as any, 'updateSelection');
+    spyOn(component as any, 'filterUnselectedColumns');
+    spyOn(component as any, 'filterSelectedColumns');
+    spyOn(component as any, 'makeSoftSelection');
+    spyOn((component as any).selectedItemStore, 'dispatch');
+    spyOn(component as any, 'findTrimbleIdForUnspecifiedPls');
+
+    (component as any).selectDeselectElement(selectedItem, property.propertyName, propertyIndex);
+
+    expect((component as any).clearPreviousFilters).toHaveBeenCalledTimes(1);
+    expect((component as any).updateSelection).toHaveBeenCalledTimes(1);
+    expect((component as any).filterUnselectedColumns).toHaveBeenCalledTimes(0);
+    expect((component as any).filterSelectedColumns).toHaveBeenCalledTimes(0);
+    expect((component as any).makeSoftSelection).toHaveBeenCalledTimes(0);
+    expect((component as any).findTrimbleIdForUnspecifiedPls).toHaveBeenCalledTimes(1);
+    expect((component as any).selectedItemStore.dispatch).toHaveBeenCalledTimes(3);
+  });
+
   it('test clear Previous Filters', () => {
     component.properties = [{ propertyName: 'type' }, { propertyName: 'diameter' }];
     component.selectableProperties = PropertiesTableComponentMocks.selectableProperties;
@@ -797,6 +851,16 @@ describe('PropertiesTableComponent', () => {
 
       expect(foundtrimbleIdResult).toBe(expectedFoundTrimbleId);
     });
+
+  it('test findTrimbleIdForUnspecifiedPls', () => {
+    component.dataLists = PropertiesTableComponentMocks.componentsQueryResultWithCorrectTrimbleId;
+    const expectedFoundTrimbleId =
+      PropertiesTableComponentMocks.componentsQueryResultWithCorrectTrimbleId[0].componentId;
+
+    const foundtrimbleIdResult = (component as any).findTrimbleIdForUnspecifiedPls();
+
+    expect(foundtrimbleIdResult).toBe(expectedFoundTrimbleId);
+  });
 
   using
     .cases(

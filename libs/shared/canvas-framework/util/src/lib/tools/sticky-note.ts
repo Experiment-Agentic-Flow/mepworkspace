@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveTool from '../+state/active-tool';
@@ -43,7 +43,7 @@ export default class StickyNoteTool extends AnnotationTool {
       return;
     }
     this.sticky.setCoords();
-    
+
     this.canvas.fire(Constants.EVENTS.newObjectAdded, this.sticky);
     this.resetToolState();
     this.sticky.canvas?.setActiveObject(this.sticky);
