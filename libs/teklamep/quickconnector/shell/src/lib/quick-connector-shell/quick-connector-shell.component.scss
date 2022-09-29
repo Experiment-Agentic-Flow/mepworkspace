@@ -1,67 +1,43 @@
-.qc-container {
-    height: 100%;
-    width: 100%;
-    min-width: 718px;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    background-color: #f3f3f7;
-    font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
-  
-    .qc-row {
-      height: fit-content;
-      margin-right: 0;
-      margin-left: 0;
-  
-      .qc-no-padding {
-        padding-left: 0;
-        padding-right: 0;
-      }
-    }
-  
-    .qc-list-detail-height {
-      min-width: 718px;
-      height: 93%;
-      display: flex;
-  
-      .qc-col-flex-list {
-        min-width: 384px;
-        min-height: 630px;
-        flex: 1 1 54%;
-        height: 100%;
-        .qc-solution-list {
-          flex: 1 1 auto;
-          display: flex;
-          height: inherit;
-        }
-      }
-  
-      .qc-col-flex-details {
-        min-width: 334px;
-        min-height: 630px;
-        flex: 1 1 46%;
-        height: 100%;
-        .qc-solution-details {
-          flex: 1 1 auto;
-          display: flex;
-          height: inherit;
-        }
-      }
-    }
-  
-    ::ng-deep.selector-buttons {
-      flex: 0 1 auto;
-      padding-bottom: 22px;
-      .qc-buttons {
-        padding-left: 22px;
-        width: 554px;
-      }
-    }
-  }
+.qc-shell {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  background-color: #f3f3f7;
+  font-family: 'Segoe UI', 'Open Sans', sans-serif !important;
+}
 
-  .insight-position{
-    position:fixed;
-    bottom: 0;
-    right:0
+.solution-container{
+  height: 94%;
+}
+
+.qc-row {
+  flex-wrap: nowrap;
+  margin-right: 0;
+  margin-left: 0;
+
+  .qc-no-padding {
+    padding-left: 0;
+    padding-right: 0;
   }
-  
+}
+
+.qc-solution-list {
+  margin: 19px 6px 16px 17px;
+  min-width: 305px;
+  min-height: 580px;
+  max-height: 100%;
+}
+
+.qc-solution-details {
+  margin: 19px 17px 16px 6px;
+  min-width: 355px;
+  min-height: 580px;
+}
+
+::ng-deep.selector-buttons {
+  padding-bottom: 17px;
+  .qc-buttons {
+    padding-left: 17px;
+    width: 554px;
+  }
+}

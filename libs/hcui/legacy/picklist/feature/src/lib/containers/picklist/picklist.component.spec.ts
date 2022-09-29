@@ -3,7 +3,10 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
 import { of, BehaviorSubject } from 'rxjs';
-import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import {
+  DevextremeTestDoublesModule,
+  DxButtonTestDoubleComponent,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { By } from '@angular/platform-browser';
 import { ComponentFixture } from '@angular/core/testing';
 
@@ -17,12 +20,8 @@ import {
   ApplicationSettingsFacade,
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
-} from '@hcworkspace/application-settings';
-import {
-  PicklistsFacade,
-  SystemSetupViewModel,
-  PickListSetupViewModel,
-} from '@hcworkspace/hcui/legacy/picklist/data-access';
+} from '@hcworkspace/shared/application-settings/data-access';
+import { PicklistsFacade, SystemSetupViewModel } from '@hcworkspace/hcui/legacy/picklist/data-access';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -60,17 +59,17 @@ export function clickButton(fixture: ComponentFixture<any>, selector: string) {
   fixture.detectChanges();
 }
 
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
 }
 
 @Component({ template: '' })
 class FakeComponent {}
 
 const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
-  companySettings$: of(<any>{ region: 'US' }),
+  applicationSettings$: of(<any>{ region: 'US' }),
 };
 
 const appSettingsConfig: ApplicationSettingsConfig = <any>{
@@ -128,7 +127,7 @@ describe('PicklistComponent', () => {
           PicklistComponent,
           MeppicklistDoubleComponent,
           MepSystemHostListDoubleComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
           RouterLinkDirectiveStub,
           FakeComponent,
         ],
@@ -215,7 +214,7 @@ describe('PicklistComponent', () => {
   describe('Card Body Text Visibility', () => {
     it('should set isRegionUSCA to true if the region is in North America', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: 'US' });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: 'US' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
@@ -226,7 +225,7 @@ describe('PicklistComponent', () => {
 
     it('should set isRegionUSCA to false if the region is NOT in North America', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: 'UK' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
@@ -237,7 +236,7 @@ describe('PicklistComponent', () => {
 
     it('should not show Card Body Text if isRegionUSCA is true', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: 'US' });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: 'US' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;
@@ -251,7 +250,7 @@ describe('PicklistComponent', () => {
 
     it('should show Card Body Text if isRegionUSCA is false', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' });
+      appSettingsFacade.applicationSettings$ = of(<any>{ region: 'UK' });
 
       const fixture = TestBed.createComponent(PicklistComponent);
       const subject = fixture.componentInstance;

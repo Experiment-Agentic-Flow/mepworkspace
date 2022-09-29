@@ -5,6 +5,7 @@ import { ChangeType } from './change-type';
 export class TrackableChange {
   public baseItemId: string;
   constructor(
+    public idOfRow: string,
     public idOfRecord: string,
     public typeIdOfRecord: string,
     public changeType: ChangeType,
@@ -20,17 +21,18 @@ export class TrackableChangeUpdate extends TrackableChange {
   toValues: { [fieldName: string]: any } = {};
 
   constructor(
+    idOfRow: string,
     idOfRecord: string,
     typeIdOfRecord: string,
     baseChangeFieldName: string,
     oldValue?: any,
     newValue?: any
   ) {
-    super(idOfRecord, typeIdOfRecord, ChangeType.Update, ChangeMethod.Unknown);
+    super(idOfRow, idOfRecord, typeIdOfRecord, ChangeType.Update, ChangeMethod.Unknown);
     if (baseChangeFieldName) {
       this.baseChangeFieldName = baseChangeFieldName;
       // do we have oldValue?
-      if (arguments.length > 3) {
+      if (arguments.length > 4) { //ewe! this is ugly!
         this.addFieldChange(baseChangeFieldName, oldValue, newValue);
       }
     }
@@ -38,9 +40,9 @@ export class TrackableChangeUpdate extends TrackableChange {
 
   addFieldChange(fieldName: string, previousValue: any, currentValue: any) {
     if (previousValue !== currentValue) {
-      if (previousValue != undefined) 
+      //if (previousValue != undefined) 
         FieldPath.setValueFromPropertyPath(this.fromValues, fieldName, previousValue);
-      if (currentValue != undefined) 
+      //if (currentValue != undefined) 
         FieldPath.setValueFromPropertyPath(this.toValues, fieldName, currentValue);
     }
   }
@@ -80,7 +82,7 @@ export class TrackableChangeUpdate extends TrackableChange {
 export class TrackableChangeAddRecord extends TrackableChange {
   addedRecord: { id: string };
   constructor(addedRecord: { id: string; typeId: string }, changeMethod = ChangeMethod.Unknown) {
-    super(addedRecord.id, addedRecord.typeId, ChangeType.Add, changeMethod);
+    super("", addedRecord.id, addedRecord.typeId, ChangeType.Add, changeMethod);
     this.addedRecord = addedRecord;
   }
 }
@@ -88,7 +90,7 @@ export class TrackableChangeAddRecord extends TrackableChange {
 export class TrackableChangeDeleteRecord extends TrackableChange {
   deletedRecord: { id: string };
   constructor(deletedRecord: {id: string; typeId: string }, changeMethod = ChangeMethod.Unknown) {
-    super(deletedRecord.id, deletedRecord.typeId, ChangeType.Delete, changeMethod);
+    super("", deletedRecord.id, deletedRecord.typeId, ChangeType.Delete, changeMethod);
     this.deletedRecord = deletedRecord;
   }
 }

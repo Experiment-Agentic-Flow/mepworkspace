@@ -115,13 +115,32 @@ namespace hcui_e2e.Steps.SummarySteps
      [Then(@"the total price on the footer of the page is correct")]
      public void ThenTheTotalPriceOnTheFooterOfThePageIsCorrect()
      {
-       Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPrice), _summaryPage.GetGridCellValue(0, SummaryGridColumns.footerTotal));
-     }
+       Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceOnFooter), _summaryPage.TotalPriceOnFooter());
+    }
 
         [Then(@"the total price on the footer for the custom item of the summary page is correct")]
     public void ThenTheTotalPriceOnTheFooterForTheCustomItemOfTheSummaryPageIsCorrect()
     {
-      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceCI), _summaryPage.GetGridCellValue(0, SummaryGridColumns.footerTotal));
+      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedTotalPriceOnFooterCI), _summaryPage.TotalPriceOnFooter());
+    }
+
+    [Then(@"the discount multiplier for the assembly item is correct")]
+    public void ThenTheDiscountMultiplierForTheAssemblyItemIsCorrect()
+    {
+
+      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedADM), _summaryPage.GetGridCellValue(0, SummaryGridColumns.discountMultiplier));
+    }
+
+    [Then(@"the total price after editing net price for the assembly item is correct")]
+    public void ThenTheTotalPriceAfterEditingNetPriceForTheAssemblyItemIsCorrect()
+    {
+      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedAssemblyTotalPrice), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
+    }
+
+    [Then(@"the total price after editing net price on the assembly footer of the page is correct")]
+    public void ThenTheTotalPriceAfterEditingNetPriceOnTheAssemblyFooterOfThePageIsCorrect()
+    {
+      Assert.Equal(_summaryPage.GetExpectedCellValue(_scenarioRegionIndustry, summaryData, SummaryGridColumns.UpdatedAssemblyTotalPriceOnFooter), _summaryPage.TotalPriceOnFooter());
     }
 
 

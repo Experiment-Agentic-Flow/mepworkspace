@@ -1,10 +1,11 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 export const ASSEMBLIES_HIDDEN_ROOT_FOLDER = 'assemblies';
@@ -29,7 +30,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   constructor(
     private assetManager: AssetManagerService,
     private assembliesFacade: AssembliesFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private router: Router
   ) {
     this.assembliesFacade.selectedFolder$
       .pipe(takeUntil(this.unsubscribe$))
@@ -41,18 +43,45 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.breadCrumbs = this.setupBreadCrumb();
   }
 
+  add3dViewer() {
+    if (this.viewerParent && this.viewerParent.nativeElement && this.viewer instanceof Node) {
+      return this.viewerParent.nativeElement.appendChild(this.viewer);;
+    }
+  }
+
   ngOnInit() {
     this.viewer = this.assetManager.getViewer();
     this.assetManager.fitGridToView().then(() => {
-      if (this.viewerParent && this.viewerParent.nativeElement) {
-        this.viewerParent.nativeElement.appendChild(this.viewer);
-      }
+      this.add3dViewer();
     });
+    this.assetManager.subscribeItemInserted();
+    this.assetManager.subscribeItemDeleted();
+
+    this.assetManager.addedItem$
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
+      .subscribe(([item, topazItems]) => {
+        if (topazItems.findIndex((topazItem) => topazItem.id === item.topazId) === -1) {
+          this.assembliesFacade.searchForTopazItems([item.topazId]);
+        }
+
+        const assemblyItem: AssemblyItem = {
+          id: item.id,
+          topazId: item.topazId,
+          quantity: 1,
+          base: 'Count',
+        };
+        this.assembliesFacade.addAssemblyItem(assemblyItem);
+      });
+
+    this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((id) => {
+      this.assembliesFacade.deleteAssemblyItemSuccess(id);
+    });
+
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
         this.assemblyItems = items;
-        this.assemblyName = this.assemblyName || assembly?.assemblyDescription;
+        this.assemblyName = this.assemblyName || assembly?.assetName;
         this.isAssemblyValid = this.isValidAssembly();
       });
   }
@@ -95,7 +124,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     this.assembliesFacade.saveAssembly(this.assemblyName);
   }
 
+  onCloseAssembly() {
+    this.router.navigate([ASSEMBLIES_HIDDEN_ROOT_FOLDER]);
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.assetManager.clearInMemoryDatabase();
   }
 }

@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
-import { Feature } from '@hcworkspace/shared/mep-license-v3/model';
+import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -26,6 +26,7 @@ export interface IEnvironment {
   readonly logoutUrl: string;
   readonly logRocketKey: string;
   readonly procurementOrderURI: string;
+  readonly contractorIntegrationURI: string;
   readonly productId: string;
   readonly production: boolean;
   readonly redirectUrl: string;
@@ -35,6 +36,11 @@ export interface IEnvironment {
   readonly termsURI: string;
   readonly tpaasUrl: string;
   readonly type: string;
+  readonly mantaEmailServiceURI: string;
+  readonly requestSupplierFromAddress: string;
+  readonly requestSupplierFromName: string;
+  readonly requestSupplierToAddress: string;
+  readonly requestSupplierToName: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -63,6 +69,7 @@ export class IEnvironmentTest implements IEnvironment {
   logoutUrl = null;
   logRocketKey = null;
   procurementOrderURI = null;
+  contractorIntegrationURI = null;
   productId = null;
   production = null;
   redirectUrl = null;
@@ -72,4 +79,9 @@ export class IEnvironmentTest implements IEnvironment {
   termsURI = null;
   tpaasUrl = null;
   type = null;
+  mantaEmailServiceURI = null;
+  requestSupplierFromAddress = null;
+  requestSupplierFromName = null;
+  requestSupplierToAddress = null;
+  requestSupplierToName = null;
 }

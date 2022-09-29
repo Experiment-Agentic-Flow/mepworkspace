@@ -120,6 +120,16 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('cancelRun', () => {
+    it('should dispatch an action to cancel the takeoff', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.cancelRun();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.cancelRun());
+    });
+  });
+
   describe('resetCurrentTakeoff', () => {
     it('should dispatch an action to reset the takeoff', () => {
       const storeStub = TestBed.inject(Store);
@@ -1173,6 +1183,39 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(
         annotationsActions.updateAnnotationProperties({ groupId: 'test-group-id', baseFill: 'pink' })
       );
+    });
+  });
+
+  describe('toggleRenameCurrentDrawingForm', () => {
+    it('should dispatch action to toggle rename current drawing form', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.toggleRenameCurrentDrawingForm(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleRenameCurrentDrawingForm(true));
+    });
+  });
+
+  describe('pinAnnotationDetailsPanel', () => {
+    it('should dispatch action to pin the annotation details panel', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.pinAnnotationDetailsPanel(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.pinAnnotationDetailsPanel(true));
+    });
+  });
+
+  describe('toggleAnnotationDetailsPanel', () => {
+    it('should dispatch action to toggle annotation details panel', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.toggleAnnotationDetailsPanel(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleAnnotationDetailsPanel(true));
     });
   });
 });

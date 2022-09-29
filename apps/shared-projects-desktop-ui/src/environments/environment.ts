@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -13,7 +13,7 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
-  consumerKey: '39ae41e4-03ef-45b0-bf58-367f9f69db1d',
+  consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
   contentPricingSignalrURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/contentpricingsignalrhub', //'http://localhost:60015/contentpricingmanager/contentpricingsignalrhub',
 
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
@@ -28,7 +28,7 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/construction-xchange',
   procurementOrderURI: 'https://dev-services.trimbleplatform.ninja/procurementorder',
   //procurementOrderURI: 'http://localhost:52104/procurementorder',
-  productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
+  productId: 'e7149d23-0631-42db-9942-fe9cdc25b051',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -37,6 +37,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_local&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
   type: 'dev',
 };

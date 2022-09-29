@@ -276,6 +276,9 @@ describe(ViewManagerComponent.name, () => {
 
     component.onKeyDownSubMenu({ key: KeyboardEventKey.Tab, stopImmediatePropagation: () => {} } as KeyboardEvent);
     expect(document.activeElement.id !== '').toBeTruthy();
+
+    component.onKeyDownSubMenu({ key: KeyboardEventKey.ArrowUp, stopImmediatePropagation: () => {} } as KeyboardEvent);
+    expect(document.getElementById('manage-view').focus).toBeTruthy()
   });
 
   it('onKeyDownManageView', () => {
@@ -401,7 +404,17 @@ describe(ViewManagerComponent.name, () => {
     if (extraItems) {
       extraItems.forEach(ei => component.itemsSource.push(ei));
     }
+    component.includeTotalsByWbsSection = true
+    component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
+    expect(component.viewSections[0].viewType).toBe(ViewInfoType.TrimbleSupplied);
 
+    component.includeTotalsByWbsSection = false
+    component.selectedItem = undefined
+    component.selectedValue = component.itemsSource[0]
+    component.ngOnChanges({ itemsSource: new SimpleChange(undefined, false, undefined) });
+    expect(component.selectedValue).toBeDefined();
+    
+    component.selectedValue = undefined
     component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
     fixture.detectChanges();
   }

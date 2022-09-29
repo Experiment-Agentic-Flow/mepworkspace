@@ -121,7 +121,7 @@ describe('Estimate Line Item Summary Service', () => {
 
     it('should be configured to update the summary estimate line items', () => {
       const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
-      config.estimateLineItemURI = 'http://estimate-line-item';
+      config.estimateLineItemURIV2 = 'http://estimate-line-item';
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 
@@ -169,7 +169,7 @@ describe('Estimate Line Item Summary Service', () => {
       subject.getNotifications(estimateId).subscribe((notifications) => (data = notifications));
 
       const expectedUrl =
-        config.estimateLineItemURI + '/estimatelineitem/records/summary/notifications?estimateID=' + estimateId;
+        config.estimateLineItemURI + '/summary/records/notifications?estimateID=' + estimateId;
       const testRequest = httpTestingController.expectOne(expectedUrl);
 
       expect(testRequest.request.method).toEqual('GET');
@@ -400,7 +400,7 @@ describe('Estimate Line Item Summary Service', () => {
 
       subject.applyEstimateLineItemsForPriceUpdate(estimateId, updates).subscribe();
 
-      const expectedUrl = config.estimateLineItemURI + '/estimatelineitem/records/priceupdate/' + estimateId;
+      const expectedUrl = config.estimateLineItemURI + '/summary/priceupdate/' + estimateId;
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('POST');
     });

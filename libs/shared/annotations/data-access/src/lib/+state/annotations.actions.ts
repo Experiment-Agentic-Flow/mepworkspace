@@ -26,6 +26,10 @@ export const cancelTakeoff = createAction(
     '[Annotations] Cancel Takeoff'
 );
 
+export const cancelRun = createAction(
+    '[Annotations] Cancel Run'
+);
+
 export const resetCurrentTakeoff = createAction(
      '[Annotations] Reset Current Takeoff'
 );
@@ -385,10 +389,26 @@ export const updateAnnotationProperties= createAction(
   (payload: AnnotationPropertiesToUpdate) => ({payload})
 );
 
+export const toggleRenameCurrentDrawingForm = createAction(
+  '[Annotations] Toggle rename current drawing window',
+  (showRenameCurrentDrawingForm: boolean) => ({showRenameCurrentDrawingForm})
+);
+
+export const pinAnnotationDetailsPanel = createAction(
+  '[Annotations] Change annotation details panel pinned state',
+  (isAnnotationDetailsPanelPinned: boolean) => ({isAnnotationDetailsPanelPinned})
+);
+
+export const toggleAnnotationDetailsPanel= createAction(
+  '[Annotations] Toggle annotation details panel',
+  (showAnnotationDetailsPanel: boolean) => ({showAnnotationDetailsPanel})
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
   cancelTakeoff,
+  cancelRun,
   resetCurrentTakeoff,
   saveAnnotationGroup,
   saveAnnotationGroupSuccess,
@@ -464,7 +484,10 @@ const allAnnotationActions = union({
   updateDescriptionsByTakeoffIds,
   updateDescriptionsByTakeoffIdsSuccess,
   updateDescriptionsByTakeoffIdsError,
-  saveAnnotationGroupBySagaSuccess
+  saveAnnotationGroupBySagaSuccess,
+  toggleRenameCurrentDrawingForm,
+  pinAnnotationDetailsPanel,
+  toggleAnnotationDetailsPanel,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

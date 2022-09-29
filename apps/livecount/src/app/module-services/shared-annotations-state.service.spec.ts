@@ -1,20 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { LinePatternType, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, SelectedMatch } from '@hcworkspace/shared/estimating/autocount/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
 import { ViewsFacade } from '@hcworkspace/shared/views/data-access';
 import { View } from '@hcworkspace/shared/views/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -67,6 +67,7 @@ describe('SharedAnnotationStateService', () => {
     setSelectedDrawingIds() {},
     clearSelectedDrawingIds() {},
     swapDrawings() {},
+    drawingNameExists() {},
   };
 
   const scalesFacadeStub = {
@@ -104,6 +105,7 @@ describe('SharedAnnotationStateService', () => {
 
   const drawingsService = {
     getDrawingsForEstimate() {},
+    drawingNameExists() {}
   };
 
   let notificationsHandler: NotificationsHandler;
@@ -522,21 +524,6 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalledWith('test');
   });
 
-  it('should return style id based on active layer with styleReferenceId defined', () => {
-    const mockLayer = { id: 'node-id', metadata: { styleReferenceId: '12' } };
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
-    const stylesFacadeStub = TestBed.inject(StylesFacade);
-    stylesFacadeStub.activeStyleId$ = of('1');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emits = [];
-    subject.activeStyleId$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual('12');
-  });
-
   it('should return style id not based on active layer if styleReferenceId is undefined', () => {
     const mockLayer = { id: 'node-id', metadata: { styleReferenceId: undefined } };
     const layersFacadeStub = TestBed.inject(LayersFacade);
@@ -753,5 +740,25 @@ describe('SharedAnnotationStateService', () => {
     subject.getDrawingsForEstimate('drawing1');
 
     expect(drawingsServiceSpy).toHaveBeenCalled();
+  });
+
+  it('Should call editDrawingName and rename drawing through drawings service', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    const editDrawingNameSpy = spyOn(drawingFacadeStub, 'editDrawingName');
+    
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    subject.renameDrawing('drawingId','drawing1','drawing2');
+
+    expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('Should get drawingNameExists observable from drawings service', () => {
+    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
+    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
+    
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    subject.checkDrawingNameExistance('drawingId','drawing1');
+
+    expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
 });
