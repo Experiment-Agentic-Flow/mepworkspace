@@ -22,6 +22,9 @@ describe('Annotations Selectors', () => {
         isMultiPageRunPropertiesLoading: false,
         isCloneAndUnlinkAnnotationsComplete: true,
         isCloneAndUnlinkAnnotationsError: false,
+        showRenameCurrentDrawingForm: true,
+        isDetailsPanelPinned: true,
+        showAnnotationDetailsPanel: true
       } as AnnotationsState,
     };
   });
@@ -106,6 +109,21 @@ describe('Annotations Selectors', () => {
     it('getIsCloneAndUnlinkAnnotationsError() should return isCloneAndUnlinkAnnotationsError value', () => {
       const result = annotationsQuery.getIsCloneAndUnlinkAnnotationsError(storeState);
       expect(result).toBe(false);
+    });
+
+    it('getShowRenameCurrentDrawingForm() should return showRenameCurrentDrawingForm value', () => {
+      const result = annotationsQuery.getShowRenameCurrentDrawingForm(storeState);
+      expect(result).toBe(true);
+    });
+
+    it('getIsAnnotationDetailsPanelPinned() should return isAnnotationDetailsPanelPinned value', () => {
+      const result = annotationsQuery.getIsAnnotationDetailsPanelPinned(storeState);
+      expect(result).toBe(true);
+    });
+
+    it('getShowAnnotationDetailsPanel() should return showAnnotationDetailsPanel value', () => {
+      const result = annotationsQuery.getShowAnnotationDetailsPanel(storeState);
+      expect(result).toBe(true);
     });
   });
 

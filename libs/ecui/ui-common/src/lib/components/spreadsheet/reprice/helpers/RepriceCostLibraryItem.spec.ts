@@ -10,9 +10,9 @@ import {
   ItemDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType as CostTypeVM, CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
-import { CostCenter, CostItem,  Estimate, EstimateItem, WbsHierarchy, WbsType } from '@hcworkspace/ecui/estimates/feature';
-import { WbsItem } from '@hcworkspace/ecui/estimates/feature';
+import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCenter, CostItem,  Estimate, EstimateItem, WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/estimates/feature';
+import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of } from 'rxjs';
 import { BsComponentModalComponent } from '../../../modals/bs-component-modal.component/bs-component-modal.component';
 import { ModalAdapter } from '../../../modals/modal-adapter';
@@ -134,7 +134,7 @@ describe('RepriceCostLibraryItem', () => {
       expect(spy2).toHaveBeenCalled();
       expect(subject.itemsToUpdate).toBeDefined();
     });
-    expect(subject.itemRepriced).toBeTruthy();
+    expect(subject.itemRepriced).toBeFalsy();
   });
 
   it('repriceCostLibraryItem with CL Item Cost', () => {

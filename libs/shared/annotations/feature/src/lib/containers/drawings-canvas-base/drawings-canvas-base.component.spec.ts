@@ -89,6 +89,8 @@ import {
   NotifyHandlerOptions,
 } from '../../services/canvas-callback.handler';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
+import { AnnotationFlyoutComponent } from '../../components/annotation-flyout/annotation-flyout.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -137,8 +139,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() showPointText;
     @Input() showAddersElevation;
     @Input() isIsometric;
-    @Output() isOpenChange: EventEmitter<boolean> = new EventEmitter<boolean>();
-    @Output() annotationPropertiesCancelled: EventEmitter<any> = new EventEmitter<any>();
   }
 
   @Component({ selector: 'mep-quantity-popup', template: '' })
@@ -318,6 +318,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.currentAnnotation$ = of();
     annotationsFacade.activeCanvasCommand$ = of();
     annotationsFacade.isAnnotationScaleUpdated$ = of();
+    annotationsFacade.showRenameCurrentDrawingForm$ = of();
 
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = of([
@@ -369,6 +370,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(HoverPanelComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
         MockComponent(MepInfographicComponent),
+        MockComponent(RenameDrawingComponent),
+        MockComponent(AnnotationFlyoutComponent),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule],
       providers: [
@@ -1321,6 +1324,87 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.canvasToolbar.openLayerSelector).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
+
+      it(`should call toggleRenameCurrentDrawingWindow when the command is renameCurrentDrawing`, () => {
+        const dummyCanvasCommand = <CanvasCommand>{
+          id: 'command-id',
+          command: COMMAND.renameCurrentDrawing,
+        };
+
+        component.onToolSelected(dummyCanvasCommand);
+
+        expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+        expect(component.processCommand).not.toHaveBeenCalled();
+      });
+
+      describe('toggleAddersAndElevations command', () => {
+        it(`should call toggleAdderElevationPane`, () => {
+          const dummyCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.toggleAddersAndElevations,
+          };
+          spyOn(component, 'toggleAdderElevationPane');
+
+          component.activeTool = 'connectedLine';
+          component.isAddersAndElevationsEnabled = true;
+          component.isIsometric = false;
+          component.onToolSelected(dummyCanvasCommand);
+
+          expect(component.toggleAdderElevationPane).toHaveBeenCalledTimes(1);
+          expect(component.processCommand).not.toHaveBeenCalled();
+        });
+
+        it(`should toggle the adder-elevation pane visibility`, () => {
+          const dummyCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.toggleAddersAndElevations,
+          };
+          const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
+
+          component.activeTool = 'connectedLine';
+          component.isAddersAndElevationsEnabled = true;
+          component.isIsometric = false;
+          component.showAdderElevationPane = false;
+          component.onToolSelected(dummyCanvasCommand);
+
+          expect(showPaneSpy).toHaveBeenCalledWith(true);
+        });
+
+        it(`should toggle the adder mode if Adder Mode`, () => {
+          const dummyCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.toggleAddersAndElevations,
+          };
+          const adderModeSpy = spyOn(component, 'toggleAdderMode');
+
+          component.activeTool = 'connectedLine';
+          component.isAddersAndElevationsEnabled = true;
+          component.isIsometric = false;
+          component.adderElevationMode = 'Adder';
+          component.isInAdderMode = false;
+
+          component.onToolSelected(dummyCanvasCommand);
+
+          expect(adderModeSpy).toHaveBeenCalledWith(true);
+        });
+
+        it(`should set adder mode to false if in Elevation Mode`, () => {
+          const dummyCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.toggleAddersAndElevations,
+          };
+          const adderModeSpy = spyOn(component, 'toggleAdderMode');
+
+          component.activeTool = 'connectedLine';
+          component.isAddersAndElevationsEnabled = true;
+          component.isIsometric = false;
+          component.adderElevationMode = 'Elevation';
+
+          component.onToolSelected(dummyCanvasCommand);
+
+          expect(adderModeSpy).toHaveBeenCalledWith(false);
+        });
+      });
     });
 
     describe('processCommand', () => {
@@ -2037,39 +2121,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('objectsSelectedCallBack', () => {
-      it('should set isAnnotationPropertiesOpen to true', () => {
-        const event = {
-          name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-          data: {
-            targetObject: { groupId: 'id-123', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
-            takeoffId: '123456',
-          },
-        } as CanvasCallback;
-
-        component.onNotifyUser(event);
-
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
-      });
-
-      ['legend', 'linkedView'].forEach((groupType) => {
-        it(`should set isAnnotationPropertiesOpen to false for ${groupType} group`, () => {
-          const event = {
-            name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
-            data: {
-              targetObject: { groupId: groupType + 'Id', groupType: AnnotationsConstants.GROUP_TYPE[groupType] },
-            },
-          } as CanvasCallback;
-
-          component.onNotifyUser(event);
-
-          component.isAnnotationPropertiesOpen$.subscribe((value) => {
-            expect(value).toEqual(false);
-          });
-        });
-      });
-
       it('should set the selectedAnnotationGroup to the target objects groupId if exists', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
@@ -2087,9 +2138,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('id-123');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith(['1245', 'id_5678']);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should set the selectedAnnotationGroup to the group objects first annotations groupId if targetObject is falsy and group has an annotation ', () => {
@@ -2112,9 +2160,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('group1');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should set the selectedAnnotationGroup to empty if the group has no objects and target object is falsy', () => {
@@ -2131,9 +2176,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should set the selectedAnnotationGroup to empty if data is null', () => {
@@ -2146,9 +2188,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
         expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
-        component.isAnnotationPropertiesOpen$.subscribe((value) => {
-          expect(value).toEqual(true);
-        });
       });
 
       it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
@@ -2173,6 +2212,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationsFacade.clearSelectedAnnotationGroup).toHaveBeenCalled();
       });
     });
+
     it('should set multiple objects on onNotifyUser ', () => {
       const event = {
         name: CANVAS_CALLBACK_NAME.objectsSelectedCallBack,
@@ -2277,7 +2317,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('toggleAutoCountResults', () => {
-      it('should toggle isAnnotationPropertiesOpen on toggleAutoCountResults', () => {
+      it('should toggle isAutoCountPanelOpen on toggleAutoCountResults', () => {
         const event = { name: CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback } as CanvasCallback;
         component.isAutoCountPanelOpen = false;
 
@@ -2413,40 +2453,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(adderModeSpy).not.toHaveBeenCalled();
         expect(showPaneSpy).not.toHaveBeenCalled();
       });
-    });
-
-    it(`should toggle the adder-elevation pane visibility`, () => {
-      const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
-      component.activeTool = 'connectedLine';
-      component.isAddersAndElevationsEnabled = true;
-      component.showAdderElevationPane = false;
-
-      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', cancelable: true }));
-
-      expect(showPaneSpy).toHaveBeenCalledWith(true);
-    });
-
-    it('should toggle the adder mode if Adder Mode', () => {
-      const adderModeSpy = spyOn(component, 'toggleAdderMode');
-      component.activeTool = 'connectedLine';
-      component.isAddersAndElevationsEnabled = true;
-      component.adderElevationMode = 'Adder';
-      component.isInAdderMode = false;
-
-      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', cancelable: true }));
-
-      expect(adderModeSpy).toHaveBeenCalledWith(true);
-    });
-
-    it('should set adder mode to false if in Elevation Mode', () => {
-      const adderModeSpy = spyOn(component, 'toggleAdderMode');
-      component.activeTool = 'connectedLine';
-      component.isAddersAndElevationsEnabled = true;
-      component.adderElevationMode = 'Elevation';
-
-      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', cancelable: true }));
-
-      expect(adderModeSpy).toHaveBeenCalledWith(false);
     });
   });
 
@@ -3368,14 +3374,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           })
         );
       });
-
-      describe('onAnnotationPropertiesCancelled', () => {
-        it(`should set isAnnotationPropertiesOpen false value on onAnnotationPropertiesCancelled()`, () => {
-          component.onAnnotationPropertiesCancelled();
-          fixture.detectChanges();
-          expect(component.isAnnotationPropertiesOpen$).toBeObservable(hot('a', { a: false }));
-        });
-      });
     });
 
     describe('onAutoCountPanelCancelled', () => {
@@ -3812,6 +3810,73 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(contentElement.style.padding).toEqual(parameter.result);
       });
+    });
+
+    it('it should set the overflow visible for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+      const contentElement = { style: { padding: undefined }, parentElement: { style: { overflow: undefined } } };
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'autoCountSearchPatternPopup' },
+      };
+
+      popup.onContentReady.emit(args);
+
+      expect(contentElement.parentElement.style.overflow).toEqual('visible');
+      expect(contentElement.style.padding).toEqual('0');
+    });
+
+    it('it should let the dropdown from ng-select to be scrollable', () => {
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+      const contentElement = {
+        style: { padding: undefined },
+        parentElement: { style: { overflow: undefined } },
+        onmousewheel: null,
+      };
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'autoCountSearchResultPopup' },
+      };
+
+      let target = document.createElement('test');
+      target.className = 'ng-option';
+      const e = {
+        target,
+        stopPropagation: jasmine.createSpy(),
+      };
+
+      popup.onContentReady.emit(args);
+      contentElement.onmousewheel(e);
+
+      expect(e.stopPropagation).toHaveBeenCalledWith();
+    });
+
+    it('it should not stop propagation on mouse wheel event if target is not ng-option', () => {
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+        .componentInstance as DxPopupComponent;
+      const contentElement = {
+        style: { padding: undefined },
+        parentElement: { style: { overflow: undefined } },
+        onmousewheel: null,
+      };
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'autoCountSearchResultPopup' },
+      };
+
+      let target = document.createElement('test');
+      target.className = '';
+      const e = {
+        target,
+        stopPropagation: jasmine.createSpy(),
+      };
+
+      popup.onContentReady.emit(args);
+      contentElement.onmousewheel(e);
+
+      expect(e.stopPropagation).not.toHaveBeenCalledWith();
     });
   });
 
@@ -4779,6 +4844,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
         });
+      });
+    });
+  });
+
+  describe('showRenameCurrentDrawingForm', () => {
+    [true, false].forEach((value) => {
+      it(`should set the showRenameCurrentDrawingForm to ${value} when state is ${value}`, () => {
+        annotationsFacade.showRenameCurrentDrawingForm$ = of(value);
+        component.startSubscriptions();
+        expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
     });
   });

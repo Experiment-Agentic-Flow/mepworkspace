@@ -30,9 +30,9 @@ import {
 } from '@hcworkspace/hcui/summary/data-access';
 import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade, RestLicenseService } from '@hcworkspace/hcui/hcui-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
-import { Catalog, LaborUnits, Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
@@ -43,7 +43,7 @@ import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-aut
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -339,7 +339,7 @@ export class OrchestrationEffects {
       map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
         if (isAddTakeoffSagaEnabled) {
-          return EstimateTakeoffActions.saveTakeoff({ lineItems: lineItemsToCreate, annotationGroup: annotationGroup });
+          return TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItemsToCreate, annotationGroup: annotationGroup });
         }
         return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
       })

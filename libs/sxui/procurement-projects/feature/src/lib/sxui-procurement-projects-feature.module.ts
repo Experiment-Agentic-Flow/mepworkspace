@@ -31,6 +31,8 @@ import { ProjectsResolverService } from './services/projects-resolver.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/templates/supplier-price-cell-template.component';
+import { OrderNotificationCellTemplateComponent } from './components/bom-item-grid/templates/order-notification-cell-template.component';
+import { BomBreadcrumbsService } from './services/bom-breadcrumbs.service';
 
 export const projectRoutes: Route[] = [
   {
@@ -95,6 +97,7 @@ export const projectRoutes: Route[] = [
     ManageProcurementProjectAddressComponent,
     BomComponentIdGroupingTemplateComponent,
     SupplierPriceCellTemplateComponent,
+    OrderNotificationCellTemplateComponent
   ],
   providers: [
     {
@@ -102,6 +105,7 @@ export const projectRoutes: Route[] = [
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
     },
+    BomBreadcrumbsService
   ],
 })
 export class SxuiProcurementProjectsFeatureModule {}

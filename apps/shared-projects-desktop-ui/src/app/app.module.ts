@@ -15,6 +15,8 @@ import {
 } from '@hcworkspace/shared-projects-desktop-ui/projects/feature';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { StateService as ApplicationSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import {
   MepFeatureApi,
   MepFeatureAuthApi,
@@ -24,8 +26,8 @@ import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcwork
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import {
@@ -69,7 +71,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
-
 @NgModule({
   declarations: [AppComponent],
   providers: [
@@ -79,6 +80,7 @@ import { TranslocoRootModule } from './transloco-root.module';
       multi: true,
     },
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: ApplicationSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     {
@@ -132,8 +134,8 @@ import { TranslocoRootModule } from './transloco-root.module';
     EffectsModule.forRoot([DataPersistence, LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
-    SharedMepLicenseV3FeatureModule,
-    SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
+    SharedMepLicenseFeatureModule,
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),

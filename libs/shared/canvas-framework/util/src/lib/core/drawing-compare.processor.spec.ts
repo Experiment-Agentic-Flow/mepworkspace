@@ -121,7 +121,7 @@ describe('DrawingCompareProcessor', () => {
       expect(resultImage.name).toBe('original');
     });
 
-    it('should fetch images and apply image settings', async () => {
+    it('should fetch an image and apply image settings', async () => {
       const transforms = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const imageConfig = <any>{
         url: 'blah://location/of/image2.svg',
@@ -138,13 +138,12 @@ describe('DrawingCompareProcessor', () => {
           return;
         }
       );
-
       const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
 
       expect(optionsSpy).toHaveBeenCalledWith({ name: 'revised' });
       expect(setSrcSpy.calls.all()[0].args[0]).toEqual('blah://location/of/image2.svg');
       expect(setSrcSpy.calls.all()[0].args[2]).toEqual({ crossOrigin: 'anonymous' });
-
+      
       ['lockRotation', 'lockScalingX', 'lockScalingY', 'lockMovementX', 'lockMovementY'].forEach((attr) => {
         expect(resultImage[attr]).toBe(true);
       });
@@ -170,7 +169,7 @@ describe('DrawingCompareProcessor', () => {
           return;
         }
       );
-
+      
       const resultImage = await drawingCompareProcessor.loadImage(imageConfig);
 
       expect(optionsSpy).toHaveBeenCalledWith({ name: 'original' });

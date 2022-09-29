@@ -37,7 +37,7 @@ import {
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, RefreshDrawingsSuccess } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
@@ -131,6 +131,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isIsometric = false;
   quantityEventData;
   canRotate = true;
+  showRenameCurrentDrawingForm = false;
 
   filterAndViewsPanelTitleText: string;
 
@@ -169,6 +170,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Input() selectedItemId: any; // Defines the item id to associate the annotation with.
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
+  @Input() isAnnotationPropertiesVisible: boolean = true;
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -186,8 +188,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   allCountableAnnotations: Annotation[] = [];
 
   isAnnotationPanelEnabled$: Observable<boolean>;
-  isAnnotationPropertiesOpen: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isAnnotationPropertiesOpen$ = this.isAnnotationPropertiesOpen.asObservable();
+  isAnnotationPropertiesOpen$: Observable<boolean>;
 
   isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
@@ -236,18 +237,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public snackbarService: DrawingCanvasSnackbarService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-  }
-
-  @HostListener('window:keyup', ['$event'])
-  handleKeyUp(event: KeyboardEvent) {
-    if (
-      event.code === this.SPACE_BAR &&
-      this.activeTool === 'connectedLine' &&
-      this.isAddersAndElevationsEnabled &&
-      !this.isIsometric
-    ) {
-      this.handleAddersAndElevations();
-    }
   }
 
   private handleAddersAndElevations() {
@@ -351,7 +340,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         });
       })
     );
+
     this.getScalesData();
+
+    this.isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
   }
 
   onLinkedViewNextBtnClicked() {
@@ -640,6 +632,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
+
+    this.annotationsFacade.showRenameCurrentDrawingForm$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((showRenameDrawingWindow) => {
+        this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
+      });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -731,7 +729,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.drawingChanged = true;
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
-    this.isAnnotationPropertiesOpen.next(false);
 
     this.stateService.loadAllScales();
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -790,6 +787,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (command.command === COMMAND.renameCurrentDrawing) {
+      this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+      return;
+    }
+
     //cancel merge and split if another annotation tool is selected
     if (command.category === TOOL_CATEGORY.annotations) {
       this.cancelMerge();
@@ -798,6 +800,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     if (command.tool?.name === AnnotationsConstants.GROUP_TYPE.linkedView) {
       this.linkedViewService.resetTemporaryLinkedViews();
+    }
+
+    if (
+      command.command === COMMAND.toggleAddersAndElevations &&
+      this.activeTool === 'connectedLine' &&
+      this.isAddersAndElevationsEnabled &&
+      !this.isIsometric
+    ) {
+      this.handleAddersAndElevations();
+      return;
     }
 
     if (command.tool) {
@@ -1034,10 +1046,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         ].filter((x) => x !== undefined);
         this.annotationsFacade.setSelectedAnnotationGroup(groupId);
         this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
-        const shouldOpen =
-          groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
-          groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
-        this.isAnnotationPropertiesOpen.next(shouldOpen);
         break;
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
@@ -1046,7 +1054,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleDebugToolsPanel();
         break;
       case CANVAS_CALLBACK_NAME.selectionClearedCallBack:
-        this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         this.annotationsFacade.clearSelectedAnnotationIds();
         break;
@@ -1152,10 +1159,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     } else {
       this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
     }
-  }
-
-  onAnnotationPropertiesCancelled() {
-    this.isAnnotationPropertiesOpen.next(false);
   }
 
   private toggleQuantityPopup(state: boolean): void {
@@ -1428,8 +1431,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const contentElement = e.component.content();
     if (e.element.id === this.autoCountSearchResultPopupId || e.element.id === this.autoCountRepeatSearchPopupId) {
       contentElement.style.padding = '0 16px';
+
+      // see: https://supportcenter.devexpress.com/ticket/details/t228438/it-is-not-possible-to-scroll-the-content-inside-dxpopup-drop-down-window-using-mouse-wheel
+      contentElement.onmousewheel = function (e) {
+        // only stop propagation on ng option, otherwise scroll view
+        // would not be scrollable.
+        if (e.target.classList.contains('ng-option')) {
+          e.stopPropagation();
+        }
+      };
     } else if (e.element.id === this.autoCountSearchPatternPopupId) {
       contentElement.style.padding = '0';
+      contentElement.parentElement.style.overflow = 'visible';
     }
   }
 

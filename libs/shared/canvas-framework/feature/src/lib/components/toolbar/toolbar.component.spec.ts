@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { KeyboardShortcuts, KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { KeyboardShortcuts, KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -26,6 +26,7 @@ describe('ToolbarComponent', () => {
   let pointTextTool;
   let debugTool;
   let crosshairTool;
+  let renameDrawingTool;
 
   beforeEach(
     waitForAsync(() => {
@@ -175,10 +176,22 @@ describe('ToolbarComponent', () => {
         enabled: true,
         active: false,
       },
+      {
+        id: '9',
+        type: TOOL_TYPE.drawing,
+        command: COMMAND.renameCurrentDrawing,
+        category: TOOL_CATEGORY.drawing,
+        executeImmediately: true,
+        name: 'Rename Drawing',
+        enabled: true,
+        active: false,
+        state: false
+      },
     ];
 
     component.isAutoCountResultsEnabled = false;
     component.isDebugToolsEnabled = false;
+    component.isRenameDrawingEnabled = false;
     selectTool = component.tools[0];
     panTool = component.tools[1];
     annotationTool = component.tools[2];
@@ -187,6 +200,7 @@ describe('ToolbarComponent', () => {
     pointTextTool = component.tools[5];
     debugTool = component.tools[6];
     crosshairTool = component.tools[7];
+    renameDrawingTool = component.tools[8];
 
     spyOn(component.toolSelectedEvent, 'emit');
     spyOn(component, 'filterTools').and.callThrough();
@@ -427,6 +441,14 @@ describe('ToolbarComponent', () => {
         activeCanvasService.isCrossHairEnabled$ = statusSubject.asObservable();
         component.ngOnInit();
         expect(crosshairTool.state).toEqual(value);
+      });
+    });
+
+    [true, false].forEach((value) => {
+      it(`should set renameDrawingTool state to ${value} when isRenameDrawingEnabled is ${value}`, () => {
+        component.isRenameDrawingEnabled = value;
+        component.ngOnChanges();
+        expect(renameDrawingTool.state).toEqual(value);
       });
     });
   });

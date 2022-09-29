@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { KeyQuantityTypeService } from './keyquantitytype.service';
 import { KeyQuantityTypeDto } from '../models/dto/keyquantitytype';
-import { CostLibraryConfig } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CrudServiceStub } from 'libs/ecui/twine-persist/src/lib/CrudService.spec';
 import { of } from 'rxjs';
 
@@ -15,7 +15,12 @@ describe(KeyQuantityTypeService.name, () => {
     datemodified: Date = undefined): KeyQuantityTypeDto => ({
     id,
     name: name || `name-${id}`,
-    lastModified: datemodified
+    lastModified: datemodified,
+    lastModifiedBy: "",
+    lastModifiedById: "",
+    created: datemodified,
+    createdBy: "",
+    createdById: "",
   });
 
   beforeEach(() => TestBed.configureTestingModule({
@@ -47,7 +52,7 @@ describe(KeyQuantityTypeService.name, () => {
     expect(results[0][0].id).toBe('1');
     expect(results[0][0].name).toBe('name-1');
     expect(results[0][1].id).toBe('2');
-    expect(results[0][1].name).toBe('code');
+    expect(results[0][1].name).toBe('name');
     expect(testRequest.request.method).toEqual('GET');
     expect(testRequest.request.url).toEqual(`${config.costLibraryURI}/keyquantitytypes/`);
   });

@@ -6,7 +6,6 @@ import { By } from '@angular/platform-browser';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ContentDataService } from '@hcworkspace/hcui/legacy/content-data';
-import { CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 import {
   initialTakeoffState,
   StateService,
@@ -23,6 +22,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
+  CanvasCommandRequest,
   CANVAS_CALLBACK_NAME,
   COMMAND,
   LinkType,
@@ -38,7 +38,7 @@ import {
   DrawingSelectComponent,
 } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/user-settings/model';
+import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -65,11 +65,11 @@ import { TakeoffComponent } from './takeoff.component';
 @Component({ template: '' })
 class FakeComponent {}
 
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
-  @Input() mepBusyPosition;
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+  @Input() mepSpinnerPosition;
 }
 
 describe('TakeoffComponent', () => {
@@ -313,7 +313,7 @@ describe('TakeoffComponent', () => {
           DrawingListItemComponent,
           DrawingScaleComponent,
           DrawingRotationComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
           FakeComponent,
           MockComponent(CanvasComponent),
           MockComponent(NotificationPanelComponent),

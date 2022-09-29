@@ -253,7 +253,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
       if (this.generateAutomaticFittings) {
         this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
       } else {
-        this.estimateTakeoffFacade.saveTakeoff([customLineItem], this.currentAnnotation);
+        this.stateService.saveTakeoff([customLineItem], this.currentAnnotation);
       }
     } else {
       this.commitWithDistinctRequests(customLineItem);
@@ -264,7 +264,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   }
 
   commitWithDistinctRequests(customLineItem: EstimateLineItem) {
-    if (this.generateAutomaticFittings) {
+    if (this.generateAutomaticFittings && this.annotationGroupId != null) {
       this.estimateTakeoffFacade.generateAutoFittingsWithLineItems(customLineItem);
     } else {
       this.shouldSaveAnnotation = true;
