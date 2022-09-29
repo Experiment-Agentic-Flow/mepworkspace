@@ -12,7 +12,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
 @Component({
   selector: 'mep-ecui-annotation-properties',
   templateUrl: './ecui-annotation-properties.component.html',
-  styleUrls: ['./ecui-annotation-properties.component.scss']
+  styleUrls: ['./ecui-annotation-properties.component.scss'],
 })
 export class EcuiAnnotationPropertiesComponent {
   @Input() isOpen: boolean;
@@ -28,8 +28,8 @@ export class EcuiAnnotationPropertiesComponent {
   @Output() annotationPropertiesCancelled = new EventEmitter();
 
   private readonly unsubscribe$ = new Subject();
-  
-  constructor(private annotationsFacade: AnnotationsFacade,  private translocoService: TranslocoService) { }
+
+  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
 
   canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
