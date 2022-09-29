@@ -12,7 +12,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
     timeout: 5000,
   },
   use: {
-    headless: false,
+    headless: true,
     baseURL: 'http://localhost:4200/',
     browserName: 'chromium',
     trace: 'off',
