@@ -18,12 +18,12 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       </div>
       <div class="right">
         <svg-icon
-          *ngIf="cell.data.base !== 'Count'"
+          *ngIf="cell.data.measureType === 'Length'"
           class="svg-icon-length"
           src="/assets/images/icon-length.svg"
         ></svg-icon>
         <svg-icon
-          *ngIf="cell.data.base === 'Count'"
+          *ngIf="cell.data.measureType === 'Count'"
           class="svg-icon-count"
           src="/assets/images/icon-count.svg"
         ></svg-icon>

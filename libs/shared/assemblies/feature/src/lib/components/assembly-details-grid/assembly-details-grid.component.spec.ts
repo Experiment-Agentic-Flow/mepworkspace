@@ -170,6 +170,7 @@ describe('AssemblyDetailsGridComponent', () => {
           price: 3,
           priceLaborUnit: 23,
           size: '1/2',
+          measureType: 'Count'
         },
       ] as AssemblyItemView[];
       assembliesFacadeStub.assemblyItems$ = of([
@@ -183,6 +184,7 @@ describe('AssemblyDetailsGridComponent', () => {
           labor: 1,
           price: 3,
           priceLaborUnit: 23,
+          measureType: 'Count'
         } as TopazItem,
       ]);
 
