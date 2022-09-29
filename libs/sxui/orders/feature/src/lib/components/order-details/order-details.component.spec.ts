@@ -19,44 +19,42 @@ describe('OrderDetailsComponent', () => {
   let fixture: ComponentFixture<OrderDetailsComponent>;
   let orderBehaviorSubject$: Subject<OrderViewModel>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
-        isTranslationLoaded$: of(true),
-      });
+  beforeEach(waitForAsync(() => {
+    const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
+      isTranslationLoaded$: of(true),
+    });
 
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        order$: EMPTY,
-      });
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      order$: EMPTY,
+    });
 
-      TestBed.configureTestingModule({
-        declarations: [OrderDetailsComponent],
-        imports: [
-          FormsModule,
-          TranslocoTestingModule,
-          ReactiveFormsModule,
-          MockModule(FlexLayoutModule),
-          MockModule(NgSelectModule),
-          MockModule(DxCheckBoxModule),
-          MockModule(DxDateBoxModule),
-          MockModule(SharedContactsUiModule),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
-          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        ],
-      }).compileComponents();
+    TestBed.configureTestingModule({
+      declarations: [OrderDetailsComponent],
+      imports: [
+        FormsModule,
+        TranslocoTestingModule,
+        ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
+        MockModule(FlexLayoutModule),
+        MockModule(NgSelectModule),
+        MockModule(DxCheckBoxModule),
+        MockModule(DxDateBoxModule),
+        MockModule(SharedContactsUiModule),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+      ],
+    }).compileComponents();
 
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      orderBehaviorSubject$ = new Subject<OrderViewModel>();
-      ordersFacade.order$ = orderBehaviorSubject$.asObservable();
-      fixture = TestBed.createComponent(OrderDetailsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      orderBehaviorSubject$.next({} as any);
-    })
-  );
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    orderBehaviorSubject$ = new Subject<OrderViewModel>();
+    ordersFacade.order$ = orderBehaviorSubject$.asObservable();
+    fixture = TestBed.createComponent(OrderDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    orderBehaviorSubject$.next({} as any);
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -770,39 +768,37 @@ describe('OrderDetailsComponent', () => {
         });
 
         describe('Non-Draft Order >', () => {
-          [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach(
-            (testOrderStatus) => {
-              it('should publish a validation passed if required fields are populated', () => {
-                component.order.status = testOrderStatus;
-                fixture.detectChanges();
+          [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach((testOrderStatus) => {
+            it('should publish a validation passed if required fields are populated', () => {
+              component.order.status = testOrderStatus;
+              fixture.detectChanges();
 
-                const emits = [];
-                component.validationChanged.subscribe((isValid) => emits.push(isValid));
+              const emits = [];
+              component.validationChanged.subscribe((isValid) => emits.push(isValid));
 
-                // Act
-                component.orderForm.patchValue({
-                  shippingAddress: 'address',
-                  contactEmails: ['email'],
-                  requiredByDate: new Date(),
-                });
-
-                // Assert
-                expect(emits.pop()).toEqual({ isFormValid: true });
+              // Act
+              component.orderForm.patchValue({
+                shippingAddress: 'address',
+                contactEmails: ['email'],
+                requiredByDate: new Date(),
               });
 
-              it('should publish a validation failure if required fields are empty', () => {
-                component.order.status = testOrderStatus;
-                fixture.detectChanges();
+              // Assert
+              expect(emits.pop()).toEqual({ isFormValid: true });
+            });
 
-                const emits = [];
-                component.validationChanged.subscribe((isValid) => emits.push(isValid));
-                component.submit();
+            it('should publish a validation failure if required fields are empty', () => {
+              component.order.status = testOrderStatus;
+              fixture.detectChanges();
 
-                // Assert
-                expect(emits.pop()).toEqual({ isFormValid: false });
-              });
-            }
-          );
+              const emits = [];
+              component.validationChanged.subscribe((isValid) => emits.push(isValid));
+              component.submit();
+
+              // Assert
+              expect(emits.pop()).toEqual({ isFormValid: false });
+            });
+          });
         });
       });
     });
