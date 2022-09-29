@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import groupBy from 'lodash/groupBy';
 import pull from 'lodash/pull';
@@ -11,7 +11,6 @@ import Connection, { ObjectConnection, ObjectConnectionIds } from './connection'
 import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
-
 
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -24,7 +23,7 @@ export class AnnotationDeleteProcessor {
     private connection: Connection,
     private dataSerializer: DataSerializer,
     private utilities: Utilities
-  ) { }
+  ) {}
 
   deleteActiveObjects(removeGroup = false) {
     const objects = ActiveCanvas.canvas.getActiveObjects();
@@ -73,7 +72,7 @@ export class AnnotationDeleteProcessor {
         removeGroup = connectedObjects.every((x) => x.type !== 'circle' || group.includes(x));
       }
 
-      if (group[0].groupType === GROUP_TYPE.linkedView){
+      if (group[0].groupType === GROUP_TYPE.linkedView) {
         return this.deleteLinkedView(group);
       }
 
@@ -104,22 +103,26 @@ export class AnnotationDeleteProcessor {
 
     ActiveCanvas.canvas.requestRenderAll();
 
-    if (objects[0].groupType === GROUP_TYPE.linkedView){
+    if (objects[0].groupType === GROUP_TYPE.linkedView) {
       return true;
     }
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
     let takeoffIdsToDelete = [];
-    objects.forEach(object => takeoffIdsToDelete.push(object.takeoffId));
+    objects.forEach((object) => takeoffIdsToDelete.push(object.takeoffId));
 
     if (updatedGroup.length > 0) {
-      this.dataSerializer.saveObjects(updatedGroup, {
-        isNew: false,
-        unCount: false,
-        notify: true,
-        context: null,
-        recalcOrdinal: true,
-      }, takeoffIdsToDelete);
+      this.dataSerializer.saveObjects(
+        updatedGroup,
+        {
+          isNew: false,
+          unCount: false,
+          notify: true,
+          context: null,
+          recalcOrdinal: true,
+        },
+        takeoffIdsToDelete
+      );
     } else {
       if (objects[0]?.takeoffId) {
         this.annotationReverter.revert();
@@ -163,8 +166,10 @@ export class AnnotationDeleteProcessor {
         ObjectUtils.destroy(obj);
       });
     } else {
-       if ((connectedObjects[0].multiPageId && connectedObjects.length <= 3)
-         || (object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING')) {
+      if (
+        (connectedObjects[0].multiPageId && connectedObjects.length <= 3) ||
+        (object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING')
+      ) {
         CallbackInvoker.invokeDeletePrevented({
           object,
           reason: 'cannotDeleteMultiDrawingLink',
@@ -174,10 +179,10 @@ export class AnnotationDeleteProcessor {
 
       if (
         object.takeoffId &&
-       (( connectedObjects.length <= 1 &&
-        (connectedObjects[0].groupType === GROUP_TYPE.pointGroup ||
-          connectedObjects[0].groupType === GROUP_TYPE.searchResults)) ||  ( connectedObjects.length <= 3 &&
-            connectedObjects[0].groupType === GROUP_TYPE.connectedLine ))
+        ((connectedObjects.length <= 1 &&
+          (connectedObjects[0].groupType === GROUP_TYPE.pointGroup ||
+            connectedObjects[0].groupType === GROUP_TYPE.searchResults)) ||
+          (connectedObjects.length <= 3 && connectedObjects[0].groupType === GROUP_TYPE.connectedLine))
       ) {
         CallbackInvoker.invokeDeletePrevented({
           object,
@@ -226,36 +231,36 @@ export class AnnotationDeleteProcessor {
 
   /**
    * deletes the current selected link view and its partner.
-   * The partner has a different groupId to its parent so 
-   * @param selectedObject 
+   * The partner has a different groupId to its parent so
+   * @param selectedObject
    */
-  deleteLinkedView(selectedGroup){
-
-    if (selectedGroup[0].drawingId ===  selectedGroup[0].linkedView?.linkedViewPartnerDrawingId){
+  deleteLinkedView(selectedGroup) {
+    if (selectedGroup[0].drawingId === selectedGroup[0].linkedView?.linkedViewPartnerDrawingId) {
       const partnerGroup = Selector.getObjectGroup(selectedGroup[0].linkedView.linkedViewPartnerGroupId);
 
-      if (partnerGroup){
+      if (partnerGroup) {
         ObjectUtils.destroy(partnerGroup);
       }
     }
 
     ObjectUtils.destroy(selectedGroup);
     const saveObjects = [
-      { annotationGroup: { id: selectedGroup[0].groupId, annotations:[] }, crudOperation: 'delete' },
-      { annotationGroup: { id: selectedGroup[0].linkedView.linkedViewPartnerGroupId,  annotations:[] }, crudOperation: 'delete' },
+      { annotationGroup: { id: selectedGroup[0].groupId, annotations: [] }, crudOperation: 'delete' },
+      {
+        annotationGroup: { id: selectedGroup[0].linkedView.linkedViewPartnerGroupId, annotations: [] },
+        crudOperation: 'delete',
+      },
     ];
 
     CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
       type: 'data',
       action: 'saveGroups',
-      data: { objects: saveObjects, options: {actionType: ActionType.linkedViewDelete}},
+      data: { objects: saveObjects, options: { actionType: ActionType.linkedViewDelete } },
     });
 
     return true;
-    
   }
-
 
   /**
    * @returns a point that would be disconnected (no attached counted line) if the given

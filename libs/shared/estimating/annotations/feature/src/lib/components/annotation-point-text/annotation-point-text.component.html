@@ -1,0 +1,16 @@
+<form id="updatePointTextform" [formGroup]="updatePointTextform">
+  <div class="form-group" *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
+    <label for="updatePointTextInput" class="theme-input-label">
+      {{ t('pointText') }}
+    </label>
+    <input
+      #updatePointTextInput
+      type="text"
+      id="updatePointTextInput"
+      class="theme-input"
+      name="pointText"
+      formControlName="pointText"
+      [placeholder]="t('pointTextPlaceholder')"
+    />
+  </div>
+</form>

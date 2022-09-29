@@ -1,5 +1,4 @@
-
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -64,7 +63,7 @@ export default class LinkedViewTool extends AnnotationTool {
 
     ActiveCanvas.canvas.add(linkedView);
     this.currentLinkAnnotations.push(linkedView);
-    
+
     CallbackInvoker.invoke({
       name: CANVAS_CALLBACK_NAME.linkedViewPointPlaced,
       type: 'notify',

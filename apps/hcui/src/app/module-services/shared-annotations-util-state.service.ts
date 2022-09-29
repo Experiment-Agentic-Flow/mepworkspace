@@ -1,5 +1,5 @@
 ﻿import { Injectable } from '@angular/core';
-import { StateService } from '@hcworkspace/shared/annotations/util';
+import { StateService } from '@hcworkspace/shared/estimating/annotations/util';
 import { SymbolPointRenderer } from '@hcworkspace/shared/canvas-framework/util';
 
 @Injectable({ providedIn: 'root' })
