@@ -23,6 +23,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byAddFolderButton = By.Id("_modalSubmit");
     private By _byAddItemListButton = By.Id("_modalSubmit");
     private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-1\"]");
+    //private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-image-container\"]");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
     private By _bySpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byYesDeleteButton = By.CssSelector("[aria-label='Delete']");
