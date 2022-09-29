@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
-import { Assembly } from '@hcworkspace/shared/assemblies/model';
-import { IAssetManager, Item, TopazItem } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
+import { Assembly, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { Subject, from, Observable, of } from 'rxjs';
 
 import { AssetManagerConfig } from '../config/assetmanager-config.service';
@@ -35,8 +35,20 @@ export class AssetManagerService {
     });
   }
 
-  addItem(topazItem: TopazItem, metadata?: Map<string, string> | undefined): Observable<boolean> {
-    this.assetManager.addItem(topazItem, metadata);
+  addItem(topazItem: TopazItem, accessToken: string): Observable<boolean> {
+    const assemblyItemData: AssemblyItemData = {
+      sourceId: topazItem.id,
+      description: topazItem.itemDescription,
+      size: topazItem.size,
+      base: 'Count',
+      measureType: topazItem.measureType,
+      quantity: 1,
+    };
+    if (assemblyItemData.measureType === 'Count') {
+      this.assetManager.createCountTypeItem(assemblyItemData, accessToken);
+    } else {
+      this.assetManager.createLengthTypeItem(assemblyItemData, accessToken);
+    }
     return of(true);
   }
 
