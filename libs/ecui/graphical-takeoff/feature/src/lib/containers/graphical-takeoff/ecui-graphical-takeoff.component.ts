@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
@@ -15,7 +15,7 @@ import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
   templateUrl: './ecui-graphical-takeoff.component.html',
   styleUrls: ['./ecui-graphical-takeoff.component.scss'],
 })
-export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterViewInit {
+export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject();
   isSpinnerVisible: boolean;
   @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
@@ -41,8 +41,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterVi
       });
     });
   }
-
-  ngAfterViewInit(): void {}
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
