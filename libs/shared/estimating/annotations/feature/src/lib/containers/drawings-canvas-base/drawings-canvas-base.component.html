@@ -210,7 +210,7 @@
     id="canvas"
     [isDisabled]="isCanvasDisabled$ | async"
     [activeDrawing]="activeDrawing$ | async"
-    [userSettings]="getDefaultUserSettings(this.userId)"
+    [userSettings]="this.defaultUserSettings"
     [canvasCommand]="activeCommand"
     [runValid]="true"
     [activeAnnotations]="activeAnnotations"
