@@ -56,7 +56,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   sendOrder$ = new Subject<void>();
 
   constructor(
-    private activatedRoute: ActivatedRoute,
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
     private stateService: StateService,
@@ -159,7 +158,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         if (canDeactivate) {
           this.hasUnsavedChanges$.next(false);
           this.ordersFacade.orderSelected(orderId);
-          this.router.navigate([`orders/${orderId}`]);
         }
       });
   }
@@ -316,7 +314,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'));
       if (!!nextSelectionOrderId) {
         this.ordersFacade.orderSelected(nextSelectionOrderId);
-        this.router.navigate([`/orders/${nextSelectionOrderId}`]);
       } else {
         this.performReturnToBom();
       }

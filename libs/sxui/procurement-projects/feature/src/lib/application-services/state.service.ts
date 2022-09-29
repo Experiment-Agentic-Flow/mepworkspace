@@ -7,7 +7,6 @@ import { CreateOrdersRequest } from '@hcworkspace/sxui/orders/model';
 export abstract class StateService {
   abstract applicationName: string;
 
-  abstract orderIds$: Observable<string[]>;
   abstract license$: Observable<any>;
   abstract userId$: Observable<string>;
   abstract sessionToken$: Observable<SessionToken>;

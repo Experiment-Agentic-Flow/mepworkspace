@@ -52,7 +52,6 @@ describe('BomGridComponent', () => {
         sessionToken$: EMPTY,
         userId$: EMPTY,
         isDigitalOrdersEnabled$: of(false),
-        orderIds$: EMPTY,
         createOrders: () => {},
         publishItemsForDistributorPricing: () => {},
       });
@@ -1027,7 +1026,6 @@ describe('BomGridComponent', () => {
       expect(spinnerDirective.mepSpinner).toBeTruthy();
     });
 
-    // modify here. Add more validation
     it('should emit an event when create orders got success', () => {
       spyOn(fixture.componentInstance.createOrdersSuccess, 'emit');
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
