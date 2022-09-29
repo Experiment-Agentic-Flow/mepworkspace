@@ -4,6 +4,7 @@ import { StateService } from '../application-services/state.service';
 import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { IsometricScalesService } from '@hcworkspace/shared/drawings/data-access';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -31,6 +32,7 @@ export class ScalesService {
 
         const orphanedOldScale = oldScales.find((x) => x.id === drawing?.scaleId);
         const metricOrIsoScale = [];
+
         if (isometricScale && drawing?.scale?.scaleType !== ScaleType.NoScale) {
           if (isMetric) {
             metricOrIsoScale.push(this.isometricScaleService.getIsoMetricScale());
@@ -38,6 +40,7 @@ export class ScalesService {
             metricOrIsoScale.push(this.isometricScaleService.getIsoScale());
           }
         }
+
         if (!isNewScaleSet && drawing?.scaleId && orphanedOldScale) {
           // If scale not set with the new method and the drawing has a scale id which is not present in the 'new scales list' then
           // extract the orphaned scale from oldScales and append it to the list.
