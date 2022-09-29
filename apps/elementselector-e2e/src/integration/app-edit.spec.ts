@@ -123,4 +123,8 @@ test.describe('Element Selector edit tests', () => {
 
     expect(error).toBeDefined();
   });
+  
+  test.afterEach(async () => {
+    await pageObject.close();
+  });
 });

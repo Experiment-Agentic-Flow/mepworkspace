@@ -20,9 +20,8 @@ import {
   RoundShape,
   SelectableProperties,
 } from '..';
-import { ContentService, Property } from '@hcworkspace/teklamep/shared/content-service';
-import { BehaviorSubject, of } from 'rxjs';
-import { Dimension } from 'libs/teklamep/shared/content-service/src/lib/dimension';
+import { ContentService, Property, Dimension } from '@hcworkspace/teklamep/shared/content-service';
+import { of } from 'rxjs';
 
 describe('UtilsService', () => {
   let utilService: UtilsService;
