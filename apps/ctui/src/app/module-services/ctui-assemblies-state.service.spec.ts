@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { of } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { CtuiAssembliesStateService } from './ctui-assemblies-state.service';

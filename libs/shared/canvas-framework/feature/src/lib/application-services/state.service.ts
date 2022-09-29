@@ -1,6 +1,6 @@
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
-import { CanvasSettings, KeyboardShortcuts, PolarSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, KeyboardShortcuts, PolarSettings } from '@hcworkspace/shared/estimating/user-settings/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -43,7 +43,6 @@ export abstract class StateService {
   abstract enableAddersElevation$: Observable<boolean>;
 
   abstract enableMultiPageRuns$: Observable<boolean>;
-  abstract enableInsertPoint$: Observable<boolean>;
 
   abstract canvasSettings$: Observable<CanvasSettings>;
 

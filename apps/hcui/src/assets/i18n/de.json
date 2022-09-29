@@ -214,7 +214,8 @@
       "showOnlyRowsWithThisNotification": "Nur Zeilen mit dieser Benachrichtigung anzeigen",
       "itemsFilteredOn": "Artikel gefiltert nach",
       "clear": "Löschen",
-      "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung"
+      "supplierPriceTooltip": "Nettopreis festgelegt durch Lieferantenpreisgestaltung",
+      "summaryNetPriceTooltip": "Nettopreis festgelegt durch Benutzer"
     },
     "sendQuote": {
       "quoteNameRequired": "Angebotsname ist erforderlich",
@@ -959,25 +960,6 @@
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen",
-    "favorites": {
-      "library": "Bibliothek",
-      "assemblies": "Baugruppe",
-      "addItemsToList": "Artikel zur Liste hinzufügen",
-      "addItemsButton": "Artikel hinzufügen",
-      "addToListButton": "Zur Liste hinzufügen",
-      "createList": "Liste erstellen",
-      "editList": "Liste bearbeiten",
-      "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
-      "seed": {
-        "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
-        "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
-        "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
-      },
-      "languages": {
-        "languageGermanSwitzerland": "Deutsch (Schweiz)",
-        "languageFrenchSwitzerland": "Französisch (Schweiz)"
-      }
-    },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
       "message": "Wollen Sie {{folderName}} wirklich löschen? Alle Unterverzeichnisse und Artikellisten innerhalb dieses Verzeichnisses werden aus „Meine Kataloge“ gelöscht und alle eigenen Artikel darin können bei künftigen Offerten nicht verwendet werden.",
@@ -995,22 +977,6 @@
     "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen.",
     "noFavoritesMessage": "Hier gibt es keine Listen! Tippen Sie auf „Liste erstellen“, um Ihre erste Favoritenliste hinzuzufügen.",
     "noFavoriteItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel hinzufügen“, um Ihr erstes Artikel in diese Liste einzutragen."
-  },
-  "itemList": {
-    "description": "Artikelbeschreibung",
-    "material": "Material",
-    "itemType": "Artikeltyp",
-    "sizeString": "Abmessung",
-    "manufacturer": "Hersteller",
-    "price": "Preis",
-    "labor": "Arbeit",
-    "pricePer": "Preis / Arbeitseinheit",
-    "quantityIs": "Menge ist",
-    "catalogNumber": "Katalognummer",
-    "itemSource": "Quelle",
-    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen.",
-    "priceUnit": "Preis Einheit",
-    "laborUnit": "Arbeit Einheit"
   },
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
@@ -1045,6 +1011,7 @@
     "calibratedScaleName": "Kalibriert",
     "stickyNoteText": "Ihr Hinweis eingeben",
     "drawingCompare": "Zeichnung vergleichen",
+    "renameDrawing":"Zeichnung umbenennen",
     "selection": {
       "onlyPoints": "Es können nur Punkte ausgewählt werden",
       "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"
@@ -1110,7 +1077,7 @@
     "lastNameRequired": "Nachname muss angegeben werden",
     "emailIsInvalid": "E-Mail ist ungültig",
     "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse",
-    "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu",
+    "emailAddressRequired": "Bitte fügen Sie zuerst einen Kontakt hinzu",
     "sidePanelButton": "Kontakt erstellen",
     "contactsPanel": {
       "titleForCreate": "Kontakt erstellen",

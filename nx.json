@@ -10,7 +10,8 @@
     "default": {
       "options": {
         "cacheableOperations": ["build", "lint", "test"],
-        "cacheDirectory": "tmp/nx"
+        "cacheDirectory": "tmp/nx",
+        "parallel": 1
       }
     },
     "cicd": {
@@ -32,6 +33,7 @@
       "styleext": "scss"
     },
     "@nrwl/angular:application": {
+      "style": "scss",
       "linter": "none",
       "unitTestRunner": "karma",
       "e2eTestRunner": "protractor"
@@ -40,7 +42,9 @@
       "linter": "none",
       "unitTestRunner": "karma"
     },
-    "@nrwl/angular:component": {}
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
   },
   "targetDependencies": {
     "build": [

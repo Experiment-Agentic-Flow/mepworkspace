@@ -20,7 +20,8 @@
       "createAssemblyButton": "Create Assembly",
       "permanentlyDeleteAssembly": "Confirm you want to delete this assembly",
       "disabledSaveButtonTooltip": "Assembly name and at least one item are required in the assembly",
-      "saveButton":"Save"
+      "saveButton":"Save",
+      "closeButton":"Close"
     },
     "assemblyDetailsGrid": {
       "itemDescription": "Item Description",

@@ -36,6 +36,7 @@ export class IconButtonComponent extends BaseButton implements OnInit{
   @Input() fontColor: string;
   @Input() fontIcon = false;
   @Input() squareBackground = false;
+  @Input() pressedSquare = false;
 
   hovering = false;
   focusing = false;
@@ -102,10 +103,22 @@ export class IconButtonComponent extends BaseButton implements OnInit{
   buttonClicked() {
     if (!this.disabled) {
       this.pressed = !this.pressed;
-      
+      if (!this.pressedSquare) {
       this.hovering = !this.hovering;
-      if (this.hovering) {
-        this.pressedCircle = !this.pressedCircle;
+        if (this.hovering) {
+           this.pressedCircle = !this.pressedCircle;
+        }
+        else if (this.pressedCircle) {
+          this.focusing = !this.focusing;
+          this.pressedSquare = !this.pressedSquare;
+        }
+      }
+      else {
+        this.hovering = !this.hovering
+        if (!this.focusing) {
+          this.focusing = !this.focusing;
+        }
+        this.focusing = !this.focusing;
       }
       super.buttonClicked();
     }

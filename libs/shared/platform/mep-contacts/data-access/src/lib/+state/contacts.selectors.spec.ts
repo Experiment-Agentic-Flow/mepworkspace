@@ -1,5 +1,5 @@
 import { contactsQuery } from './contacts.selectors';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 
 describe('Contacts Selectors', () => {
   let storeState: any = null;

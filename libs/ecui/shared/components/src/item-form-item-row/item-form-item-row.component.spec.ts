@@ -14,15 +14,16 @@ import { ItemFormItemRowComponent } from './item-form-item-row.component';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   ItemRow,
+  ItemRowCollections,
   ItemUpdate
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 
-import { Wbs, WbsHierarchy, WbsType } from '@hcworkspace/ecui/work-breakdown-structures/data-access';
+import { Wbs, WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import {
   CostLibraryConfig
-} from '@hcworkspace/ecui/cost-library/data-access';
+} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   MockCostLibraryItemService,
   CostLibraryItemService,
@@ -35,12 +36,13 @@ import {
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Observable, of, throwError } from 'rxjs';
-import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from '@hcworkspace/ecui/estimates/feature';
-import { WbsItem } from '@hcworkspace/ecui/estimates/feature';
+import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
+import { WbsItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { DataEntryMode, DataType, FieldPath, TextInputRules } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { TextInputLogic, TextInputLogicMode, UiCommonModule, TrackableChangeUpdate, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';
+import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
 
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
@@ -93,17 +95,13 @@ describe(ItemFormItemRowComponent.name, () => {
     const costCenters = [];
     const formulas = [];
     const units = [];
+    const keyQuantityTypes = [];
 
-    const collections: {
-      wbsTypes: WbsType[];
-      costCenters: CostCenter[];
-      systemCostTypes: CostType[];
-      formulas: Formula[];
-      units: UnitWithCode[];
-    } = {
+    const collections: ItemRowCollections = {
       wbsTypes: wbsTypes,
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
+      keyQuantityTypes: keyQuantityTypes,
       formulas: formulas,
       units: units
     };
@@ -589,6 +587,7 @@ describe(ItemFormItemRowComponent.name, () => {
     component['valueChanged']('1', ItemFieldNames.wbsTypes, DataType.Array, ['Minor', 'JobCostPhase']);
     component['valueChanged']('1', FieldPath.nameof<Item>("takeoffUnit"), DataType.String, 'sqft');
     component['valueChanged']('1', FieldPath.nameof<Item>("formulaId"), DataType.String, '123');
+    component['valueChanged']('1', FieldPath.nameof<Item>("keyQuantityType"), DataType.String, 'abc');
 
     const formula = new Formula();
     formula.id = '1';
@@ -600,12 +599,18 @@ describe(ItemFormItemRowComponent.name, () => {
     component.item.code = undefined;
     component['valueChanged']('1', FieldPath.nameof<Item>("code"), DataType.String, 'abc');
 
+    const keyQuantityType = new KeyQuantityType();
+    keyQuantityType.id = 'a';
+    keyQuantityType.name = 'abc';
+    component.itemRow.collections.keyQuantityTypes = [keyQuantityType];
+
     // Use right type, but not object, or type info wil be lost!
     const item = new Item();
     component.itemRow.item = item;
     item.id = '1';
     item.code = 'abc',
     item.formulaId = '123',
+    item.keyQuantityType = 'abc',
     item.description = 'Hello there',
     item.takeoffUnit = 'each',
     item.memo = 'memo',

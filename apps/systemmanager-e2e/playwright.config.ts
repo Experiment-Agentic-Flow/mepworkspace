@@ -12,7 +12,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
     timeout: 5000,
   },
   use: {
-    headless: false,
+    headless: true,
     baseURL: 'http://localhost:4200/',
     browserName: 'chromium',
     trace: 'off',
@@ -48,7 +48,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
       },
     },
     {
-      name: 'prod',
+      name: 'production',
       use: {
         username: 'taftester2+MEP2@trimbleautomation.com',
         password: '1gx6XBKD1j4AMXIce9r7ULaEqNaDyIP0',

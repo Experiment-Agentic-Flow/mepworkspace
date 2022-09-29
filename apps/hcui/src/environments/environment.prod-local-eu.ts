@@ -5,6 +5,7 @@ import { environment as prodEuEnvironment } from './environment.prod-eu';
 
 export const environment: IEnvironment = {
   ...prodEuEnvironment,
+  applicationHome: 'projects',
   applicationId: 'mep',
   production: true,
   type: 'prod',
@@ -50,10 +51,8 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     areaTool: false,
-    filters: false,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: false,

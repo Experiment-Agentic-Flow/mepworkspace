@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { Validators } from '@angular/forms';
+import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
 import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
 import { MockFiltersService } from 'apps/analytics-portal/src/testing/mocks/mock-filters.service';
@@ -17,6 +17,9 @@ import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { CustomerRole } from '../../models/customer-role';
 import { CompanyRole } from '../../models/company-role';
+import { AlertViewModel } from '../../models/alert-view-model';
+import { BsDatepickerInputDirective } from 'ngx-bootstrap/datepicker';
+import { MockDirective } from 'ng-mocks';
 
 describe('AlertSetupComponent', () => {
   let component: AlertSetupComponent;
@@ -24,13 +27,14 @@ describe('AlertSetupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AlertSetupComponent ],
+      declarations: [ AlertSetupComponent, MockDirective(BsDatepickerInputDirective) ],
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: FiltersService, useClass: MockFiltersService},
         { provide: ErrorService, useClass: MockErrorService},
         { provide: AlertsService, useClass: MockAlertsService}
-      ]
+      ],
+      imports: [ReactiveFormsModule]
     })
     .compileComponents();
   });
@@ -39,6 +43,7 @@ describe('AlertSetupComponent', () => {
     fixture = TestBed.createComponent(AlertSetupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    component.alert = new AlertViewModel();
   });
 
   it('should create', () => {
@@ -190,6 +195,15 @@ describe('AlertSetupComponent', () => {
     expect(createSpy).toHaveBeenCalled();
   });
 
+  it('should call edit on submit if editing', () => {
+    component.alert.name = 'Alert Name';
+    const editSpy = spyOn(component.alertsService, 'editAlert').and.returnValue(of(''));
+    component.submit();
+
+
+    expect(editSpy).toHaveBeenCalled();
+  });
+
   it('should call create on submit when the trigger is daily', () => {
     component.alertForm.get('triggerSelection').patchValue('Daily');
     const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
@@ -226,6 +240,16 @@ describe('AlertSetupComponent', () => {
     expect(errorSpy).toHaveBeenCalled();
   });
 
+  it('should call navigateToErrorPage if editAlert returns an error', () => {
+    component.alert.name = 'Alert Name';
+    const editSpy = spyOn(component.alertsService, 'editAlert').and.returnValue(throwError('error'));
+    const errorSpy = spyOn(component.errorService, 'navigateToErrorPage');
+
+    component.submit();
+
+    expect(errorSpy).toHaveBeenCalled();
+  });
+
   it('should return true from adSelection when the monitor is adClick', () => {
     component.alertForm.value.monitorSelection = 'AdClick';
     expect(component.adSelection).toEqual(true);
@@ -249,6 +273,41 @@ describe('AlertSetupComponent', () => {
   it('should not return text for filterInfoText when the filter is not ads', () => {
     component.alertForm.value.monitorSelection = 'ItemSearches';
     expect(component.filterInfoText).toBeNull();
+  });
+
+  it('should sort commodities to catalogs if an existing search alert is being edited', () => {
+    component.alert.commodities = [
+      {
+        name: 'commodity1',
+        catalogKeys: [
+          'key1',
+          'key2'
+        ]
+      },
+      {
+        name: 'commodity2',
+        catalogKeys: [
+          'key3',
+          'key4'
+        ]
+      }
+    ];
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
+    const sortSpy = spyOn(component, 'commoditiesToCatalogs');
+    component.proceedToNextStep(2);
+    expect(sortSpy).toHaveBeenCalled();
+  });
+
+  it('should select all catalogs if an existing search alert with all commodities selected is being edited', () => {
+    component.alert.commodities = [];
+    component.alertForm.patchValue({
+      monitorSelection: 'ItemSearches'
+    });
+    const sortSpy = spyOn(component, 'selectAllCatalogs').and.callThrough();
+    component.proceedToNextStep(2);
+    expect(sortSpy).toHaveBeenCalled();
   });
 
   it('should return all the catalog numbers for the commodiities in a preexisting alert', () => {
@@ -441,6 +500,7 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should return false from disableFilterSelection if ads are selected', () => {
+    component.alertForm.value.catalogNumbers = [];
     component.alertForm.value.selectedAds = [1, 2, 3];
 
     expect(component.disableFilterSelection()).toEqual(false);
@@ -564,11 +624,11 @@ describe('AlertSetupComponent', () => {
     }
     component.initialBuffer =  10;
     component.fetchMore = 2;
-    component.catalogNumberBuffer = component.catalogNumberSelect.splice(0, 10);
+    component.catalogNumberBuffer = component.catalogNumberSelect.slice(0, 11);
 
-    component.onScroll({end: 9});
+    component.onScroll({end: 10});
 
-    expect(component.catalogNumberBuffer.length).toEqual(29);
+    expect(component.catalogNumberBuffer.length).toEqual(30);
   });
 
   it('should not add more values to catalogNumberBuffer onScroll if end is not nearing fetchMore', () => {

@@ -1,7 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { BsModalService, ModalModule } from 'ngx-bootstrap/modal';
+import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
+import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
+import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { ModalModule } from 'ngx-bootstrap/modal';
 import { IdentityService } from '../../../../src/app/services/identity.service';
 import { StateService } from '../../../../src/app/services/state.service';
+import { ModalService } from '../../services/modal.service';
 import { RefreshTokenComponent } from './refresh-token.component';
 
 describe('RefreshTokenComponent', () => {
@@ -21,9 +25,10 @@ describe('RefreshTokenComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RefreshTokenComponent],
-      providers: [BsModalService,
-        { provide: StateService, useValue: mockStateService },
-        { provide: IdentityService, useValue: mockIdentityService }
+      providers: [
+        { provide: StateService, useClass: MockStateService },
+        { provide: IdentityService, useClass: MockIdentityService },
+        { provide: ModalService, useClass: MockModalService }
       ],
       imports: [ModalModule.forRoot()]
     })
@@ -69,6 +74,7 @@ describe('RefreshTokenComponent', () => {
   });
 
   it('should call identityService.logout when calling handleInterval when timer <= 0', () => {
+    spyOn(component.identityService, 'logout');
     component.time = 500;
     component.handleInterval();
     expect(component.identityService.logout).toHaveBeenCalled();

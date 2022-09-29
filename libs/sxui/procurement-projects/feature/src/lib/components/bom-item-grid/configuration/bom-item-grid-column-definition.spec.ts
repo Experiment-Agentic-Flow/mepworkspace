@@ -3,6 +3,7 @@ import { createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
+import { OrderNotificationCellTemplateComponent } from '../templates/order-notification-cell-template.component';
 import { BomGridColumnDefinition } from './bom-item-grid-column-definition';
 
 describe('BomGridColumnDefinition', () => {
@@ -134,8 +135,12 @@ describe('BomGridColumnDefinition', () => {
       {
         propertyName: 'order',
         expected: {
-          dataField: 'order',
+          dataField: 'orders',
           name: 'order',
+          customCellTemplate: {
+            templateName: 'orderNotificationCellTemplate',
+            component: OrderNotificationCellTemplateComponent,
+          }
         },
       },
     ];

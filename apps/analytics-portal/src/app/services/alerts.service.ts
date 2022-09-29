@@ -18,6 +18,10 @@ export class AlertsService {
     return this.http.post(`${environment.notificationServiceUrl}Alerts/AlertDefinitions`, alert);
   }
 
+  public editAlert(alert: AlertViewModel) {
+    return this.http.put(`${environment.notificationServiceUrl}Alerts/AlertDefinitions/${alert.alertDefinitionId}`, alert);
+  }
+
   public deleteAlert(alertId: string) {
     return this.http.delete(`${environment.notificationServiceUrl}Alerts/AlertDefinitions/${alertId}`);
   }

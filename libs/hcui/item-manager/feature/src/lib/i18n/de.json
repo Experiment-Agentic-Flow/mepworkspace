@@ -1,0 +1,37 @@
+{
+  "favorites": {
+    "library": "Bibliothek",
+    "assemblies": "Baugruppe",
+    "addItemsToList": "Artikel zur Liste hinzufügen",
+    "addItemsButton": "Artikel hinzufügen",
+    "addToListButton": "Zur Liste hinzufügen",
+    "createList": "Liste erstellen",
+    "editList": "Liste bearbeiten",
+    "duplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für die Favoritenliste ein.",
+    "seed": {
+      "editItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht bearbeitet werden",
+      "deleteItemTooltip": "Von Trimble zur Verfügung gestellte Listen können nicht gelöscht werden",
+      "disabledButton": "Von Trimble zur Verfügung gestellte Listen können nicht aktualisiert werden"
+    },
+    "languages": {
+      "languageGermanSwitzerland": "Deutsch (Schweiz)",
+      "languageFrenchSwitzerland": "Französisch (Schweiz)"
+    }
+  },
+  "itemList": {
+    "description": "Artikelbeschreibung",
+    "material": "Material",
+    "itemType": "Artikeltyp",
+    "sizeString": "Abmessung",
+    "manufacturer": "Hersteller",
+    "price": "Preis",
+    "labor": "Arbeit",
+    "pricePer": "Preis / Arbeitseinheit",
+    "quantityIs": "Menge ist",
+    "catalogNumber": "Katalognummer",
+    "itemSource": "Quelle",
+    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen.",
+    "priceUnit": "Preis Einheit",
+    "laborUnit": "Arbeit Einheit"
+  }
+}

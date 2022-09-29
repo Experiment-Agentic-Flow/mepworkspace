@@ -4,7 +4,8 @@ import { fakeAsync, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -14,6 +15,7 @@ import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 
 import { AssembliesConfig } from '../config/assemblies.config';
 import { AssembliesService } from '../services/assemblies.service';
@@ -23,17 +25,17 @@ import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 
 describe('AssembliesEffects', () => {
-  let effects: AssembliesEffects;
   let actions$: Observable<any>;
+  let stateService: StateService;
 
   const assembliesConfig: AssembliesConfig = <any>{
     connectURI: 'https://assemblies.service',
   };
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
-    sessionToken$: of({}),
+    sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
   };
   const assembliesFacadeStub = <AssembliesFacade>{
-    selectedFolder$: of({}),
+    selectedFolder$: of({ path: 'path' }),
   };
   const assetManagerServiceStub = {
     createAssembly: () => {
@@ -45,6 +47,9 @@ describe('AssembliesEffects', () => {
   };
 
   beforeEach(fakeAsync(() => {
+    stateService = MockService(StateService);
+    spyOnAllFunctions(stateService);
+
     const router: Router = {
       navigate: () => {},
     } as any;
@@ -69,10 +74,12 @@ describe('AssembliesEffects', () => {
           useFactory: () => MockService(MepAuthenticateFacade, mepAuthenticateFacadeStub),
         },
         { provide: AssembliesFacade, useFactory: () => MockService(AssembliesFacade, assembliesFacadeStub) },
+        {
+          provide: StateService,
+          useValue: stateService,
+        },
       ],
     });
-
-    effects = TestBed.inject(AssembliesEffects);
   }));
 
   it('should dispatch an action to createFolderStructureSuccess when an createFolderStructure action is triggered', () => {
@@ -304,7 +311,7 @@ describe('AssembliesEffects', () => {
       metadata.set('price', 250);
       metadata.set('labor', 12);
       metadata.set('priceLaborUnit', 10);
-      
+
       const item = { id: '123', topazId: '123topazId', metadata };
 
       const folderServiceResponse = cold('a', { a: [item] });
@@ -315,21 +322,7 @@ describe('AssembliesEffects', () => {
 
       expect(subject.loadAssemblyItems$).toBeObservable(
         hot('-a', {
-          a: AssembliesActions.loadAssemblyItemsSuccess({
-            items: [
-              {
-                itemDescription: 'Item description 1',
-                id: '123',
-                size: '1/2',
-                base: 'Cnt',
-                quantity: 5,
-                price: 250,
-                labor: 12,
-                priceLaborUnit: 10,
-                topazId: '123topazId',
-              },
-            ],
-          }),
+          a: AssembliesActions.loadAssemblyItemsSuccess(),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
@@ -393,47 +386,31 @@ describe('AssembliesEffects', () => {
     });
   });
 
-  describe('addAssemblyItem$', () => {
-    it('should dispatch an action to addAssemblyItemSuccess after added item ', () => {
+  describe('addAssemblyItemIn3D$', () => {
+    it('should dispatch an action to addAssemblyItemIn3DSuccess after added item ', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
-      const folderServiceResponse = cold('a', {
-        a: {
-          itemDescription: 'Item description 1',
-          size: '1/2',
-          id: '122',
-          base: 'Cnt',
-          quantity: 5,
-          price: 250,
-          labor: 12,
-          priceLaborUnit: 10,
-          topazId: '122topazId',
-        },
-      });
-      const serviceSpy = spyOn(serviceStub, 'addItem').and.returnValue(folderServiceResponse);
-      const item: AssemblyItem = {
+      const serviceSpy = spyOn(serviceStub, 'addItem').and.returnValue(of(true));
+      const item: TopazItem = {
         itemDescription: 'Item description 1',
         size: '1/2',
         id: '122',
-        base: 'Cnt',
-        quantity: 5,
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
-        topazId: '122topazId',
       };
 
       actions$ = hot('-a', {
-        a: AssembliesActions.addAssemblyItem({ item }),
+        a: AssembliesActions.addAssemblyItemIn3D({ item }),
       });
 
-      expect(subject.addAssemblyItem$).toBeObservable(
-        hot('-a', { a: AssembliesActions.addAssemblyItemSuccess({ item }) })
+      expect(subject.addAssemblyItemIn3D$).toBeObservable(
+        hot('-a', { a: AssembliesActions.addAssemblyItemIn3DSuccess() })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should dispatch an action to addAssemblyItemFailure on error from server', () => {
+    it('should dispatch an action to addAssemblyItemIn3DFailure on error from server', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
       const errorResponse = new HttpErrorResponse({
@@ -444,48 +421,46 @@ describe('AssembliesEffects', () => {
 
       const folderServiceResponse = cold('#', null, errorResponse);
       const serviceSpy = spyOn(serviceStub, 'addItem').and.returnValue(folderServiceResponse);
-      const item: AssemblyItem = {
+      const item: TopazItem = {
         itemDescription: 'Item description 1',
         size: '1/2',
         id: '122',
-        base: 'Cnt',
-        quantity: 5,
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
-        topazId: '122topazId',
       };
       actions$ = hot('-a', {
-        a: AssembliesActions.addAssemblyItem({ item }),
+        a: AssembliesActions.addAssemblyItemIn3D({ item }),
       });
 
-      expect(subject.addAssemblyItem$).toBeObservable(
-        hot('-a', { a: AssembliesActions.addAssemblyItemFailure({ error: errorResponse }) })
+      expect(subject.addAssemblyItemIn3D$).toBeObservable(
+        hot('-a', { a: AssembliesActions.addAssemblyItemIn3DFailure({ error: errorResponse }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
   });
 
   describe('save', () => {
-    it('should call saveAssembly in assetManagerService and dispatch saveAssemblySuccess action assembly was saved', fakeAsync(() => {
+    it('should call saveAssembly in assetManagerService and dispatch saveAssemblySuccess action assembly was saved', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
-      const serviceSpy = spyOn(serviceStub, 'saveAssembly').and.returnValue(of(true));
+      const serviceSpy = spyOn(serviceStub, 'saveAssembly').and.returnValue(of({ id: '1' } as Assembly));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'success');
 
-      actions$ = of(AssembliesActions.saveAssembly({ folderName: 'folderName' }));
+      actions$ = hot('a', { a: AssembliesActions.saveAssembly({ name: 'assemblyName' }) });
 
       const effect = TestBed.inject(AssembliesEffects);
-      const resultData = [];
-      effect.saveAssembly$.subscribe((result) => {
-        resultData.push(result);
-      });
+      const assembly = {
+        id: '1',
+      } as Assembly;
 
-      expect(resultData[0]).toEqual(AssembliesActions.saveAssemblySuccess());
+      expect(effect.saveAssembly$).toBeObservable(hot('a', { a: AssembliesActions.saveAssemblySuccess({ assembly }) }));
+
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith('assemblyName', 'path', 'sessionTokenName', 'accessToken');
       expect(createToastSpy).toHaveBeenCalledTimes(1);
-    }));
+    });
 
     it('should call saveAssembly in assetManagerService and dispatch saveAssemblyFailure action on error from server', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
@@ -495,7 +470,7 @@ describe('AssembliesEffects', () => {
 
       const error = { message: '404 error', status: 404 };
       const serviceSpy = spyOn(serviceStub, 'saveAssembly').and.returnValue(throwError(error));
-      actions$ = of(AssembliesActions.saveAssembly({ folderName: 'folderName' }));
+      actions$ = of(AssembliesActions.saveAssembly({ name: 'assemblyName' }));
 
       const effect = TestBed.inject(AssembliesEffects);
       const resultData = [];
@@ -531,9 +506,7 @@ describe('AssembliesEffects', () => {
   describe('deleteAssemblyItem', () => {
     it('should dispatch deleteAssemblyItemSuccess on success of delete item', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
-      spyOn(serviceStub, 'deleteItem').and.callFake(() => {
-        return of(true);
-      });
+      spyOn(serviceStub, 'deleteItem').and.returnValue(of(true));
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = spyOn(toastServiceStub, 'success');
 
@@ -541,26 +514,9 @@ describe('AssembliesEffects', () => {
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.deleteAssemblyItem$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.deleteAssemblyItemSuccess({ id: 'idToDelete' }) })
+        hot('-a-|', { a: AssembliesActions.deleteAssemblyItemIn3DSuccess({ id: 'idToDelete' }) })
       );
       expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.successDeleteItem');
-    });
-
-    it('should dispatch deleteAssemblyItemFailure on failure of delete item', () => {
-      const serviceStub = TestBed.inject(AssetManagerService);
-      spyOn(serviceStub, 'deleteItem').and.callFake(() => {
-        return of(false);
-      });
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
-
-      actions$ = hot('-a-|', { a: AssembliesActions.deleteAssemblyItem({ id: 'idToDelete' }) });
-
-      const effect = TestBed.inject(AssembliesEffects);
-      expect(effect.deleteAssemblyItem$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'failureDeleteItem' }) })
-      );
-      expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.failureDeleteItem');
     });
 
     it('should dispatch deleteAssemblyItemFailure on error', () => {
@@ -576,6 +532,77 @@ describe('AssembliesEffects', () => {
         hot('-a-|', { a: AssembliesActions.deleteAssemblyItemFailure({ error: 'error' }) })
       );
       expect(createToastSpy).toHaveBeenCalledWith('en.assemblies.assemblyDetailsGrid.failureDeleteItem');
+    });
+  });
+
+  describe('searchForTopazItems', () => {
+    it('should dispatch addTopazItem on success of Search For Topaz Items', () => {
+      const topazItems = [
+        {
+          id: '1',
+          longDescription: 'dimmer',
+          size: 'size',
+          usPrice: 20,
+          trimbleLabor: 30,
+          pricePerUnit: '40',
+        },
+      ] as DiscoveryItemViewModel[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'dimmer',
+        size: 'size',
+        price: 20,
+        labor: 30,
+        priceLaborUnit: 40,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
+      );
+    });
+
+    it('should dispatch addTopazItem with default values on success of Search For Topaz Items if these are missing', () => {
+      const topazItems = [
+        {
+          id: '1',
+          longDescription: 'dimmer',          
+          pricePerUnit: '9BX9',
+        },
+      ] as DiscoveryItemViewModel[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'dimmer',
+        size: undefined,
+        price: 0,
+        labor: 0,
+        priceLaborUnit: 1,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
+      );
+    });
+
+    it('should dispatch searchForTopazItemsFailure on error', () => {
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(cold('#', {}, 'error'));
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.searchForTopazItemsFailure({ error: 'error' }) })
+      );
     });
   });
 });

@@ -229,6 +229,7 @@ describe('ManageProjectComponent', () => {
 
     it('should not load user data or set edit values if isNewProject is true', () => {
       component.isNewProject = true;
+      component.emailInput = <any>{ reset() {} };
       const editSpy = spyOn(component, 'setEditValues');
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
       const loadSpy = spyOn(projectsFacadeStub, 'loadUsersForProject');
@@ -238,6 +239,87 @@ describe('ManageProjectComponent', () => {
 
       expect(editSpy).not.toHaveBeenCalled();
       expect(loadSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call clearForm if isNewProject is true', () => {
+      component.isNewProject = true;
+      const clearSpy = spyOn(component, 'clearForm');
+
+      component.onShowing();
+      fixture.detectChanges();
+
+      expect(clearSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('clearForm', () => {
+    it('should reset projectForm', () => {
+      component.projectForm = <any>{ reset() {} };
+      component.emailInput = <any>{ reset() {} };
+      const resetSpy = spyOn(component.projectForm, 'reset');
+
+      component.clearForm();
+      fixture.detectChanges();
+
+      expect(resetSpy).toHaveBeenCalled();
+    });
+
+    it('should reset emailInput', () => {
+      component.projectForm = <any>{ reset() {} };
+      component.emailInput = <any>{ reset() {} };
+      const resetSpy = spyOn(component.emailInput, 'reset');
+
+      component.clearForm();
+      fixture.detectChanges();
+
+      expect(resetSpy).toHaveBeenCalled();
+    });
+
+    it('should clear selectedProjectUsers', () => {
+      component.projectForm = <any>{ reset() {} };
+      component.emailInput = <any>{ reset() {} };
+      component.selectedProjectUsers = ['a', 'b'] as any;
+
+      component.clearForm();
+      fixture.detectChanges();
+
+      expect(component.selectedProjectUsers).toEqual([]);
+    });
+
+    it('should not throw an exception if clearForm is called and projectForm is not defined', () => {
+      component.emailInput = <any>{ reset() {} };
+      component.projectForm = undefined;
+      component.selectedProjectUsers = ['a', 'b'] as any;
+
+      let err;
+
+      try{
+        component.clearForm();
+        fixture.detectChanges();
+      }
+      catch(e) {
+        err = e;
+      }
+
+      expect(err).not.toBeDefined();
+    });
+
+    it('should not throw an exception if clearForm is called and emailInput is not defined', () => {
+      component.projectForm = <any>{ reset() {} };
+      component.emailInput = undefined;
+      component.selectedProjectUsers = ['a', 'b'] as any;
+
+      let err;
+
+      try{
+        component.clearForm();
+        fixture.detectChanges();
+      }
+      catch(e) {
+        err = e;
+      }
+
+      expect(err).not.toBeDefined();
     });
   });
 

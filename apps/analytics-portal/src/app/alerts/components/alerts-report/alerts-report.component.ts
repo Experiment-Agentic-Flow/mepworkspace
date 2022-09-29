@@ -142,8 +142,10 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
   ngOnChanges(changes: SimpleChanges): void {
     this.catalogKeys = [];
-    for(let i = 0; i < this.alert.commodities.length; i++) {
-      this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
+    if(this.alert.commodities !== null){
+      for(let i = 0; i < this.alert.commodities.length; i++) {
+        this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
+      }
     }
     this.expirationTimers.forEach(e => clearInterval(e));
      if(!changes.alert.firstChange){
@@ -211,14 +213,15 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     );
     this.subscriptions.push(
     this.bsModalRef.content.confirmEvent.subscribe(() => {
+      this.reportService.resetHtmlElement(this.report.nativeElement);
       this.deleteEvent.emit();
       this.modalService.hide(this.bsModalRef);
-      this.reportService.resetHtmlElement(this.report.nativeElement);
     })
     );
   }
 
   public editAlert(){
+    this.reportService.resetHtmlElement(this.report.nativeElement);
     this.editEvent.emit();
   }
 
