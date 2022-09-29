@@ -15,7 +15,7 @@ import { EMPTY, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 
 import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.component';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('EcuiAnnotationPropertiesComponent', () => {
   let component: EcuiAnnotationPropertiesComponent;
@@ -23,12 +23,12 @@ describe('EcuiAnnotationPropertiesComponent', () => {
   let annotationsFacade: AnnotationsFacade;
 
   const { GROUP_TYPE } = AnnotationsConstants;
-  
+
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
     annotationsFacade.annotationGroupType$ = EMPTY;
-    
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -40,7 +40,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         MockComponent(AnnotationLayerComponent),
         MockComponent(AnnotationDetailsComponent),
         MockComponent(AnnotationAdderElevationComponent),
-        MockComponent(AnnotationStyleInputsComponent)
+        MockComponent(AnnotationStyleInputsComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

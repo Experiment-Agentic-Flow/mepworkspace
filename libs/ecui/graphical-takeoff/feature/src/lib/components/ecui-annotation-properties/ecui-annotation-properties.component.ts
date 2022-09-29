@@ -12,7 +12,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
 @Component({
   selector: 'mep-ecui-annotation-properties',
   templateUrl: './ecui-annotation-properties.component.html',
-  styleUrls: ['./ecui-annotation-properties.component.scss']
+  styleUrls: ['./ecui-annotation-properties.component.scss'],
 })
 export class EcuiAnnotationPropertiesComponent implements OnInit {
   @Input() panelHeight: string = null;
@@ -27,7 +27,7 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   private readonly unsubscribe$ = new Subject();
   isOpen$: Observable<boolean>;
 
-  constructor(private annotationsFacade: AnnotationsFacade,  private translocoService: TranslocoService) { }
+  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     this.isOpen$ = combineLatest([
@@ -41,8 +41,8 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
 
-          this.annotationsFacade.toggleAnnotationDetailsPanel(selectedAnnotationGroupExists);
-          return selectedAnnotationGroupExists;
+        this.annotationsFacade.toggleAnnotationDetailsPanel(selectedAnnotationGroupExists);
+        return selectedAnnotationGroupExists;
       })
     );
   }
