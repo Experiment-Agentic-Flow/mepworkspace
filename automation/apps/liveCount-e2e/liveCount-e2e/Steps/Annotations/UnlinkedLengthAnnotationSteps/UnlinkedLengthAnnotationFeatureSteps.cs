@@ -10,6 +10,7 @@ using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -650,7 +651,12 @@ namespace liveCount_e2e.Steps.AnnotationsPageSteps.UnlinkedLengthAnnotationSteps
     [Then(@"the estimator splits the run on segment")]
     public void ThenTheEstimatorSplitsTheRunOnSegment()
     {
+      int[] xyCoords = {
+        xy300CanvasCoordinates.xCoord,
+        xy300CanvasCoordinates.yCoord,
+      };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
     [Then(@"the estimator validates the first unlinked length created by split on segment via the Annotation Properties Side Panel (.*)")]
