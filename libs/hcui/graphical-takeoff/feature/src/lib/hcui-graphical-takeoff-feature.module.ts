@@ -6,7 +6,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/annotations/feature';
+import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
