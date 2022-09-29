@@ -74,7 +74,8 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
 
   getAllSucceeded(dtos: KeyQuantityTypeDto[]) {
       this.allKeyQuantityTypes = dtos.filter(dto => ! dto.isDeleted).map(dto => new EditingKeyQuantityTypeRow(KeyQuantityType.fromDto(dto)));
-      //this.selectedKeyQuantityType = this.allKeyQuantityTypes[0];
+      // for some reason, Tim wants no row selected when we first open the page
+      this.selectedKeyQuantityType = undefined; //this.allKeyQuantityTypes[0];
       this.keyQuantityTypesLoaded = true;
       this.setEmptyState(this.allKeyQuantityTypes.length === 0);
   }
