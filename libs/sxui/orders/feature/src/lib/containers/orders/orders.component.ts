@@ -14,7 +14,7 @@ import {
   defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { Router, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
 import { OrderEmailRequestModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
@@ -78,9 +78,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       .pipe(filter((params) => !!params['orderIds'], takeUntil(this.unsubscribe$)))
       .subscribe((params) => this.ordersFacade.loadOrdersByOrderIds(params['orderIds']));
 
-      this.ordersFacade.isLoadOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.isBusy = true;
-      });
+    this.ordersFacade.isLoadOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = true;
+    });
 
     this.ordersFacade.orderIds$.pipe(takeUntil(this.unsubscribe$)).subscribe((orderIds) => {
       this.orderIds = orderIds;

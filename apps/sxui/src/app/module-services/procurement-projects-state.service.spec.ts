@@ -218,29 +218,4 @@ describe('Service: ProjectsSharedStateService', () => {
       })
     );
   });
-
-  describe('orderIds$', () => {
-    it('should provide the orderIds$', () => {
-      const ordersFacadeStub = TestBed.inject(OrdersFacade);
-      const orderIds = ['1','2'];
-
-      ordersFacadeStub.orderIds$ = of(orderIds);
-
-      const subject = TestBed.inject(ProcurementProjectsStateService);
-      const emits = [];
-      subject.orderIds$.subscribe((e ) => emits.push(e));
-      expect(emits[0].length).toEqual(2);
-    });
-
-    it('should provide undefined orderIds$ when orderIds is undefined', () => {
-      const ordersFacadeStub = TestBed.inject(OrdersFacade);
-
-      ordersFacadeStub.orderIds$ = of(null);
-
-      const subject = TestBed.inject(ProcurementProjectsStateService);
-      const emits = [];
-      subject.orderIds$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toEqual(null);
-    })
-  })
 });

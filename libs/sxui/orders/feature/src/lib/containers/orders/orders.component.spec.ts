@@ -1008,8 +1008,7 @@ describe('OrdersComponent', () => {
       expect(busySpinner.mepSpinner).toBeTruthy();
     });
 
-    //modify here
-    fit('should show busy spinner while loading orders', () => {
+    it('should show busy spinner while loading orders', () => {
       const isLoadOrderSubject = new Subject<any>();
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = of({} as any);
