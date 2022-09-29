@@ -21,7 +21,7 @@ namespace MEP.automation.project.Pages
     private By _byCreateButton = By.Id("createButton");
     private By _byDataTestFieldName = By.CssSelector("div[data-test-field=name]");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
-    private By _byProjectName = By.CssSelector("[data-test-field=\"name\"]");    
+    private By _byProjectName = By.CssSelector("[data-test-field=\"name\"]");
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
 
 
@@ -101,7 +101,13 @@ namespace MEP.automation.project.Pages
     public string ReturnNoItemsMessage() => ActionsHelper.ReturnText(NoItemsMessage, _byNoItemsMessage);
 
     public int ReturnNumberOfProjects() => ActionsHelper.ReturnCount(AllProjects, By.CssSelector("div[data-test-field=name]"));
-    
+
+    public string ReturnProjectName(string title)
+    {
+      IWebElement ProjectName = WebDriver.FindElement(By.CssSelector("[title=\"" + title + "\"]"));
+      return ActionsHelper.ReturnText(ProjectName, By.CssSelector("[title=\"" + title + "\"]"));
+    }
+
     public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byBigBlueSpinner);
 
     public void WaitForBigOrangerSpinnerSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byBigOrangerSpinner);
