@@ -53,7 +53,9 @@ import {
   deleteLinkedViewAnnotationsSuccess,
   updateDescriptionsByTakeoffIdsSuccess,
   saveAnnotationGroupBySagaSuccess,
-  toggleRenameCurrentDrawingForm
+  toggleRenameCurrentDrawingForm,
+  pinAnnotationDetailsPanel,
+  toggleAnnotationDetailsPanel,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -81,6 +83,8 @@ export interface AnnotationsState {
   isCloneAndUnlinkAnnotationsComplete: boolean;
   isCloneAndUnlinkAnnotationsError: boolean;
   showRenameCurrentDrawingForm: boolean;
+  isDetailsPanelPinned: boolean;
+  showAnnotationDetailsPanel:boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -103,6 +107,8 @@ export const initialState: AnnotationsState = {
   isCloneAndUnlinkAnnotationsComplete: false,
   isCloneAndUnlinkAnnotationsError: false,
   showRenameCurrentDrawingForm: false,
+  isDetailsPanelPinned: false,
+  showAnnotationDetailsPanel: false,
 };
 
 export interface AnnotationsPartialState {
@@ -621,6 +627,20 @@ export function annotationsReducer(
         ...state,
         showRenameCurrentDrawingForm: action.showRenameCurrentDrawingForm,
       };
+      break;
+    }
+    case pinAnnotationDetailsPanel.type: {
+      state = {
+        ...state,
+        isDetailsPanelPinned: action.isAnnotationDetailsPanelPinned,
+      }
+      break;
+    }
+    case toggleAnnotationDetailsPanel.type: {
+      state = {
+        ...state,
+        showAnnotationDetailsPanel: action.showAnnotationDetailsPanel,
+      }
       break;
     }
   }

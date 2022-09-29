@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assemblies/data-access';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItem, BaseType } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Subject } from 'rxjs';
@@ -67,8 +67,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         const assemblyItem: AssemblyItem = {
           id: item.id,
           topazId: item.assemblyItemData.sourceId,
-          quantity: 1,
-          base: 'Count',
+          quantity: item.assemblyItemData.quantity,
+          base: item.assemblyItemData.base as BaseType,
         };
         this.assembliesFacade.addAssemblyItem(assemblyItem);
       });

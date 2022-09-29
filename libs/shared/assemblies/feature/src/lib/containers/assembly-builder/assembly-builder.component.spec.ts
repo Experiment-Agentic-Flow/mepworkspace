@@ -286,14 +286,6 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should call assembliesFacade to add assembly item', () => {
-      const metadata: Map<string, any> = new Map();
-      metadata.set('size', '1/2');
-      metadata.set('base', 'Count');
-      metadata.set('quantity', 1);
-      metadata.set('price', 250);
-      metadata.set('labor', 12);
-      metadata.set('priceLaborUnit', 10);
-
       const item: Item = {
         id: '1',
         assemblyItemData: {
