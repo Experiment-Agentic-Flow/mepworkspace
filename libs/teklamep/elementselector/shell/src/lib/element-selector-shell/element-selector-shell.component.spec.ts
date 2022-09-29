@@ -150,6 +150,7 @@ describe('ElementSelectorShellComponent', () => {
       editComponent: undefined,
       commonProperties: {},
       isComponentLoading: false,
+      initialPreselection: false,
     },
     selectedItem: {
       manufacturerName: 'test_manufacturerName',
