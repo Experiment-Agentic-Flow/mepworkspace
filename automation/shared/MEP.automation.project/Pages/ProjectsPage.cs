@@ -63,19 +63,13 @@ namespace MEP.automation.project.Pages
       ActionsHelper.Click(element);
     }
 
-    public void ClickProjectsLink()
-    {
-      NavigationHelper.ClickOnNavigationLink(ProjectsLink);
-      WaitHelper.WaitUntilUrlContains("projects");
-    }
-
     public void DoubleClickFirstProjectNameDisplayed() => ActionsHelper.DoubleClick(AllProjects.ElementAt(0), _byDataTestFieldName);
 
-    public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(CreateProjectButton);    
-    
-    public bool IsProjectDisplayedInGrid(string title)
+    public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(CreateProjectButton);
+
+    public bool IsProjectDisplayedInGrid(string projectName)
     {
-      IWebElement ProjectName = WebDriver.FindElement(By.CssSelector("[title=\"" + title + "\"]"));      
+      IWebElement ProjectName = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));     
       bool isDisplayed;
       try
       {
@@ -117,5 +111,16 @@ namespace MEP.automation.project.Pages
     }
 
     public void WaitUntilSpinnerIsNotVisible() => ActionsHelper.IsElementInvisible(_byBigBlueSpinner);
+    public void IsProjectsPageVisible()
+    {
+      WaitUntilSpinnerIsNotVisible();
+      WaitHelper.WaitUntilElementExists(_byCreateButton);
+      WaitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+    }
+
+    public void ClickProjectsLink()
+    {
+      NavigationHelper.ClickOnNavigationLink(ProjectsLink);
+    }
   }
 }

@@ -377,8 +377,8 @@ export class AppModule {
       case 'en':
         cultureLanguage = 'en-US';
         break;
-      case 'nl':
-        cultureLanguage = 'nl-SX';
+      case 'de':
+        cultureLanguage = 'de';
         break;
       default:
         cultureLanguage = 'en-US';

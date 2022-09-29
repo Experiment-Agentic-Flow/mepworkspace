@@ -50,7 +50,7 @@ namespace MEP.automation.project.Helper
       projectsPage.ClickOnProjectName(ProjectName);
       projectsPage.ClickEditIcon();
       Thread.Sleep(Times.ONE_SECOND);
-      editProjectPopUpPage.EnterProjectName(newProjectName);
+      editProjectPopUpPage.EditProjectName(newProjectName);
       editProjectPopUpPage.ClickSaveButton();
       WaitHelper.WaitUntilElementIsInvisible(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"), Times.MINUTE);
     }
@@ -105,6 +105,12 @@ namespace MEP.automation.project.Helper
       projectsPage.ClickOnProjectName(ProjectName);
       projectsPage.ClickDeleteIcon();
       deleteProjectPopUpPage.ClickCancelButtonInPrompt();
+    }
+    public void NavigateToProjects()
+    {
+      ProjectsPage projectsPage = new ProjectsPage(_webDriverManager);
+      projectsPage.ClickProjectsLink();
+      projectsPage.IsProjectsPageVisible();
     }
   }
 }

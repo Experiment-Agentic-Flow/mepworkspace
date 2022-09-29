@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 import { AssembliesFacade } from './assemblies.facade';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '../application-services/state.service';
-import { TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { MeasureType, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable()
@@ -167,33 +167,22 @@ export class AssembliesEffects {
   addAssemblyItemIn3D$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.addAssemblyItemIn3D),
-      switchMap((action) => {
-        const metadata = new Map(Object.keys(action.item).map((k) => [k, action.item[k].toString()]));
-        return this.assetManagerService
-          .addItem(
-            {
-              id: action.item.id,
-              binaryUrl: '',
-              name: action.item.itemDescription,
-              owner: '',
-              creationDate: new Date().toString(),
-            },
-            metadata as Map<string, string>
-          )
-          .pipe(
-            map(() => {
-              this.toastService.success(
-                this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
-              );
-              return AssembliesActions.addAssemblyItemIn3DSuccess();
-            }),
-            catchError((error) => {
-              this.toastService.error(
-                this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem')
-              );
-              return of(AssembliesActions.addAssemblyItemIn3DFailure({ error }));
-            })
-          );
+      withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
+      switchMap(([action, sessionToken]) => {
+        return this.assetManagerService.addItem(action.item, sessionToken.accessToken).pipe(
+          map(() => {
+            this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
+            );
+            return AssembliesActions.addAssemblyItemIn3DSuccess();
+          }),
+          catchError((error) => {
+            this.toastService.error(
+              this.translocoService.translate('assemblies.assembliesContentSearch.failureAddItem')
+            );
+            return of(AssembliesActions.addAssemblyItemIn3DFailure({ error }));
+          })
+        );
       })
     )
   );
@@ -251,6 +240,7 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     price: item.usPrice ?? 0,
     labor: item.trimbleLabor ?? 0,
     priceLaborUnit: Number(item.pricePerUnit) || 1,
+    measureType: item.measureType as MeasureType,
   };
 
   return topazItem;
