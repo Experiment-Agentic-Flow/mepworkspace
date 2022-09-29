@@ -52,14 +52,13 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             itemDescription: item.itemDescription,
             size: item.size,
             base: item.base,
-            quantity: item.quantity,
+            quantity: { value: item.quantity, oldValue: item.quantity },
             price: item.price,
             labor: item.labor,
             priceLaborUnit: item.priceLaborUnit,
             //TODO remove hard coded values
             measureType: 'Count',
-            has3DImage: true,
-            oldQuantity: item.quantity,
+            hasMateria3DImage: true,
           };
         });
         this.gridOptions.dataSource = this.assemblyItemViews;
@@ -109,10 +108,11 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             )
           ),
         itemClicked: () => {
-          this.deleteSelectedAssemblyItem(this.selectedRow.value);
+          this.deleteSelectedAssemblyItem(this.selectedRow.value.id);
         },
       },
     ];
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
   }
 
   private toolTipDeleteButtonDisabled(): string {
@@ -121,8 +121,8 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       : '';
   }
 
-  private deleteSelectedAssemblyItem(assemblyItem: AssemblyItem) {
-    this.assembliesFacade.deleteAssemblyItem(assemblyItem.id);
+  private deleteSelectedAssemblyItem(id: string) {
+    this.assembliesFacade.deleteAssemblyItem(id);
   }
 
   private addNoDataText(event: any) {
@@ -150,5 +150,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   onSelectionChanged(e) {
     console.log('onSelectionChanged');
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
+  }
+
+  onRowUpdated = (event) => {
+    event.data.quantity.oldValue = event.data.quantity.value;
   }
 }
