@@ -42,8 +42,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterVi
     });
   }
 
-  ngAfterViewInit(): void {
-  }
+  ngAfterViewInit(): void {}
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {

@@ -39,8 +39,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     isAnnotationPropertiesOpen$() {
       return of(false);
     },
-  }
-
+  };
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
