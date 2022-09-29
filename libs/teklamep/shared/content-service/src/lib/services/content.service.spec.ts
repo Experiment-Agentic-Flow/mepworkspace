@@ -539,6 +539,10 @@ describe('ContentService', () => {
     });
   });
 
+  it('getDimensionsForUnspecifiedPLs', () => {
+    const result = service.getDimensionsForUnspecifiedPLs('category');
+  });
+
   using
     .cases(
       ['attributeSets.item.category', 'BEND', EType.String],
