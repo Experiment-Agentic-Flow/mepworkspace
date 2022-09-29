@@ -20,7 +20,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterVi
   isSpinnerVisible: boolean;
   @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
-  isAnnotationPropertiesOpen$: Observable<boolean>;
 
   selectedEstimateItem: EstimateItem;
   constructor(
@@ -44,7 +43,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterVi
   }
 
   ngAfterViewInit(): void {
-    this.isAnnotationPropertiesOpen$ = this.canvasBase?.isAnnotationPropertiesOpen$
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {

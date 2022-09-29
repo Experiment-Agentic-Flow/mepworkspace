@@ -1,11 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 const { GROUP_TYPE } = AnnotationsConstants;
 
@@ -14,8 +14,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
   templateUrl: './ecui-annotation-properties.component.html',
   styleUrls: ['./ecui-annotation-properties.component.scss']
 })
-export class EcuiAnnotationPropertiesComponent {
-  @Input() isOpen: boolean;
+export class EcuiAnnotationPropertiesComponent implements OnInit {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
@@ -25,11 +24,28 @@ export class EcuiAnnotationPropertiesComponent {
   @Input() selectedEstimateItem: EstimateItem;
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
 
-  @Output() annotationPropertiesCancelled = new EventEmitter();
-
   private readonly unsubscribe$ = new Subject();
-  
+  isOpen$: Observable<boolean>;
+
   constructor(private annotationsFacade: AnnotationsFacade,  private translocoService: TranslocoService) { }
+
+  ngOnInit() {
+    this.isOpen$ = combineLatest([
+      this.annotationsFacade.selectedAnnotationGroup$,
+      this.annotationsFacade.isAnnotationDetailsPanelPinned$,
+      this.annotationsFacade.isAnnotationDetailsPanelOpen$,
+    ]).pipe(
+      map(([annotationGroup, pinState, isAnnotationDetailsPanelOpen]) => {
+        const selectedAnnotationGroupExists =
+          annotationGroup &&
+          annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
+          annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView;
+
+          this.annotationsFacade.toggleAnnotationDetailsPanel(selectedAnnotationGroupExists);
+          return selectedAnnotationGroupExists;
+      })
+    );
+  }
 
   canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),
@@ -101,14 +117,5 @@ export class EcuiAnnotationPropertiesComponent {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
-  }
-
-  onPanelClosed() {
-    this.cancelForm();
-  }
-
-  private cancelForm() {
-    this.isOpen = false;
-    this.annotationPropertiesCancelled.emit();
   }
 }
