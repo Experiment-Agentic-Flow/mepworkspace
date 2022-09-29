@@ -15,9 +15,9 @@ import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/annotations/data-access';
-import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/annotations/util';
-import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+} from '@hcworkspace/shared/estimating/annotations/data-access';
+import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
+import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application-guard/data-access';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';

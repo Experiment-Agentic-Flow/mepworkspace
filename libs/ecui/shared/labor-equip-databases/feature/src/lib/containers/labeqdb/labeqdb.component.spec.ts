@@ -13,7 +13,7 @@ import { LabEqDbDto, LabEqDbService, LabEqDbsFacade } from '@hcworkspace/ecui/sh
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ChangeDetectorRef } from '@angular/core';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   SnackbarService,
   TextInputComponent,
@@ -121,7 +121,7 @@ describe('LabEqDbTableComponent', () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/LabEqDbs' } },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
       ]
