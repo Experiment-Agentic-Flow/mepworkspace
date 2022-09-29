@@ -4,11 +4,15 @@ export interface AssemblyItemView {
   itemDescription: string;
   size: string;
   base: 'Count' | 'Length';
-  quantity: number;
+  quantity: Quantity;
   price: number;
   labor: number;
   priceLaborUnit: number;
   measureType: 'Count' | 'Length';
-  has3DImage: boolean;
-  oldQuantity: number;
+  hasMateria3DImage: boolean;
+}
+
+export interface Quantity {
+  value: number;
+  oldValue: number;
 }

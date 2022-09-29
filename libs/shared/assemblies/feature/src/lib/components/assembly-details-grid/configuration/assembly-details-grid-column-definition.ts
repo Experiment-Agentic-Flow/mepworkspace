@@ -6,7 +6,7 @@ import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-te
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
- 
+
   constructor(private translocoService: TranslocoService) {}
 
   itemDescription = createColumnOptions({
@@ -41,7 +41,7 @@ export class AssemblyDetailsGridColumnDefinition {
   });
 
   quantity = createColumnOptions({
-    dataField: 'quantity',
+    dataField: 'quantity.value',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
     allowResizing: false,
     allowSorting: false,
@@ -52,10 +52,6 @@ export class AssemblyDetailsGridColumnDefinition {
     customCellTemplate: {
       templateName: 'quantityCellTemplate',
       component: QuantityCellTemplateComponent,
-    },
-    setCellValue(newData, value, currentRowData) {
-      newData.oldQuantity = currentRowData.quantity;
-      newData.quantity = value;
     },
     validationRules: [
       createCustomRule({
@@ -68,18 +64,19 @@ export class AssemblyDetailsGridColumnDefinition {
         ignoreEmptyValue: false,
         reevaluate: true,
         validationCallback: this.validateQuantityForCountWith3D,
-      }),
+      })
     ],
   });
 
-  validateQuantity(eventArg): boolean { 
-    return eventArg.value > 0;   
+  validateQuantity(eventArg): boolean {
+    return eventArg.value > 0;
+
   }
 
-  validateQuantityForCountWith3D(eventArg): boolean {    
+  validateQuantityForCountWith3D(eventArg): boolean {
     const data: AssemblyItemView = eventArg.data;
-    if (data.measureType === 'Count' && data.has3DImage) {
-      return eventArg.value >= data.oldQuantity ;
+    if (data.measureType === 'Count' && data.hasMateria3DImage) {
+      return eventArg.value >= data.quantity.oldValue ;
     }
     return true;
   }

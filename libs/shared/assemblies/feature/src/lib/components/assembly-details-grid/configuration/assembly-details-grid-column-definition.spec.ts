@@ -73,7 +73,7 @@ describe('AssembliesGridColumnDefinition', () => {
   describe('Grid options', () => {
     it('should set the right columns for the grid and the editing mode to cell', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const dataFields = ['itemDescription', 'size', 'base', 'quantity'];
+      const dataFields = ['itemDescription', 'size', 'base', 'quantity.value'];
 
       dataFields.forEach((dataField, index) => {
         expect(mepGrid.gridOptions.columns[index].dataField).toEqual(dataField);
@@ -110,6 +110,36 @@ describe('AssembliesGridColumnDefinition', () => {
 
       const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
       const result = definitions.validateQuantity(eventArg);
+      expect(result).toBeTruthy();
+    });
+
+    it('should validate quantity when measureType is Count and hasMateria3DImage', () => {
+      const eventArg = {
+        value: 9,
+        data: {
+          measureType: 'Count',
+          hasMateria3DImage: true,
+          quantity: { oldValue: 1, value: 1 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountWith3D(eventArg);
+      expect(result).toBeTruthy();
+    });
+
+    it('should validate quantity and return true when measureType is not Count or hasMateria3DImage is false', () => {
+      const eventArg = {
+        value: 9,
+        data: {
+          measureType: 'Length',
+          hasMateria3DImage: true,
+          quantity: { oldValue: 1, value: 1 },
+        },
+      };
+
+      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = definitions.validateQuantityForCountWith3D(eventArg);
       expect(result).toBeTruthy();
     });
   });
