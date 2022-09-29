@@ -16,9 +16,9 @@ import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
   styleUrls: ['./ecui-graphical-takeoff.component.scss'],
 })
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
   readonly unsubscribe = new Subject();
   isSpinnerVisible: boolean;
-  @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   isAnnotationPropertiesOpen$: Observable<boolean>;
 
@@ -44,7 +44,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterVi
   }
 
   ngAfterViewInit(): void {
-    this.isAnnotationPropertiesOpen$ = this.canvasBase?.isAnnotationPropertiesOpen$
+    this.isAnnotationPropertiesOpen$ = this.canvasBase?.isAnnotationPropertiesOpen$;
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {

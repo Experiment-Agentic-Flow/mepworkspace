@@ -19,9 +19,6 @@ import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
-//import { environment } from "../environments/environment";
-
-
 
 @Component({
   selector: 'twine-root',
