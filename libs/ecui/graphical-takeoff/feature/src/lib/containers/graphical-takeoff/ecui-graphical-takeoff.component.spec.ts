@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {} from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
@@ -184,37 +184,4 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
     });
   });
-
-  // describe('onAnnotationPropertiesCancelled', () => {
-  //   it('should set isAnnotationPropertiesOpen false value on onAnnotationPropertiesCancelled()', () => {
-  //     const fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-  //     component = fixture.componentInstance;
-
-  //     const drawingsCanvasBaseComponent = jasmine.createSpyObj('DrawingsCanvasBaseComponent', ['isAnnotationPropertiesOpen$']);
-  //     // component.canvasBase = drawingsCanvasBaseComponent;
-  //     // component.canvasBase.isAnnotationPropertiesOpen$ = of(true);
-  //     // component.ngAfterViewInit();
-  //     fixture.detectChanges();
-  //     // flush();
-      
-  //     let isOpen: boolean;
-  //     component.isAnnotationPropertiesOpen$.subscribe((open) => (isOpen = open))
-      
-  //     component.onAnnotationPropertiesCancelled();
-      
-  //     expect(isOpen).toBeFalsy();
-
-  //     // component.onAnnotationPropertiesCancelled();
-
-
-
-  //     // drawingsCanvasBaseComponent.and.returnValue(of(true));
-  //   // spyOnProperty(component.canvasBase, 'isAnnotationPropertiesOpen', 'get')
-  //   // spyOn(drawingsCanvasBaseComponent, 'isAnnotationPropertiesOpen').and.returnValue(of(true));
-    
-
-  //     // component.canvasBase.isAnnotationPropertiesOpen.next(false);
-
-  //   });
-  // });
 });

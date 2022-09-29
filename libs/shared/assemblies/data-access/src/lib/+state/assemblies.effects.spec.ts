@@ -4,7 +4,7 @@ import { fakeAsync, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Assembly, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { DiscoveryItem, DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
@@ -303,16 +303,7 @@ describe('AssembliesEffects', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
 
-      const metadata: Map<string, any> = new Map();
-      metadata.set('itemDescription', 'Item description 1');
-      metadata.set('size', '1/2');
-      metadata.set('base', 'Cnt');
-      metadata.set('quantity', 5);
-      metadata.set('price', 250);
-      metadata.set('labor', 12);
-      metadata.set('priceLaborUnit', 10);
-
-      const item = { id: '123', topazId: '123topazId', metadata };
+      const item: AssemblyItem = { id: '123', topazId: '123topazId', quantity: 1, base: 'Count'};
 
       const folderServiceResponse = cold('a', { a: [item] });
       const serviceSpy = spyOn(serviceStub, 'openAssembly').and.returnValue(folderServiceResponse);
@@ -398,6 +389,7 @@ describe('AssembliesEffects', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        measureType: "Count"
       };
 
       actions$ = hot('-a', {
@@ -428,6 +420,7 @@ describe('AssembliesEffects', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
+        measureType: "Count"
       };
       actions$ = hot('-a', {
         a: AssembliesActions.addAssemblyItemIn3D({ item }),
@@ -545,6 +538,7 @@ describe('AssembliesEffects', () => {
           usPrice: 20,
           trimbleLabor: 30,
           pricePerUnit: '40',
+          measureType: 'Count'
         },
       ] as DiscoveryItemViewModel[];
 
@@ -555,6 +549,7 @@ describe('AssembliesEffects', () => {
         price: 20,
         labor: 30,
         priceLaborUnit: 40,
+        measureType: 'Count'
       } as TopazItem;
 
       stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
@@ -571,8 +566,9 @@ describe('AssembliesEffects', () => {
       const topazItems = [
         {
           id: '1',
-          longDescription: 'dimmer',          
+          longDescription: 'dimmer',
           pricePerUnit: '9BX9',
+          measureType: 'Count'
         },
       ] as DiscoveryItemViewModel[];
 
@@ -583,6 +579,7 @@ describe('AssembliesEffects', () => {
         price: 0,
         labor: 0,
         priceLaborUnit: 1,
+        measureType: 'Count'
       } as TopazItem;
 
       stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));

@@ -56,6 +56,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             price: item.price,
             labor: item.labor,
             priceLaborUnit: item.priceLaborUnit,
+            measureType: item.measureType
           };
         });
         this.gridOptions.dataSource = this.assemblyItemViews;

@@ -1,5 +1,5 @@
 import { fabric } from 'fabric';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { Injectable, OnDestroy } from '@angular/core';
 import AnnotationOutlineBuilder from './annotation-outline.builder';
 import { StateService } from '../application-services/state.service';
