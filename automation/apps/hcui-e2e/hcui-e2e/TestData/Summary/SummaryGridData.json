@@ -26,6 +26,9 @@
     "UpdatedDMCI": "0.667",
     "UpdatedTotalPriceCI": "22.18",
     "UpdatedTotalPriceOnFooterCI": "466.18",
+    "UpdatedADM": "0.205",
+    "UpdatedAssemblyTotalPrice": "2.66",
+    "UpdatedAssemblyTotalPriceOnFooter": "5,188.76",
     "UpdatedNPCI": "19.98",
     "UpdatedTotalPriceNPCI": "66.53",
     "UpdatedTotalPriceOnFooterNPCI": "510.53",
@@ -70,7 +73,10 @@
     "UpdatedTotalLabor": "0.200",
     "UpdatedTotalLaborOnFooter": "0.200",
     "UpdatedTotalLaborCI": "6.660",
-    "UpdatedTotalLaborOnFooterCI": "1,006.560"
+    "UpdatedTotalLaborOnFooterCI": "1,006.560",
+    "UpdatedADM": "0.064",
+    "UpdatedAssemblyTotalPrice": "0.67",
+    "UpdatedAssemblyTotalPriceOnFooter": "0.67"
 
   },
   {
@@ -140,6 +146,9 @@
     "UpdatedTotalPriceANP": "26.00",
     "UpdatedTotalPriceOnFooterANP": "5,212.10",
     "UpdatedTotalALabor": "0.800",
-    "UpdatedTotalLaborOnAFooter": "13.000"
+    "UpdatedTotalLaborOnAFooter": "13.000",
+    "UpdatedADM": "0.205",
+    "UpdatedAssemblyTotalPrice": "2.66",
+    "UpdatedAssemblyTotalPriceOnFooter": "5,188.76"
   }
 ]

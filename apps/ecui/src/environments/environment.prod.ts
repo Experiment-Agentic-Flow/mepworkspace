@@ -1,4 +1,4 @@
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment = {
   env: 'prod',
@@ -97,7 +97,7 @@ export const environment = {
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
-    drawingLegend: false,
+    drawingLegend: true,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
@@ -110,10 +110,8 @@ export const environment = {
     autoCountTool: false,
     createJobs: false,
     areaTool: true,
-    filters: false,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: true,

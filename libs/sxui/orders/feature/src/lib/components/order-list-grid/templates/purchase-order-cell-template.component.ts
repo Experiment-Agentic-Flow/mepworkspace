@@ -1,6 +1,5 @@
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Component } from "@angular/core";
-import { of } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-purchase-order-cell-template',
@@ -10,18 +9,20 @@ import { of } from 'rxjs';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    <a href="orders/{{cell.data.id}}" (click)="setPurchaseOrderNumberId(cell.data.id)">{{cell.data.purchaseOrderNo}}</a>
+    <a href="javascript:;" (click)="navigateToOrders(cell.data.id)">{{cell.data.purchaseOrderNo}}</a>
     </div>
   `
 })
 
 export class PurchaseOrderCellTemplateComponent{
 
-  constructor(private ordersFacade: OrdersFacade){
+  constructor(private router: Router){
   }
 
-  public setPurchaseOrderNumberId(id: string){
-    this.ordersFacade.setOrderId(id);
+  public navigateToOrders(orderId: string){
+    this.router.navigate(['/orders'], {
+      queryParams: {orderIds: [orderId]}
+    })
   }
 
 }

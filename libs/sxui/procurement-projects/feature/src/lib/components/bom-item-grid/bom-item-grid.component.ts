@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomLineModel, BomModel, BomRequestOptions, PriceOrigin } from '@hcworkspace/sxui/procurement-projects/model';

@@ -2,8 +2,9 @@ import {
   CreateOrdersRequest,
   OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel,
+  OrderViewModel
 } from '@hcworkspace/sxui/orders/model';
+import { isEmptyObject } from 'jquery';
 import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
 
@@ -78,13 +79,24 @@ describe('Orders Reducer', () => {
 
       expect(result.orderIds).toEqual([]);
     });
+  });
 
-    it('should assign order id(s) when creating orders got success', () => {
-      const action = OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] });
+  describe('Sync Order', () => {
+    it('should clear order object when sync order', () => {
+      const action = OrdersActions.syncOrder({ order: mockOrder1, orderLines: mockOrderLineViews });
+
+      const result = reducer({ order: mockOrder1 } as OrdersState, action);
+
+      expect(result.order).toEqual(mockOrder1);
+    });
+
+    it('should assign order object when sync order got success', () => {
+      const action = OrdersActions.syncOrderSuccess({ order: mockOrder1 });
 
       const result = reducer(initialState, action);
 
-      expect(result.orderIds).toEqual(['1', '2']);
+      expect(result.order.hasSynced).toBeTruthy()
+      expect(result.order.syncDateTime).toBeDefined()
     });
   });
 
@@ -211,6 +223,16 @@ describe('Orders Reducer', () => {
     });
   });
 
+  describe('Load Orders By OrderIds', () => {
+    it('should assign order id(s) when load multiple orders', () => {
+      const action = OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] });
+
+      const result = reducer(initialState, action);
+
+      expect(result.orderIds).toEqual(['1', '2']);
+    });
+  });
+
   describe('Load Orders by projectId', () => {
     it('should clear list of orders when load orders by projectId', () => {
       const action = OrdersActions.loadOrdersByProjectId({ projectId: '1' });
@@ -308,7 +330,7 @@ describe('Orders Reducer', () => {
   });
 
   describe('Save order success', () => {
-    it('should remove all items with isDeleted is true when save order success', () => {
+    it('should remove all items with isDeleted true when save order success', () => {
       const action = OrdersActions.saveOrderSuccess();
 
       const result = reducer(
@@ -319,6 +341,56 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.orderLines).toEqual([{ id: '1' }] as OrderLineViewModel[]);
+    });
+  });
+
+  describe('Send order success', () => {
+    it('should remove all items with isDeleted true when send order success', () => {
+      const action = OrdersActions.sendOrderSuccess();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Draft
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2', isDeleted: true }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.orderLines).toEqual([{ id: '1' }] as OrderLineViewModel[]);
+    });
+
+    it('should set the status of the order on "submitted" if the previous status was "draft"', () => {
+      const action = OrdersActions.sendOrderSuccess();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Draft
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2' }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.order.status).toEqual(OrderStatusEnum.Submitted);
+    });
+
+    it('should not change the status of the order if the previous status was not "draft"', () => {
+      const action = OrdersActions.sendOrderSuccess();
+
+      const result = reducer(
+        {
+          order: {
+            status: OrderStatusEnum.Ordered
+          } as OrderViewModel,
+          orderLines: [{ id: '1' }, { id: '2' }],
+        } as OrdersState,
+        action
+      );
+
+      expect(result.order.status).toEqual(OrderStatusEnum.Ordered);
     });
   });
 });

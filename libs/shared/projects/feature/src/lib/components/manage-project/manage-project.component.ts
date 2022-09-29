@@ -129,8 +129,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   }
 
   clearForm() {
-    this.projectForm.reset();
-    this.emailInput.reset();
+    this.projectForm?.reset();
+    this.emailInput?.reset();
     this.selectedProjectUsers = [];
   }
 

@@ -183,6 +183,9 @@ export class TextInputLogic extends BaseInputLogic {
     let isValid = true;
     if (this.validatorKey) 
       isValid = this.validatorKey();
+    
+    if (isValid)
+      this.clearError();
 
     // if (isValid) {
     //     if (this.logicMode == TextInputLogicMode.FloatingPoint) {

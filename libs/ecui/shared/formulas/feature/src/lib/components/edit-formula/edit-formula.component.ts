@@ -6,7 +6,7 @@ import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
 import { ColumnInfo, DataType, FieldUtils, TranslationLanguageChanged, ValueToText } from "@hcworkspace/ecui/utils-common";
 import { Guid } from 'guid-typescript';
-import { VariableUtilities } from '@hcworkspace/ecui/cost-library/feature';
+import { VariableUtilities } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
@@ -17,10 +17,10 @@ import { MoreKeys } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper } from "@hcworkspace/ecui/utils-common";
 import { BreadcrumbItem, BsConfirmModalComponent, ConfirmModalData, FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulaEngineManager } from '@hcworkspace/ecui/estimates/feature';
+import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/formula-engine/data-access';
 import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
-import { UnitRepository } from '@hcworkspace/ecui/units/data-access';
+import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 @Component({

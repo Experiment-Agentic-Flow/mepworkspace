@@ -1,13 +1,14 @@
 import { ConversionUnitKey, CostItemFlags,CostLibraryItemService,CostLibraryDto,ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ColumnInfo,DataType,FieldPath, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '@hcworkspace/ecui/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Observable, of, Subject } from 'rxjs';
-import { CostLibrariesFacade } from '@hcworkspace/ecui/cost-library/data-access';
+import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ModalAdapter } from '../../../modals/modal-adapter';
 import { DeletedRepricingItem } from './DeletedRepricingItem';
 import { SortingColumnHeadersLogic } from '../../../sorting-column-header/sorting-column-header.component';
 import { TranslocoService } from '@ngneat/transloco';
 import { take } from 'rxjs/operators';
+import { BaseModalData } from '@hcworkspace/ecui/ui-common';
 
 export class RepriceEstimateItem {
   estimateItems: EstimateItem[] = [];
@@ -17,6 +18,7 @@ export class RepriceEstimateItem {
   itemRepriced: boolean;
   costCenterId: string;
   originalCLId: string;
+  repriceComplete = false;
   private readonly _modalAdapters: ModalAdapter[];
   deletedItemColumnInfos: ColumnInfo[] = [];
   deletedItemColumnHeadersLogic: SortingColumnHeadersLogic<DeletedRepricingItem>;
@@ -105,9 +107,39 @@ export class RepriceEstimateItem {
             if (sourceValue) {
               let getPropertyName = fields[2] === 'conversionByUnit' ? 'conversion' : fields[2];
               this.costsRepricing(estimateItem, fieldName, sourceValue, getPropertyName);
+              if (this.estimateItems.length === 1) {
+                 this.repriceComplete = true;
+              }
+            } else {
+              this.repriceComplete = false;
+              const data1 = new BaseModalData();
+              data1.modalClass = 'modal-lg';
+              data1.width = '560px';
+
+              data1.title = this.translation.translate<string>('estimates.estimate.chooseCostCenterPopup.title');
+              data1.paragraphs = [
+                this.translation.translate<string>('estimates.estimate.chooseCostCenterPopup.costCenterDescription'),
+              ];
+
+              data1.okText = this.translation.translate('ok');
+              const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'simpleModal');
+              if (modalAdapter) {
+                  modalAdapter.init(data1);
+                  modalAdapter.show();
+                  modalAdapter.confirmClicked = () => {
+                     (result.estimateItems = this.estimateItems),
+                     (result.repricedItemIds = this.repricedItemIds),
+                     (result.selectedItemIds = this.selectedItemIds),
+                      getRepricedEstItemsSubject.next(result);
+                      this.repriceComplete = true;
+              };
+            }
             }
           } else if (EstimateItem.isWbsItemFieldName(fieldName)) {
             this.wbsRepricing(estimateItem, fieldName, item);
+            if (fields.length === 1) {
+               this.repriceComplete = true;
+            }
           } else {
             //// to update other than costs and wbs fields
             fieldName = fieldName === 'formulaName' ? 'formulaId' : fieldName;
@@ -125,12 +157,13 @@ export class RepriceEstimateItem {
         this.repricedItemIds.push(estimateItem.id);
       }
     }
-
-      (result.estimateItems = this.estimateItems),
-      (result.repricedItemIds = this.repricedItemIds),
-      (result.selectedItemIds = this.selectedItemIds),
-      getRepricedEstItemsSubject.next(result);
-    return getRepricedEstItemsObservable$;
+    if (this.repriceComplete) {
+       (result.estimateItems = this.estimateItems),
+       (result.repricedItemIds = this.repricedItemIds),
+       (result.selectedItemIds = this.selectedItemIds),
+       getRepricedEstItemsSubject.next(result);
+       return getRepricedEstItemsObservable$;
+     }
   }
 
   costsRepricing(estimateItem: EstimateItem, fieldName: string, sourceValue: any, propertyName: any) {

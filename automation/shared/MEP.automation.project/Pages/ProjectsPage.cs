@@ -12,39 +12,68 @@ namespace MEP.automation.project.Pages
     public ProjectsPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }
+
     string projectName;
 
+    // *********************************                   By Elements                   *****************************************************
+    private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
+    private By _byBigOrangerSpinner = By.CssSelector("[style=\"max-height: 96px; max-width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byCreateButton = By.Id("createButton");
-    private By _byProjectName = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byDataTestFieldName = By.CssSelector("div[data-test-field=name]");
+    private By _byNoItemsMessage = By.Id("noItemsMessage");
+    private By _byProjectName = By.CssSelector("[data-test-field=\"name\"]");    
+    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
 
-    //Elements
-    public IWebElement ProjectName => WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
-    public IWebElement UserProfileIcon => WebDriver.FindElement(By.Id("userSettings"));
+
+    // *********************************                   IWebElements                  *****************************************************
     public IWebElement CreateProjectButton => WebDriver.FindElement(By.Id("createButton"));
-    public IWebElement ProjectsLink => WebDriver.FindElement(By.Id("menuProjects"));
-    public IWebElement EditIcon => WebDriver.FindElement(By.Id("editButton"));
     public IWebElement DeleteIcon => WebDriver.FindElement(By.Id("deleteButton"));
-    private IReadOnlyCollection<IWebElement> AllProjects => WebDriver.FindElements(By.CssSelector("div[data-test-field=name]"));
-    public IWebElement Spinner => WebDriver.FindElement(By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]"));
+    public IWebElement EditIcon => WebDriver.FindElement(By.Id("editButton"));    
+    public IWebElement NoItemsMessage => WebDriver.FindElement(_byNoItemsMessage);    
+    public IWebElement ProjectName => WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
+    public IWebElement ProjectsLink => WebDriver.FindElement(By.Id("menuProjects"));
+    public IWebElement Spinner => WebDriver.FindElement(_byBigBlueSpinner);
+    public IWebElement UserProfileIcon => WebDriver.FindElement(By.Id("userSettings"));
 
-    //Methods
-    public bool IsUserProfileIconDisplayed => ActionsHelper.IsElementDisplayed(UserProfileIcon);
 
-    public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(CreateProjectButton);
+    // *********************************                   IReadOnlyCollection           *****************************************************
+    private IReadOnlyCollection<IWebElement> AllProjects => WebDriver.FindElements(_byDataTestFieldName);
 
+
+    // *********************************                   Methods                       *****************************************************
+   
     public void ClickCreateProjectButton()
     {
       WaitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
-      ActionsHelper.IsElementVisible(By.Id("createButton"), Times.MINUTE);
+      WaitUntilSpinnerIsNotVisible();
+      WaitHelper.WaitUntilElementExists(_byCreateButton);
+      WaitHelper.WaitUntilElementToBeClickable(CreateProjectButton);
       ActionsHelper.Click(CreateProjectButton);
     }
 
+    public void ClickDeleteIcon() => ActionsHelper.Click(DeleteIcon);
+
+    public void ClickEditIcon() => ActionsHelper.Click(EditIcon);
+
+    public void ClickFirstProjectNameDisplayed() => ActionsHelper.Click(AllProjects.ElementAt(0));
+
+    public void ClickOnProjectName(string projectName)
+    {
+      IWebElement element = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
+      ActionsHelper.Click(element);
+    }
+
+    public void DoubleClickFirstProjectNameDisplayed() => ActionsHelper.DoubleClick(AllProjects.ElementAt(0), _byDataTestFieldName);
+
+    public bool IsCreateProjectButtonDisplayed => ActionsHelper.IsElementDisplayed(CreateProjectButton);
+
     public bool IsProjectDisplayedInGrid(string projectName)
     {
+      IWebElement ProjectName = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));     
       bool isDisplayed;
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(ProjectName, Times.MINUTE);
+        isDisplayed = ActionsHelper.IsElementDisplayed(ProjectName);
       }
       catch
       {
@@ -53,43 +82,45 @@ namespace MEP.automation.project.Pages
       return isDisplayed;
     }
 
-    public int ReturnNumberOfProjects() => ActionsHelper.ReturnCount(AllProjects, By.CssSelector("div[data-test-field=name]"));
-
-    public void ClickProjectsLink()
-    {
-      NavigationHelper.ClickOnNavigationLink(ProjectsLink);
-      WaitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
-    }
+    public bool IsUserProfileIconDisplayed => ActionsHelper.IsElementDisplayed(UserProfileIcon);      
 
     public void OpenProject(string projectName)
     {
       IWebElement element = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
       ActionsHelper.DoubleClick(element, By.CssSelector("div[title='" + projectName + "']"));
-    }
+    }    
 
-    public void ClickOnProjectName(string projectName)
-    {
-      IWebElement element = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
-      ActionsHelper.Click(element);
-    }
+    public IWebElement returnElement(string projectName) => WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
 
-    public void ClickEditIcon() => ActionsHelper.Click(EditIcon);
+    public string ReturnNoItemsMessage() => ActionsHelper.ReturnText(NoItemsMessage, _byNoItemsMessage);
 
-    public void ClickDeleteIcon() => ActionsHelper.Click(DeleteIcon);
+    public int ReturnNumberOfProjects() => ActionsHelper.ReturnCount(AllProjects, By.CssSelector("div[data-test-field=name]"));
+    
+    public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byBigBlueSpinner);
 
-    public IWebElement returnElement(string projectName)
-    {
-      return WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
-    }
+    public void WaitForBigOrangerSpinnerSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byBigOrangerSpinner);
 
-    public void ClickFirstProjectNameDisplayed() => ActionsHelper.Click(AllProjects.ElementAt(0));
-
-    public void DoubleClickFirstProjectNameDisplayed() => ActionsHelper.DoubleClick(AllProjects.ElementAt(0), By.CssSelector("div[data-test-field=name]"));
-
-    public void WaitUntilSpinnerIsNotVisible() => ActionsHelper.IsElementInvisible(By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]"));
+    public void WaitForTinyBlueSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byTinyBlueSpinner);
 
     public void WaitUntilCreateButtonVisible() => ActionsHelper.IsElementVisible(_byCreateButton);
 
-    public void WaitUntilProjectNameVisible() => ActionsHelper.IsElementVisible(_byProjectName);
+    public void WaitUntilProjectNameVisible()
+    {
+      WaitHelper.WaitUntilElementExists(_byCreateButton);
+      ActionsHelper.IsElementVisible(_byProjectName);
+    }
+
+    public void WaitUntilSpinnerIsNotVisible() => ActionsHelper.IsElementInvisible(_byBigBlueSpinner);
+    public void IsProjectsPageVisible()
+    {
+      WaitUntilSpinnerIsNotVisible();
+      WaitHelper.WaitUntilElementExists(_byCreateButton);
+      WaitHelper.WaitUntilUrlContains("projects", Times.MINUTE);
+    }
+
+    public void ClickProjectsLink()
+    {
+      NavigationHelper.ClickOnNavigationLink(ProjectsLink);
+    }
   }
 }

@@ -4,12 +4,12 @@ import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItem } from '@hcworkspace/shared/assemblies/model';
+import { AssemblyItem, AssemblyItemView } from '@hcworkspace/shared/assemblies/model';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -23,8 +23,8 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject();
-  private selectedRow = new BehaviorSubject<AssemblyItem>(undefined);
-  private assemblyItems: AssemblyItem[];
+  private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
+  private assemblyItemViews: AssemblyItemView[] = [];
 
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
@@ -35,16 +35,36 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupGridOptions();
 
-    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
-      const assemblyItemsData = assemblyItems.map(item => ({...item}));
-      this.assemblyItems = assemblyItemsData;
-      this.gridOptions.dataSource = assemblyItemsData;
+    combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.topazItems$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([assemblyItems, topazItems]) => {
+        if (topazItems.length === 0) {
+          return;
+        }
+        const items = assemblyItems.map((item) => ({
+          ...(topazItems?.find((i) => i.id === item.topazId) ?? {}),
+          ...item,
+        }));
+        this.assemblyItemViews = items.map((item) => {
+          return {
+            id: item.id,
+            topazId: item.topazId,
+            itemDescription: item.itemDescription,
+            size: item.size,
+            base: item.base,
+            quantity: item.quantity,
+            price: item.price,
+            labor: item.labor,
+            priceLaborUnit: item.priceLaborUnit,
+          };
+        });
+        this.gridOptions.dataSource = this.assemblyItemViews;
 
-      if (!this.selectedRow.value) {
-        //emit an undefined to force reevaluate the tooltip for disabled delete button
-        this.selectedRow.next(undefined);
-      }
-    });
+        if (!this.selectedRow.value) {
+          //emit an undefined to force reevaluate the tooltip for disabled delete button
+          this.selectedRow.next(undefined);
+        }
+      });
 
     window.onresize = () => {
       this.addNoDataText({
@@ -92,7 +112,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   private toolTipDeleteButtonDisabled(): string {
-    return this.assemblyItems.length > 0
+    return this.assemblyItemViews.length > 0
       ? this.translocoService.translate('assemblies.assemblyDetailsGrid.deleteButtonDisabledTooltip')
       : '';
   }
