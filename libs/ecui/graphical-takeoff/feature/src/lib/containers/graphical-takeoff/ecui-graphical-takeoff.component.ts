@@ -81,8 +81,4 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterVi
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
-
-  onAnnotationPropertiesCancelled() {
-    //this.canvasBase?.isAnnotationPropertiesOpen.next(false);
-  }
 }

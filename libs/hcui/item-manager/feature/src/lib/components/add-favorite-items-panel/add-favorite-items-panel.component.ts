@@ -34,7 +34,7 @@ export class AddFavoriteItemsPanelComponent implements OnInit {
 
   ngOnInit(): void {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
-      'itemManager.favorites.addToListButton'
+      'itemManagerFeature.favorites.addToListButton'
     );
   }
 

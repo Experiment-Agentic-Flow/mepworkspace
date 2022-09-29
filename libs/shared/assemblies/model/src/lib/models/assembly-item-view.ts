@@ -1,14 +1,17 @@
+import { BaseType } from "./assembly-item";
+import { MeasureType } from "./topaz-item";
+
 export interface AssemblyItemView {
   id: string;
   topazId: string;
   itemDescription: string;
   size: string;
-  base: 'Count' | 'Length';
+  base: BaseType;
   quantity: Quantity;
   price: number;
   labor: number;
   priceLaborUnit: number;
-  measureType: 'Count' | 'Length';
+  measureType: MeasureType;
   hasMateria3DImage: boolean;
 }
 

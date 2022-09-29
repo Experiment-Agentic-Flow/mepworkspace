@@ -25,7 +25,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/construction-xchange',
   procurementOrderURI: 'https://dev-services.trimbleplatform.ninja/procurementorder',
-  productId: '45b59d64-4284-48f5-9e74-5004e5c4da1e',
+  productId: '4ecf2337-31e7-4461-b76e-75030032c312',
   production: false,
   redirectUrl: 'https://dev-shared-projects-desktop-ui.trimbleplatform.ninja/login',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },

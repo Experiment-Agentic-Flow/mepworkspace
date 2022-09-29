@@ -28,7 +28,7 @@ export const environment: IEnvironment = {
   logRocketKey: 'nrtgow/construction-xchange',
   procurementOrderURI: 'https://dev-services.trimbleplatform.ninja/procurementorder',
   //procurementOrderURI: 'http://localhost:52104/procurementorder',
-  productId: '0e02177b-bae3-4303-979b-75eb23dd91d4',
+  productId: 'e7149d23-0631-42db-9942-fe9cdc25b051',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   // eslint-disable-next-line @typescript-eslint/naming-convention

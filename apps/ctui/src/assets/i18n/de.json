@@ -21,6 +21,10 @@
     },
     "companySettings": "Unternehmenseinstellungen"
   },
+  "region": {
+    "mechanical": "Gebäudetechnik",
+    "electrical": "Elektro"
+  },
   "permanentlyDeleteItem": " ",
   "yesDelete": "Löschen",
   "cancelButton": "Abbrechen",
