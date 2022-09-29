@@ -171,7 +171,7 @@ describe('Orders Selectors', () => {
           uom: 1,
         },
       ] as OrderLineViewModel[];
-      
+
       storeState = {
         orders: {
           ...storeState.orders,

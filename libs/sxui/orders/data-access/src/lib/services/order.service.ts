@@ -8,7 +8,7 @@ import {
   OrderLineViewModel,
   OrderViewModel,
   SaveOrderRequest,
-  SendOrderRequest,
+  SendOrderRequest
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 

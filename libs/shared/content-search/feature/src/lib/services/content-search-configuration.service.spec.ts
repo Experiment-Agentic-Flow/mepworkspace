@@ -1,6 +1,5 @@
 import { TestBed } from "@angular/core/testing";
 import { ContentSearchConfigurationService } from "./content-search-configuration.service";
-import { ContentSearchOptions } from "../models/content-search-options";
 import { ContentSearchProviderConfig } from "../models/content-search-provider-config";
 class MockProviderConfig implements ContentSearchProviderConfig { 
   providerKey = '';
@@ -8,7 +7,8 @@ class MockProviderConfig implements ContentSearchProviderConfig {
   searchAdapter = undefined;
   components = {
     searchComponent: {
-      componentOverride: undefined
+      componentOverride: undefined,
+      componentConfig: undefined
     }, 
     resultsComponent: { 
       componentConfig: undefined

@@ -243,7 +243,7 @@
         </div>
 
         <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
-          [attr.data-test-field]="cell.column.dataField" [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}">
+          [attr.data-test-field]="cell.column.dataField" [ngClass]="{'edited-cell-value': cell.column?.allowEditing ?  cell.data[cell.column.dataField + 'ManuallyChanged'] : false }">
           {{cell.text}}
         </div>
 
@@ -266,18 +266,18 @@
 
         <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
-          [ngClass]="{'edited-cell-value': isManuallyChanged(cell), 'warning-cell-value': isWarningNecessary(cell), 'info-cell-value': (isPriceChanged$(cell) | async)}">
+          [ngClass]="{'edited-cell-value': cell.column?.allowEditing ?  cell.data[cell.column.dataField + 'ManuallyChanged'] : false , 'warning-cell-value': (cell.column?.dataField === 'netPrice' || cell.column?.dataField === 'laborHours') && !cell.value, 'info-cell-value': (isPriceChanged$(cell) | async)}">
           {{cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
         </div>
 
         <div *dxTemplate="let cell of 'precisionThreeCell'" [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
-          [ngClass]="{'edited-cell-value': isManuallyChanged(cell), 'warning-cell-value': isWarningNecessary(cell)}">
+          [ngClass]="{'edited-cell-value': cell.column?.allowEditing ?  cell.data[cell.column.dataField + 'ManuallyChanged'] : false, 'warning-cell-value': (cell.column?.dataField === 'netPrice' || cell.column?.dataField === 'laborHours') && !cell.value}">
           {{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
         </div>
 
         <div *dxTemplate="let cell of 'discountMultiplierCell'" [attr.data-test-row]="cell.rowIndex"
-          [attr.data-test-field]="cell.column.dataField" [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}">
+          [attr.data-test-field]="cell.column.dataField" [ngClass]="{'edited-cell-value': cell.column?.allowEditing ?  cell.data[cell.column.dataField + 'ManuallyChanged'] : false}">
           <span
             *ngIf="cell.data.price > 0">{{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</span>
         </div>

@@ -43,7 +43,7 @@ export class UiVersionBannerComponent implements OnInit {
   
   // EstCon devs can add tickets here and QA can then hover over the banner version number and know for sure that a change got deployed to dev
   deployedJiraTickets = "(" +
-                " MEPTW-1066-A " +
+                " MEPTW-4167 " +
                 // " MEPTW-4060 " +
                 ")";
 
