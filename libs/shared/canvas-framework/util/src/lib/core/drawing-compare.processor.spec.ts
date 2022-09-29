@@ -20,12 +20,12 @@ describe('DrawingCompareProcessor', () => {
         originalDrawing: { imagePath: 'blah://location/of/image1.svg', transformMatrix: transformMatrix, rotation: 85 },
         revisedDrawing: { imagePath: 'blah://location/of/image2.svg' },
       } as DrawingCompareConfig;
-      
+
       const [originalImageConfig, revisedImageConfig] = drawingCompareProcessor.configureImages(
         drawingsConfig,
         transformMatrix
       );
-     
+
       expect(originalImageConfig.color).toBe('#A10000');
       expect(originalImageConfig.url).toBe(drawingsConfig.originalDrawing.imagePath);
       expect(originalImageConfig.transformMatrix).toEqual(transformMatrix);
