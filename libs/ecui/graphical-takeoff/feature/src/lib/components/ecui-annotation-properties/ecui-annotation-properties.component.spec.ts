@@ -11,10 +11,11 @@ import { AnnotationPointTextComponent } from 'libs/shared/annotations/feature/sr
 import { AnnotationStyleInputsComponent } from 'libs/shared/annotations/feature/src/lib/components/annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from 'libs/shared/annotations/feature/src/lib/components/annotation-style/annotation-style.component';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 
 import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.component';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 
 describe('EcuiAnnotationPropertiesComponent', () => {
   let component: EcuiAnnotationPropertiesComponent;
@@ -64,18 +65,37 @@ describe('EcuiAnnotationPropertiesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('onPanelClosed()', () => {
-    beforeEach(() => {
-      createComponent();
-    });
+  describe('isAnnotationPropertiesOpen', () => {
+    [
+      null,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
+    ].forEach((annotationGroup) =>
+      it(`isAnnotationPropertiesOpen returns selected annotation value when pin is false`, (done) => {
+        annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(false);
+        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
 
-    it('onPanelClosed() should emit annotationPropertiesCancelled', () => {
-      const annotationPropertiesCancelledSpy = spyOn(component.annotationPropertiesCancelled, 'emit');
-      component.onPanelClosed();
-      fixture.detectChanges();
-      expect(annotationPropertiesCancelledSpy).toHaveBeenCalled();
-    });
+        createComponent();
+        component.ngOnInit();
+
+        const emits = [];
+        component.isOpen$.subscribe((value) => {
+          emits.push(value);
+          done();
+        });
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(2);
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBe(
+          annotationGroup &&
+            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
+            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
+        );
+      })
+    );
   });
+
   describe('canApplyFillColor$', () => {
     [
       { groupType: GROUP_TYPE.rectangleWorkspace, expected: true },
