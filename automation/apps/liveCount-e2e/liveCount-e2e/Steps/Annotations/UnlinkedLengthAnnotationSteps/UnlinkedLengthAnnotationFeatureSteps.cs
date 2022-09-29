@@ -10,7 +10,6 @@ using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 
