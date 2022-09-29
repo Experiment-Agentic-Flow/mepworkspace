@@ -123,5 +123,56 @@ describe('CountLengthEditCellTemplateComponent', () => {
 
     expect(cellTemplate.attributes.getNamedItem('class').value).toContain('read-only-cell');
   }));
+
+  it('should display the cellText when isReadOnly is true', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'length',
+        name: 'length',
+        cellTemplate: 'countLengthEditCellTemplate',
+      },
+    ];
+
+    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
+    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+      lengthAndCountCellLookupData: () => cellLookupData,
+    };
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const cellText = fixture.debugElement.nativeElement.querySelector('.cell-text') as HTMLDivElement;
+    expect(cellText.innerText).toEqual('3');
+  }));
+
+  it('should display the cellText when isReadOnly is fasle', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const cellLookupData = { cellText: 12, isReadOnly: false };
+    fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+      lengthAndCountCellLookupData: () => cellLookupData,
+    };
+    const dataSourceRow = {};
+    component.dataSource = [dataSourceRow];
+    component.columns = [
+      {
+        dataField: 'length',
+        name: 'length',
+        cellTemplate: 'countLengthEditCellTemplate',
+      },
+    ];
+
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    const cellText = fixture.debugElement.nativeElement.querySelector('#unlinedCellText') as HTMLInputElement;
+    expect(cellText.attributes.getNamedItem('ng-reflect-value').value).toEqual('12');
+  }));
 });
 
