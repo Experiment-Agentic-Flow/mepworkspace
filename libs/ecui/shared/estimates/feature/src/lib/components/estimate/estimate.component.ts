@@ -170,7 +170,6 @@ import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/component
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
-import { Key } from 'ts-key-enum';
 
 import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from "../../views/DefaultTwineViews";
@@ -2065,12 +2064,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onKeyUpGridOptions(event: KeyboardEvent) {
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         this.gridOptions = this.gridOptionsPopup.gridOptions;
         this.spreadsheet.setGridOptions(this.gridOptions);
         this.gridOptionsModal.hide();
         break;
-      case Key.Escape:
+      case KeyboardEventKey.Escape:
         this.gridOptionsModal.hide();
         break;
     }

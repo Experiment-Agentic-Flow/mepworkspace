@@ -83,7 +83,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           topazId: '11',
           base: 'Count',
           quantity: 5,
-        }
+        },
       ])
     );
     spyOnProperty(assembliesFacade, 'topazItems$').and.returnValue(
@@ -95,6 +95,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 5,
           labor: 2,
           priceLaborUnit: 3,
+          measureType: 'Count',
         },
         {
           id: '11',
@@ -103,6 +104,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 5,
           labor: 2,
           priceLaborUnit: 3,
+          measureType: 'Count',
         },
       ])
     );
