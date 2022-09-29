@@ -6,7 +6,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { NodeSolution, UniqueArticleData } from '../util/element-model';
+import { ElementCategory, NodeSolution, UniqueArticleData } from '../util/element-model';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { UserConfig } from '../user-config/user-config';
@@ -95,6 +95,7 @@ export class SolutionService {
       const article = {
         count: 0,
         trimbleId: '',
+        category: '',
         descriptionToDisplay: this.translocoService.translate('directConnection'),
         trimbnail: ''
       };
@@ -112,6 +113,7 @@ export class SolutionService {
         const article = {
           count: 1,
           trimbleId: element.propertySet.trimbleId,
+          category: ElementCategory.get(element.propertySet.category),
           descriptionToDisplay: '',
           trimbnail: ''
         };

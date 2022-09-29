@@ -136,7 +136,6 @@ describe('CompareDrawingsBaseComponent', () => {
         expect(component.currentMatrix).toEqual(returnedMatrix);
       });
 
-
       it('should invert the positive and negative skews of teh returned matrix and the drawing compare mode is manual', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);

@@ -1,19 +1,17 @@
-import { TestBed } from '@angular/core/testing';
-import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EMPTY, of, throwError } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MockService } from 'ng-mocks';
+import { of, throwError } from 'rxjs';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 
 describe('AssemblyLibrarySearchAdapter', () => {
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        AssemblyLibrarySearchAdapter,       
+        AssemblyLibrarySearchAdapter,
         { provide: AssemblyLibrarySearchService, useFactory: () => MockService(AssemblyLibrarySearchService) },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
       ],
@@ -50,14 +48,16 @@ describe('AssemblyLibrarySearchAdapter', () => {
       const pageNumber = 1;
       const pageSize = 50;
 
-      assemblySearchService.getAssembliesByKeywordSearch = jasmine.createSpy('getAssembliesByKeywordSearch').and.returnValue(of({ items: [] } as any));
+      assemblySearchService.getAssembliesByKeywordSearch = jasmine
+        .createSpy('getAssembliesByKeywordSearch')
+        .and.returnValue(of({ items: [] } as any));
 
       const emits = [];
       subject
         .runPagedSearchQuery({ pageNumber, pageSize, searchTerm })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(pageNumber, pageSize, searchTerm);
+      expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(pageSize, searchTerm);
     });
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
@@ -135,6 +135,13 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
       expect(emits[0]).toEqual(error);
       expect(toastService.error).not.toHaveBeenCalled();
+    });
+  });
+  
+  describe('Results Filtering', () => {
+    it('should be configured to not support results filtering', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      expect(subject.resultsFilteringSupported).toEqual(false);
     });
   });
 });

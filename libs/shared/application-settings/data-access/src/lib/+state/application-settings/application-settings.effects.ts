@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom, exhaustMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -13,10 +13,10 @@ import { ApplicationSettingsService } from '../../services/application-settings.
 import * as ApplicationActions from './application-settings.actions';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { RegionalSettingsService } from '../../services/regional-settings.service';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable()
 export class ApplicationSettingsEffects {
-
   loadApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.loadApplicationSettings),
@@ -41,11 +41,16 @@ export class ApplicationSettingsEffects {
   saveApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.saveApplicationSettings),
-      switchMap((action) => {
+      withLatestFrom(this.appSettingsStateService.improveIndustrySelectionEnabled$),
+      switchMap(([action,improveIndustrySelectionEnabled]) => {
         return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
           map((applicationSettings: ApplicationSettings) => {
             if (action.applicationSettings.isEditMode) {
-              this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
+              if (improveIndustrySelectionEnabled) {
+                this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
+              } else {
+                this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
+              }
             }
             return ApplicationActions.saveApplicationSettingsSuccess({ applicationSettings: applicationSettings });
           }),
@@ -67,7 +72,7 @@ export class ApplicationSettingsEffects {
       switchMap(([action, regionSettings]) => {
         return this.regionalSettingsService.buildSettings(action.applicationSettings.region, regionSettings).pipe(
           map((settings) => {
-            const applicationSettings = {...action.applicationSettings};
+            const applicationSettings = { ...action.applicationSettings };
             applicationSettings.regionSettings = settings;
             return ApplicationActions.saveApplicationSettings({ applicationSettings: applicationSettings });
           }),
@@ -90,17 +95,37 @@ export class ApplicationSettingsEffects {
     )
   );
 
-  private handleError(operation, error) {
+  setDefaultMeasurementUnits$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ApplicationActions.setDefaultMeasurementUnits),
+      withLatestFrom(this.applicationSettingsFacade.applicationSettings$),
+      switchMap(([action, applicationSettings]) => {
+        applicationSettings.estimationSettings.defaultMeasurementUnits = action.measurementUnits;
+        return this.applicationSettingsService.saveApplicationSettings(applicationSettings).pipe(
+          map((applicationSettings) => {
+            return ApplicationActions.saveDefaultMeasurementUnitsSuccess({ applicationSettings: applicationSettings });
+          }),
+          catchError((error) => {
+            this.handleError('Set Default Measurement Units', error);
+            return of(ApplicationActions.applicationSettingsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  protected handleError(operation, error) {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
   }
 
   constructor(
-    private actions$: Actions,
-    private applicationSettingsService: ApplicationSettingsService,
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
-    private regionalSettingsService: RegionalSettingsService,
-    private logsFacade: LogsFacade
-  ) { }
+    protected actions$: Actions,
+    protected applicationSettingsService: ApplicationSettingsService,
+    protected toastService: ToastService,
+    protected translocoService: TranslocoService,
+    protected applicationSettingsFacade: ApplicationSettingsFacade,
+    protected regionalSettingsService: RegionalSettingsService,
+    protected logsFacade: LogsFacade,
+    protected appSettingsStateService: StateService
+  ) {}
 }

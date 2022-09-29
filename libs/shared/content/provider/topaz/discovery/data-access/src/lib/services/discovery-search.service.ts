@@ -32,7 +32,7 @@ export class DiscoverySearchService {
   getItemDetails(itemId: string): Observable<DiscoveryItemResponse> {
     return this.httpClient.get<DiscoveryItemResponse>(`${this.config.topazDiscoveryURI}/Components/${itemId}`);
   }
-
+  
   getMultipleItemsDetails(itemIds: string[]) {
     return this.httpClient
       .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/Components`, { ComponentIds: itemIds })

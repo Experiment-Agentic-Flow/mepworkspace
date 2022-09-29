@@ -1,3 +1,4 @@
+import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -12,23 +13,22 @@ describe('StyleSelectorComponent', () => {
   let component: StyleSelectorComponent;
   let fixture: ComponentFixture<StyleSelectorComponent>;
   const stylesFacadeStub = {
-    styles$: of()
+    styles$: of(),
   };
 
   const router: Router = <any>{
-    navigate() { }
+    navigate() {},
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [NgSelectModule, FormsModule, RouterTestingModule],
-      declarations: [ StyleSelectorComponent ],
+      declarations: [StyleSelectorComponent],
       providers: [
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: Router, useFactory: () => router }
-      ]
-    })
-    .compileComponents();
+        { provide: Router, useFactory: () => router },
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -41,24 +41,26 @@ describe('StyleSelectorComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set _selectedStyle for the input selectedStyle', () => {
-    component._selectedStyleId = null;
-    component.selectedStyle = 'test-scale';
-    fixture.detectChanges();
-    expect(component._selectedStyleId).toEqual('test-scale');
-  });
+  describe('ngOnChanges()', () => {
+    it('should set _selectedStyle for the input selectedStyle', () => {
+      component._selectedStyleId = null;
+      component.ngOnChanges({ selectedStyle: new SimpleChange(null, 'test-style-Id', true) });
 
-  it('should set _selectedStyle for the input selectedStyle is empty', () => {
-    component._selectedStyleId = null;
-    component.selectedStyle =  null;
-    fixture.detectChanges();
-    expect(component._selectedStyleId).toEqual('default');
-  });
+      expect(component._selectedStyleId).toEqual('test-style-Id');
+    });
 
+    it('should set _selectedStyle for the input selectedStyle is empty', () => {
+      component._selectedStyleId = null;
+      component.selectedStyle = null;
+      component.ngOnChanges({ selectedStyle: new SimpleChange(null, null, true) });
+
+      expect(component._selectedStyleId).toEqual('default');
+    });
+  });
 
   it('onStyleSelectionChanged should emit styleSelectionChanged event', () => {
     spyOn(component.styleSelectionChanged, 'emit');
-    component.onStyleSelectionChanged(<any>{id: 'style1'});
+    component.onStyleSelectionChanged(<any>{ id: 'style1' });
     expect(component.styleSelectionChanged.emit).toHaveBeenCalledWith('style1');
   });
 
@@ -71,7 +73,7 @@ describe('StyleSelectorComponent', () => {
 
     expect(routerSpy).toHaveBeenCalledWith(['/settings'], { state: { tabName: 'stylesList' } });
   });
-  
+
   it('openStyleSelector() should open styleComponent', () => {
     const styleSpy = spyOn(component.styleComponent, 'open');
     component.openStyleSelector();

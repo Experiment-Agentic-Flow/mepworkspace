@@ -1,20 +1,19 @@
-import { provideMockActions } from '@ngrx/effects/testing';
-import { OrchestrationEffects } from './orchestration.effects';
-import { Router } from '@angular/router';
-import { EMPTY, Observable, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { ProjectsActions } from '@hcworkspace/shared/projects/data-access';
-import { getTestScheduler, hot } from 'jasmine-marbles';
-import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { OrchestrationFacade } from './orchestration.facade';
-import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
-import { ActionWithFeatureFlag } from './orchestration.reducer';
-import * as OrchestrationActions from './orchestration.actions';
+import { Router } from '@angular/router';
+import { EstimateCreated, EstimatesActionTypes, SelectEstimate } from '@hcworkspace/ecui/shared/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as StylesActions from '@hcworkspace/shared/styles/data-access';
-import { EstimateCreated, EstimatesActionTypes, SelectEstimate } from '@hcworkspace/ecui/estimates/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { EMPTY, Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
+import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
+import * as OrchestrationActions from './orchestration.actions';
+import { OrchestrationEffects } from './orchestration.effects';
+import { OrchestrationFacade } from './orchestration.facade';
+import { ActionWithFeatureFlag } from './orchestration.reducer';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;

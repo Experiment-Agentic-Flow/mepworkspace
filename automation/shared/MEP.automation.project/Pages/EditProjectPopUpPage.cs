@@ -17,6 +17,7 @@ namespace MEP.automation.project.Pages
     {
     }
     public void EnterProjectName(string ProjectName) => ActionsHelper.SendKeys(_name, ProjectName);
+    public void EditProjectName(string ProjectName) => ActionsHelper.ClearAndSendKeys(_name, ProjectName);
     public void ClickSaveButton() => ActionsHelper.Click(_saveButton);
     public void ClickCancelButton() => ActionsHelper.Click(_cancelButton);
   }

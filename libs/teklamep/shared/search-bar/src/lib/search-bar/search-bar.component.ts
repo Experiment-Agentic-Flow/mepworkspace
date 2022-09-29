@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Observable } from 'rxjs';
 import { first } from 'rxjs/operators';
 import { SearchFilter } from '../model/search-filter';
@@ -17,20 +17,21 @@ export class SearchBarComponent {
   @Input() hideSearchButton: boolean;
   @Input() searchOnType: boolean = true;
   @Input() isDisabled: boolean;
+  @Input() letterCountForSearch: number;
   @Input() set searchFilters(value: SearchFilter[]) {
     value.forEach((filter, index) => {
       this.filters.push({ ...filter, id: index.toString() });
     });
   }
   @Input() getSuggestionsFunction: (searchValue: string, searchItems: SearchFilter[]) => Observable<SuggestionGroup[]>;
-  @Output() selectedValue: EventEmitter<{ property: string; value: string }> = new EventEmitter<{
-    property: string;
+  @Output() selectedValue: EventEmitter<{ callFunction: (string: string) => void; value: string }> = new EventEmitter<{
+    callFunction: (string: string) => void;
     value: string;
   }>();
 
   filters: SearchFilter[] = [];
   inputValue: string = '';
-  suggestionsGroups: SuggestionGroup[] = [];
+  suggestionsGroups: SuggestionGroup[] = undefined;
   showLoadingScreen: boolean;
 
   constructor() {}
@@ -40,25 +41,22 @@ export class SearchBarComponent {
    * @param event
    */
   onValueChange(event: any) {
+    this.suggestionsGroups = undefined;
     this.inputValue = event;
-    if (this.searchOnType == false) {
-      return;
-    }
-    this.valueChange(event);
-  }
-
-  /**
-   * Event trigger on enter or search click
-   * @param value
-   */
-  valueChange(value: any) {
-    this.suggestionsGroups = [];
-    if (!value) {
+    if (this.inputValue.length < this.letterCountForSearch || this.searchOnType == false || !event) {
+      this.showLoadingScreen = false;
       return;
     }
     this.showLoadingScreen = true;
-
-    this.getSuggestions(value);
+    setTimeout(
+      (value: string) => {
+        if (this.inputValue === value) {
+          this.getSuggestions(value);
+        }
+      },
+      500,
+      event
+    );
   }
 
   /**
@@ -69,6 +67,9 @@ export class SearchBarComponent {
     this.getSuggestionsFunction(searchValue, this.filters)
       .pipe(first())
       .subscribe((data) => {
+        if (this.inputValue !== searchValue) {
+          return;
+        }
         data.forEach((group) => {
           group.values.forEach(
             (suggestion) => (suggestion.displayValue = this.boldEverythingButValue(searchValue, suggestion.value))
@@ -85,6 +86,7 @@ export class SearchBarComponent {
    */
   onSelectFilter(event: SearchFilter) {
     this.filters.find((filter) => filter.id === event.id).selectedValue = event.selectedValue;
+    this.onValueChange(this.inputValue);
   }
 
   /**
@@ -92,10 +94,10 @@ export class SearchBarComponent {
    * @param property
    * @param value
    */
-  selectOption(property: string, value: string) {
+  selectOption(callFunction: any, value: string) {
     this.inputValue = value;
-    this.suggestionsGroups = [];
-    this.selectedValue.emit({ property, value });
+    this.suggestionsGroups = undefined;
+    this.selectedValue.emit({ callFunction, value });
   }
 
   /**
@@ -108,12 +110,12 @@ export class SearchBarComponent {
     const boldOpenTag = '<strong>';
     const boldCloseTag = '</strong>';
     let result = '';
-    const index = toBoldValue.indexOf(value);
+    const index = toBoldValue.toLocaleLowerCase().indexOf(value.toLocaleLowerCase());
     if (index >= 0) {
       if (index > 0) {
         result = `${boldOpenTag}${toBoldValue.substring(0, index)}${boldCloseTag}`;
       }
-      result += value;
+      result += toBoldValue.substring(index, index + value.length);
       result += this.boldEverythingButValue(value, toBoldValue.substring(index + value.length));
     } else if (toBoldValue.length) {
       result += `${boldOpenTag}${toBoldValue}${boldCloseTag}`;

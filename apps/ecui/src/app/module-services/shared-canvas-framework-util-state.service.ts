@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/canvas-framework/util';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { CanvasRenderSettings, CanvasSettings } from '@hcworkspace/shared/user-settings/model';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { CanvasRenderSettings, CanvasSettings } from '@hcworkspace/shared/estimating/user-settings/model';
 import { Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root',

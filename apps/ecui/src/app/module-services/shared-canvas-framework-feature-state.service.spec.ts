@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { environment } from '../../environments/environment';
+import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;
@@ -132,29 +132,20 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-  describe('enableFilters$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Filters: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableFilters$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
   describe('enableAreaTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         environment.features.areaTool = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation : value } });
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
   describe('enableLegend$', () => {
-    [true, false].forEach((value) =>
+    [true].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend : value } });
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLegend$).toBeObservable(hot('a', { a: value }));
       })
@@ -198,12 +189,12 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     );
   });
 
-  describe('enableInsertPoint$', () => {
+  describe('enableDrawingCompare$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_InsertPoint: value } });
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingCompare: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableInsertPoint$).toBeObservable(hot('a', { a: value }));
+        expect(subject.enableDrawingCompare$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

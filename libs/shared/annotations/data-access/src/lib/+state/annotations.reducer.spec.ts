@@ -138,6 +138,36 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('cancelRun', () => {
+    it('should remove the current annotation from state', () => {
+      const mockPayload: Annotation = <any>{
+        id: '',
+        type: '',
+        left: '',
+        top: '',
+        linePattern: '',
+        fill: '',
+        stroke: '',
+        version: '',
+        width: 10,
+        height: 15,
+      };
+
+      initialState.currentAnnotation = {
+        id: '999',
+        drawingId: '111',
+        estimateId: '222',
+        estimateLineItemId: '333',
+        measureType: 'count',
+        annotations: [mockPayload],
+      };
+
+      const action = annotationsActions.cancelRun();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.currentAnnotation).toEqual(null);
+    });
+  });
+
   describe('loadDrawingAnnotationsSuccess', () => {
     it('should set annotationGroups in state if loadDrawingAnnotationsSuccess action is executed', () => {
       const mockNewAnnotationGroup: AnnotationGroup[] = [
@@ -2097,5 +2127,23 @@ describe('Annotations Reducer', () => {
     expect(result.annotationGroups.length).toEqual(2);
     expect(result.annotationGroups[1]).toEqual(newAnnotationGroup);
     expect(result.currentAnnotation).toBeNull();
+  });
+
+  it('toggleRenameCurrentDrawingForm should set showRenameCurrentDrawingForm to true', () => {
+    const action = annotationsActions.toggleRenameCurrentDrawingForm(true);
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.showRenameCurrentDrawingForm).toBe(true);
+  });
+
+  it('pinAnnotationDetailsPanel should set isDetailsPanelPinned to true', () => {
+    const action = annotationsActions.pinAnnotationDetailsPanel(true);
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isDetailsPanelPinned).toBe(true);
+  });
+
+  it('toggleAnnotationDetailsPanel should set showAnnotationDetailsPanel to true', () => {
+    const action = annotationsActions.toggleAnnotationDetailsPanel(true);
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.showAnnotationDetailsPanel).toBe(true);
   });
 });

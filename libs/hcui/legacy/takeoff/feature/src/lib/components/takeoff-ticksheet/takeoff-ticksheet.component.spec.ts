@@ -4,18 +4,10 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import {
-  ContentDataService,
-  ContentDataFacade,
-  SearchItemComponent,
-  DataFilter,
-} from '@hcworkspace/hcui/legacy/content-data';
-import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
+import { ContentDataService, ContentDataFacade, SearchItemComponent } from '@hcworkspace/hcui/legacy/content-data';
+import { of, EMPTY } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import {
-  DevextremeTestDoublesModule,
-  DxPopupTestDoubleComponent,
-} from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
@@ -25,14 +17,12 @@ import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import {
   Catalog,
-  AuditTrailRecord,
   Discriminator,
   DiscriminatorIndustry,
 } from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   CreateCustomItemService,
   TakeoffService,
@@ -44,7 +34,6 @@ import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
 import { TakeoffInstructComponent } from '../takeoff-instruct/takeoff-instruct.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import {
   PicklistsFacade,
   FlatSystemsView,
@@ -53,6 +42,15 @@ import {
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { AuditTrailRecord } from '@hcworkspace/hcui/legacy/takeoff/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Directive, Input } from '@angular/core';
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('TakeoffTicksheetComponent', () => {
   const mockAuditTrail: AuditTrailRecord[] = [
@@ -156,7 +154,7 @@ describe('TakeoffTicksheetComponent', () => {
       };
 
       const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-        companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+        applicationSettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
       };
 
       const takeoffFacadeStub: TakeoffFacade = <any>{
@@ -310,7 +308,7 @@ describe('TakeoffTicksheetComponent', () => {
           MockComponent(DrawingScaleComponent),
           MockComponent(JobItemComponent),
           MockComponent(NewSizeComponent),
-          MockDirective(BusyDirective),
+          MepSpinnerDirectiveStub,
           MockComponent(ContentSearchDialogComponent),
         ],
         providers: [
@@ -2208,7 +2206,7 @@ describe('TakeoffTicksheetComponent', () => {
     cases.forEach((testData) => {
       it(`should return the expected item price unit value for the region ${testData.region}, industry ${testData.industry} and fitting type`, () => {
         const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacade.companySettings$ = of(<any>{ region: testData.region });
+        appSettingsFacade.applicationSettings$ = of(<any>{ region: testData.region });
         const estimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimate$ = of(<any>{ industry: testData.industry });
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);

@@ -63,12 +63,12 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
         returnedMatrix = null;
       }
 
-       //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction
-       if (this.drawingCompareMode === DrawingCompareMode.manual && returnedMatrix) {
+      //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction
+      if (this.drawingCompareMode === DrawingCompareMode.manual && returnedMatrix) {
         returnedMatrix.b = -(returnedMatrix.b);
         returnedMatrix.c = -(returnedMatrix.c);
       }
-
+  
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
       this.currentMatrix = returnedMatrix;
 

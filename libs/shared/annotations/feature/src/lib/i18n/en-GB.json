@@ -81,10 +81,17 @@
     "close": "Close",
     "fill-label": "Fill",
     "outline-label": "Outline",
-    "line-label": "Line"
+    "line-label": "Line",
+    "selectAnyAnnotation": "Select any annotation on the drawing to see its style, layer and properties."
   },
   "canvas": {
-    "calibratedScaleName": "Calibrated"
+    "calibratedScaleName": "Calibrated",
+    "flyout":{
+      "totalCount": "Total Count",
+      "totalSegments": "Total Segments",
+      "totalLength": "Total Length",
+      "of": "of"
+    }
   },
   "drawings": {
     "deleteDrawing": "Delete drawing",
@@ -100,7 +107,12 @@
       "labelMetric": "Distance In Metres",
       "placeholder": "Enter Distance",
       "setScale": "Set Scale"
-    }
+    },
+    "renameCurrentDrawing": "Rename Current Drawing",
+    "nameRequired": "Name is required",
+    "duplicateDrawingName": "Please enter a unique drawing name",
+    "cancel": "Cancel",
+    "commit": "Commit"
   },
   "workspaceProperties": {
     "createWorkspace": "Create Workspace",
@@ -159,7 +171,7 @@
   "multiPageRun": {
     "toast": {
       "toastContent": "Select the next drawing for the continued measurement",
-      "multiPageRunInprogress" : "Multi-page run in progress",
+      "multiPageRunInprogress": "Multi-page run in progress",
       "cancelButton": "Cancel",
       "noScale": "The scale has not been set for this drawing. Please select a scale",
       "deleteWarning": "You cannot delete a linked point to a run on another drawing"

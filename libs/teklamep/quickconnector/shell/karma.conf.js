@@ -8,14 +8,14 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
-module.exports = function(config) {
+module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: join(__dirname, '../../../../testreports/teklamep-quickconnector-shell'),
-      outputFile: 'teklamep-quickconnector-shell.xml'
+      outputFile: 'teklamep-quickconnector-shell.xml',
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
@@ -24,11 +24,11 @@ module.exports = function(config) {
         emitWarning: false,
         global: {
           statements: 94,
-          branches: 91,
-          functions: 90,
-          lines: 95
-        }
-      }
-    }
+          branches: 93,
+          functions: 93,
+          lines: 94,
+        },
+      },
+    },
   });
 };

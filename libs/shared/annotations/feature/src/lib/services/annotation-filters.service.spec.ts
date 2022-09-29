@@ -259,6 +259,27 @@ describe('AnnotationFiltersService', () => {
         });
       });
 
+      it('should use the current list of annotation groups to populate the list of annotation layers include layers missing annotations', (done) => {
+        const expectedLayers: AnnotationBaseFilter[] = [
+          { id: 'a1', name: 'layer1', isChecked: true },
+          { id: 'b2', name: 'b2', isChecked: true },
+          { id: 'default', name: undefined, isChecked: true },
+        ];
+        const expectedUser: AnnotationBaseFilter[] = [{ id: 'Unknown', name: '', isChecked: true }];
+        const fewLayers = [{ id: 'a1', nodeName: 'layer1' }, { id: 'default' }] as LayerNode[];
+
+        const expectedAnnotationFilterState: AnnotationFilterState = new AnnotationFilterState();
+        expectedAnnotationFilterState.layers = expectedLayers;
+        expectedAnnotationFilterState.users = expectedUser;
+
+        annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, fewLayers, false);
+
+        annotationFiltersService.baseFilters$.subscribe((item) => {
+          expect(item).toEqual(expectedAnnotationFilterState);
+          done();
+        });
+      });
+
       it('should update the annotation filter state layers with new layers enabled, but preserve any existing state values when is called without reset', (done) => {
         const annotationFilterState: AnnotationFilterState = new AnnotationFilterState();
         const layerFilters: AnnotationBaseFilter[] = [{ id: 'b2', name: 'layer2', isChecked: false }];

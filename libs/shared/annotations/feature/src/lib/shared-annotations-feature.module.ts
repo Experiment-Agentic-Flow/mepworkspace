@@ -15,6 +15,7 @@ import {
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
@@ -51,6 +52,8 @@ import { AnnotationColorComponent } from './components/annotation-color/annotati
 import { AnnotationStyleInputsComponent } from './components/annotation-style-inputs/annotation-style-inputs.component';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
+import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
+import { AnnotationFlyoutComponent } from './components/annotation-flyout/annotation-flyout.component';
 
 @NgModule({
   imports: [
@@ -79,6 +82,7 @@ import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-can
     DxSelectBoxModule,
     DxTextBoxModule,
     SharedUserInterfaceMepInfographicModule,
+    AngularSvgIconModule,
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
@@ -105,7 +109,9 @@ import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-can
     AnnotationColorComponent,
     FiltersAndViewsPanelComponent,
     DrawingViewCanvasToolbarComponent,
-    AnnotationStyleInputsComponent
+    AnnotationStyleInputsComponent,
+    RenameDrawingComponent,
+    AnnotationFlyoutComponent,
   ],
   exports: [
     DrawingsCanvasBaseComponent,
@@ -113,7 +119,12 @@ import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-can
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
     DrawingViewerComponent,
+    AdderElevationPaneComponent,
+    AnnotationDetailsComponent,
     FiltersAndViewsPanelComponent,
+    AnnotationStyleComponent,
+    AnnotationColorComponent,
+    AnnotationStyleInputsComponent,
   ],
   providers: [
     {

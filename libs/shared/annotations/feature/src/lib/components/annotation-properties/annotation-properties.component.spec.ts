@@ -4,9 +4,11 @@ import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { AnnotationLayerComponent } from '@hcworkspace/shared/layers/feature';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { AnnotationAdderElevationComponent } from '../annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationDetailsComponent } from '../annotation-details/annotation-details.component';
@@ -14,6 +16,8 @@ import { AnnotationPointTextComponent } from '../annotation-point-text/annotatio
 import { AnnotationStyleInputsComponent } from '../annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
 import { AnnotationPropertiesComponent } from './annotation-properties.component';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { create } from 'domain';
 
 describe('AnnotationPropertiesComponent', () => {
   let component: AnnotationPropertiesComponent;
@@ -26,9 +30,10 @@ describe('AnnotationPropertiesComponent', () => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
     annotationsFacade.annotationGroupType$ = EMPTY;
+    annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, AngularSvgIconModule, HttpClientTestingModule,],
       declarations: [
         AnnotationPropertiesComponent,
         SliderPanelTestDoubleComponent,
@@ -38,7 +43,7 @@ describe('AnnotationPropertiesComponent', () => {
         MockComponent(AnnotationLayerComponent),
         MockComponent(AnnotationDetailsComponent),
         MockComponent(AnnotationAdderElevationComponent),
-        MockComponent(AnnotationStyleInputsComponent)
+        MockComponent(AnnotationStyleInputsComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -50,7 +55,6 @@ describe('AnnotationPropertiesComponent', () => {
   function createComponent() {
     fixture = TestBed.createComponent(AnnotationPropertiesComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
   }
 
   it('should create', () => {
@@ -58,17 +62,124 @@ describe('AnnotationPropertiesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('onPanelClosed()', () => {
-    beforeEach(() => {
+  describe('isAnnotationPropertiesOpen', () => {
+    [
+      null,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
+    ].forEach((annotationGroup) =>
+      it(`isAnnotationPropertiesOpen returns selected annotation value when pin is false`, (done) => {
+        annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(false);
+        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
+
+        createComponent();
+        component.ngOnInit();
+
+        const emits = [];
+        component.isOpen$.subscribe((value) => {
+          emits.push(value);
+          done();
+        });
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(1);
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBe(
+          annotationGroup &&
+            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
+            annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.linkedView
+        );
+      })
+    );
+
+    it(`isAnnotationPropertiesOpen returns false when pin is true and panel is closed`, (done) => {
+      const annotationGroup = {
+        annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }],
+      } as AnnotationGroup;
+      annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+      annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+      annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
+      
       createComponent();
+      component.ngOnInit();
+
+      const emits = [];
+      component.isOpen$.subscribe((value) => {
+        emits.push(value);
+        done();
+      });
+      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBe(false);
     });
 
-    it('onPanelClosed() should emit annotationPropertiesCancelled', () => {
-      const annotationPropertiesCancelledSpy = spyOn(component.annotationPropertiesCancelled, 'emit');
-      component.onPanelClosed();
-      fixture.detectChanges();
-      expect(annotationPropertiesCancelledSpy).toHaveBeenCalled();
+    it(`isAnnotationPropertiesOpen returns false when pin is true and panel is closed`, (done) => {
+      const annotationGroup = {
+        annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }],
+      } as AnnotationGroup;
+      annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+      annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+      annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
+
+      createComponent();
+      component.ngOnInit();
+
+      const emits = [];
+      component.isOpen$.subscribe((value) => {
+        emits.push(value);
+        done();
+      });
+      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBe(false);
     });
+
+    it(`isAnnotationPropertiesOpen returns true and doesn't display any panel message to user when pin is true, panel is open, and selection is valid`, (done) => {
+      const annotationGroup = {
+        annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }],
+      } as AnnotationGroup;
+      annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+      annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+      annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
+
+      createComponent();
+      component.ngOnInit();
+
+      const emits = [];
+      component.isOpen$.subscribe((value) => {
+        emits.push(value);
+        done();
+      });
+      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
+      expect(component.showNoSelectedAnnotationMessage).toBe(false);
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBe(true);
+    });
+
+    [
+      null,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.legend }] } as AnnotationGroup,
+      { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
+    ].forEach((annotationGroup) =>
+      it(`isAnnotationPropertiesOpen returns true and displays a panel message to user when pin is true, panel is open, and selection is invalid`, (done) => {
+        annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
+        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
+        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
+
+        createComponent();
+        component.ngOnInit();
+
+        const emits = [];
+        component.isOpen$.subscribe((value) => {
+          emits.push(value);
+          done();
+        });
+        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(0);
+        expect(component.showNoSelectedAnnotationMessage).toBe(true);
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBe(true);
+      })
+    );
   });
 
   describe('canApplyFillColor$', () => {
@@ -208,6 +319,34 @@ describe('AnnotationPropertiesComponent', () => {
 
         expect(component.getLineLabel$).toBeObservable(hot('b', { b: testCase.expected }));
       });
+    });
+
+    describe('changePinState()', () => {
+      beforeEach(() => {
+        createComponent();
+      });
+      [false, true].forEach((pinStateValue) =>
+        it('changePinState() should call facade pin method', () => {
+          component.pinState = pinStateValue;
+          component.changePinState();
+
+          expect(annotationsFacade.pinAnnotationDetailsPanel).toHaveBeenCalled();
+          expect(annotationsFacade.pinAnnotationDetailsPanel).toHaveBeenCalledWith(!pinStateValue);
+        })
+      );
+    });
+
+    describe('assetPath()', () => {
+      beforeEach(() => {
+        createComponent();
+      });
+        it('assetPath() should return correct url', () => {
+          const fileName = 'fileName';
+          const assetPath = component.assetPath(fileName);
+
+          expect(assetPath).toBe(`/assets/estimation/images/${fileName}`);
+        }
+      );
     });
   });
 });

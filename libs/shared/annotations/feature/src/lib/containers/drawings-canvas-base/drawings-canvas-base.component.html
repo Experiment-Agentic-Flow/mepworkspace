@@ -27,6 +27,7 @@
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
     [isDebugToolsEnabled]="isDebugToolsPanelOpen"
+    [isRenameDrawingEnabled]="showRenameCurrentDrawingForm"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
   >
   </mep-canvas-toolbar>
@@ -58,7 +59,9 @@
   >
   </mep-calibrate-drawing-pane>
 </div>
-
+<div *ngIf="showRenameCurrentDrawingForm" id="renameDrawingContainer">
+  <mep-rename-drawing></mep-rename-drawing>
+</div>
 <div
   id="takeoffMasterContainer"
   [ngClass]="{
@@ -198,6 +201,10 @@
     (viewsSelected)="onViewsSelected($event)"
   ></mep-drawing-view-toolbar>
 
+  <div id="annotation-flyout-container" [class]="(isAnnotationPropertiesOpen$ | async)?'properties-panel-open':''">
+    <mep-annotation-flyout></mep-annotation-flyout>
+  </div>
+  
   <mep-canvas
     *ngIf="!isPhysicalDrawing"
     id="canvas"
@@ -277,12 +284,11 @@
 </div>
 
 <mep-annotation-properties
+  *ngIf="isAnnotationPropertiesVisible"
   [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block' : 'none'"
-  [isOpen]="isAnnotationPropertiesOpen$ | async"
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
-  (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()"
 >
 </mep-annotation-properties>
 
