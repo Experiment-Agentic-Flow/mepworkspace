@@ -6,7 +6,7 @@ import { MEPToolbarItem, defaultSelectToolbarItem, defaultEditToolbarItem, defau
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/mep-grid.component';
 import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
-import { withLatestFrom } from 'rxjs/operators';
+import { combineLatest } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-shared-projects-desktop-ui-projects',
@@ -33,15 +33,19 @@ export class ProjectsComponent implements OnInit {
   constructor(
     private projectsFacade: SharedProjectsDesktopUiProjectsFacade,
     private translocoService: TranslocoService) {
-      this.setProjectToolbarItems();
     }
 
   ngOnInit(): void {
+    this.setProjectToolbarItems();
     this.projectsGrid.toolbarItemDisabled$
-    .pipe(withLatestFrom(this.projectsFacade.selectedProjectId$))
-    .subscribe(([isDisabled, selectedProjectId]) => {
+    .pipe(combineLatest(this.projectsFacade.selectedProjectId$, this.projectsFacade.allUserProjects$))
+    .subscribe(([isDisabled, selectedProjectId, allUserProjects]) => {
       this.toolbarItemDisabled$.next(isDisabled);
       this.selectedProjectId = selectedProjectId;
+
+      if(allUserProjects.length < 1) {
+        this.projectsGrid.setEmptyGridToolbarItems();
+      }
     });
   }
 

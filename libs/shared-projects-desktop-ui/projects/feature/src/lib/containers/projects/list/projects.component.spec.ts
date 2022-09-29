@@ -15,16 +15,18 @@ import { BehaviorSubject, of } from 'rxjs';
 
 describe('ProjectsComponent', () => {
   const projectsGridStub = <any>{
-    toolbarItemDisabled$: of(),
+    toolbarItemDisabled$: of('toolbarItemDisabled'),
     createProject: () => {},
-    editProject: () => {}
+    editProject: () => {},
+    setEmptyGridToolbarItems: () => {}
   }
 
   const projectsFacadeStub = <any>{
     selectProject() {},
     clearSelectedProjectUsers() {},
     getProject() {},
-    selectedProjectId$: of()
+    selectedProjectId$: of('selectedProjectId'),
+    allUserProjects$: of(['allUserProjects'])
   };
 
   beforeEach(async () => {
@@ -49,7 +51,7 @@ describe('ProjectsComponent', () => {
       },
       langChanges$: of(),
     };
-    
+
     await TestBed.configureTestingModule({
       declarations: [
         ProjectsComponent,
@@ -77,6 +79,19 @@ describe('ProjectsComponent', () => {
   });
 
   describe('On init', () => {
+    let projectsFacade;
+    let fixture;
+    let component;
+    let projectsGrid;
+
+    beforeEach(() => {
+      projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      projectsGrid = TestBed.inject(SharedProjectsComponent);
+      fixture = TestBed.createComponent(ProjectsComponent);
+      component = fixture.componentInstance;
+      component.projectsGrid = projectsGrid;
+    });
+
     [[true, false, true],
     [false, true, false],
     [false, false, false],
@@ -87,7 +102,7 @@ describe('ProjectsComponent', () => {
         const fixture = TestBed.createComponent(ProjectsComponent);
         const component = fixture.componentInstance;
         const projectsGridStub = <any>{
-          toolbarItemDisabled$: of(scenario[0])
+          toolbarItemDisabled$: of(scenario[0]),
         };
         component.projectsGrid = projectsGridStub;
         component.toolbarItemDisabled$ = new BehaviorSubject(scenario[1]);
@@ -95,6 +110,29 @@ describe('ProjectsComponent', () => {
 
         expect(component.toolbarItemDisabled$.value).toBe(scenario[2]);
       });
+    });
+
+    it('should call setProjectToolbarItems', () => {
+      const setSpy = spyOn(component, 'setProjectToolbarItems');
+      fixture.detectChanges();
+
+      expect(setSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call projectsGrid.setEmptyGridToolbarItems if there are no projects', () => {
+      projectsFacade.allUserProjects$ = <any>of([]);
+      const setSpy = spyOn(projectsGrid, 'setEmptyGridToolbarItems');
+      fixture.detectChanges();
+
+      expect(setSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call projectsGrid.setEmptyGridToolbarItems if there are projects', () => {
+      projectsFacade.allUserProjects$ = <any>of(['test']);
+      const setSpy = spyOn(projectsGrid, 'setEmptyGridToolbarItems');
+      fixture.detectChanges();
+
+      expect(setSpy).not.toHaveBeenCalled();
     });
   });
 
