@@ -20,7 +20,7 @@ import { Component, forwardRef } from '@angular/core';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Component({

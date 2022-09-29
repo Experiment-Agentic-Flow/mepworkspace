@@ -1,4 +1,4 @@
-import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
+import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { Canvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -78,7 +78,7 @@ describe('HighlighterLineTool', () => {
 
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
-    
+
     subject = new HighlighterLineTool(connection, dataSerializer);
     subject.initialize(canvas);
   });

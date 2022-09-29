@@ -66,7 +66,7 @@ import {
   FieldUtils,
   TwineException
 } from '@hcworkspace/ecui/utils-common';
-import { FindCommandExecuter, FindCommandNames, FindState, ViewGroupRow } from '@hcworkspace/ecui/ui-common';
+import { BsSimpleModalComponent, FindCommandExecuter, FindCommandNames, FindState, ViewGroupRow } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { EstimateItemHelper } from './helpers/EstimateItemHelper';
@@ -170,7 +170,6 @@ import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/component
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
-import { Key } from 'ts-key-enum';
 
 import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from "../../views/DefaultTwineViews";
@@ -297,6 +296,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild('tableModal') tableModal: BsComponentModalComponent;
   @ViewChild('tablePopup') tablePopup: TablePopupComponent;
   @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;
+  @ViewChild('simpleModal', { static: true }) simpleModal: BsSimpleModalComponent;
 
   private destroying = false;
   //private entryOnBrowser: string;
@@ -1491,6 +1491,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent));
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
+    this.modalAdapters.push(new ModalAdapter("simpleModal",this.simpleModal));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
@@ -1506,6 +1507,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // setTimeout(() => {
     //   this.menuItems = this.getMenuItems();
     // }, 1);
+  }
+
+  simplePopupOk() {
+    
+    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "simpleModal");
+    if (modalAdapter) {
+      modalAdapter.confirmClicked();
+    }
+    this.simpleModal.hide();
   }
 
   showEstimateAddItemPopup() {
@@ -2054,12 +2064,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onKeyUpGridOptions(event: KeyboardEvent) {
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         this.gridOptions = this.gridOptionsPopup.gridOptions;
         this.spreadsheet.setGridOptions(this.gridOptions);
         this.gridOptionsModal.hide();
         break;
-      case Key.Escape:
+      case KeyboardEventKey.Escape:
         this.gridOptionsModal.hide();
         break;
     }
@@ -3227,40 +3237,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.setFocusOnItem();
   }
 
-  showTakeoff2DPopup(variablesList: Variable[]) {
-    const sourceInfo = this.getTakeoff2DModelInfo(variablesList);
-    const data = { sourceInfo: sourceInfo, translationKeyPath: "estimates.estimate.Takeoff2DPopup.", popupMessage: this.translation.translate("estimates.estimate.Takeoff2DPopup.popupDescription") };
-    this.selectDialogComponent.id = 'takeoff-2D-popup';
-    this.selectDialogComponent.init(data);
-    this.selectModal.show();
-  }
-
-  getTakeoff2DModelInfo(variablesList: Variable[]): SourceInfo {
-    const takeoffToolsList = this.loadTakeoffTools();
-    const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
-    const sourceInfo = new SourceInfo();
-    sourceInfo.sourceId = estimateItem.id;
-    sourceInfo.sourceName = estimateItem.description;
-    sourceInfo.itemsSourceList = [{ dropdownName: 'dimensionVariables', dropdownList: variablesList }, { dropdownName: 'takeoffTool', dropdownList: takeoffToolsList }];
-    sourceInfo.sourceItemCode = estimateItem.code;
-    sourceInfo.sourceItemDescription = estimateItem.description;
-    return sourceInfo;
+  navigateToDrawingsPage(){
+    const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+    window.open(url, '_blank');
   }
 
   get selectModalStyle(): { [key: string]: string } {
     return { width: '600px', left: 'calc(50% - 305px)', minheight: '484px', height: 'auto', top: 'calc(50% - 245px)' };
-  }
-
-  selectPopupApplyClicked(event: selectionInfo) {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
-    if (modalAdapter) {
-      modalAdapter.confirmClicked(event);
-    } 
-    if (this.selectDialogComponent.id === 'takeoff-2D-popup') {
-      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-      window.open(url, '_blank');
-      this.selectDialogComponent.id = 'cost-center-dialog';
-    }
   }
 
   loadTakeoffTools(): any[] {

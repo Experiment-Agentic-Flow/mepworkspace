@@ -1,5 +1,5 @@
 @LinkedLengthAnnotation
-Feature: Linked Length Annotation Create and Modify
+Feature: Basic Draw Linked Length Annotation
 
 @basicLinkedLengthDraw1Segment
 Scenario: Draw a 1 segment linked length annotation using default layer and style

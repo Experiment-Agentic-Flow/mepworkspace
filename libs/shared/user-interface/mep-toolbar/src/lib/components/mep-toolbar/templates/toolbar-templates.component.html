@@ -7,7 +7,7 @@
 <div *dxTemplate="let action of 'deleteAction'" id="deleteContainer" #deleteContainer>
   <button
     *ngIf="!(action.hideItem$ | async)"
-    id="deleteButton"
+    id="{{ action.id ? action.id : 'deleteButton' }}"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon icon-small"
