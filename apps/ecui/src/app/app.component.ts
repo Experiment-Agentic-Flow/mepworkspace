@@ -177,7 +177,7 @@ export class AppComponent implements OnInit {
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe((lang) => {
       // Commented out since translation isn't loaded successfully even if language is changed
-      //this.loadMenuItems();
+      this.loadMenuItems();
       localStorage.setItem('languageId', lang);
       document.title = this.translation.translate('appName');
     });

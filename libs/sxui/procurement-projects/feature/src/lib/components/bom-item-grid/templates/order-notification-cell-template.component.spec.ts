@@ -1,8 +1,13 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { BomBreadcrumbsService } from '../../../services/bom-breadcrumbs.service';
 import { OrderNotificationCellTemplateComponent } from './order-notification-cell-template.component';
+import { RouterTestingModule } from '@angular/router/testing';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -16,7 +21,7 @@ import { OrderNotificationCellTemplateComponent } from './order-notification-cel
 class WrapperComponent {
   dataSource = [
     {
-      orders: [{ id: '1' }, { id: '2' }],
+      orders: [{ orderId: '1' }, { orderId: '2' }],
     },
   ];
   extensionMethods: MEPExtensionMethods;
@@ -26,9 +31,14 @@ class WrapperComponent {
 describe('OrderNotificationCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
+      const bomBreadcrumbsServiceStub = MockService(BomBreadcrumbsService, {
+        breadcrumbs$: EMPTY,
+      });
+
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule],
+        imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule],
         declarations: [WrapperComponent, OrderNotificationCellTemplateComponent],
+        providers: [{ provide: BomBreadcrumbsService, useFactory: () => bomBreadcrumbsServiceStub }],
       }).compileComponents();
     })
   );
@@ -72,5 +82,27 @@ describe('OrderNotificationCellTemplateComponent', () => {
 
     expect(noOfOrder.innerText.trim()).toEqual('2');
     expect(noOfOrder.className).toEqual('order-number-notification');
+  }));
+
+  it('should navigate to orders page with orderIds when click no of orders on the bomline', fakeAsync(() => {
+    const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
+    bomBreadcrumbsService.breadcrumbs$ = of([{ name: 'selected-bom', path: '/bom' }]);
+    const router = TestBed.inject(Router);
+    const navigateSpyOn = spyOn(router, 'navigate');
+
+    const fixture = TestBed.createComponent(WrapperComponent);
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const noOfOrder = cellTemplate.querySelector('a') as HTMLAnchorElement;
+    noOfOrder.click();
+
+    expect(navigateSpyOn.calls.all()[0].args[1]).toEqual({
+      queryParams: { orderIds: ['1', '2'] },
+      state: {
+        breadCrumbs: [{ name: 'selected-bom', path: '/bom' }],
+      },
+    });
   }));
 });

@@ -56,8 +56,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             price: item.price,
             labor: item.labor,
             priceLaborUnit: item.priceLaborUnit,
-            //TODO remove hard coded values
-            measureType: 'Count',
+            measureType: item.measureType,
             hasMateria3DImage: true,
           };
         });
