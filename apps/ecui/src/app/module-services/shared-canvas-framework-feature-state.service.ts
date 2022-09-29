@@ -74,7 +74,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
     );
-    this.enableDrawingCompare$ = of(false);
+    this.enableDrawingCompare$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
+    );
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
     );
