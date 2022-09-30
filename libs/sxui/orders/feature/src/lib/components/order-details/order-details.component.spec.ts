@@ -299,6 +299,7 @@ describe('OrderDetailsComponent', () => {
       shippingAddress: null,
       glCode: null,
       vendorCode: null,
+      erpJobCode: null,
       valid: true
     },
     {
@@ -309,6 +310,7 @@ describe('OrderDetailsComponent', () => {
       shippingAddress: null,
       glCode: null,
       vendorCode: null,
+      erpJobCode: null,
       valid: true,
     },
     {
@@ -319,6 +321,7 @@ describe('OrderDetailsComponent', () => {
       shippingAddress: 'test',
       glCode: null,
       vendorCode: null,
+      erpJobCode: null,
       valid: true,
     },
     {
@@ -329,6 +332,7 @@ describe('OrderDetailsComponent', () => {
       shippingAddress: null,
       glCode: null,
       vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
@@ -339,6 +343,7 @@ describe('OrderDetailsComponent', () => {
       shippingAddress: null,
       glCode: null,
       vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
@@ -349,6 +354,7 @@ describe('OrderDetailsComponent', () => {
       shippingAddress: null,
       glCode: null,
       vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
@@ -359,6 +365,7 @@ describe('OrderDetailsComponent', () => {
       shippingAddress: 'test',
       glCode: null,
       vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
@@ -369,6 +376,7 @@ describe('OrderDetailsComponent', () => {
       shippingAddress: 'test',
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
+      erpJobCode: 'erpJobCode-test',
       valid: true,
     },
   ].forEach((data) =>
@@ -384,6 +392,7 @@ describe('OrderDetailsComponent', () => {
       component.shippingAddressControl.setValue(data.shippingAddress);
       component.glCodeControl.setValue(data.glCode);
       component.vendorCodeControl.setValue(data.vendorCode);
+      component.erpJobCode.setValue(data.erpJobCode);
 
       expect(component.validationChanged.emit).toHaveBeenCalledWith({ isFormValid: data.valid });
     })

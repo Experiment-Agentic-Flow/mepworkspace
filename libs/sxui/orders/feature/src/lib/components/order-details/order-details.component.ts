@@ -50,6 +50,9 @@ export class OrderDetailsComponent implements OnInit {
   get vendorCodeControl() {
     return this.orderForm?.get('vendorCode');
   }
+  get erpJobCode() {
+    return this.orderForm?.get('erpJobCode');
+  }
   get internalNotesControl() {
     return this.orderForm?.get('internalNotes');
   }
@@ -169,6 +172,7 @@ export class OrderDetailsComponent implements OnInit {
       shippingAddress: [null, [this.requiredValidator.bind(this)]],
       glCode: null,
       vendorCode: null,
+      erpJobCode: null,
       internalNotes: null,
     });
 
