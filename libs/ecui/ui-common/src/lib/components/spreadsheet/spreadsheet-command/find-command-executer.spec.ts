@@ -17,7 +17,7 @@ describe('FindCommandExecuter', () => {
     findState.getCellTextAt = (r: number, c: number) => { return "rowcol" + r + c}
     findState.getRowCount = () => { return 2};
     findState.getColumnCount = () => { return 2};
-    findState.getFindStartAt = () => { return {row: currentRow, col: currentColumn}};
+    findState.getFindStartAt = () => { return {rowIndex: currentRow, colIndex: currentColumn}};
     findState.textWasFoundAt = (r: number, c: number) => { currentRow = r; currentColumn = c; };
 
     // const snackBarServiceStub = <any>{
@@ -34,6 +34,20 @@ describe('FindCommandExecuter', () => {
 
   it('should be created', () => {
     expect(executer).toBeDefined();
+
+    // call the initial functions
+    findState = new FindState();
+    executer = new FindCommandExecuter(findState, undefined, undefined);
+    let rowCount = executer.findState.getRowCount();
+    executer.findState.getColumnCount();
+    executer.findState.getFindStartAt();
+    executer.findState.textWasFoundAt(0, 0);
+    executer.findState.getCellTextAt(0, 0);
+    executer.findState.getCellTextAt(0, 0);
+    executer.findState.executeCommand("");
+    executer.findState.findTextEscaped();
+    expect(rowCount).toBe(0);
+     
   });
 
   it('should toggle', () => {
@@ -61,7 +75,7 @@ describe('FindCommandExecuter', () => {
   });
 
   it('should findTextIn', () => {
-    let found = executer.findTextIn("hello", "hell", false, false);
+    let found = executer.findState.findTextIn("hello", "hell", false, false);
     expect(found).toBe(true);
 
     // moved to FieldUtils spec file
@@ -115,6 +129,20 @@ describe('FindCommandExecuter', () => {
     executer.findState.isPressed(FindCommandNames.FindMatchWholeWord);
     executer.findState.isDisabled(FindCommandNames.FindNext);
     executer.findState.isDisabled(FindCommandNames.FindPrevious);
+
+    executer.findState.executeFindCommand(FindCommandNames.Find);
+    executer.findState.executeFindCommand(FindCommandNames.FindMatchCase);
+    executer.findState.executeFindCommand(FindCommandNames.FindMatchWholeWord);
+    executer.findState.executeFindCommand(FindCommandNames.FindNext);
+    executer.findState.executeFindCommand(FindCommandNames.FindPrevious);
+
+    executer.findState.textWasFoundAt(0, 0);
+    executer.findState.isRowVisible (0);
+    executer.findState.isColumnVisible (0);
+    executer.findState.getCellTextAt (0, 0);
+
+    executer.findState.findTextOnKeyUp({ key: "F3"} as KeyboardEvent);
+    executer.findState.findTextOnKeyUp({ key: "Enter", shiftKey: true} as KeyboardEvent);
   });
 
   afterAll(() => {

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { of } from 'rxjs';
 
-import { NotifyDetachedWindowService } from '@hcworkspace/shared/annotations/feature';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
@@ -597,7 +597,7 @@ export class ToolsProvider {
       svgIcon: this.assetPath('rename-drawing.svg'),
       enabled: true,
       active: false,
-      state: false
+      state: false,
     };
   }
 
