@@ -90,6 +90,7 @@ describe('ProjectsComponent', () => {
       fixture = TestBed.createComponent(ProjectsComponent);
       component = fixture.componentInstance;
       component.projectsGrid = projectsGrid;
+      component.projectsFacade = projectsFacade;
     });
 
     [[true, false, true],
@@ -97,12 +98,10 @@ describe('ProjectsComponent', () => {
     [false, false, false],
     [true, true, true]].forEach(scenario => {
       it('toolbarItemDisabled$ should be set with projectsGrid.toolbarItemDisabled$', () => {
-        const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-        projectsFacade.selectedProjectId$ = of('test');
         const fixture = TestBed.createComponent(ProjectsComponent);
         const component = fixture.componentInstance;
         const projectsGridStub = <any>{
-          toolbarItemDisabled$: of(scenario[0]),
+          toolbarItemDisabled$: of(scenario[0])
         };
         component.projectsGrid = projectsGridStub;
         component.toolbarItemDisabled$ = new BehaviorSubject(scenario[1]);
