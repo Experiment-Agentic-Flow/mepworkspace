@@ -49,7 +49,7 @@ namespace MEP.automation.project.Helper
       _projectsPage.ClickOnProjectName(ProjectName);      
       _projectsPage.ClickEditIcon();
       _editProjectPopUpPage.WaitUntilSaveButtonVisible();
-      _editProjectPopUpPage.EnterProjectName(newProjectName);
+      _editProjectPopUpPage.EditProjectName(newProjectName);
       _editProjectPopUpPage.ClickSaveButton();
       _editProjectPopUpPage.WaitUntilPopUpInvisible();      
     }
@@ -57,7 +57,7 @@ namespace MEP.automation.project.Helper
     {
       _projectsPage.ClickOnProjectName(ProjectName);
       _projectsPage.ClickEditIcon();
-      _editProjectPopUpPage.EnterProjectName(newProjectName);
+      _editProjectPopUpPage.EditProjectName(newProjectName);
       _editProjectPopUpPage.ClickCancelButton();
     }
 
@@ -65,6 +65,7 @@ namespace MEP.automation.project.Helper
     {  
       _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/projects");
       _projectsPage.WaitUntilSpinnerIsNotVisible();
+      _projectsPage.WaitUntilCreateButtonVisible();
       _projectsPage.WaitUntilProjectNameVisible();
 
       var count = _projectsPage.ReturnNumberOfProjects();
@@ -93,6 +94,12 @@ namespace MEP.automation.project.Helper
       _projectsPage.ClickOnProjectName(ProjectName);
       _projectsPage.ClickDeleteIcon();
       _deleteProjectPopUpPage.ClickCancelButtonInPrompt();
+    }
+
+    public void NavigateToProjects()
+    {
+      _projectsPage.ClickProjectsLink();
+      _projectsPage.IsProjectsPageVisible();
     }
   }
 }
