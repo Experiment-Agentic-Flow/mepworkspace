@@ -30,9 +30,20 @@
           <div class="order-field-value">{{ order.projectName }}</div>
         </div>
 
-        <div fxFlex="67">
+        <div fxFlex="45">
           <label class="theme-input-label">{{ t('bomName') }}</label>
           <div class="order-field-value">{{ order.bomName }}</div>
+        </div>
+
+        <div fxFlex="1 1 auto">
+          <label
+            class="theme-input-label"
+            data-test-label="gl-code"
+            >
+              {{ t('glCode') }}
+          </label>
+
+          <input class="theme-input" name="glCode" formControlName="glCode" />
         </div>
       </div>
 
