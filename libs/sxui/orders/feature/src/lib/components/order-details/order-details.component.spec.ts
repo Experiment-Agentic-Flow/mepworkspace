@@ -308,7 +308,10 @@ describe('OrderDetailsComponent', () => {
       requiredByDate: null,
       shippingAddress: null,
       billingAddress: null,
-      valid: true,
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
+      valid: true
     },
     {
       status: OrderStatusEnum.Draft,
@@ -317,6 +320,9 @@ describe('OrderDetailsComponent', () => {
       requiredByDate: null,
       shippingAddress: null,
       billingAddress: null,
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: true,
     },
     {
@@ -326,24 +332,29 @@ describe('OrderDetailsComponent', () => {
       requiredByDate: new Date(),
       shippingAddress: 'test',
       billingAddress: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: true,
     },
     {
       status: OrderStatusEnum.Submitted,
-      isEmailToSupplier: true,
       contactEmails: [],
-      requiredByDate: null,
       shippingAddress: null,
       billingAddress: 'address',
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
       status: OrderStatusEnum.Submitted,
       isEmailToSupplier: false,
-      contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: null,
       billingAddress: 'address',
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
@@ -353,6 +364,9 @@ describe('OrderDetailsComponent', () => {
       requiredByDate: new Date(),
       shippingAddress: null,
       billingAddress: 'address',
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
@@ -361,7 +375,10 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: 'test',
-      billingAddress: 'addrss',
+      billingAddress: 'address',
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
@@ -371,6 +388,9 @@ describe('OrderDetailsComponent', () => {
       requiredByDate: new Date(),
       shippingAddress: 'test',
       billingAddress: 'address',
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test',
+      erpJobCode: 'erpJobCode-test',
       valid: true,
     },
   ].forEach((data) =>
@@ -385,6 +405,9 @@ describe('OrderDetailsComponent', () => {
       component.requiredByDateControl.setValue(data.requiredByDate);
       component.shippingAddressControl.setValue(data.shippingAddress);
       component.billingAddressControl.setValue(data.billingAddress);
+      component.glCodeControl.setValue(data.glCode);
+      component.vendorCodeControl.setValue(data.vendorCode);
+      component.erpJobCode.setValue(data.erpJobCode);
 
       expect(component.validationChanged.emit).toHaveBeenCalledWith({ isFormValid: data.valid });
     })

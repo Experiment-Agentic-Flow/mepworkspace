@@ -43,7 +43,7 @@ export class FindCommandExecuter extends CommandExecuter {
         // open the find panel if it is closed
         this.findState.findIsExpanded = true;
 
-        const found = this.findNext(this.findState.findLogic.value, this.findState.findMatchCase, this.findState.findMatchWholeWord);
+        const found = this.findState.findNext(this.findState.findLogic.value, this.findState.findMatchCase, this.findState.findMatchWholeWord);
         this.resultSnackbar(found);
 
         return found;
@@ -67,7 +67,7 @@ export class FindCommandExecuter extends CommandExecuter {
         // open the find panel if it is closed
         this.findState.findIsExpanded = true;
     
-        const found = this.findPrevious(this.findState.findLogic.value, this.findState.findMatchCase, this.findState.findMatchWholeWord);
+        const found = this.findState.findPrevious(this.findState.findLogic.value, this.findState.findMatchCase, this.findState.findMatchWholeWord);
         this.resultSnackbar(found);
 
         return found;
@@ -129,7 +129,10 @@ export class FindCommandExecuter extends CommandExecuter {
             this.snackbarService.show("find", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
         }
     }
- 
+  }
+
+ export class FindState {
+
     findTextIn(findIn: string, textToFind: string, findMatchCase: boolean, findMatchWholeWord: boolean) : boolean {
       return FieldUtils.findTextIn(findIn, textToFind, findMatchCase, findMatchWholeWord);
       /*      
@@ -166,16 +169,16 @@ export class FindCommandExecuter extends CommandExecuter {
       if (!findMatchCase)
         textToFind = FieldUtils.toLocaleLowerCase(textToFind);
   
-      const sel = this.findState.getFindStartAt();
-      const nRows = this.findState.getRowCount();
-      const nCols = this.findState.getColumnCount();
-      let r = sel.row;
-      let c = sel.col - 1;
+      const sel = this.getFindStartAt();
+      const nRows = this.getRowCount();
+      const nCols = this.getColumnCount();
+      let r = sel.rowIndex;
+      let c = sel.colIndex - 1;
       let found = false;
   
       // search from selection to top left cell
       while (r >= 0) {
-        if (!this.findState.isRowVisible(r)) {
+        if (!this.isRowVisible(r)) {
           --r;
           c = nCols - 1;
           continue;
@@ -186,8 +189,8 @@ export class FindCommandExecuter extends CommandExecuter {
           //const cell = this.spreadsheet?.flexGrid?.cells?.getCellElement(r, c);  //this doesn't work for cells that are scrolled off the screen
           // if (cell) {
           //   const value = cell.innerText;
-          if (this.findState.isColumnVisible(c)) {
-            const text = this.findState.getCellTextAt(r, c);
+          if (this.isColumnVisible(c)) {
+            const text = this.getCellTextAt(r, c);
             if (text) {
               if (this.findTextIn(text, textToFind, findMatchCase, findMatchWholeWord)) {
                 found = true;
@@ -212,16 +215,16 @@ export class FindCommandExecuter extends CommandExecuter {
         c = nCols - 1;
         let done = false;
   
-        while (r >= sel.row) {
-          if (!this.findState.isRowVisible(r)) {
+        while (r >= sel.rowIndex) {
+          if (!this.isRowVisible(r)) {
             --r;
             c = nCols - 1;
             continue;
           }
   
           while (c >= 0) {
-            if (this.findState.isColumnVisible(c)) {
-              const text = this.findState.getCellTextAt(r, c);
+            if (this.isColumnVisible(c)) {
+              const text = this.getCellTextAt(r, c);
               if (text) {
                 if (this.findTextIn(text, textToFind, findMatchCase, findMatchWholeWord)) {
                   found = true;
@@ -229,7 +232,7 @@ export class FindCommandExecuter extends CommandExecuter {
                 }
               }
     
-              if (r == sel.row && c == sel.col) {
+              if (r == sel.rowIndex && c == sel.colIndex) {
                 done = true;
                 break;
               }
@@ -247,7 +250,7 @@ export class FindCommandExecuter extends CommandExecuter {
       }
   
       if (found) {
-        this.findState.textWasFoundAt(r, c);
+        this.textWasFoundAt(r, c);
         //this.setFocusOnCell(r, c);
       }
 
@@ -265,25 +268,25 @@ export class FindCommandExecuter extends CommandExecuter {
       if (!findMatchCase)
         textToFind = FieldUtils.toLocaleLowerCase(textToFind);
   
-      const sel = this.findState.getFindStartAt();
-      const nRows = this.findState.getRowCount();
-      const nCols = this.findState.getColumnCount();
-      let r = sel.row;
-      let c = sel.col + 1;
+      const sel = this.getFindStartAt();
+      const nRows = this.getRowCount();
+      const nCols = this.getColumnCount();
+      let r = sel.rowIndex;
+      let c = sel.colIndex + 1;
       let found = false;
   
       // search from selection to bottom right cell
       while (r < nRows) {
-        if (!this.findState.isRowVisible(r)) {
+        if (!this.isRowVisible(r)) {
           ++r;
           c = 0;
           continue;
         }
   
         while (c < nCols) {
-          if (this.findState.isColumnVisible(c)) {
+          if (this.isColumnVisible(c)) {
 
-            const text = this.findState.getCellTextAt(r, c);
+            const text = this.getCellTextAt(r, c);
             if (text) {
               if (this.findTextIn(text, textToFind, findMatchCase, findMatchWholeWord)) {
                 found = true;
@@ -308,16 +311,16 @@ export class FindCommandExecuter extends CommandExecuter {
         c = 0;
         let done = false;
   
-        while (r <= sel.row) {
-          if (!this.findState.isRowVisible(r)) {
+        while (r <= sel.rowIndex) {
+          if (!this.isRowVisible(r)) {
             ++r;
             c = 0;
             continue;
           }
     
           while (c < nCols) {
-            if (this.findState.isColumnVisible(c)) {
-              const text = this.findState.getCellTextAt(r, c);
+            if (this.isColumnVisible(c)) {
+              const text = this.getCellTextAt(r, c);
               if (text) {
                 if (this.findTextIn(text, textToFind, findMatchCase, findMatchWholeWord)) {
                   found = true;
@@ -325,7 +328,7 @@ export class FindCommandExecuter extends CommandExecuter {
                 }
               }
       
-              if (r == sel.row && c == sel.col) {
+              if (r == sel.rowIndex && c == sel.colIndex) {
                 done = true;
                 break;
               }
@@ -343,23 +346,23 @@ export class FindCommandExecuter extends CommandExecuter {
       }
   
       if (found) {
-        this.findState.textWasFoundAt(r, c);
+        this.textWasFoundAt(r, c);
         //this.setFocusOnCell(r, c);
       }
 
       return found;
     }
-  }
-
-
-export class FindState {
+  
     getRowCount: () => number;
     getColumnCount: () => number;
-    getFindStartAt: () => { row: number, col: number };
-    textWasFoundAt: (row: number, col: number) => void;
-    isRowVisible: (row: number) => boolean;
-    isColumnVisible: (row: number) => boolean;
-    getCellTextAt: (row: number, col: number) => string;
+    getFindStartAt: () => { rowIndex: number, colIndex: number };
+    textWasFoundAt: (rowIndex: number, colIndex: number) => void;
+    isRowVisible: (rowIndex: number) => boolean;
+    isColumnVisible: (rowIndex: number) => boolean;
+    getCellTextAt: (rowIndex: number, colIndex: number) => string;
+    
+    executeCommand: (cmdName: string) => void;
+    findTextEscaped: () => void;
   
     findLogic: TextInputLogic = new TextInputLogic();
     findMatchCase: boolean = false;
@@ -369,11 +372,13 @@ export class FindState {
     constructor(viewState?: ViewState) {
       this.getRowCount = () => { return 0 };
       this.getColumnCount = () => { return 0 };
-      this.getFindStartAt = () => { return { row: 0, col: 0 }};
-      this.textWasFoundAt = (row: number, col: number) => { };
-      this.isRowVisible = (row: number) => { return true; };
-      this.isColumnVisible = (col: number) => { return true; };
-      this.getCellTextAt = (row: number, col: number) => { return ""; };
+      this.getFindStartAt = () => { return { rowIndex: 0, colIndex: 0 }};
+      this.textWasFoundAt = (rowIndex: number, colIndex: number) => { };
+      this.isRowVisible = (rowIndex: number) => { return true; };
+      this.isColumnVisible = (rowIndex: number) => { return true; };
+      this.getCellTextAt = (rowIndex: number, colIndex: number) => { return ""; };
+      this.executeCommand = (cmdName: string) => { this.executeFindCommand(cmdName); };
+      this.findTextEscaped = () => { };
 
       if (viewState)
         this.loadFromViewState(viewState);
@@ -398,40 +403,81 @@ export class FindState {
         return false;
     }
 
+    findTextOnKeyUp(event: KeyboardEvent) {
+      switch (event.key) {
+        case "F3":
+        case "Enter":
+          if (event.shiftKey)
+            this.executeCommand(FindCommandNames.FindPrevious);
+          else
+            this.executeCommand(FindCommandNames.FindNext);
+          break;
+        }
+    }
+  
+
+    executeFindCommand(cmdName: string) {
+      switch (cmdName) {
+          case FindCommandNames.Find:
+              this.findIsExpanded = ! this.findIsExpanded;
+              break;
+
+          case FindCommandNames.FindMatchCase:
+              this.findMatchCase = ! this.findMatchCase;
+              break;
+
+          case FindCommandNames.FindMatchWholeWord:
+              this.findMatchWholeWord = ! this.findMatchWholeWord;
+              break;
+    
+          case FindCommandNames.FindPrevious: {
+              let searchFor = this.findLogic.value;
+              this.findPrevious(searchFor, this.findMatchCase, this.findMatchWholeWord);
+              break;
+              }
+
+          case FindCommandNames.FindNext: {
+              let searchFor = this.findLogic.value;
+              this.findNext(searchFor, this.findMatchCase, this.findMatchWholeWord);
+              break;
+              }
+        }
+      }
+ 
     loadFromViewState(viewState: ViewState) {
         const findState = this;
         findState.getRowCount = () => { return viewState.getRowCount(); };
         findState.getColumnCount = () => { return viewState.columns.length; };
         findState.getFindStartAt = () => {
             const range = viewState.getSelection().range;
-            const sel: {row: number, col: number} = {row: 0, col: 0};
+            const sel: {rowIndex: number, colIndex: number} = {rowIndex: 0, colIndex: 0};
             if (range) {
-                sel.row = range.row1;
-                sel.col = range.column1;
+                sel.rowIndex = range.row1;
+                sel.colIndex = range.column1;
             }
         
             return sel;
           }
 
-        findState.textWasFoundAt = (row: number, col: number) => {
-            viewState.setSelectionToCell(row, col);
+        findState.textWasFoundAt = (rowIndex: number, colIndex: number) => {
+            viewState.setSelectionToCell(rowIndex, colIndex);
         }
     
     
-        findState.isRowVisible = (row: number) => {
-            const viewRow = viewState.getRowAtIndex(row);
+        findState.isRowVisible = (rowIndex: number) => {
+            const viewRow = viewState.getRowAtIndex(rowIndex);
             return viewRow != undefined && viewRow.isVisible;
         }
     
         findState.isColumnVisible = (colIndex: number) => {
             const ci = viewState.columns[colIndex];
-            return ! ci.hidden;
+            return ! (ci && ci.hidden);
         }
 
-        findState.getCellTextAt = (row: number, col: number) => {
+        findState.getCellTextAt = (rowIndex: number, colIndex: number) => {
             let text = "";
-            const ci = viewState.columns[col];
-            const viewRow = viewState.getRowAtIndex(row);
+            const ci = viewState.columns[colIndex];
+            const viewRow = viewState.getRowAtIndex(rowIndex);
         
             text = viewState.getFormattedGridText(viewRow, ci);
         

@@ -1187,6 +1187,13 @@ describe('EstimateComponent', () => {
     expect(serializeUrlSpy).toHaveBeenCalled();
   });
 
+  it('should show simplePopupOk', () => {
+    const spy = spyOn(component.simpleModal, 'hide');
+    component.simplePopupOk();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
   
   //TODO:
   // it('Ctrl-cvxd', () => {

@@ -8,9 +8,8 @@ import './array.extend'; // Global declared extension cannot be used without thi
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
 import { MeasureUnit } from './measure-unit';
-import { category, ContentService, EType, Property } from '@hcworkspace/teklamep/shared/content-service';
-import { map, switchMap } from 'rxjs/operators';
-import { Dimension } from 'libs/teklamep/shared/content-service/src/lib/dimension';
+import { ContentService, EType, Property, Dimension } from '@hcworkspace/teklamep/shared/content-service';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class UtilsService {
