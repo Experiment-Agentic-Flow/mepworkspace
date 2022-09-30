@@ -113,5 +113,8 @@
   },
   "requiredByDateWarning": "Une date limite d'utilisation doit être saisie",
   "shippingAddressWarning": "Une adresse de livraison doit être saisie",
-  "search": "Rechercher"
+  "search": "Rechercher",
+  "glCode": "GL Code",
+  "vendorCode": "Vendor Code",
+  "erpJobCode": "ERP Job Code"
 }
