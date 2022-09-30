@@ -242,7 +242,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         ...defaultSecondaryButtonToolbarItem,
         id: 'save-order-button',
         text: this.translocoService.translateObject('orders.save'),
-        itemClicked: () => this.saveOrder$.next(),
+        itemClicked: () => {
+          this.orderDetailsComponent.save();
+          this.saveOrder$.next();
+        },
       },
       {
         ...defaultCustomButtonToolbarItem,
