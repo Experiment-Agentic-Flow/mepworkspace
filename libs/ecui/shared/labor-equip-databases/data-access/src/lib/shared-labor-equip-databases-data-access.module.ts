@@ -5,7 +5,7 @@ import { StoreModule } from '@ngrx/store';
 import { initialLabEqDbState, LABEQDBS_FEATURE_KEY, LabEqDbsReducer } from './+state/labeqdb.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { LabEqDbsEffects } from './+state/labeqdb.effects';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LaborEquipDatabasesConfig } from './config/labor-equip-databases.config';
 import { LabEqDbService } from './services/labeqdbs.service';
 
 @NgModule({
@@ -18,10 +18,10 @@ import { LabEqDbService } from './services/labeqdbs.service';
 
 })
 export class SharedLabEqDbDataAccessModule {
-  static forRoot(config: CostLibraryConfig): ModuleWithProviders<SharedLabEqDbDataAccessModule> {
+  static forRoot(config: LaborEquipDatabasesConfig): ModuleWithProviders<SharedLabEqDbDataAccessModule> {
     return {
       ngModule: SharedLabEqDbDataAccessModule,
-      providers: [{ provide: CostLibraryConfig, useValue: config }]
+      providers: [{ provide: LaborEquipDatabasesConfig, useValue: config }]
     };
   }
 }

@@ -23,7 +23,10 @@
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "\"Email order to supplier\" needs to be set to send an order",
     "disabledButtonTooltipNeedValidOrderDetails": "Valid order details must be entered to send an order",
     "sendOrderSuccess": "Order successfully emailed and details saved",
-    "sendOrderFailure": "Failed to send the order email"
+    "sendOrderFailure": "Failed to send the order email",
+    "emailTemplate": "Hello,<br><br>Congratulations! A purchase order confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Purchase order<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Purchase order ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
+    "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
+    "emailFromName": "From {{name}}"
   },
   "returnToBOM": "Return to BOM",
   "ordering": "Ordering",
@@ -67,7 +70,17 @@
       "continue": "Yes, Remove",
       "cancel": "Cancel"
     },
-    "deleteSuccess": "Successfully removed the item from the order"
+    "deleteSuccess": "Successfully removed the item from the order",
+    "syncConfirmation": {
+      "title": "Sync to your ERP?",
+      "message": "Are you sure you want to sync to ERP? Once synced, you will no longer be able to make changes to this purchase order.",
+      "continue": "Yes, sync",
+      "cancel": "No, do not sync"
+    },
+    "syncCompleted": "Sync to ERP Completed",
+    "syncFailed": "Purchase Order {{orderNumber}} sync failed",
+    "dateTimeFormat": "dd/MM/yyyy @ h:mma z",
+    "syncedOn": "Synced on"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} of {{ordersCount}} orders"
@@ -100,5 +113,8 @@
   },
   "requiredByDateWarning": "A Required By Date must be entered",
   "shippingAddressWarning": "A shipping address must be entered",
-  "search": "Search"
+  "search": "Search",
+  "glCode": "GL Code",
+  "vendorCode": "Vendor Code",
+  "erpJobCode": "ERP Job Code"
 }

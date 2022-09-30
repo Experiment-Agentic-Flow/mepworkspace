@@ -17,7 +17,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
-
+  resultsFilteringSupported = true;
   isSplitPriceLaborEnabled = false;
 
   constructor(private discoverySearchService: DiscoverySearchService, private toastService: MepToastService) {}

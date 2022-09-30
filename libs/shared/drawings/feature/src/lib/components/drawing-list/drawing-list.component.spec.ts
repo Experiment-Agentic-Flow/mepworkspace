@@ -323,16 +323,16 @@ describe('DrawingListComponent', () => {
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" }).then(() => {
                 fixture.detectChanges();
                 busyStub = fixture.debugElement
-                    .queryAll(By.directive(BusyStubDirective))
-                    .map(e => e.injector.get(BusyStubDirective))[0];
+                    .queryAll(By.directive(MepSpinnerDirectiveStub))
+                    .map(e => e.injector.get(MepSpinnerDirectiveStub))[0];
 
                 expect(busyStub.mepSpinner).toBeFalsy();
             });
 
             fixture.detectChanges();
             busyStub = fixture.debugElement
-                .queryAll(By.directive(BusyStubDirective))
-                .map(e => e.injector.get(BusyStubDirective))[0];
+                .queryAll(By.directive(MepSpinnerDirectiveStub))
+                .map(e => e.injector.get(MepSpinnerDirectiveStub))[0];
 
             expect(busyStub.mepSpinner).toBeTruthy();
             canDeleteSource$.next(false);
