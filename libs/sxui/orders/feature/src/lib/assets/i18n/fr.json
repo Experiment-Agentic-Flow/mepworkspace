@@ -115,5 +115,6 @@
   "shippingAddressWarning": "Une adresse de livraison doit être saisie",
   "search": "Rechercher",
   "glCode": "GL Code",
-  "vendorCode": "Vendor Code"
+  "vendorCode": "Vendor Code",
+  "erpJobCode": "ERP Job Code"
 }
