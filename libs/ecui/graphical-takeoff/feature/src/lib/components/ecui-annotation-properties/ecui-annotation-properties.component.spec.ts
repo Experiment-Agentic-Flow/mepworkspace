@@ -26,9 +26,8 @@ describe('EcuiAnnotationPropertiesComponent', () => {
   const { GROUP_TYPE } = AnnotationsConstants;
 
   beforeEach(async () => {
-    annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade = MockService(AnnotationsFacade, { annotationGroupType$: EMPTY, selectedAnnotationGroup$: EMPTY });
     spyOnAllFunctions(annotationsFacade);
-    annotationsFacade.annotationGroupType$ = EMPTY;
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -74,7 +73,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.linkedView }] } as AnnotationGroup,
       { annotations: [{ groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }] } as AnnotationGroup,
     ].forEach((annotationGroup) =>
-      it(`isAnnotationPropertiesOpen returns selected annotation value when pin is false`, (done) => {
+      it(`isAnnotationPropertiesOpen returns selected annotation value when pin is false`, () => {
         annotationsFacade.selectedAnnotationGroup$ = of(annotationGroup);
         annotationsFacade.isAnnotationDetailsPanelPinned$ = of(false);
         annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
@@ -85,7 +84,6 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         const emits = [];
         component.isOpen$.subscribe((value) => {
           emits.push(value);
-          done();
         });
         expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledTimes(2);
         expect(emits.length).toEqual(1);
@@ -124,11 +122,13 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.dimensionLine, expected: false },
     ].forEach((testCase) => {
       it(`canApplyFillColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
 
-        expect(component.canApplyFillColor$).toBeObservable(hot('b', { b: testCase.expected }));
+        const result = [];
+        component.canApplyFillColor$.subscribe((color) => result.push(color));
+        expect(result[0]).toEqual(testCase.expected);
       });
     });
   });
@@ -159,11 +159,13 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.dimensionLine, expected: false },
     ].forEach((testCase) => {
       it(`canApplyOutlineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
 
-        expect(component.canApplyOutlineColor$).toBeObservable(hot('b', { b: testCase.expected }));
+        const result = [];
+        component.canApplyOutlineColor$.subscribe((color) => result.push(color));
+        expect(result[0]).toEqual(testCase.expected);
       });
     });
   });
@@ -194,11 +196,13 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.drawReviewResult, expected: false },
     ].forEach((testCase) => {
       it(`canApplyLineColor$ should be ${testCase.expected} for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
 
-        expect(component.canApplyLineColor$).toBeObservable(hot('b', { b: testCase.expected }));
+        const result = [];
+        component.canApplyLineColor$.subscribe((color) => result.push(color));
+        expect(result[0]).toEqual(testCase.expected);
       });
     });
   });
@@ -229,11 +233,13 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       { groupType: GROUP_TYPE.drawReviewResult, expected: 'en.sharedAnnotations.sidebar.line-label' },
     ].forEach((testCase) => {
       it(`getLineLabel$ should be '${testCase.expected}' for groupType='${testCase.groupType}'`, () => {
-        annotationsFacade.annotationGroupType$ = hot('a', { a: testCase.groupType });
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
 
         createComponent();
 
-        expect(component.getLineLabel$).toBeObservable(hot('b', { b: testCase.expected }));
+        const result = [];
+        component.getLineLabel$.subscribe((label) => result.push(label));
+        expect(result[0]).toEqual(testCase.expected);
       });
     });
   });
