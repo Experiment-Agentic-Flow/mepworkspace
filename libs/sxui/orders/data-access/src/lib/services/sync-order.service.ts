@@ -46,7 +46,7 @@ export class SyncOrderService {
 
     //Delivery Fields
     syncOrder.delivery = new Delivery();
-    syncOrder.delivery.dueDate = order.requiredByDate !== null ? order.requiredByDate.toLocaleDateString() : null;
+    syncOrder.delivery.dueDate = order.requiredByDate !== null ? order.requiredByDate.toLocaleString() : null;
     syncOrder.delivery.specialInstructions = order.internalNotes;
 
     // Billing Fields

@@ -192,4 +192,8 @@ test.describe('Element Selector advanced tests', () => {
     await pageObject.pressKey('Tab');
     await expect(closeButton).toHaveClass(ClassNames.focusedClass);
   });
+
+  test.afterEach(async () => {
+    await pageObject.close();
+  });
 });
