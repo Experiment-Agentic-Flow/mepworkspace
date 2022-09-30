@@ -25,17 +25,17 @@
 
     <div fxLayout="column" fxLayoutGap="13px" class="order-details-content-container">
       <div fxLayout="row" fxLayoutAlign="space-between center">
-        <div fxFlex="33">
+        <div fxFlex="25">
           <label class="theme-input-label">{{ t('projectName') }}</label>
           <div class="order-field-value">{{ order.projectName }}</div>
         </div>
 
-        <div fxFlex="45">
+        <div fxFlex="53">
           <label class="theme-input-label">{{ t('bomName') }}</label>
           <div class="order-field-value">{{ order.bomName }}</div>
         </div>
 
-        <div fxFlex="1 1 auto">
+        <div fxFlex="auto">
           <label
             class="theme-input-label"
             data-test-label="gl-code"
@@ -48,19 +48,30 @@
       </div>
 
       <div fxLayout="row" fxLayoutAlign="space-between center">
-        <div fxFlex="33">
+        <div fxFlex="25">
           <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
           <div class="order-field-value">{{ order.purchaseOrderNo }}</div>
         </div>
 
-        <div fxFlex="33">
+        <div fxFlex="30">
           <label class="theme-input-label">{{ t('supplier') }}</label>
           <div class="order-field-value">{{ order.supplierName }}</div>
         </div>
 
-        <div fxFlex="34">
+        <div fxFlex="23">
           <label class="theme-input-label">{{ t('account') }}</label>
           <div class="order-field-value">{{ order.accountNo }}&nbsp;</div>
+        </div>
+
+        <div fxFlex="auto">
+          <label
+            class="theme-input-label"
+            data-test-label="vendor-code"
+            >
+              {{ t('vendorCode') }}
+          </label>
+
+          <input class="theme-input" name="vendorCode" formControlName="vendorCode" />
         </div>
       </div>
 
