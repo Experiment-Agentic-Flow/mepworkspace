@@ -16,6 +16,7 @@ import { hot } from 'jasmine-marbles';
 
 import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.component';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffCalculatorComponent } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 describe('EcuiAnnotationPropertiesComponent', () => {
   let component: EcuiAnnotationPropertiesComponent;
@@ -41,6 +42,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         MockComponent(AnnotationDetailsComponent),
         MockComponent(AnnotationAdderElevationComponent),
         MockComponent(AnnotationStyleInputsComponent),
+        MockComponent(TakeoffCalculatorComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

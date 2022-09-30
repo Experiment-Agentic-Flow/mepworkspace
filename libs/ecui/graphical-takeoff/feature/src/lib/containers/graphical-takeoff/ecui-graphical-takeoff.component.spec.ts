@@ -13,6 +13,7 @@ import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.componen
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -67,6 +68,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       declarations: [
         EcuiGraphicalTakeoffComponent,
         MockComponent(DrawingsCanvasBaseComponent),
+        MockComponent(EcuiAnnotationPropertiesComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [
