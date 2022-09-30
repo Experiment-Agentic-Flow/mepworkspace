@@ -1811,6 +1811,9 @@
   "labeqdbs": {
     "title": "Labor Databases"
   },
+  "labeqdbtables": {
+    "title": "Labor Database Tables"
+  },
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
     "close": "Close",

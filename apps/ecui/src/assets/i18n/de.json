@@ -1783,7 +1783,10 @@
   "labeqdbs": {
     "title": "nl - Labor Databases"
   },
-  "canvasSidePanel": {
+  "labeqdbtables": {
+    "title": "nl - Labor Database Tables"
+  },
+ "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",
     "close": "nl - Close",
     "takeoffCalculator": "nl - Takeoff Calculator",
