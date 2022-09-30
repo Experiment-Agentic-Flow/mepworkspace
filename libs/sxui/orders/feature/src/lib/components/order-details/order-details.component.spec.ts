@@ -297,7 +297,8 @@ describe('OrderDetailsComponent', () => {
       contactEmails: [],
       requiredByDate: null,
       shippingAddress: null,
-      valid: true,
+      glCode: null,
+      valid: true
     },
     {
       status: OrderStatusEnum.Draft,
@@ -305,6 +306,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: null,
+      glCode: null,
       valid: true,
     },
     {
@@ -313,6 +315,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: 'test',
+      glCode: null,
       valid: true,
     },
     {
@@ -321,6 +324,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: [],
       requiredByDate: null,
       shippingAddress: null,
+      glCode: null,
       valid: false,
     },
     {
@@ -329,6 +333,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: null,
+      glCode: null,
       valid: false,
     },
     {
@@ -337,6 +342,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: null,
+      glCode: null,
       valid: false,
     },
     {
@@ -345,6 +351,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: 'test',
+      glCode: null,
       valid: false,
     },
     {
@@ -353,6 +360,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: 'test',
+      glCode: null,
       valid: true,
     },
   ].forEach((data) =>
@@ -366,6 +374,7 @@ describe('OrderDetailsComponent', () => {
       component.contactEmailsControl.setValue(data.contactEmails);
       component.requiredByDateControl.setValue(data.requiredByDate);
       component.shippingAddressControl.setValue(data.shippingAddress);
+      component.glCodeControl.setValue(data.glCode)
 
       expect(component.validationChanged.emit).toHaveBeenCalledWith({ isFormValid: data.valid });
     })
