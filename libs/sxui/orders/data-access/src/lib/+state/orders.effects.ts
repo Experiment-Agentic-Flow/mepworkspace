@@ -157,7 +157,7 @@ export class OrdersEffects {
         return this.orderService.sendOrder(action.order, orderLines, action.emailRequest).pipe(
           map((isSaved) => {
             if (isSaved) {
-              return OrdersActions.sendOrderSuccess();
+              return OrdersActions.sendOrderSuccess({order : action.order});
             } else {
               return OrdersActions.sendOrderFailure();
             }

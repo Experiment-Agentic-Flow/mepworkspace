@@ -346,7 +346,8 @@ describe('Orders Reducer', () => {
 
   describe('Send order success', () => {
     it('should remove all items with isDeleted true when send order success', () => {
-      const action = OrdersActions.sendOrderSuccess();
+      const order = { id: '1' } as OrderViewModel;
+      const action = OrdersActions.sendOrderSuccess({order});
 
       const result = reducer(
         {
@@ -362,7 +363,8 @@ describe('Orders Reducer', () => {
     });
 
     it('should set the status of the order on "submitted" if the previous status was "draft"', () => {
-      const action = OrdersActions.sendOrderSuccess();
+      const order = { id: '1',status :OrderStatusEnum.Draft } as OrderViewModel;
+      const action = OrdersActions.sendOrderSuccess({order});
 
       const result = reducer(
         {
@@ -378,8 +380,9 @@ describe('Orders Reducer', () => {
     });
 
     it('should not change the status of the order if the previous status was not "draft"', () => {
-      const action = OrdersActions.sendOrderSuccess();
-
+      const order = { id: '1' , status :OrderStatusEnum.Ordered} as OrderViewModel;
+      const action = OrdersActions.sendOrderSuccess({order});
+    
       const result = reducer(
         {
           order: {
