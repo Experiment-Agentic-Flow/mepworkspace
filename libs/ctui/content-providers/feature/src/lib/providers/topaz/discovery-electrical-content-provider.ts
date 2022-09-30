@@ -101,8 +101,6 @@ export class DiscoveryElectricalContentProvider implements ContentProvider {
         dataField: 'modelSources',
         caption: '3D',
         width: 48,
-        allowSorting: false,
-        allowFiltering: false,
         customCellTemplate: {
           templateName: 'modelSourcesCell',
           component: ModelSourcesTemplateComponent
