@@ -98,8 +98,6 @@ describe('ProjectsComponent', () => {
     [false, false, false],
     [true, true, true]].forEach(scenario => {
       it('toolbarItemDisabled$ should be set with projectsGrid.toolbarItemDisabled$', () => {
-        const fixture = TestBed.createComponent(ProjectsComponent);
-        const component = fixture.componentInstance;
         const projectsGridStub = <any>{
           toolbarItemDisabled$: of(scenario[0])
         };
