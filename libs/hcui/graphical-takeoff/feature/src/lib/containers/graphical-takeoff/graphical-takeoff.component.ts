@@ -47,8 +47,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
-  private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
+  private takeoffAddItemPanelApi;
   isSpinnerVisible: boolean;
   showAssembliesTakeoff$: Observable<boolean>;
   isDevAutomaticFittings: boolean;

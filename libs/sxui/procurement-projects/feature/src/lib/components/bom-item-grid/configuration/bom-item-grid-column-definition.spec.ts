@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { BomLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
@@ -140,7 +141,7 @@ describe('BomGridColumnDefinition', () => {
           customCellTemplate: {
             templateName: 'orderNotificationCellTemplate',
             component: OrderNotificationCellTemplateComponent,
-          }
+          },
         },
       },
     ];
@@ -164,6 +165,24 @@ describe('BomGridColumnDefinition', () => {
       const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
 
       expect(bomGridColumnDefinition.supplierPrice.customizeText({ value: 1.1234 })).toEqual('1.12');
+    });
+  });
+
+  describe('Ordered Quantity', () => {
+    it('should sum of each order line quantity in each bom line', () => {
+      const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
+
+      expect(
+        bomGridColumnDefinition.orderedQuantity.calculateCellValue({
+          orders: [{ quantity: 1 }, { quantity: 2 }],
+        } as BomLineModel)
+      ).toEqual(3);
+    });
+
+    it('should return zero if no order line associated with bom line', () => {
+      const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
+
+      expect(bomGridColumnDefinition.orderedQuantity.calculateCellValue({} as BomLineModel)).toEqual(0);
     });
   });
 });
