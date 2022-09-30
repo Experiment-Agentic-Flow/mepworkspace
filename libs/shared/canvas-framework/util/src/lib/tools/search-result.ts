@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
 import sortBy from 'lodash/sortBy';

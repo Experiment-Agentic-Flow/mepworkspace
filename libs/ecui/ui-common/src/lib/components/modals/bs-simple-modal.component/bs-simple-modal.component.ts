@@ -18,4 +18,8 @@ export class BsSimpleModalComponent extends BsBaseModal {
       }
     }, 0);
   }
+
+  hide() {
+    super.hide();
+  }
 }

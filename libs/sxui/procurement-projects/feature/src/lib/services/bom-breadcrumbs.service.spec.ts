@@ -1,0 +1,69 @@
+import { TestBed } from '@angular/core/testing';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY } from 'rxjs';
+import { BomBreadcrumbsService } from './bom-breadcrumbs.service';
+
+describe('BomBreadcrumbsService', () => {
+  beforeEach(() => {
+    const projectsFacadeStub = MockService(SxuiProjectsFacade, {
+      selectedProject$: EMPTY,
+      selectedBom$: EMPTY,
+    });
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        BomBreadcrumbsService,
+        {
+          provide: SxuiProjectsFacade,
+          useFactory: () => projectsFacadeStub,
+        },
+      ],
+    });
+  });
+
+  describe('breadcrumbs$', () => {
+    let emits;
+    beforeEach(() => {
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject').and.callFake((key) => {
+        if (key === 'procurementProjects.projects') {
+          return 'projects';
+        } else if (key === 'procurementProjects.bomList') {
+          return 'bomList';
+        }
+
+        return '' as any;
+      });
+      const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+      projectsFacade.selectedProject$ = new BehaviorSubject({
+        id: 'project-id-1',
+        name: 'project-name-1',
+      } as ProjectResponse).asObservable();
+      projectsFacade.selectedBom$ = new BehaviorSubject({ name: 'bom-name-1' } as BomModel).asObservable();
+
+      const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
+      bomBreadcrumbsService.breadcrumbs$.subscribe((breadcrumbs) => (emits = breadcrumbs));
+    });
+
+    it('should include projects link in the breadcrumb', () => {
+      expect(emits[0]).toEqual({ name: 'projects', path: '/projects' });
+    });
+
+    it('should include selected project details link in the breadcrumb', () => {
+      expect(emits[1]).toEqual({ name: 'project-name-1', path: '/projects/project-id-1' });
+    });
+
+    it('should include bom list link in the breadcrumb', () => {
+      expect(emits[2]).toEqual({ name: 'bomList', path: '/bomlist' });
+    });
+
+    it('should include selected bom details link in the breadcrumb', () => {
+      expect(emits[3]).toEqual({ name: 'bom-name-1', path: '/bom' });
+    });
+  });
+});

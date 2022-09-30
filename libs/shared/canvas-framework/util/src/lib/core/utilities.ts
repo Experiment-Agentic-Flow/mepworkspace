@@ -6,7 +6,7 @@ import {
   AnnotationsConstants,
   ObjectUtils,
   StyleConstants,
-} from '@hcworkspace/shared/annotations/util';
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Object as FabricObject } from 'fabric/fabric-impl';
@@ -161,7 +161,11 @@ export default class Utilities {
       object.selectable = false;
     }
 
-    if (object.type === 'circle' && (object.groupType === AnnotationsConstants.GROUP_TYPE.arrow || object.groupType === AnnotationsConstants.GROUP_TYPE.calibrationLine)) {
+    if (
+      object.type === 'circle' &&
+      (object.groupType === AnnotationsConstants.GROUP_TYPE.arrow ||
+        object.groupType === AnnotationsConstants.GROUP_TYPE.calibrationLine)
+    ) {
       object.lockRotation = true;
       object.lockScalingX = true;
       object.lockScalingY = true;

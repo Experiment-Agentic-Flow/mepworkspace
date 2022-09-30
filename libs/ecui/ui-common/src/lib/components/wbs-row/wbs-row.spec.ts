@@ -9,7 +9,7 @@ import {
   Wbs as WbsVM,
   WbsHierarchy as WbsHierarchyVM
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyDto, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Item as ItemVM, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EventEmitter, SimpleChange } from '@angular/core';
 import { Subject, of, throwError } from 'rxjs';
@@ -398,8 +398,10 @@ describe(WbsRowComponent.name, () => {
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
     comp.updateToService = false;
     comp.updateToAssemblyService = true;
+    let data = new AssemblyDto();
+    data.id = '123';
     const assemblyFacade = TestBed.inject(AssembliesFacade);
-    spyOnProperty(assemblyFacade, 'updatedAssembly$').and.returnValue(of(true));
+    spyOnProperty(assemblyFacade, 'updatedAssembly$').and.returnValue(of(data));
     comp.selectWbs('4', '222 Min 222');   
     fixture.detectChanges();
   });
@@ -409,7 +411,9 @@ describe(WbsRowComponent.name, () => {
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
     comp.updateToService = false;
     comp.updateToAssemblyService = true;
-    const spy = spyOnProperty(assemblyFacade, 'updatedAssembly$').and.returnValue(of(false));
+    let data = new AssemblyDto();
+    data.id = '123';
+    const spy = spyOnProperty(assemblyFacade, 'updatedAssembly$').and.returnValue(of(data));
     comp.selectWbs('4', '222 Min 222');   
     expect(spy).toHaveBeenCalled();
   });
