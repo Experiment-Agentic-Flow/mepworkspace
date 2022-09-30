@@ -304,13 +304,13 @@ describe('ProjectsComponent', () => {
 
     it('Delete item should call deleteProject with the selectedProject', () => {
       component.isManageProjectPopUpVisible = false;
-      component.selectedProject = <any>'123456';
+      component.selectedProject = { id:'123456'} as ProjectModel;
       const deleteSpy = spyOn(component, 'deleteProject').and.returnValue();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
       item.itemClicked('test');
 
-      expect(deleteSpy).toHaveBeenCalledWith('123456' as string);
+      expect(deleteSpy).toHaveBeenCalledWith(component.selectedProject);
     });
 
     it('should hide the delete button if isDeleteHidden is true', () => {

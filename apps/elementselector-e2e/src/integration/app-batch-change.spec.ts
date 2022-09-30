@@ -68,4 +68,8 @@ test.describe('Element Selector batch change tests', () => {
       }
     })
   );
+
+  test.afterEach(async () => {
+    await pageObject.close();
+  });
 });

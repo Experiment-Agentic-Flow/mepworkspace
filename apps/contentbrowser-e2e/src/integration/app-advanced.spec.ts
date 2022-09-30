@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { expect, Locator } from '@playwright/test';
+import { expect } from '@playwright/test';
 import { AppPage } from '../support/app.po';
 import { test } from '../../playwright.base';
 import { ClassNames } from '../support/class-constants';
@@ -169,5 +169,9 @@ test.describe('Content Browser advanced tests', () => {
       expect(firstFilterEntryValue).toBe(` ${firstInputValue} `);
       expect(secondFilterEntryValue).toBe(` ${secondInputValue} `);
     }
+  });
+
+  test.afterEach(async () => {
+    await pageObject.close();
   });
 });

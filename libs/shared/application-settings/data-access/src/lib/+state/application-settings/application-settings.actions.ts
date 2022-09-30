@@ -49,16 +49,6 @@ export const setDefaultIndustrySettings = createAction(
   props<{ applicationSettings: ApplicationSettings }>()
 );
 
-export const saveApplicationWbsForest = createAction(
-  '[ApplicationSettings] Save Application Wbs Forest',
-  props<{ applicationSettings: ApplicationSettings }>()
-);
-
-export const saveApplicationWbsForestSuccess = createAction(
-  '[ApplicationSettings] Save Application Wbs Forest Success',
-  props<{ applicationSettings: ApplicationSettings }>()
-);
-
 export const setDefaultMeasurementUnits = createAction(
   '[ApplicationSettings] Set Default Measurement Units',
   props<{ measurementUnits: MeasurementUnits }>()
