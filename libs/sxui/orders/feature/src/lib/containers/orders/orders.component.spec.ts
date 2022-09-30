@@ -133,6 +133,28 @@ describe('OrdersComponent', () => {
 
       expect(loadOrderByOrderIdsSpyOn.calls.all()[0].args[0]).toEqual(['1', '2']);
     });
+
+    it('should change to array if orderIds which from query params is string', () => {
+      const route = TestBed.inject(ActivatedRoute);
+      route.queryParams = of({ orderIds: '1' });
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const loadOrderByOrderIdsSpyOn = spyOn(ordersFacade, 'loadOrdersByOrderIds');
+
+      initComponent();
+
+      expect(loadOrderByOrderIdsSpyOn.calls.all()[0].args[0]).toEqual(['1']);
+    });
+
+    it('should not load orders if orderIds undefined from query prams', () => {
+      const route = TestBed.inject(ActivatedRoute);
+      route.queryParams = of({});
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const loadOrderByOrderIdsSpyOn = spyOn(ordersFacade, 'loadOrdersByOrderIds');
+
+      initComponent();
+
+      expect(loadOrderByOrderIdsSpyOn.calls.all().length).toEqual(0);
+    });
   });
 
   describe('Return to BOM', () => {
