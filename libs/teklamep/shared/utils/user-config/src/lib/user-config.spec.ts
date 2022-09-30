@@ -261,15 +261,6 @@ describe('UserConfig', () => {
 
   using
     .cases(['true', true], ['', undefined])
-    .it('Set show bendable pipes from URL', (showBendablePipes, expectedShowBendablePipes) => {
-      (UserConfig as any).featureFlags = {};
-      const params = new URL(`http://test.com/?showbendablepipes=${showBendablePipes}`);
-      UserConfig.setBoundObject(params);
-      expect(UserConfig.FeatureFlags[UserConfig.showBendablePipes]).toEqual(expectedShowBendablePipes);
-    });
-
-  using
-    .cases(['true', true], ['', undefined])
     .it('Set show search bar from URL', (showSearchBar, expectedShowSearchBar) => {
       (UserConfig as any).featureFlags = {};
       const params = new URL(`http://test.com/?showsearchbar=${showSearchBar}`);
