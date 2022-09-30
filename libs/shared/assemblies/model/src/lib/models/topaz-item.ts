@@ -5,4 +5,7 @@ export interface TopazItem {
   price: number;
   labor: number;
   priceLaborUnit: number;
+  measureType: MeasureType;
 }
+
+export type MeasureType = 'Count' | 'Length';

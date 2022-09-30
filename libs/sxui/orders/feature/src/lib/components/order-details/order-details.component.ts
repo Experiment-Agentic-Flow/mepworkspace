@@ -46,6 +46,15 @@ export class OrderDetailsComponent implements OnInit {
   get shippingAddressControl() {
     return this.orderForm?.get('shippingAddress');
   }
+  get glCodeControl() {
+    return this.orderForm?.get('glCode');
+  }
+  get vendorCodeControl() {
+    return this.orderForm?.get('vendorCode');
+  }
+  get erpJobCode() {
+    return this.orderForm?.get('erpJobCode');
+  }
   get internalNotesControl() {
     return this.orderForm?.get('internalNotes');
   }
@@ -117,7 +126,6 @@ export class OrderDetailsComponent implements OnInit {
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
     this.isSubmitted = false;
-    
     this.emailToSupplierCheckChanged.emit(e.value);
     this.validate();
     this.validateBillingAddress();
@@ -193,6 +201,9 @@ export class OrderDetailsComponent implements OnInit {
       requiredByDate: [null, [this.requiredValidator.bind(this)]],
       shippingAddress: [null, [this.requiredValidator.bind(this)]],
       billingAddress: [null, [this.billingAddressValidator.bind(this)]],
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       internalNotes: null,
     });
 
