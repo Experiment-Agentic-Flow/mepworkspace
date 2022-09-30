@@ -63,11 +63,7 @@ namespace MEP.automation.project.Pages
       ActionsHelper.Click(element);
     }
 
-    public void ClickProjectsLink()
-    {
-      NavigationHelper.ClickOnNavigationLink(ProjectsLink);
-      WaitHelper.WaitUntilUrlContains("projects");
-    }
+    public void ClickProjectsLink() => NavigationHelper.ClickOnNavigationLink(ProjectsLink);   
 
     public void DoubleClickFirstProjectNameDisplayed() => ActionsHelper.DoubleClick(AllProjects.ElementAt(0), _byDataTestFieldName);
 
@@ -86,6 +82,13 @@ namespace MEP.automation.project.Pages
         isDisplayed = false;
       }
       return isDisplayed;
+    }
+
+    public void IsProjectsPageVisible()
+    {
+      WaitUntilSpinnerIsNotVisible();
+      WaitHelper.WaitUntilElementExists(_byCreateButton);
+      WaitHelper.WaitUntilUrlContains("projects");
     }
 
     public bool IsUserProfileIconDisplayed => ActionsHelper.IsElementDisplayed(UserProfileIcon);      
@@ -116,11 +119,7 @@ namespace MEP.automation.project.Pages
 
     public void WaitUntilCreateButtonVisible() => ActionsHelper.IsElementVisible(_byCreateButton);
 
-    public void WaitUntilProjectNameVisible()
-    {
-      WaitHelper.WaitUntilElementExists(_byCreateButton);
-      ActionsHelper.IsElementVisible(_byProjectName);
-    }
+    public void WaitUntilProjectNameVisible() => ActionsHelper.IsElementVisible(_byProjectName);
 
     public void WaitUntilSpinnerIsNotVisible() => ActionsHelper.IsElementInvisible(_byBigBlueSpinner);
   }

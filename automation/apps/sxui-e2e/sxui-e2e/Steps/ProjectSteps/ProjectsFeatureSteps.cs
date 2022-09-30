@@ -76,10 +76,11 @@ namespace sxui_e2e.Steps.ProjectSteps
       _projectHelper.CreateProject(EditProjectName, "projects");
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();
-      _projectsPage.ClickProjectsLink();
+      _projectsPage.ClickProjectsLink();     
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
       _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
       _projectsPage.WaitUntilCreateButtonVisible();
+      _projectsPage.WaitUntilProjectNameVisible();
       _projectHelper.EditProject(EditProjectName, NewEditProjectName);
       _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
     }

@@ -26,7 +26,7 @@ namespace MEP.automation.project.Pages
 
     public void ClickSaveButton() => ActionsHelper.Click(_saveButton);
     
-    public void EnterProjectName(string ProjectName) => ActionsHelper.ClearAndSendKeys(_name, ProjectName);
+    public void EditProjectName(string ProjectName) => ActionsHelper.ClearAndSendKeys(_name, ProjectName);
    
     public void WaitUntilPopUpInvisible() => ActionsHelper.IsElementInvisible(_byPagePopUp);
 
