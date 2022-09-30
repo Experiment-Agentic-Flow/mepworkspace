@@ -47,9 +47,9 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import * as GraphicalTakeoffActions from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/hcui/takeoff-orchestrator/data-access';
-import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 
 @Injectable()
 export class OrchestrationEffects {

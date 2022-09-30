@@ -6,10 +6,10 @@
     [attr.data-test-field]="cell.column.dataField"
     [ngClass]="{
       'cell-value-manually-changed': isCellManuallyChanged(cell),
-      'read-only-cell': isReadOnlyCell
+      'read-only-cell': extensionMethods.lengthAndCountCellLookupData(cell)?.isReadOnly
     }"
   >
-    <ng-container *ngIf="isReadOnlyCell; else unlinkedQuantity">
+    <ng-container *ngIf="extensionMethods.lengthAndCountCellLookupData(cell)?.isReadOnly; else unlinkedQuantity">
       <div disabled="true" class="row">
         <div
           id="annotationIcon"
@@ -23,15 +23,15 @@
           <svg-icon class="svg-icon-link" src="/assets/images/link.svg"></svg-icon>
           <svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
         </div>
-        <div class="">
-          {{ getCellText(cell) | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+        <div class="cell-text">
+          {{ extensionMethods.lengthAndCountCellLookupData(cell)?.cellText | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
         </div>
       </div>
     </ng-container>
 
     <ng-template #unlinkedQuantity>
-      <dx-number-box
-        [value]="getCellText(cell) | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
+      <dx-number-box id="unlinedCellText"
+        [value]="extensionMethods.lengthAndCountCellLookupData(cell).cellText | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
         (onValueChanged)="onDataChange($event, cell)"
       >
       </dx-number-box>
