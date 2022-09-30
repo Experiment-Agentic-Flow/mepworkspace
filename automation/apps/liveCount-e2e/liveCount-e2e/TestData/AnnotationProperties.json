@@ -17,6 +17,9 @@
     "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
     "workspaceName": "",
     "workspaceScale": "",
+    "fillColor": "#084a91",
+    "outlineColor": "#084a91",
+    "lineStyle": "Solid",
     "strokeWidth": "3",
     "transparency": "0%"
   },
@@ -38,6 +41,9 @@
     "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
     "workspaceName": "",
     "workspaceScale": "",
+    "fillColor": "#084a91",
+    "outlineColor": "#084a91",
+    "lineStyle": "Solid",
     "strokeWidth": "3",
     "transparency": "0%"
   },
@@ -877,8 +883,12 @@
     "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
     "workspaceName": "",
     "workspaceScale": "",
+    "fillColor": "#084a91",
+    "outlineColor": "#084a91",
+    "lineStyle": "Solid",
     "strokeWidth": "3",
     "transparency": "0%"
+
   },
   {
     // Scenario : Draw rectangle annotation using custom layer and style - Metric
@@ -898,6 +908,9 @@
     "userName": "lcselenium@trimbleautomation.com trimbleautomation.com",
     "workspaceName": "",
     "workspaceScale": "",
+    "fillColor": "#084a91",
+    "outlineColor": "#084a91",
+    "lineStyle": "Solid",
     "strokeWidth": "3",
     "transparency": "0%"
   }
