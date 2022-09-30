@@ -20,10 +20,9 @@ import {
   TranslationLanguageChanged,
   SimpleColumnInfo
 } from '@hcworkspace/ecui/utils-common';
-import { BsConfirmModalComponent, ConfirmModalData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, ConfirmModalData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo } from '@hcworkspace/ecui/ui-common';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
-import { SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
 import { FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
 import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
@@ -86,7 +85,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   deleteMember = false;
   //assemblyFormulaForDefinition: Formula;
   units: UnitWithCode[];
-
+  tableGetRowInfo: TableGetRowInfo;
   collapseChildWbsLists: Subject<any> = new Subject();
   formulaDefinitionHasError = false;
   private translationLanguageChanged: TranslationLanguageChanged;
@@ -257,8 +256,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
       this.units = units;
     });
 
-    //this.membersColumnHeadersLogic = new SortingColumnHeadersLogic<AssemblyMember>();
-    //this.variablesColumnHeadersLogic = new SortingColumnHeadersLogic<Variable>();
+    this.tableGetRowInfo = new TableGetRowInfo();
+    this.tableGetRowInfo.getIconInfo = (row: AssemblyMember) => this.formulaMemberIconInfo(row);
 
     this.variableUtilities = new VariableUtilities(translation);
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());

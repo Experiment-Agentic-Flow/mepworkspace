@@ -136,6 +136,7 @@ describe('AssembliesFacade', () => {
       labor: 12,
       priceLaborUnit: 10,
       id: '11',
+      measureType: 'Count',
     };
 
     subject.addAssemblyItemIn3D(topazItem);
@@ -251,7 +252,7 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const selectedAssembly: Assembly = {
       assemblyDescription: 'descr',
-      assetName:'name',
+      assetName: 'name',
       createdBy: 'smb',
       createdDate: new Date(),
       id: '1',
@@ -304,6 +305,7 @@ describe('AssembliesFacade', () => {
         price: 10,
         labor: 1,
         priceLaborUnit: 1,
+        measureType: 'Count',
       };
       subject.addTopazItem(topazItem);
 
@@ -325,9 +327,20 @@ describe('AssembliesFacade', () => {
       };
       subject.addAssemblyItem(assemblyItem);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        AssembliesActions.addAssemblyItem({ assemblyItem: assemblyItem })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ assemblyItem: assemblyItem }));
+    });
+  });
+
+  describe('searchForTopazItems', () => {
+    it('should dispatch an action to search for topaz items', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const topazIds = ['1', '2'];
+      subject.searchForTopazItems(topazIds);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.searchForTopazItems({ topazIds }));
     });
   });
 });

@@ -105,13 +105,16 @@ describe('OrderDetailsComponent', () => {
       billingAddress: 'billing-address-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
+      hasSynced: true,
       id: 'id-1',
       internalNotes: 'internal-notes-1',
       isDigital: false,
       isEmailToSupplier: false,
       projectName: 'project-name-1',
+      projectId: 'project-id-1',
       purchaseOrderNo: 'purchase-order-no-1',
       requiredByDate,
+      syncDateTime: new Date(),
       shippingAddress: 'shipping-address-1',
       status: OrderStatusEnum.Draft,
       supplierName: 'supplier-name-1',
@@ -147,12 +150,15 @@ describe('OrderDetailsComponent', () => {
       billingAddress: 'billing-address-2',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-2'],
+      hasSynced: true,
       id: 'id-1',
       internalNotes: 'internal-notes-2',
       isEmailToSupplier: false,
       projectName: 'project-name-1',
+      projectId: 'project-id-1',
       purchaseOrderNo: 'purchase-order-no-2',
       requiredByDate,
+      syncDateTime: new Date(),
       shippingAddress: 'shipping-address-2',
       status: OrderStatusEnum.Draft,
       supplierName: 'Trimble Dev Testing - Distributor 4',
@@ -192,12 +198,15 @@ describe('OrderDetailsComponent', () => {
       billingAddress: 'billing-address-3',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-3'],
+      hasSynced: true,
       id: 'id-1',
       internalNotes: 'internal-notes-3',
       isEmailToSupplier: false,
       projectName: 'project-name-1',
+      projectId: 'project-id-1',
       purchaseOrderNo: 'purchase-order-no-3',
       requiredByDate,
+      syncDateTime: new Date(),
       shippingAddress: 'shipping-address-3',
       status: OrderStatusEnum.Draft,
       supplierName: 'Trimble Dev Testing - Distributor 3',
@@ -234,13 +243,16 @@ describe('OrderDetailsComponent', () => {
       billingAddress: 'billing-address-1',
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
+      hasSynced: true,
       id: 'id-1',
       internalNotes: 'internal-notes-1',
       isDigital: false,
       isEmailToSupplier: false,
       projectName: 'project-name-1',
+      projectId: 'project-id-1',
       purchaseOrderNo: 'purchase-order-no-1',
       requiredByDate,
+      syncDateTime: new Date(),
       shippingAddress: 'shipping-address-1',
       status: OrderStatusEnum.Draft,
       supplierName: 'supplier-name-1',
@@ -285,7 +297,10 @@ describe('OrderDetailsComponent', () => {
       contactEmails: [],
       requiredByDate: null,
       shippingAddress: null,
-      valid: true,
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
+      valid: true
     },
     {
       status: OrderStatusEnum.Draft,
@@ -293,6 +308,9 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: null,
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: true,
     },
     {
@@ -301,6 +319,9 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: 'test',
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: true,
     },
     {
@@ -309,6 +330,9 @@ describe('OrderDetailsComponent', () => {
       contactEmails: [],
       requiredByDate: null,
       shippingAddress: null,
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
@@ -317,6 +341,9 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: null,
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
@@ -325,6 +352,9 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: null,
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
@@ -333,6 +363,9 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: 'test',
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       valid: false,
     },
     {
@@ -341,6 +374,9 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: 'test',
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test',
+      erpJobCode: 'erpJobCode-test',
       valid: true,
     },
   ].forEach((data) =>
@@ -354,6 +390,9 @@ describe('OrderDetailsComponent', () => {
       component.contactEmailsControl.setValue(data.contactEmails);
       component.requiredByDateControl.setValue(data.requiredByDate);
       component.shippingAddressControl.setValue(data.shippingAddress);
+      component.glCodeControl.setValue(data.glCode);
+      component.vendorCodeControl.setValue(data.vendorCode);
+      component.erpJobCode.setValue(data.erpJobCode);
 
       expect(component.validationChanged.emit).toHaveBeenCalledWith({ isFormValid: data.valid });
     })
