@@ -114,5 +114,6 @@
   "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
   "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden",
   "search": "Suche",
-  "glCode": "GL Code"
+  "glCode": "GL Code",
+  "vendorCode": "Vendor Code"
 }
