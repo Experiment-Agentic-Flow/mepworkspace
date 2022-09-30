@@ -27,15 +27,16 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   private readonly unsubscribe$ = new Subject();
   isOpen$: Observable<boolean>;
 
+  canApplyFillColor$: Observable<boolean>;
+  canApplyOutlineColor$: Observable<boolean>;
+  canApplyLineColor$: Observable<boolean>;
+  getLineLabel$: Observable<string>;
+
   constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
 
   ngOnInit() {
-    this.isOpen$ = combineLatest([
-      this.annotationsFacade.selectedAnnotationGroup$,
-      this.annotationsFacade.isAnnotationDetailsPanelPinned$,
-      this.annotationsFacade.isAnnotationDetailsPanelOpen$,
-    ]).pipe(
-      map(([annotationGroup, pinState, isAnnotationDetailsPanelOpen]) => {
+    this.isOpen$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
+      map((annotationGroup) => {
         const selectedAnnotationGroupExists =
           annotationGroup &&
           annotationGroup.annotations[0]?.groupType !== AnnotationsConstants.GROUP_TYPE.legend &&
@@ -45,75 +46,71 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
         return selectedAnnotationGroupExists;
       })
     );
-  }
 
-  canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(
-    takeUntil(this.unsubscribe$),
-    map((groupType) => {
-      return [
-        GROUP_TYPE.rectangleWorkspace,
-        GROUP_TYPE.polygonWorkspace,
-        GROUP_TYPE.areaAnnotation,
-        GROUP_TYPE.connectedPolygon,
-        GROUP_TYPE.rectangle,
-        GROUP_TYPE.circle,
-        GROUP_TYPE.pointGroup,
-        GROUP_TYPE.connectedLine,
-        GROUP_TYPE.arrow,
-        GROUP_TYPE.searchResults,
-      ].includes(groupType);
-    })
-  );
-
-  canApplyOutlineColor$ = this.annotationsFacade.annotationGroupType$.pipe(
-    takeUntil(this.unsubscribe$),
-    map((groupType) => {
-      return [
-        GROUP_TYPE.circle,
-        GROUP_TYPE.pointGroup,
-        GROUP_TYPE.searchResults,
-        GROUP_TYPE.connectedLine,
-        GROUP_TYPE.arrow,
-      ].includes(groupType);
-    })
-  );
-
-  canApplyLineColor$ = this.annotationsFacade.annotationGroupType$.pipe(
-    takeUntil(this.unsubscribe$),
-    map((groupType: string) => {
-      return [
-        GROUP_TYPE.rectangleWorkspace,
-        GROUP_TYPE.polygonWorkspace,
-        GROUP_TYPE.areaAnnotation,
-        GROUP_TYPE.connectedPolygon,
-        GROUP_TYPE.rectangle,
-        GROUP_TYPE.connectedLine,
-        GROUP_TYPE.arrow,
-        GROUP_TYPE.dimensionLine,
-      ].includes(groupType);
-    })
-  );
-
-  getLineLabel$ = this.annotationsFacade.annotationGroupType$.pipe(
-    takeUntil(this.unsubscribe$),
-    map((groupType: string) => {
-      let label = this.translocoService.translate('sharedAnnotations.sidebar.line-label');
-
-      if (
-        [
+    this.canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(
+      map((groupType) => {
+        return [
           GROUP_TYPE.rectangleWorkspace,
           GROUP_TYPE.polygonWorkspace,
           GROUP_TYPE.areaAnnotation,
           GROUP_TYPE.connectedPolygon,
           GROUP_TYPE.rectangle,
-        ].includes(groupType)
-      ) {
-        label = this.translocoService.translate('sharedAnnotations.sidebar.outline-label');
-      }
+          GROUP_TYPE.circle,
+          GROUP_TYPE.pointGroup,
+          GROUP_TYPE.connectedLine,
+          GROUP_TYPE.arrow,
+          GROUP_TYPE.searchResults,
+        ].includes(groupType);
+      })
+    );
 
-      return label;
-    })
-  );
+    this.canApplyOutlineColor$ = this.annotationsFacade.annotationGroupType$.pipe(
+      map((groupType) => {
+        return [
+          GROUP_TYPE.circle,
+          GROUP_TYPE.pointGroup,
+          GROUP_TYPE.searchResults,
+          GROUP_TYPE.connectedLine,
+          GROUP_TYPE.arrow,
+        ].includes(groupType);
+      })
+    );
+
+    this.canApplyLineColor$ = this.annotationsFacade.annotationGroupType$.pipe(
+      map((groupType: string) => {
+        return [
+          GROUP_TYPE.rectangleWorkspace,
+          GROUP_TYPE.polygonWorkspace,
+          GROUP_TYPE.areaAnnotation,
+          GROUP_TYPE.connectedPolygon,
+          GROUP_TYPE.rectangle,
+          GROUP_TYPE.connectedLine,
+          GROUP_TYPE.arrow,
+          GROUP_TYPE.dimensionLine,
+        ].includes(groupType);
+      })
+    );
+
+    this.getLineLabel$ = this.annotationsFacade.annotationGroupType$.pipe(
+      map((groupType: string) => {
+        let label = this.translocoService.translate('sharedAnnotations.sidebar.line-label');
+
+        if (
+          [
+            GROUP_TYPE.rectangleWorkspace,
+            GROUP_TYPE.polygonWorkspace,
+            GROUP_TYPE.areaAnnotation,
+            GROUP_TYPE.connectedPolygon,
+            GROUP_TYPE.rectangle,
+          ].includes(groupType)
+        ) {
+          label = this.translocoService.translate('sharedAnnotations.sidebar.outline-label');
+        }
+
+        return label;
+      })
+    );
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
