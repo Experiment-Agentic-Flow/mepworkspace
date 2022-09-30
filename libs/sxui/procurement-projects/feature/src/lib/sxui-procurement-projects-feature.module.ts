@@ -33,6 +33,7 @@ import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contact
 import { SupplierPriceCellTemplateComponent } from './components/bom-item-grid/templates/supplier-price-cell-template.component';
 import { OrderNotificationCellTemplateComponent } from './components/bom-item-grid/templates/order-notification-cell-template.component';
 import { BomBreadcrumbsService } from './services/bom-breadcrumbs.service';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 export const projectRoutes: Route[] = [
   {
@@ -82,6 +83,8 @@ export const projectRoutes: Route[] = [
     DxTooltipModule,
     SharedContactsUiModule,
     SharedContentDistributorPricingStatusModule,
+    FormsModule,
+    ReactiveFormsModule
   ],
   declarations: [
     ProjectsComponent,
@@ -97,7 +100,7 @@ export const projectRoutes: Route[] = [
     ManageProcurementProjectAddressComponent,
     BomComponentIdGroupingTemplateComponent,
     SupplierPriceCellTemplateComponent,
-    OrderNotificationCellTemplateComponent
+    OrderNotificationCellTemplateComponent,
   ],
   providers: [
     {
