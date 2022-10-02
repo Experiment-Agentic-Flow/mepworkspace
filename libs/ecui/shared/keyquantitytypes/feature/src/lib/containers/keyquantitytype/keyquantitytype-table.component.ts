@@ -115,7 +115,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
       let moreMenuItem = new DropdownItem(this.translation.translate("delete"));
       moreMenuItem.key = MoreKeys.Delete;
       moreMenuItem.icon = "delete";
-      moreMenuItem.fontIcon = true;
+      moreMenuItem.isSvgIcon = false;
 
 
       this.moreMenuItems.push(moreMenuItem);
