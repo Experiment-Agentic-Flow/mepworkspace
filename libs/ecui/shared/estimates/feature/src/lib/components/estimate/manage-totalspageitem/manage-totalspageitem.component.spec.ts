@@ -167,7 +167,7 @@ describe('ManageTotalsPageItemComponent', () => {
 
     component.breadcrumbClicked({action: BreadcrumbAction.ToEstimate});
     component.totalsPageItemGetRowToggleInfo(component.totalsPageItemList[1]);
-    component.getRowDragDropInfo(1);
+    component.getRowDragDropInfo(component.totalsPageItemList[1]);
     component.showSnackbar('msg', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, {});
     component.showSnackbar('msg', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
   });

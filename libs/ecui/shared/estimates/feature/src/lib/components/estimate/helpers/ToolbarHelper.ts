@@ -14,7 +14,7 @@ export class ToolbarItem {
   disabled: boolean = false;
   checked: boolean = false;
   toolTip: string = "";
-  constructor(public id: string, public icon: string, public cmdName: string, public fontIcon = true) {}
+  constructor(public id: string, public icon: string, public cmdName: string, public isSvgIcon = false) {}
 }
 
 export class ToolbarHelper {
@@ -35,7 +35,7 @@ export class ToolbarHelper {
       new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
       new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
       new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
-      new ToolbarItem('reprice', 'reprice', EstimateItemCommandNames.RepriceEstimateItem),
+      new ToolbarItem('reprice', 'common:reprice', EstimateItemCommandNames.RepriceEstimateItem, true),
       new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
       new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
     ];
@@ -45,8 +45,8 @@ export class ToolbarHelper {
     this._findItems = [
       new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
       new ToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
-      new ToolbarItem('findMatchCase', 'common:matchcase', FindCommandNames.FindMatchCase, false),
-      new ToolbarItem('findWholeWord', 'common:matchwholeword', FindCommandNames.FindMatchWholeWord, false),
+      new ToolbarItem('findMatchCase', 'common:matchcase', FindCommandNames.FindMatchCase, true),
+      new ToolbarItem('findWholeWord', 'common:matchwholeword', FindCommandNames.FindMatchWholeWord, true),
     ];
 
   }
