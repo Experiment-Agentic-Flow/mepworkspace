@@ -27,7 +27,7 @@ describe('TakeoffItemToReplaceGridComponent', () => {
     options: getMockGridOptions(),
   };
 
-  const stateServieStub = {
+  const stateServiceStub = {
     splitPriceAndLaborUnitEnabled$: EMPTY,
   };
 
@@ -42,7 +42,7 @@ describe('TakeoffItemToReplaceGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffItemToReplaceGridConfig, useFactory: () => gridConfigStub },
-        { provide: StateService, useFactory: () => stateServieStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     })
       .overrideComponent(TakeoffItemToReplaceGridComponent, {
