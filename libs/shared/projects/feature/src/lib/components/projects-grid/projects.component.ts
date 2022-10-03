@@ -24,7 +24,7 @@ export class ProjectsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() additionalGridToolbarItems: MEPToolbarItem[];
   @Input() additionalEmptyGridToolbarItems: MEPToolbarItem[];
-  @Input() toolbarItems$: Observable<MEPToolbarItem[]>;
+  @Input() toolbarItems$: Observable<MEPToolbarItem[]> = of([]);
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
 
