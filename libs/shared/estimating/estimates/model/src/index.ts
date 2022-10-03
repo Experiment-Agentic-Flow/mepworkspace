@@ -1,4 +1,4 @@
-export * from './lib/shared-estimates-model.module';
+export * from './lib/shared-estimating-estimates-model.module';
 
 export * from './lib/models/measurement-system';
 export * from './lib/models/labor-units';
