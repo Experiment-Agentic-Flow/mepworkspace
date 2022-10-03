@@ -10,7 +10,7 @@ import { environment } from '../../environments/environment';
 import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { MockService } from 'ng-mocks';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 

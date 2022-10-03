@@ -10,8 +10,8 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Subject, of } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Subject, of, Observable } from 'rxjs';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 
@@ -24,7 +24,7 @@ export class ProjectsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() additionalGridToolbarItems: MEPToolbarItem[];
   @Input() additionalEmptyGridToolbarItems: MEPToolbarItem[];
-  @Input() isDeleteHidden: boolean;
+  @Input() toolbarItems$: Observable<MEPToolbarItem[]>;
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
 
@@ -58,7 +58,9 @@ export class ProjectsComponent implements OnInit {
   ngOnInit(): void {
     this.setEmptyGridToolbarItems();
 
-    this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe)).subscribe((projects) => {
+    this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe),
+      withLatestFrom(this.toolbarItems$)).subscribe(([projects, items]) => {
+      this.toolbarItems = items;
       this.configureGridOptions();
 
       this.gridOptions.dataSource = projects;
@@ -110,33 +112,38 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.onContentReady = this.setLoadingDone;
-    this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultDeleteToolbarItem,
-        hideItem$: of(this.isDeleteHidden),
-        disableItem$: this.toolbarItemDisabled$,
-        itemClicked: (action: MEPToolbarItem) => {
-          this.deleteProject(this.selectedProject);
+    if (this.toolbarItems.length === 0) {
+      this.gridOptions.toolbarOptions.items = [
+        {
+          ...defaultDeleteToolbarItem,
+          disableItem$: this.toolbarItemDisabled$,
+          itemClicked: (action: MEPToolbarItem) => {
+            this.deleteProject(this.selectedProject);
+          },
+          tooltipText$: this.deleteTooltipText$,
         },
-        tooltipText$: this.deleteTooltipText$,
-      },
-      {
-        ...defaultEditToolbarItem,
-        disableItem$: this.toolbarItemDisabled$,
-        itemClicked: (e) => {
-          this.editProject();
+        {
+          ...defaultEditToolbarItem,
+          disableItem$: this.toolbarItemDisabled$,
+          itemClicked: (e) => {
+            this.editProject();
+          },
+          tooltipText$: this.editTooltipText$,
         },
-        tooltipText$: this.editTooltipText$,
-      },
-      {
-        ...defaultCreateToolbarItem,
-        text: this.getCreateText(),
-        id: 'createButton',
-        itemClicked: (e) => {
-          this.createProject();
+        {
+          ...defaultCreateToolbarItem,
+          text: this.getCreateText(),
+          id: 'createButton',
+          itemClicked: (e) => {
+            this.createProject();
+          },
         },
-      },
-    ];
+      ];
+    }
+    else {
+      this.gridOptions.toolbarOptions.items = this.toolbarItems;
+    }
+
     if (this.additionalGridToolbarItems) {
       this.additionalGridToolbarItems.forEach((element) => {
         this.gridOptions.toolbarOptions.items.unshift(element);
