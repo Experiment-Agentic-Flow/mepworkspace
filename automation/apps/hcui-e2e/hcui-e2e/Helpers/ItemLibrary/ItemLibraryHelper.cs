@@ -31,14 +31,13 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _projectsPage.WaitUntilCreateButtonVisible();
       _itemLibraryPage.ClickMenuMyContent();
       _waitHelper.WaitUntilUrlContains("mycontent", Times.MINUTE);
-      _itemLibraryPage.WaitForSpinnerIconToBeInvisible();
-      Thread.Sleep(3000);
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickAddNewButton();
       _itemLibraryPage.ClickAddNewFolder();
       _itemLibraryPage.EnterFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
-      _itemLibraryPage.WaitForAddFolderButtonToBeInvisibile();
-      Thread.Sleep(3000);
+      _itemLibraryPage.WaitForAddFolderButtonToBeVisible();
+      WaitForAllThreeSpinnersToBeInvisible();
     }
 
     public void CreateItemList(string itemListName)
@@ -48,14 +47,14 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _projectsPage.WaitUntilCreateButtonVisible();
       _itemLibraryPage.ClickMenuMyContent();
       _waitHelper.WaitUntilUrlContains("mycontent", Times.MINUTE);
-      _itemLibraryPage.WaitForSpinnerIconToBeInvisible();
-      Thread.Sleep(3000);
+      _itemLibraryPage.WaitForAddFolderButtonToBeVisible();
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickAddNewButton();
       _itemLibraryPage.ClickAddNewItemList();
       _itemLibraryPage.EnterItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
-      _itemLibraryPage.WaitForAddItemListButtonToBeInvisibile();
-      Thread.Sleep(3000);
+      _itemLibraryPage.WaitForAddFolderButtonToBeVisible();
+      WaitForAllThreeSpinnersToBeInvisible();
     }
 
     public void DeleteAllFolders()
@@ -65,8 +64,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _projectsPage.WaitUntilCreateButtonVisible();
       _itemLibraryPage.ClickMenuMyContent();
       _waitHelper.WaitUntilUrlContains("mycontent", Times.MINUTE);
-      _itemLibraryPage.WaitForSpinnerIconToBeInvisible();
-      Thread.Sleep(3000);
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickAddNewButton();
       var count = _itemLibraryPage.CountOfAllFoldersDisplayed();
       for (int i = 0; i < count; i++)
@@ -87,10 +85,9 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _projectsPage.WaitUntilCreateButtonVisible();
       _itemLibraryPage.ClickMenuMyContent();
       _waitHelper.WaitUntilUrlContains("mycontent", Times.MINUTE);
-      _itemLibraryPage.WaitForSpinnerIconToBeInvisible();
-      Thread.Sleep(3000);
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickAddNewButton();
-      
+
       var count = _itemLibraryPage.CountOfAllItemListsDisplayed();
       for (int i = 0; i < count; i++)
       {
@@ -101,7 +98,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
         _itemLibraryPage.ClickYesDeleteButton();
         _itemLibraryPage.WaitForYesDeleteButtonToBeInvisible();
       }
-      
+
     }
 
     public void EditFolder(string folderName)
@@ -111,13 +108,14 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _projectsPage.WaitUntilCreateButtonVisible();
       _itemLibraryPage.ClickMenuMyContent();
       _waitHelper.WaitUntilUrlContains("mycontent", Times.MINUTE);
-      _itemLibraryPage.WaitForSpinnerIconToBeInvisible();
-      Thread.Sleep(3000);
+      _itemLibraryPage.WaitForAddFolderButtonToBeVisible();
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickFolderDisplayed();
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
-      Thread.Sleep(3000);
+      _itemLibraryPage.WaitForAddFolderButtonToBeVisible();
+      WaitForAllThreeSpinnersToBeInvisible();
     }
 
     public void EditItemList(string itemListName)
@@ -127,14 +125,23 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _projectsPage.WaitUntilCreateButtonVisible();
       _itemLibraryPage.ClickMenuMyContent();
       _waitHelper.WaitUntilUrlContains("mycontent", Times.MINUTE);
-      _itemLibraryPage.WaitForSpinnerIconToBeInvisible();
-      Thread.Sleep(3000);
+      _itemLibraryPage.WaitForAddFolderButtonToBeVisible();
+      WaitForAllThreeSpinnersToBeInvisible();
       _itemLibraryPage.ClickItemListDisplayed();
       _itemLibraryPage.ClickEditNameButton();
       _itemLibraryPage.EnterUpdatedItemListName(itemListName);
       _itemLibraryPage.ClickAddItemListButton();
-      Thread.Sleep(3000);
+      _itemLibraryPage.WaitForAddFolderButtonToBeVisible();
+      _itemLibraryPage.WaitForSpinnerIconToBeInvisible();
+      WaitForAllThreeSpinnersToBeInvisible();
+    }
+
+      public void WaitForAllThreeSpinnersToBeInvisible()
+      {
+        _itemLibraryPage.WaitForBigOrangerSpinnerSpinnerToBeInvisible();
+        _itemLibraryPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+        _itemLibraryPage.WaitForTinyBlueSpinnerToBeInvisible();
+      }
     }
   }
-}
 
