@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
