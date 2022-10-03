@@ -43,9 +43,9 @@ export class ViewSelection {
   fromWijmoCellRanges(grid: FlexGrid, ranges: WjCellRange[]) {
     this.ranges = [];
     ranges.forEach(range => {
-      if (range.columnSpan === grid.columns.length)
+      if (grid && range.columnSpan === grid.columns.length)
         this.ranges.push(SelectionCellRange.createRowSelection(range.row, range.row2));
-      else if (range.rowSpan === grid.rows.length)
+      else if (grid && range.rowSpan === grid.rows.length)
         this.ranges.push(SelectionCellRange.createColumnSelection(range.col, range.col2));
       else 
         this.ranges.push(SelectionCellRange.createCellSelection(range.row, range.col, range.row2, range.col2));
