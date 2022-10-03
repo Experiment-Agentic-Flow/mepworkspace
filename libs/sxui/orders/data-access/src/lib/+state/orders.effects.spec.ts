@@ -440,7 +440,7 @@ describe('OrdersEffects', () => {
 
       actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
 
-      expect(emits[0]).toEqual(OrdersActions.sendOrderSuccess({ order}));
+      expect(emits[0]).toEqual(OrdersActions.sendOrderSuccess());
     });
 
     it('should return an action when send order fails', () => {
