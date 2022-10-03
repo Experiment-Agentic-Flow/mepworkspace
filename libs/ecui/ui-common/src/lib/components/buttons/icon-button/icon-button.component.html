@@ -1,12 +1,12 @@
-<div class="icon-button centerVertical" id="{{id}}Button" [title]="title" [tabindex]="disabled ? -1 : 0" [style.cursor]="disabled? 'default': 'pointer'"
+<div class="icon-button centerVertical" id="{{id}}Button" [title]="state.title" [tabindex]="state.disabled ? -1 : 0" [style.cursor]="state.disabled ? 'default': 'pointer'"
     (focus)="onFocus()" (focusout)="onFocusOut()" (mouseover)="onMouseOver()" (mouseleave)="onMouseLeave()" (click)="buttonClicked()" (keyup)="onKeyUp($event)">
-    <div *ngIf="showCircle" [ngClass]="squareBackground ? 'hover-square-greybg' : 'hover-circle'" [ngStyle]="{'background-color': squareBackground ? squareColorGreyBg : circleColor}" [style.opacity]="circleOpacity"></div>
-    <div class="icon-div" [style.color]="showColor" id="{{id}}Svg" [ngStyle]="{'height': showIcon === 'reprice' ? '38px':''}">
-        <!--<img *ngIf="!fontIcon" [src]="showIcon" />-->
-        <mat-icon *ngIf="!fontIcon" [svgIcon]="showIcon" inline="true" style="position:relative; top:-7px; height: 26px; width: 26px"></mat-icon>
-        <mat-icon *ngIf="showIcon === 'reprice'" svgIcon="common:reprice" [ngStyle]="{'opacity': disabled ? '0.35':''}" inline="true" style="font-size: 24px; margin-left: 2px; height: 23px;"></mat-icon>
-        <div *ngIf="fontIcon" [style.color]="disabled? 'lightgray' : fontColor" style="font-size: 24px; margin-left: 2px; margin-top: 3px;">
-            <i [ngClass]="'ticons ticons-' + showIcon"></i>
+    <div *ngIf="state.showHighlight" [ngClass]="state.highlightClass" [style.background-color]="state.highlightColor" [style.opacity]="state.highlightOpacity"></div>
+    <div class="icon-div" [style.color]="state.iconColor" id="{{id}}IconDiv" [ngStyle]="{'height': state.iconName === 'common:reprice' ? '38px':''}">
+        <!--<img *ngIf="!fontIcon" [src]="iconName" />-->
+        <mat-icon *ngIf="state.isSvgIcon" [svgIcon]="state.iconName" inline="true" style="position:relative; top:-7px; height: 26px; width: 26px"></mat-icon>
+        <mat-icon *ngIf="state.iconName === 'common:reprice'" svgIcon="common:reprice" [ngStyle]="{'opacity': state.disabled ? '0.35':''}" inline="true" style="font-size: 24px; margin-left: 2px; height: 23px;"></mat-icon>
+        <div *ngIf="!state.isSvgIcon" style="font-size: 24px; margin-left: 2px; margin-top: 3px;">
+            <i [ngClass]="'ticons ticons-' + state.iconName"></i>
         </div>
     </div>
 </div>

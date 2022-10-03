@@ -202,6 +202,10 @@ describe('KeyQuantityTypeTableComponent', () => {
     component.onRowClick(row1);
     expect(component.selectedKeyQuantityType === row1).toBeTruthy();
 
+    component.onNonRowClick();
+    expect(component.selectedKeyQuantityType === row1).toBeFalsy();
+
+
     let dto = new KeyQuantityTypeDto();
     dto.isDeleted = true;
     component.getAllSucceeded([dto])
@@ -216,5 +220,13 @@ describe('KeyQuantityTypeTableComponent', () => {
     expect(component.emptyStateData).toBeFalsy();
   });
 
+  it("should execute findState and validateInputField methods", () => {
+    component.findState.getRowCount();
+    component.findState.getColumnCount();
+    component.findState.getFindStartAt();
+    component.findState.getCellTextAt(0, 0);
+    component.findState.textWasFoundAt(0, 0);
+    component.validateInputField.testChangedValue (row1, "name", "goodbye")
+  });
 
 });

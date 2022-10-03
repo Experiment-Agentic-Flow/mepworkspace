@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -51,7 +51,7 @@ describe('PatternSearchTool', () => {
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
-    patternUtils=  MockService(PatternUtils);
+    patternUtils = MockService(PatternUtils);
     spyOnAllFunctions(patternUtils);
 
     toastService = MockService(ToastService);
@@ -72,7 +72,7 @@ describe('PatternSearchTool', () => {
       width: 28.249553259265213,
       height: 52.58332685882988,
       left: 20,
-      top: 20
+      top: 20,
     }) as any;
 
     spyOn(ObjectFactory, 'buildRectangle').and.returnValue(rectangle);
@@ -90,12 +90,12 @@ describe('PatternSearchTool', () => {
 
       const backgroundImage = {
         calcCoords: jasmine.createSpy('backgroundImage.calcCoords').and.returnValue({
-          bl:  {x: -411.5, y: 868.5},
-          br:  {x: 711.5, y: 868.5},
-          tl:  {x: -411.5, y: -718.5},
-          tr:  {x: 711.5, y: -718.5}
+          bl: { x: -411.5, y: 868.5 },
+          br: { x: 711.5, y: 868.5 },
+          tl: { x: -411.5, y: -718.5 },
+          tr: { x: 711.5, y: -718.5 },
         }) as any,
-        
+
         left: 150,
         top: 75,
         width: 4032,

@@ -30,7 +30,7 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   assembliesFoldersDataSource: DataSource;
   toolbarItems = [];
-  isCreateFolderPopUpVisible: boolean;
+  isCreateFolderPopUpVisible = false;
   //ToDo: only the id of the selected folder is needed. So keep only <c>selectedFolderId</c> amake necessary changes
   selectedFolder = new BehaviorSubject<AssemblyFolder>(undefined);
   isSpinnerVisible = false;
@@ -87,6 +87,14 @@ export class FolderTreeComponent implements OnInit, OnDestroy {
 
   isRowSelected(currentRowKey: string, tree: any) {
     return tree?.isRowSelected(currentRowKey);
+  }
+
+  onCellClick(e) {
+    //if raw is already selected and Ctrl key is also pressed, stop propagation of the event and 'onSelectionChanged' won't be fired
+    //this way is avoided deselecting a node with Ctrl+'mose_click on selected node'
+    if (e.row.isSelected && e.event.ctrlKey) {
+      e.event.stopImmediatePropagation();
+    }
   }
 
   onSelectionChanged(e) {

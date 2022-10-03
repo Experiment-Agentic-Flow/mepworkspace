@@ -122,10 +122,6 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
     return wbsBreakdowns.sort(sortFn);
   }
 
-  getWorkBreakdownCategoryColor() {
-    // search done by name property because in the closeout database the selectedBreakdown contains the enum value for the selected breakdown.
-    return this.workBreakdownTrees.find((tree) => tree.name === this.selectedBreakdown).color;
-  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();
