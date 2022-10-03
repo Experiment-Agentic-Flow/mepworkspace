@@ -452,7 +452,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     );
 
-    this.findState = new FindState(this.viewState);
+    this.findState = new FindState();
+    this.viewState.loadFindState(this.findState);
 
     this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
       this.userAppData.loadFromDto(userAppDataDto);

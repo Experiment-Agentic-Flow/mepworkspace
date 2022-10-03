@@ -47,9 +47,9 @@
 
                     <!-- Right icon -->
                     <div [style.color]="iconColor" [style.cursor]="!disabled? 'pointer' : ''" >
-                        <mat-icon *ngIf="!fontIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize">
+                        <mat-icon *ngIf="isSvgIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize">
                         </mat-icon>
-                        <div *ngIf="fontIcon" [style.font-size]="iconSize" class="centerVertical">
+                        <div *ngIf="!isSvgIcon" [style.font-size]="iconSize" class="centerVertical">
                             <i [ngClass]="'ticons ticons-' + icon"></i>
                         </div>
                     </div>
