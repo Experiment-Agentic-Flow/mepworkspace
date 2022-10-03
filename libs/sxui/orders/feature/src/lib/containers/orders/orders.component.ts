@@ -126,11 +126,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupSendButtonDisabledStream();
 
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-      if(this.previousRoute === this.myOrdersUrl) {
-        this.displayBreadcrumb = false;
-      } else {
-        this.setupBreadCrumbs();
-      }
+      this.setupBreadCrumbs();
       this.setupToolbar();
     });
   }
@@ -219,6 +215,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private setupBreadCrumbs() {
+    if(this.previousRoute === this.myOrdersUrl) {
+      this.displayBreadcrumb = false;
+      return;
+    }
+
     this.ordersFacade.ordersBreadcrumbs$
       .pipe(
         map((breadCrumbs) => [
