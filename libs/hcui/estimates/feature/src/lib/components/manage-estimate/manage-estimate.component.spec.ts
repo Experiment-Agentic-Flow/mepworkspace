@@ -78,25 +78,24 @@ describe('ManageEstimateComponent', () => {
     isActionResultSuccessfull$: of(true),
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective)],
-        imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
-        providers: [
-          {
-            provide: TRANSLOCO_CONFIG,
-            useValue: { missingHandler: { logMissingKey: false } },
-          },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-        ],
-      }).compileComponents();
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [ManageEstimateComponent, MockDirective(SpinnerDirective)],
+      imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule, NgSelectModule],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } },
+        },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
+      ],
+    }).compileComponents();
 
-      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(undefined);
-      window.localStorage.setItem = jasmine.createSpy('setItem');
-    })
-  );
+    const _localStorage = Object.getPrototypeOf(localStorage);
+    spyOn(_localStorage, 'getItem');
+    spyOn(_localStorage, 'setItem');
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -265,9 +264,10 @@ describe('ManageEstimateComponent', () => {
         ];
       });
 
-      window.localStorage.getItem = jasmine
-        .createSpy('getItem')
-        .and.returnValue(JSON.stringify({ type: 'Mechanical', name: 'en.mepEstimates.industry.mechanical' }));
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      (_localStorage.getItem as jasmine.Spy).and.returnValue(
+        JSON.stringify({ type: 'Mechanical', name: 'en.mepEstimates.industry.mechanical' })
+      );
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
@@ -1563,7 +1563,7 @@ describe('ManageEstimateComponent', () => {
 
         component.onSubmit();
 
-        expect(window.localStorage.setItem).not.toHaveBeenCalledWith();
+        expect(window.localStorage.setItem).not.toHaveBeenCalled();
       });
     });
 
