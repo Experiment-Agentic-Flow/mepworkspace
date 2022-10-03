@@ -58,7 +58,6 @@ describe('EstimateTakeoffEffects', () => {
       error(message: string) {},
     };
 
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -120,7 +119,7 @@ describe('EstimateTakeoffEffects', () => {
         expect(createToastSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
-      expect(serviceSpy).toHaveBeenCalledWith({ id: '12313', isAssembly: true }, true);
+      expect(serviceSpy).toHaveBeenCalledWith({ id: '12313', isAssembly: true } as EstimateLineItem, true);
     });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createAssembly()', () => {
@@ -138,7 +137,7 @@ describe('EstimateTakeoffEffects', () => {
       effect.createAssembly$.subscribe((result) => {
         expect(result).toEqual(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
       });
-      expect(serviceSpy).toHaveBeenCalledWith({ id: '12313', isAssembly: true }, true);
+      expect(serviceSpy).toHaveBeenCalledWith({ id: '12313', isAssembly: true } as EstimateLineItem, true);
     });
   });
 
