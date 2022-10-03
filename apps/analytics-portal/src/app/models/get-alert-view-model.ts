@@ -31,5 +31,12 @@ export class GetAlertViewModel {
   public dataStartDate: string;
   public dataEndDate: string;
   public notificationEndDate: string;
-  isNotifiedByEmail: boolean;
+  public isNotifiedByEmail: boolean;
+  public emailSharing: EmailSharing[];
+}
+
+export class EmailSharing {
+  public email: string;
+  public sendWelcomeNotifcation: boolean;
+  public alertSharingGuid: string;
 }

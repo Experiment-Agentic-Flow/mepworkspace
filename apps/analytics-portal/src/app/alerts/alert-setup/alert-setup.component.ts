@@ -380,6 +380,7 @@ export class AlertSetupComponent implements OnInit {
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
       isNotifiedByEmail: this.alertForm.value.sendEmail,
+      emailSharing: null
     };
 
     return ret;
