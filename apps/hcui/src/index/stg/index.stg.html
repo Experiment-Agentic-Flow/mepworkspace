@@ -14,7 +14,8 @@
     font-src 'self' fonts.gstatic.com;
     object-src 'self';
     connect-src 'self' *.google-analytics.com *.stage.connect.trimble.com *.trimbleplatform.ninja *.aptrinsic.com *.mepdevelopment.com *.ipify.org *.lr-ingest.io *.nr-data.net wss://dev-portal.mepdevelopment.com *.amazonaws.com *.trimblepaas.com *.trimblecloud.com *.mepdevelopment.net;
-    worker-src * blob: data:
+    worker-src * blob: data:;
+    frame-src 'self' *.stage.connect.trimble.com
     ">
     <!-- End Content Security Policy -->
 
