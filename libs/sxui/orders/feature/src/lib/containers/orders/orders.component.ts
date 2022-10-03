@@ -98,17 +98,18 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.numberOfItems = activeOrderLines.length.toString();
     });
 
-    this.ordersFacade.order$
-      .pipe(
-        filter((order) => !!order),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((order) => {
+    combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$]).pipe(
+      filter(([order, loaded]) => !!order),
+      takeUntil(this.unsubscribe$))
+      .subscribe(([order, loaded]) => {
         this.order = cloneDeep(order);
         this.isBusy = false;
         this.hasUnsavedChanges$.next(false);
         this.isOrderEmailToSupplier$.next(this.order.isEmailToSupplier);
         this.checkOrderStatus(order);
+
+        this.setupBreadCrumbs();
+        this.setupToolbar();
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
@@ -118,11 +119,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupSaveOrderStream(hasZeroQuantityLines$);
     this.setupSendOrderStream(hasZeroQuantityLines$);
     this.setupSendButtonDisabledStream();
-
-    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-      this.setupBreadCrumbs();
-      this.setupToolbar();
-    });
   }
 
   performReturnToBom() {
@@ -256,6 +252,15 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           this.sendOrder$.next()
         },
       },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'refresh-order-button',
+        imageSrc: 'assets/icons/refresh.svg',
+        visible: this.order?.isDigital && this.order?.status === OrderStatusEnum.Submitted,
+        itemClicked: () => {
+          this.refreshStatus();
+        },
+      },
     ] as MEPToolbarItem[];
   }
 
@@ -323,6 +328,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isBusy = false;
       this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
     });
+  }
+
+  private refreshStatus() {
+    this.ordersFacade.refreshStatus();
   }
 
   private sendOrder() {

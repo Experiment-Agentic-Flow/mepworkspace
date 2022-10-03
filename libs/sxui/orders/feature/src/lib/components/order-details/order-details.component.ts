@@ -1,7 +1,7 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -66,10 +66,6 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-      this.setupOrderStatuses();
-    });
-
     this.setupOrderForm();
 
     this.orderContacts$ = this.ordersFacade.order$.pipe(
@@ -77,14 +73,20 @@ export class OrderDetailsComponent implements OnInit {
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
-    this.ordersFacade.order$
-      .pipe(
-        filter((order) => !!order),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((order) => {
+    combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$]).pipe(
+      filter(([order, loaded]) => !!order),
+      takeUntil(this.unsubscribe$))
+      .subscribe(([order, loaded]) => {
         this.order = cloneDeep(order);
         this.resetForm();
+
+        this.setupOrderStatuses();
+        if(this.order.isDigital) {
+          this.orderStatuses.push({
+            key: OrderStatusEnum.ChangesPending,
+            translation: this.translocoService.translateObject('orders.orderStatuses.changesPending'),
+          });
+        }
       });
   }
 
@@ -101,7 +103,7 @@ export class OrderDetailsComponent implements OnInit {
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
     this.isSubmitted = false;
-    
+
     this.emailToSupplierCheckChanged.emit(e.value);
     this.validate();
   }
