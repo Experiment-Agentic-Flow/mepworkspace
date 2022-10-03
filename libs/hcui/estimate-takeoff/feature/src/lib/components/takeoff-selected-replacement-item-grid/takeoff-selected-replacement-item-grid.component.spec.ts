@@ -39,7 +39,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
       options: getMockGridOptions(),
     };
 
-    const stateServieStub = {
+    const stateServiceStub = {
       splitPriceAndLaborUnitEnabled$: EMPTY,
     };
 
@@ -52,7 +52,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
       ],
       providers: [
         { provide: TakeoffSelectedReplacementItemGridConfig, useFactory: () => gridConfigStub },
-        { provide: StateService, useFactory: () => stateServieStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     })
       .overrideComponent(TakeoffSelectedReplacementItemGridComponent, {
