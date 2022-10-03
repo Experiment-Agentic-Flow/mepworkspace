@@ -3626,7 +3626,6 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
-      expect(fitImageSpy).toHaveBeenCalledWith(originalImg);
       expect(textureSpy).toHaveBeenCalledWith(4600);
       expect(ActiveCanvas.fitImageToViewport).toHaveBeenCalledWith(originalImg);
       expect(textureSpy).toHaveBeenCalledWith(4600);
@@ -3802,7 +3801,6 @@ describe('CanvasManager', () => {
         name: 'revised',
       };
       spyOn(canvasManager, 'resetDrawingCompare');
-      spyOn(canvasManager, 'fitImageToViewport');
       const confirmationDialog = TestBed.inject(ConfirmationDialog);
       const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({ afterClosed$: of(false) });
 
@@ -3899,9 +3897,8 @@ describe('CanvasManager', () => {
 
   describe('applyTransform()', () => {
     it('should apply the matrix to the image if the matrix does not contain a rotation', () => {
-      const mockImage = { set() {}, top: 0, left: 0 };
+      const mockImage = { set: jasmine.createSpy(), top: 0, left: 0 };
       const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-      spyOn(mockImage, 'set');
       spyOn(canvasManager, 'getTransformMatrixAsArray').and.returnValue([1, 2, 3, 4, 5, 6]);
       spyOn(canvasManager, 'getCalculatedTransformMatrixOptions').and.returnValue({
         angle: 0,
@@ -4176,14 +4173,13 @@ describe('CanvasManager', () => {
   });
 
   it(`should invoke CallbackInvoker with name = "${CANVAS_CALLBACK_NAME.pasteAnnotationsCallback}" when paste is called`, () => {
-    const invocation = {
+    canvasManager.paste();
+
+    expect(CallbackInvoker.invoke).toHaveBeenCalledWith({
       name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
       type: 'keyboard',
       data: {},
-    };
-
-    canvasManager.paste();
-    expect(CallbackInvoker.invoke).toHaveBeenCalledWith(invocation);
+    });
     expect(window.setTimeout).toHaveBeenCalledTimes(1);
   });
 
