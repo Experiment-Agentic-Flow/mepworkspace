@@ -7,6 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/mep-grid.component';
 import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
 
 @Component({
   selector: 'mep-shared-projects-desktop-ui-projects',
@@ -22,17 +23,14 @@ export class ProjectsComponent implements OnInit {
   toolbarItemDisabled$ = new BehaviorSubject(true);
   selectTooltipText$ = new BehaviorSubject('');
   editTooltipText$ = new BehaviorSubject('');
-  isNewProject: boolean;
   toolbarItems$: Observable<MEPToolbarItem[]>;
-  hasProjects = false;
   selectedProjectId: string;
-  isManageProjectPopUpVisible: boolean;
-  initialLoadDone = false;
-  isDataLoaded = false;
+  token: string;
 
   constructor(
     private projectsFacade: SharedProjectsDesktopUiProjectsFacade,
-    private translocoService: TranslocoService) {
+    private translocoService: TranslocoService,
+    private messageHandler: DotNetRequestMessageService) {
     }
 
   ngOnInit(): void {
@@ -46,11 +44,12 @@ export class ProjectsComponent implements OnInit {
       if(allUserProjects.length < 1) {
         this.projectsGrid.setEmptyGridToolbarItems();
       }
+
     });
   }
 
   onChildGridRowDblClick = (e) => {
-    this.selectProject(e);
+    this.selectProject();
   };
 
   onCloseManageProjectPopup() {
@@ -59,11 +58,17 @@ export class ProjectsComponent implements OnInit {
   }
 
   onEditClick(event) {
+    this.token = this.messageHandler.sendRequest('OnStartProjectEdit');
     this.projectsFacade.getProject(event);
   }
 
-  selectProject(e) {
-    // intentionally blank. This will call the CefSharp event.
+  createProject() {
+    this.token = this.messageHandler.sendRequest('OnStartProjectCreate');
+    this.projectsGrid.createProject();
+  }
+
+  selectProject() {
+    this.messageHandler.sendRequest('OnProjectSelected', [this.selectedProjectId]);
   }
 
   getCreateText(): string {
@@ -87,7 +92,7 @@ export class ProjectsComponent implements OnInit {
         disableItem$: this.toolbarItemDisabled$,
         text: this.translocoService.translate('procurementProjects.selectProject'),
         itemClicked: (e) => {
-          this.selectProject(e);
+          this.selectProject();
         },
         tooltipText$: this.selectTooltipText$
       },
@@ -96,7 +101,7 @@ export class ProjectsComponent implements OnInit {
         text: this.getCreateText(),
         id: 'createButton',
         itemClicked: (e) => {
-          this.projectsGrid.createProject();
+          this.createProject();
         },
       },
     ]);
