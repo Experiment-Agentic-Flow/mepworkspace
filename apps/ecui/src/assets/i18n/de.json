@@ -265,6 +265,7 @@
     "addButton": "Toevoegen\t",
     "addSuccess": "Kostentype is toegevoegd.",
     "deleteSuccess": "Kostentype is verwijderd.",
+    "duplicateSuccess": "nl - Cost Type successfully duplicated",
     "reorderError": "nl - An error occured while changing the order of cost types.",
     "costTypeNamePlaceHolder": "Voer een kostentype naam in",
     "costCategoryPlaceHolder": "nl - Choose",
