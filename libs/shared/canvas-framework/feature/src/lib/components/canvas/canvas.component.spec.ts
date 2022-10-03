@@ -1,7 +1,7 @@
 import { Component, Input, SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCallback,
   CanvasCommand,

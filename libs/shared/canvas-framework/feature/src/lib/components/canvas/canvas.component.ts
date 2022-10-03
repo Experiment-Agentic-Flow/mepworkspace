@@ -9,8 +9,8 @@ import {
   Output,
   SimpleChange,
 } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCallback,
   CanvasCommand,

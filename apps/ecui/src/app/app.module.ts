@@ -68,6 +68,7 @@ import { SharedWorkBreakdownStructuresDataAccessModule } from '@hcworkspace/ecui
 import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 import { costLibraryConfig } from './module-configs/cost-library.config';
+import { laborEquipDatabasesConfig } from './module-configs/labor-equip-databases.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
@@ -141,15 +142,12 @@ import {
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
-import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/annotations/util';
+import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/annotations/data-access';
-import {
-  SharedAnnotationsFeatureModule,
-  StateService as SharedAnnotationsStateServiceInterface,
-} from '@hcworkspace/shared/annotations/feature';
+} from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SharedAnnotationsFeatureModule, StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -278,6 +276,7 @@ const env = browserWindow['__environment'] || {};
     SharedWorkBreakdownStructuresDataAccessModule.forRoot(workBreakdownStructuresConfig),
     SharedCostLibraryDataAccessModule.forRoot(costLibraryConfig),
     SharedCostTypesDataAccessModule.forRoot(costLibraryConfig),
+    SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
     TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
@@ -343,7 +342,6 @@ const env = browserWindow['__environment'] || {};
     SharedCostLibraryDataAccessModule,
     SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,
-    SharedLabEqDbDataAccessModule,
     SharedLabEqDbFeatureModule,
     SharedUnitsDataAccessModule,
     SharedFormulasDataAccessModule,
@@ -378,8 +376,8 @@ export class AppModule {
       case 'en':
         cultureLanguage = 'en-US';
         break;
-      case 'nl':
-        cultureLanguage = 'nl-SX';
+      case 'de':
+        cultureLanguage = 'de';
         break;
       default:
         cultureLanguage = 'en-US';

@@ -162,7 +162,7 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.DRAWING_VIEWER,
-    loadChildren: () => import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
+    loadChildren: () => import('@hcworkspace/shared/estimating/annotations/feature').then((m) => m.DrawingViewerModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
