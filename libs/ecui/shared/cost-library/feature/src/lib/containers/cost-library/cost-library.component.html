@@ -180,7 +180,7 @@
                     (keydown)="onKeyDown($event)"
                     [error]="translate('noMatchesFound')"
                     [placeHolder]="translate('noWbsFound')"
-                    [disabled]="itemSelected"
+                    [disabled]="!itemSelected"
                   >
                   </simple-text-input-with-auto-suggest-options>
                 </div>
