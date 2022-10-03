@@ -410,13 +410,12 @@ describe('OrdersFacade', () => {
   describe('isSendOrderSuccess$', () => {
     it('should capture send order success action', () => {
       const subject = TestBed.inject(OrdersFacade);
-      const order =  { id: '1' } as OrderViewModel;
       const emits = [];
       subject.isSendOrderSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(OrdersActions.sendOrderSuccess({order}));
+      actions$.next(OrdersActions.sendOrderSuccess());
 
-      expect(emits[0]).toEqual(OrdersActions.sendOrderSuccess({order}));
+      expect(emits[0]).toEqual(OrdersActions.sendOrderSuccess());
     });
   });
 

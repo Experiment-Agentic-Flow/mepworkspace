@@ -73,7 +73,7 @@ export const loadOrdersByProjectIdSuccess = createAction(
 
 export const loadOrdersByProjectIdFailure = createAction('[Orders] Load Orders By ProjectId Failure');
 
-export const sendOrderSuccess = createAction('[Orders] Send Order Success', props<{order: OrderViewModel }>());
+export const sendOrderSuccess = createAction('[Orders] Send Order Success');
 
 export const sendOrderFailure = createAction('[Orders] Send Order Failure');
 

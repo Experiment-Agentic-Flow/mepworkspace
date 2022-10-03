@@ -1,5 +1,6 @@
 import {
   CreateOrdersRequest,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel
@@ -346,8 +347,7 @@ describe('Orders Reducer', () => {
 
   describe('Send order success', () => {
     it('should remove all items with isDeleted true when send order success', () => {
-      const order = { id: '1' } as OrderViewModel;
-      const action = OrdersActions.sendOrderSuccess({order});
+      const action = OrdersActions.sendOrderSuccess();
 
       const result = reducer(
         {
@@ -363,8 +363,7 @@ describe('Orders Reducer', () => {
     });
 
     it('should set the status of the order on "submitted" if the previous status was "draft"', () => {
-      const order = { id: '1',status :OrderStatusEnum.Draft } as OrderViewModel;
-      const action = OrdersActions.sendOrderSuccess({order});
+      const action = OrdersActions.sendOrderSuccess();
 
       const result = reducer(
         {
@@ -380,8 +379,7 @@ describe('Orders Reducer', () => {
     });
 
     it('should not change the status of the order if the previous status was not "draft"', () => {
-      const order = { id: '1' , status :OrderStatusEnum.Ordered} as OrderViewModel;
-      const action = OrdersActions.sendOrderSuccess({order});
+      const action = OrdersActions.sendOrderSuccess();
     
       const result = reducer(
         {
@@ -394,6 +392,16 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.order.status).toEqual(OrderStatusEnum.Ordered);
+    });
+  });
+  describe('Send Order', () => {
+    it('should set the order in state', () => {
+      const mockEmailRequest = { subject: 'subject', htmlContent: 'htmlContent'} as OrderEmailRequestModel;
+      const action = OrdersActions.sendOrder({ order: mockOrder1 , emailRequest: mockEmailRequest });
+
+      const result = reducer(initialState, action);
+
+      expect(result.order).toEqual(mockOrder1);
     });
   });
 });
