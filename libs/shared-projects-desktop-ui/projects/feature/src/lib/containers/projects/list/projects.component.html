@@ -4,7 +4,6 @@
     id="projectsGrid"
     (rowDbClickEvent)="onChildGridRowDblClick($event)"
     (editClickEvent)="onEditClick($event)"
-    [toolbarItems$]="toolbarItems$"
     >
     <mep-manage-project
       manageProjectComponent
@@ -12,7 +11,7 @@
       [isPopUpVisible]="projectsGrid.isManageProjectPopUpVisible"
       [isNewProject]="projectsGrid.isNewProject"
     >
-      <mep-manage-procurement-project 
+      <mep-manage-procurement-project
         manageProjectFirstColumnAdditionalFieldsUnderProjectName>
       </mep-manage-procurement-project>
     </mep-manage-project>
