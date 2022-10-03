@@ -35,7 +35,7 @@ export class FindToolbarItem {
   disabled: boolean = false;
   checked: boolean = false;
   toolTip: string = "";
-  constructor(public id: string, public icon: string, public cmdName: string, public fontIcon = true) {}
+  constructor(public id: string, public icon: string, public cmdName: string, public isSvgIcon = false) {}
 }
 
 export class FindToolbarHelper {
@@ -57,11 +57,11 @@ export class FindToolbarHelper {
     this._findItems = [
       new FindToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
       new FindToolbarItem('findPrevious', 'chevron_up', FindCommandNames.FindPrevious),
-      new FindToolbarItem('findMatchCase', 'common:matchcase', FindCommandNames.FindMatchCase, false),
-      new FindToolbarItem('findWholeWord', 'common:matchwholeword', FindCommandNames.FindMatchWholeWord, false),
+      new FindToolbarItem('findMatchCase', 'common:matchcase', FindCommandNames.FindMatchCase, true),
+      new FindToolbarItem('findWholeWord', 'common:matchwholeword', FindCommandNames.FindMatchWholeWord, true),
     ];
 
-    this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.spreadsheetFind.FindTextInput");
+    this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
   }
 }
 

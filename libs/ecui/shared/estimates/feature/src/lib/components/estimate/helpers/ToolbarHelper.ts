@@ -60,7 +60,7 @@ export class ToolbarHelper {
 
   updateTooltips(selection: ViewSelection, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack) {
       this.settingsToolTip = this.translation.translate("commands.labels.Settings");
-      this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.spreadsheetFind.FindTextInput");
+      this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
       this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
       this._findItems.forEach(item => item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName));
 
