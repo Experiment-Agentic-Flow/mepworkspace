@@ -80,11 +80,6 @@ export class OrderDetailsComponent implements OnInit {
     this.validate();
   }
 
-  save() {
-    this.isSubmitted = true;
-    this.validateBillingAddress();
-  }
-
   ngOnInit(): void {
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.selectedProjectAddress = project.address?.text;
@@ -114,7 +109,6 @@ export class OrderDetailsComponent implements OnInit {
 
   onStatusChanged(event) {
     this.statusChanged.emit(this.order.status);
-    this.validateBillingAddress();
   }
 
   onSelectedContactsChange(contacts) {
@@ -128,7 +122,6 @@ export class OrderDetailsComponent implements OnInit {
     this.isSubmitted = false;
     this.emailToSupplierCheckChanged.emit(e.value);
     this.validate();
-    this.validateBillingAddress();
   }
 
   contactEmailsValidator(control: AbstractControl) {
@@ -136,19 +129,6 @@ export class OrderDetailsComponent implements OnInit {
     const isEmpty = value.length === 0;
     if (isEmpty && this.isEmailToSupplierControl?.value && !this.contactSelectComponent?.validateSelectedContacts()) {
       return { required: true }
-    }
-    return null;
-  }
-
-  billingAddressValidator(control: AbstractControl) {
-    const value = control?.value || [];
-    const isEmpty = value.length === 0;
-
-    if (
-      isEmpty &&
-      (this.isEmailToSupplierControl?.value || (this.order.status && this.order.status !== OrderStatusEnum.Draft))
-    ) {
-      return { required: true };
     }
     return null;
   }
@@ -200,7 +180,7 @@ export class OrderDetailsComponent implements OnInit {
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
       requiredByDate: [null, [this.requiredValidator.bind(this)]],
       shippingAddress: [null, [this.requiredValidator.bind(this)]],
-      billingAddress: [null, [this.billingAddressValidator.bind(this)]],
+      billingAddress: null,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -254,10 +234,6 @@ export class OrderDetailsComponent implements OnInit {
     this.contactEmailsControl.updateValueAndValidity();
     this.requiredByDateControl.updateValueAndValidity();
     this.shippingAddressControl.updateValueAndValidity();
-  }
-
-  private validateBillingAddress() {
-    this.billingAddressControl.updateValueAndValidity();
   }
 
   private isFormValidationEnabled() {
