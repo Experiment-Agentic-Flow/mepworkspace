@@ -1,7 +1,10 @@
-import { Component, Input, OnInit, EventEmitter, ViewChild, Output } from '@angular/core';
+import { Component, Input, OnInit, EventEmitter, ViewChild, Output, Type } from '@angular/core';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../interfaces/results-panel-component';
 import { ResultsComponentConfig } from '../../interfaces/results-component-config';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { GridColumn } from '../../interfaces/grid-column';
+import { ContentHostDirective } from '../../directives/content-host.directive';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -16,7 +19,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
   @Input() showBeginYourSearchImage = true;
-
+  @ViewChild(ContentHostDirective, {static: true}) templateHost: ContentHostDirective;
+  
   private _selectedItems: string[];
   get selectedItems(): string[] {
     return this._selectedItems;
@@ -42,7 +46,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   constructor() {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void { 
+    this.loadCustomCellTemplates(this.config.columnDefinitions);
+  }
 
   setSearchResults(results: any[] = []) {
     this.changePageIndex(0);
@@ -132,5 +138,24 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     if (!this.showBeginYourSearchImage) {
       this.componentBusy.emit(isBusy);
     }
+  }
+
+  /**
+   * Dynamically load any custom templates defined in the specified column options and set
+   * the appropriate cellTemplate name to match that of the custom template.
+   **/
+  private loadCustomCellTemplates(columns: GridColumn[]) {
+    const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
+
+    columns.forEach((column) => {
+      if (column.customCellTemplate) {
+        customCellTemplates.push(column.customCellTemplate);
+      }
+    });
+
+    const templateViewContainerRef = this.templateHost.viewContainerRef;
+    customCellTemplates.forEach((template) => {
+      const component = templateViewContainerRef.createComponent(template.component);
+    });
   }
 }

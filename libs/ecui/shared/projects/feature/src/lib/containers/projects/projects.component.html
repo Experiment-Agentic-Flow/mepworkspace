@@ -7,7 +7,7 @@
     <div class="flexRowStatic" style="padding: 1em; height: 65px;">
       <div style="float: right" class="centerVertical">
         <icon-button
-          fontIcon="true" icon="{{viewList? 'view_grid':'view_list'}}" id="mode" 
+          icon="{{viewList? 'view_grid':'view_list'}}" id="mode" 
           title="{{ (viewList? 'projects.gridView':'projects.listView') | transloco }}" 
           style="padding-right: 5px;"
           (onButton)="viewList = !viewList">
