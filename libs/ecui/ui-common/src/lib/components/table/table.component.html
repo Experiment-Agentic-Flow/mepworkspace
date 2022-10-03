@@ -36,12 +36,12 @@
               ></text-input>
             </div>
               <icon-button *ngFor="let item of findToolbarHelper.findItems" 
-                [fontIcon]="item.fontIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
+                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
                 (onButton)="findState.executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
               </icon-button>
           </ng-container>
           <icon-button 
-            [fontIcon]="true" 
+            [isSvgIcon]="findItem.isSvgIcon" 
             [icon]="findItem.icon" 
             [id]="findItem.id" 
             [title]="findItem.toolTip" 
@@ -53,7 +53,7 @@
 
         <div *ngIf="moreMenuAsToolbarButtons && moreMenuItems?.length" id="more-buttons" class="section-action btn-group">
           <icon-button *ngFor="let item of moreMenuItems" 
-              [fontIcon]="item.fontIcon" [icon]="item.icon" [id]="'moreMenuButton_' + item.text" [title]="item.text" [disabled]="moreMenuItemIsDisabled(item.key)"
+              [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [isCircular]="false" [id]="'moreMenuButton_' + item.text" [title]="item.text" [disabled]="moreMenuItemIsDisabled(item.key)"
               (onButton)="onMoreMenu(item.key, selectedRow)" >
           </icon-button>
         </div>
@@ -73,6 +73,7 @@
             id="bsdropdown"
             height="dropdownButtonHeight"
             icon="wizard:chevrondown"
+            [isSvgIcon]="true" 
             [text]="buttonText"
             [toolTipTextForButton]="buttonText"
             style="float: right"

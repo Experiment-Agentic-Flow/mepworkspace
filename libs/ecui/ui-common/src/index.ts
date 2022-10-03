@@ -48,6 +48,8 @@ export * from './lib/components/filters/inner-filter.component/inner-filter.comp
 export * from './lib/components/filter-panel/filter-model';
 export * from './lib/components/filter-panel/filter-row.component';
 export * from './lib/components/filter-panel/filter-panel.component';
+export * from './lib/components/find/find-state';
+export * from './lib/components/find/find-commandnames';
 export * from './lib/components/group-sort/group-sort-model';
 export * from './lib/components/group-sort/group-sort-row/group-sort-row.component';
 export * from './lib/components/group-sort/group-sort-panel/group-sort-panel.component';
@@ -114,7 +116,6 @@ export * from './lib/components/spreadsheet/grid-options-popup.component';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-command-executer';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-commandnames';
 export * from './lib/components/spreadsheet/spreadsheet-command/find-command-executer';
-export * from './lib/components/spreadsheet/spreadsheet-command/find-commandnames';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetcolumn-commandexecuter';
 export * from './lib/components/spreadsheet/spreadsheet-command/spreadsheetcolumn-commandnames';
 

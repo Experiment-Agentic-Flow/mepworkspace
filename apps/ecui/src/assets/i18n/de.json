@@ -1513,11 +1513,11 @@
       "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
       "spreadsheetRowCell.CollapseAllRows": "nl - Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "nl - Expand Row",
-      "spreadsheetFind.Find": "nl - Find",
-      "spreadsheetFind.FindPrevious": "nl - Find Previous",
-      "spreadsheetFind.FindNext": "nl - Find Next",
-      "spreadsheetFind.FindMatchCase": "nl - Match Case",
-      "spreadsheetFind.FindMatchWholeWord": "nl - Match Whole Word"
+      "find.Find": "nl - Find",
+      "find.FindPrevious": "nl - Find Previous",
+      "find.FindNext": "nl - Find Next",
+      "find.FindMatchCase": "nl - Match Case",
+      "find.FindMatchWholeWord": "nl - Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
@@ -1525,7 +1525,7 @@
       "estimate.manageTotalsPageItems": "nl - Manage Totals Page Items"
     },
     "placeholders": {
-      "spreadsheetFind.FindTextInput": "nl - Find"
+      "find.FindTextInput": "nl - Find"
     }
   },
   "spreadsheet": {
