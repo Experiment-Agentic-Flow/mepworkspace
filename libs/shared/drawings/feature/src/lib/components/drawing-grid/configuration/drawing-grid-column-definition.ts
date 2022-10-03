@@ -149,7 +149,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     if (!value1 && !value2) return 0;
     if (value1 && !value2) return 1;
     // Determines whether two strings are equivalent in the current locale
-    return value1.localeCompare(value2);
+    return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
   }
 
  
