@@ -174,10 +174,6 @@
       <div>
         <label class="theme-input-label">{{ t('billingAddress') }}</label>
         <input class="theme-input" name="billingAddress" formControlName="billingAddress" />
-        <label *ngIf="orderForm.get('billingAddress').errors?.required && isSubmitted" class="t-input-error-message"
-          data-test-error="billing-address">
-          {{ t('billingAddressWarning') }}
-        </label>
       </div>
 
       <div>
