@@ -19,7 +19,7 @@ import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-acces
 import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'mat-icon', template: '<span></span>' })
-export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() fontIcon: any; }
+export class MockMatIconComponent { @Input() svgIcon: any; @Input() fontSet: any; @Input() isSvgIcon: any; }
 
 describe('EditFormulaComponent', () => {
   let component: EditFormulaComponent;
