@@ -24,11 +24,11 @@
             </icon-button>
           </div>
           <div class="toolbar-button">
-              <icon-button [icon]="'common:matchcase'" [id]="'matchcase'" [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [pressed]="matchCase">
+              <icon-button icon="common:matchcase" id="matchcase" [isSvgIcon]="true" [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [pressed]="matchCase">
             </icon-button>
           </div>
           <div class="toolbar-button">
-            <icon-button [icon]="'common:matchwholeword'" [id]="'matchwholeword'" [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [pressed]="findMatchWholeWord">
+            <icon-button icon="common:matchwholeword" id="matchwholeword" [isSvgIcon]="true" [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [pressed]="findMatchWholeWord">
             </icon-button>
           </div>
         </ng-container>
