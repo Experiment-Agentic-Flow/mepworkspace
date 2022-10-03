@@ -23,7 +23,7 @@ export class MoreMenuComponent extends BsDropdownComponent implements OnDestroy 
     constructor(router: Router, private translation: TranslocoService) {
         super(router);
 
-        this.fontIcon = true;
+        this.isSvgIcon = false;
         this.icon = "more_vert";
         this.buttonClass = "more-button";
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.gotLanguage());

@@ -297,4 +297,74 @@ describe('Discovery Item Mapper', () => {
       );
     });
   });
+
+  describe("Model sources", () => {
+    it("should add 'buildingData' as a source if data contains 'BuildingData' as references.internalSources", () => {
+      const discoveryItemResponse = <DiscoveryItemResponse>{
+        componentId: 'component-id-1',
+        componentName: 'NULL',
+        references: {
+          catalogNumber: 'catalog-number-1',
+          internalSources: [
+            'RandomStuff',
+            'BuildingData',
+            'BuildingDataId',
+          ]
+        },
+        product: {
+          class: 'class-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+        },
+        attributes: {
+          measureType: 'measure-type-1',
+        },
+        contributors: [
+          {
+            provider: 'accubid',
+            data: {
+              accubidLabor: 100,
+              uomQuantity: 10,
+            },
+          },
+        ],
+      };
+
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain("buildingData");
+    });
+
+    it("should add 'materia' as a source if data has a contributor with provider 'materia'", () => {
+      const discoveryItemResponse = <DiscoveryItemResponse>{
+        componentId: 'component-id-1',
+        componentName: 'NULL',
+        references: {
+          catalogNumber: 'catalog-number-1',
+          internalSources: [
+            'RandomStuff',
+            'BuildingData',
+            'BuildingDataId',
+          ]
+        },
+        product: {
+          class: 'class-1',
+          description: 'description-1',
+          manufacturerName: 'manufacturer-name-1',
+        },
+        attributes: {
+          measureType: 'measure-type-1',
+        },
+        contributors: [
+          {
+            provider: 'materia',
+            data: {
+              accubidLabor: 100,
+              uomQuantity: 10,
+            },
+          },
+        ],
+      };
+
+      expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse).modelSources).toContain("materia");
+    });
+  });
 });
