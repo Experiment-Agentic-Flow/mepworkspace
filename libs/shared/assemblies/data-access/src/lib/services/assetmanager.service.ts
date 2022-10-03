@@ -73,6 +73,15 @@ export class AssetManagerService {
     return from(this.assetManager.openAssembly(id, accessToken));
   }
 
+  updateQuantity(id: string, measureType: string, qty: number): Observable<boolean> {
+    if (measureType === 'Count') {
+      this.assetManager.updateItemLength(id, qty);
+    } else {
+      this.assetManager.updateItemCount(id, qty);
+    }
+    return of(true);
+  }
+
   getViewer() {
     return this.assetManager.initWeb3d();
   }
