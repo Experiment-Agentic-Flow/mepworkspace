@@ -61,9 +61,9 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy {
       //this.findState.executeCommand = (cmdName) => { this.executeFindCommand(cmdName);}
       this.findState.getRowCount = () => { return this.allKeyQuantityTypes.length;}
       this.findState.getColumnCount = () => { return 1;}
-      this.findState.getFindStartAt = () => { return { rowIndex: this.selectedKeyQuantityType ? this.allKeyQuantityTypes.indexOf(this.selectedKeyQuantityType) : 0, colIndex: 0 };}
-      this.findState.getCellTextAt = (rowIndex: number, colIndex: number) => { return this.allKeyQuantityTypes[rowIndex]?.name ?? ""; }
-      this.findState.textWasFoundAt = (rowIndex: number, colIndex: number) => { this.selectedKeyQuantityType = this.allKeyQuantityTypes[rowIndex]; }
+      this.findState.getFindStartAt = () => { return { rowIndex: this.selectedKeyQuantityType ? this.allKeyQuantityTypes.indexOf(this.selectedKeyQuantityType) : 0, columnIndex: 0 };}
+      this.findState.getCellTextAt = (rowIndex: number, columnIndex: number) => { return this.allKeyQuantityTypes[rowIndex]?.name ?? ""; }
+      this.findState.textWasFoundAt = (rowIndex: number, columnIndex: number) => { this.selectedKeyQuantityType = this.allKeyQuantityTypes[rowIndex]; }
   }
 
   ngOnInit() {
