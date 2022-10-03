@@ -172,9 +172,7 @@
       </div>
 
       <div>
-        <label class="theme-input-label"
-          [class.theme-input-required-asterisk]="order.status && order.status !== 'Draft' || orderForm.get('isEmailToSupplier').value">{{
-          t('billingAddress') }}</label>
+        <label class="theme-input-label">{{ t('billingAddress') }}</label>
         <input class="theme-input" name="billingAddress" formControlName="billingAddress" />
         <label *ngIf="orderForm.get('billingAddress').errors?.required && isSubmitted" class="t-input-error-message"
           data-test-error="billing-address">

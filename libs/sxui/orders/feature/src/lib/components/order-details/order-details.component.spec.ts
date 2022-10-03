@@ -331,6 +331,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: 'test',
+      glCode: null,
       billingAddress: null,
       vendorCode: null,
       erpJobCode: null,
@@ -338,7 +339,9 @@ describe('OrderDetailsComponent', () => {
     },
     {
       status: OrderStatusEnum.Submitted,
+      isEmailToSupplier: true,
       contactEmails: [],
+      requiredByDate: null,
       shippingAddress: null,
       billingAddress: 'address',
       glCode: null,
@@ -349,6 +352,7 @@ describe('OrderDetailsComponent', () => {
     {
       status: OrderStatusEnum.Submitted,
       isEmailToSupplier: false,
+      contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: null,
       billingAddress: 'address',
@@ -434,19 +438,6 @@ describe('OrderDetailsComponent', () => {
       component.isEmailToSupplierControl.setValue(true);
 
       expect(component.contactEmailsValidator(<any>data.control)).toEqual(data.result);
-    });
-  });
-
-  [
-    { control: { value: ['biiling-address'] }, result: null },
-    { control: { value: [] }, result: { required: true } },
-    { control: null, result: { required: true } },
-  ].forEach((data) => {
-    it('billingAddressValidator should validate required control values', () => {
-      component.order = { status: OrderStatusEnum.Draft } as any;
-      component.isEmailToSupplierControl.setValue(true);
-
-      expect(component.billingAddressValidator(<any>data.control)).toEqual(data.result);
     });
   });
 
@@ -861,35 +852,6 @@ describe('OrderDetailsComponent', () => {
         });
       });
 
-      describe('Billing Address', () => {
-        it('should publish a validation failure if the status is other than draft and required fields are empty', () => {
-          component.order.status = OrderStatusEnum.Submitted;
-          fixture.detectChanges();
-
-          const emits = [];
-          component.validationChanged.subscribe((isValid) => emits.push(isValid));
-          component.orderForm.patchValue({
-            billingAddress: null,
-          });
-          component.save();
-
-          expect(emits.pop()).toEqual({ isFormValid: false });
-        });
-
-        it('should publish validation passed if required fields are populated ', () => {
-          component.order.status = OrderStatusEnum.Submitted;
-          fixture.detectChanges();
-
-          const emits = [];
-          component.validationChanged.subscribe((isValid) => emits.push(isValid));
-
-          component.orderForm.patchValue({
-            billingAddress: 'billingAddress',
-          });
-
-          expect(emits.pop()).toEqual({ isFormValid: true });
-        });
-      });
     });
   });
 
