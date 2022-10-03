@@ -24,7 +24,6 @@ export class ProjectsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() additionalGridToolbarItems: MEPToolbarItem[];
   @Input() additionalEmptyGridToolbarItems: MEPToolbarItem[];
-  @Input() toolbarItems$: Observable<MEPToolbarItem[]> = of([]);
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
 
@@ -58,9 +57,7 @@ export class ProjectsComponent implements OnInit {
   ngOnInit(): void {
     this.setEmptyGridToolbarItems();
 
-    this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe),
-      withLatestFrom(this.toolbarItems$)).subscribe(([projects, items]) => {
-      this.toolbarItems = items;
+    this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe)).subscribe((projects) => {
       this.configureGridOptions();
 
       this.gridOptions.dataSource = projects;
@@ -112,37 +109,32 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.onContentReady = this.setLoadingDone;
-    if (this.toolbarItems.length === 0) {
-      this.gridOptions.toolbarOptions.items = [
-        {
-          ...defaultDeleteToolbarItem,
-          disableItem$: this.toolbarItemDisabled$,
-          itemClicked: (action: MEPToolbarItem) => {
-            this.deleteProject(this.selectedProject);
-          },
-          tooltipText$: this.deleteTooltipText$,
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.toolbarItemDisabled$,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteProject(this.selectedProject);
         },
-        {
-          ...defaultEditToolbarItem,
-          disableItem$: this.toolbarItemDisabled$,
-          itemClicked: (e) => {
-            this.editProject();
-          },
-          tooltipText$: this.editTooltipText$,
+        tooltipText$: this.deleteTooltipText$,
+      },
+      {
+        ...defaultEditToolbarItem,
+        disableItem$: this.toolbarItemDisabled$,
+        itemClicked: (e) => {
+          this.editProject();
         },
-        {
-          ...defaultCreateToolbarItem,
-          text: this.getCreateText(),
-          id: 'createButton',
-          itemClicked: (e) => {
-            this.createProject();
-          },
+        tooltipText$: this.editTooltipText$,
+      },
+      {
+        ...defaultCreateToolbarItem,
+        text: this.getCreateText(),
+        id: 'createButton',
+        itemClicked: (e) => {
+          this.createProject();
         },
-      ];
-    }
-    else {
-      this.gridOptions.toolbarOptions.items = this.toolbarItems;
-    }
+      },
+    ];
 
     if (this.additionalGridToolbarItems) {
       this.additionalGridToolbarItems.forEach((element) => {
