@@ -41,6 +41,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   public bsModalRef: BsModalRef;
   public subscriptions: Subscription[] = [];
   public catalogKeys: string[];
+  public emails: string[];
   private expirationTimers: any[] = [];
 
   constructor(public modalService: ModalService,
@@ -142,10 +143,17 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
   ngOnChanges(changes: SimpleChanges): void {
     this.catalogKeys = [];
+    this.emails = [];
     if(this.alert.commodities !== null){
       for(let i = 0; i < this.alert.commodities.length; i++) {
         this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
       }
+    }
+    this.alert.emailSharing = null;
+    if(this.alert.emailSharing !== null){
+      this.alert.emailSharing.forEach((a) => {
+        this.emails.push(a.email);
+      });
     }
     this.expirationTimers.forEach(e => clearInterval(e));
      if(!changes.alert.firstChange){
