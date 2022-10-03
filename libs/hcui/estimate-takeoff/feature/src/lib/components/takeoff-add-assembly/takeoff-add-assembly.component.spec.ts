@@ -1,27 +1,27 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Component, forwardRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Catalog, AssemblyType, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { AssemblyType, Catalog, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { BusyDirective, ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffAddAssemblyComponent } from './takeoff-add-assembly.component';
-import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { AssemblyLengthCountDetailsComponent } from '../assembly-length-count-details/assembly-length-count-details.component';
-import { By } from '@angular/platform-browser';
-import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
-import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { Component, forwardRef } from '@angular/core';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { AssemblyLengthCountDetailsComponent } from '../assembly-length-count-details/assembly-length-count-details.component';
+import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
+import { TakeoffAddAssemblyComponent } from './takeoff-add-assembly.component';
 
 @Component({
   selector: 'mep-length-count-assembly',
@@ -84,7 +84,6 @@ describe('TakeoffAddAssemblyComponent', () => {
         SliderPanelComponent,
         MockDirective(CdkTrapFocus),
         MockDirective(SpinnerDirective),
-        MockDirective(BusyDirective),
         MockComponent(PricingLaborComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
         MockComponent(ManageExtendedWbsComponent),
@@ -943,13 +942,13 @@ describe('TakeoffAddAssemblyComponent', () => {
       const countControl = {
         value: 2,
         invalid: false,
-        valueChanges: valueSubject,
-      };
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
       const lengthControl = {
         value: 2,
         invalid: false,
-        valueChanges: valueSubject,
-      };
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
       spyOnProperty(component, 'countControl').and.returnValue(countControl);
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
       spyOnProperty(component.addAssemblyForm, 'invalid').and.returnValue(false);
@@ -1021,13 +1020,13 @@ describe('TakeoffAddAssemblyComponent', () => {
         const countControl = {
           value: 2,
           invalid: false,
-          valueChanges: valueSubject,
-        };
+          valueChanges: valueSubject.asObservable(),
+        } as AbstractControl<any, any>;
         const lengthControl = {
           value: 2,
           invalid: false,
-          valueChanges: valueSubject,
-        };
+          valueChanges: valueSubject.asObservable(),
+        } as AbstractControl<any, any>;
         spyOnProperty(component, 'countControl').and.returnValue(countControl);
         spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
         spyOnProperty(component.addAssemblyForm, 'invalid', 'get').and.returnValue(false);
@@ -1078,11 +1077,11 @@ describe('TakeoffAddAssemblyComponent', () => {
       const countControl = {
         value: 2,
         invalid: false,
-      };
+      } as AbstractControl<any, any>;
       const lengthControl = {
         value: 2,
         invalid: false,
-      };
+      } as AbstractControl<any, any>;
       spyOnProperty(component, 'countControl').and.returnValue(countControl);
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
       spyOnProperty(component.addAssemblyForm, 'invalid', 'get').and.returnValue(false);
@@ -1104,7 +1103,7 @@ describe('TakeoffAddAssemblyComponent', () => {
           id: userId,
           name: userName,
         },
-      };
+      } as AnnotationGroup;
 
       expect(saveTakeoffSpy).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
     });
@@ -1143,11 +1142,11 @@ describe('TakeoffAddAssemblyComponent', () => {
       const countControl = {
         value: 2,
         invalid: false,
-      };
+      } as AbstractControl<any, any>;
       const lengthControl = {
         value: 2,
         invalid: false,
-      };
+      } as AbstractControl<any, any>;
       spyOnProperty(component, 'countControl').and.returnValue(countControl);
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
       spyOnProperty(component.addAssemblyForm, 'invalid', 'get').and.returnValue(false);
@@ -1169,7 +1168,7 @@ describe('TakeoffAddAssemblyComponent', () => {
           id: annotation.user.id,
           name: annotation.user.name,
         },
-      };
+      } as AnnotationGroup;
 
       expect(saveTakeoffSpy).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
     });
