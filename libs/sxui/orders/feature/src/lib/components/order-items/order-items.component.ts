@@ -125,9 +125,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   private onRowUpdating = (event) => {
-    //I added this if condition because for moment we don t save on database the value of costCode.
-    //So, when newData.costCode is not empty should be ignored for moment in order to the 'Order Line Recalculation' to still work
-    if(event.newData.costCode === undefined) {
+    if (event.newData.quantity != undefined) {
       this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.quantity);
       this.orderLineChanged.emit(event.oldData.id);
       this.ordersFacade.isRecalculateOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
