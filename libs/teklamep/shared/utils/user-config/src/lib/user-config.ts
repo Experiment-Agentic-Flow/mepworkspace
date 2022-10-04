@@ -278,6 +278,8 @@ export class UserConfig {
           this.commonProperties[key] = 'elbow';
         } else if (property.includes('reducer')) {
           this.commonProperties[key] = 'reducer';
+        } else if (property.includes('duct')) {
+          this.commonProperties[key] = 'duct';
         }
       }
     }

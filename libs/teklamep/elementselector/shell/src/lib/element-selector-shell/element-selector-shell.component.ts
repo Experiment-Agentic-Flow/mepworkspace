@@ -146,16 +146,11 @@ export class ElementSelectorShellComponent implements OnInit {
         );
       const parsingObject = { ...connectionTypes, ...categoryData };
       this.selectedProperties?.forEach((prop) => (parsingObject[prop.property] = prop.selectedValue.value));
-          
-      this.parsedValue = this.selectedProductLineName?.toLowerCase().includes(this.utilsService.unspecifiedPLS)?
-      JSON.stringify({
-          componentData: parsingObject,
-           // eslint-disable-next-line
-          trimble_id: this.foundTrimbleId,
-      }): JSON.stringify({
-          // eslint-disable-next-line
-          trimble_id: this.foundTrimbleId,
-        });
+      this.parsedValue = JSON.stringify({
+        // eslint-disable-next-line
+        trimble_id: this.foundTrimbleId,
+        ...parsingObject,
+      });
     });
   }
 
