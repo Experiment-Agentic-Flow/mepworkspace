@@ -54,9 +54,20 @@ export class UserConfig {
     'diameter2',
     'diameter3Description',
     'diameter3',
+    'width1',
+    'width1Description',
+    'height1',
+    'height1Description',
+    'width2',
+    'width2Description',
+    'height2',
+    'height2Description',
+    'width3',
+    'width3Description',
+    'height3',
+    'height3Description',
   ];
 
-  public static showBendablePipes = 'ShowBendablePipes';
   public static showSearchBar = 'ShowSearchBar';
 
   static get StringEmpty(): string {
@@ -180,7 +191,6 @@ export class UserConfig {
    * @param params URL paramter
    */
   private static getParametersFromURL(params: URL): void {
-    const showbendablepipes = 'showbendablepipes';
     const showSearchBar = 'showsearchbar';
     const inputObjectParameter = 'input_object_name';
     const e2eTrimbleId = 'e2etrimbleid';
@@ -247,9 +257,6 @@ export class UserConfig {
 
     this.preselectedDiscipline = undefined;
 
-    if (params.searchParams.get(showbendablepipes)) {
-      this.featureFlags[UserConfig.showBendablePipes] = params.searchParams.get(showbendablepipes) === 'true';
-    }
     if (params.searchParams.get(showSearchBar)) {
       this.featureFlags[UserConfig.showSearchBar] = params.searchParams.get(showSearchBar) === 'true';
     }
@@ -266,6 +273,8 @@ export class UserConfig {
           this.commonProperties[key] = 'elbow';
         } else if (property.includes('reducer')) {
           this.commonProperties[key] = 'reducer';
+        } else if (property.includes('duct')) {
+          this.commonProperties[key] = 'duct';
         }
       }
     }
