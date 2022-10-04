@@ -1,10 +1,9 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
-import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -88,7 +87,6 @@ describe('TakeoffAddItemComponent', () => {
           SliderPanelComponent,
           MockDirective(CdkTrapFocus),
           MockDirective(SpinnerDirective),
-          MockDirective(BusyDirective),
           MockDirective(SpinnerDirective),
           MockItemQuantityComponent,
           MockComponent(TakeoffAssemblyItemSearchComponent),
@@ -199,8 +197,7 @@ describe('TakeoffAddItemComponent', () => {
     component.onCommit();
 
     expect(estimateLineItemSubmittedSpy).toHaveBeenCalledWith({
-      estimateItem: component.estimateLineItem,
-      node: expectedNode,
+      shouldSaveAnnotation: true
     });
   });
 
@@ -1314,11 +1311,11 @@ describe('TakeoffAddItemComponent', () => {
     const quantityForm = {
       value: 2,
       invalid: false,
-      valueChanges: valueSubject,
-    };
+      valueChanges: valueSubject.asObservable(),
+    } as AbstractControl<any, any>;
     spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
     fixture.detectChanges();
-    quantityForm.valueChanges.next(2);
+    valueSubject.next(2);
 
     fixture.detectChanges();
     component.itemQuantity = <any>{ quantityForm: { valid: true } };
@@ -1394,11 +1391,11 @@ describe('TakeoffAddItemComponent', () => {
       const quantityForm = {
         value: 2,
         invalid: false,
-        valueChanges: valueSubject,
-      };
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
       spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
       fixture.detectChanges();
-      quantityForm.valueChanges.next(2);
+      valueSubject.next(2);
 
       fixture.detectChanges();
       component.itemQuantity = <any>{ quantityForm: { valid: true } };
@@ -1458,11 +1455,11 @@ describe('TakeoffAddItemComponent', () => {
       const quantityForm = {
         value: 2,
         invalid: false,
-        valueChanges: valueSubject,
-      };
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
       spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
       fixture.detectChanges();
-      quantityForm.valueChanges.next(2);
+      valueSubject.next(2);
 
       fixture.detectChanges();
       component.itemQuantity = <any>{ quantityForm: { valid: true } };
@@ -1531,11 +1528,11 @@ describe('TakeoffAddItemComponent', () => {
       const quantityForm = {
         value: 2,
         invalid: false,
-        valueChanges: valueSubject,
-      };
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
       spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
       fixture.detectChanges();
-      quantityForm.valueChanges.next(2);
+      valueSubject.next(2);
 
       fixture.detectChanges();
       component.itemQuantity = <any>{ quantityForm: { valid: true } };
@@ -1615,8 +1612,8 @@ describe('TakeoffAddItemComponent', () => {
       value: 2,
       invalid: false,
       valid: true,
-      valueChanges: new Subject(),
-    };
+      valueChanges: new Subject().asObservable(),
+    } as AbstractControl<any, any>;
     spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
     component.itemQuantity = <any>{ quantityForm: quantityForm };
 
@@ -1639,7 +1636,7 @@ describe('TakeoffAddItemComponent', () => {
         id: userId,
         name: userName,
       },
-    };
+    } as AnnotationGroup;
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
   });
@@ -1679,8 +1676,8 @@ describe('TakeoffAddItemComponent', () => {
       value: 2,
       invalid: false,
       valid: true,
-      valueChanges: new Subject(),
-    };
+      valueChanges: new Subject().asObservable(),
+    } as AbstractControl<any, any>;
     spyOnProperty(component, 'quantityControl').and.returnValue(quantityForm);
     component.itemQuantity = <any>{ quantityForm: quantityForm };
 
@@ -1703,7 +1700,7 @@ describe('TakeoffAddItemComponent', () => {
         id: annotation.user.id,
         name: annotation.user.name,
       },
-    };
+    } as AnnotationGroup;
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
   });

@@ -1,13 +1,13 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Catalog, AssemblyType, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyCalculationService, EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { BusyDirective, ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockPipe, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -91,7 +91,6 @@ describe('TakeoffAddAssemblyComponent', () => {
         SliderPanelComponent,
         MockDirective(CdkTrapFocus),
         MockDirective(SpinnerDirective),
-        MockDirective(BusyDirective),
         MockComponent(PricingLaborComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
         MockComponent(ManageExtendedWbsComponent),
@@ -672,6 +671,11 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.estimateLineItem = <EstimateLineItem>{
         isAssembly: true,
         estimateId: '992923',
+        children: [
+          <any>{
+            quantity: 1,
+          },
+        ],
       };
       const valueSubject = new Subject();
       const countControl = {
@@ -742,6 +746,11 @@ describe('TakeoffAddAssemblyComponent', () => {
         component.estimateLineItem = <EstimateLineItem>{
           isAssembly: true,
           estimateId: '992923',
+          children: [
+            <any>{
+              quantity: 1,
+            },
+          ],
         };
         component.annotationGroupId = annotationGroupId;
         component.isDevAddTakeoffSagaEnabled = false;
@@ -778,6 +787,8 @@ describe('TakeoffAddAssemblyComponent', () => {
     });
 
     it(`should set priceLaborUnit with 0 for children if isPriceLaborSplitEnabled is true`, () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.splitPriceAndLaborUnitEnabled$ = of(true);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(true);
       const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
@@ -792,25 +803,15 @@ describe('TakeoffAddAssemblyComponent', () => {
         assemblyCount: 1,
         assemblyLength: 10,
         children: [
-          {
-            discountMultiplier: 1,
-            quantity: 2,
-            unitPrice: 3,
-            priceLaborUnit: 4,
-            laborTotal: 5,
+          <any>{
+            quantity: 1,
+            priceLaborUnit: 100,
             measureType: ItemMeasureType.Count,
-            assemblyLength: 0,
-            assemblyCount: 1,
           },
           {
-            discountMultiplier: 6,
-            quantity: 7,
-            unitPrice: 8,
-            priceLaborUnit: 9,
-            laborTotal: 10,
+            quantity: 1,
+            priceLaborUnit: 100,
             measureType: ItemMeasureType.Length,
-            assemblyLength: 10,
-            assemblyCount: 0,
           },
         ],
       };
@@ -844,6 +845,8 @@ describe('TakeoffAddAssemblyComponent', () => {
     });
 
     it(`should not change priceLaborUnit for children if isPriceLaborSplitEnabled is false`, () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.splitPriceAndLaborUnitEnabled$ = of(false);
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(true);
       const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
@@ -858,25 +861,15 @@ describe('TakeoffAddAssemblyComponent', () => {
         assemblyCount: 1,
         assemblyLength: 10,
         children: [
-          {
-            discountMultiplier: 1,
-            quantity: 2,
-            unitPrice: 3,
-            priceLaborUnit: 4,
-            laborTotal: 5,
+          <any>{
+            quantity: 1,
+            priceLaborUnit: 100,
             measureType: ItemMeasureType.Count,
-            assemblyLength: 0,
-            assemblyCount: 1,
           },
           {
-            discountMultiplier: 6,
-            quantity: 7,
-            unitPrice: 8,
-            priceLaborUnit: 9,
-            laborTotal: 10,
+            quantity: 1,
+            priceLaborUnit: 100,
             measureType: ItemMeasureType.Length,
-            assemblyLength: 10,
-            assemblyCount: 0,
           },
         ],
       };
@@ -965,6 +958,11 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.estimateLineItem = <EstimateLineItem>{
         isAssembly: true,
         estimateId: '992923',
+        children: [
+          <any>{
+            quantity: 1,
+          },
+        ],
       };
       const valueSubject = new Subject();
       const countControl = {
@@ -1020,6 +1018,11 @@ describe('TakeoffAddAssemblyComponent', () => {
       component.estimateLineItem = <EstimateLineItem>{
         isAssembly: true,
         estimateId: '992923',
+        children: [
+          <any>{
+            quantity: 1,
+          },
+        ],
       };
       const valueSubject = new Subject();
       const countControl = {
@@ -1072,6 +1075,11 @@ describe('TakeoffAddAssemblyComponent', () => {
         quantity: 0,
         wbsMetadata: {},
         isAssembly: true,
+        children: [
+          <any>{
+            quantity: 1,
+          },
+        ],
       };
       const annotation = {
         drawingId: 'drawingId',
@@ -1089,13 +1097,13 @@ describe('TakeoffAddAssemblyComponent', () => {
       const countControl = {
         value: 2,
         invalid: false,
-        valueChanges: valueSubject,
-      };
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
       const lengthControl = {
         value: 2,
         invalid: false,
-        valueChanges: valueSubject,
-      };
+        valueChanges: valueSubject.asObservable(),
+      } as AbstractControl<any, any>;
       spyOnProperty(component, 'countControl').and.returnValue(countControl);
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
       spyOnProperty(component.addAssemblyForm, 'invalid').and.returnValue(false);
@@ -1155,6 +1163,11 @@ describe('TakeoffAddAssemblyComponent', () => {
           quantity: 0,
           wbsMetadata: {},
           isAssembly: true,
+          children: [
+            <any>{
+              quantity: 1,
+            },
+          ],
         };
 
         const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -1167,13 +1180,13 @@ describe('TakeoffAddAssemblyComponent', () => {
         const countControl = {
           value: 2,
           invalid: false,
-          valueChanges: valueSubject,
-        };
+          valueChanges: valueSubject.asObservable(),
+        } as AbstractControl<any, any>;
         const lengthControl = {
           value: 2,
           invalid: false,
-          valueChanges: valueSubject,
-        };
+          valueChanges: valueSubject.asObservable(),
+        } as AbstractControl<any, any>;
         spyOnProperty(component, 'countControl').and.returnValue(countControl);
         spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
         spyOnProperty(component.addAssemblyForm, 'invalid', 'get').and.returnValue(false);
@@ -1196,6 +1209,12 @@ describe('TakeoffAddAssemblyComponent', () => {
       const estimateLineItem = {
         id: null,
         isAssembly: true,
+        children: [
+          <any>{
+            quantity: 1,
+            priceLaborUnit: 0,
+          },
+        ],
       } as EstimateLineItem;
       const annotation = {
         drawingId: 'drawingId',
@@ -1224,11 +1243,11 @@ describe('TakeoffAddAssemblyComponent', () => {
       const countControl = {
         value: 2,
         invalid: false,
-      };
+      } as AbstractControl<any, any>;
       const lengthControl = {
         value: 2,
         invalid: false,
-      };
+      } as AbstractControl<any, any>;
       spyOnProperty(component, 'countControl').and.returnValue(countControl);
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
       spyOnProperty(component.addAssemblyForm, 'invalid', 'get').and.returnValue(false);
@@ -1240,6 +1259,12 @@ describe('TakeoffAddAssemblyComponent', () => {
         origin: Origin.Manual,
         annotationGroupId: annotationGroupId,
         isAssembly: estimateLineItem.isAssembly,
+        children: [
+          <any>{
+            quantity: 1,
+            priceLaborUnit: 0,
+          },
+        ],
       } as EstimateLineItem;
 
       const expectedAnnotation = {
@@ -1250,7 +1275,7 @@ describe('TakeoffAddAssemblyComponent', () => {
           id: userId,
           name: userName,
         },
-      };
+      } as AnnotationGroup;
 
       expect(saveTakeoffSpy).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
     });
@@ -1259,6 +1284,12 @@ describe('TakeoffAddAssemblyComponent', () => {
       const estimateLineItem = {
         id: null,
         isAssembly: true,
+        children: [
+          <any>{
+            quantity: 1,
+            priceLaborUnit: 0
+          },
+        ],
       } as EstimateLineItem;
       const annotation = {
         drawingId: 'drawingId',
@@ -1287,13 +1318,13 @@ describe('TakeoffAddAssemblyComponent', () => {
       fixture.detectChanges();
 
       const countControl = {
-        value: 2,
+        value: 1,
         invalid: false,
-      };
+      } as AbstractControl<any, any>;
       const lengthControl = {
-        value: 2,
+        value: 1,
         invalid: false,
-      };
+      } as AbstractControl<any, any>;
       spyOnProperty(component, 'countControl').and.returnValue(countControl);
       spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl);
       spyOnProperty(component.addAssemblyForm, 'invalid', 'get').and.returnValue(false);
@@ -1305,6 +1336,12 @@ describe('TakeoffAddAssemblyComponent', () => {
         origin: Origin.Manual,
         annotationGroupId: annotationGroupId,
         isAssembly: estimateLineItem.isAssembly,
+        children: [
+          <any>{
+            quantity: 1,
+            priceLaborUnit: 0
+          },
+        ],
       } as EstimateLineItem;
 
       const expectedAnnotation = {
@@ -1315,7 +1352,7 @@ describe('TakeoffAddAssemblyComponent', () => {
           id: annotation.user.id,
           name: annotation.user.name,
         },
-      };
+      } as AnnotationGroup;
 
       expect(saveTakeoffSpy).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
     });
@@ -1327,6 +1364,11 @@ describe('TakeoffAddAssemblyComponent', () => {
       const selectedLineItem = {
         isAssembly: true,
         assemblyLength: expectedLengthValue,
+        children: [
+          <any>{
+            quantity: 1,
+          },
+        ],
       } as any as EstimateLineItem;
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -1350,7 +1392,15 @@ describe('TakeoffAddAssemblyComponent', () => {
   describe('onLengthEdited', () => {
     it('should call updateSelectedAssemblyQuantities with the current count value and the new length value', () => {
       const expectedCountValue = 7;
-      const selectedLineItem = { isAssembly: true, assemblyCount: expectedCountValue } as any as EstimateLineItem;
+      const selectedLineItem = {
+        isAssembly: true,
+        assemblyCount: expectedCountValue,
+        children: [
+          <any>{
+            quantity: 1,
+          },
+        ],
+      } as any as EstimateLineItem;
 
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
