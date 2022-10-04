@@ -83,11 +83,11 @@ export class AssetManagerService {
     return from(this.assetManager.openAssembly(id, accessToken));
   }
 
-  updateItem(id: string, measureType: MeasureType, qty: number): Observable<boolean> {
+  updateItem(id: string, measureType: MeasureType, quantity: number): Observable<boolean> {
     if (measureType === 'Count') {
-      this.assetManager.updateItemCount(id, qty);
+      this.assetManager.updateItemCount(id, quantity);
     } else {
-      this.assetManager.updateItemLength(id, qty);
+      this.assetManager.updateItemLength(id, quantity);
     }
     return of(true);
   }

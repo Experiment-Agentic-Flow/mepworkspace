@@ -6,6 +6,7 @@ import {
   AssemblyItem,
   FolderStatusMode,
   TopazItem,
+  MeasureType,
 } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -309,7 +310,7 @@ describe('AssembliesFacade', () => {
       };
       subject.addTopazItem(topazItem);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addTopazItem({ topazItem: topazItem }));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addTopazItem({ topazItem }));
     });
   });
 
@@ -327,7 +328,7 @@ describe('AssembliesFacade', () => {
       };
       subject.addAssemblyItem(assemblyItem);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ assemblyItem: assemblyItem }));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ assemblyItem }));
     });
   });
 
@@ -341,6 +342,36 @@ describe('AssembliesFacade', () => {
       subject.searchForTopazItems(topazIds);
 
       expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.searchForTopazItems({ topazIds }));
+    });
+  });
+
+  describe('updateAssemblyItemIn3D', () => {
+    ['Count', 'Length'].forEach((value) => {
+      it(`should dispatch an action to update item quantity in 3D for measure type ${value}`, () => {
+        const storeMock = TestBed.inject(Store);
+        const dispatchSpy = spyOn(storeMock, 'dispatch');
+        const subject = TestBed.inject(AssembliesFacade);
+
+        subject.updateAssemblyItemIn3D('1', value as MeasureType, 10);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: value as MeasureType, quantity: 10 })
+        );
+      });
+    });
+  });
+
+  describe('updateAssemblyItem', () => {
+    ['Count', 'Length'].forEach((value) => {
+      it(`should dispatch an action to update item quantity for measure type ${value}`, () => {
+        const storeMock = TestBed.inject(Store);
+        const dispatchSpy = spyOn(storeMock, 'dispatch');
+        const subject = TestBed.inject(AssembliesFacade);
+
+        subject.updateAssemblyItem('1', 10);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItem({ id: '1', quantity: 10 }));
+      });
     });
   });
 });

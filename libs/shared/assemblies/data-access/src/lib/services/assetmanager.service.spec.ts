@@ -14,7 +14,6 @@ describe('AssetManagerService', () => {
       createAssembly() {},
       createLengthTypeItem(assemblyItemData: AssemblyItemData, accessToken: string) {},
       createCountTypeItem(assemblyItemData: AssemblyItemData, accessToken: string) {},
-      updateItem(itemId: string, assemblyItemData: AssemblyItemData) {},
       deleteItem(itemId: string) {},
       getItems() {},
       getItem(id: string) {},
@@ -26,6 +25,7 @@ describe('AssetManagerService', () => {
       fitGridToView() {},
       subscribeItemDeleted(callback: (id: string) => void) {},
       subscribeItemInserted(callback: (assemblyItem: Item) => void) {},
+      subscribeItemUpdated(callback: (assemblyItem: Item) => void) {},
       assemblyItemsUpdated(callback: (assemblyItemList: Item[]) => void) {},
       updateItemLength(id: string, length: number) {},
       updateItemCount(id: string, count: number) {},
@@ -219,6 +219,18 @@ describe('AssetManagerService', () => {
     });
   });
 
+  describe('subscribeItemUpdated', () => {
+    it('should call assetManager and subscribe to item updated', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spy = spyOn(assetManagerConfig, 'subscribeItemUpdated');
+
+      assembliesService.subscribeItemUpdated();
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
   describe('subscribeItemDeleted', () => {
     it('should call assetManager and subscribe to item deleted', () => {
       const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
@@ -240,6 +252,32 @@ describe('AssetManagerService', () => {
       assembliesService.clearInMemoryDatabase();
 
       expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateItem', () => {
+    it('should call updateItemCount when measure type is Count', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount').and.returnValue(Promise.resolve());
+      const spyUpdateItemLength = spyOn(assetManagerConfig, 'updateItemLength');
+
+      assembliesService.updateItem('1', 'Count', 10);
+
+      expect(spyUpdateItemCount).toHaveBeenCalledWith('1', 10);
+      expect(spyUpdateItemLength).not.toHaveBeenCalled();
+    });
+
+    it('should call spyUpdateItemLength when measure type is Length', () => {
+      const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
+      const assetManagerConfig = TestBed.inject(AssetManagerConfig);
+      const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount').and.returnValue(Promise.resolve());
+      const spyUpdateItemLength = spyOn(assetManagerConfig, 'updateItemLength');
+
+      assembliesService.updateItem('1', 'Length', 10);
+
+      expect(spyUpdateItemLength).toHaveBeenCalledWith('1', 10);
+      expect(spyUpdateItemCount).not.toHaveBeenCalled();
     });
   });
 });
