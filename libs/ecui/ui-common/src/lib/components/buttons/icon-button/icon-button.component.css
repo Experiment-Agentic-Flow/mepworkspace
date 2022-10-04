@@ -12,7 +12,7 @@ https://sites.google.com/trimble.com/twine-styleguide/components/buttons
     outline-width: 0;
 }
 
-.hover-circle {
+.highlight-circle {
     position: absolute;
     width: 32px;
     height: 32px;
@@ -21,13 +21,7 @@ https://sites.google.com/trimble.com/twine-styleguide/components/buttons
     border-radius: 50%;
 }
 
-.hover-square-greybg {
-    position: absolute;
-    width: 32px;
-    height: 32px;
-}
-/* TODO*/
-.hover-square-whitebg {
+.highlight-square {
     position: absolute;
     width: 32px;
     height: 32px;

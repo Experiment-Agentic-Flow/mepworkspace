@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { FindCommandExecuter, FindState } from "./find-command-executer";
+import { FindCommandExecuter } from "./find-command-executer";
 import { CommandState } from "../../ui-commands/services/command-router";
 import { SnackbarService } from "../../snackbar/snackbar.service";
 import { ViewState } from "../view/view-state";
-import { FindCommandNames } from "./find-commandnames";
+import { FindState, FindCommandNames } from "@hcworkspace/ecui/ui-common";
 
 describe('FindCommandExecuter', () => {
   let findState: FindState;
@@ -17,7 +17,7 @@ describe('FindCommandExecuter', () => {
     findState.getCellTextAt = (r: number, c: number) => { return "rowcol" + r + c}
     findState.getRowCount = () => { return 2};
     findState.getColumnCount = () => { return 2};
-    findState.getFindStartAt = () => { return {rowIndex: currentRow, colIndex: currentColumn}};
+    findState.getFindStartAt = () => { return {rowIndex: currentRow, columnIndex: currentColumn}};
     findState.textWasFoundAt = (r: number, c: number) => { currentRow = r; currentColumn = c; };
 
     // const snackBarServiceStub = <any>{
@@ -74,6 +74,13 @@ describe('FindCommandExecuter', () => {
     expect(findState.findMatchWholeWord).toBe(true);
   });
 
+  it('should loadFindState with ViewState', () => {
+    let viewState = new ViewState();
+    executer.findState.getCellTextAt = undefined;
+    viewState.loadFindState(executer.findState);
+    expect(executer.findState.getCellTextAt).toBeDefined();
+  });
+    
   it('should findTextIn', () => {
     let found = executer.findState.findTextIn("hello", "hell", false, false);
     expect(found).toBe(true);
@@ -121,7 +128,7 @@ describe('FindCommandExecuter', () => {
   it('should loadFromViewState etc', () => {
     let viewState = new ViewState();
     executer.findState.getCellTextAt = undefined;
-    executer.findState.loadFromViewState(viewState);
+    viewState.loadFindState(executer.findState);
     expect(executer.findState.getCellTextAt).toBeDefined();
 
     executer.findState.isPressed(FindCommandNames.Find);

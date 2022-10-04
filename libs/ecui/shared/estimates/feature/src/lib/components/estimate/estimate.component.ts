@@ -452,7 +452,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     );
 
-    this.findState = new FindState(this.viewState);
+    this.findState = new FindState();
+    this.viewState.loadFindState(this.findState);
 
     this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
       this.userAppData.loadFromDto(userAppDataDto);
@@ -3258,5 +3259,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     takeoffToolsList.push(item);
 
     return takeoffToolsList;
+  }
+
+  selectPopupApplyClicked(event: selectionInfo) {
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'selectModal');
+    if (modalAdapter) {
+      modalAdapter.confirmClicked(event);
+    }
   }
 }
