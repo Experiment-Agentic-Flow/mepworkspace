@@ -16,41 +16,29 @@
             </text-input>
           </div>
           <div class="toolbar-button">
-            <icon-button shouldShowCircle="false" [fontIcon]="true" [icon]="'chevron_down'" [id]="'findNext'"
-              [title]="tl('costLibrary.findNext')" (onButton)="onFindNext()" [fontColor]="'#0063A3'" [pressed]="true"
-              [pressedColor]="'#0063A3'" [squareBackground]="true">
+            <icon-button [icon]="'chevron_down'" [id]="'findNext'" [title]="tl('costLibrary.findNext')" (onButton)="onFindNext()">
             </icon-button>
           </div>
           <div class="toolbar-button">
-            <icon-button shouldShowCircle="false" [fontIcon]="true" [icon]="'chevron_up'" [id]="'findPrevious'"
-              [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious()" [fontColor]="'#0063A3'" [pressed]="true"
-              [pressedColor]="'#0063A3'" [squareBackground]="true">
+            <icon-button [icon]="'chevron_up'" [id]="'findPrevious'" [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious()">
             </icon-button>
           </div>
           <div class="toolbar-button">
-              <icon-button shouldShowCircle="false" [fontIcon]="false" [icon]="'common:matchcase'" [id]="'matchcase'"
-              [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [fontColor]="'#0063A3'" [pressed]="matchCase"
-              [pressedColor]="'#0063A3'" [squareBackground]="true">
+              <icon-button icon="common:matchcase" id="matchcase" [isSvgIcon]="true" [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [pressed]="matchCase">
             </icon-button>
           </div>
           <div class="toolbar-button">
-            <icon-button shouldShowCircle="false" [fontIcon]="false" [icon]="'common:matchwholeword'" [id]="'matchwholeword'"
-              [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [fontColor]="'#0063A3'"
-              [pressed]="findMatchWholeWord" [pressedColor]="'#0063A3'" [squareBackground]="true">
+            <icon-button icon="common:matchwholeword" id="matchwholeword" [isSvgIcon]="true" [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [pressed]="findMatchWholeWord">
             </icon-button>
           </div>
         </ng-container>
         <div class="toolbar-button">
           <icon-button
             id="find-button"
-            fontIcon="true"
-            shouldShowCircle="false"
             icon="search"
             class="library-icon"
             title="{{ 'costLibrary.find' | transloco }}"
             (onButton)="toggleFind()"
-            [squareBackground]="true"
-            pressedColor="#217CBB"
             [pressed]="showFind"
             [disabled]="! haveAnyDatabases"
           ></icon-button>
@@ -58,42 +46,30 @@
         <div class="toolbar-button">
           <icon-button
             id="duplicate-button"
-            fontIcon="true"
-            shouldShowCircle="false"
             icon="content_copy"
             class="library-icon"
             title="{{ 'duplicate' | transloco }}"
             (onButton)="duplicateSelectedLabEqDb()"
-            [squareBackground]="true"
-            [pressed]="false"
             [disabled]="! selectedLabEqDbId"
           ></icon-button>
         </div>
         <div class="toolbar-button">
           <icon-button
             id="delete-button"
-            fontIcon="true"
-            shouldShowCircle="false"
             icon="delete"
             class="library-icon"
             title="{{ 'delete' | transloco }}"
             (onButton)="deleteSelectedLabEqDb()"
-            [squareBackground]="true"
-            [pressed]="false"
             [disabled]="! selectedLabEqDbId"
           ></icon-button>
         </div>
         <div class="toolbar-button">
           <icon-button
             id="edit-button"
-            fontIcon="true"
-            shouldShowCircle="false"
             icon="edit"
             class="library-icon"
             title="{{ 'edit' | transloco }}"
             (onButton)="editSelectedLabEqDb()"
-            [squareBackground]="true"
-            [pressed]="false"
             [disabled]="! selectedLabEqDbId"
           ></icon-button>
         </div>

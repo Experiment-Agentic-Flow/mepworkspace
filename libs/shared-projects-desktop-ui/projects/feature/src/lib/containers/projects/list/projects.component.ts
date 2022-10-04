@@ -1,11 +1,12 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-projects-desktop-ui/projects/data-access';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/projects/feature';
-import { ProjectModel } from '@hcworkspace/shared/projects/model';
-import { MEPToolbarItem, defaultSelectToolbarItem, defaultEditToolbarItem, defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  defaultSelectToolbarItem, MEPToolbarItem
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/mep-grid.component';
-import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
 
@@ -23,29 +24,54 @@ export class ProjectsComponent implements OnInit {
   toolbarItemDisabled$ = new BehaviorSubject(true);
   selectTooltipText$ = new BehaviorSubject('');
   editTooltipText$ = new BehaviorSubject('');
-  toolbarItems$: Observable<MEPToolbarItem[]>;
+  isNewProject: boolean;
+  additionalToolbarItems: MEPToolbarItem[];
+  hasProjects = false;
+  toolbarItems: MEPToolbarItem[];
   selectedProjectId: string;
   token: string;
 
   constructor(
     private projectsFacade: SharedProjectsDesktopUiProjectsFacade,
     private translocoService: TranslocoService,
-    private messageHandler: DotNetRequestMessageService) {
-    }
+    private messageHandler: DotNetRequestMessageService
+    ) {}
 
   ngOnInit(): void {
     this.setProjectToolbarItems();
     this.projectsGrid.toolbarItemDisabled$
-    .pipe(combineLatest(this.projectsFacade.selectedProjectId$, this.projectsFacade.allUserProjects$))
-    .subscribe(([isDisabled, selectedProjectId, allUserProjects]) => {
-      this.toolbarItemDisabled$.next(isDisabled);
-      this.selectedProjectId = selectedProjectId;
+      .pipe(combineLatest(this.projectsFacade.selectedProjectId$, this.projectsFacade.allUserProjects$))
+      .subscribe(([isDisabled, selectedProjectId, allUserProjects]) => {
+        this.toolbarItemDisabled$.next(isDisabled);
+        this.selectedProjectId = selectedProjectId;
 
-      if(allUserProjects.length < 1) {
-        this.projectsGrid.setEmptyGridToolbarItems();
-      }
+        if (allUserProjects.length < 1) {
+          this.projectsGrid.setEmptyGridToolbarItems();
+        }
+      });
 
-    });
+    this.projectsGrid.setToolbarOrder = () => {
+      this.setToolbarOrder();
+    };
+  }
+
+  setToolbarOrder() {
+    let items = this.projectsGrid.gridOptions.toolbarOptions.items;
+    const additional = this.additionalToolbarItems;
+    const createItem = items.find((x) => x.template === 'createAction');
+    const editItem = items.find((x) => x.template === 'editAction');
+    const selectItem = additional.find((x) => x.template === 'selectAction');
+
+    createItem.itemClicked = (e) => {
+      this.createProject(e);
+    };
+
+    editItem.itemClicked = (e) => {
+      this.editProject(e);
+    };
+
+    this.projectsGrid.gridOptions.toolbarOptions.items = [editItem, selectItem, createItem];
+    this.toolbarItems = this.projectsGrid.gridOptions.toolbarOptions.items;
   }
 
   onChildGridRowDblClick = (e) => {
@@ -62,6 +88,16 @@ export class ProjectsComponent implements OnInit {
     this.projectsFacade.getProject(event);
   }
 
+  editProject(e) {
+    this.projectsGrid.editProject();
+  }
+
+  createProject(e) {
+    this.projectsGrid.createProject();
+  }
+
+  selectProject(e) {
+    // intentionally blank. This will call the CefSharp event.
   createProject() {
     this.token = this.messageHandler.sendRequest('OnStartProjectCreate');
     this.projectsGrid.createProject();
@@ -76,16 +112,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   setProjectToolbarItems() {
-    this.toolbarItems$ = of([
-      {
-        ...defaultEditToolbarItem,
-        id: 'editToolbarButton',
-        disableItem$: this.toolbarItemDisabled$,
-        itemClicked: (e) => {
-          this.projectsGrid.editProject();
-        },
-        tooltipText$: this.editTooltipText$,
-      },
+    this.additionalToolbarItems = [
       {
         ...defaultSelectToolbarItem,
         id: 'selectToolbarButton',
@@ -94,16 +121,8 @@ export class ProjectsComponent implements OnInit {
         itemClicked: (e) => {
           this.selectProject();
         },
-        tooltipText$: this.selectTooltipText$
+        tooltipText$: this.selectTooltipText$,
       },
-      {
-        ...defaultCreateToolbarItem,
-        text: this.getCreateText(),
-        id: 'createButton',
-        itemClicked: (e) => {
-          this.createProject();
-        },
-      },
-    ]);
+    ];
   }
 }

@@ -186,6 +186,10 @@ describe('UserConfig', () => {
       [
         { productType: 'Tee', type: 'test' },
         { productType: 'Tee', type: 'test' },
+      ],
+      [
+        { productType: 'Duct Rectangular', type: 'test' },
+        { productType: 'duct', type: 'test' },
       ]
     )
     .it('map common properties product type', (commonProperties, expectedCommonProperties) => {
