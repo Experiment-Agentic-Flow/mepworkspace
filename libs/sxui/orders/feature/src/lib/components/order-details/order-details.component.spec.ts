@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -471,6 +471,23 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('Non Digital order >', () => {
+    it('statuses shall be available', () => {
+      const orderSubject = new Subject<OrderViewModel>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+      fixture = TestBed.createComponent(OrderDetailsComponent);
+      fixture.detectChanges();
+
+      orderSubject.next({ isDigital: false } as any);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.orderStatuses).toContain({key: OrderStatusEnum.Submitted, translation: undefined});
+      expect(fixture.componentInstance.orderStatuses).toContain({key: OrderStatusEnum.Declined, translation: undefined});
+      expect(fixture.componentInstance.orderStatuses).toContain({key: OrderStatusEnum.Draft, translation: undefined});
+      expect(fixture.componentInstance.orderStatuses).toContain({key: OrderStatusEnum.Ordered, translation: undefined});
+      expect(fixture.componentInstance.orderStatuses).not.toContain({key: OrderStatusEnum.ChangesPending, translation: undefined});
+    });
+
     [{ isDigital: false }].forEach((data) => {
       it('Email order supplier checkbox details should be available', () => {
         const orderSubject = new Subject<OrderViewModel>();
@@ -655,6 +672,24 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('Digital order >', () => {
+    it('statuses shall be available', () => {
+      const orderSubject = new Subject<OrderViewModel>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+      fixture = TestBed.createComponent(OrderDetailsComponent);
+      fixture.detectChanges();
+
+      orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as any);
+      fixture.detectChanges();
+
+      console.log(fixture.componentInstance.orderStatuses);
+      expect(fixture.componentInstance.orderStatuses).toContain({key: OrderStatusEnum.Submitted, translation: undefined});
+      expect(fixture.componentInstance.orderStatuses).toContain({key: OrderStatusEnum.Declined, translation: undefined});
+      expect(fixture.componentInstance.orderStatuses).toContain({key: OrderStatusEnum.Draft, translation: undefined});
+      expect(fixture.componentInstance.orderStatuses).toContain({key: OrderStatusEnum.Ordered, translation: undefined});
+      expect(fixture.componentInstance.orderStatuses).toContain({key: OrderStatusEnum.ChangesPending, translation: undefined});
+    });
+
     it('Email order supplier checkbox details should not be available', async () => {
       const orderSubject = new Subject<OrderViewModel>();
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -815,6 +850,7 @@ describe('OrderDetailsComponent', () => {
         { key: OrderStatusEnum.Submitted, translation: 'Submitted' },
         { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
         { key: OrderStatusEnum.Declined, translation: 'Declined' },
+        { key: OrderStatusEnum.ChangesPending, translation: 'ChangesPending' }
       ];
     });
 
@@ -840,6 +876,12 @@ describe('OrderDetailsComponent', () => {
       const result = component.getStatusTranslation(OrderStatusEnum.Declined);
 
       expect(result).toEqual(OrderStatusEnum.Declined);
+    });
+
+    it('should return translated text when order status is changes pending', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.ChangesPending);
+
+      expect(result).toEqual(OrderStatusEnum.ChangesPending);
     });
   });
 });

@@ -254,7 +254,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'refresh-order-button',
+        id: 'refresh-status-button',
         imageSrc: 'assets/icons/refresh.svg',
         visible: this.order?.isDigital && this.order?.status === OrderStatusEnum.Submitted,
         itemClicked: () => {
@@ -433,7 +433,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isOrderEmailToSupplier$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isEmailToSupplier, isDigitalOrder]) =>
+      map(([isDigitalOrder, isEmailToSupplier]) =>
         this.calculateSendOrderButtonStatus(isEmailToSupplier, isDigitalOrder)
       )
     );
