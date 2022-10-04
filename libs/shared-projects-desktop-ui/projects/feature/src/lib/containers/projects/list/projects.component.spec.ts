@@ -176,7 +176,7 @@ describe('ProjectsComponent', () => {
       component.projectsFacade = projectsFacade;
     });
 
-    it('should call onEditClick when edit button clicked', () => {
+    it('should call editProject when edit button clicked', () => {
       component.projectsGrid = projectsGridStub;
 
       const editSpy = spyOn(projectsGridStub, 'editProject');
@@ -244,21 +244,6 @@ describe('ProjectsComponent', () => {
 
       expect(component.projectsGrid.isManageProjectPopUpVisible).toEqual(false);
       expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('onEditClick', () => {
-    it('should dispatch an action from the facade to get the project', () => {
-      const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-      const getProjectSpy = spyOn(projectsFacade, 'getProject').and.callFake(() => {});
-      const fixture = TestBed.createComponent(ProjectsComponent);
-      const component = fixture.componentInstance;
-
-      const clickEvent = { projectId: 'test' };
-      component.onEditClick(clickEvent);
-
-      expect(getProjectSpy).toHaveBeenCalledWith(clickEvent as any);
-      expect(getProjectSpy).toHaveBeenCalled();
     });
   });
 });
