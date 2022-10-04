@@ -170,7 +170,7 @@ describe('AssemblyDetailsGridComponent', () => {
           price: 3,
           priceLaborUnit: 23,
           size: '1/2',
-          measureType: 'Count'
+          measureType: 'Count',
         },
       ] as AssemblyItemView[];
       assembliesFacadeStub.assemblyItems$ = of([
@@ -184,7 +184,7 @@ describe('AssemblyDetailsGridComponent', () => {
           labor: 1,
           price: 3,
           priceLaborUnit: 23,
-          measureType: 'Count'
+          measureType: 'Count',
         } as TopazItem,
       ]);
 
@@ -330,6 +330,22 @@ describe('AssemblyDetailsGridComponent', () => {
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as any);
 
       expect(assembliesFacade.deleteAssemblyItem).toHaveBeenCalledWith('1');
+    });
+
+    describe('onRowUpdated', () => {
+      it('should call  on row updated event', () => {
+        const event = {
+          isValid: true,
+          data: {
+            id: '1',
+            measureType: 'Count',
+            quantity: 10,
+          },
+        };
+
+        component.onRowUpdated(event);
+        expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', 'Count', 10);
+      });
     });
   });
 });

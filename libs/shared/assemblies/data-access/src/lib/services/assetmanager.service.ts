@@ -67,7 +67,7 @@ export class AssetManagerService {
     return of(true);
   }
 
-  getItems() {
+  getItems(): Observable<Item[]> {
     return of(this.assetManager.getItems());
   }
 
