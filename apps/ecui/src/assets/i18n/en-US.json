@@ -269,6 +269,7 @@
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
+    "duplicateSuccess": "Cost Type successfully duplicated",
     "reorderError": "An error occured while changing the order of cost types.",
     "costTypeNamePlaceHolder": "Enter a cost type name",
     "costCategoryPlaceHolder": "Choose",

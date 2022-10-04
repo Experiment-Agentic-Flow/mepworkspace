@@ -91,6 +91,7 @@ describe('ElementSelectorEffects', () => {
       editComponent: undefined,
       commonProperties: {},
       isComponentLoading: false,
+      initialPreselection: false,
     },
   };
 
@@ -154,7 +155,10 @@ describe('ElementSelectorEffects', () => {
     noContent: false,
   };
   const testShapes = [{ id: 'testShape', name: 'testShape' }];
-  const testDisciplines = [{ id: 'testDiscipline', name: 'testDiscipline' }, { id: 'testDiscipline2', name: 'testDiscipline2' }];
+  const testDisciplines = [
+    { id: 'testDiscipline', name: 'testDiscipline' },
+    { id: 'testDiscipline2', name: 'testDiscipline2' },
+  ];
   const error = 'Error';
   const warning = 'Warning';
 
@@ -231,7 +235,7 @@ describe('ElementSelectorEffects', () => {
     spyOn((esEffects as any).filtersService, 'getAvailableDisciplines').and.returnValue(of(testDisciplines));
     spyOnProperty(UserConfig, 'IsDisciplineGiven').and.returnValue(true);
     spyOnProperty(UserConfig, 'Discipline').and.returnValue(mockDiscipline);
-  
+
     actions$ = hot('-a', {
       a: actions.initializeFilters({
         commonProperties: null,
@@ -268,7 +272,6 @@ describe('ElementSelectorEffects', () => {
   });
 
   it('loadShapes$', () => {
-
     spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
 
     actions$ = hot('-a', {
@@ -291,7 +294,6 @@ describe('ElementSelectorEffects', () => {
   });
 
   it('loadShapes$- given shape', () => {
-    
     spyOnProperty(UserConfig, 'IsShapeGiven').and.returnValue(true);
     spyOnProperty(UserConfig, 'Shape').and.returnValue(testShapes[0].id);
     spyOn((esEffects as any).filtersService, 'getAvailableShapes').and.returnValue(of(testShapes));
@@ -674,7 +676,7 @@ describe('ElementSelectorEffects', () => {
       const service = TestBed.inject(ContentService);
       const utilService = TestBed.inject(UtilsService);
       spyOn(service, 'getProductById').and.returnValue(of(product));
-      
+
       expect(esEffects.loadEditComponent$).toBeObservable(
         hot('-a', {
           a: actions.loadToBeEditedComponentSuccess({
@@ -768,14 +770,14 @@ describe('ElementSelectorEffects', () => {
       );
     });
 
-    [
-      { listOfElemets: testDisciplines, valueToSearch: 'Piping', result:testDisciplines },
-      { listOfElemets: testDisciplines, valueToSearch: testDisciplines[0].id,result:[testDisciplines[0]]  },
-    ].forEach((args) => {
-      it('getCorrectElements$', () => {
-        const result = (esEffects as any).getCorrectElements(args.listOfElemets, args.valueToSearch);
-  
-        expect(result).toEqual(args.result);
-      });
-    });    
+  [
+    { listOfElemets: testDisciplines, valueToSearch: 'Piping', result: testDisciplines },
+    { listOfElemets: testDisciplines, valueToSearch: testDisciplines[0].id, result: [testDisciplines[0]] },
+  ].forEach((args) => {
+    it('getCorrectElements$', () => {
+      const result = (esEffects as any).getCorrectElements(args.listOfElemets, args.valueToSearch);
+
+      expect(result).toEqual(args.result);
+    });
+  });
 });
