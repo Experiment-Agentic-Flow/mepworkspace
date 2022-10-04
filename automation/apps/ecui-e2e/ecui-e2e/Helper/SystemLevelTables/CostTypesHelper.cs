@@ -10,13 +10,13 @@ using ecui_e2e.Pages.SystemLevelTables;
 
 namespace ecui_e2e.Helper.SystemLevelTables
 {
-  public class CostTypeTableHelper
+  public class CostTypesHelper
   {
     private CostTypeTablePage _costTypeTablePage;
     private SnackbarPage _snackbarPage;
     private RandomGeneratorHelper _randomGeneratorHelper;
 
-    public CostTypeTableHelper(CostTypeTablePage costTypeTablePage, SnackbarPage snackbarPage, RandomGeneratorHelper randomGeneratorHelper)
+    public CostTypesHelper(CostTypeTablePage costTypeTablePage, SnackbarPage snackbarPage, RandomGeneratorHelper randomGeneratorHelper)
     {
       _costTypeTablePage = costTypeTablePage;
       _snackbarPage = snackbarPage;

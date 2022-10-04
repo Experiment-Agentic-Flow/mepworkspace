@@ -24,6 +24,7 @@ export class ProjectsComponent implements OnInit {
   editTooltipText$ = new BehaviorSubject('');
   isNewProject: boolean;
   toolbarItems$: Observable<MEPToolbarItem[]>;
+  toolbarItems: [];
   hasProjects = false;
   selectedProjectId: string;
   isManageProjectPopUpVisible: boolean;
@@ -45,6 +46,10 @@ export class ProjectsComponent implements OnInit {
 
       if(allUserProjects.length < 1) {
         this.projectsGrid.setEmptyGridToolbarItems();
+      }
+      else {
+        this.projectsGrid.toolbarItems = this.toolbarItems;
+        (this.projectsGrid as any).configureGridOptions();
       }
     });
   }
@@ -71,7 +76,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   setProjectToolbarItems() {
-    this.toolbarItems$ = of([
+    this.toolbarItems = <any>[
       {
         ...defaultEditToolbarItem,
         id: 'editToolbarButton',
@@ -99,6 +104,6 @@ export class ProjectsComponent implements OnInit {
           this.projectsGrid.createProject();
         },
       },
-    ]);
+    ];
   }
 }

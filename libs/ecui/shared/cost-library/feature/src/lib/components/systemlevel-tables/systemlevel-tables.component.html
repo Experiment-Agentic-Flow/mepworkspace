@@ -9,7 +9,7 @@
     </div>
     <div class="d-flex align-items-center" style="margin-top:-18px;">
       <span id="new-library-text-button" class="mr-5 new-library-text" style="margin-top:14px;">
-        <bs-dropdown id="system-new-table" height="40px" icon="wizard:chevrondown" [items]="menuItems"
+        <bs-dropdown id="system-new-table" height="40px" icon="wizard:chevrondown" [isSvgIcon]="true" [items]="menuItems"
           text="{{ tl('newTable') }}" toolTipTextForButton="{{ tl('newTable') }}" style="float: right"
           itemTextAlign="left" itemFontSize="14px"></bs-dropdown>
       </span>
@@ -103,8 +103,8 @@
         <div class="row d-flex align-items-center ml-0 mr-0"
           style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; opacity: .5; ">
           <span class="centerVertical" style="padding: 10px; float: right">
-            <icon-button fontIcon="true" id="not-in-scope-grid-icon-button" icon="chevron_right"
-              [shouldShowCircle]="false" style="position: relative">
+            <icon-button id="not-in-scope-grid-icon-button" icon="chevron_right"
+              [isCircular]="false" style="position: relative">
             </icon-button>
           </span>
           <div id="not-in-scope-{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
