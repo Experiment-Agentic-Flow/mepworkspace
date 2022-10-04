@@ -36,11 +36,25 @@
             <div
               class="select-item"
               *ngFor="let drawing of allDrawings$ | async"
-              (click)="onDrawingItemClicked(drawing)"
+              (click)="onRepeatTargetItemClicked(drawing)"
             >
               <div class="theme-checkbox-input">
                 <input type="checkbox" [checked]="selectedDrawings.has(drawing.pngPath)" />
                 <label class="theme-checkbox-label">{{ drawing.name }}</label>
+              </div>
+              <div class="select-sub-item" *ngIf="!hasWorkspaces">
+                <div
+                class="select-item"
+                *ngFor="let workspace of allWorkspaces$ | async"
+                (click)="onRepeatTargetItemClicked(drawing, workspace)"
+                >
+                <div *ngIf="workspace.drawingId === drawing.id">
+                  <div class="theme-checkbox-input">
+                    <input type="checkbox" [checked]="false" />
+                    <label class="theme-checkbox-label">{{ workspace.annotations[0].label }}</label>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
