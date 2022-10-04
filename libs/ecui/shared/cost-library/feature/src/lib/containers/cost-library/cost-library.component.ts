@@ -80,7 +80,6 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { EstimateFieldsLoader } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader";
 import { EstimateFieldInfoTemplates } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldInfoTemplates";
 import { ImportOptions, ImportPopupComponent } from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
-import { Key } from 'ts-key-enum';
 import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
@@ -1477,12 +1476,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   onKeyUpCostLibraryItemsImport(event: KeyboardEvent) {
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         const ops = this.costLibraryItemsImportOptions = this.costLibraryItemsImportPopup.importOptions;
         this.importItems(ops);
         this.costLibraryItemsImportModal.hide();
         break;
-      case Key.Escape:
+      case KeyboardEventKey.Escape:
         this.costLibraryItemsImportModal.hide();
         break;
     }

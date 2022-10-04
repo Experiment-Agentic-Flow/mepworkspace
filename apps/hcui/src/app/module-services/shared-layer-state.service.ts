@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Style } from '@hcworkspace/shared/styles/model';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/layers/feature';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { Observable } from 'rxjs';

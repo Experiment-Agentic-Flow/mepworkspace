@@ -1,4 +1,4 @@
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
@@ -12,7 +12,6 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import ArrowLineTool from './arrow-line';
-
 
 describe('ArrowLineTool', () => {
   let arrowLineTool: ArrowLineTool;
@@ -88,7 +87,6 @@ describe('ArrowLineTool', () => {
     ActiveMode.mode.name = MODES.select;
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.arrow;
     ActiveMode.isPanning = false;
-
   });
 
   describe('isActive', () => {

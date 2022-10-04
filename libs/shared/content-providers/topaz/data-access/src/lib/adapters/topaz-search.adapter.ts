@@ -15,6 +15,7 @@ export class TopazSearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = false;
   keywordSearchSupported = true;
+  resultsFilteringSupported = false;
 
   constructor(private topazSearchService: TopazSearchService) { }
 

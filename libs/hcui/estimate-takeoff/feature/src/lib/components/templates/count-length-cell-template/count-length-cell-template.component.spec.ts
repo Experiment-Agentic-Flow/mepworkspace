@@ -66,7 +66,7 @@ describe('CountLengthCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-    it('should set title with value from getCellText', fakeAsync(() => {
+    it('should set title with value from extensionMethods.lengthAndCountCellLookupData', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const cellLookupData = { cellText: 5, isReadOnly: false };
       fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
@@ -95,7 +95,7 @@ describe('CountLengthCellTemplateComponent', () => {
 
 
 
-    it('should not display the title when getCellText returns null', fakeAsync(() => {
+    it('should not display the title when extensionMethods.lengthAndCountCellLookupData returns null', fakeAsync(() => {
       const fixture = TestBed.createComponent(WrapperComponent);
       const cellLookupData = { cellText: null, isReadOnly: false };
       fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
@@ -197,5 +197,58 @@ describe('CountLengthCellTemplateComponent', () => {
       const annotationIcon = fixture.debugElement.nativeElement.querySelector('#annotationIcon') as HTMLDivElement;
 
       expect(annotationIcon).toBeNull();
+    }));
+
+    it('should display the cellText when showAnnotationIcon is true', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      const dataSourceRow = {};
+      component.dataSource = [dataSourceRow];
+      component.columns = [
+        {
+          dataField: 'count',
+          name: 'count',
+          cellTemplate: 'countLengthTemplate',
+        },
+      ];
+
+      const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
+      fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+        lengthAndCountCellLookupData: () => cellLookupData,
+      };
+
+      fixture.detectChanges();
+      tick(100);
+      fixture.detectChanges();
+
+      const cellText = fixture.debugElement.nativeElement.querySelector('.text-truncate') as HTMLDivElement;
+
+      expect(cellText.innerText).toEqual('3');
+    }));
+
+    it('should display the cellText when showAnnotationIcon is false', fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      const dataSourceRow = {};
+      component.dataSource = [dataSourceRow];
+      component.columns = [
+        {
+          dataField: 'count',
+          name: 'count',
+          cellTemplate: 'countLengthTemplate',
+        },
+      ];
+
+      const cellLookupData = { cellText: 12, isReadOnly: true, showAnnotationIcon: false };
+      fixture.componentInstance.extensionMethods = <TakeoffAuditTrailGridExtensionMethods>{
+        lengthAndCountCellLookupData: () => cellLookupData,
+      };
+
+      fixture.detectChanges();
+      tick(100);
+      fixture.detectChanges();
+
+      const cellText = fixture.debugElement.nativeElement.querySelector('#unlinkedCellText') as HTMLElement;
+      expect(cellText.innerText).toEqual('12');
     }));
 });

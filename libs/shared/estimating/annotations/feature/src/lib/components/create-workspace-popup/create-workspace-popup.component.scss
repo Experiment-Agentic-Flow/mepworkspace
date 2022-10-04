@@ -1,0 +1,35 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#createWorkspaceForm {
+  min-width: 264px;
+
+  .dialog-buttons {
+    margin-top: $spacing-03;
+    gap: $spacing-02;
+  }
+
+  .item-required-mark {
+    color: $col_red;
+  }
+
+  .checkbox-container {
+    display: flex;
+    gap: $spacing-02;
+
+    input {
+      width: 16px;
+      height: 16px;
+    }
+
+    span {
+      font-size: 12px;
+      font-weight: 400;
+      color: $col_trimble_gray;
+      user-select: none;
+    }
+  }
+}
+
+::ng-deep .createWorkspaceSelect.ng-dropdown-panel {
+  z-index: 10100; /* in front of .dx-overlay-wrapper */
+}
