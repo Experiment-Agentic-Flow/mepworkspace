@@ -8,10 +8,10 @@
         <div class="centerVertical">
             <span *ngIf="charIcon" class="char-icon mr-2" id="{{id}}CharIcon">{{charIcon}}</span>
             <span *ngIf="text" class="flex-grow-1" id="{{id}}Text">{{text}}</span>
-            <span *ngIf="!fontIcon" id="{{id}}Svg">
+            <span *ngIf="isSvgIcon" id="{{id}}SvgIcon">
                 <mat-icon [svgIcon]="icon" [ngClass]="iconClass"></mat-icon>
             </span>
-            <span *ngIf="fontIcon" id="{{id}}Icon" [ngClass]="iconClass" class="centerVertical" style="font-size: 24px;">
+            <span *ngIf="!isSvgIcon" id="{{id}}FontIcon" [ngClass]="iconClass" class="centerVertical" style="font-size: 24px;">
                 <i [ngClass]="'ticons ticons-' + icon"></i>
             </span>
         </div>

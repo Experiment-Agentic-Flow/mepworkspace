@@ -1,5 +1,6 @@
 import {
   CreateOrdersRequest,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
   OrderViewModel
@@ -378,7 +379,7 @@ describe('Orders Reducer', () => {
 
     it('should not change the status of the order if the previous status was not "draft"', () => {
       const action = OrdersActions.sendOrderSuccess();
-
+    
       const result = reducer(
         {
           order: {
@@ -390,6 +391,17 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.order.status).toEqual(OrderStatusEnum.Ordered);
+    });
+  });
+  
+  describe('Send Order', () => {
+    it('should set the order in state', () => {
+      const mockEmailRequest = { subject: 'subject', htmlContent: 'htmlContent'} as OrderEmailRequestModel;
+      const action = OrdersActions.sendOrder({ order: mockOrder1 , emailRequest: mockEmailRequest });
+
+      const result = reducer(initialState, action);
+
+      expect(result.order).toEqual(mockOrder1);
     });
   });
 

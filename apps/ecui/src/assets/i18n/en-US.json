@@ -269,6 +269,7 @@
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
+    "duplicateSuccess": "Cost Type successfully duplicated",
     "reorderError": "An error occured while changing the order of cost types.",
     "costTypeNamePlaceHolder": "Enter a cost type name",
     "costCategoryPlaceHolder": "Choose",
@@ -1533,11 +1534,11 @@
       "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
-      "spreadsheetFind.Find": "Find",
-      "spreadsheetFind.FindPrevious": "Find Previous",
-      "spreadsheetFind.FindNext": "Find Next",
-      "spreadsheetFind.FindMatchCase": "Match Case",
-      "spreadsheetFind.FindMatchWholeWord": "Match Whole Word"
+      "find.Find": "Find",
+      "find.FindPrevious": "Find Previous",
+      "find.FindNext": "Find Next",
+      "find.FindMatchCase": "Match Case",
+      "find.FindMatchWholeWord": "Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
@@ -1545,7 +1546,7 @@
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
     },
     "placeholders": {
-      "spreadsheetFind.FindTextInput": "Find"
+      "find.FindTextInput": "Find"
     }
   },
 

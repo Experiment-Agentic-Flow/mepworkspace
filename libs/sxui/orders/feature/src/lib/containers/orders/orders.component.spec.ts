@@ -150,6 +150,7 @@ describe('OrdersComponent', () => {
       const returnToBOM = component.ordersToolbarItems[0];
 
       expect(returnToBOM.location).toEqual('before');
+      expect(component.displayBreadcrumb).toEqual(true);
     });
 
     it('should navigate to BOM when clicked', () => {
@@ -166,6 +167,40 @@ describe('OrdersComponent', () => {
 
       // Assert
       expect(router.navigate).toHaveBeenCalledWith(['/bom']);
+    });
+  });
+
+  describe('Return to Orders', () => {
+    it('should be first item in the toolbar', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras> {
+          finalUrl: '/orders/myorders'
+        }
+      });
+
+      initComponent();
+
+      const returnToOrders = component.ordersToolbarItems[0];
+
+      expect(returnToOrders.location).toEqual('before');
+      expect(component.displayBreadcrumb).toEqual(false);
+    });
+
+    it('should navigate to MyOrders page when clicked', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras> {
+          finalUrl: '/orders/myorders'
+        }
+      });
+
+      spyOn(router, 'navigate');
+      initComponent();
+
+      component.performReturnToOrders();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/orders/myorders']);
     });
   });
 
@@ -1160,8 +1195,11 @@ describe('OrdersComponent', () => {
                 path: '/orders',
               },
             ],
-          },
+          }
         },
+        previousNavigation: <NavigationExtras> {
+          finalUrl: 'finalUrl-test'
+        }
       });
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'setOrdersBreadcrumbs');

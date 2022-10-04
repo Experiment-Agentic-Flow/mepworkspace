@@ -20,9 +20,9 @@ namespace ecui_e2e.Steps.SystemLevelTables
     private SpinnerContainerPage _spinnerContainerPage;
     private SnackbarPage _snackbarPage;
     private RandomGeneratorHelper _randomGeneratorHelper;
-    private CostTypeTableHelper _costTypeTableHelper;
+    private CostTypesHelper _costTypeTableHelper;
 
-    public CostTypeTableStepDefinitions(CostTypeTablePage costTypeTablePage, ActionsHelper actionsHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, SpinnerContainerPage spinnerContainerPage, SnackbarPage snackbarPage, RandomGeneratorHelper randomGeneratorHelper, CostTypeTableHelper costTypeTableHelper)
+    public CostTypeTableStepDefinitions(CostTypeTablePage costTypeTablePage, ActionsHelper actionsHelper, ScenarioContext scenarioContext, WebDriverManager webDriverManager, SpinnerContainerPage spinnerContainerPage, SnackbarPage snackbarPage, RandomGeneratorHelper randomGeneratorHelper, CostTypesHelper costTypeTableHelper)
     {
       _costTypeTablePage = costTypeTablePage;
       _actionsHelper = actionsHelper;
@@ -45,7 +45,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
       }
     }
 
-    [Given(@"the cost library admin clicked the \+Add button on the cost type table")]
+    [Given(@"the cost library admin clicked the Add button on the cost type table")]
     public void GivenTheCostLibraryAdminClickedTheAddButtonOnTheCostTypeTable()
     {
       _costTypeTablePage.ClickAddButton();
