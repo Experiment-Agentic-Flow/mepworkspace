@@ -241,7 +241,7 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     labor: item.trimbleLabor ?? 0,
     priceLaborUnit: Number(item.pricePerUnit) || 1,
     measureType: item.measureType as MeasureType,
-    hasMateria3DImage : item.modelSources.find(cont => cont === "materia") != undefined
+    hasMateria3DImage : item.modelSources.find(cont => cont === "materia") !== undefined
   };
 
   return topazItem;
