@@ -129,14 +129,14 @@ export class ContentService implements IContentService {
    * @param fittings:string
    * @returns manufacturers
    */
-  getManufacturersAndProductLines(discipline: string, fitting: string, isEditMode = false): Observable<Manufacturer[]> {
+  getManufacturersAndProductLines(discipline: string, fitting: string, isBatchChanges  = false): Observable<Manufacturer[]> {
     const disciplineFilter: ViewBodyFilter = {
       property: PropertyConstants.TradeDisciplines,
       values: [discipline],
     };
     const fittingsFilter: ViewBodyFilter = {
       property:
-        fitting.toLocaleLowerCase() === 'saddle' || isEditMode
+        fitting.toLocaleLowerCase() === 'saddle' || isBatchChanges
           ? PropertyConstants.ProductType
           : PropertyConstants.ProductClass,
       values: [fitting],

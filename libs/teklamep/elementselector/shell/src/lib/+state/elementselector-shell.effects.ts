@@ -257,9 +257,8 @@ export class ElementSelectorEffects {
     this.actions$.pipe(
       ofType(actions.loadFittingsSuccess, actions.changeFitting),
       withLatestFrom(this.filtersStore.select(fromESShellReducer.getFittings)),
-      map(([_, store]) => {
-
-        let mapKey = [...store.fittingsMap.keys()].find((key=> store.fitting.includes(key)))
+      map(([action, store]) => {
+        let mapKey = [...store.fittingsMap.keys()].find((key=> action.newFitting.includes(key)))
         return actions.loadSelectablePropertiesHeaderSuccess({ 
           selectablePropertiesHeader: store.fittingsMap.get(mapKey),
         });
