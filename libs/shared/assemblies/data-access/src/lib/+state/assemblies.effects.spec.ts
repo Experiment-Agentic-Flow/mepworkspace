@@ -265,8 +265,8 @@ describe('AssembliesEffects', () => {
       const subject = TestBed.inject(AssembliesEffects);
       const deleteResponse = of(true);
 
-      const response = cold('a', { a: deleteResponse });
-      const serviceSpy = spyOn(serviceStub, 'deleteAssembliesFolder').and.returnValue(response);
+      const folderServiceResponse = cold('a', { a: deleteResponse });
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembliesFolder').and.returnValue(folderServiceResponse);
       actions$ = hot('-a', {
         a: AssembliesActions.deleteFolder({ folderId: '456' }),
       });
@@ -286,8 +286,8 @@ describe('AssembliesEffects', () => {
         statusText: 'Not Found',
       });
 
-      const response = cold('#', null, errorResponse);
-      const serviceSpy = spyOn(serviceStub, 'deleteAssembliesFolder').and.returnValue(response);
+      const folderServiceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembliesFolder').and.returnValue(folderServiceResponse);
       actions$ = hot('-a', {
         a: AssembliesActions.deleteFolder({ folderId: '456' }),
       });
@@ -346,8 +346,8 @@ describe('AssembliesEffects', () => {
     it('should dispatch an action to getAssemblySuccess after load assembly items', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
-      const folderServiceResponse = cold('a', { a: 'name' });
-      const serviceSpy = spyOn(serviceStub, 'getAssembly').and.returnValue(folderServiceResponse);
+      const response = cold('a', { a: 'name' });
+      const serviceSpy = spyOn(serviceStub, 'getAssembly').and.returnValue(response);
       actions$ = hot('-a', {
         a: AssembliesActions.getAssembly({ name: 'name' }),
       });
@@ -365,8 +365,8 @@ describe('AssembliesEffects', () => {
         statusText: 'Not Found',
       });
 
-      const folderServiceResponse = cold('#', null, errorResponse);
-      const serviceSpy = spyOn(serviceStub, 'getAssembly').and.returnValue(folderServiceResponse);
+      const response = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'getAssembly').and.returnValue(response);
       actions$ = hot('-a', {
         a: AssembliesActions.getAssembly({ name: 'name' }),
       });
@@ -623,20 +623,14 @@ describe('AssembliesEffects', () => {
     it('should dispatch an action to addAssemblyItemIn3DFailure on error from server', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
 
-      const response = cold('#', null, errorResponse);
-      const serviceSpy = spyOn(serviceStub, 'updateItem').and.returnValue(response);
+      const serviceSpy = spyOn(serviceStub, 'updateItem').and.returnValue(cold('#', {}, 'error'));
       actions$ = hot('-a', {
         a: AssembliesActions.updateAssemblyItemIn3D({ id: '1', measureType: 'Count', quantity: 10 }),
       });
 
       expect(subject.updateAssemblyItemIn3D$).toBeObservable(
-        hot('-a', { a: AssembliesActions.updateAssemblyItem3DFailure({ error: errorResponse }) })
+        hot('-a', { a: AssembliesActions.updateAssemblyItem3DFailure({ error: 'error' }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
