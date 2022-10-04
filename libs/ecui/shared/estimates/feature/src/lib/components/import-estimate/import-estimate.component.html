@@ -7,7 +7,7 @@
         <input-label [label]="tl('projectLabel')" inputId="label1" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
         <bs-combo-box [id]="'combo1'" #combo1
             [placeholder]="tl(data.isImport? 'projectPlaceholder' : 'projectMovePlaceholder')" height="37px" width="100%" menuWidth="100%"
-            [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
+            fontSize="14px" icon="arrow_drop_down" iconSize="24px"
             [items]="projectItems" [showNoDataFound]="true" [noDataFoundMessage]="tl('noProjects')" (onItem)="projectChanged($event)">
         </bs-combo-box>
     </div>
@@ -16,7 +16,7 @@
         <input-label [label]="tl('estimateLabel')" inputId="label2" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
         <bs-combo-box [id]="'combo2'" #combo2 [disabled]="!data.sourceProjectId"
             [placeholder]="tl('estimatePlaceholder')" height="37px" width="100%" menuWidth="100%"
-            [fontSize]="'14px'" fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
+            fontSize="14px" icon="arrow_drop_down" iconSize="24px"
             [items]="estimateItems" (onItem)="estimateChanged($event)">
         </bs-combo-box>
     </div>

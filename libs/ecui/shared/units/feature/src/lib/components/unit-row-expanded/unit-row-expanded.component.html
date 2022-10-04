@@ -16,11 +16,12 @@
           <div id="conversion-units-table" class="data-entryentry">{{tl('conversionUnitLabel')}}</div>
           <div class="row">
             <div id="default-conversion-unit" class="col col-3" style="height: 37px;">
-              <bs-combo-box #comboBoxDefault [id]="'default-conversion-unit' + unitRow?.unit?.id" [fontSize]="'14px'"
-                fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
+              <bs-combo-box #comboBoxDefault [id]="'default-conversion-unit' + unitRow?.unit?.id" fontSize="14px"
+                icon="arrow_drop_down" iconSize="24px" height="37px" width="100%" menuWidth="100%"
                 [itemsSource]="defaultConversionUnits"
                 [selectedValue]="defaultConversionUnits?.length > 0 ? unitRow?.defaultConversionUnitCode : undefined"
-                [textPath]="'code'" [keyPath]="'code'" (onItem)="onSetConversionUnit($event)" [icon]="'arrow_drop_down'"
+                textPath="code" keyPath="code" 
+                (onItem)="onSetConversionUnit($event)" [icon]="'arrow_drop_down'"
                 [disabled]="isDisabled || unitRow?.unitSystemId === noneUnitSystemId">
               </bs-combo-box>
             </div>
@@ -87,10 +88,11 @@
           <div id="convert-to-text" class="data-entryentry">{{tl('convertTo')}}</div>
           <div class="row">
             <div id="convert-to-dropdown" class="col" style="height: 37px;padding-right: 24px;">
-              <bs-combo-box #comboBoxTargetUnits [id]="'convert-to' + unitRow?.unit?.id" [fontSize]="'14px'" fontIcon="true"
-                [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
+              <bs-combo-box #comboBoxTargetUnits [id]="'convert-to' + unitRow?.unit?.id" fontSize="14px" 
+                icon="arrow_drop_down" iconSize="24px" height="37px" width="100%" menuWidth="100%"
                 [itemsSource]="targetUnits" [selectedValue]="targetUnits?.length > 0 ? unitRow?.targetUnitID : undefined"
-                [textPath]="'code'" [keyPath]="'id'" (onItem)="onSetTargetUnit($event)" [icon]="'arrow_drop_down'"
+                textPath="code" keyPath="id" 
+                (onItem)="onSetTargetUnit($event)" [icon]="'arrow_drop_down'"
                 [disabled]="isDisabled || unitRow?.unit?.isBaseUnit">
               </bs-combo-box>
             </div>
