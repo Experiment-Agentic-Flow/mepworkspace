@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Observable } from 'rxjs';
@@ -126,5 +126,17 @@ export class AnnotationsService {
       `${this.annotationsConfig.annotationsURI}/annotations/updatedescriptionsbytakeoffids`,
       body
     );
+  }
+
+  getAnnotationsByEstimateIdAndGroupTypes(estimateId: string, groupTypes: string[]) {
+    let params = new HttpParams();
+
+    groupTypes.forEach((groupType: string) => {
+      params = params.append('GroupTypes', groupType);
+    });
+
+    return this.httpClient.get(`${this.annotationsConfig.annotationsURI}/annotations/group-type/${estimateId}`, {
+      params,
+    });
   }
 }

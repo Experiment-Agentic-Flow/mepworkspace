@@ -8,6 +8,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class SharedAutocountFeatureStateService extends StateService {
+  selectedEstimateId$: Observable<string>;
   activeDrawing$: Observable<Drawing>;
   allDrawings$: Observable<Drawing[]>;
 
@@ -16,5 +17,9 @@ export class SharedAutocountFeatureStateService extends StateService {
 
     this.activeDrawing$ = drawingsFacade.selectedDrawing$;
     this.allDrawings$ = drawingsFacade.allDrawings$;
+  }
+
+  getWorkspacesByEstimateIdAndGroupTypes(estimateId: string) {
+    throw new Error('Method not implemented.');
   }
 }

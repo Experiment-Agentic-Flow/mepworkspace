@@ -3,9 +3,10 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { combineLatest, Observable } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { StateService } from '../../application-services/state.service';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-autocount-repeat-search',
@@ -18,9 +19,13 @@ export class AutocountRepeatSearchComponent {
 
   searchResults$: Observable<SearchResult[]>;
   allDrawings$: Observable<Drawing[]>;
+  allWorkspaces$: Observable<any>;
 
   selectedSearches: Set<string>;
-  selectedDrawings: Set<string>;
+  repeatData: { pngPath: string; workspace: Annotation }[];
+
+  hasWorkspaces: boolean = false;
+  estimateId: string;
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -38,8 +43,15 @@ export class AutocountRepeatSearchComponent {
       )
     );
 
+    this.stateService.selectedEstimateId$.subscribe((estimateId) => {
+      if (estimateId) {
+        const workspaces = [];
+        this.allWorkspaces$ = this.stateService.getWorkspacesByEstimateIdAndGroupTypes(estimateId, workspaces).pipe(take(1));
+      }
+    });
+
     this.selectedSearches = new Set([]);
-    this.selectedDrawings = new Set([]);
+    this.repeatData = [];
   }
 
   onCancel() {
@@ -47,9 +59,10 @@ export class AutocountRepeatSearchComponent {
   }
 
   onSearch() {
-    const targets: { fileUrl: string }[] = Array.from(this.selectedDrawings).map((url) => {
+    const targets: { fileUrl: string; workspace: Annotation }[] = this.repeatData.map((repeatData) => {
       return {
-        fileUrl: url,
+        fileUrl: repeatData.pngPath,
+        workspace: repeatData.workspace,
       };
     });
     this.autocountFacade.repeatSearches([...this.selectedSearches.values()], targets);
@@ -59,9 +72,7 @@ export class AutocountRepeatSearchComponent {
 
   private reset() {
     this.selectedSearches.clear();
-    this.selectedDrawings.clear();
-
-    this.close.emit();
+    this.repeatData.clear();
   }
 
   getSearchTitle(searchResult: SearchResult) {
@@ -76,11 +87,19 @@ export class AutocountRepeatSearchComponent {
     }
   }
 
-  onDrawingItemClicked(drawing: Drawing) {
-    if (this.selectedDrawings.has(drawing.pngPath)) {
-      this.selectedDrawings.delete(drawing.pngPath);
-    } else {
-      this.selectedDrawings.add(drawing.pngPath);
-    }
+  onRepeatTargetItemClicked(drawing: Drawing, workspace: Annotation) {
+    // if (this.repeatData.has({ pngPath: drawing.pngPath, workspace })) {
+    //   this.repeatData.delete({ pngPath: drawing.pngPath, workspace });
+    // } else {
+    //   this.repeatData.add({ pngPath: drawing.pngPath, workspace });
+    // }
+
+    this.repeatData.find((data) => {
+      if (data.pngPath === drawing.pngPath && data.workspace.id === workspace.id) {
+        this.repeatData.remove(data);
+      }
+    });
+
+    this.repeatData.push({ pngPath: drawing.pngPath, workspace });
   }
 }

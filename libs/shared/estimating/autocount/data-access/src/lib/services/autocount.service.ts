@@ -73,7 +73,7 @@ export class AutocountService {
 
   repeatSearches(
     repeatSearchSources: RepeatSearchSource[],
-    targets: Array<{ fileUrl: string }>,
+    targets: Array<{ fileUrl: string, workspaceName: string[] }>,
     options?: RepeatSearchOptions
   ) {
     const requestData = {
