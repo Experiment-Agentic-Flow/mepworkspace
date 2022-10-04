@@ -38,6 +38,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   selectedOrderLines: OrderLineViewModel[];
   syncDateTime: Date;
+  isOrderSync = false;
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -98,6 +99,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   isOrderSynchronized(): void {
     if(this.order?.hasSynced === true) {
+      this.isOrderSync = true;
       this.syncDateTime =  this.order.syncDateTime;
     } else {
       this.syncDateTime = undefined;
@@ -123,11 +125,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   private onRowUpdating = (event) => {
-    this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.quantity);
-    this.orderLineChanged.emit(event.oldData.id);
-    this.ordersFacade.isRecalculateOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error(this.translocoService.translateObject('ordersGrid.saveOrderQuantityUpdateFailed'));
-    });
+    if (event.newData.quantity != undefined) {
+      this.ordersFacade.orderLineQuantityUpdated(event.oldData.id, event.newData.quantity);
+      this.orderLineChanged.emit(event.oldData.id);
+      this.ordersFacade.isRecalculateOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.toastService.error(this.translocoService.translateObject('ordersGrid.saveOrderQuantityUpdateFailed'));
+      });
+    }
   };
 
   private onEditCanceled = (event) => {
@@ -199,20 +203,22 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       '400px'
     );
 
-    result.afterClosed$.subscribe(() => {
-      this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
+    result.afterClosed$
+      .pipe(filter((isConfirmed) => !!isConfirmed), take(1))
+      .subscribe(() => {
+        this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
 
-      this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.syncDateTime = this.order.syncDateTime;
+        this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+          this.syncDateTime = this.order.syncDateTime;
+        });
+
+        this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+        const orderNumber = this.order.purchaseOrderNo;
+
+        this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber }));
       });
-
-    this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      const orderNumber = this.order.purchaseOrderNo;
-
-      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber }));
     });
-  });
-}
+  }
 
   private setVisibilityOfSyncButton() {
     this.isSendToERPEnabled$ = combineLatest([this.stateService.isSendToERPEnabled$,

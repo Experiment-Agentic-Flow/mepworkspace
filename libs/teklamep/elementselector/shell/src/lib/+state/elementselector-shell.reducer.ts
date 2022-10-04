@@ -50,6 +50,7 @@ export interface EditComponentState {
   editComponent: any;
   commonProperties: any;
   isComponentLoading: boolean;
+  initialPreselection: boolean;
 }
 
 /**
@@ -108,6 +109,7 @@ export const initialEditComponentState: EditComponentState = {
   editComponent: undefined,
   commonProperties: undefined,
   isComponentLoading: true,
+  initialPreselection: false,
 };
 
 /**
@@ -262,6 +264,11 @@ export const getCommonProperties = createSelector(
   (state: EditComponentState) => state.commonProperties
 );
 
+export const getInitialPreselectionState = createSelector(
+  getEditComponentState,
+  (state: EditComponentState) => state.initialPreselection
+);
+
 // SELECTED ITEM SECTION
 export const getSelectedItemState = createFeatureSelector<SelectedItemState>('selectedItem');
 
@@ -414,6 +421,7 @@ const editComponentReducer = createReducer(
       ...state,
       isComponentLoading: false,
       editComponent,
+      initialPreselection: true,
     })
   ),
   on(
@@ -421,6 +429,7 @@ const editComponentReducer = createReducer(
     (state, { commonProperties }): EditComponentState => ({
       ...state,
       commonProperties: Object.assign({}, commonProperties),
+      initialPreselection: true,
     })
   ),
   on(
@@ -429,6 +438,14 @@ const editComponentReducer = createReducer(
       ...state,
       isComponentLoading: false,
       editComponent: null,
+      initialPreselection: false,
+    })
+  ),
+  on(
+    ESActions.changePropertiesTableInitialPreselectionState,
+    (state, { preselectionState }): EditComponentState => ({
+      ...state,
+      initialPreselection: preselectionState,
     })
   )
 );

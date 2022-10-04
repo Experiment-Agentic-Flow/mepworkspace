@@ -19,8 +19,8 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() showPointText = false;
-  @Input() showAddersElevation = false;
   @Input() isIsometric = false;
+  @Input() showAddersElevation = false;
   @Input() selectedEstimateItem: EstimateItem;
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
 

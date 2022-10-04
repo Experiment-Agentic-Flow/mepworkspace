@@ -39,8 +39,8 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         MockComponent(AnnotationPointTextComponent),
         MockComponent(AnnotationLayerComponent),
         MockComponent(AnnotationDetailsComponent),
-        MockComponent(AnnotationAdderElevationComponent),
         MockComponent(AnnotationStyleInputsComponent),
+        MockComponent(AnnotationAdderElevationComponent),
         MockComponent(TakeoffCalculatorComponent),
       ],
       providers: [
