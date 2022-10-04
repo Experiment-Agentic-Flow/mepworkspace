@@ -149,7 +149,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
         this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
       }
     }
-    this.alert.emailSharing = null;
+
     if(this.alert.emailSharing !== null){
       this.alert.emailSharing.forEach((a) => {
         this.emails.push(a.email);
