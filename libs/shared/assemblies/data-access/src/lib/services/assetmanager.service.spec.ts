@@ -259,7 +259,7 @@ describe('AssetManagerService', () => {
     it('should call updateItemCount when measure type is Count', () => {
       const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
       const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount').and.returnValue(Promise.resolve());
+      const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount');
       const spyUpdateItemLength = spyOn(assetManagerConfig, 'updateItemLength');
 
       assembliesService.updateItem('1', 'Count', 10);
@@ -271,7 +271,7 @@ describe('AssetManagerService', () => {
     it('should call spyUpdateItemLength when measure type is Length', () => {
       const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
       const assetManagerConfig = TestBed.inject(AssetManagerConfig);
-      const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount').and.returnValue(Promise.resolve());
+      const spyUpdateItemCount = spyOn(assetManagerConfig, 'updateItemCount');
       const spyUpdateItemLength = spyOn(assetManagerConfig, 'updateItemLength');
 
       assembliesService.updateItem('1', 'Length', 10);
