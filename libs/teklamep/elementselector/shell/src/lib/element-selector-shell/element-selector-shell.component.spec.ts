@@ -150,6 +150,7 @@ describe('ElementSelectorShellComponent', () => {
       editComponent: undefined,
       commonProperties: {},
       isComponentLoading: false,
+      initialPreselection: false,
     },
     selectedItem: {
       manufacturerName: 'test_manufacturerName',
@@ -390,8 +391,9 @@ describe('ElementSelectorShellComponent', () => {
 
   using
     .cases(
-      ["",null, {}, [], { type: 'someType' }, false],
-      ["generic unspecified",
+      ['', null, {}, [], { type: 'someType' }, false],
+      [
+        'generic unspecified',
         '46365c0c-9c48-49c4-a3d2-6db6165399a9',
         { someOtherProperty: 'someOtherValue' },
         [{ type: 'someType' }],
@@ -401,7 +403,8 @@ describe('ElementSelectorShellComponent', () => {
     )
     .it(
       'setTrimbleId',
-      (selectedPLs,
+      (
+        selectedPLs,
         returnedTrimbleId,
         getUnspecifiedConnectionTypesReturnValue,
         getUnspecifiedCategoryDataReturnValue,
@@ -453,18 +456,12 @@ describe('ElementSelectorShellComponent', () => {
         expect((component as any).utilsService.getUnspecifiedPlsCategoryData).toHaveBeenCalledTimes(1);
         // eslint-disable-next-line
         expect(component.parsedValue).toEqual(
-          selectedPLs?.includes('unspecified')
-            ? JSON.stringify({
-                componentData: {
-                  ...getUnspecifiedConnectionTypesReturnValue,
-                  ...expectedTypeReturnValue,
-                  someProperty: 'value',
-                },
-                trimble_id: returnedTrimbleId,
-              })
-            : JSON.stringify({
-                trimble_id: returnedTrimbleId,
-              })
+          JSON.stringify({
+            trimble_id: returnedTrimbleId,
+            ...getUnspecifiedConnectionTypesReturnValue,
+            ...expectedTypeReturnValue,
+            someProperty: 'value',
+          })
         );
       }
     );

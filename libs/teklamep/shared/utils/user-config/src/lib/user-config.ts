@@ -54,6 +54,18 @@ export class UserConfig {
     'diameter2',
     'diameter3Description',
     'diameter3',
+    'width1',
+    'width1Description',
+    'height1',
+    'height1Description',
+    'width2',
+    'width2Description',
+    'height2',
+    'height2Description',
+    'width3',
+    'width3Description',
+    'height3',
+    'height3Description',
   ];
 
   public static showBendablePipes = 'ShowBendablePipes';
@@ -266,6 +278,8 @@ export class UserConfig {
           this.commonProperties[key] = 'elbow';
         } else if (property.includes('reducer')) {
           this.commonProperties[key] = 'reducer';
+        } else if (property.includes('duct')) {
+          this.commonProperties[key] = 'duct';
         }
       }
     }
