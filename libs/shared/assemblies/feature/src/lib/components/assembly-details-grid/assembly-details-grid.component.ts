@@ -56,7 +56,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             price: item.price,
             labor: item.labor,
             priceLaborUnit: item.priceLaborUnit,
-            measureType: item.measureType
+            measureType: item.measureType,
           };
         });
         this.gridOptions.dataSource = this.assemblyItemViews;
@@ -110,6 +110,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
         },
       },
     ];
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
   }
 
   private toolTipDeleteButtonDisabled(): string {
@@ -147,4 +148,13 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   onSelectionChanged(e) {
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
+
+  onRowUpdated = (event) => {
+    const updateAssemblyItem = event.data as AssemblyItemView;
+    this.assembliesFacade.updateAssemblyItemIn3D(
+      updateAssemblyItem.id,
+      updateAssemblyItem.measureType,
+      updateAssemblyItem.quantity
+    );
+  };
 }
