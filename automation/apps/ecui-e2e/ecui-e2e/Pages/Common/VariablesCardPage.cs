@@ -14,10 +14,13 @@ namespace ecui_e2e.Pages.Common
   {
     private UnitsComboBoxPage _unitsComboBoxPage;
     private RandomGeneratorHelper _randomGeneratorHelper;
-    public VariablesCardPage(WebDriverManager webDriverManager, UnitsComboBoxPage unitsComboBoxPage, RandomGeneratorHelper randomGeneratorHelper) : base(webDriverManager)
+    private Formula _formula;
+    public VariablesCardPage(WebDriverManager webDriverManager, UnitsComboBoxPage unitsComboBoxPage, RandomGeneratorHelper randomGeneratorHelper, Formula formula) : base(webDriverManager)
     {
+
       _unitsComboBoxPage = unitsComboBoxPage;
       _randomGeneratorHelper = randomGeneratorHelper;
+      _formula = formula;
     }
 
     private By _byVariableNameTextInput = By.CssSelector("input[id='variableName']");
@@ -30,7 +33,6 @@ namespace ecui_e2e.Pages.Common
     private By _byMoreDelete = By.Id("table-more-menuformulaVariables-dropdown-item-0");
     private By _byConfirmDeleteVariableModalHeader = By.Id("title-formulaVariableDeleteConfirmModal");
     private By _byVariableNameList = By.XPath("//tr/td[3]/div[@class='useEllipses']");
-    private string variableName;
 
     private IWebElement _addVariableButton => WebDriver.FindElement(By.Id("add-buttonButton"));
     private IReadOnlyCollection<IWebElement> _variableRows => WebDriver.FindElements(_byVariableRows);
@@ -62,12 +64,14 @@ namespace ecui_e2e.Pages.Common
     {
       ActionsHelper.ClearAndSendKeys(_initialTextInputField, value.ToString());
     }
+
     public void EditMaximumValue(double value)
     {
       ActionsHelper.ClearAndSendKeys(_maximumTextInputField, value.ToString());
     }
     public void AddANote(string name)
     {
+      _formula.Note = name;
       ActionsHelper.SendKeys(_noteTextInputField, name);
     }
     public void AddAnVariable(string variableName, string unit, double minimum, double initial, double maximum)
