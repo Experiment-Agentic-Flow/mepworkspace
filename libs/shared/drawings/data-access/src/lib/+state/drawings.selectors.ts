@@ -13,6 +13,7 @@ const getActiveSort = createSelector(getDrawingsState, (state) => state.activeSo
 
 const getAllDrawings = createSelector(getDrawingsState, getActiveSort, (state: DrawingsState, activeSort) => {
   const sortedList = [...state.drawingsList].sort((a, b) => {
+    
     if (a[activeSort.sortBy] === b[activeSort.sortBy]) {
       return activeSort.sortOrder === 'asc'
         ? a.name.localeCompare(b.name, undefined, {
