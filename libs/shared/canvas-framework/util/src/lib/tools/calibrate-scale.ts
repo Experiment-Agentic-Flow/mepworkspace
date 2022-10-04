@@ -12,7 +12,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 
 /** Scale calibration Tool
  *  captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature

@@ -1,5 +1,5 @@
 import Config from '../config/config';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import Calculate from './calculate';
@@ -133,7 +133,7 @@ describe('PatternUtils', () => {
         ...rectangle,
         strokeWidth: 2,
         height: rectangle.height + 2,
-        width: rectangle.width + 2
+        width: rectangle.width + 2,
       });
       expect(buildRectangleOptions.angle).toBe(360);
       expect(getCanvasSpy).toHaveBeenCalled();

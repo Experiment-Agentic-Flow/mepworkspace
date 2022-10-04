@@ -98,10 +98,10 @@ describe(TextInputComponent.name, () => {
     comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
 
     comp.title = 'title';
-    comp.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+    comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
 
     comp.escapeKeyReverts = true;
-    comp.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
+    comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
 
     comp.onKeyUp(({ key: KeyboardEventKey.Shift } || { key: KeyboardEventKey.Control } || {
         key: KeyboardEventKey.Alt
@@ -483,7 +483,7 @@ describe(TextInputComponent.name, () => {
     // };
 
     number.value = 'test';
-    number.validateKey();
+    number.validateBlur();
     textInputError.errorMessagesComponent = new ErrorMessagesComponent(null);
     spyOn(translation, 'translate').and.returnValue('test');
 

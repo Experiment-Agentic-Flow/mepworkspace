@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';

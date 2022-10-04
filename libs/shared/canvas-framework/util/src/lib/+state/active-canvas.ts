@@ -1,4 +1,4 @@
-import { CalibrationKnownLength, ManualAlignStep } from '@hcworkspace/shared/annotations/model';
+import { CalibrationKnownLength, ManualAlignStep } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import Calculate from '../core/calculate';

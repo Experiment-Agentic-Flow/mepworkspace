@@ -17,6 +17,7 @@ export class FavoritesSearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = true;
   keywordSearchSupported = false;
+  resultsFilteringSupported = false;
 
   constructor(
     private favoritesSearchService: FavoritesSearchService,

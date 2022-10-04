@@ -19,7 +19,7 @@ import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
-import { Navigation, NavigationExtras, Router } from '@angular/router';
+import { ActivatedRoute, Navigation, NavigationExtras, Router } from '@angular/router';
 import { StateService } from '../../application-services/state.service';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
@@ -34,25 +34,26 @@ describe('OrdersComponent', () => {
       selectedBom$: of(<any>{}),
     });
 
-    const ordersFacadeStub = MockService(OrdersFacade, {
-      activeOrderLines$: EMPTY,
-      order$: EMPTY,
-      orders$: EMPTY,
-      orderLines$: EMPTY,
-      isLoadOrder$: EMPTY,
-      orderIds$: EMPTY,
-      ordersBreadcrumbs$: EMPTY,
-      orderSelected: () => {},
-      deleteOrder: () => {},
-      saveOrder: () => {},
-      sendOrder: () => {},
-      isDeleteOrderSuccess$: EMPTY,
-      isDeleteOrderFailure$: EMPTY,
-      isSaveOrderSuccess$: EMPTY,
-      isSaveOrderFailure$: EMPTY,
-      isSendOrderSuccess$: EMPTY,
-      isSendOrderFailure$: EMPTY,
-    });
+      const ordersFacadeStub = MockService(OrdersFacade, {
+        activeOrderLines$: EMPTY,
+        order$: EMPTY,
+        orders$: EMPTY,
+        orderLines$: EMPTY,
+        isLoadOrder$: EMPTY,
+        orderIds$: EMPTY,
+        ordersBreadcrumbs$: EMPTY,
+        isDeleteOrderSuccess$: EMPTY,
+        isDeleteOrderFailure$: EMPTY,
+        isSaveOrderSuccess$: EMPTY,
+        isSaveOrderFailure$: EMPTY,
+        isSendOrderSuccess$: EMPTY,
+        isSendOrderFailure$: EMPTY,
+        orderSelected: () => {},
+        deleteOrder: () => {},
+        saveOrder: () => {},
+        sendOrder: () => {},
+        loadOrdersByOrderIds: () => {},
+      });
 
     const stateServiceStub = MockService(StateService, {
       selectedCustomer$: EMPTY,
@@ -121,6 +122,19 @@ describe('OrdersComponent', () => {
   const getMepSpinnerDirective = () =>
     fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
 
+  describe('Load Orders By Order Ids', () => {
+    it('should load orders by order ids which is from route query params', () => {
+      const route = TestBed.inject(ActivatedRoute);
+      route.queryParams = of({ orderIds: ['1', '2'] });
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const loadOrderByOrderIdsSpyOn = spyOn(ordersFacade, 'loadOrdersByOrderIds');
+
+      initComponent();
+
+      expect(loadOrderByOrderIdsSpyOn.calls.all()[0].args[0]).toEqual(['1', '2']);
+    });
+  });
+
   describe('Return to BOM', () => {
     it('should be first item in the toolbar', () => {
       initComponent();
@@ -128,6 +142,7 @@ describe('OrdersComponent', () => {
       const returnToBOM = component.ordersToolbarItems[0];
 
       expect(returnToBOM.location).toEqual('before');
+      expect(component.displayBreadcrumb).toEqual(true);
     });
 
     it('should navigate to BOM when clicked', () => {
@@ -144,6 +159,40 @@ describe('OrdersComponent', () => {
 
       // Assert
       expect(router.navigate).toHaveBeenCalledWith(['/bom']);
+    });
+  });
+
+  describe('Return to Orders', () => {
+    it('should be first item in the toolbar', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras> {
+          finalUrl: '/orders/myorders'
+        }
+      });
+
+      initComponent();
+
+      const returnToOrders = component.ordersToolbarItems[0];
+
+      expect(returnToOrders.location).toEqual('before');
+      expect(component.displayBreadcrumb).toEqual(false);
+    });
+
+    it('should navigate to MyOrders page when clicked', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+        previousNavigation: <NavigationExtras> {
+          finalUrl: '/orders/myorders'
+        }
+      });
+
+      spyOn(router, 'navigate');
+      initComponent();
+
+      component.performReturnToOrders();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/orders/myorders']);
     });
   });
 
@@ -1042,8 +1091,11 @@ describe('OrdersComponent', () => {
                 path: '/orders',
               },
             ],
-          },
+          }
         },
+        previousNavigation: <NavigationExtras> {
+          finalUrl: 'finalUrl-test'
+        }
       });
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'setOrdersBreadcrumbs');

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Style } from '@hcworkspace/shared/styles/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/layers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';

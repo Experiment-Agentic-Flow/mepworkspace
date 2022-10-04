@@ -269,6 +269,7 @@
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
+    "duplicateSuccess": "Cost Type successfully duplicated",
     "reorderError": "An error occured while changing the order of cost types.",
     "costTypeNamePlaceHolder": "Enter a cost type name",
     "costCategoryPlaceHolder": "Choose",
@@ -1023,6 +1024,7 @@
       "chooseCostCenterPopup":{
         "title": "Update Estimate Item Fields",
         "chooseCostCenterDescription": "This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "costCenterDescription": "Some or all of the estimate items selected can not be repriced as the associated cost center is no longer available.",
         "rememberCheckBoxDescription": "Remember this choice for all items in this update",
         "costCenter": "Cost Center",
         "costCenterPlaceholder": "Select Cost Center",
@@ -1532,11 +1534,11 @@
       "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
-      "spreadsheetFind.Find": "Find",
-      "spreadsheetFind.FindPrevious": "Find Previous",
-      "spreadsheetFind.FindNext": "Find Next",
-      "spreadsheetFind.FindMatchCase": "Match Case",
-      "spreadsheetFind.FindMatchWholeWord": "Match Whole Word"
+      "find.Find": "Find",
+      "find.FindPrevious": "Find Previous",
+      "find.FindNext": "Find Next",
+      "find.FindMatchCase": "Match Case",
+      "find.FindMatchWholeWord": "Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
@@ -1544,7 +1546,7 @@
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
     },
     "placeholders": {
-      "spreadsheetFind.FindTextInput": "Find"
+      "find.FindTextInput": "Find"
     }
   },
 
@@ -1736,6 +1738,7 @@
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
+    "renameDrawing":"Rename Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -1811,6 +1814,10 @@
   },
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
-    "close": "Close"
+    "close": "Close",
+    "takeoffCalculator": "Takeoff Calculator",
+    "fill-label": "Fill",
+    "outline-label": "Outline",
+    "line-label": "Line"
   }
 }

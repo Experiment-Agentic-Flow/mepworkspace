@@ -14,7 +14,7 @@ import {
   defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { featureScopeName } from '../../transloco.scope';
 import { OrderEmailRequestModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
@@ -32,16 +32,20 @@ import { OrderDetailsComponent } from '../../components/order-details/order-deta
 export class OrdersComponent implements OnInit, CanComponentDeactivate {
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
   @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
+  @ViewChild('returnToOrders', { static: true }) returnToOrders: TemplateRef<any>;
   @ViewChild(OrderDetailsComponent) orderDetailsComponent: OrderDetailsComponent;
-  
+
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
-  private order: OrderViewModel;
   private contractorName: string;
   private contractorContactDetails: string;
   private numberOfItems: string;
+  private previousRoute: string;
   private readonly ADDRESS: string = 'mep@buildings.trimble.com';
+  private readonly myOrdersUrl = '/orders/myorders';
 
+  displayBreadcrumb = true;
+  order: OrderViewModel;
   orderStatusIsOrdered: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
@@ -54,12 +58,13 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
   saveOrder$ = new Subject<void>();
   sendOrder$ = new Subject<void>();
-  
+
   constructor(
     private translocoService: TranslocoService,
     private ordersFacade: OrdersFacade,
     private stateService: StateService,
     private router: Router,
+    private route: ActivatedRoute,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private toastService: MepToastService,
     private confirmationDialog: MepConfirmationDialogService,
@@ -67,12 +72,18 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
+    this.previousRoute = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
+
     if (breadCrumbs?.length > 0) {
       this.ordersFacade.setOrdersBreadcrumbs(breadCrumbs);
     }
   }
 
   ngOnInit() {
+    this.route.queryParams
+      .pipe(filter((params) => !!params['orderIds'], takeUntil(this.unsubscribe$)))
+      .subscribe((params) => this.ordersFacade.loadOrdersByOrderIds(params['orderIds']));
+
     this.ordersFacade.isLoadOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = true;
     });
@@ -113,7 +124,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupSaveOrderStream(hasZeroQuantityLines$);
     this.setupSendOrderStream(hasZeroQuantityLines$);
     this.setupSendButtonDisabledStream();
-      
+
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupBreadCrumbs();
       this.setupToolbar();
@@ -122,6 +133,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   performReturnToBom() {
     this.router.navigate([this.breadCrumbs[this.breadCrumbs.length - 2].path]);
+  }
+
+  performReturnToOrders() {
+    this.router.navigate([this.previousRoute]);
   }
 
   onOrderLineEditingChanged(isEditing: boolean) {
@@ -200,6 +215,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private setupBreadCrumbs() {
+    if(this.previousRoute === this.myOrdersUrl) {
+      this.displayBreadcrumb = false;
+      return;
+    }
+
     this.ordersFacade.ordersBreadcrumbs$
       .pipe(
         map((breadCrumbs) => [
@@ -217,6 +237,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         id: 'return-to-bom',
         location: 'before',
         htmlTemplateRef: this.returnToBom,
+        hideItem$: of(this.previousRoute === this.myOrdersUrl)
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'return-to-orders',
+        location: 'before',
+        htmlTemplateRef: this.returnToOrders,
+        hideItem$: of(this.previousRoute !== this.myOrdersUrl)
       },
       {
         ...defaultCustomHtmlToolbarItem,

@@ -1,5 +1,5 @@
 import ActiveTool from '../+state/active-tool';
-import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
@@ -41,10 +41,10 @@ describe('RectangleWorkspaceTool', () => {
 
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 1000, y: e.clientY + 4000 }));
-    
+
     ActiveMode.isPanning = false;
     ActiveMode.mode.name = MODES.select;
-    
+
     subject = new RectangleWorkspaceTool(utilities);
     const proto = Object.getPrototypeOf(subject);
     spyOn(proto, 'endWorkspaceRun');
@@ -109,15 +109,15 @@ describe('RectangleWorkspaceTool', () => {
             id: 'defaultuom1',
             name: 'Inches',
             abbreviation: 'In',
-            isMetric: false
+            isMetric: false,
           },
           drawingLength: 10,
           drawingUoM: {
             id: 'defaultuom2',
             name: 'Feet',
             abbreviation: 'ft',
-            isMetric: false
-          }
+            isMetric: false,
+          },
         };
         subject.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
 

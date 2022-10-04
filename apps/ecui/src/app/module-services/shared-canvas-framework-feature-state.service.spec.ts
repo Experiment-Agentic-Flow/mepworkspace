@@ -143,7 +143,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     );
   });
   describe('enableLegend$', () => {
-    [true, false].forEach((value) =>
+    [true].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
@@ -185,6 +185,16 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLayers$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableDrawingCompare$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingCompare: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableDrawingCompare$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

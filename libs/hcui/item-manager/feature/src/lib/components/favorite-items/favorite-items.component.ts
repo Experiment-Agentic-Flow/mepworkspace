@@ -88,7 +88,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   ngOnInit(): void {
     this.isAddItemPanelVisible = false;
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
-      'itemManager.favorites.addToListButton'
+      'itemManagerFeature.favorites.addToListButton'
     );
     
     this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
@@ -135,7 +135,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
       createToolbarItem({
         ...defaultCreateToolbarItem,
         id: 'createFavoriteItem',
-        text: this.translocoService.translate('itemManager.favorites.addItemsButton'),
+        text: this.translocoService.translate('itemManagerFeature.favorites.addItemsButton'),
         tooltipText: this.getCreateItemTooltip(),
         disableItem$: this.addItemsDisabled$,
       })
@@ -144,14 +144,14 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
  
   getRemoveItemTooltip(): string {
     if(this.selectedFavorite?.isSeedData) {
-      return this.translocoService.translate('itemManager.favorites.seed.disabledButton');
+      return this.translocoService.translate('itemManagerFeature.favorites.seed.disabledButton');
     }
     return this.translocoService.translate('toolbarTemplates.removeItemTooltip');
   }
 
   getCreateItemTooltip(): string {
     if(this.selectedFavorite?.isSeedData) {
-      return this.translocoService.translate('itemManager.favorites.seed.disabledButton');
+      return this.translocoService.translate('itemManagerFeature.favorites.seed.disabledButton');
     }
     return null;
   }

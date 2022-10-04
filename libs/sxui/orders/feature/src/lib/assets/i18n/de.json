@@ -70,7 +70,17 @@
       "continue": "Ja, entfernen",
       "cancel": "Abbrechen"
     },
-    "deleteSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt"
+    "deleteSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt",
+    "syncConfirmation": {
+      "title": "Sync to your ERP?",
+      "message": "Are you sure you want to sync to ERP? Once synced, you will no longer be able to make changes to this purchase order.",
+      "continue": "Yes, sync",
+      "cancel": "No, do not sync"
+    },
+    "syncCompleted": "Sync to ERP Completed",
+    "syncFailed": "Purchase Order {{orderNumber}} sync failed",
+    "dateTimeFormat": "dd.MM.yyyy @ h:mma z",
+    "syncedOn": "Synced on"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"
@@ -103,5 +113,8 @@
   },
   "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
   "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden",
-  "search": "Suche"
+  "search": "Suche",
+  "glCode": "GL Code",
+  "vendorCode": "Vendor Code",
+  "erpJobCode": "ERP Job Code"
 }
