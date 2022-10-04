@@ -25,6 +25,7 @@ export class AlertSetupComponent implements OnInit {
   @Input() alert = new AlertViewModel();
   @Output() returnEvent = new EventEmitter<any>();
 
+  public emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
   public step = 1;
   public userEmail = '';
   public alertForm: FormGroup;
@@ -32,6 +33,7 @@ export class AlertSetupComponent implements OnInit {
   public adList: AdViewModel[];
   public defaultDate;
   public validDateRange = true;
+  public validEmailList = true;
   public dateRangeRequired = false;
   public minDate: Date;
   bsInlineValue = new Date();
@@ -105,7 +107,6 @@ export class AlertSetupComponent implements OnInit {
         new Date(moment(this.alert.dataEndDate).format('YYYY-MM-DD z'))] :
         [new Date(moment().format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]),
       end: new FormControl(this.alert.dataEndDate),
-      sendEmail: new FormControl(this.alert.isNotifiedByEmail === undefined ? false : this.alert.isNotifiedByEmail),
       selectedAds: new FormControl((this.alert.ads !== undefined && this.alert.ads !== null)
        ? this.alert.ads : []),
       companies: new FormControl(this.alert.companies !== undefined ? this.alert.companies : []),
@@ -115,6 +116,7 @@ export class AlertSetupComponent implements OnInit {
         new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))
         : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
          [Validators.required, this.dateValidator(1)]),
+      alertsEmailSharing: new FormControl(this.alert.alertsEmailSharing)
     });
 
     this.userEmail = this.stateService.currentUser.email;
@@ -379,7 +381,7 @@ export class AlertSetupComponent implements OnInit {
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
-      isNotifiedByEmail: this.alertForm.value.sendEmail,
+      alertsEmailSharing: this.alertForm.value
     };
 
     return ret;
@@ -410,6 +412,22 @@ export class AlertSetupComponent implements OnInit {
     else{
       this.validDateRange = true;
     }
+  }
+
+  validateEmailList(event: string){
+    const emailList = this.alertForm.get('alertsEmailSharing').value.split(',');
+    console.log('validating emails');
+    if (this.alertForm.get('alertsEmailSharing').value===''){
+      this.validEmailList = true;
+    }
+
+    emailList.forEach(element => {
+      if((element.match(this.emailRegex) ? element.match(this.emailRegex).length : 0) <= 0){
+        this.validEmailList = false;
+        return;
+      }
+    });
+    this.validEmailList = true;
   }
 
   searchCommodities(term) {

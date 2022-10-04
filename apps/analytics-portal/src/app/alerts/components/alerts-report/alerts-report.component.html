@@ -11,7 +11,7 @@
   </div>
   <hr>
   <strong>Alert Details</strong>
-  <p *ngIf="alert.isNotifiedByEmail">You will receive an email if this alert's <strong>{{triggerType}}</strong> was reached.</p>
+  <!-- <p *ngIf="alert.isNotifiedByEmail">You will receive an email if this alert's <strong>{{triggerType}}</strong> was reached.</p> -->
   <table>
     <tr>
       <th class="card-subtitle-2">Monitoring<hr></th>
@@ -21,7 +21,7 @@
     <tr>
       <td>{{monitor}}</td>
       <td>{{trigger}}</td>
-      <td>{{alert.isNotifiedByEmail ? 'Email' : 'Portal'}}</td>
+      <td>Email</td>
     </tr>
     <tr>
       <th class="card-subtitle-2">Email Notifications End Date<hr></th>
