@@ -55,6 +55,8 @@
     "itemDescription": "Item Description",
     "size": "Size",
     "price": "Price",
+    "costCode": "Cost Code",
+    "costCodeWarning": "The cost code is required",
     "quantity": "Qty",
     "totalCost": "Total Cost of Order",
     "totalQuantity": "Total Quantity of Order",
@@ -113,5 +115,8 @@
   },
   "requiredByDateWarning": "A Required By Date must be entered",
   "shippingAddressWarning": "A shipping address must be entered",
-  "search": "Search"
+  "search": "Search",
+  "glCode": "GL Code",
+  "vendorCode": "Vendor Code",
+  "erpJobCode": "ERP Job Code"
 }

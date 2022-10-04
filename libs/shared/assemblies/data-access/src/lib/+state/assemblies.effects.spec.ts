@@ -35,7 +35,7 @@ describe('AssembliesEffects', () => {
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
   };
   const assembliesFacadeStub = <AssembliesFacade>{
-    selectedFolder$: of({ path: 'path' }),
+    selectedFolder$: of({ id: 'id' }),
   };
   const assetManagerServiceStub = {
     createAssembly: () => {
@@ -303,7 +303,7 @@ describe('AssembliesEffects', () => {
       const serviceStub = TestBed.inject(AssetManagerService);
       const subject = TestBed.inject(AssembliesEffects);
 
-      const item: AssemblyItem = { id: '123', topazId: '123topazId', quantity: 1, base: 'Count'};
+      const item: AssemblyItem = { id: '123', topazId: '123topazId', quantity: 1, base: 'Count' };
 
       const folderServiceResponse = cold('a', { a: [item] });
       const serviceSpy = spyOn(serviceStub, 'openAssembly').and.returnValue(folderServiceResponse);
@@ -389,7 +389,7 @@ describe('AssembliesEffects', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
-        measureType: "Count"
+        measureType: 'Count',
       };
 
       actions$ = hot('-a', {
@@ -420,7 +420,7 @@ describe('AssembliesEffects', () => {
         price: 250,
         labor: 12,
         priceLaborUnit: 10,
-        measureType: "Count"
+        measureType: 'Count',
       };
       actions$ = hot('-a', {
         a: AssembliesActions.addAssemblyItemIn3D({ item }),
@@ -451,7 +451,7 @@ describe('AssembliesEffects', () => {
       expect(effect.saveAssembly$).toBeObservable(hot('a', { a: AssembliesActions.saveAssemblySuccess({ assembly }) }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(serviceSpy).toHaveBeenCalledWith('assemblyName', 'path', 'sessionTokenName', 'accessToken');
+      expect(serviceSpy).toHaveBeenCalledWith('assemblyName', 'id', 'sessionTokenName', 'accessToken');
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -538,7 +538,7 @@ describe('AssembliesEffects', () => {
           usPrice: 20,
           trimbleLabor: 30,
           pricePerUnit: '40',
-          measureType: 'Count'
+          measureType: 'Count',
         },
       ] as DiscoveryItemViewModel[];
 
@@ -549,7 +549,7 @@ describe('AssembliesEffects', () => {
         price: 20,
         labor: 30,
         priceLaborUnit: 40,
-        measureType: 'Count'
+        measureType: 'Count',
       } as TopazItem;
 
       stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
@@ -568,7 +568,7 @@ describe('AssembliesEffects', () => {
           id: '1',
           longDescription: 'dimmer',
           pricePerUnit: '9BX9',
-          measureType: 'Count'
+          measureType: 'Count',
         },
       ] as DiscoveryItemViewModel[];
 
@@ -579,7 +579,7 @@ describe('AssembliesEffects', () => {
         price: 0,
         labor: 0,
         priceLaborUnit: 1,
-        measureType: 'Count'
+        measureType: 'Count',
       } as TopazItem;
 
       stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));

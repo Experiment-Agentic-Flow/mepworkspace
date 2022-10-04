@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, Input, AfterViewInit, OnDestroy, ViewChild, AfterViewChecked, OnChanges, SimpleChanges } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { 
-  SortingColumnHeadersLogic, BreadcrumbItem, MoreKeys, DropdownItem, BsConfirmModalComponent, ConfirmModalData, SnackbarEntryActionType, 
+  UndoRedoToolbarHelper, BreadcrumbItem, MoreKeys, DropdownItem, BsConfirmModalComponent, ConfirmModalData, SnackbarEntryActionType, 
   SnackbarEntryMessageType, SnackbarService, EstimateItemNotifier, CommandRouter, TableGetRowInfo
 } from '@hcworkspace/ecui/ui-common';
 import { 
@@ -14,7 +14,7 @@ import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
-import { UndoRedoToolbarHelper } from '../helpers/ToolbarHelper';
+//import { UndoRedoToolbarHelper } from '../helpers/ToolbarHelper';
 
 //type breadcrumbAction2 = "to-estimate" | "none";
 export enum BreadcrumbAction {
