@@ -5,6 +5,7 @@ using ecui_e2e.Pages.SystemLevelTables;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
 using TechTalk.SpecFlow;
@@ -22,27 +23,21 @@ namespace ecui_e2e.Steps.SystemLevelTables
     private EditSystemFormulaPage _editSystemFormulaPage;
     private SpinnerContainerPage _spinnerContainerPage;
     private RandomGeneratorHelper _randomGeneratorHelper;
-    private BreadcrumbsPage _breadcrumbsPage;
-    private UnitsComboBoxPage _unitsComboBoxPage;
     private VariablesCardPage _variablesCardPage;
     private FormulaCardPage _formulaCardPage;
     private Formula _formula;
     private Formula _formulaExpected;
     private FormulasTableHelper _formulasTableHelper;
     private string _formulaName;
-    private List<string> _variableInfo;
-    private ScenarioContext _scenarioContext;
 
-    public FormulaTableStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, FormulasTablePage formulasTablePage, SpinnerContainerPage spinnerContainerPage, RandomGeneratorHelper randomGeneratorHelper, BreadcrumbsPage breadcrumbsPage, EditSystemFormulaPage editSystemFormulaPage, UnitsComboBoxPage unitsComboBoxPage, VariablesCardPage variablesCardPage, FormulaCardPage formulaCardPage, Formula formula, Formula formulaExpected, FormulasTableHelper formulasTableHelper)
+    public FormulaTableStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, FormulasTablePage formulasTablePage, SpinnerContainerPage spinnerContainerPage, RandomGeneratorHelper randomGeneratorHelper, EditSystemFormulaPage editSystemFormulaPage, VariablesCardPage variablesCardPage, FormulaCardPage formulaCardPage, Formula formula, Formula formulaExpected, FormulasTableHelper formulasTableHelper)
     {
       _actionsHelper = actionsHelper;
       _webDriverManager = webDriverManager;
       _formulasTablePage = formulasTablePage;
       _spinnerContainerPage = spinnerContainerPage;
       _randomGeneratorHelper = randomGeneratorHelper;
-      _breadcrumbsPage = breadcrumbsPage;
       _editSystemFormulaPage = editSystemFormulaPage;
-      _unitsComboBoxPage = unitsComboBoxPage;
       _variablesCardPage = variablesCardPage;
       _formulaCardPage = formulaCardPage;
       _formula = formula;
@@ -133,17 +128,10 @@ namespace ecui_e2e.Steps.SystemLevelTables
     [Given(@"added a variable with the following details")]
     public void GivenAddedAVariableWithTheFollowingDetails(Table table)
     {
-      var variableInfo = table.CreateInstance<(string variableName, string unit, double minimum, double initial, double maximum)>();
-
-      _variablesCardPage.AddAnVariable(variableInfo.variableName, variableInfo.unit, variableInfo.minimum, variableInfo.initial, variableInfo.maximum);
-    }
-
-    [Given(@"the following formula information were entered in the formula card")]
-    public void GivenTheFollowingFormulaInformationWereEnteredInTheFormulaCard(Table table)
-    {
-      var formulaInfo = table.CreateInstance<(string unit, string variableName)>();
-      _formulaCardPage.SelectAFormulaUnit(formulaInfo.unit);
-      _formulaCardPage.DefineTheFormula(formulaInfo.variableName);
+      var variableInfo = table.CreateInstance<Variable>();
+      _formula.Variables = new List<Variable>();
+      _formula.Variables.Add(variableInfo);
+      _variablesCardPage.AddAnVariable(variableInfo.Name, variableInfo.Unit, variableInfo.Minimum, variableInfo.InitialValue, variableInfo.Maximum);
     }
 
     [Then(@"the formula must be saved with the changes made")]
@@ -151,12 +139,20 @@ namespace ecui_e2e.Steps.SystemLevelTables
     {
       _editSystemFormulaPage.WaitUntilTextToBePresentInFormulaNameInputField();
       GetFormulaHelper();
-      Assert.Equal(_formula, _formulaExpected);
+      Assert.Equal(_formula.Variables, _formulaExpected.Variables);
     }
     public void GetFormulaHelper()
     {
+      _formulaExpected.Variables = new List<Variable>();
       _formulaExpected.FormulaName = _editSystemFormulaPage.GetFormulaName();
-      _formulaExpected.Variables = _variablesCardPage.GetValuesFromAVariableRow("Length");
+      var valuesFromVariableRow = _variablesCardPage.GetValuesFromAVariableRow("Length");
+      var expectedVariable = new Variable();
+      expectedVariable.InitialValue = Convert.ToDouble(valuesFromVariableRow[2]);
+      expectedVariable.Minimum = Convert.ToDouble(valuesFromVariableRow[3]);
+      expectedVariable.Maximum = Convert.ToDouble(valuesFromVariableRow[4]);
+      expectedVariable.Name = valuesFromVariableRow[0];
+      expectedVariable.Unit = valuesFromVariableRow[1];
+      _formulaExpected.Variables.Add(expectedVariable);
       _variablesCardPage.ClickVariableRowByIndex(0);
       _formulaExpected.Note = _variablesCardPage.GetNote();
       _formulaExpected.FormulaUnit = _formulaCardPage.GetFormulaUnit();
@@ -191,15 +187,13 @@ namespace ecui_e2e.Steps.SystemLevelTables
     [Given(@"""([^""]*)"" is selected as the formula unit")]
     public void GivenIsSelectedAsTheFormulaUnit(string unitName)
     {
-      _formula.FormulaUnit = unitName;
       _formulaCardPage.SelectAFormulaUnit(unitName);
     }
 
     [Given(@"the newly added ""([^""]*)"" variable is used in the formula definition")]
     public void GivenTheNewlyAddedVariableIsUsedInTheFormulaDefinition(string variableName)
     {
-      _formula.FormulaDefinition = variableName;
-      _formulaCardPage.DefineTheFormula(_formula.FormulaDefinition);
+      _formulaCardPage.DefineTheFormula(variableName);
       _actionsHelper.HitTabKey();
     }
 

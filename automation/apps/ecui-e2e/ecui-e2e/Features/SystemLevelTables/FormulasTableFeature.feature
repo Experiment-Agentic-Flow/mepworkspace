@@ -26,8 +26,8 @@ Scenario: The cost library administrator should be allowed to update the attribu
   Given edit system formula page is opened
   And formula name is updated with a "unique" value
   * added a variable with the following details
-    | Variable Name | Unit | Minimum | Initial | Maximum |
-    | Length        | cm   | 1       | 2       | 3       |
+    | Name   | Unit | Minimum | InitialValue | Maximum |
+    | Length | cm   | 8       | 9            | 10      |
   * "m" is selected as the formula unit
   * the newly added "Length" variable is used in the formula definition
   When the cost library admin refreshes the page
@@ -37,8 +37,8 @@ Scenario: The cost library administrator should be allowed to update the attribu
 Scenario: Deleting the variable that is used by the formula definition should put that formula definition into an error state
   Given edit system formula page is opened
   * added a variable with the following details
-    | Variable Name | Unit | Minimum | Initial | Maximum |
-    | Height        | cm   | 1       | 2       | 3       |
+    | Name   | Unit | Minimum | InitialValue | Maximum |
+    | Height | cm   | 1       | 2            | 3       |
   * "m" is selected as the formula unit
   * the newly added "Height" variable is used in the formula definition
   When the cost library admin deletes the variable
