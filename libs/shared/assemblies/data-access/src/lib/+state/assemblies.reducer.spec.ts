@@ -276,7 +276,7 @@ describe('Assemblies Reducer', () => {
 
       expect(newState).toEqual({
         ...initialState,
-        assemblyItems: assemblyItems,
+        assemblyItems,
       });
     });
   });
@@ -404,6 +404,50 @@ describe('Assemblies Reducer', () => {
 
       const newState = reducer(initialState, selectAssemblyAction);
       expect(newState).toEqual({ ...initialState, selectedAssembly: expectedItem });
+    });
+  });
+
+  describe('updateAssemblyItem', () => {
+    it('should update the quantity', () => {
+      const assemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 4,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 4,
+          topazId: '2topazId',
+        },
+      ];
+
+      const expectedAssemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 20,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 4,
+          topazId: '2topazId',
+        },
+      ];
+
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.updateAssemblyItem({ id: '1', quantity: 20 });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: expectedAssemblyItems,
+      });
     });
   });
 });
