@@ -45,6 +45,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
           ...(topazItems?.find((i) => i.id === item.topazId) ?? {}),
           ...item,
         }));
+
         this.assemblyItemViews = items.map((item) => {
           return {
             id: item.id,
@@ -57,7 +58,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
             labor: item.labor,
             priceLaborUnit: item.priceLaborUnit,
             measureType: item.measureType,
-            hasMateria3DImage: true,
+            hasMateria3DImage: item.hasMateria3DImage,
           };
         });
         this.gridOptions.dataSource = this.assemblyItemViews;

@@ -185,7 +185,8 @@ describe('AssemblyDetailsGridComponent', () => {
           labor: 1,
           price: 3,
           priceLaborUnit: 23,
-          measureType: 'Count'
+          measureType: 'Count',
+          hasMateria3DImage: true
         } as TopazItem,
       ]);
 
