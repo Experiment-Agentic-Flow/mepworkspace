@@ -201,9 +201,9 @@ describe('ProjectsComponent', () => {
       component.setToolbarOrder();
 
       const item = component.toolbarItems.find((x) => x.template === 'selectAction');
-      item.itemClicked('test');
+      item.itemClicked(null);
 
-      expect(selectSpy).toHaveBeenCalledWith('test');
+      expect(selectSpy).toHaveBeenCalled();
     });
 
     it('should call create when create project is clicked', () => {
