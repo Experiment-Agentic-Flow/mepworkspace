@@ -63,7 +63,7 @@ export class ProjectsComponent implements OnInit {
     const selectItem = additional.find((x) => x.template === 'selectAction');
 
     createItem.itemClicked = (e) => {
-      this.createProject(e);
+      this.createProject();
     };
 
     editItem.itemClicked = (e) => {
@@ -92,12 +92,6 @@ export class ProjectsComponent implements OnInit {
     this.projectsGrid.editProject();
   }
 
-  createProject(e) {
-    this.projectsGrid.createProject();
-  }
-
-  selectProject(e) {
-    // intentionally blank. This will call the CefSharp event.
   createProject() {
     this.token = this.messageHandler.sendRequest('OnStartProjectCreate');
     this.projectsGrid.createProject();
@@ -105,10 +99,6 @@ export class ProjectsComponent implements OnInit {
 
   selectProject() {
     this.messageHandler.sendRequest('OnProjectSelected', [this.selectedProjectId]);
-  }
-
-  getCreateText(): string {
-    return this.translocoService.translate('procurementProjects.createProject');
   }
 
   setProjectToolbarItems() {
