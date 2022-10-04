@@ -2,7 +2,7 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Catalog, AssemblyType, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { AssemblyCalculationService, EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -61,6 +61,12 @@ describe('TakeoffAddAssemblyComponent', () => {
     },
   });
 
+  const assemblyCalculationServiceStub = MockService(AssemblyCalculationService, {
+    calculateTotal() {
+      return 1;
+    },
+  });
+
   const stateServiceStub = MockService(StateService, {
     featureServerSideCalculations$: of(undefined),
     currencySymbol$: of(undefined),
@@ -70,6 +76,7 @@ describe('TakeoffAddAssemblyComponent', () => {
     currentAnnotation$: of(),
     selectedEstimateMeasurementSystem$: of(MeasurementSystem.UsScale),
     saveTakeoff() {},
+    splitPriceAndLaborUnitEnabled$: of(false),
   });
 
   const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
@@ -103,6 +110,7 @@ describe('TakeoffAddAssemblyComponent', () => {
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
+        { provide: AssemblyCalculationService, useFactory: () => assemblyCalculationServiceStub },
       ],
     }).compileComponents();
   });
@@ -767,6 +775,144 @@ describe('TakeoffAddAssemblyComponent', () => {
         expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
         expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: true });
       });
+    });
+
+    it(`should set priceLaborUnit with 0 for children if isPriceLaborSplitEnabled is true`, () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemCreated$ = of(true);
+      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <EstimateLineItem>{
+        isAssembly: true,
+        estimateId: '992923',
+        assemblyCount: 1,
+        assemblyLength: 10,
+        children: [
+          {
+            discountMultiplier: 1,
+            quantity: 2,
+            unitPrice: 3,
+            priceLaborUnit: 4,
+            laborTotal: 5,
+            measureType: ItemMeasureType.Count,
+            assemblyLength: 0,
+            assemblyCount: 1,
+          },
+          {
+            discountMultiplier: 6,
+            quantity: 7,
+            unitPrice: 8,
+            priceLaborUnit: 9,
+            laborTotal: 10,
+            measureType: ItemMeasureType.Length,
+            assemblyLength: 10,
+            assemblyCount: 0,
+          },
+        ],
+      };
+
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      const lengthControl = {
+        value: 15,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
+      spyOn(component.takeoffCommitted, 'emit');
+      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
+      countControl.valueChanges.next(2);
+      lengthControl.valueChanges.next(7);
+
+      component.onCommitButtonClicked();
+
+      expect(createAssemblySpy).toHaveBeenCalledTimes(1);
+      expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
+      component.estimateLineItem.children.forEach(child => {
+        expect(child.priceLaborUnit).toEqual(0);
+      });
+    });
+
+    it(`should not change priceLaborUnit for children if isPriceLaborSplitEnabled is false`, () => {
+      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isLineItemCreated$ = of(true);
+      const createAssemblySpy = spyOn(estimateTakeoffFacade, 'createAssembly');
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const estimateLineItem = <EstimateLineItem>{
+        isAssembly: true,
+        estimateId: '992923',
+        assemblyCount: 1,
+        assemblyLength: 10,
+        children: [
+          {
+            discountMultiplier: 1,
+            quantity: 2,
+            unitPrice: 3,
+            priceLaborUnit: 4,
+            laborTotal: 5,
+            measureType: ItemMeasureType.Count,
+            assemblyLength: 0,
+            assemblyCount: 1,
+          },
+          {
+            discountMultiplier: 6,
+            quantity: 7,
+            unitPrice: 8,
+            priceLaborUnit: 9,
+            laborTotal: 10,
+            measureType: ItemMeasureType.Length,
+            assemblyLength: 10,
+            assemblyCount: 0,
+          },
+        ],
+      };
+
+      component.estimateLineItem = estimateLineItem;
+
+      const valueSubject = new Subject();
+      const countControl = {
+        value: 2,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+      const lengthControl = {
+        value: 15,
+        invalid: false,
+        valueChanges: valueSubject,
+      };
+
+      spyOnProperty(component, 'countControl').and.returnValue(countControl as any);
+      spyOnProperty(component, 'lengthControl').and.returnValue(lengthControl as any);
+      spyOn(component.takeoffCommitted, 'emit');
+      component.addAssemblyForm.controls['assemblyDescriptionFormControl'].setValue('description');
+      component.isPriceLaborSplitEnabled = false;
+      countControl.valueChanges.next(2);
+      lengthControl.valueChanges.next(7);
+
+      component.onCommitButtonClicked();
+
+      expect(createAssemblySpy).toHaveBeenCalledTimes(1);
+      expect(createAssemblySpy).toHaveBeenCalledWith(component.estimateLineItem);
+      const noChildren = estimateLineItem.children.length;
+      for (let index = 0; index < noChildren; index++) {
+        expect(component.estimateLineItem.children[index].priceLaborUnit).toEqual(
+          estimateLineItem.children[index].priceLaborUnit
+        );
+      }
     });
 
     it('should display toast error and stop spinner when an error happens during commit', () => {
@@ -1459,4 +1605,17 @@ describe('TakeoffAddAssemblyComponent', () => {
 
     expect(component.currentAnnotation).toEqual(annotation);
   });
+
+  [true, false].forEach((value) =>
+    it('should set isPriceLaborSplitEnabled$ with the splitPriceAndLaborUnitEnabled$ from StateService', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.splitPriceAndLaborUnitEnabled$ = of(value);
+
+      const fixture = TestBed.createComponent(TakeoffAddAssemblyComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isPriceLaborSplitEnabled).toEqual(value);
+    })
+  );
 });
