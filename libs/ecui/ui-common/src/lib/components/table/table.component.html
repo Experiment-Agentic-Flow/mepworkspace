@@ -7,11 +7,58 @@
     <div class="col" style="margin-right: 40px">
       <section-header>
         <!-- Title -->
-        <div id="section-title" class="section-title">{{ tableTitle | uppercase }}</div>
+        <!-- <div id="section-title" class="section-title">{{ tableTitle | uppercase }}</div> -->
+        <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>        
         <!-- Action buttons -->
-        <div *ngIf="moreMenuAsToolbarButtons && moreMenuItems?.length" id="add-primary-button" class="section-action btn-group">
+
+        <div *ngIf="findState && findToolbarHelper" class="section-action btn-group button-container">
+          <ng-container *ngIf="findState.findIsExpanded">
+            <div style.margin-right="20px" class="text-input-wrapper">
+              <text-input
+                #findTextInput
+                id="find-text-input"
+                [textInput]="findState.findLogic"
+                [placeHolder]="findToolbarHelper.findTextInputPlaceHolder"
+                [isCssMedium]="true"
+                [inheritBackground]="false"
+                [isCssNoBorder]="false"
+                [dontCompleteWhenLoseFocus]="true"
+                (onKey)="findState.findTextOnKeyUp($event)"
+                (escape)="findState.findTextInputEscaped()"
+                (initialized)="findTextInput.autoFocus(false)"
+                [isBubbleErrorToolTip]="true"
+                [maxLength]="undefined"
+                [restoreFocusOnError]="false"
+                [simulateNextInputControlOnEnter]="false"
+                [escapeKeyReverts]="false"
+                backgroundColor="white"
+                divWidth="200px"
+                leftIcon="search"
+              ></text-input>
+            </div>
+            <div *ngFor="let item of findToolbarHelper.findItems" class="toolbar-button">
+              <icon-button  
+                [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="findState.isDisabled(item.cmdName)"
+                (onButton)="findState.executeCommand(item.cmdName)" [pressed]="findState.isPressed(item.cmdName)">
+              </icon-button>
+            </div>              
+          </ng-container>
+          <div class="toolbar-button">          
+            <icon-button 
+              [isSvgIcon]="findItem.isSvgIcon" 
+              [icon]="findItem.icon" 
+              [id]="findItem.id" 
+              [title]="findItem.toolTip" 
+              [disabled]="findState.isDisabled(findItem.cmdName)"
+              (onButton)="findState.executeCommand(findItem.cmdName)" 
+              [pressed]="findState.isPressed(findItem.cmdName)">
+            </icon-button>
+          </div>
+        </div>
+
+        <div *ngIf="moreMenuAsToolbarButtons && moreMenuItems?.length" id="more-buttons" class="section-action btn-group">
           <icon-button *ngFor="let item of moreMenuItems" 
-              [fontIcon]="item.fontIcon" [icon]="item.icon" [id]="'moreMenuButton_' + item.text" [title]="item.text" [disabled]="moreMenuItemIsDisabled(item.key)"
+              [isSvgIcon]="item.isSvgIcon" [icon]="item.icon" [isCircular]="false" [id]="'moreMenuButton_' + item.text" [title]="item.text" [disabled]="moreMenuItemIsDisabled(item.key)"
               (onButton)="onMoreMenu(item.key, selectedRow)" >
           </icon-button>
         </div>
@@ -31,6 +78,7 @@
             id="bsdropdown"
             height="dropdownButtonHeight"
             icon="wizard:chevrondown"
+            [isSvgIcon]="true" 
             [text]="buttonText"
             [toolTipTextForButton]="buttonText"
             style="float: right"
@@ -54,7 +102,7 @@
         [innerHtml]="emptyStateData.innerHtml">
     </twineworkspace-empty-state>
   </div>      
-  <div *ngIf=" ! emptyStateData" class="row table-style" [ngStyle]="{ height: fullSize ? '100%' : 'calc(100% - 33px)' }">
+  <div *ngIf=" ! emptyStateData" class="row table-style" (click)="onClickTableDiv($event)" [ngStyle]="{ height: fullSize ? '100%' : 'calc(100% - 33px)' }">
     <!--This makes v-scroll visiable: [ngStyle]="{'height': fullSize ? '100%' : '' }"-->
     <table class="table" style="width: 100%; height: 100%;">
       <thead>
@@ -108,7 +156,7 @@
           [cdkDragDisabled]="!isDraggable(rowIndex)"
           class="useEllipses"
           cdkDragLockAxis="y"
-          (click)="onRowClick(row)"
+          (click)="onRowClick($event, row)"
           (keyup)="onRowKeyUp($event, row)"
           (keypress)="onKeyPressRow($event)"
         >

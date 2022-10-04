@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EcuiGraphicalTakeoffComponent } from './containers/graphical-takeoff/ecui-graphical-takeoff.component';
 import { Route, RouterModule } from '@angular/router';
-import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/annotations/feature';
+import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { EcuiAnnotationPropertiesComponent } from './components/ecui-annotation-properties/ecui-annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';

@@ -523,8 +523,10 @@ describe('CostTypeTableComponent', () => {
     costType.isMoreClicked = true;
     const allCostTypeService = spyOnProperty(costTypesFacade, 'allCosttypes$', 'get');
     allCostTypeService.and.returnValue(of(allCostTypeDtos) as any);
+    const spy = spyOn(component,'showSnackbar');
     component.ngOnInit();
     expect(component.allCostTypes[0].pendingDelete).toBeFalsy();
+    expect(spy).toHaveBeenCalled();
     expect(component.costTypeIndex).toBe(0)
 
     costType.isMoreClicked = false;

@@ -1,3 +1,4 @@
+import { PurchaseOrderCellTemplateComponent } from './components/order-list-grid/templates/purchase-order-cell-template.component';
 import { OrderProjectNameCellTemplateComponent } from './components/order-list-grid/templates/order-project-name-cell-template.component';
 import { OrderStatusCellTemplateComponent } from './components/order-list-grid/templates/order-status-cell-template.components';
 import { NgModule } from '@angular/core';
@@ -82,6 +83,7 @@ export const ordersFeatureRoutes: Route[] = [
     MyOrdersComponent,
     OrderListGridComponent,
     OrderStatusCellTemplateComponent,
+    PurchaseOrderCellTemplateComponent,
     OrderProjectNameCellTemplateComponent
   ],
   providers: [

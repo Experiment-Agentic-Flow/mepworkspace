@@ -1,4 +1,4 @@
-import { Annotation, DrawingCount, MultiDrawingLink } from '@hcworkspace/shared/annotations/model';
+import { Annotation, DrawingCount, MultiDrawingLink } from '@hcworkspace/shared/estimating/annotations/model';
 
 export interface MultiPageRunInfo {
   baseFill: Annotation['baseFill'];
