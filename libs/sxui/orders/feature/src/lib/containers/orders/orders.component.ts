@@ -1,6 +1,6 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, Observable, of,  Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -104,10 +104,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.numberOfItems = activeOrderLines.length.toString();
     });
 
-    combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$]).pipe(
-      filter(([order, loaded]) => !!order),
-      takeUntil(this.unsubscribe$))
-      .subscribe(([order, loaded]) => {
+    this.ordersFacade.order$
+      .pipe(
+        filter((order) => !!order),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((order) => {
         this.order = cloneDeep(order);
         this.isBusy = false;
         this.hasUnsavedChanges$.next(false);
@@ -125,6 +127,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupSaveOrderStream(hasZeroQuantityLines$);
     this.setupSendOrderStream(hasZeroQuantityLines$);
     this.setupSendButtonDisabledStream();
+
+    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
+      this.setupBreadCrumbs();
+      this.setupToolbar();
+    });
   }
 
   performReturnToBom() {
@@ -176,10 +183,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.isOrderDetailsInvalid$.next(!e.isFormValid);
   }
 
-  calculateSendOrderButtonStatus(
-    isEmailToSupplier: boolean,
-    isDigitalOrder
-  ) {
+  calculateSendOrderButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
     if (!isEmailToSupplier && !isDigitalOrder) {
       return {
         isDisabled: true,
@@ -272,14 +276,17 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         tooltipText$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
           this.orderDetailsComponent.submit();
-          this.sendOrder$.next()
+          this.sendOrder$.next();
         },
       },
       {
         ...defaultCustomButtonToolbarItem,
         id: 'refresh-status-button',
         imageSrc: 'assets/icons/refresh.svg',
-        visible: this.order?.isDigital && this.order?.status === OrderStatusEnum.Submitted,
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map((order) => !(order?.isDigital && order?.status === OrderStatusEnum.Submitted))
+        ),
         itemClicked: () => {
           this.refreshStatus();
         },
@@ -410,8 +417,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>)
-  {
+  private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.saveOrder$
       .pipe(
         withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
@@ -430,29 +436,28 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
   }
 
-  private setupSendOrderStream(hasZeroQuantityLines$: Observable<boolean>)
-  {
+  private setupSendOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.sendOrder$
-    .pipe(
-      withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-      filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
-      switchMap((_) => {
-        return hasZeroQuantityLines$.pipe(take(1));
-      }),
-      takeUntil(this.unsubscribe$)
-    )
-    .subscribe((hasZeroQuantityLines) => {
-      if (hasZeroQuantityLines) {
-        this.showZeroQuantityItemsErrorDialog();
-      } else {
-        this.sendOrder();
-      }
-    });
+      .pipe(
+        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
+        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+        switchMap((_) => {
+          return hasZeroQuantityLines$.pipe(take(1));
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((hasZeroQuantityLines) => {
+        if (hasZeroQuantityLines) {
+          this.showZeroQuantityItemsErrorDialog();
+        } else {
+          this.sendOrder();
+        }
+      });
   }
 
   private setupSendButtonDisabledStream() {
     this.sendOrderButtonDisabledStatus$ = combineLatest([
-      this.ordersFacade.order$.pipe(map(order => order?.isDigital)),
+      this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
       this.isOrderEmailToSupplier$,
     ]).pipe(
       takeUntil(this.unsubscribe$),

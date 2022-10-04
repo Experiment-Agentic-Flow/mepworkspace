@@ -83,9 +83,9 @@ export class OrderDetailsComponent implements OnInit {
     );
 
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$]).pipe(
-      filter(([order, loaded]) => !!order),
+      filter(([order, _]) => !!order),
       takeUntil(this.unsubscribe$))
-      .subscribe(([order, loaded]) => {
+      .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
         this.resetForm();
 

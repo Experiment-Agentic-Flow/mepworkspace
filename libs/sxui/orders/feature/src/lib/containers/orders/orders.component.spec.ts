@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
@@ -34,26 +34,26 @@ describe('OrdersComponent', () => {
       selectedBom$: of(<any>{}),
     });
 
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        activeOrderLines$: EMPTY,
-        order$: EMPTY,
-        orders$: EMPTY,
-        orderLines$: EMPTY,
-        isLoadOrder$: EMPTY,
-        orderIds$: EMPTY,
-        ordersBreadcrumbs$: EMPTY,
-        isDeleteOrderSuccess$: EMPTY,
-        isDeleteOrderFailure$: EMPTY,
-        isSaveOrderSuccess$: EMPTY,
-        isSaveOrderFailure$: EMPTY,
-        isSendOrderSuccess$: EMPTY,
-        isSendOrderFailure$: EMPTY,
-        orderSelected: () => {},
-        deleteOrder: () => {},
-        saveOrder: () => {},
-        sendOrder: () => {},
-        loadOrdersByOrderIds: () => {},
-      });
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      activeOrderLines$: EMPTY,
+      order$: EMPTY,
+      orders$: EMPTY,
+      orderLines$: EMPTY,
+      isLoadOrder$: EMPTY,
+      orderIds$: EMPTY,
+      ordersBreadcrumbs$: EMPTY,
+      isDeleteOrderSuccess$: EMPTY,
+      isDeleteOrderFailure$: EMPTY,
+      isSaveOrderSuccess$: EMPTY,
+      isSaveOrderFailure$: EMPTY,
+      isSendOrderSuccess$: EMPTY,
+      isSendOrderFailure$: EMPTY,
+      orderSelected: () => {},
+      deleteOrder: () => {},
+      saveOrder: () => {},
+      sendOrder: () => {},
+      loadOrdersByOrderIds: () => {},
+    });
 
     const stateServiceStub = MockService(StateService, {
       selectedCustomer$: EMPTY,
@@ -136,16 +136,8 @@ describe('OrdersComponent', () => {
   });
 
   describe('Return to BOM', () => {
-    let orderSubject: Subject<OrderViewModel>;
-    beforeEach(() => {
-      orderSubject = new Subject();
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = orderSubject.asObservable();
-    });
-
     it('should be first item in the toolbar', () => {
       initComponent();
-      orderSubject.next(<OrderViewModel>{ id: '1' });
 
       const returnToBOM = component.ordersToolbarItems[0];
 
@@ -174,9 +166,9 @@ describe('OrdersComponent', () => {
     it('should be first item in the toolbar', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-        previousNavigation: <NavigationExtras> {
-          finalUrl: '/orders/myorders'
-        }
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/orders/myorders',
+        },
       });
 
       initComponent();
@@ -190,9 +182,9 @@ describe('OrdersComponent', () => {
     it('should navigate to MyOrders page when clicked', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
-        previousNavigation: <NavigationExtras> {
-          finalUrl: '/orders/myorders'
-        }
+        previousNavigation: <NavigationExtras>{
+          finalUrl: '/orders/myorders',
+        },
       });
 
       spyOn(router, 'navigate');
@@ -207,30 +199,20 @@ describe('OrdersComponent', () => {
   describe('Order Selection', () => {
     const getOrderSelectionToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'order-selection');
 
-    let orderSubject: Subject<OrderViewModel>;
-    beforeEach(() => {
-      orderSubject = new Subject();
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = orderSubject.asObservable();
-    });
-
     it('should assign id for order selection', () => {
       initComponent();
-      orderSubject.next(<OrderViewModel>{ id: '1' });
       const orderSelectionToolbarItem = getOrderSelectionToolbarItem();
       expect(orderSelectionToolbarItem.id).toEqual('order-selection');
     });
 
     it('should place order selection center of the toolbar', () => {
       initComponent();
-      orderSubject.next(<OrderViewModel>{ id: '1' });
       const orderSelectionToolbarItem = getOrderSelectionToolbarItem();
       expect(orderSelectionToolbarItem.location).toEqual('center');
     });
 
     it('should assign order selection component as html template ref', () => {
       initComponent();
-      orderSubject.next(<OrderViewModel>{ id: '1' });
       const orderSelectionToolbarItem = getOrderSelectionToolbarItem();
       expect(orderSelectionToolbarItem.htmlTemplateRef).toEqual(fixture.componentInstance.orderSelectionComponent);
     });
@@ -240,7 +222,6 @@ describe('OrdersComponent', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.orderIds$ = orderIdSubject.asObservable();
       initComponent();
-      orderSubject.next(<OrderViewModel>{ id: '1' });
 
       const orderSelectionToolbarItem = getOrderSelectionToolbarItem();
       let emits: boolean[] = [];
@@ -254,32 +235,22 @@ describe('OrdersComponent', () => {
   describe('Delete Order', () => {
     const getDeleteOrderToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'delete-order');
 
-    let orderSubject: Subject<OrderViewModel>;
-    beforeEach(() => {
-      orderSubject = new Subject();
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = orderSubject.asObservable();
-    });
-
     it('should provide id to identify delete order toolbar item', () => {
-      orderSubject.next(<OrderViewModel>{ id: '1' });
       expect(getDeleteOrderToolbarItem().id).toEqual('delete-order');
     });
 
     it('should show tooltip when hover on the delete order toolbar item', () => {
       mockTranslateObject('en.orders.deleteOrderConfirmation', 'Delete Order');
       initComponent();
-      orderSubject.next(<OrderViewModel>{ id: '1' });
 
       expect(getDeleteOrderToolbarItem().tooltipText).toEqual('Delete Order');
     });
 
-    describe('Click', () => {
+    describe('Delete Order Click', () => {
       it('should show the delete confirmation dialog', () => {
         const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
         spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
 
         // Act
         getDeleteOrderToolbarItem().itemClicked({});
@@ -293,7 +264,7 @@ describe('OrdersComponent', () => {
         );
       });
 
-      describe('Confirmed', () => {
+      describe('Delete Order Confirmed', () => {
         beforeEach(() => {
           const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
           confirmationDialog.customOkConfirmation = jasmine
@@ -301,12 +272,12 @@ describe('OrdersComponent', () => {
             .and.returnValue({ afterClosed$: of(true) });
 
           const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.order$ = of({ id: '1' } as any);
           ordersFacade.orderIds$ = of(<any>['1', '2', '3']);
         });
 
         it('should show spinner when delete order in progress', () => {
           initComponent();
-          orderSubject.next(<OrderViewModel>{ id: '1' });
           component.isBusy = false;
           fixture.detectChanges();
 
@@ -323,7 +294,6 @@ describe('OrdersComponent', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.deleteOrder = jasmine.createSpy('deleteOrder');
           initComponent();
-          orderSubject.next(<OrderViewModel>{ id: '1' });
 
           // Act
           getDeleteOrderToolbarItem().itemClicked({});
@@ -332,7 +302,7 @@ describe('OrdersComponent', () => {
           expect(ordersFacade.deleteOrder).toHaveBeenCalledWith('1');
         });
 
-        describe('Success', () => {
+        describe('Delete Order Success', () => {
           let isDeleteOrderSuccessSubject;
 
           beforeEach(() => {
@@ -343,7 +313,6 @@ describe('OrdersComponent', () => {
 
           it('should stop the busy spinner when order is successfully deleted', () => {
             initComponent();
-            orderSubject.next(<OrderViewModel>{ id: '1' });
 
             // Act
             getDeleteOrderToolbarItem().itemClicked({});
@@ -362,7 +331,6 @@ describe('OrdersComponent', () => {
             const toastService = TestBed.inject(MepToastService);
             toastService.success = jasmine.createSpy('success');
             initComponent();
-            orderSubject.next(<OrderViewModel>{ id: '1' });
 
             // Act
             getDeleteOrderToolbarItem().itemClicked({});
@@ -373,7 +341,7 @@ describe('OrdersComponent', () => {
           });
         });
 
-        describe('Failure', () => {
+        describe('Delete Order Failure', () => {
           let isDeleteOrderFailureSubject: Subject<any>;
 
           beforeEach(() => {
@@ -384,7 +352,6 @@ describe('OrdersComponent', () => {
 
           it('should stop the busy spinner when order deletion failed', () => {
             initComponent();
-            orderSubject.next(<OrderViewModel>{ id: '1' });
             component.isBusy = true;
             fixture.detectChanges();
 
@@ -405,7 +372,6 @@ describe('OrdersComponent', () => {
             const toastService = TestBed.inject(MepToastService);
             toastService.error = jasmine.createSpy('success');
             initComponent();
-            orderSubject.next(<OrderViewModel>{ id: '1' });
 
             // Act
             getDeleteOrderToolbarItem().itemClicked({});
@@ -478,9 +444,10 @@ describe('OrdersComponent', () => {
         });
       });
 
-      describe('Cancelled', () => {
+      describe('Delete Order Cancelled', () => {
         it('should not delete the order when delete order confirmation is cancelled', () => {
           const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.order$ = of({ id: '1' } as any);
           ordersFacade.orderIds$ = of(<any>['1']);
           ordersFacade.deleteOrder = jasmine.createSpy('deleteOrder');
 
@@ -490,7 +457,6 @@ describe('OrdersComponent', () => {
             .and.returnValue({ afterClosed$: of(false) });
 
           initComponent();
-          orderSubject.next(<OrderViewModel>{ id: '1' });
 
           // Act
           getDeleteOrderToolbarItem().itemClicked({});
@@ -503,17 +469,8 @@ describe('OrdersComponent', () => {
 
   describe('Save Order', () => {
     describe('Button', () => {
-      let orderSubject: Subject<OrderViewModel>;
-
-      beforeEach(() => {
-        orderSubject = new Subject();
-        const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.order$ = orderSubject.asObservable();
-      });
-
       it('should provide an id to identify save toolbar item', () => {
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
 
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
         expect(saveOrderToolbarItem.id).toEqual('save-order-button');
@@ -522,7 +479,6 @@ describe('OrdersComponent', () => {
       it('should have translated text', () => {
         mockTranslateObject('orders.save', 'save');
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
 
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'save-order-button');
         expect(saveOrderToolbarItem.text).toEqual('save');
@@ -533,7 +489,6 @@ describe('OrdersComponent', () => {
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
 
         component.onOrderDetailsValidationChanged({ isFormValid: false });
         component.onOrderLineEditingChanged(false);
@@ -549,20 +504,11 @@ describe('OrdersComponent', () => {
     });
 
     describe('Validation', () => {
-      let orderSubject: Subject<OrderViewModel>;
-
-      beforeEach(() => {
-        orderSubject = new Subject();
-        const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.order$ = orderSubject.asObservable();
-      });
-
       it('should ignore the save request if an order line is currently being edited ', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
 
         component.onOrderDetailsValidationChanged({ isFormValid: false });
         component.onOrderLineEditingChanged(true);
@@ -577,13 +523,13 @@ describe('OrdersComponent', () => {
 
       it('should display a warning dialog when there are zero quantity items AND status is NOT Draft', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
 
         const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
         spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
 
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1', status: OrderStatusEnum.Declined });
 
         component.onOrderStatusChanged(OrderStatusEnum.Submitted);
         component.onOrderDetailsValidationChanged({ isFormValid: true });
@@ -602,13 +548,13 @@ describe('OrdersComponent', () => {
 
       it('should NOT display the dialog when there are zero quantity items AND status is Draft', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of({ status: OrderStatusEnum.Submitted } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 0 }]);
 
         const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
         spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
 
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1', status: OrderStatusEnum.Submitted });
         component.onOrderStatusChanged(OrderStatusEnum.Draft);
 
         // Act
@@ -622,12 +568,9 @@ describe('OrdersComponent', () => {
 
     describe('Success', () => {
       const saveSuccessSubject = new Subject<any>();
-      let orderSubject: Subject<OrderViewModel>;
 
       beforeEach(() => {
-        orderSubject = new Subject();
         const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.order$ = orderSubject.asObservable();
         ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
       });
@@ -635,7 +578,6 @@ describe('OrdersComponent', () => {
       it('should stop the busy spinner', () => {
         initComponent();
         component.isBusy = true;
-        orderSubject.next(<OrderViewModel>{ id: '1' });
         fixture.detectChanges();
 
         component.onOrderDetailsValidationChanged({ isFormValid: true });
@@ -660,7 +602,6 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.saveOrderSuccess', 'Save Order Success');
 
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
@@ -677,12 +618,9 @@ describe('OrdersComponent', () => {
 
     describe('Failure', () => {
       const saveFailureSubject = new Subject<any>();
-      let orderSubject: Subject<OrderViewModel>;
 
       beforeEach(() => {
-        orderSubject = new Subject();
         const ordersFacade = TestBed.inject(OrdersFacade);
-        ordersFacade.order$ = orderSubject.asObservable();
         ordersFacade.isSaveOrderFailure$ = saveFailureSubject.asObservable();
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
       });
@@ -690,7 +628,6 @@ describe('OrdersComponent', () => {
       it('should stop the busy spinner', () => {
         initComponent();
         component.isBusy = true;
-        orderSubject.next(<OrderViewModel>{ id: '1' });
         fixture.detectChanges();
 
         component.onOrderDetailsValidationChanged({ isFormValid: true });
@@ -715,7 +652,6 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.saveOrderFailure', 'Save Order Failure');
 
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
@@ -732,11 +668,13 @@ describe('OrdersComponent', () => {
   });
 
   describe('Send Order', () => {
-    let orderSubject: Subject<OrderViewModel>;
     beforeEach(() => {
-      orderSubject = new Subject();
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = orderSubject.asObservable();
+      ordersFacade.order$ = of({
+        requiredByDate: new Date(2022, 1, 1),
+        projectName: 'projectName',
+        purchaseOrderNo: 'PO13',
+      } as OrderViewModel);
       const stateService = TestBed.inject(StateService);
       stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com' });
       stateService.selectedCustomer$ = of(<Customer>{ accountName: 'accountName' });
@@ -754,7 +692,6 @@ describe('OrdersComponent', () => {
         mockTranslateObject('en.orders.sendOrder.buttonLabel', 'Send Order');
 
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
 
         const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
 
@@ -772,11 +709,10 @@ describe('OrdersComponent', () => {
         ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
 
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
 
         orderLinesSubject.next(validOrderLines);
         component.isOrderDetailsInvalid$.next(false);
-        component.isOrderEmailToSupplier$.next(true);
+        component.onOrderEmailToSupplierCheckChanged(true);
 
         component.onOrderLineEditingChanged(false);
 
@@ -789,45 +725,25 @@ describe('OrdersComponent', () => {
       });
 
       describe('Non-Digital', () => {
-        let orderLinesSubject: ReplaySubject<OrderLineViewModel[]>;
-        let orderSubject: Subject<OrderViewModel>;
-
-        beforeEach(() => {
-          orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
-          orderSubject = new Subject();
-          const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.order$ = orderSubject.asObservable();
-          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
-        });
-
-        describe('Refresh Status', () => {
-          it('should not be visible', () => {
-            initComponent();
-            orderSubject.next(<OrderViewModel>{ id: '1', isDigital: false, status: OrderStatusEnum.Submitted });
-
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
-
-            expect(resetStatusButton.visible).toEqual(false);
-          });
-        });
-
-        fit('should be disabled with tooltip when the email to supplier option has not been checked', () => {
+        it('should be disabled with tooltip when the email to supplier option has not been checked', () => {
           const expectedStatus = {
             isDisabled: true,
             tooltipText: 'en.orders.sendOrder.disabledButtonTooltipWithoutEmailOrderToSupplier',
           };
 
-          initComponent();
-          orderSubject.next(<OrderViewModel>{ id: '1', isDigital: false });
+          const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
+          const validOrderLines = <any>[{ quantity: 10 }];
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.order$ = of({ isDigital: false } as any);
+          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
 
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
           component.isOrderDetailsInvalid$.next(false);
 
           // Act
           component.isOrderEmailToSupplier$.next(false);
-
-          // let actual;
-          // component.sendOrderButtonDisabledStatus$.subscribe(a => actual = a);
-          // console.log(actual);
 
           const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
 
@@ -845,11 +761,19 @@ describe('OrdersComponent', () => {
             isDisabled: false,
             tooltipText: 'en.orders.sendOrder.enabledButtonTooltip',
           };
+
+          const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
           const validOrderLines = <any>[{ quantity: 10 }];
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.order$ = of({ isDigital: false } as any);
+          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+
           initComponent();
-          orderSubject.next(<OrderViewModel>{ id: '1', isDigital: false });
+
           orderLinesSubject.next(validOrderLines);
           component.isOrderDetailsInvalid$.next(false);
+
+          // Act
           component.isOrderEmailToSupplier$.next(true);
 
           const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
@@ -862,53 +786,42 @@ describe('OrdersComponent', () => {
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
         });
+
+        describe('Refresh Status', () => {
+          it('should not be visible', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: false,
+              status: OrderStatusEnum.Submitted,
+            } as OrderViewModel);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeTruthy();
+          });
+        });
       });
 
       describe('Digital', () => {
-        let orderSubject: Subject<OrderViewModel>;
-
-        beforeEach(() => {
-          orderSubject = new Subject();
-          const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.order$ = orderSubject.asObservable();
-        });
-
-        describe('Refresh Status', () => {
-          it('should be visible if the order has submitted status', () => {
-            initComponent();
-            orderSubject.next(<OrderViewModel>{ id: '1', isDigital: true, status: OrderStatusEnum.Submitted });
-
-            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
-
-            expect(resetStatusButton.visible).toEqual(true);
-          });
-
-          [
-            { orderStatus: OrderStatusEnum.Declined },
-            { orderStatus: OrderStatusEnum.Draft },
-            { orderStatus: OrderStatusEnum.Ordered },
-            { orderStatus: OrderStatusEnum.ChangesPending },
-          ].forEach(({ orderStatus }) => {
-            it('should not be visible if the order has not submitted status', () => {
-              initComponent();
-              orderSubject.next(<OrderViewModel>{ id: '1', isDigital: true, status: orderStatus });
-
-              const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
-
-              expect(resetStatusButton.visible).toEqual(false);
-            });
-          });
-        });
-
         it('should be enabled with tooltip', () => {
           const expectedStatus = {
             isDisabled: false,
             tooltipText: 'en.orders.sendOrder.enabledButtonTooltip',
           };
 
+          const orderLinesSubject = new ReplaySubject<OrderLineViewModel[]>(1);
+          const validOrderLines = <any>[{ quantity: 10 }];
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.order$ = of({ isDigital: true } as any);
+          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
 
           initComponent();
-          orderSubject.next(<OrderViewModel>{ id: '1', isDigital: true });
+
+          orderLinesSubject.next(validOrderLines);
           component.isOrderDetailsInvalid$.next(false);
           const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'send-order-button');
 
@@ -920,12 +833,64 @@ describe('OrdersComponent', () => {
           expect(actualDisabled).toEqual(expectedStatus.isDisabled);
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
         });
+
+        describe('Refresh Status', () => {
+          it('should be visible if the order has submitted status', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: true,
+              status: OrderStatusEnum.Submitted,
+            } as OrderViewModel);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeFalsy();
+          });
+
+          [
+            { orderStatus: OrderStatusEnum.Declined },
+            { orderStatus: OrderStatusEnum.Draft },
+            { orderStatus: OrderStatusEnum.Ordered },
+            { orderStatus: OrderStatusEnum.ChangesPending },
+          ].forEach(({ orderStatus }) => {
+            it('should not be visible if the order has not submitted status', () => {
+              const ordersFacade = TestBed.inject(OrdersFacade);
+              ordersFacade.order$ = of({ id: '1', isDigital: true, status: orderStatus } as OrderViewModel);
+              initComponent();
+
+              let emit: boolean;
+              const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+              resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+  
+              expect(emit).toBeTruthy();
+            });
+          });
+
+          it('should dispatch refresh status action if you click refresh status icon', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: true,
+              status: OrderStatusEnum.Submitted,
+            } as OrderViewModel);
+            spyOn(ordersFacade, 'refreshStatus');
+            initComponent();
+
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.itemClicked({});
+
+            expect(ordersFacade.refreshStatus).toHaveBeenCalled();
+          })
+        });
       });
 
       describe('Click', () => {
         it('should validate the order details before sending', () => {
           initComponent();
-          orderSubject.next(<OrderViewModel>{ id: '1'});
           component.isOrderDetailsInvalid$ = new BehaviorSubject<boolean>(false);
           spyOn(component.orderDetailsComponent, 'submit');
 
@@ -942,7 +907,6 @@ describe('OrdersComponent', () => {
           ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
           spyOn(ordersFacade, 'sendOrder');
           initComponent();
-          orderSubject.next(<OrderViewModel>{ id: '1'});
 
           component.onOrderDetailsValidationChanged({ isFormValid: true });
           component.onOrderLineEditingChanged(false);
@@ -961,7 +925,6 @@ describe('OrdersComponent', () => {
           ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
           spyOn(ordersFacade, 'sendOrder');
           initComponent();
-          orderSubject.next(<OrderViewModel>{ id: '1'});
 
           component.onOrderDetailsValidationChanged({ isFormValid: false });
           component.onOrderLineEditingChanged(false);
@@ -978,7 +941,6 @@ describe('OrdersComponent', () => {
           ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
           spyOn(ordersFacade, 'sendOrder');
           initComponent();
-          orderSubject.next(<OrderViewModel>{ id: '1'});
 
           component.onOrderDetailsValidationChanged({ isFormValid: true });
           component.onOrderLineEditingChanged(true);
@@ -998,7 +960,6 @@ describe('OrdersComponent', () => {
           const dialogService = TestBed.inject(MepConfirmationDialogService);
           spyOn(dialogService, 'customOkConfirmation');
           initComponent();
-          orderSubject.next(<OrderViewModel>{ id: '1'});
 
           component.onOrderDetailsValidationChanged({ isFormValid: true });
           component.onOrderLineEditingChanged(false);
@@ -1020,12 +981,10 @@ describe('OrdersComponent', () => {
         const ordersFacade = TestBed.inject(OrdersFacade);
         ordersFacade.isSendOrderSuccess$ = sendSuccessSubject.asObservable();
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
-        ordersFacade.order$ = orderSubject.asObservable();
       });
 
       it('should stop the busy spinner', () => {
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
         component.isBusy = true;
         fixture.detectChanges();
 
@@ -1051,7 +1010,6 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.sendOrderSuccess', 'Send Order Success');
 
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
@@ -1068,10 +1026,21 @@ describe('OrdersComponent', () => {
       it('should call generate template', () => {
         const orderTemplateService = TestBed.inject(OrderTemplateService);
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').and.returnValue('Email Template');
+        spyOn(translocoService, 'translate').and.callFake((key, param) => {
+          if (
+            key === 'orders.sendOrder.emailTemplate' &&
+            param.contractorName === 'accountName' &&
+            param.contractorContactDetails === 'test@example.com' &&
+            param.projectName === 'projectName' &&
+            param.numberOfItems === '1' &&
+            param.purchaseOrderId === 'PO13'
+          ) {
+            return 'Email Template';
+          }
+          return <any>'';
+        });
         spyOn(orderTemplateService, 'generateTemplate');
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
         fixture.detectChanges();
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
@@ -1097,7 +1066,6 @@ describe('OrdersComponent', () => {
 
       it('should stop the busy spinner', () => {
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
         component.isBusy = true;
         fixture.detectChanges();
 
@@ -1123,7 +1091,6 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.sendOrderFailure', 'Send Order Failure');
 
         initComponent();
-        orderSubject.next(<OrderViewModel>{ id: '1' });
         component.onOrderDetailsValidationChanged({ isFormValid: true });
         component.onOrderLineEditingChanged(false);
 
@@ -1195,11 +1162,11 @@ describe('OrdersComponent', () => {
                 path: '/orders',
               },
             ],
-          }
+          },
         },
-        previousNavigation: <NavigationExtras> {
-          finalUrl: 'finalUrl-test'
-        }
+        previousNavigation: <NavigationExtras>{
+          finalUrl: 'finalUrl-test',
+        },
       });
       const ordersFacade = TestBed.inject(OrdersFacade);
       spyOn(ordersFacade, 'setOrdersBreadcrumbs');
@@ -1217,10 +1184,7 @@ describe('OrdersComponent', () => {
     it('should setup breadcrumbs with current page name', () => {
       mockTranslateObject('en.orders.ordering', 'ordering');
 
-      let orderSubject: Subject<OrderViewModel>;
-      orderSubject = new Subject();
       const ordersFacade = TestBed.inject(OrdersFacade);
-      ordersFacade.order$ = orderSubject.asObservable();
       ordersFacade.ordersBreadcrumbs$ = of([
         {
           path: '/orders',
@@ -1229,8 +1193,6 @@ describe('OrdersComponent', () => {
       ]);
 
       initComponent();
-      orderSubject.next(<OrderViewModel>{ id: '1' });
-      fixture.detectChanges();
 
       const breadCrumbComponent = fixture.debugElement
         .query(By.directive(MepBreadcrumbComponent))
