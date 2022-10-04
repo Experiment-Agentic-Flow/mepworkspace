@@ -30,8 +30,8 @@ export class ContentService implements IContentService {
 
   // hardcoded data
   readonly listOFDimensions: Record<string, string[]> = {
-    width1Description: ['10', '20', '30'],
-    height1Description: ['10', '20', '30'],
+    width1Description: ['100', '200', '300'],
+    height1Description: ['100', '200', '300'],
   };
   // hardcoded data
   readonly listOFDimensionsConnectionTypes: Record<string, string> = {
@@ -53,10 +53,10 @@ export class ContentService implements IContentService {
 
   // hardcoded data
   readonly listOFDimensionsBend: Record<string, string[]> = {
-    width1Description: ['10', '20', '30'],
-    height1Description: ['10', '20', '30'],
-    width2Description: ['10', '20', '30'],
-    height2Description: ['10', '20', '30'],
+    width1Description: ['100', '200', '300'],
+    height1Description: ['100', '200', '300'],
+    width2Description: ['100', '200', '300'],
+    height2Description: ['100', '200', '300'],
   };
   // hardcoded data
   readonly listOFDimensionsBendConnectionTypes: Record<string, string> = {
@@ -80,16 +80,21 @@ export class ContentService implements IContentService {
       angle: '15',
       subcategory: 'SharpInside',
     },
+    {
+      type: '15 Sharp',
+      angle: '15',
+      subcategory: 'Sharp',
+    },
   ];
 
   // hardcoded data
   readonly listOFDimensionsTee: Record<string, string[]> = {
-    width1Description: ['10', '20', '30'],
-    height1Description: ['10', '20', '30'],
-    width2Description: ['10', '20', '30'],
-    height2Description: ['10', '20', '30'],
-    width3Description: ['10', '20', '30'],
-    height3Description: ['10', '20', '30'],
+    width1Description: ['100', '200', '300'],
+    height1Description: ['100', '200', '300'],
+    width2Description: ['100', '200', '300'],
+    height2Description: ['100', '200', '300'],
+    width3Description: ['100', '200', '300'],
+    height3Description: ['100', '200', '300'],
   };
   // hardcoded data
   readonly listOFDimensionsTeeConnectionTypes: Record<string, string> = {
