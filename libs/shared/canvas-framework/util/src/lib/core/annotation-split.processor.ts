@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { ActionType } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,

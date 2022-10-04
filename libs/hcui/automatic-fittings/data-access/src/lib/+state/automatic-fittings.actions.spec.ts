@@ -1,5 +1,5 @@
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 
 describe('AutomaticFittings Actions', () => {
