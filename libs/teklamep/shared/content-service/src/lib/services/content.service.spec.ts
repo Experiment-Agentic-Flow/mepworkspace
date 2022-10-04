@@ -157,7 +157,7 @@ describe('ContentService', () => {
 
       spyOn(service, 'getAllComponents').and.returnValue(EMPTY);
 
-      service.getCollectionList(fitting, discipline, 'shape', productLine);
+      service.getCollectionList(fitting, discipline, 'shape', productLine, false);
 
       expect(service.getAllComponents).toHaveBeenCalledTimes(1);
       expect(service.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
@@ -207,7 +207,7 @@ describe('ContentService', () => {
 
       spyOn(service, 'getAllComponents').and.returnValue(of([args.returnValue]));
 
-      const result = await service.getCollectionList(args.fitting, 'Piping', 'shape', productLine).toPromise();
+      const result = await service.getCollectionList(args.fitting, 'Piping', 'shape', productLine, false).toPromise();
 
       expect(service.getAllComponents).toHaveBeenCalledTimes(1);
       expect(result).toEqual(args.expectResult);
@@ -227,7 +227,7 @@ describe('ContentService', () => {
 
     spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
 
-    const result = await service.getCollectionList('cap', 'Piping', 'shape', productLine).toPromise();
+    const result = await service.getCollectionList('cap', 'Piping', 'shape', productLine, false).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([flexiblePipe]);
@@ -253,7 +253,7 @@ describe('ContentService', () => {
 
     spyOn(service, 'getAllComponents').and.returnValue(of([tee, saddle]));
 
-    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine).toPromise();
+    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine, false ).toPromise();
 
     expect(service.getAllComponents).toHaveBeenCalledTimes(1);
     expect(result).toEqual([tee]);

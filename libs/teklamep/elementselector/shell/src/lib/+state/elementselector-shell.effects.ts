@@ -143,8 +143,7 @@ export class ElementSelectorEffects {
         if (UserConfig.TrimbleIdForEdit && storeEdit.isComponentLoading) {
           return of(noContentAction);
         }
-
-        return this.contentService.getManufacturersAndProductLines(storeFilters.discipline, storeFilters.fitting).pipe(
+        return this.contentService.getManufacturersAndProductLines(storeFilters.discipline, storeFilters.fitting, UserConfig.CommonProperties && Object.keys(UserConfig.CommonProperties).length!=0).pipe(
           map((manufacturerQueryResult) =>
             manufacturerQueryResult.length !== 0
               ? actions.loadManufacturersSuccess({
@@ -234,7 +233,8 @@ export class ElementSelectorEffects {
             store.shape.name,
             store.fitting,
             store.selectedProductLine,
-            store.fittingsMap
+            store.fittingsMap,
+            (UserConfig.CommonProperties && Object.keys(UserConfig.CommonProperties).length!=0)
           )
           .pipe(
             map((selectablePropertiesResult) =>
@@ -257,9 +257,11 @@ export class ElementSelectorEffects {
     this.actions$.pipe(
       ofType(actions.loadFittingsSuccess, actions.changeFitting),
       withLatestFrom(this.filtersStore.select(fromESShellReducer.getFittings)),
-      map(([action, store]) => {
-        return actions.loadSelectablePropertiesHeaderSuccess({
-          selectablePropertiesHeader: store.fittingsMap.get(action.newFitting),
+      map(([_, store]) => {
+
+        let mapKey = [...store.fittingsMap.keys()].find((key=> store.fitting.includes(key)))
+        return actions.loadSelectablePropertiesHeaderSuccess({ 
+          selectablePropertiesHeader: store.fittingsMap.get(mapKey),
         });
       })
     )
