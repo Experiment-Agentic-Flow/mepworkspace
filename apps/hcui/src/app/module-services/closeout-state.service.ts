@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { CloseoutStateService } from '@hcworkspace/hcui/closeout/feature';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';

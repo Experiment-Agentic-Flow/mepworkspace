@@ -1,4 +1,4 @@
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/styles/model';
 import { stylesQuery } from './styles.selectors';
 
 describe('Styles Selectors', () => {

@@ -124,6 +124,7 @@ describe('AssembliesFacade', () => {
       priceLaborUnit: 10,
       id: '11',
       measureType: 'Count',
+      hasMateria3DImage: false,
     };
 
     subject.addAssemblyItemIn3D(topazItem);
@@ -273,6 +274,7 @@ describe('AssembliesFacade', () => {
         labor: 1,
         priceLaborUnit: 1,
         measureType: 'Count',
+        hasMateria3DImage: false,
       };
       subject.addTopazItem(topazItem);
 

@@ -1,4 +1,4 @@
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/user-settings/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';

@@ -391,6 +391,7 @@ describe('AssembliesEffects', () => {
         labor: 12,
         priceLaborUnit: 10,
         measureType: 'Count',
+        hasMateria3DImage: false,
       };
 
       actions$ = hot('-a', {
@@ -422,6 +423,7 @@ describe('AssembliesEffects', () => {
         labor: 12,
         priceLaborUnit: 10,
         measureType: 'Count',
+        hasMateria3DImage: false,
       };
       actions$ = hot('-a', {
         a: AssembliesActions.addAssemblyItemIn3D({ item }),
@@ -540,6 +542,7 @@ describe('AssembliesEffects', () => {
           trimbleLabor: 30,
           pricePerUnit: '40',
           measureType: 'Count',
+          modelSources: [],
         },
       ] as DiscoveryItemViewModel[];
 
@@ -551,6 +554,7 @@ describe('AssembliesEffects', () => {
         labor: 30,
         priceLaborUnit: 40,
         measureType: 'Count',
+        hasMateria3DImage: false,
       } as TopazItem;
 
       stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
@@ -570,6 +574,7 @@ describe('AssembliesEffects', () => {
           longDescription: 'dimmer',
           pricePerUnit: '9BX9',
           measureType: 'Count',
+          modelSources: []
         },
       ] as DiscoveryItemViewModel[];
 
@@ -581,6 +586,7 @@ describe('AssembliesEffects', () => {
         labor: 0,
         priceLaborUnit: 1,
         measureType: 'Count',
+        hasMateria3DImage: false,
       } as TopazItem;
 
       stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));

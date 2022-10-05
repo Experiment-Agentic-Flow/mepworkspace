@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, ViewChild, SimpleChanges, OnChanges } from '@angular/core';
 import { Router } from '@angular/router';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/styles/model';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { NgSelectComponent } from '@ng-select/ng-select';
 

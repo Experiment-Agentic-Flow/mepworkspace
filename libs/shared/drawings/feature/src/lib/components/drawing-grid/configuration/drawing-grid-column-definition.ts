@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { createColumnOptions, createRequiredRule, MEPColumnOptions, createAsyncRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent, HasAnnotationsCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { ScalesService } from '../../../services/scales.service';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
@@ -149,7 +149,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     if (!value1 && !value2) return 0;
     if (value1 && !value2) return 1;
     // Determines whether two strings are equivalent in the current locale
-    return value1.localeCompare(value2);
+    return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
   }
 
  

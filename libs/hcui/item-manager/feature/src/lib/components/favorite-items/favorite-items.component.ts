@@ -16,7 +16,8 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
 import { ActivatedRoute } from '@angular/router';
-import { DiscriminatorIndustry, FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteItemViewModel, FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { FavoriteToolbarOptions } from '../../models/FavoriteToolbarOptions';
