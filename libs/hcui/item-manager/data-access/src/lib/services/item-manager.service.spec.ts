@@ -4,7 +4,7 @@ import { ItemManagerConfig } from '../config/item-manager.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Discriminator, ItemManagerObject, Origin } from '../models/item-manager.model';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 
 describe('ItemManagerService', () => {
   beforeEach(() => TestBed.configureTestingModule({

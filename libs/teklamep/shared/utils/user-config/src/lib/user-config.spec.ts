@@ -186,6 +186,10 @@ describe('UserConfig', () => {
       [
         { productType: 'Tee', type: 'test' },
         { productType: 'Tee', type: 'test' },
+      ],
+      [
+        { productType: 'Duct Rectangular', type: 'test' },
+        { productType: 'duct', type: 'test' },
       ]
     )
     .it('map common properties product type', (commonProperties, expectedCommonProperties) => {
@@ -257,15 +261,6 @@ describe('UserConfig', () => {
       const params = new URL(`http://test.com/?e2etoken=${e2eAccessToken}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.AccessToken).toEqual(expectedAccessToken);
-    });
-
-  using
-    .cases(['true', true], ['', undefined])
-    .it('Set show bendable pipes from URL', (showBendablePipes, expectedShowBendablePipes) => {
-      (UserConfig as any).featureFlags = {};
-      const params = new URL(`http://test.com/?showbendablepipes=${showBendablePipes}`);
-      UserConfig.setBoundObject(params);
-      expect(UserConfig.FeatureFlags[UserConfig.showBendablePipes]).toEqual(expectedShowBendablePipes);
     });
 
   using
