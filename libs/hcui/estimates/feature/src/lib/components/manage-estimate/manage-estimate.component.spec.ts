@@ -4,12 +4,12 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
   ApplicationType,
   ContentLanguage,
-  DiscriminatorIndustry,
-  WorkBreakdownTree,
+  DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
