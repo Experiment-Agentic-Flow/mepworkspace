@@ -52,7 +52,10 @@ export class AlertsComponent implements OnInit, OnDestroy {
       const responseAlerts = response ? response.data : [];
       if(response !== null) {
         for(let i = 0; i < responseAlerts.length; i++) {
+
           const alert = response.data[i];
+          console.log(alert.emailSharing);
+
           alerts.push({
             alertDefinitionId: alert.alertDefinitionId,
             trigger: alert.trigger,
@@ -65,7 +68,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
             dataStartDate: alert.dataStartDate,
             dataEndDate: alert.dataEndDate,
             notificationEndDate: alert.notificationEndDate,
-            alertsEmailSharing: alert.alertsEmailSharing
+            alertsEmailSharing: alert.emailSharing
           });
         }
       }

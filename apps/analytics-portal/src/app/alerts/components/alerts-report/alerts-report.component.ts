@@ -14,7 +14,6 @@ import {
 import moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import { AlertMonitor } from '../../../models/alert-monitor';
 import { AlertTrigger } from '../../../models/alert-trigger';
 import { AlertViewModel } from '../../../models/alert-view-model';
@@ -41,6 +40,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   public bsModalRef: BsModalRef;
   public subscriptions: Subscription[] = [];
   public catalogKeys: string[];
+  public emails: string[];
   private expirationTimers: any[] = [];
 
   constructor(public modalService: ModalService,
@@ -142,10 +142,17 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
   ngOnChanges(changes: SimpleChanges): void {
     this.catalogKeys = [];
+    this.emails = [];
     if(this.alert.commodities !== null){
       for(let i = 0; i < this.alert.commodities.length; i++) {
         this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
       }
+    }
+
+    if(this.alert.alertsEmailSharing !== null){
+      this.alert.alertsEmailSharing.forEach((a) => {
+        this.emails.push(a.email);
+      });
     }
     this.expirationTimers.forEach(e => clearInterval(e));
      if(!changes.alert.firstChange){

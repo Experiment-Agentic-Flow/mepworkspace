@@ -158,14 +158,6 @@ describe('AlertSetupComponent', () => {
     expect(component.alertForm.value.triggerSelection).not.toEqual('');
   });
 
-  it('should set isNotifiedByEmail in control to alert value ', () => {
-    component.alert.isNotifiedByEmail = true;
-
-    component.ngOnInit();
-
-    expect(component.alertForm.value.sendEmail).toEqual(true);
-  });
-
   it('should set selectedAds in control to alert value ', () => {
     component.alert.ads = [];
 
