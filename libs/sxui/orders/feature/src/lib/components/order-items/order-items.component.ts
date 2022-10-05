@@ -38,6 +38,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   selectedOrderLines: OrderLineViewModel[];
   syncDateTime: Date;
+  isOrderSync = false;
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -98,6 +99,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   isOrderSynchronized(): void {
     if(this.order?.hasSynced === true) {
+      this.isOrderSync = true;
       this.syncDateTime =  this.order.syncDateTime;
     } else {
       this.syncDateTime = undefined;
