@@ -137,33 +137,6 @@ describe('AssembliesGridComponent', () => {
 
       expect(component.hasNoFolders).toEqual(false);
     });
-
-    [null, undefined].forEach((value) =>
-      it('should not set selectedAssemblyId when selectedAssembly is null or undefined', () => {
-        const assembliesFacade = TestBed.inject(AssembliesFacade);
-        const folders = [];
-        assembliesFacade.folders$ = of(folders);
-        assembliesFacade.selectedAssembly$ = of(value);
-        initializeComponent();
-        component.selectedAssemblyId = '5';
-
-        component.ngOnInit();
-
-        expect(component.selectedAssemblyId).toEqual('5');
-      })
-    );
-
-    it('should set selectedAssemblyId when selectedAssembly is set', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const folders = [];
-      assembliesFacade.folders$ = of(folders);
-      assembliesFacade.selectedAssembly$ = of({ id: '2' } as any);
-      initializeComponent();
-
-      component.ngOnInit();
-
-      expect(component.selectedAssemblyId).toEqual('2');
-    });
   });
 
   describe('Grid configuration', () => {

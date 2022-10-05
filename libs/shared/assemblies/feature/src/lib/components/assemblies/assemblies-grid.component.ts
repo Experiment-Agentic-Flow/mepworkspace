@@ -36,8 +36,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   selectedFolderValue: AssemblyFolder;
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
-  selectedAssemblyId: string;
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
   constructor(
     private gridConfig: AssembliesGridConfig,
     private assembliesService: AssembliesService,
@@ -68,13 +68,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.clearDataSource();
       }
     });
-
-    this.assembliesFacade.selectedAssembly$
-    .pipe(takeUntil(this.unsubscribe$),
-    filter(item => Boolean(item)))
-      .subscribe((selectedAssembly) => {
-        this.selectedAssemblyId = selectedAssembly.id;
-      });
   }
 
   deleteSelectedAssembly(assemblyToDelete: Assembly) {
@@ -119,7 +112,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         this.gridOptions.dataSource = data;
         const hasSelectedKey = selectedAssembly && data.filter((item) => item.id === selectedAssembly.id).length > 0;
         if (hasSelectedKey){
-          this.gridOptions.selectedRowKeys = [selectedAssembly.id];          
+          this.gridOptions.selectedRowKeys = [selectedAssembly.id];
         }
         else{
           this.gridOptions.selectedRowKeys = [];
