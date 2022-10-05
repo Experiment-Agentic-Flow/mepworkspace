@@ -1,5 +1,15 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { CIRCLE_STYLES, LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import {
+  CanvasCommand,
+  CanvasTool,
+  CANVAS_CALLBACK_NAME,
+  CANVAS_OBJECT_GROUP_TYPE,
+  CANVAS_OBJECT_TYPE,
+  COMMAND,
+  ISO_METRIC_SCALE_ID,
+  MultiPageRunInfo
+} from '@hcworkspace/shared/canvas-framework/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import {
   ActionType,
   Annotation,
@@ -9,30 +19,20 @@ import {
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID,
+  SCALE_TO_BE_CALIBRATED_ID
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils,
+  ObjectUtils
 } from '@hcworkspace/shared/estimating/annotations/util';
-import {
-  CanvasCommand,
-  CanvasTool,
-  CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
-  CANVAS_OBJECT_TYPE,
-  COMMAND,
-  ISO_METRIC_SCALE_ID,
-  MultiPageRunInfo,
-} from '@hcworkspace/shared/canvas-framework/model';
-import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ScaleType } from '@hcworkspace/shared/scales/model';
+import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/styles/model';
 import { TranslocoService } from '@ngneat/transloco';
-import exp from 'constants';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
