@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
 import { MockComponent } from 'ng-mocks';
 import { WbsSelectedTagsViewComponent } from './wbs-selected-tags-view.component';
