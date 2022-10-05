@@ -81,8 +81,17 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   ngOnInit() {
     this.route.queryParams
-      .pipe(filter((params) => !!params['orderIds'], takeUntil(this.unsubscribe$)))
-      .subscribe((params) => this.ordersFacade.loadOrdersByOrderIds(params['orderIds']));
+      .pipe(
+        switchMap((params) => {
+          let orderIds = params['orderIds'];
+          if (!Array.isArray(orderIds)) {
+            orderIds = !!orderIds ? [orderIds] : [];
+          }
+          return of(orderIds);
+        }),
+        filter((orderIds) => orderIds.length > 0, takeUntil(this.unsubscribe$))
+      )
+      .subscribe((orderIds) => this.ordersFacade.loadOrdersByOrderIds(orderIds));
 
     this.ordersFacade.isLoadOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = true;
