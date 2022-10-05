@@ -1,5 +1,6 @@
-import { UnitOfMeasure } from "@hcworkspace/data-models/estimate-models";
+
 import { ScaleType } from "./scale-type";
+import { UnitOfMeasure } from "./uom-model";
 
 export interface Scale {
   id: string;
