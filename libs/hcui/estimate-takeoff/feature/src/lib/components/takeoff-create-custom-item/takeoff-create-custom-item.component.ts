@@ -15,8 +15,8 @@ import {
   Catalog,
   DiscriminatorIndustry,
   ItemMeasureType,
-  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';

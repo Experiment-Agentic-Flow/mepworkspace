@@ -7,3 +7,4 @@ export * from './lib/models/estimate';
 export * from './lib/models/estimateWithCustomerId';
 export * from './lib/models/estimate-view-model';
 export * from './lib/models/sub-job.model';
+export * from './lib/models/physical-drawing.model';

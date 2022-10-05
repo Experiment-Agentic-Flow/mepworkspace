@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { StylesService } from './styles.service';
 import { StylesConfig } from '../config/stylesConfig';
-import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, Style } from '@hcworkspace/shared/styles/model';
 
 describe('StylesService', () => {
   let httpTestingController: HttpTestingController;
