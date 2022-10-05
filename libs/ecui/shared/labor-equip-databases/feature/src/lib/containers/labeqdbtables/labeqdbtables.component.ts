@@ -36,13 +36,13 @@ export class LabEqDbTablesComponent implements OnInit {
   featureRateTablesAndCrews = false;
   labeqdbId: string; //the labor "database" all these tables live in
   tablesLoaded = false;
-  tableIdForNew: string;
-  dialogMode: "create" | "edit";
+  tableIdForCreateOrEditDialog: string;
+  dialogMode: "create" | "edit" = "create";
   showCodeFieldForNew = true;
   codeMaxLength = "40";
   nameMaxLength = "80";
   
-  // The tables we will display in this page
+  // The tables that are displayed in this page
   tables: TableDefinition[] = [
     {
       id: TableId.trades, 
@@ -184,7 +184,8 @@ export class LabEqDbTablesComponent implements OnInit {
         table.showFind = true;
         setTimeout(() => {
           const find = document.getElementById(tableId + "-find-text-input");
-          find.focus();
+          if (find)
+            find.focus();
         }, 1);
         event.stopPropagation();
         event.preventDefault();
@@ -336,7 +337,7 @@ export class LabEqDbTablesComponent implements OnInit {
   }
 
   addLabEqBlend(name: string, validateOnly = false): string {
-    const tableId = TableId.crews;
+    const tableId = TableId.blends;
     let error = "";
 
     if (!name) {
@@ -376,7 +377,7 @@ export class LabEqDbTablesComponent implements OnInit {
     return error;
   }
 
-  addRecord(tableId: string, code: string, name: string, validateOnly = false): string {
+  createOrEditRecord(tableId: string, code: string, name: string, validateOnly = false): string {
     let error = "";
     switch (tableId) {
       case TableId.trades:
@@ -473,13 +474,16 @@ export class LabEqDbTablesComponent implements OnInit {
 
   doFindPrevious(tableId: string, text: string) {
     const table = this.tables.find(t => t.id == tableId);
+    let selectedIdWasUndefined = false;
 
     if (!text || !table.items || !table.items.length) {
       return;
     }
 
-    if (!table.selectedId)
+    if (!table.selectedId) {
+      selectedIdWasUndefined = true;
       table.selectedId = table.items.last()["id"];
+    }
 
     //find the current selection
     let index = table.items.findIndex(db => db["id"] == table.selectedId);
@@ -487,7 +491,9 @@ export class LabEqDbTablesComponent implements OnInit {
     let found = false;
 
     //search from start to beginning
-    --index;
+    if (!selectedIdWasUndefined)
+      --index;
+
     while (index >= 0) {
       if (this.findTextIn(table.items[index][table.columns[0]], text, table.matchCase, table.matchWholeWord)) {
         found = true;
@@ -526,13 +532,16 @@ export class LabEqDbTablesComponent implements OnInit {
 
   doFindNext(tableId: string, text: string) {
     const table = this.tables.find(t => t.id == tableId);
+    let selectedIdWasUndefined = false;
 
     if (!text || !table.items || !table.items.length) {
       return;
     }
 
-    if (!table.selectedId)
+    if (!table.selectedId) {
+      selectedIdWasUndefined = true;
       table.selectedId = table.items[0]["id"];
+    }
 
     //find the current selection
     let index = table.items.findIndex(rec => rec["id"] == table.selectedId);
@@ -540,7 +549,8 @@ export class LabEqDbTablesComponent implements OnInit {
     let found = false;
 
     //search from start to the end
-    ++index;
+    if (!selectedIdWasUndefined)
+      ++index;
     while (index < table.items.length) {
       if (this.findTextIn(table.items[index][table.columns[0]], text, table.matchCase, table.matchWholeWord)) {
         found = true;
@@ -714,7 +724,7 @@ export class LabEqDbTablesComponent implements OnInit {
 
   onShowCreateModal(tableId: string, mode: "create" | "edit") {
     const table = this.tables.find(t => t.id == tableId);
-    this.tableIdForNew = tableId;
+    this.tableIdForCreateOrEditDialog = tableId;
     this.dialogMode = mode;
     const titlediv = document.getElementById("new-record-dialog-title") as HTMLElement;
     titlediv.innerText = mode === "create" ? table.titleForCreate : table.titleForEdit;
@@ -732,50 +742,53 @@ export class LabEqDbTablesComponent implements OnInit {
         input.focus();
       } else {
         input = document.getElementById("new-record-name-input") as HTMLInputElement;
-        input.focus();
+        if (input)
+          input.focus();
       }
     }, 1);
   }
 
   onChangeNewRecordCode() {
-    const tableId = this.tableIdForNew;
+    const tableId = this.tableIdForCreateOrEditDialog;
     const codeinput = document.getElementById("new-record-code-input") as HTMLInputElement;
     const nameinput = document.getElementById("new-record-name-input") as HTMLInputElement;
     const code = codeinput ? codeinput.value : "";
     const name = nameinput ? nameinput.value : "";
-    this.addRecord(tableId, code, name, true);
+    this.createOrEditRecord(tableId, code, name, true);
   }
 
   onChangeNewRecordName() {
-    const tableId = this.tableIdForNew;
+    const tableId = this.tableIdForCreateOrEditDialog;
     const codeinput = document.getElementById("new-record-code-input") as HTMLInputElement;
     const nameinput = document.getElementById("new-record-name-input") as HTMLInputElement;
     const code = codeinput ? codeinput.value : "";
     const name = nameinput ? nameinput.value : "";
-    this.addRecord(tableId, code, name, true);
+    this.createOrEditRecord(tableId, code, name, true);
   }
 
   scrollSelectedTableRowIntoView(tableId: string, focus = false) {
     setTimeout(() => {
       const table = this.tables.find(t => t.id == tableId);
-      const index = table.items.findIndex(i => i["id"] === table.selectedId);
-      const div = document.getElementById(tableId + "-row-" + index);
-      if (div) {
-        div.scrollIntoView({block: "nearest", inline: "nearest"});
-        if (focus) {
-          div.focus();
+      if (table) {
+        const index = table.items.findIndex(i => i["id"] === table.selectedId);
+        const div = document.getElementById(tableId + "-row-" + index);
+        if (div) {
+          div.scrollIntoView({block: "nearest", inline: "nearest"});
+          if (focus) {
+            div.focus();
+          }
         }
       }
     }, 1);
   }
 
   onNewRecordOK() {
-    const tableId = this.tableIdForNew;
+    const tableId = this.tableIdForCreateOrEditDialog;
     const codeinput = document.getElementById("new-record-code-input") as HTMLInputElement;
     const nameinput = document.getElementById("new-record-name-input") as HTMLInputElement;
     const code = codeinput ? codeinput.value : "";
     const name = nameinput ? nameinput.value : "";
-    const error = this.addRecord(tableId, code, name);
+    const error = this.createOrEditRecord(tableId, code, name);
     if (error) {
       // Nothing to do. The error is already displayed.
     } else {
@@ -792,7 +805,7 @@ export class LabEqDbTablesComponent implements OnInit {
   }
 
   onNewRecordCancel() {
-    const tableId = this.tableIdForNew;
+    const tableId = this.tableIdForCreateOrEditDialog;
     this.blankOutNewRecordForm();
     this.newRecordModal.hide();
     this.scrollSelectedTableRowIntoView(tableId, true);

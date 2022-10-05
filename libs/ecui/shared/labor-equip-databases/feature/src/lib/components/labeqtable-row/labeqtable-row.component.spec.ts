@@ -10,9 +10,8 @@ import { LabEqDbTablesComponent } from '../../containers/labeqdbtables/labeqdbta
 import { TwinePersistConfigService } from '@hcworkspace/ecui/twine-persist';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { LabEqDbDto, LabEqDbsFacade, LaborEquipDatabasesConfig, LabEqDbService, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { MoreMenuComponent, DropdownItem, MoreKeys, TextInputComponent, TextInputLogic, BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { LabEqDbsFacade, LaborEquipDatabasesConfig, LabEqDbService, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Component, ElementRef, Input } from '@angular/core';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
@@ -99,6 +98,7 @@ describe('LabEqTableRowComponent', () => {
     trade.name = 'To some, a carp is just a carp';
 
     component.item = trade;
+    component.id = "trade-row-0"
 
     // TODO: transloco
 
@@ -109,10 +109,27 @@ describe('LabEqTableRowComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should onFocus', () => {
+    const emit = spyOn(component.rowSelected, "emit");
+    const event = new Event("focus", {});
+    //const div = document.getElementById("trade-row-0");
+    //div.focus();
+    component.onFocus(event);
+    fixture.detectChanges();
+    expect(emit).toHaveBeenCalled();
+  });
+
   it('should onClick', () => {
     const emit = spyOn(component.rowSelected, "emit");
     const event = new MouseEvent("click", {});
     component.onClick(event);
+    expect(emit).toHaveBeenCalled();
+  });
+
+  it('should onDoubleClick', () => {
+    const emit = spyOn(component.doubleClicked, "emit");
+    const event = new MouseEvent("dblclick", {});
+    component.onDoubleClick(event);
     expect(emit).toHaveBeenCalled();
   });
 

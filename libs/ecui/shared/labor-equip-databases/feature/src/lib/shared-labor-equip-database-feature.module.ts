@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { IconButtonComponent, PrimaryButtonComponent, SpinnerComponent, TextInputComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -28,6 +28,7 @@ import { LabEqTableRowComponent } from './components/labeqtable-row/labeqtable-r
     SharedLabEqDbDataAccessModule,
     TranslocoLocaleModule.init()
   ],
-  declarations: [LabEqDbTableComponent, LabEqDbRowComponent, LabEqDbTablesComponent, LabEqTableRowComponent]
+  declarations: [LabEqDbTableComponent, LabEqDbRowComponent, LabEqDbTablesComponent, LabEqTableRowComponent, 
+    TextInputComponent, IconButtonComponent, SpinnerComponent, PrimaryButtonComponent]
 })
 export class SharedLabEqDbFeatureModule {}
