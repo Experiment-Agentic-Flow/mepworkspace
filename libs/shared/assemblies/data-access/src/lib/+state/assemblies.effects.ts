@@ -164,8 +164,22 @@ export class AssembliesEffects {
     )
   );
 
-  //create action for update.
-  updateAssembly$ = createEffect(() => this.actions$.pipe());
+  updateAssemblyItemIn3D$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.updateAssemblyItemIn3D),
+      concatMap((action) => {
+        return this.assetManagerService.updateItem(action.id, action.measureType, action.quantity).pipe(
+          map(() => {
+            return AssembliesActions.updateAssemblyItemIn3DSuccess();
+          }),
+          catchError((error) => {
+            this.toastService.error(error);
+            return of(AssembliesActions.updateAssemblyItem3DFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 
   addAssemblyItemIn3D$ = createEffect(() =>
     this.actions$.pipe(
