@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Style } from "@hcworkspace/data-models/estimate-models";
+import { Style } from '@hcworkspace/shared/styles/model';
 
 export enum StylesActionTypes {
   loadStyles = '[Styles] Load Styles',

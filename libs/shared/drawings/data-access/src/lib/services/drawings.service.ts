@@ -12,7 +12,7 @@ import {
   StatusType,
 } from '@hcworkspace/shared/drawings/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 
 export interface UploadDocument {
   documentId: string;
