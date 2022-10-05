@@ -3,7 +3,7 @@ import { Store } from "@ngrx/store";
 import { ScalesPartialState } from "./scales.reducer";
 import * as ScalesActions from './scales.actions';
 import { scalesQuery } from "./scales.selectors";
-import { Scale } from "@hcworkspace/data-models/estimate-models";
+import { Scale } from '@hcworkspace/shared/scales/model';
 
 @Injectable()
 export class ScalesFacade {

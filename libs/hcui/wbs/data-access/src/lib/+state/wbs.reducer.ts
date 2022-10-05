@@ -2,7 +2,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import cloneDeep from 'lodash/cloneDeep';
 
 export const WBS_FEATURE_KEY = 'workBreakdownStructures';
