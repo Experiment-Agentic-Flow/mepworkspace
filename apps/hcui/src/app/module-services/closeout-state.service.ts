@@ -7,7 +7,7 @@ import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 import { HideSystemsService } from '../services/hide-systems.service';
@@ -22,6 +22,7 @@ export class CloseoutStateApiService extends CloseoutStateService {
   selectedEstimateId$: Observable<string>;
   estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
   allDrawings$: Observable<Drawing[]>;
+  selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
 
   constructor(
     private estimateExportFacade: EstimateExportFacade,
@@ -40,6 +41,7 @@ export class CloseoutStateApiService extends CloseoutStateService {
     this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;
     this.estimateWbsTreeList$ = this.estimateFacade.wbsTreeList$;
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
+    this.selectedEstimatePhysicalDrawings$ = this.estimateFacade.selectedEstimatePhysicalDrawings$;
   }
 
   exportEstimate(selectedEstimate: Estimate) {
