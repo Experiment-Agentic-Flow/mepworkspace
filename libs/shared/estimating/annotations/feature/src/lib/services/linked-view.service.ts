@@ -9,6 +9,7 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { LinkedViewStep } from '@hcworkspace/shared/views/model';
 import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { ViewportScroller } from '@angular/common';
 @Injectable({
   providedIn: 'root',
 })
@@ -46,6 +47,10 @@ export class LinkedViewService implements OnDestroy {
       this.canvasManager.endRun(false);
       this.saveLinkedView();
     }
+  }
+
+  linkMoved(selectedGroup: AnnotationGroup,) {
+    this.annotationsFacade.moveLinkedViewAnnotation(selectedGroup);
   }
 
   getTemporaryLinksForDrawing(drawingId) {
