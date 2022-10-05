@@ -5,8 +5,6 @@ import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data
 import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
-import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
