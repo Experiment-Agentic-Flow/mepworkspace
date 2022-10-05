@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { Assembly, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { Subject, from, Observable, of } from 'rxjs';
 
@@ -67,7 +67,7 @@ export class AssetManagerService {
     return of(true);
   }
 
-  getItems() {
+  getItems(): Observable<Item[]> {
     return of(this.assetManager.getItems());
   }
 
@@ -83,11 +83,11 @@ export class AssetManagerService {
     return from(this.assetManager.openAssembly(id, accessToken));
   }
 
-  updateItem(id: string, measureType: string, qty: number): Observable<boolean> {
+  updateItem(id: string, measureType: MeasureType, quantity: number): Observable<boolean> {
     if (measureType === 'Count') {
-      this.assetManager.updateItemLength(id, qty);
+      this.assetManager.updateItemCount(id, quantity);
     } else {
-      this.assetManager.updateItemCount(id, qty);
+      this.assetManager.updateItemLength(id, quantity);
     }
     return of(true);
   }

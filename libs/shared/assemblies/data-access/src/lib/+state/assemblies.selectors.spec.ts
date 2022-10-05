@@ -71,6 +71,7 @@ describe('Assemblies Selectors', () => {
         priceLaborUnit: 10,
         id: '11',
         measureType: 'Count',
+        hasMateria3DImage: false,
       },
       {
         itemDescription: 'Item description 2',
@@ -80,6 +81,7 @@ describe('Assemblies Selectors', () => {
         priceLaborUnit: 100,
         id: '12',
         measureType: 'Count',
+        hasMateria3DImage: true,
       },
     ];
     storeState.assemblies.topazItems = items;
