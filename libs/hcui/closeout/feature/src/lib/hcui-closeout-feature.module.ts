@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -166,7 +165,6 @@ export const estimateCloseoutRoutes = (menuType) => [
     FeatureToggleModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    EstimateModelsModule,
     HcuiSharedLegacyUiModule,
     SharedLegacyUiModule,
     
