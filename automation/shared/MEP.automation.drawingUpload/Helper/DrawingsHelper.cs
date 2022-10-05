@@ -111,16 +111,11 @@ namespace MEP.automation.drawingUpload.Helper
     public string[] ReturnScaleTextAllDrawings()
     {
       var count = _drawingsPage.ReturnCountOfAllDrawingsDisplayed();
-      var j = 0;
       string[] AllAssignedScales = new string[count];
-   
-      for (var i = 1; i < count * 2; i += 2)
-      {
-        _drawingsPage.ClickDrawingScaleDropdownByIndex(i);
 
-        AllAssignedScales[j] = _drawingsPage.ReturnTextAssignedDrawingScale(j).ToString();
-        j++;
-        _drawingsPage.ClickDrawingScaleDropdownByIndex(i);
+      for (var i = 0; i < count; i++)
+      {
+        AllAssignedScales[i] = _drawingsPage.ReturnTextAssignedDrawingScale(i).ToString();
       }
       return AllAssignedScales;
     }

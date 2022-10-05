@@ -65,8 +65,8 @@ export class AssetManagerService {
     return of(this.assetManager.getCurrentAssemblyFromInMemoryDB(name, 'userName'));
   }
 
-  saveAssembly(name: string, folderPath: string, userName: string, accessToken: string): Observable<Assembly> {
-    return from(this.assetManager.saveAssembly(name, folderPath, userName, accessToken));
+  saveAssembly(name: string, folderId: string, userName: string, accessToken: string): Observable<Assembly> {
+    return from(this.assetManager.saveAssembly(name, folderId, userName, accessToken));
   }
 
   openAssembly(id: string, accessToken: string) {

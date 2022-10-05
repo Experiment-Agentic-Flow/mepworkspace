@@ -104,6 +104,7 @@ const ordersReducer = createReducer(
       orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
     };
   }),
+  on(OrdersActions.sendOrder, (state, {order}) => ({...state, order})),
   on(OrdersActions.sendOrderSuccess, (state) => {
     const status = state.order.status === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status;
     return {

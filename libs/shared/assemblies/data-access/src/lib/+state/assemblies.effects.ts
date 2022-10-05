@@ -147,7 +147,7 @@ export class AssembliesEffects {
       withLatestFrom(this.assembliesFacade.selectedFolder$, this.mepAuthenticateFacade.sessionToken$),
       switchMap(([action, selectedFolder, sessionToken]) =>
         this.assetManagerService
-          .saveAssembly(action.name, selectedFolder.path, sessionToken.name, sessionToken.accessToken)
+          .saveAssembly(action.name, selectedFolder.id, sessionToken.name, sessionToken.accessToken)
           .pipe(
             map((assembly) => {
               this.toastService.success(
@@ -241,6 +241,7 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     labor: item.trimbleLabor ?? 0,
     priceLaborUnit: Number(item.pricePerUnit) || 1,
     measureType: item.measureType as MeasureType,
+    hasMateria3DImage : item.modelSources.find(cont => cont === "materia") !== undefined
   };
 
   return topazItem;

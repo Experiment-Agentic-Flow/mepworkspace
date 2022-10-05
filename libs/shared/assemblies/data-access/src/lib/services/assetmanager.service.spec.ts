@@ -58,8 +58,8 @@ describe('AssetManagerService', () => {
           size: '2',
           base: 'Count',
           measureType: 'Count',
-          quantity: 3
-        }
+          quantity: 3,
+        },
       },
       {
         id: '2',
@@ -69,8 +69,8 @@ describe('AssetManagerService', () => {
           size: '2',
           base: 'Count',
           measureType: 'Count',
-          quantity: 3
-        }
+          quantity: 3,
+        },
       },
     ];
     spyOn(assetManagerConfig, 'getItems').and.returnValue(items);
@@ -173,8 +173,8 @@ describe('AssetManagerService', () => {
       Promise.resolve({ id: '1' } as any)
     );
 
-    assembliesService.saveAssembly('name', 'folderPath', 'username', 'accessToken');
-    expect(saveAssemblySpy).toHaveBeenCalledWith('name', 'folderPath', 'username', 'accessToken');
+    assembliesService.saveAssembly('name', 'id', 'username', 'accessToken');
+    expect(saveAssemblySpy).toHaveBeenCalledWith('name', 'id', 'username', 'accessToken');
   }));
 
   it('should open assembly when openAssembly is called', fakeAsync(function () {

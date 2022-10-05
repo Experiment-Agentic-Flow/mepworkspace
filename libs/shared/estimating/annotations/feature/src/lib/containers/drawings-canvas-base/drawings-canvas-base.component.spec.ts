@@ -1,7 +1,7 @@
 import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -1708,6 +1708,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             drawingLength: 1,
           };
 
+          spyOn(component,'calculateScaleMultiplierRatio');
           spyOn(component, 'updateAnnotationsForScaleChange');
         });
 
@@ -1778,6 +1779,7 @@ describe('DrawingsCanvasBaseComponent', () => {
                 name: '10.00cm = 1.00m',
               })
             );
+            expect(component.calculateScaleMultiplierRatio).toHaveBeenCalledBefore(stateService.setScaleOnDrawing);
             expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
             expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
           });
@@ -1792,6 +1794,7 @@ describe('DrawingsCanvasBaseComponent', () => {
                 name: '10.00" = 1\'',
               })
             );
+            expect(component.calculateScaleMultiplierRatio).toHaveBeenCalledBefore(stateService.setScaleOnDrawing);
             expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
             expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
           });
