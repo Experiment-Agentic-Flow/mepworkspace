@@ -19,8 +19,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byAllFolderNames = By.CssSelector("[class=\"folder list-item\"]");
     private By _byAllItemListNames = By.CssSelector("[class=\"list list-item\"]");
     private By _byFirstFolder = By.CssSelector("[class=\"folder-text sort-order-1\"]");
-    private By _byAddFolderButton = By.Id("_modalSubmit");
-    private By _byAddItemListButton = By.Id("_modalSubmit");
+    private By _byAddButton = By.Id("_modalSubmit");
     private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byBigOrangerSpinner = By.CssSelector("[style=\"max-height: 96px; max-width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byDeleteButton = By.Id("deleteButton");
@@ -48,12 +47,11 @@ namespace hcui_e2e.Pages.ItemLibrary
     private IWebElement _menuMyContent => WebDriver.FindElement(By.Id("menuMycontent"));
     private IWebElement _menuProjects => WebDriver.FindElement(By.Id("menuProjects"));
     private IWebElement _noItemsMessage => WebDriver.FindElement(_byNoItemsMessage);
-    //private IWebElement _yesDeleteButton => WebDriver.FindElement(By.CssSelector("[aria-label='Delete']"));
     private IWebElement _yesDeleteButton => WebDriver.FindElement(By.CssSelector("[aria-label='Delete']"));
 
 
     // methods
-    public void YesDeleteButtonIsClickable() => WaitHelper.WaitUntilElementToBeClickable(_yesDeleteButton, Times.THIRTY_SECONDS);
+    public void YesDeleteButtonIsClickable() => WaitHelper.WaitUntilElementToBeClickable(_yesDeleteButton);
     public void ClickAddFolderButton() => ActionsHelper.Click(_addFolderButton);
     public void ClickAddItemListButton() => ActionsHelper.Click(_addItemListButton);
     public void ClickAddNewButton() => ActionsHelper.Click(_addNewButton);
@@ -68,8 +66,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void ClickMenuMyContent() => ActionsHelper.Click(_menuMyContent);
     public void ClickMenuProjects() => ActionsHelper.Click(_menuProjects);
     public void ClickYesDeleteButton() => ActionsHelper.Click(_yesDeleteButton);
-    public int CountOfAllFoldersDisplayed() => ActionsHelper.ReturnCount(_allFolderNames, _byAllFolderNames, Times.THIRTY_SECONDS);
-    public int CountOfAllItemListsDisplayed() => ActionsHelper.ReturnCount(_allItemListNames, _byAllItemListNames, Times.THIRTY_SECONDS);
+    public int CountOfAllFoldersDisplayed() => ActionsHelper.ReturnCount(_allFolderNames, _byAllFolderNames);
+    public int CountOfAllItemListsDisplayed() => ActionsHelper.ReturnCount(_allItemListNames, _byAllItemListNames);
     public void EnterFolderName(string folderName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, folderName);
     public void EnterItemListName(string itemListName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, itemListName);
     public void EnterUpdatedFolderName(string folderName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, folderName);
@@ -78,13 +76,9 @@ namespace hcui_e2e.Pages.ItemLibrary
     public string ItemListDisplayedValue() => ActionsHelper.ReturnText(_itemListNameDisplayed, _byItemListNameDisplayed);
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_noItemsMessage, _byNoItemsMessage);
 
-    public void WaitForAddFolderButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(_byAddFolderButton);
+    public void WaitForAddButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(_byAddButton);
 
-    public void WaitForAddFolderButtonToBeVisible() => ActionsHelper.IsElementVisible(_byAddFolderButton);
-
-    public void WaitForAddFolderButtonToBeEnabled() => ActionsHelper.IsElementEnabled(_addNewButton);
-
-    public void WaitForAddItemListButtonToBeInvisibile() => ActionsHelper.IsElementInvisible(_byAddItemListButton);
+    public void WaitForAddButtonToBeVisible() => ActionsHelper.IsElementVisible(_byAddButton);
 
     public void WaitForBigBlueSpinnerSpinnerToBeInvisible() => ActionsHelper.IsElementInvisible(_byBigBlueSpinner);
 
