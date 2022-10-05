@@ -11,7 +11,9 @@ import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { PointStyleViewerComponent } from 'libs/shared/canvas-framework/feature/src/lib/components/point-style-viewer/point-style-viewer.component';
 import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
-import { CIRCLE_STYLES, SymbolPoint } from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES } from '@hcworkspace/shared/styles/model';
+import { SymbolPoint } from '@hcworkspace/shared/symbol-points/model';
+
 const { GROUP_TYPE } = AnnotationsConstants;
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
