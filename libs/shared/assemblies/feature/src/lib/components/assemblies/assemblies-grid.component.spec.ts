@@ -168,20 +168,24 @@ describe('AssembliesGridComponent', () => {
   describe('Grid configuration', () => {
     it('should set grid configurations', () => {
       const assembliesService = TestBed.inject(AssembliesService);
+      const assembly :Assembly =
+      {
+        id: '123',
+        path: '',
+        assemblyDescription: 'assemblyDescription',
+        createdDate: null,
+        createdBy: 'createdBy',
+        modifiedDate: null,
+        modifiedBy: 'modifiedBy',
+        assetName: 'name',
+      };
       spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
         of([
-          {
-            id: '123',
-            path: '',
-            assemblyDescription: 'assemblyDescription',
-            createdDate: null,
-            createdBy: 'createdBy',
-            modifiedDate: null,
-            modifiedBy: 'modifiedBy',
-            assetName: 'name',
-          },
+          assembly
         ])
       );
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedAssembly$ = of(assembly);
 
       initializeComponent();
 
@@ -257,6 +261,32 @@ describe('AssembliesGridComponent', () => {
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.deleteButtonDisabledTooltip');
     });
+
+    it('should set selectedRowKeys when data is loaded and selectedAssembly is in the datasource', () =>
+    {
+       const assembly = { id: '123',
+       path: '',
+       assemblyDescription: 'assemblyDescription',
+       createdDate: null,
+       createdBy: 'createdBy',
+       modifiedDate: null,
+       modifiedBy: 'modifiedBy',
+       assetName: 'name',
+      };
+
+      const assembliesService = TestBed.inject(AssembliesService);
+      spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
+        of([
+          assembly
+        ])
+      );
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedAssembly$ = of(assembly);
+
+      initializeComponent();
+
+      expect(component.isSpinnerVisible).toBeFalsy();
+    });
   });
 
   describe('delete assembly', () => {
@@ -305,22 +335,26 @@ describe('AssembliesGridComponent', () => {
     });
   });
 
-  it('should remove loading spinner when data is loaded', () => {
+  it('should remove loading spinner when data is loaded', () =>
+  {
+     const assembly = { id: '123',
+     path: '',
+     assemblyDescription: 'assemblyDescription',
+     createdDate: null,
+     createdBy: 'createdBy',
+     modifiedDate: null,
+     modifiedBy: 'modifiedBy',
+     assetName: 'name',
+    };
+
     const assembliesService = TestBed.inject(AssembliesService);
     spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
       of([
-        {
-          id: '123',
-          path: '',
-          assemblyDescription: 'assemblyDescription',
-          createdDate: null,
-          createdBy: 'createdBy',
-          modifiedDate: null,
-          modifiedBy: 'modifiedBy',
-          assetName: 'name',
-        },
+        assembly
       ])
     );
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.selectedAssembly$ = of(assembly);
 
     initializeComponent();
 

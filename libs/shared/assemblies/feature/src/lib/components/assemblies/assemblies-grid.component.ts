@@ -15,7 +15,7 @@ import {
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { take } from 'rxjs/operators';
@@ -25,7 +25,7 @@ import { take } from 'rxjs/operators';
   templateUrl: './assemblies-grid.component.html',
   styleUrls: ['./assemblies-grid.component.scss'],
 })
-export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit {
+export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   hasNoFolders: boolean;
 
@@ -37,9 +37,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
   selectedAssemblyId: string;
-  mepGrid: MEPGridComponent; //TODo: can be private
-
-  @ViewChildren(MEPGridComponent) mepGrids: QueryList<MEPGridComponent>;
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   constructor(
     private gridConfig: AssembliesGridConfig,
     private assembliesService: AssembliesService,
@@ -59,6 +57,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
     });
 
     this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
+      this.selectedRow.next(undefined);
+
       if (folder) {
         this.selectedFolderValue = folder;
         this.isSpinnerVisible = true;
@@ -70,23 +70,11 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
     });
 
     this.assembliesFacade.selectedAssembly$
-      .pipe(takeUntil(this.unsubscribe$),
-        filter(item => Boolean(item)))
+    .pipe(takeUntil(this.unsubscribe$),
+    filter(item => Boolean(item)))
       .subscribe((selectedAssembly) => {
         this.selectedAssemblyId = selectedAssembly.id;
       });
-  }
-
-  ngAfterViewInit(): void {
-    //https://thewebdev.info/2022/04/13/how-to-fix-viewchild-annotation-returns-undefined-with-angular/
-    this.mepGrids.changes.pipe(takeUntil(this.unsubscribe$)).subscribe((comps: QueryList<MEPGridComponent>) => {
-      if(comps.first){
-        this.mepGrid = comps.first;
-      }
-      if (this.mepGrid.dxGrid) {
-        this.mepGrid.dxGrid.selectedRowKeys = [this.selectedAssemblyId];
-      }
-    });
   }
 
   deleteSelectedAssembly(assemblyToDelete: Assembly) {
@@ -119,12 +107,23 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
   }
 
   setupDataSource(folderId) {
-    this.assembliesService
-      .getAssembliesGridDataSource(folderId)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((data) => {
+
+    combineLatest([this.assembliesFacade.selectedAssembly$,  this.assembliesService
+      .getAssembliesGridDataSource(folderId)])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+      )
+      .subscribe(([selectedAssembly, data]) => {
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
+        const hasSelectedKey = selectedAssembly && data.filter((item) => item.id === selectedAssembly.id).length >0;
+        if (hasSelectedKey){
+          this.gridOptions.selectedRowKeys = [selectedAssembly.id];
+        }
+        else{
+          this.gridOptions.selectedRowKeys = [];
+        }
+
         this.gridOptions.keyExpr = 'id';
         this.isSpinnerVisible = false;
       });
