@@ -723,7 +723,7 @@ describe('OrderItemsComponent', () => {
         isSyncOrderFailureSubject.next(true);
         fixture.detectChanges();
 
-        expect(ordersFacade.syncOrder).toHaveBeenCalled();
+        expect(ordersFacade.syncOrder).not.toHaveBeenCalled();
         component.isSendToERPEnabled$.subscribe(val => {
           expect(val).toEqual(true);
         });

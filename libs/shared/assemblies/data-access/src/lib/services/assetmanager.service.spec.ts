@@ -54,7 +54,7 @@ describe('AssetManagerService', () => {
         id: '1',
         assemblyItemData: {
           sourceId: '1',
-          description: 'descr',
+          description: 'desc',
           size: '2',
           base: 'Count',
           measureType: 'Count',
@@ -65,7 +65,7 @@ describe('AssetManagerService', () => {
         id: '2',
         assemblyItemData: {
           sourceId: '1',
-          description: 'descr 2',
+          description: 'desc 2',
           size: '2',
           base: 'Count',
           measureType: 'Count',
@@ -94,6 +94,7 @@ describe('AssetManagerService', () => {
         labor: 2,
         priceLaborUnit: 1,
         measureType: 'Count',
+        hasMateria3DImage: false,
       };
       const assemblyItemData: AssemblyItemData = {
         sourceId: '121',
@@ -108,7 +109,7 @@ describe('AssetManagerService', () => {
       expect(spy).toHaveBeenCalledWith(assemblyItemData, 'accessToken');
     });
 
-    it('should add length type  item', () => {
+    it('should add length type item', () => {
       const assembliesService: AssetManagerService = TestBed.inject(AssetManagerService);
       const assetManagerConfig = TestBed.inject(AssetManagerConfig);
       const spy = spyOn(assetManagerConfig, 'createLengthTypeItem').and.returnValue(Promise.resolve());
@@ -121,6 +122,7 @@ describe('AssetManagerService', () => {
         labor: 2,
         priceLaborUnit: 1,
         measureType: 'Length',
+        hasMateria3DImage: true,
       };
       const assemblyItemData: AssemblyItemData = {
         sourceId: '121',

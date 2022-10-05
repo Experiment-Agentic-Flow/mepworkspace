@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -49,7 +49,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
   drawingExportDisabled$: Observable<boolean>;
-  currentOrDefaultSortOrder: { sortBy: string, sortOrder: 'asc' | 'desc' } = undefined;
+  currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -72,36 +72,43 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
     this.isBusy$ = this.drawingsFacade.busy$;
 
-    this.drawingsFacade.activeSort$.pipe(takeWhile(() => this.alive), distinctUntilChanged()).subscribe(
-      (activeSort) => {
+    this.drawingsFacade.activeSort$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged()
+      )
+      .subscribe((activeSort) => {
         if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
           return;
         }
         this.currentOrDefaultSortOrder = activeSort;
 
         const { columns } = this.gridOptions;
-        columns.forEach(c => {
+        columns.forEach((c) => {
           delete c.sortOrder;
         });
-       const newCol = columns.find(c => c.dataField === activeSort.sortBy);
+        const newCol = columns.find((c) => c.dataField === activeSort.sortBy);
         newCol.sortOrder = activeSort.sortOrder as any;
         setTimeout(() => {
           if (this.currentOrDefaultSortOrder.sortBy !== 'name') {
             this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortIndex', 0);
-            this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
+            this.mepGrid.dxGrid?.instance?.columnOption(
+              this.currentOrDefaultSortOrder.sortBy,
+              'sortOrder',
+              this.currentOrDefaultSortOrder.sortOrder
+            );
 
             this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortIndex', 1);
             this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
           }
-       }, 0);
+        }, 0);
 
         this.gridOptions = {
           ...this.gridOptions,
-          columns: [...columns, newCol]
+          columns: [...columns, newCol],
         };
         this.configureGridOptions();
-      }
-    )
+      });
   }
 
   dialogFns: DialogFnsType = { alert, custom };
@@ -230,19 +237,17 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   }
   setSortingOrderInState(component) {
     const state = component.state();
-    const col = state.columns.find(c => c.sortOrder);
-    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder; 
-    if(sortBy !== col.name || sortOrder !== col.sortOrder){
+    const col = state.columns.find((c) => c.sortOrder);
+    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder;
+    if (sortBy !== col.name || sortOrder !== col.sortOrder) {
       this.currentOrDefaultSortOrder = {
         sortBy: col.name,
-        sortOrder: col.sortOrder
+        sortOrder: col.sortOrder,
       };
       if (col.sortIndex === 0) {
         this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
       }
-      
     }
-    
   }
 
   onToolbarPreparing(e) {
@@ -424,7 +429,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.noDigitalDrawingsSelected$.next(this.selectAll === false);
     this.disableDeleteDrawing$.next(this.selectAll === false);
 
-    if (selectedRowsData.some((x) => !x.isDigitalDrawing)) {
+    if (selectedRowsData.every((x) => !x.isDigitalDrawing)) {
       this.noDigitalDrawingsSelected$.next(true);
     }
     // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
@@ -530,6 +535,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   download() {
     const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
-    this.drawingsFacade.downloadDrawings(selectedDrawingIds, this.selectedEstimateName);
+    const selectedDigitalDrawings = this.drawings.filter((drawing) => drawing.isDigitalDrawing && selectedDrawingIds.includes(drawing.id));
+    const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
+
+    this.drawingsFacade.downloadDrawings(selectedDigitalDrawingIds, this.selectedEstimateName);
   }
 }
