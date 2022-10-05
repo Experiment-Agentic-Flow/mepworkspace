@@ -4,7 +4,7 @@ import { AnnotationsConstants } from './../config/annotation-constants';
 import { RuleResult, RuleResultFactory } from './../rule-result';
 import ObjectValidator from './../object.validator';
 import { ObjectUtils } from './../utilities.object';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/scales/model';
 
 @Injectable({
   providedIn: 'root',
