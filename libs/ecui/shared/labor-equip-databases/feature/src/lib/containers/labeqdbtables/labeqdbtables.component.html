@@ -17,40 +17,38 @@
             </text-input>
           </div>
           <div class="toolbar-button">
-            <icon-button shouldShowCircle="false" [fontIcon]="true" [icon]="'chevron_down'" [id]="table.id + '-findNext'"
-              [title]="tl('costLibrary.findNext')" (onButton)="onFindNext(table.id)" [fontColor]="'#0063A3'"
-              [pressed]="true" [pressedColor]="'#0063A3'" [squareBackground]="true">
+            <icon-button shouldShowCircle="false" [icon]="'chevron_down'" [id]="table.id + '-findNext'"
+              [title]="tl('costLibrary.findNext')" (onButton)="onFindNext(table.id)" [iconColor]="'#0063A3'"
+              [pressed]="true" [pressedColor]="'#0063A3'">
             </icon-button>
           </div>
           <div class="toolbar-button">
-            <icon-button shouldShowCircle="false" [fontIcon]="true" [icon]="'chevron_up'" [id]="'findPrevious'"
-              [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious(table.id)" [fontColor]="'#0063A3'"
-              [pressed]="true" [pressedColor]="'#0063A3'" [squareBackground]="true">
+            <icon-button shouldShowCircle="false" [icon]="'chevron_up'" [id]="'findPrevious'"
+              [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious(table.id)" [iconColor]="'#0063A3'"
+              [pressed]="true" [pressedColor]="'#0063A3'">
             </icon-button>
           </div>
           <div class="toolbar-button">
-              <icon-button shouldShowCircle="false" [fontIcon]="false" [icon]="'common:matchcase'" [id]="'matchcase'"
-              [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick(table.id)" [fontColor]="'#0063A3'"
-              [pressed]="table.matchCase" [pressedColor]="'#0063A3'" [squareBackground]="true">
+              <icon-button shouldShowCircle="false" [isSvgIcon]="true" [icon]="'common:matchcase'" [id]="'matchcase'"
+              [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick(table.id)" [iconColor]="'#0063A3'"
+              [pressed]="table.matchCase" [pressedColor]="'#0063A3'">
             </icon-button>
           </div>
           <div class="toolbar-button">
-            <icon-button shouldShowCircle="false" [fontIcon]="false" [icon]="'common:matchwholeword'" [id]="'matchwholeword'"
-              [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick(table.id)" [fontColor]="'#0063A3'"
-              [pressed]="table.matchWholeWord" [pressedColor]="'#0063A3'" [squareBackground]="true">
+            <icon-button shouldShowCircle="false" [isSvgIcon]="true" [icon]="'common:matchwholeword'" [id]="'matchwholeword'"
+              [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick(table.id)" [iconColor]="'#0063A3'"
+              [pressed]="table.matchWholeWord" [pressedColor]="'#0063A3'">
             </icon-button>
           </div>
         </ng-container>
         <div class="toolbar-button">
           <icon-button
             [id]="table.id + '-find-button'"
-            fontIcon="true"
             shouldShowCircle="false"
             icon="search"
             class="library-icon"
             title="{{ 'costLibrary.find' | transloco }}"
             (onButton)="toggleFind(table.id)"
-            [squareBackground]="true"
             pressedColor="#217CBB"
             [pressed]="showFind"
             [disabled]="!table.items.length"
@@ -59,13 +57,11 @@
         <div class="toolbar-button">
           <icon-button
             [id]="table.id + '-duplicate-button'"
-            fontIcon="true"
             shouldShowCircle="false"
             icon="content_copy"
             class="library-icon"
             title="{{ 'duplicate' | transloco }}"
             (onButton)="duplicateSelectedRecord(table.id)"
-            [squareBackground]="true"
             [pressed]="false"
             [disabled]="!table.selectedId"
           ></icon-button>
@@ -73,13 +69,11 @@
         <div class="toolbar-button">
           <icon-button
             [id]="table.id + '-delete-button'"
-            fontIcon="true"
             shouldShowCircle="false"
             icon="delete"
             class="library-icon"
             title="{{ 'delete' | transloco }}"
             (onButton)="deleteSelectedRecord(table.id)"
-            [squareBackground]="true"
             [pressed]="false"
             [disabled]="!table.selectedId"
           ></icon-button>
@@ -87,13 +81,11 @@
         <div class="toolbar-button">
           <icon-button
             [id]="table.id + '-edit-button'"
-            fontIcon="true"
             shouldShowCircle="false"
             icon="edit"
             class="library-icon"
             title="{{ 'edit' | transloco }}"
             (onButton)="editSelectedRecord(table.id)"
-            [squareBackground]="true"
             [pressed]="false"
             [disabled]="!table.selectedId"
           ></icon-button>

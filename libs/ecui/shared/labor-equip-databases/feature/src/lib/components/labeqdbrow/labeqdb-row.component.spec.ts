@@ -59,7 +59,7 @@ describe('LabEqDbRowComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [LabEqDbRowComponent, LabEqDbTableComponent, FormatDatePipe],
+      declarations: [LabEqDbRowComponent, LabEqDbTableComponent, TextInputComponent, FormatDatePipe],
       imports: [
         RouterTestingModule,
         MatIconModule,
