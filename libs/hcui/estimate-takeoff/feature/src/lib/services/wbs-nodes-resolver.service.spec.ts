@@ -6,7 +6,7 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { StateService } from '../application-services/state.service';
 import { WbsNodesResolverService } from './wbs-nodes-resolver.service';
 import { using } from 'jasmine-test-cases';
-import { Tier } from '@hcworkspace/data-models/estimate-models';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
 
 describe('WbsNodesResolverService', () => {
   let actions$: Observable<any> = <any>{};
