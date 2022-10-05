@@ -54,7 +54,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
         for(let i = 0; i < responseAlerts.length; i++) {
 
           const alert = response.data[i];
-          console.log(alert.emailSharing);
+
 
           alerts.push({
             alertDefinitionId: alert.alertDefinitionId,

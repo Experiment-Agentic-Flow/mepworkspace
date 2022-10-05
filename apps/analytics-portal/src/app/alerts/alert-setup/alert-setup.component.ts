@@ -42,6 +42,7 @@ export class AlertSetupComponent implements OnInit {
   public companySelect: CompanyViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
+  public emails: string[];
   public initialBuffer = 500;
   public fetchMore = 50;
   public catalogSearching = false;
@@ -98,6 +99,9 @@ export class AlertSetupComponent implements OnInit {
 
 
   ngOnInit(): void {
+    this.userEmail = this.stateService.currentUser.email;
+    this.emails = [this.userEmail];
+
     this.alertForm = new FormGroup({
       monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
       triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
@@ -116,10 +120,8 @@ export class AlertSetupComponent implements OnInit {
         new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))
         : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
          [Validators.required, this.dateValidator(1)]),
-      alertsEmailSharing: new FormControl(this.alert.alertsEmailSharing)
+      alertsEmailSharing: new FormControl([this.userEmail])
     });
-
-    this.userEmail = this.stateService.currentUser.email;
 
     if (this.alertForm.get('triggerSelection').value !== 'Count'){
       this.alertForm.controls['start'].disable();
@@ -428,6 +430,10 @@ export class AlertSetupComponent implements OnInit {
       }
     });
     this.validEmailList = true;
+  }
+
+  newEmail(address){
+    return address;
   }
 
   searchCommodities(term) {
