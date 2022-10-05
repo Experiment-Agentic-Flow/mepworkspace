@@ -4,7 +4,7 @@ import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config'
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { Drawing, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 
 describe('DrawingService', () => {

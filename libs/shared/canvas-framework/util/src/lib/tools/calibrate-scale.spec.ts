@@ -1,4 +1,4 @@
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/scales/model';
 import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';

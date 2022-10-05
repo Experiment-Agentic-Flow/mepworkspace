@@ -1,7 +1,4 @@
-import { Catalog } from "../catalog";
-import { ContentLanguage, DiscriminatorIndustry } from "../discriminator.model";
-import { Region } from "../settings-models/company-settings.model";
-
+import { Catalog, ContentLanguage, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models'
 
 export class FavoriteViewModel {
   id: string;

@@ -5,7 +5,7 @@ import { alert, custom } from 'devextreme/ui/dialog';
 import { Guid } from 'guid-typescript';
 import { StateService } from '../../application-services/state.service';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
