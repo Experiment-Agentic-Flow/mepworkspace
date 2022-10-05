@@ -37,6 +37,7 @@ export class AlertSetupComponent implements OnInit {
   public validEmailList = true;
   public dateRangeRequired = false;
   public minDate: Date;
+  public emailList = [];
   bsInlineValue = new Date();
   bsInlineRangeValue: Date[];
   maxDate = new Date();
@@ -121,6 +122,7 @@ export class AlertSetupComponent implements OnInit {
     });
 
     this.userEmail = this.stateService.currentUser.email;
+    this.emailList = this.alert.alertsEmailSharing.map(x => x.email);
 
     if (this.alertForm.get('triggerSelection').value !== 'Count'){
       this.alertForm.controls['start'].disable();
