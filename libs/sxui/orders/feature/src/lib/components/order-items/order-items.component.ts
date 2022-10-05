@@ -12,15 +12,15 @@ import {
   MEPGridOptions,
   redCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
-import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
+import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
+import { OrderItemsGridColumnDefinitions } from './configuration/order-items-grid-column-definition';
+import { OrderItemsGridConfig } from './configuration/order-items-grid.config';
 
 @Component({
   selector: 'mep-sxui-order-items',
@@ -111,7 +111,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
-    this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
+    this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
     this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
   }
 
@@ -154,6 +154,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private onEditCanceled = (event) => {
     this.editingChanged.emit(false);
+  };
+
+  private onEditingStart = (event) => {
+    if (this.order.isDigital && this.order.status === OrderStatusEnum.Submitted) {
+      event.cancel = true;
+      return;
+    }
+    this.editingChanged.emit(true);
   };
 
   private setupToolbar() {

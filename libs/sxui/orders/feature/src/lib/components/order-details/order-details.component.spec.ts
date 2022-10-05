@@ -21,15 +21,14 @@ describe('OrderDetailsComponent', () => {
   let fixture: ComponentFixture<OrderDetailsComponent>;
   let orderBehaviorSubject$: Subject<OrderViewModel>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
-        isTranslationLoaded$: of(true),
-      });
+  beforeEach(waitForAsync(() => {
+    const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
+      isTranslationLoaded$: of(true),
+    });
 
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        order$: EMPTY,
-      });
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      order$: EMPTY,
+    });
 
       const stateServiceStub = MockService(StateService, {
         selectedProject$: EMPTY,
@@ -55,15 +54,14 @@ describe('OrderDetailsComponent', () => {
         ],
       }).compileComponents();
 
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      orderBehaviorSubject$ = new Subject<OrderViewModel>();
-      ordersFacade.order$ = orderBehaviorSubject$.asObservable();
-      fixture = TestBed.createComponent(OrderDetailsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      orderBehaviorSubject$.next({} as any);
-    })
-  );
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    orderBehaviorSubject$ = new Subject<OrderViewModel>();
+    ordersFacade.order$ = orderBehaviorSubject$.asObservable();
+    fixture = TestBed.createComponent(OrderDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    orderBehaviorSubject$.next({} as any);
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -311,7 +309,7 @@ describe('OrderDetailsComponent', () => {
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
-      valid: true
+      valid: true,
     },
     {
       status: OrderStatusEnum.Draft,
