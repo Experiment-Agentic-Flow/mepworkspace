@@ -532,7 +532,7 @@ describe('AssembliesEffects', () => {
   });
 
   describe('searchForTopazItems', () => {
-    it('should dispatch addTopazItem on success of Search For Topaz Items', () => {
+    it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
       const topazItems = [
         {
           id: '1',
@@ -566,6 +566,42 @@ describe('AssembliesEffects', () => {
         hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
       );
     });
+
+    it('should dispatch addTopazItem on success of Search For Topaz Items WITH MATERIA 3D when materia was found in source ', () => {
+      const topazItems = [
+        {
+          id: '1',
+          longDescription: 'dimmer',
+          size: 'size',
+          usPrice: 20,
+          trimbleLabor: 30,
+          pricePerUnit: '40',
+          measureType: 'Count',
+          modelSources: ['buildingData', 'materia'],
+        },
+      ] as DiscoveryItemViewModel[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'dimmer',
+        size: 'size',
+        price: 20,
+        labor: 30,
+        priceLaborUnit: 40,
+        measureType: 'Count',
+        hasMateria3DImage: true,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItem }) })
+      );
+    });
+
 
     it('should dispatch addTopazItem with default values on success of Search For Topaz Items if these are missing', () => {
       const topazItems = [
