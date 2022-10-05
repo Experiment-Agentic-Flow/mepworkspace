@@ -1,3 +1,4 @@
+import { select } from '@ngrx/store';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -262,7 +263,7 @@ describe('AssembliesGridComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.deleteButtonDisabledTooltip');
     });
 
-    it('should set selectedRowKeys when data is loaded and selectedAssembly is in the datasource', () =>
+    it('should set selectedRowKeys when data is loaded and selectedAssembly is in the dataSource', () =>
     {
        const assembly = { id: '123',
        path: '',
@@ -285,7 +286,34 @@ describe('AssembliesGridComponent', () => {
 
       initializeComponent();
 
-      expect(component.isSpinnerVisible).toBeFalsy();
+      expect(component.gridOptions.selectedRowKeys[0]).toEqual(assembly.id);
+    });
+
+    it('should set selectedRowKeys empty when data is loaded and selectedAssembly does not exist', () =>
+    {
+       const assembly = { id: '123',
+       path: '',
+       assemblyDescription: 'assemblyDescription',
+       createdDate: null,
+       createdBy: 'createdBy',
+       modifiedDate: null,
+       modifiedBy: 'modifiedBy',
+       assetName: 'name',
+      };
+
+      const assembliesService = TestBed.inject(AssembliesService);
+      spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
+        of([
+          assembly
+        ])
+      );
+
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedAssembly$ = of(null);
+      initializeComponent();
+
+      expect(component.gridOptions.selectedRowKeys.length).toEqual(0);
+      expect(component.gridOptions.selectedRowKeys[0]).toEqual(undefined);
     });
   });
 
