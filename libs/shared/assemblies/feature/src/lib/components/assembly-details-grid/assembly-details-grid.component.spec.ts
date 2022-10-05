@@ -336,7 +336,7 @@ describe('AssemblyDetailsGridComponent', () => {
   });
 
   describe('onRowUpdated', () => {
-    it('should call on row updated event', () => {
+    it('should call assembliesFacade.updateAssemblyItemIn3D when row is updated', () => {
       const event = {
         isValid: true,
         data: {
