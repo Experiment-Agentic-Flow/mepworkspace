@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { take } from 'rxjs/operators';
 
@@ -108,20 +108,22 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   setupDataSource(folderId) {
 
-    combineLatest([this.assembliesFacade.selectedAssembly$,  this.assembliesService
-      .getAssembliesGridDataSource(folderId)])
+    this.assembliesService
+      .getAssembliesGridDataSource(folderId)
       .pipe(
         takeUntil(this.unsubscribe$),
+        withLatestFrom(this.assembliesFacade.selectedAssembly$)
       )
-      .subscribe(([selectedAssembly, data]) => {
+      .subscribe(([data, selectedAssembly]) => {
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
-        const hasSelectedKey = selectedAssembly && data.filter((item) => item.id === selectedAssembly.id).length >0;
+        const hasSelectedKey = selectedAssembly && data.filter((item) => item.id === selectedAssembly.id).length > 0;
         if (hasSelectedKey){
-          this.gridOptions.selectedRowKeys = [selectedAssembly.id];
+          this.gridOptions.selectedRowKeys = [selectedAssembly.id];          
         }
         else{
           this.gridOptions.selectedRowKeys = [];
+          this.assembliesFacade.selectAssembly(null);
         }
 
         this.gridOptions.keyExpr = 'id';
