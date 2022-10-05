@@ -42,93 +42,91 @@ describe('OrderItemsComponent', () => {
     supplierName: 'supplier-name-1',
     totalOrderCost: 1000,
     totalOrderQuantity: 10,
-  } as OrderViewModel
+  } as OrderViewModel;
 
-  beforeEach(
-    waitForAsync(() => {
-      const mockGridOptions = () => ({
-        height: '500px',
-        editing: {},
-        columns: [{}] as any,
-        dataSource: [],
-      });
+  beforeEach(waitForAsync(() => {
+    const mockGridOptions = () => ({
+      height: '500px',
+      editing: {},
+      columns: [{}] as any,
+      dataSource: [],
+    });
 
-      const gridConfigFactoryStub = MockService(OrderItemsGridConfig, {
-        getGridOptions: () => mockGridOptions(),
-      });
+    const gridConfigFactoryStub = MockService(OrderItemsGridConfig, {
+      getGridOptions: () => mockGridOptions(),
+    });
 
-      const stateServiceStub = MockService(StateService, {
-        isSendToERPEnabled$: EMPTY,
-      });
+    const stateServiceStub = MockService(StateService, {
+      isSendToERPEnabled$: EMPTY,
+    });
 
-      const gridColumndefinitionsStub = MockService(OrderItemsGridColumnDefinitions, {
-        id: {
-          dataField: 'id',
-        },
-        description: {
-          dataField: 'description',
-        },
-        totalPrice: {
-          dataField: 'totalPrice',
-        },
-        quantity: {
-          dataField: 'quantity',
-        },
-        size: {
-          dataField: 'size',
-        },
-      });
+    const gridColumndefinitionsStub = MockService(OrderItemsGridColumnDefinitions, {
+      id: {
+        dataField: 'id',
+      },
+      description: {
+        dataField: 'description',
+      },
+      totalPrice: {
+        dataField: 'totalPrice',
+      },
+      quantity: {
+        dataField: 'quantity',
+      },
+      size: {
+        dataField: 'size',
+      },
+    });
 
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        orderLines$: EMPTY,
-        order$: EMPTY,
-        isSyncOrderSuccess$: EMPTY,
-        isSyncOrderFailure$: EMPTY,
-        deleteOrderLine: () => {},
-        orderLineQuantityUpdated: () => {},
-        syncOrder: () => {},
-        saveOrder: () => {},
-        orderSelected: () => {}
-      });
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      orderLines$: EMPTY,
+      order$: EMPTY,
+      isSyncOrderSuccess$: EMPTY,
+      isSyncOrderFailure$: EMPTY,
+      deleteOrderLine: () => {},
+      orderLineQuantityUpdated: () => {},
+      syncOrder: () => {},
+      saveOrder: () => {},
+      orderSelected: () => {},
+    });
 
-      const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
-        isTranslationLoaded$: of(true),
-      });
+    const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
+      isTranslationLoaded$: of(true),
+    });
 
-      const confirmationDialogStub = MockService(MepConfirmationDialogService, {
-        customOkConfirmation: () => ({ afterClosed$: EMPTY }),
-      });
+    const confirmationDialogStub = MockService(MepConfirmationDialogService, {
+      customOkConfirmation: () => ({ afterClosed$: EMPTY }),
+    });
 
-      const toastServiceStub = MockService(MepToastService, {
-        success: () => {},
-        error: () => {},
-      });
+    const toastServiceStub = MockService(MepToastService, {
+      success: () => {},
+      error: () => {},
+    });
 
-      const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
-        sessionToken$: EMPTY,
-      });
+    const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
+      sessionToken$: EMPTY,
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-        declarations: [OrderItemsComponent, MockComponent(MEPGridComponent)],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: OrderItemsGridColumnDefinitions, useFactory: () => gridColumndefinitionsStub },
-          { provide: OrderItemsGridConfig, useFactory: () => gridConfigFactoryStub },
-          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-          { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
-          { provide: MepToastService, useFactory: () => toastServiceStub },
-          { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
-          { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-          { provide: StateService, useFactory: () => stateServiceStub }
-        ],
-      }).compileComponents();
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [OrderItemsComponent, MockComponent(MEPGridComponent)],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: OrderItemsGridColumnDefinitions, useFactory: () => gridColumndefinitionsStub },
+        { provide: OrderItemsGridConfig, useFactory: () => gridConfigFactoryStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+        { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: MepConfirmationDialogService, useFactory: () => confirmationDialogStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
+    }).compileComponents();
 
-      fixture = TestBed.createComponent(OrderItemsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    })
-  );
+    fixture = TestBed.createComponent(OrderItemsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -194,17 +192,13 @@ describe('OrderItemsComponent', () => {
       expect(result.visible).toEqual(false);
     });
 
-    it(
-      'should assign selected order item to selectedRow$ subject when a grid row is selected',
-      waitForAsync(() => {
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
+    it('should assign selected order item to selectedRow$ subject when a grid row is selected', waitForAsync(() => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
-        mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: ['test'] } as any);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: ['test'] } as any);
 
-        component.selectedRows$.subscribe((value) => expect(value).toEqual(<any>['test']));
-      })
-    );
+      component.selectedRows$.subscribe((value) => expect(value).toEqual(<any>['test']));
+    }));
   });
 
   describe('Datasource', () => {
@@ -418,7 +412,6 @@ describe('OrderItemsComponent', () => {
     });
 
     describe('Recalculate order line result ', () => {
-
       it('should show toast message when order line recalcullation failed', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
@@ -436,7 +429,21 @@ describe('OrderItemsComponent', () => {
     });
 
     describe('Cell editing changed event', () => {
+      it('should cancel editing and not emit an event when the order is digital and in submitted status', () => {
+        const order = {} as OrderViewModel;
+        component.order = { ...order, isDigital: true, status: OrderStatusEnum.Submitted };
+        component.editingChanged.emit = jasmine.createSpy('emit');
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        mepGrid.gridOptions.onEditingStart({} as any);
+
+        expect(component.editingChanged.emit).not.toHaveBeenCalled();
+      });
+
       it('should emit an event to notify a cell is editing when a cell edit starts', () => {
+        const order = {} as OrderViewModel;
+        component.order = { ...order, isDigital: false, status: OrderStatusEnum.Submitted };
         component.editingChanged.emit = jasmine.createSpy('emit');
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
@@ -468,7 +475,6 @@ describe('OrderItemsComponent', () => {
     });
   });
   describe('Sync to ERP button', () => {
-
     it('should be visible when isSendToERPEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -556,7 +562,7 @@ describe('OrderItemsComponent', () => {
         supplierName: 'supplier-name-1',
         totalOrderCost: 1000,
         totalOrderQuantity: 10,
-      } as OrderViewModel
+      } as OrderViewModel;
 
       const stateService = TestBed.inject(StateService);
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -567,7 +573,7 @@ describe('OrderItemsComponent', () => {
 
       component.ngOnChanges();
 
-      component.isSendToERPEnabled$.subscribe(val => {
+      component.isSendToERPEnabled$.subscribe((val) => {
         expect(val).toEqual(false);
       });
       expect(component.syncDateTime).toEqual(syncDateTime);
@@ -594,7 +600,7 @@ describe('OrderItemsComponent', () => {
         supplierName: 'supplier-name-1',
         totalOrderCost: 1000,
         totalOrderQuantity: 10,
-      } as OrderViewModel
+      } as OrderViewModel;
 
       const stateService = TestBed.inject(StateService);
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -605,7 +611,7 @@ describe('OrderItemsComponent', () => {
 
       component.ngOnChanges();
 
-      component.isSendToERPEnabled$.subscribe(val => {
+      component.isSendToERPEnabled$.subscribe((val) => {
         expect(val).toEqual(true);
       });
       expect(component.syncDateTime).toEqual(undefined);
@@ -642,8 +648,8 @@ describe('OrderItemsComponent', () => {
       const sessionToken = {
         uuid: 'uuid-test',
         name: 'name-test',
-        email: 'email-test'
-      } as SessionToken
+        email: 'email-test',
+      } as SessionToken;
 
       mepAuthenticate = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticate.sessionToken$ = of(sessionToken);
@@ -675,7 +681,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 100,
           unitPrice: 10,
           uom: 1,
-        }
+        },
       ] as OrderLineViewModel[];
 
       ordersFacade.order$ = of(mockOrder);
@@ -707,7 +713,7 @@ describe('OrderItemsComponent', () => {
         fixture.detectChanges();
 
         expect(ordersFacade.syncOrder).toHaveBeenCalled();
-        component.isSendToERPEnabled$.subscribe(val => {
+        component.isSendToERPEnabled$.subscribe((val) => {
           expect(val).toEqual(false);
         });
         expect(component.syncDateTime).not.toEqual(undefined);
@@ -724,14 +730,14 @@ describe('OrderItemsComponent', () => {
         fixture.detectChanges();
 
         expect(ordersFacade.syncOrder).not.toHaveBeenCalled();
-        component.isSendToERPEnabled$.subscribe(val => {
+        component.isSendToERPEnabled$.subscribe((val) => {
           expect(val).toEqual(true);
         });
         expect(component.syncDateTime).toEqual(undefined);
       });
 
       it('should display error-toast message', () => {
-        component.isSendToERPEnabled$.subscribe(val => {
+        component.isSendToERPEnabled$.subscribe((val) => {
           expect(val).toEqual(true);
         });
         expect(component.syncDateTime).toEqual(undefined);

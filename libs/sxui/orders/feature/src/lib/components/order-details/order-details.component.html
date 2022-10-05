@@ -43,7 +43,7 @@
             {{ t('erpJobCode') }}
           </label>
 
-          <input class="theme-input" name="erpJobCode" formControlName="erpJobCode" />
+          <input class="theme-input" name="erpJobCode" formControlName="erpJobCode" [readonly]="isDigitalAndSubmitted()"/>
         </div>
 
         <div fxFlex="19">
@@ -54,7 +54,7 @@
               {{ t('glCode') }}
             </label>
 
-          <input class="theme-input" name="glCode" formControlName="glCode" />
+          <input class="theme-input" name="glCode" formControlName="glCode" [readonly]="isDigitalAndSubmitted()"/>
         </div>
       </div>
 
@@ -82,7 +82,7 @@
               {{ t('vendorCode') }}
           </label>
 
-          <input class="theme-input" name="vendorCode" formControlName="vendorCode" />
+          <input class="theme-input" name="vendorCode" formControlName="vendorCode" [readonly]="isDigitalAndSubmitted()"/>
         </div>
       </div>
 
@@ -144,6 +144,7 @@
           applyValueMode="useButtons"
           cancelButtonText="{{ t('cancel') }}"
           [showClearButton]="true"
+          [readOnly]="isDigitalAndSubmitted()"
         >
         </dx-date-box>
 
@@ -161,7 +162,7 @@
         >
           {{ t('shippingAddress') }}
         </label>
-        <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" />
+        <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" [readOnly]="isDigitalAndSubmitted()" />
         <label
           *ngIf="orderForm.get('shippingAddress').errors?.required && isSubmitted"
           class="t-input-error-message"
@@ -190,6 +191,7 @@
           name="internalNotes"
           formControlName="internalNotes"
           maxlength="500"
+          [readonly]="isDigitalAndSubmitted()"
         ></textarea>
       </div>
     </div>

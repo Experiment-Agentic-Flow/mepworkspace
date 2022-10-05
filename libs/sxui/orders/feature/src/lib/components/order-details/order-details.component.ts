@@ -128,14 +128,14 @@ export class OrderDetailsComponent implements OnInit {
     const value = control?.value || [];
     const isEmpty = value.length === 0;
     if (isEmpty && this.isEmailToSupplierControl?.value && !this.contactSelectComponent?.validateSelectedContacts()) {
-      return { required: true }
+      return { required: true };
     }
     return null;
   }
 
   requiredValidator(control: AbstractControl) {
     const value = control?.value;
-    const isEmpty = !value || (typeof(value) === 'string' && value.trim() === '');
+    const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
 
     if (isEmpty && this.isFormValidationEnabled()) {
       return { required: true };
@@ -203,13 +203,9 @@ export class OrderDetailsComponent implements OnInit {
         this.detailsChanged.emit(this.order);
       });
 
-    this.orderForm.statusChanges
-      .pipe(
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((_) => {
-        this.validationChanged.emit({ isFormValid: this.orderForm.valid });
-      });
+    this.orderForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.validationChanged.emit({ isFormValid: this.orderForm.valid });
+    });
   }
 
   private resetForm() {
@@ -237,7 +233,14 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private isFormValidationEnabled() {
-    var validationEnabled = (this.order.status && this.order.status !== OrderStatusEnum.Draft) || this.isEmailToSupplierControl?.value || this.order.isDigital;
+    var validationEnabled =
+      (this.order.status && this.order.status !== OrderStatusEnum.Draft) ||
+      this.isEmailToSupplierControl?.value ||
+      this.order.isDigital;
     return validationEnabled;
+  }
+
+  isDigitalAndSubmitted() {
+    return this.order.isDigital && this.order.status === 'Submitted';
   }
 }
