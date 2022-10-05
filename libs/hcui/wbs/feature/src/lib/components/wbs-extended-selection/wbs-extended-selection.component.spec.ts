@@ -8,11 +8,11 @@ import { BehaviorSubject, of } from 'rxjs';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsExtendedSelectionComponent } from './wbs-extended-selection.component';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { WbsSelectedTagsViewComponent } from '@hcworkspace/hcui/wbs/ui';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { FormBuilder } from '@angular/forms';
 import { ManageExtendedWbsComponent } from '../../containers/manage-extended-wbs/manage-extended-wbs.component';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('WbsExtendedSelectionComponent', () => {
   let component: WbsExtendedSelectionComponent;

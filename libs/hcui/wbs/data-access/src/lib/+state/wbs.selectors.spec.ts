@@ -1,8 +1,9 @@
 import { wbsQuery } from './wbs.selectors';
-import { DiscriminatorIndustry, Tier, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsState } from './wbs.reducer';
 import { using } from 'jasmine-test-cases';
+import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 
 describe('Wbs Selectors', () => {
   let storeState: {
