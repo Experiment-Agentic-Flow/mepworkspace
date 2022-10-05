@@ -227,8 +227,8 @@
                     name="alertsEmailSharing"
                     formControlName="alertsEmailSharing"
                     (change)="validateEmailList($event)">
+                    <label *ngIf="this.validEmailList === false" style="color: red;" for="email-sharing">One or more email address is invalid.</label>
                 </div>
-                <label *ngIf="this.validEmailList === false" style="color: red;" for="start-date">One or more email address is invalid.</label>
               </div>
             </div>
             <button class="btn btn-outline-dark next-button" (click)="cancel()" type="submit">Cancel</button>

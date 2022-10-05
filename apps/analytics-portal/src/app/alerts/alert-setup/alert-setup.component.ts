@@ -15,6 +15,7 @@ import { CatalogViewModel } from '../../models/catalog-view-model';
 import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
 import { CommodityViewModel } from '../../models/commodity-view-model';
 import { CompanyRole } from '../../models/company-role';
+import { CreateAlertViewModel } from '../../models/create-alert-view-model';
 
 @Component({
   selector: 'app-alert-setup',
@@ -116,7 +117,7 @@ export class AlertSetupComponent implements OnInit {
         new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))
         : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
          [Validators.required, this.dateValidator(1)]),
-      alertsEmailSharing: new FormControl(this.alert.alertsEmailSharing)
+      alertsEmailSharing: new FormControl(this.alert.alertsEmailSharing.map(x => x.email))
     });
 
     this.userEmail = this.stateService.currentUser.email;
@@ -368,6 +369,23 @@ export class AlertSetupComponent implements OnInit {
     };
   }
 
+  processAlertForCreation(){
+    const ret: CreateAlertViewModel = {
+      name: this.alertForm.value.alertName,
+      alertDefinitionId: this.alert.alertDefinitionId,
+      trigger: +AlertTrigger[this.alertForm.value.triggerSelection],
+      count: this.alertForm.value.triggerCount,
+      monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
+      ads: this.adSelection ? this.alertForm.value.selectedAds : null,
+      companies: this.checkCompanies(),
+      commodities: this.sortCommodities(),
+      dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
+      dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
+      notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
+      alertsEmailSharing: this.alertForm.value.alertsEmailSharing.split(',')
+    };
+  }
+
   processNewAlert(): AlertViewModel{
     const ret: AlertViewModel = {
       name: this.alertForm.value.alertName,
@@ -381,7 +399,7 @@ export class AlertSetupComponent implements OnInit {
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
-      alertsEmailSharing: this.alertForm.value
+      alertsEmailSharing: this.alertForm.value.alertsEmailSharing.split(',')
     };
 
     return ret;
@@ -416,18 +434,27 @@ export class AlertSetupComponent implements OnInit {
 
   validateEmailList(event: string){
     const emailList = this.alertForm.get('alertsEmailSharing').value.split(',');
+    let invalidEntry = false;
     console.log('validating emails');
-    if (this.alertForm.get('alertsEmailSharing').value===''){
+    console.log(emailList);
+    if (this.alertForm.get('alertsEmailSharing').value[0]===''){
       this.validEmailList = true;
     }
 
     emailList.forEach(element => {
-      if((element.match(this.emailRegex) ? element.match(this.emailRegex).length : 0) <= 0){
+      console.log(element);
+
+      console.log(element.trim().match(this.emailRegex));
+      if((element.trim().match(this.emailRegex) ? element.trim().match(this.emailRegex).length : 0) <= 0){
+        console.log('does not match');
         this.validEmailList = false;
-        return;
+        invalidEntry = true;
       }
     });
-    this.validEmailList = true;
+    if (!invalidEntry){
+      console.log('entering the end');
+      this.validEmailList = true;
+    }
   }
 
   searchCommodities(term) {
