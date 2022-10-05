@@ -164,13 +164,14 @@ describe('AssemblyDetailsGridComponent', () => {
           id: '1',
           topazId: '12345677',
           base: 'Count',
-          quantity: 1,
+          quantity: {value: 1, oldValue: 1},
           itemDescription: 'descr',
           labor: 1,
           price: 3,
           priceLaborUnit: 23,
           size: '1/2',
-          measureType: 'Count'
+          measureType: 'Count',
+          hasMateria3DImage: true
         },
       ] as AssemblyItemView[];
       assembliesFacadeStub.assemblyItems$ = of([
@@ -184,7 +185,8 @@ describe('AssemblyDetailsGridComponent', () => {
           labor: 1,
           price: 3,
           priceLaborUnit: 23,
-          measureType: 'Count'
+          measureType: 'Count',
+          hasMateria3DImage: true
         } as TopazItem,
       ]);
 
@@ -330,6 +332,23 @@ describe('AssemblyDetailsGridComponent', () => {
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as any);
 
       expect(assembliesFacade.deleteAssemblyItem).toHaveBeenCalledWith('1');
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it('should update quantity.oldValue with quantity.value on row updated event', () => {
+      const event = {
+        isValid: true,
+        data:{
+          quantity:{
+            oldValue: 10,
+            value: 11
+          }
+        }
+      };
+
+      component.onRowUpdated(event);
+      expect(event.data.quantity.oldValue).toEqual(event.data.quantity.value);
     });
   });
 });

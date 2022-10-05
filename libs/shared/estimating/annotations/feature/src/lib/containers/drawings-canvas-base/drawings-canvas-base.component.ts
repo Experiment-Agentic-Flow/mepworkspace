@@ -1,5 +1,5 @@
 import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   Annotation,
@@ -966,9 +966,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private applyCalculatedScaleToActiveDrawing() {
     this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
+    this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
     this.stateService.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
 
-    this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
     this.updateAnnotationsForScaleChange(this.activeDrawing.id, this.scaleMultiplier);
   }
 

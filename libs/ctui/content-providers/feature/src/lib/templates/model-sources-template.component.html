@@ -1,0 +1,9 @@
+<div
+  id="modelSourcesCell"
+  *dxTemplate="let cell of 'modelSourcesCell'"
+  class="grid-cell"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  {{ cell.value }}
+</div>
