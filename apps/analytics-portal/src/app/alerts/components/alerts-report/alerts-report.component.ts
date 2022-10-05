@@ -14,7 +14,6 @@ import {
 import moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import { AlertMonitor } from '../../../models/alert-monitor';
 import { AlertTrigger } from '../../../models/alert-trigger';
 import { AlertViewModel } from '../../../models/alert-view-model';
