@@ -196,76 +196,76 @@ export class ToolbarHelper {
   // }
 }
 
-export class UndoRedoToolbarHelper extends ToolbarHelper {
+// export class UndoRedoToolbarHelper extends ToolbarHelper {
 
-  //toolbarHelper: ToolbarHelper;
-  undoRedoStack: UndoRedoStack;
-  commandRouter: CommandRouter;
-  undoRedoActiveEntryChangedSubject: Subscription;
+//   //toolbarHelper: ToolbarHelper;
+//   undoRedoStack: UndoRedoStack;
+//   commandRouter: CommandRouter;
+//   undoRedoActiveEntryChangedSubject: Subscription;
  
-  constructor(public translation: TranslocoService) {
-      super(translation);
-      this._items.clear();
-      this._items.push(new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo));
-      this._items.push(new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo));
-  }
+//   constructor(public translation: TranslocoService) {
+//       super(translation);
+//       this._items.clear();
+//       this._items.push(new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo));
+//       this._items.push(new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo));
+//   }
   
-  destroy() {
-    if (this.undoRedoActiveEntryChangedSubject)
-        this.undoRedoActiveEntryChangedSubject.unsubscribe();
-  }
+//   destroy() {
+//     if (this.undoRedoActiveEntryChangedSubject)
+//         this.undoRedoActiveEntryChangedSubject.unsubscribe();
+//   }
 
-  setUndoRedoStack(undoRedoStack: UndoRedoStack) {
-    this.undoRedoStack = undoRedoStack;
-    if (undoRedoStack) {
-      this.undoRedoActiveEntryChangedSubject = this.undoRedoStack.activeEntryChanged.subscribe(() => this.refreshUndoRedoButtons());   
-    }
-  }
+//   setUndoRedoStack(undoRedoStack: UndoRedoStack) {
+//     this.undoRedoStack = undoRedoStack;
+//     if (undoRedoStack) {
+//       this.undoRedoActiveEntryChangedSubject = this.undoRedoStack.activeEntryChanged.subscribe(() => this.refreshUndoRedoButtons());   
+//     }
+//   }
   
-  setCommandRouter(commandRouter: CommandRouter) {
-    this.commandRouter = commandRouter;
-    this.refreshUndoRedoButtons();
-  }
+//   setCommandRouter(commandRouter: CommandRouter) {
+//     this.commandRouter = commandRouter;
+//     this.refreshUndoRedoButtons();
+//   }
 
-  private refreshUndoRedoButtons() {
-    this.queryUndoRedo(false); 
-    this.queryUndoRedo(true);   
-    this.updateToolbarButtonTooltips(); 
-  }
+//   private refreshUndoRedoButtons() {
+//     this.queryUndoRedo(false); 
+//     this.queryUndoRedo(true);   
+//     this.updateToolbarButtonTooltips(); 
+//   }
 
-  onToolbarButton(buttonId: string) {
-    switch (buttonId) {
-      case "undo":
-        this.executeUndoRedo(false);
-        break;
-      case "redo":
-        this.executeUndoRedo(true);
-        break;
-    }
-  }
+//   onToolbarButton(buttonId: string) {
+//     switch (buttonId) {
+//       case "undo":
+//         this.executeUndoRedo(false);
+//         break;
+//       case "redo":
+//         this.executeUndoRedo(true);
+//         break;
+//     }
+//   }
 
-  executeUndoRedo(redo: boolean) {
-    let executed = false;
-    if (this.commandRouter && this.queryUndoRedo(redo))
-      executed = this.commandRouter.execute(redo ? SpreadsheetRowCellCommandNames.Redo : SpreadsheetRowCellCommandNames.Undo);
+//   executeUndoRedo(redo: boolean) {
+//     let executed = false;
+//     if (this.commandRouter && this.queryUndoRedo(redo))
+//       executed = this.commandRouter.execute(redo ? SpreadsheetRowCellCommandNames.Redo : SpreadsheetRowCellCommandNames.Undo);
 
-      return executed;
-  }
+//       return executed;
+//   }
 
-  queryUndoRedo(redo: boolean): boolean {
-    const cmdName = redo ? SpreadsheetRowCellCommandNames.Redo: SpreadsheetRowCellCommandNames.Undo
-    const commandState = new CommandState();
-    const canDo = this.commandRouter ? this.commandRouter.query(cmdName, commandState) : false;
+//   queryUndoRedo(redo: boolean): boolean {
+//     const cmdName = redo ? SpreadsheetRowCellCommandNames.Redo: SpreadsheetRowCellCommandNames.Undo
+//     const commandState = new CommandState();
+//     const canDo = this.commandRouter ? this.commandRouter.query(cmdName, commandState) : false;
     
-    if (commandState) {
-      commandState.isDisabled = ! canDo; // should not actually bneed this, but in case someone is sloppy in a query handler
-      this.updateFromCommandState(cmdName, commandState);
-    }
+//     if (commandState) {
+//       commandState.isDisabled = ! canDo; // should not actually bneed this, but in case someone is sloppy in a query handler
+//       this.updateFromCommandState(cmdName, commandState);
+//     }
 
-    return canDo;
-  }
+//     return canDo;
+//   }
 
-  updateToolbarButtonTooltips() {
-    this.updateTooltips(undefined, undefined, this.undoRedoStack);
-  }
-}
+//   updateToolbarButtonTooltips() {
+//     this.updateTooltips(undefined, undefined, this.undoRedoStack);
+//   }
+// }
