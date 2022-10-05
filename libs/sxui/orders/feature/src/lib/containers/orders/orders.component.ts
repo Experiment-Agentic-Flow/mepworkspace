@@ -115,9 +115,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.hasUnsavedChanges$.next(false);
         this.isOrderEmailToSupplier$.next(this.order.isEmailToSupplier);
         this.checkOrderStatus(order);
-
-        this.setupBreadCrumbs();
-        this.setupToolbar();
       });
 
     const hasZeroQuantityLines$ = this.ordersFacade.activeOrderLines$.pipe(
