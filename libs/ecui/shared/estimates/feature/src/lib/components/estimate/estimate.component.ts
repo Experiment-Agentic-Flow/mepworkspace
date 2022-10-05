@@ -3260,4 +3260,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     return takeoffToolsList;
   }
+
+  selectPopupApplyClicked(event: selectionInfo) {
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'selectModal');
+    if (modalAdapter) {
+      modalAdapter.confirmClicked(event);
+    }
+  }
 }

@@ -222,6 +222,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.setReadOnlyOnFocusIEFix(true);
     if(!this.isReadOnly) {
       this.textInput.focused = true;
+      this.input.nativeElement.select();
       this.focus.emit(this);
     }
     // this.input.nativeElement.focus();
@@ -384,6 +385,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       }
     } else if (isEscape) {
       if (this.escapeKeyReverts) {
+        event.stopImmediatePropagation();
         this.textInput.revertToOriginal();
       } else {
         this.escape.emit();
