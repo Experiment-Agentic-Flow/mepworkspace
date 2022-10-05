@@ -164,14 +164,14 @@ describe('AssemblyDetailsGridComponent', () => {
           id: '1',
           topazId: '12345677',
           base: 'Count',
-          quantity: {value: 1, oldValue: 1},
-          itemDescription: 'descr',
+          quantity: { value: 1, oldValue: 1 },
+          itemDescription: 'desc',
           labor: 1,
           price: 3,
           priceLaborUnit: 23,
           size: '1/2',
           measureType: 'Count',
-          hasMateria3DImage: true
+          hasMateria3DImage: true,
         },
       ] as AssemblyItemView[];
       assembliesFacadeStub.assemblyItems$ = of([
@@ -180,13 +180,13 @@ describe('AssemblyDetailsGridComponent', () => {
       assembliesFacadeStub.topazItems$ = of([
         {
           id: '12345677',
-          itemDescription: 'descr',
+          itemDescription: 'desc',
           size: '1/2',
           labor: 1,
           price: 3,
           priceLaborUnit: 23,
           measureType: 'Count',
-          hasMateria3DImage: true
+          hasMateria3DImage: true,
         } as TopazItem,
       ]);
 
@@ -333,34 +333,35 @@ describe('AssemblyDetailsGridComponent', () => {
 
       expect(assembliesFacade.deleteAssemblyItem).toHaveBeenCalledWith('1');
     });
-
-    describe('onRowUpdated', () => {
-      it('should call on row updated event', () => {
-        const event = {
-          isValid: true,
-          data: {
-            id: '1',
-            measureType: 'Count',
-            quantity: 10,
-          },
-        };
-
-        component.onRowUpdated(event);
-        expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', 'Count', 10);
-      });
-    });
   });
 
   describe('onRowUpdated', () => {
+    it('should call on row updated event', () => {
+      const event = {
+        isValid: true,
+        data: {
+          id: '1',
+          measureType: 'Count',
+          quantity: {
+            oldValue: 10,
+            value: 11,
+          },
+        },
+      };
+
+      component.onRowUpdated(event);
+      expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', 'Count', 11);
+    });
+
     it('should update quantity.oldValue with quantity.value on row updated event', () => {
       const event = {
         isValid: true,
-        data:{
-          quantity:{
+        data: {
+          quantity: {
             oldValue: 10,
-            value: 11
-          }
-        }
+            value: 11,
+          },
+        },
       };
 
       component.onRowUpdated(event);
