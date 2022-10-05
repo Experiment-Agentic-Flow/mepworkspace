@@ -232,6 +232,31 @@ export class AnnotationsEffects {
     )
   );
 
+  moveLinkedViewAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.moveLinkedViewAnnotation),
+      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      concatMap(([action, userId, userName]) => {
+        if (!action.payload.user) {
+          action.payload.user = {
+            id: userId,
+            name: userName,
+          };
+        }
+
+        return this.annotationsService.moveLinkedViewAnnotation(action.payload).pipe(
+          map((linkedViewAnnotationGroups) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            return AnnotationActions.moveLinkedViewAnnotationSuccess(linkedViewAnnotationGroups);
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.annotationsError());
+          })
+        );
+      })
+    )
+  );
+
   saveLinkedViewAnnotations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.saveLinkedViewAnnotations),

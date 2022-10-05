@@ -56,6 +56,7 @@ import {
   toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
+  moveLinkedViewAnnotationSuccess,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -311,6 +312,22 @@ export function annotationsReducer(
     }
     case updateAnnotationGroupSuccess.type: {
       const group = action.payload;
+      const updatedList = [...state.annotationGroups];
+      const groupIndex = updatedList.findIndex((x) => x.id === group.id);
+      if (groupIndex > -1) {
+        updatedList.splice(groupIndex, 1);
+      }
+      updateMultiPageGroups(updatedList, action.payload);
+      state = {
+        ...state,
+        annotationGroups: [...updatedList, action.payload],
+        annotationsSaved: buildAnnotationsSaved([group.id]),
+        isAnnotationGroupUpdated: true,
+      };
+      break;
+    }
+    case moveLinkedViewAnnotationSuccess.type: {
+      const linkedViewgroups = action.payload;
       const updatedList = [...state.annotationGroups];
       const groupIndex = updatedList.findIndex((x) => x.id === group.id);
       if (groupIndex > -1) {

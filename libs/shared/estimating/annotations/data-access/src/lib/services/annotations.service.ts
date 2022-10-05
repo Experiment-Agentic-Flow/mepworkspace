@@ -29,6 +29,13 @@ export class AnnotationsService {
     return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', annotationGroup);
   }
 
+  moveLinkedViewAnnotation(annotationGroup: AnnotationGroup): Observable<AnnotationGroup[]> {
+    const formData = new FormData();
+    formData.append('values', JSON.stringify(annotationGroup));
+    return this.httpClient.post<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/linkedViews/move', annotationGroup);
+  }
+
+
   saveNonTakeoffAnnotationGroup(annotationGroup: AnnotationGroup) {
     const formData = new FormData();
     formData.append('values', JSON.stringify(annotationGroup));

@@ -1038,21 +1038,27 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.objectsSelectedCallBack:
         let groupId = '';
-        let groupType = '';
+        let groupType = '';        
 
         if (event.data?.targetObject?.groupId) {
           groupId = event.data.targetObject.groupId;
-          groupType = event.data.targetObject.groupType;
+          groupType = event.data.targetObject.groupType;          
         } else if (event.data?.group?.length > 0) {
           groupId = event.data.group[0].groupId;
-          groupType = event.data.group[0].groupType;
+          groupType = event.data.group[0].groupType;          
         }
-        const selectedAnnotationIds = [
-          ...(event.data?.targetObject?._objects?.map((x) => x.id) || []),
-          event.data?.targetObject?.id,
-        ].filter((x) => x !== undefined);
-        this.annotationsFacade.setSelectedAnnotationGroup(groupId);
-        this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
+
+        if (groupType === "linkedView"){
+          this.linkedViewService.linkMoved(event.data.group);
+        }
+        else{
+          const selectedAnnotationIds = [
+            ...(event.data?.targetObject?._objects?.map((x) => x.id) || []),
+            event.data?.targetObject?.id,
+          ].filter((x) => x !== undefined);
+          this.annotationsFacade.setSelectedAnnotationGroup(groupId);
+          this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
+        }
         break;
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
