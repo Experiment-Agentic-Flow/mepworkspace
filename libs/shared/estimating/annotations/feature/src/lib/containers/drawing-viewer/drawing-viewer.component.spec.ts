@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Style } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
@@ -28,6 +27,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingViewerComponent } from './drawing-viewer.component';
 import { DrawingViewerStore } from './store/drawing-viewer.component.store';
+import { Style } from '@hcworkspace/shared/styles/model';
 
 describe('DrawingViewerComponent', () => {
   let component: DrawingViewerComponent;

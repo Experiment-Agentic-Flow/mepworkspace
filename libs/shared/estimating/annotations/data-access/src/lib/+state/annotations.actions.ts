@@ -9,8 +9,8 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { Scale } from '@hcworkspace/shared/scales/model';
 
 export const createAnnotationGroup = createAction('[Annotations] Create AnnotationGroup', (payload: any) => ({
   payload,

@@ -55,6 +55,8 @@
     "itemDescription": "Item Description",
     "size": "Size",
     "price": "Price",
+    "costCode": "Cost Code",
+    "costCodeWarning": "The cost code is required",
     "quantity": "Qty",
     "totalCost": "Total Cost of Order",
     "totalQuantity": "Total Quantity of Order",
