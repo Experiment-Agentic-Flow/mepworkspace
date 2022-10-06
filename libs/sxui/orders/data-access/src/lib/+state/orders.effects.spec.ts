@@ -492,7 +492,7 @@ describe('OrdersEffects', () => {
 
       actions$.next(OrdersActions.sendOrder({ order, emailRequest }));
 
-      expect(sendDigitalOrderSpy).toHaveBeenCalledWith(order, orderLines, emailRequest);
+      expect(sendDigitalOrderSpy).toHaveBeenCalledWith(order, orderLines);
     });
 
     it('should return an action when send order fails', () => {
