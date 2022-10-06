@@ -196,7 +196,7 @@
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
             <div class="form-border shadow-sm">
-              <div>
+              <div class="searches-page">
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
                     <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
@@ -218,15 +218,16 @@
                         [bsValue]="this.minDate"
                         [minDate]="this.minDate">
                 </div>
-
                 <div class="form-group">
                     <label for="email-sharing">Who should receive notifications?</label>
-                    <input type="text"
-                    id="email-sharing"
-                    class="form-control"
-                    name="alertsEmailSharing"
+                    <ng-select
                     formControlName="alertsEmailSharing"
+                    [items]="emails"
+                    [multiple]="true"
+                    addTagText="Add "
+                    [addTag]="newEmail"
                     (change)="validateEmailList($event)">
+                  </ng-select>
                 </div>
                 <label *ngIf="this.validEmailList === false" style="color: red;" for="email-sharing">One or more email address is invalid.</label>
               </div>
