@@ -2,8 +2,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
@@ -12,7 +12,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
 @Component({
   selector: 'mep-ecui-annotation-properties',
   templateUrl: './ecui-annotation-properties.component.html',
-  styleUrls: ['./ecui-annotation-properties.component.scss']
+  styleUrls: ['./ecui-annotation-properties.component.scss'],
 })
 export class EcuiAnnotationPropertiesComponent {
   @Input() isOpen: boolean;
@@ -20,16 +20,16 @@ export class EcuiAnnotationPropertiesComponent {
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() showPointText = false;
-  @Input() showAddersElevation = false;
   @Input() isIsometric = false;
+  @Input() showAddersElevation = false;
   @Input() selectedEstimateItem: EstimateItem;
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
 
   @Output() annotationPropertiesCancelled = new EventEmitter();
 
   private readonly unsubscribe$ = new Subject();
-  
-  constructor(private annotationsFacade: AnnotationsFacade,  private translocoService: TranslocoService) { }
+
+  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
 
   canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(
     takeUntil(this.unsubscribe$),

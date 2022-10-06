@@ -22,7 +22,7 @@ import { SearchResultService } from '../../application-services/search-result.se
 import { CropImageService } from '../../application-services/crop-image.service';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StyleSelectorComponent } from '@hcworkspace/shared/styles/feature';
-import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, Style } from '@hcworkspace/shared/styles/model';
 
 describe('AutoCountSearchResultComponent', () => {
   let component: AutoCountSearchResultComponent;

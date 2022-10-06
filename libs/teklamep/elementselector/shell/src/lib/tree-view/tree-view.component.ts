@@ -45,7 +45,7 @@ export class TreeViewComponent implements OnInit {
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService
   ) {}
-  
+
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
   productline = 'filters.productline';
@@ -76,7 +76,7 @@ export class TreeViewComponent implements OnInit {
       this.isComponentLoading = result;
     });
 
-      this.productsStore.pipe(select(fromESState.getTreeViewManufacturers)).subscribe((result) => {      
+    this.productsStore.pipe(select(fromESState.getTreeViewManufacturers)).subscribe((result) => {
       // after reading the result from state we must create a deep colone
       // to add the additional needed data
       let data = cloneDeep(result);
@@ -102,20 +102,21 @@ export class TreeViewComponent implements OnInit {
     });
 
     combineLatest([
-    this.propsStore.pipe(select(fromESState.getSelectablePropertiesLoadingScreen)),
-    this.productsStore.pipe(select(fromESState.getTreeViewLoadingScreen)) ]).subscribe(([selectablePropsLoadingState,treeViewLoadingState]) => {
-
+      this.propsStore.pipe(select(fromESState.getSelectablePropertiesLoadingScreen)),
+      this.productsStore.pipe(select(fromESState.getTreeViewLoadingScreen)),
+    ]).subscribe(([selectablePropsLoadingState, treeViewLoadingState]) => {
       if (treeViewLoadingState) {
         this.manufacturers = [];
         this.deselectElement();
       }
 
-      // if is edit mode we should show loading till the selectable propertis are loaded only first time 
-      this.showLoadingScreenOnTreeView = UserConfig.IsEditMode && this.firstSelectablePropsLoad ? selectablePropsLoadingState : treeViewLoadingState;
+      // if is edit mode we should show loading till the selectable propertis are loaded only first time
+      this.showLoadingScreenOnTreeView =
+        UserConfig.IsEditMode && this.firstSelectablePropsLoad ? selectablePropsLoadingState : treeViewLoadingState;
 
-      // when selectablePropsLoadingState is true first time we should set firstLaodOfComponents on false 
-     if(selectablePropsLoadingState &&  this.firstSelectablePropsLoad){
-          this.firstSelectablePropsLoad = false;
+      // when selectablePropsLoadingState is true first time we should set firstLaodOfComponents on false
+      if (selectablePropsLoadingState && this.firstSelectablePropsLoad) {
+        this.firstSelectablePropsLoad = false;
       }
     });
   }
@@ -200,6 +201,13 @@ export class TreeViewComponent implements OnInit {
             productLine: itemData.name,
           })
         );
+        if (!this.initialPreselection) {
+          this.storeEditComponent.dispatch(
+            fromESShellAction.changePropertiesTableInitialPreselectionState({
+              preselectionState: false,
+            })
+          );
+        }
       }
     }
   }
@@ -303,7 +311,8 @@ export class TreeViewComponent implements OnInit {
    * Checks if there are no product lines available.
    */
   noProductLines(): boolean {
-    return (this.showLoadingScreenOnTreeView||
+    return (
+      this.showLoadingScreenOnTreeView ||
       this.manufacturers.length === 0 ||
       this.manufacturers.find((manufacturer) => manufacturer.productLineList.length > 0) === undefined
     );

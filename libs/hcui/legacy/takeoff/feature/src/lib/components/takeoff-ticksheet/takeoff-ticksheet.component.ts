@@ -27,8 +27,8 @@ import {
   Region,
   DiscriminatorIndustry,
   Discriminator,
-  Scale,
 } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import {
   StateService,
   TakeoffFacade,

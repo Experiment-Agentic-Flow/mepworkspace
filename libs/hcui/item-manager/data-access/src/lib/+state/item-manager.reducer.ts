@@ -31,7 +31,7 @@ import {
   deleteFavoriteItemSuccess
 
 } from './item-manager.actions';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 

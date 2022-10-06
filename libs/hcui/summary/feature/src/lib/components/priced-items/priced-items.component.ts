@@ -74,6 +74,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   currentSelectBox: SelectBox;
   selectedPricedItemIds: string[] = [];
+  previousGroupInfo: GroupRowInfo;
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
@@ -466,16 +467,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     return formatNumber(parseFloat(e.value), this.countryCode, '1.3-3');
   };
 
-  isManuallyChanged(cell) {
-    if (cell.column.allowEditing) {
-      return cell.data[cell.column.dataField + 'ManuallyChanged'];
-    }
-    return false;
-  }
-
-  isWarningNecessary(cellInfo) {
-    return (cellInfo.column.dataField === 'netPrice' || cellInfo.column.dataField === 'laborHours') && !cellInfo.value;
-  }
 
   isPriceChanged$(cell): Observable<boolean> {
     const res =
@@ -500,7 +491,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   isGroupSelected(e) {
     const groupInfo = this.groupRowState[e.key.toString()];
 
-    if (!groupInfo) return;
+    if (!groupInfo || groupInfo === this.previousGroupInfo) {
+      return;
+    }
+    this.previousGroupInfo = groupInfo;
 
     return this.selectedPricedItems$.pipe(take(1)).pipe(
       map((selectedRowKeys) => {
