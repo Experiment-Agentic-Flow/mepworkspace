@@ -125,6 +125,7 @@ export class AnnotationsFacade {
   showRenameCurrentDrawingForm$ = this.store.select(annotationsQuery.getShowRenameCurrentDrawingForm);
   isAnnotationDetailsPanelPinned$ = this.store.select(annotationsQuery.getIsAnnotationDetailsPanelPinned);
   isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
+  isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -331,6 +332,10 @@ export class AnnotationsFacade {
 
   toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean) {
     this.store.dispatch(AnnotationActions.toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen));
+  }
+
+  toggleEstimatingFilters(isEstimatingFilteringEnabled: boolean) {
+    this.store.dispatch(AnnotationActions.toggleEstimatingFilters(isEstimatingFilteringEnabled));
   }
 
   saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]) {
