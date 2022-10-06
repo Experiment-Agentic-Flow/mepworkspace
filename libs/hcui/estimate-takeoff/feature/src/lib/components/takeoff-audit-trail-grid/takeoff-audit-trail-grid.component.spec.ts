@@ -1,18 +1,19 @@
-import DataSource from 'devextreme/data/data_source';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { AssemblyType, ItemMeasureType, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {

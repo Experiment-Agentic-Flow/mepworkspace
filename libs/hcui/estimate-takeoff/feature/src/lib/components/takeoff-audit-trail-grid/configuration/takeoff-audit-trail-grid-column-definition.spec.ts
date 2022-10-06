@@ -610,7 +610,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.validateQuantity(eventArg);
-      expect(result).toBeTruthy;
+      expect(result).toBeTruthy();
     });
   });
 
