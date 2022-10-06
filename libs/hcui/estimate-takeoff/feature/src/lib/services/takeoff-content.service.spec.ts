@@ -144,10 +144,7 @@ describe('TakeoffContentService', () => {
             providerKey: 'provider-key',
             getContentDetails() {
               return of({
-                availableSizes: [
-                  { size: 'size-a' } as ContentItemSize,
-                  { size: 'size-b' } as ContentItemSize,
-                ],
+                availableSizes: [{ size: 'size-a' } as ContentItemSize, { size: 'size-b' } as ContentItemSize],
               });
             },
           },

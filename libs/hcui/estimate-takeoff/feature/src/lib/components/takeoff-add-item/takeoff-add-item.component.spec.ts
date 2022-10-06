@@ -194,7 +194,9 @@ describe('TakeoffAddItemComponent', () => {
 
     component.onCommit();
 
-    expect(estimateLineItemSubmittedSpy).toHaveBeenCalled();
+    expect(estimateLineItemSubmittedSpy).toHaveBeenCalledWith({
+      shouldSaveAnnotation: true
+    });
   });
 
   it('should update the labor and price when estimateLineItem changes', () => {
