@@ -333,13 +333,13 @@ export function annotationsReducer(
       linkedViewgroups.forEach(group => {
         const groupIndex = updatedList.findIndex((x) => x.id === group.id);
         if (groupIndex > -1){
-          updatedList.splice(groupIndex, 1);
+          updatedList.splice(groupIndex, 1,group);
         }
       });
      
       state = {
         ...state,
-        annotationGroups: [...updatedList, ...linkedViewgroups],        
+        annotationGroups: [...updatedList],        
         isAnnotationGroupUpdated: true,
       };
       break;
