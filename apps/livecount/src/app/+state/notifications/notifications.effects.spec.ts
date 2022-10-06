@@ -1,6 +1,6 @@
 import { NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/styles/model';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DeleteDrawingsSuccess, DeleteDrawingSuccess } from '@hcworkspace/shared/drawings/data-access';
 import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/layers/data-access';

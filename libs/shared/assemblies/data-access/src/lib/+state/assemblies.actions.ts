@@ -1,4 +1,4 @@
-import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, MeasureType, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadFolders = createAction('[Assemblies] Load Folders', props<{ parentFolderId: string }>());
@@ -33,6 +33,16 @@ export const addAssemblyItemIn3D = createAction('[Assemblies] Add Assembly Item 
 export const addAssemblyItemIn3DSuccess = createAction('[Assemblies] Add Assembly Item In 3D Success');
 export const addAssemblyItemIn3DFailure = createAction(
   '[Assemblies] Add Assembly Item In 3D Failure',
+  props<{ error: any }>()
+);
+
+export const updateAssemblyItemIn3D = createAction(
+  '[Assemblies] Update Assembly Item In 3D',
+  props<{ id: string; measureType: MeasureType; quantity: number }>()
+);
+export const updateAssemblyItemIn3DSuccess = createAction('[Assemblies] Update Assembly Item In 3D Success');
+export const updateAssemblyItem3DFailure = createAction(
+  '[Assemblies] Update Assembly Item In 3D Failure',
   props<{ error: any }>()
 );
 
@@ -84,6 +94,10 @@ export const saveAssemblyFailure = createAction('[Assemblies] Save Assembly Fail
 
 export const addTopazItem = createAction('[Assemblies] Add Topaz Item', props<{ topazItem: TopazItem }>());
 export const addAssemblyItem = createAction('[Assemblies] Add Assembly Item', props<{ assemblyItem: AssemblyItem }>());
+export const updateAssemblyItem = createAction(
+  '[Assemblies] Update Assembly Item',
+  props<{ id: string; quantity: number }>()
+);
 
 export const searchForTopazItems = createAction('[Assemblies] Search Topaz Items', props<{ topazIds: string[] }>());
 export const searchForTopazItemsSuccess = createAction('[Assemblies] Search Topaz Items Success');

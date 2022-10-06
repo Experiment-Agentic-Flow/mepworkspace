@@ -52,6 +52,10 @@ export const defaultCreateToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'createAction',
 });
 
+export const defaultSelectToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'selectAction',
+});
+
 export const defaultCustomButtonToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'customAction',
 });
