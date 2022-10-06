@@ -11,6 +11,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 
 export const createAnnotationGroup = createAction('[Annotations] Create AnnotationGroup', (payload: any) => ({
   payload,
@@ -201,17 +202,17 @@ export const saveLinkedViewAnnotationsSuccess = createAction(
 
 export const saveLinkedViewAnnotationsError = createAction('[Annotations] Save Linked View Annotations Error');
 
-export const moveLinkedViewAnnotation = createAction(
+export const updateLinkedViewAnnotation = createAction(
   '[Annotations] Move Linked View Annotation',
-  (payload: AnnotationGroup) => ({ payload })
+  (linkedView: AnnotationGroup, viewport: TransformMatrix) => ({ linkedView,viewport })
 );
 
-export const moveLinkedViewAnnotationSuccess = createAction(
+export const updateLinkedViewAnnotationSuccess = createAction(
   '[Annotations] Move Linked View Annotation Success',
   (payload: AnnotationGroup[]) => ({ payload })
 );
 
-export const moveLinkedViewAnnotationError = createAction('[Annotations] Move Linked View Annotation Error');
+export const updateLinkedViewAnnotationError = createAction('[Annotations] Move Linked View Annotation Error');
 
 export const deleteLinkedViewAnnotations = createAction(
   '[Annotations] Delete Linked View Annotations',
@@ -454,9 +455,9 @@ const allAnnotationActions = union({
   toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
-  moveLinkedViewAnnotationSuccess,
-  moveLinkedViewAnnotation,
-  moveLinkedViewAnnotationError
+  updateLinkedViewAnnotationSuccess,
+  updateLinkedViewAnnotation,
+  updateLinkedViewAnnotationError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

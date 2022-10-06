@@ -56,7 +56,7 @@ import {
   toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
-  moveLinkedViewAnnotationSuccess,
+  updateLinkedViewAnnotationSuccess,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -326,7 +326,7 @@ export function annotationsReducer(
       };
       break;
     }
-    case moveLinkedViewAnnotationSuccess.type: {
+    case updateLinkedViewAnnotationSuccess.type: {
       const linkedViewgroups = action.payload;
       const updatedList = [...state.annotationGroups];
 

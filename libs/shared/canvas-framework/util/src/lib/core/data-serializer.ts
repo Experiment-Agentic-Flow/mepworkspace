@@ -14,6 +14,7 @@ import Config from '../config/config';
 import CallbackInvoker from './callback-invoker';
 import Selector from './selector';
 import Utilities from './utilities';
+import ActiveCanvas from '../+state/active-canvas';
 
 /**
  * data persistence functions
@@ -164,6 +165,7 @@ export default class DataSerializer {
   getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options, takeoffIdsToDelete?) {
     let objects = [];
     const groupCount = this.annotationQuantityProcessor.getQuantities(groupedAnnotations);
+    let viewport;
 
     for (let obj in groupedAnnotations) {
       if (objectsToSave.hasOwnProperty(obj)) {
@@ -206,6 +208,10 @@ export default class DataSerializer {
             }
           }
         }
+        
+        if (annotation.groupType === "linkedView"){
+          viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
+        }
 
         const object = this.serializeObject(annotation);
 
@@ -218,7 +224,7 @@ export default class DataSerializer {
       }
     }
 
-    return { objects: objects, takeoffIdsToDelete: takeoffIdsToDelete, options: options, groupCount: groupCount };
+    return { objects: objects, takeoffIdsToDelete: takeoffIdsToDelete, options: options, groupCount: groupCount, viewport: viewport };
   }
 
   /**

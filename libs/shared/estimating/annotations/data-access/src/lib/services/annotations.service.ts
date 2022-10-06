@@ -12,6 +12,7 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/drawings/model';
 
 @Injectable({
   providedIn: 'root',
@@ -29,10 +30,10 @@ export class AnnotationsService {
     return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', annotationGroup);
   }
 
-  moveLinkedViewAnnotation(annotationGroup: AnnotationGroup): Observable<AnnotationGroup[]> {
+  updateLinkedViewAnnotation(annotationGroup: AnnotationGroup,viewport: TransformMatrix): Observable<AnnotationGroup[]> {
     const formData = new FormData();
     formData.append('values', JSON.stringify(annotationGroup));
-    return this.httpClient.post<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/linkedviews/move', annotationGroup);
+    return this.httpClient.post<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/linkedviews/update', {annotationGroup,viewport});
   }
 
 
