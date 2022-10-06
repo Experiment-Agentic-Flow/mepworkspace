@@ -1,4 +1,4 @@
-import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { QuantityIs } from '@hcworkspace/hcui/item-manager/model';
 import { itemManagerQuery } from './item-manager.selectors';
 import { ItemManagerObject, PartViewModel } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';

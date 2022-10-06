@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/styles/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';

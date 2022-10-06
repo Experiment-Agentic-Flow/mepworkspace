@@ -1,4 +1,4 @@
-import { Style } from "@hcworkspace/data-models/estimate-models";
+import { Style } from '@hcworkspace/shared/styles/model';
 import { Observable } from "rxjs";
 
 export abstract class StateService {

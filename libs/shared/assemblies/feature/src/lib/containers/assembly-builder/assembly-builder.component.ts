@@ -56,6 +56,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
     });
     this.assetManager.subscribeItemInserted();
     this.assetManager.subscribeItemDeleted();
+    this.assetManager.subscribeItemUpdated();
 
     this.assetManager.addedItem$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
@@ -75,6 +76,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
 
     this.assetManager.deletedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((id) => {
       this.assembliesFacade.deleteAssemblyItemSuccess(id);
+    });
+
+    this.assetManager.updatedItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((item) => {
+      this.assembliesFacade.updateAssemblyItem(item.id, item.assemblyItemData.quantity);
     });
 
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])

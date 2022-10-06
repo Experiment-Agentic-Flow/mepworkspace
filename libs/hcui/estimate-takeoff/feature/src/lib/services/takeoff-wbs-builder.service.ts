@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
 
 @Injectable({

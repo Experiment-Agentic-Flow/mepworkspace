@@ -6,7 +6,7 @@ import { StateService } from "../../application-services/state.service";
 import { of, ReplaySubject } from "rxjs";
 import { By } from "@angular/platform-browser";
 import { take } from "rxjs/operators";
-import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
 
 
