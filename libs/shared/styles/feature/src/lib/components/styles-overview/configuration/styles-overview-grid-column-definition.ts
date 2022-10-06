@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/shared/styles/model';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import {LinePreviewTemplateComponent} from './templates/line-preview-template/line-preview-template.component';

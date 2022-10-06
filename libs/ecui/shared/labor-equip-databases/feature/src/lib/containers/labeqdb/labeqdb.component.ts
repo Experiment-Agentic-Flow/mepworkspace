@@ -11,11 +11,15 @@ import {
   SnackbarEntryActionType,
   BreadcrumbItem,
   TrackableChangeUpdate,
-  BsComponentModalComponent
+  BsComponentModalComponent,
+  TextInputLogic,
+  TextInputLogicMode,
+  TextInputComponent
 } from '@hcworkspace/ecui/ui-common';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Guid } from 'guid-typescript';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Component({
   selector: 'twineworkspace-labeqdb-table',
@@ -24,25 +28,47 @@ import { Guid } from 'guid-typescript';
 })
 export class LabEqDbTableComponent implements OnInit {
   @ViewChild('newLabEqDbModal') newLabEqDbModal: BsComponentModalComponent;
+  @ViewChild('findTextInput') findTextInput: TextInputComponent;
 
-  allLabEqDbs: LabEqDbDto[];
+  allLabEqDbs: LabEqDbDto[] = [];
   selectedLabEqDbId: string;
   databasesLoaded = false;
   unsubscribe = new Subject<void>();
   nameMaxLength = LabEqDbDto.constraints.name.maxLength;
+  featureRateTablesAndCrews = false;
+  showFind = false;
+  findLogic = new TextInputLogic();
+  matchcase = false;
+  matchwholeword = false;
   
   constructor(
     public LabEqDbService: LabEqDbService,
     public LabEqDbfacade: LabEqDbsFacade,
     private readonly _snackbarService: SnackbarService,
     private navigationFacade: NavigationFacade,
-    private translation: TranslocoService
-  ) {  }
+    private translation: TranslocoService,
+    private licenseFacade: LicenseFacade
+  ) {
+    // do this first
+    if (this.licenseFacade) {
+      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+          if (flagLoaded && data != undefined) {
+            this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
+          }
+        });
+      });
+    }
+  }
 
   ngOnInit() {
 
+    if (this.findTextInput) {
+      this.findTextInput.textInput = this.findLogic;
+    }
+
     //TODO: load allLabEqDbs
-    this.allLabEqDbs = [];
+    //this.allLabEqDbs = [];
     this.databasesLoaded = true;
 
     this.translation.events$
@@ -51,6 +77,10 @@ export class LabEqDbTableComponent implements OnInit {
       .subscribe(() => {
         this.translation.translate('labeqdb.title');
       });
+  }
+
+  toggleFind() {
+    this.showFind = !this.showFind;
   }
 
   onSelectRow(id: string) {
@@ -81,7 +111,30 @@ export class LabEqDbTableComponent implements OnInit {
     return "";
   }
 
-  onChanged(change: TrackableChangeUpdate) {
+  onCloseKeyDown(event) {
+    switch (event.key) {
+      case "Enter":
+      case " ":
+        this.onNewLabEqDbCancel();
+        break;
+    }
+  }
+
+  onNewLabEqNameKeyDown(event) {
+    switch (event.key) {
+      case "Enter":
+        this.onNewLabEqDbOK();
+        break;
+
+      case "Escape":
+        this.onNewLabEqDbCancel();
+        break;
+    }
+  }
+
+  onRenameLabEq(change: TrackableChangeUpdate) {
+    const labEq = this.allLabEqDbs.find(db => db.id === change.idOfRecord);
+
     const toValues = change.toValues;
     Object.keys(change.toValues).forEach(key => {
         //TODO: update the record
@@ -89,17 +142,174 @@ export class LabEqDbTableComponent implements OnInit {
     });
   }
 
-  editSelectedLabEqDb() {
-    //TODO: navigate to the selected labeqdb's tables page
+  onClick() {
+    this.selectedLabEqDbId = undefined;
   }
 
-  deleteSelectedLabEqDb() {
-    //TODO: delete the selected labeqdb
-    this.allLabEqDbs.findAndRemove(db => db.id === this.selectedLabEqDbId);
+  findTextIn(findIn: string, text: string): boolean {
+    if (!this.matchcase && !this.matchwholeword) {
+      text = text.toLowerCase();
+      return findIn.toLowerCase().includes(text);
+    }
+    else if (this.matchcase && !this.matchwholeword) {
+      return findIn.includes(text);
+    }
+    else if (this.matchwholeword) {
+      if (! this.matchcase) {
+        findIn = findIn.toLowerCase();
+        text = text.toLowerCase();
+      }
+
+      const ixFind = findIn.indexOf(text);
+      if (ixFind < 0)
+        return false;
+
+      if ((ixFind === 0 || !findIn[ixFind - 1].isAlphaNumeric())
+          && (ixFind + text.length === findIn.length || !findIn[ixFind + text.length].isAlphaNumeric())) {
+            return true;
+      }
+    }
+
+    return false;
+  }
+
+  doFindPrevious(text: string) {
+    if (!text || !this.allLabEqDbs || !this.allLabEqDbs.length) {
+      return;
+    }
+
+    if (!this.selectedLabEqDbId)
+      this.selectedLabEqDbId = this.allLabEqDbs.last().id;
+
+    //find the current selection
+    let index = this.allLabEqDbs.findIndex(db => db.id == this.selectedLabEqDbId)
+    let start = index;
+    let found = false;
+
+    //search from start to beginning
+    --index;
+    while (index >= 0) {
+      if (this.findTextIn(this.allLabEqDbs[index].name, text)) {
+        found = true;
+        break;
+      }
+
+      --index;
+    }
+
+    if (! found) {
+      //search from the end back to start
+      index = this.allLabEqDbs.length - 1;
+      while (index >= start) {
+        if (this.findTextIn(this.allLabEqDbs[index].name, text)) {
+          found = true;
+          break;
+        }
+  
+        --index;
+      }
+    }
+
+    if (found) {
+      this.selectedLabEqDbId = this.allLabEqDbs[index].id;
+    }
+  }
+
+  doFindNext(text: string) {
+    if (!text || !this.allLabEqDbs || !this.allLabEqDbs.length) {
+      return;
+    }
+
+    if (!this.selectedLabEqDbId)
+      this.selectedLabEqDbId = this.allLabEqDbs[0].id;
+
+    //find the current selection
+    let index = this.allLabEqDbs.findIndex(db => db.id == this.selectedLabEqDbId)
+    let start = index;
+    let found = false;
+
+    //search from start to the end
+    ++index;
+    while (index < this.allLabEqDbs.length) {
+      if (this.findTextIn(this.allLabEqDbs[index].name, text)) {
+        found = true;
+        break;
+      }
+
+      ++index;
+    }
+
+    if (! found) {
+      //search from 0 back to start
+      index = 0;
+      while (index <= start) {
+        if (this.findTextIn(this.allLabEqDbs[index].name, text)) {
+          found = true;
+          break;
+        }
+  
+        ++index;
+      }
+    }
+
+    if (found) {
+      this.selectedLabEqDbId = this.allLabEqDbs[index].id;
+    }
+  }
+
+  findTextOnKeyUp(event: KeyboardEvent) {
+    switch (event.key) {
+      case "F3":
+      case "Enter":
+        if (event.shiftKey)
+          this.doFindPrevious(this.findLogic.value);
+        else
+          this.doFindNext(this.findLogic.value);
+        break;
+      }
+  }
+
+  onFindPrevious() {
+    this.doFindPrevious(this.findLogic.value);
+  }
+
+  onFindNext() {
+    this.doFindNext(this.findLogic.value);
+  }
+
+  onmatchcaseClick() {
+    this.matchcase = !this.matchcase;
+  }
+
+  onmatchwholewordClick() {
+    this.matchwholeword = !this.matchwholeword;
+  }
+
+  get haveAnyDatabases() {
+    return this.allLabEqDbs && this.allLabEqDbs.length;
   }
 
   duplicateSelectedLabEqDb() {
     //TODO: duplicate the selected labeqdb
+  }
+
+  deleteSelectedLabEqDb() {
+    //TODO: delete the selected labeqdb
+    if (this.selectedLabEqDbId) {
+      const index = this.allLabEqDbs.findIndex(db => db.id === this.selectedLabEqDbId);
+      this.allLabEqDbs.findAndRemove(db => db.id === this.selectedLabEqDbId);
+      if (index < this.allLabEqDbs.length) {
+        this.selectedLabEqDbId = this.allLabEqDbs[index].id;
+      } else if (this.allLabEqDbs.length) {
+        this.selectedLabEqDbId = this.allLabEqDbs.last().id;
+      } else {
+        this.selectedLabEqDbId = undefined;
+      }
+    }
+  }
+  
+  editSelectedLabEqDb() {
+    //TODO: navigate to the selected labeqdb's tables page
   }
 
   private blankOutNewLabEqDbName() {
@@ -119,6 +329,27 @@ export class LabEqDbTableComponent implements OnInit {
 
       div.innerText = error;
     }
+  }
+
+  onShowCreateModal() {
+    this.newLabEqDbModal.show();
+    const input = document.getElementById("new-labeqdb-name-input") as HTMLInputElement;
+    if (input)
+      input.focus();
+  }
+
+  onChangeNewLabEqDbName() {
+    const input = document.getElementById("new-labeqdb-name-input") as HTMLInputElement;
+    let error = "";
+    if (input) {
+      const name = input.value;
+      const unique = this.isLabEqDbNameUnique(name);
+      if (! unique) {
+        error = "Name must be unique";
+      }
+    }
+
+    this.setNewLabEqDbError(error);
   }
 
   onNewLabEqDbOK() {

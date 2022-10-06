@@ -183,10 +183,9 @@ describe('EstimateLineItemService', () => {
     expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
   });
 
-  it('createAssembly() should post the AssemblyLineItem with a valid children PriceLaborUnit when isPriceLaborSplitEnabled is false', () => {
+  it('createAssembly() should post the AssemblyLineItem', () => {
     const config = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'https://estimatelineitemservice';
-    const isPriceLaborSplitEnabled = false;
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
@@ -218,55 +217,12 @@ describe('EstimateLineItemService', () => {
         },
       ],
     };
-    subject.createAssembly(assembly, isPriceLaborSplitEnabled).subscribe();
+    subject.createAssembly(assembly).subscribe();
 
     const request = httpTestingController.expectOne(`${config.estimateLineItemURI}/assemblylineitem`);
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(assembly);
     expect(assembly.children[0].priceLaborUnit).toEqual(4);
-  });
-
-  it('createAssembly() should post the AssemblyLineItem with children PriceLaborUnit 0 when isPriceLaborSplitEnabled is true', () => {
-    const config = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'https://estimatelineitemservice';
-    const isPriceLaborSplitEnabled = true;
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    const assembly: EstimateLineItem = <EstimateLineItem>{
-      id: '55',
-      isAssembly: true,
-      assemblyCount: 1,
-      assemblyLength: 10,
-      children: [
-        {
-          discountMultiplier: 1,
-          quantity: 2,
-          unitPrice: 3,
-          priceLaborUnit: 4,
-          laborTotal: 5,
-          measureType: ItemMeasureType.Count,
-          assemblyLength: 0,
-          assemblyCount: 1,
-        },
-        {
-          discountMultiplier: 6,
-          quantity: 7,
-          unitPrice: 8,
-          priceLaborUnit: 9,
-          laborTotal: 10,
-          measureType: ItemMeasureType.Length,
-          assemblyLength: 10,
-          assemblyCount: 0,
-        },
-      ],
-    };
-    subject.createAssembly(assembly, isPriceLaborSplitEnabled).subscribe();
-
-    const request = httpTestingController.expectOne(`${config.estimateLineItemURI}/assemblylineitem`);
-    expect(request.request.method).toEqual('POST');
-    expect(request.request.body).toEqual(assembly);
-    expect(assembly.children[0].priceLaborUnit).toEqual(0);
   });
 
   it('duplicateAssembly() should duplicate the AssemblyLineItem', () => {
@@ -588,7 +544,7 @@ describe('EstimateLineItemService', () => {
 
   it('should delete the EstimateLineItems', () => {
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
+    config.estimateLineItemURIV2 = 'http://estimatelineitem.service/v2';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -601,7 +557,7 @@ describe('EstimateLineItemService', () => {
 
   it('should update the EstimateLineItem Quantity', () => {
     const config = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
+    config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -615,7 +571,7 @@ describe('EstimateLineItemService', () => {
 
   it('should update the EstimateLineItem Quantities', () => {
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
+    config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -665,7 +621,7 @@ describe('EstimateLineItemService', () => {
     };
 
     const config = TestBed.inject(EstimateTakeoffConfig);
-    config.estimateLineItemURI = 'http://estimatelineitem.service';
+    config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -1023,14 +979,14 @@ describe('EstimateLineItemService', () => {
       };
 
       const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
+      config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       subject.replaceEstimateLineItem(requestData).subscribe();
 
-      const request = httpTestingController.expectOne(`${config.estimateLineItemURI}/estimatelineitem/records/replace`);
+      const request = httpTestingController.expectOne(`${config.estimateLineItemURIV2}/estimatelineitem/records/replace`);
       expect(selectedLineItem.id).toEqual(null);
       expect(request.request.method).toEqual('PUT');
       expect(request.request.body.estimateId).toEqual(requestData.estimateId);
@@ -1050,7 +1006,7 @@ describe('EstimateLineItemService', () => {
     )
     .it('should get the count of estimate line items when the size is not null', (sizeString, encodedSize) => {
       const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
+      config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -1061,7 +1017,7 @@ describe('EstimateLineItemService', () => {
       subject.getItemsCount(estimateId, lineItemId, sizeString).subscribe((result) => (emittedResult = result));
 
       const request = httpTestingController.expectOne(
-        `${config.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${encodedSize}`
+        `${config.estimateLineItemURIV2}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${encodedSize}`
       );
 
       expect(request.request.method).toEqual('GET');
@@ -1072,7 +1028,7 @@ describe('EstimateLineItemService', () => {
   [null, undefined].forEach((size) =>
     it('should get the count of estimate line items when the size is null or undefined', () => {
       const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
+      config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
@@ -1098,7 +1054,7 @@ describe('EstimateLineItemService', () => {
       const lineItems: EstimateLineItem[] = [<any>{ id: 1 }, <any>{ id: 2 }];
 
       const config = TestBed.inject(EstimateTakeoffConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
+      config.estimateLineItemURIV2 = 'http://estimatelineitem.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);

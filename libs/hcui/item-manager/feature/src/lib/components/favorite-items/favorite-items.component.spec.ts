@@ -30,10 +30,10 @@ class SliderPanelStub {
   @Input() grayBackground = false;
 }
 
-@Directive({ selector: '[mepBusy]' })
-  class BusyStubDirective {
-    @Input() mepBusy;
-    @Input() mepBusySize;
+@Directive({ selector: '[mepSpinner]' })
+  class MepSpinnerDirectiveStub  {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
   }
 
 @Component({ selector: 'mep-grid', template: '' })
@@ -123,7 +123,7 @@ describe('FavoriteItemsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [FormsModule, TranslocoTestingModule],
-      declarations: [FavoriteItemsComponent, GridStub, SliderPanelStub, NoItemsStub, BusyStubDirective],
+      declarations: [FavoriteItemsComponent, GridStub, SliderPanelStub, NoItemsStub, MepSpinnerDirectiveStub],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
@@ -251,7 +251,7 @@ describe('FavoriteItemsComponent', () => {
             industry: testCase.industry,
             region: testCase.region
           })
-    
+
           const fixture = TestBed.createComponent(FavoriteItemsComponent);
           fixture.detectChanges();
 
@@ -259,7 +259,7 @@ describe('FavoriteItemsComponent', () => {
         });
       });
     })
-  
+
 
     it('should set hasFavoritesItems to false if the selectedFavorite has noitems', () => {
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
@@ -280,21 +280,21 @@ describe('FavoriteItemsComponent', () => {
 
     it('should create ToolbarItems', () => {
       const fixture = TestBed.createComponent(FavoriteItemsComponent);
-      const component = fixture.componentInstance;     
+      const component = fixture.componentInstance;
 
       expect(component.toolbarItems).not.toBeFalsy();
     });
   });
 
   describe('ngOnInit', () => {
-    describe('improveFavoritesFeatureEnabled$', () => { 
+    describe('improveFavoritesFeatureEnabled$', () => {
       [true, false].forEach(isEnabled => {
         it(`should set improveFavoritesFeatureEnabled to ${isEnabled} when stateService.improveFavoritesFeatureEnabled$ ${isEnabled}`, () => {
           const stateService = TestBed.inject(StateService);
           spyOnProperty(stateService, 'improveFavoritesFeatureEnabled$').and.returnValue(of(isEnabled));
-      
+
           component.ngOnInit();
-  
+
           expect(component.improveFavoritesFeatureEnabled).toBe(isEnabled);
         });
       });
@@ -306,18 +306,18 @@ describe('FavoriteItemsComponent', () => {
         const activeSpy = spyOn(component, 'onActiveToolbarItemChange');
 
         component.ngOnInit();
-  
+
         expect(activeSpy).toHaveBeenCalledWith(FavoriteToolbarOptions.Library);
       });
-  
+
       it('should NOT set the active toolbar item to "Library" if the toolbar has an active item', () => {
         const stateService = TestBed.inject(StateService);
         spyOnProperty(stateService, 'improveFavoritesFeatureEnabled$').and.returnValue(of(true));
         component.activeToolbarOption = FavoriteToolbarOptions.Assemblies;
         const activeSpy = spyOn(component, 'onActiveToolbarItemChange');
-  
+
         component.ngOnInit();
-        
+
         expect(activeSpy).not.toHaveBeenCalled();
       });
     });
@@ -356,7 +356,7 @@ describe('FavoriteItemsComponent', () => {
       expect(addfavoriteItemSpy).toHaveBeenCalledWith("123456", searchItemAdded, 2)
     });
 
-    
+
   });
 
   describe('ngOnDestroy', () => {
@@ -400,7 +400,7 @@ describe('FavoriteItemsComponent', () => {
 
       const result = component.getRemoveItemTooltip();
 
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.disabledButton');
+      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.favorites.seed.disabledButton');
       expect(result).toEqual("test");
     });
 
@@ -426,7 +426,7 @@ describe('FavoriteItemsComponent', () => {
 
       const result = component.getCreateItemTooltip();
 
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.disabledButton');
+      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.favorites.seed.disabledButton');
       expect(translateSpy).toHaveBeenCalledTimes(1);
       expect(result).toEqual("test");
     });
@@ -444,7 +444,7 @@ describe('FavoriteItemsComponent', () => {
     });
   });
 
-  describe('setToolbarItems', () => {    
+  describe('setToolbarItems', () => {
 
     it('should call translate for create', () => {
       const translateService = TestBed.inject(TranslocoService);
@@ -454,7 +454,7 @@ describe('FavoriteItemsComponent', () => {
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.addItemsButton');
+      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.favorites.addItemsButton');
     });
 
     it('should have two toolbar items after setToolbarItems is called', () => {
@@ -533,14 +533,14 @@ describe('FavoriteItemsComponent', () => {
       expect(gridSpy).toHaveBeenCalled();
     });
 
-    it('should set menuItemDisabled value to true', () => {     
+    it('should set menuItemDisabled value to true', () => {
       component.menuItemDisabled$.next(false);
       component.clearSelectedItem(true);
 
       expect(component.menuItemDisabled$.value).toEqual(true);
     });
 
-   
+
   });
 
   describe('editItem', () => {
@@ -572,13 +572,13 @@ describe('FavoriteItemsComponent', () => {
       const mockSelection = <any>[{id: 'qwerty42'},{id: 'qwerty41'}];
       const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const facadeSpy = spyOn(facadeStub, 'setSelectedItem');
-     
+
       component.selectedFavoriteItem = null;
 
       component.onFavoriteItemSelected(mockSelection);
 
       expect(facadeSpy).toHaveBeenCalledWith('qwerty42');
-      expect(component.selectedFavoriteItem.id).toEqual('qwerty42')     
+      expect(component.selectedFavoriteItem.id).toEqual('qwerty42')
     });
 
     it('should set is menuItemDisabled$ value to true if the isSeedData of the parent list is true', () => {
@@ -586,8 +586,8 @@ describe('FavoriteItemsComponent', () => {
       component.selectedFavorite = <any>{isSeedData: false}
 
       component.onFavoriteItemSelected(mockSelection);
-     
-      expect(component.menuItemDisabled$.value).toEqual(false);     
+
+      expect(component.menuItemDisabled$.value).toEqual(false);
     });
 
     it('should set is menuItemDisabled$ value to false if the isSeedData of the parent list is false', () => {
@@ -595,8 +595,8 @@ describe('FavoriteItemsComponent', () => {
       component.selectedFavorite = <any>{isSeedData: true}
 
       component.onFavoriteItemSelected(mockSelection);
-     
-      expect(component.menuItemDisabled$.value).toEqual(true);     
+
+      expect(component.menuItemDisabled$.value).toEqual(true);
     });
 
     it('should set is menuItemDisabled$ value to false if the isSeedData of the parent list is null', () => {
@@ -604,8 +604,8 @@ describe('FavoriteItemsComponent', () => {
       component.selectedFavorite = <any>{isSeedData: null}
 
       component.onFavoriteItemSelected(mockSelection);
-     
-      expect(component.menuItemDisabled$.value).toEqual(false);     
+
+      expect(component.menuItemDisabled$.value).toEqual(false);
     });
   });
 

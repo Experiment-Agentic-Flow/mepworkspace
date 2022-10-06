@@ -20,6 +20,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byPerimeterQuantity = By.CssSelector("#annotation-content > div:nth-child(3) > div:nth-child(2) > span");
     private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
+    private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(3) > .annotation-detail-value");
     private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _byUnlinkedState = By.CssSelector(".annotation-badge");
     private By _byNewSearchAutoCountButton = By.Id("newSearchButton");
@@ -52,6 +53,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private IWebElement lineStyle => WebDriver.FindElement(_byLineStyle);
     private IWebElement strokeWidth => WebDriver.FindElement(_byStrokeWidth);
     private IWebElement transparency => WebDriver.FindElement(_byTransparency);
+    private IWebElement TotalManualCount => WebDriver.FindElement(_byTotalManualCount);
 
     // Methods
     public string ReturnTextStyleDropdown() => ActionsHelper.ReturnText(styleDropdown, _byStyleDropdown);
@@ -73,6 +75,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextLineStyleValueField() => ActionsHelper.ReturnAttributeValue(lineStyle, _byLineStyle, "value");
     public string ReturnTextStrokeWidthValueField() => ActionsHelper.ReturnAttributeValue(strokeWidth, _byStrokeWidth, "value");
     public string ReturnTextTransparency() => ActionsHelper.ReturnText(transparency, _byTransparency);
+    public string ReturnTextTotalManualCount() => ActionsHelper.ReturnText(TotalManualCount, _byTotalManualCount);
    
   }
 }

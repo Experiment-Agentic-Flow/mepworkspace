@@ -272,4 +272,4 @@ describe('AppComponent', () => {
       expect(initLogRocketSpy).toHaveBeenCalled();
     });
   });
-});
+}); 

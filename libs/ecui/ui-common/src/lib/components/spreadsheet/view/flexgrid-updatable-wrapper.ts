@@ -641,9 +641,11 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
     public setSelectionToCell(rowIndex: number, colIndex: number, scrollIntoView = true) {
       const range = new CellRange(rowIndex, colIndex, rowIndex, colIndex);
       this.selectionChanging(range);
-      this._flexGrid.selectedRanges = [range];
-      if (scrollIntoView)
-        this._flexGrid.scrollIntoView(rowIndex, colIndex);
+      if (this._flexGrid) {
+        this._flexGrid.selectedRanges = [range];
+        if (scrollIntoView)
+          this._flexGrid.scrollIntoView(rowIndex, colIndex);
+        }
     }
 
     public setSelectionToRow(rowIndex: number, scrollIntoView = true): void {
@@ -652,13 +654,17 @@ export class FlexGridUpdatableWrapper { // OTM implements UpdatableGrid {
         const range = new CellRange(rowIndex, 0, rowIndex, columnCount - 1);
         this.selectionChanging(range);
 
-        this._flexGrid.selectedRanges = [range];
-        //this._flexGrid.selection = range;
-        if (scrollIntoView)
-          this._flexGrid.scrollIntoView(rowIndex, 0);
-          
-        this._flexGrid.scrollIntoView(-1, 0);
+        if (this._flexGrid) {
+
+          this._flexGrid.selectedRanges = [range];
+          //this._flexGrid.selection = range;
+          if (scrollIntoView)
+            this._flexGrid.scrollIntoView(rowIndex, 0);
+            
+          this._flexGrid.scrollIntoView(-1, 0);
+        }
     }
+
 
     public setSelectionToRows(rowIndex: number, rowIndex2: number, scrollIntoView = true): void {
         const  columnCount = this._flexGrid.columns.length;

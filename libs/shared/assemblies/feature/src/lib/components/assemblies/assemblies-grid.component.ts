@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { take } from 'rxjs/operators';
 
@@ -25,7 +25,7 @@ import { take } from 'rxjs/operators';
   templateUrl: './assemblies-grid.component.html',
   styleUrls: ['./assemblies-grid.component.scss'],
 })
-export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit {
+export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   hasNoFolders: boolean;
 
@@ -36,10 +36,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
   selectedFolderValue: AssemblyFolder;
   selectedRow = new BehaviorSubject<Assembly>(undefined);
   toolbarItems = [];
-  selectedAssemblyId: string;
-  mepGrid: MEPGridComponent; //TODo: can be private
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  @ViewChildren(MEPGridComponent) mepGrids: QueryList<MEPGridComponent>;
   constructor(
     private gridConfig: AssembliesGridConfig,
     private assembliesService: AssembliesService,
@@ -59,6 +57,8 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
     });
 
     this.assembliesFacade.selectedFolder$.pipe(takeUntil(this.unsubscribe$)).subscribe((folder) => {
+      this.selectedRow.next(undefined);
+
       if (folder) {
         this.selectedFolderValue = folder;
         this.isSpinnerVisible = true;
@@ -66,23 +66,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
       } else {
         this.selectedFolderValue = null;
         this.clearDataSource();
-      }
-    });
-
-    this.assembliesFacade.selectedAssembly$
-      .pipe(takeUntil(this.unsubscribe$),
-        filter(item => Boolean(item)))
-      .subscribe((selectedAssembly) => {
-        this.selectedAssemblyId = selectedAssembly.id;
-      });
-  }
-
-  ngAfterViewInit(): void {
-    //https://thewebdev.info/2022/04/13/how-to-fix-viewchild-annotation-returns-undefined-with-angular/
-    this.mepGrids.changes.pipe(take(1)).subscribe((comps: QueryList<MEPGridComponent>) => {
-      this.mepGrid = comps.first;
-      if (this.mepGrid.dxGrid) {
-        this.mepGrid.dxGrid.selectedRowKeys = [this.selectedAssemblyId];
       }
     });
   }
@@ -105,6 +88,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
       () => {
         const selectedRowKey = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
         this.deleteRowFromGridDataSource(selectedRowKey);
+        this.selectedRow.next(undefined);
         this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'));
         this.isSpinnerVisible = false;
       },
@@ -116,12 +100,25 @@ export class AssembliesGridComponent implements OnDestroy, OnInit, AfterViewInit
   }
 
   setupDataSource(folderId) {
+
     this.assembliesService
       .getAssembliesGridDataSource(folderId)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((data) => {
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        withLatestFrom(this.assembliesFacade.selectedAssembly$)
+      )
+      .subscribe(([data, selectedAssembly]) => {
         this.hasAssemblies = data?.length > 0;
         this.gridOptions.dataSource = data;
+        const hasSelectedKey = selectedAssembly && data.filter((item) => item.id === selectedAssembly.id).length > 0;
+        if (hasSelectedKey){
+          this.gridOptions.selectedRowKeys = [selectedAssembly.id];
+        }
+        else{
+          this.gridOptions.selectedRowKeys = [];
+          this.assembliesFacade.selectAssembly(null);
+        }
+
         this.gridOptions.keyExpr = 'id';
         this.isSpinnerVisible = false;
       });

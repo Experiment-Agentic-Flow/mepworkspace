@@ -30,7 +30,9 @@ export const initialState: OrdersState = {
 const ordersReducer = createReducer(
   initialState,
   on(OrdersActions.createOrders, (state) => ({ ...state, orderIds: [] })),
-  on(OrdersActions.createOrdersSuccess, (state, { orderIds: orderIds }) => ({ ...state, orderIds: orderIds })),
+  on(OrdersActions.loadOrdersByOrderIds, (state, { orderIds: orderIds }) => ({ ...state, orderIds })),
+  on(OrdersActions.syncOrder, (state) => ({ ...state })),
+  on(OrdersActions.syncOrderSuccess, (state, { order }) => ({ ...state, order: {...order, hasSynced: true, syncDateTime: new Date() }})),
   on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
     ...state,
     orderIds: [...state.orderIds.filter((orderId) => orderId !== id)],
@@ -87,6 +89,7 @@ const ordersReducer = createReducer(
       orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
     };
   }),
+  on(OrdersActions.sendOrder, (state, {order}) => ({...state, order})),
   on(OrdersActions.sendOrderSuccess, (state) => {
     const status = state.order.status === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status;
     return {

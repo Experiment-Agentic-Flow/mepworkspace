@@ -7,12 +7,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
 import { AssembliesFacade } from '@hcworkspace/shared/assemblies/data-access';
-import {
-  AssemblyFolder,
-  AssemblyItem,
-  AssemblyItemView,
-  TopazItem,
-} from '@hcworkspace/shared/assemblies/model';
+import { AssemblyFolder, AssemblyItem, AssemblyItemView, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 
@@ -169,12 +164,14 @@ describe('AssemblyDetailsGridComponent', () => {
           id: '1',
           topazId: '12345677',
           base: 'Count',
-          quantity: 1,
-          itemDescription: 'descr',
+          quantity: { value: 1, oldValue: 1 },
+          itemDescription: 'desc',
           labor: 1,
           price: 3,
           priceLaborUnit: 23,
           size: '1/2',
+          measureType: 'Count',
+          hasMateria3DImage: true,
         },
       ] as AssemblyItemView[];
       assembliesFacadeStub.assemblyItems$ = of([
@@ -183,11 +180,13 @@ describe('AssemblyDetailsGridComponent', () => {
       assembliesFacadeStub.topazItems$ = of([
         {
           id: '12345677',
-          itemDescription: 'descr',
+          itemDescription: 'desc',
           size: '1/2',
           labor: 1,
           price: 3,
           priceLaborUnit: 23,
+          measureType: 'Count',
+          hasMateria3DImage: true,
         } as TopazItem,
       ]);
 
@@ -200,6 +199,20 @@ describe('AssemblyDetailsGridComponent', () => {
 
       expect(gridSetupStub).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.dataSource).toEqual(expectedAssemblies);
+    });
+
+    it('should NOT set dataSource without topazItems$', () => {
+      const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
+      assembliesFacadeStub.assemblyItems$ = of([
+        { id: '1', topazId: '12345677', base: 'Count', quantity: 1 } as AssemblyItem,
+      ]);
+      assembliesFacadeStub.topazItems$ = of([]);
+
+      const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.gridOptions.dataSource).toEqual([]);
     });
 
     describe('window.onresize', () => {
@@ -251,10 +264,7 @@ describe('AssemblyDetailsGridComponent', () => {
         { id: '11', topazId: '1' },
         { id: '11', topazId: '2' },
       ] as AssemblyItem[]);
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([
-        { id: '1' },
-        { id: '2' },
-      ] as TopazItem[]);
+      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
 
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
@@ -266,14 +276,8 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should provide translated tooltip of delete button when NO row is selected', () => {
-      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([
-        { id: '1' },
-        { id: '2' },
-      ] as AssemblyItem[]);
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([
-        { id: '1' },
-        { id: '2' },
-      ] as TopazItem[]);
+      (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([{ id: '1' }, { id: '2' }] as AssemblyItem[]);
+      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
 
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
@@ -286,10 +290,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
     it('should provide empty tooltip of delete button when NO rows in grid', () => {
       (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([] as AssemblyItem[]);
-      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([
-        { id: '1' },
-        { id: '2' },
-      ] as TopazItem[]);
+      (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
 
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
@@ -331,6 +332,40 @@ describe('AssemblyDetailsGridComponent', () => {
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as any);
 
       expect(assembliesFacade.deleteAssemblyItem).toHaveBeenCalledWith('1');
+    });
+  });
+
+  describe('onRowUpdated', () => {
+    it('should call assembliesFacade.updateAssemblyItemIn3D when row is updated', () => {
+      const event = {
+        isValid: true,
+        data: {
+          id: '1',
+          measureType: 'Count',
+          quantity: {
+            oldValue: 10,
+            value: 11,
+          },
+        },
+      };
+
+      component.onRowUpdated(event);
+      expect(assembliesFacade.updateAssemblyItemIn3D).toHaveBeenCalledWith('1', 'Count', 11);
+    });
+
+    it('should update quantity.oldValue with quantity.value on row updated event', () => {
+      const event = {
+        isValid: true,
+        data: {
+          quantity: {
+            oldValue: 10,
+            value: 11,
+          },
+        },
+      };
+
+      component.onRowUpdated(event);
+      expect(event.data.quantity.oldValue).toEqual(event.data.quantity.value);
     });
   });
 });

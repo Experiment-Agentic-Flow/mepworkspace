@@ -26,7 +26,8 @@ import {
   SharedEstimateService,
   EstimateTotalsService,
   EstimatesFacade,
-  EstimateItemHistoryService
+  EstimateItemHistoryService,
+  EstimateItemsFacade
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
@@ -65,7 +66,7 @@ import {
   FieldUtils,
   TwineException
 } from '@hcworkspace/ecui/utils-common';
-import { FindCommandExecuter, FindCommandNames, FindState, ViewGroupRow } from '@hcworkspace/ecui/ui-common';
+import { BsSimpleModalComponent, FindCommandExecuter, FindCommandNames, FindState, ViewGroupRow } from '@hcworkspace/ecui/ui-common';
 import { EstimateFilterValuesProvider } from './estimate-filtervaluesprovider/estimate-filtervaluesprovider';
 import { ProjectViewService, ProjectViewDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { EstimateItemHelper } from './helpers/EstimateItemHelper';
@@ -111,9 +112,7 @@ import {
   WbsHierarchyNotifier,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { TakeoffCalculatorStatus } from './takeoff-calculator/takeoff-calculator.component';
 import { FormulaTools } from '@hcworkspace/ecui/twine-persist';
-import { TakeoffCalculatorState } from './takeoff-calculator/takeoff-calculator-state';
 import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstInfo } from '../../data/Estimate';
@@ -171,7 +170,6 @@ import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/component
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
-import { Key } from 'ts-key-enum';
 
 import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from "../../views/DefaultTwineViews";
@@ -180,6 +178,7 @@ import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/s
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
 import { EstimateAutoCompleteCustomEditor } from "./estimate-autocomplete-custom-editor";
+import { TakeoffCalculatorComponent } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -255,7 +254,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   //removeNewRow: string = 'false';
   isCreateWbsSidePanelViewMode = false;
   wbsClientInfo: WbsClientInfo;
-  isTakeoffCalcValueChanged = false;
   private translationLanguageChanged: TranslationLanguageChanged;
   private rowNumberPrefix: string;
 
@@ -269,7 +267,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   takeoffCalculatorEstimateItem: EstimateItem;
   takeoffCalculatorValues: VariableValue[] = []; // keeps track of values generated from Takeoff calc locally
-  takeoffCalculatorState: TakeoffCalculatorState;
   assemblyMemberCalculationResults: FormulaResult[] = [];
   estimateItemFieldInfoDisplayCategories: DisplayCategory[] = [];
 
@@ -298,7 +295,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild('gridOptionsPopup') gridOptionsPopup: GridOptionsPopupComponent;
   @ViewChild('tableModal') tableModal: BsComponentModalComponent;
   @ViewChild('tablePopup') tablePopup: TablePopupComponent;
-
+  @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;
+  @ViewChild('simpleModal', { static: true }) simpleModal: BsSimpleModalComponent;
 
   private destroying = false;
   //private entryOnBrowser: string;
@@ -424,7 +422,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly systemWbsesFacade: SystemwbsesFacade,
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private readonly estimateItemFacade: EstimateItemsFacade
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -453,7 +452,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     );
 
-    this.findState = new FindState(this.viewState);
+    this.findState = new FindState();
+    this.viewState.loadFindState(this.findState);
 
     this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
       this.userAppData.loadFromDto(userAppDataDto);
@@ -536,10 +536,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       formulaRepository,
       assemblyFormulaRepository,
       formulaEngineService
-    );
-
-    this.takeoffCalculatorState = new TakeoffCalculatorState(translation, this.formulaEngineManager, (unit1, unit2) =>
-      this.canConvertUnits(unit1, unit2)
     );
 
     this.viewInfoLoader.projectViewService = projectViewService;
@@ -732,6 +728,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (entity instanceof EstimateItem) {
       let estimateItem = entity;
       typeId = estimateItem.typeId;
+      this.estimateItemFacade.selectEstimateItem(estimateItem);
       this.selectedRowIsQuantifiable = estimateItem.isAssemblyHeader || estimateItem.isNormalItem;
       if (this.panelToolbarHelper.activeTakeoffPanel) {
         if (
@@ -739,8 +736,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
           estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId
         ) {
-          this.takeoffCalculatorState.clear();
-          this.setupTakeoffCalculatorOnEstmateItem(estimateItem);
+          this.setTakeoffCalculatorEstimateItem(estimateItem);
         }
       }
       //this.changeHelper.selectItem(estimateItem.id, EstimateItem.typeId);
@@ -760,20 +756,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     if (!this.selectedRowIsQuantifiable) {
-      this.takeoffCalculatorState.clear();
-      this.setupTakeoffCalculatorOnEstmateItem(undefined);
+      this.setTakeoffCalculatorEstimateItem(undefined);
     }
   }
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
-    if (fieldName == FieldPath.nameof<EstimateItem>('formulaId') || fieldName == FieldPath.nameof<EstimateItem>('formulaName')) {
-      this.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
+    if (
+      fieldName == FieldPath.nameof<EstimateItem>('formulaId') ||
+      fieldName == FieldPath.nameof<EstimateItem>('formulaName')
+    ) {
+      this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
+      this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
     } else if (fieldName == FieldPath.nameof<EstimateItem>('takeoffUnit') && this.takeoffCalculatorEstimateItem) {
       if (this.takeoffCalculatorEstimateItem.id === id) {
-        if ( ! this.takeoffCalculatorState.autoFormulaLoaded)
-          this.takeoffCalculatorState.itemUnitChanged(this.takeoffCalculatorEstimateItem.takeoffUnit);
-        else
-          this.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
+        this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
+        if (this.takeoffCalculator.isAutoFormulaLoaded()) {
+          this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
+        }
       }
     }
   }
@@ -1493,6 +1492,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent));
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
+    this.modalAdapters.push(new ModalAdapter("simpleModal",this.simpleModal));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
@@ -1508,6 +1508,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // setTimeout(() => {
     //   this.menuItems = this.getMenuItems();
     // }, 1);
+  }
+
+  simplePopupOk() {
+    
+    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "simpleModal");
+    if (modalAdapter) {
+      modalAdapter.confirmClicked();
+    }
+    this.simpleModal.hide();
   }
 
   showEstimateAddItemPopup() {
@@ -2056,12 +2065,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onKeyUpGridOptions(event: KeyboardEvent) {
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         this.gridOptions = this.gridOptionsPopup.gridOptions;
         this.spreadsheet.setGridOptions(this.gridOptions);
         this.gridOptionsModal.hide();
         break;
-      case Key.Escape:
+      case KeyboardEventKey.Escape:
         this.gridOptionsModal.hide();
         break;
     }
@@ -2226,7 +2235,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         break;
       case PtbItemNames.takeoffCalculator:
         const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
-        this.setupTakeoffCalculatorOnEstmateItem(estimateItem);
+        this.setTakeoffCalculatorEstimateItem(estimateItem);
         break;
     }
     this.selectedPanelToolbarName = this.panelToolbarHelper.items.mustFind((it) => it.selected).name;
@@ -2628,85 +2637,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.estimateViewRecManager.calculateTotalsPage();
   }
 
-  setupTakeoffCalculatorOnEstmateItem(estimateItem: EstimateItem) {
-
+  setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
     if (estimateItem && !(estimateItem.isAssemblyHeader || estimateItem.isNormalItem))
       estimateItem = undefined;
 
     this.takeoffCalculatorEstimateItem = estimateItem;
-    if (estimateItem) {
-      this.takeoffCalculatorState.prepareForLoad(estimateItem.description, estimateItem.takeoffUnit);
-      this.getFormulaFromEstItem(estimateItem).subscribe(
-        formula => {
-          try {
-            if (!formula) {
-              this.takeoffCalculatorState.formulaNotFound = true;
-              formula = this.createAutoFormulaFromEstItem(estimateItem);
-
-              if (formula) {
-                // anything to do?
-              } else if (estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember) {
-                this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-                this.takeoffCalculatorState.errorArgs = [];
-                this.takeoffCalculatorState.errorArgs.push(estimateItem.description);
-              }
-            }
-
-            if (formula) {
-              this.takeoffCalculatorState.autoFormulaLoaded = formula.formulaMetaData?.isAutoFormula ?? false;
-              this.takeoffCalculatorState.formulaLoaded(formula);
-              if (formula.variables)
-                this.takeoffCalculatorValues = formula.variables.map(
-                  (v) => new VariableValue(v.name, v.initialValue ?? 0, v.unit)
-                );
-
-              this.assemblyMemberCalculationResults = [];
-              if (estimateItem.isAssemblyHeader) {
-                this.takeoffCalculatorState.isAssemblyHeader = true;
-                estimateItem.childItems.forEach((member) =>
-                  this.assemblyMemberCalculationResults.push(
-                    new FormulaResult(member.id, member.description, 0, member.takeoffUnit)
-                  )
-                );
-              }
-
-              this.calculateQuantityResult(this.takeoffCalculatorValues);
-            }
-          } catch (error) {
-            TwineException.logException(error);
-          }
-        },
-        () => {
-          // Um, passing undefined will cause formulaLoaded to throw error. Is it the right way for SURE?
-          // TODO: Uncomment to revise the logic
-          //this.takeoffCalculatorState.formulaLoaded(undefined);
-          console.log('*** TODO: Revise logic here');
-          /*
-        this.loadAutoFormulaOnFormulaLoadFail(estimateItem);
-        this.takeoffCalculatorStatus = TakeoffCalculatorStatus.None;
-        */
-        }
-      );
-    } else {
-      this.takeoffCalculatorState.clear();
-      this.takeoffCalculatorValues = [];
-      /*
-      this.takeoffCalculatorEstimateItem = undefined;
-      this.takeoffCalculatorResult.unit = "";
-      this.takeoffCalculatorValues = [];
-      this.takeoffCalculatorVariablesList = [];
-      */
-    }
   }
-  /*
-  loadAutoFormulaOnFormulaLoadFail(estimateItem: EstimateItem) {
-    let autoFormula = this.formulaEngineManager.createAutoFormulaFromEstItem(estimateItem);
-    this.takeoffCalculatorResult.unit = autoFormula.unit;
-    this.takeoffCalculatorValues = autoFormula.variables.map(v => new FormulaEngineVariableValue(v.name, v.unit, v.default));
-    this.takeoffCalculatorVariablesList = autoFormula.variables;
-    this.takeoffCalculatorFormulaNotFound = true;
-  }
-*/
+
   onAdd(result: number) {
     this.onAddOrSubtract(result, false);
   }
@@ -2720,7 +2657,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (!estimateItem) {
       return;
     }
-    const result = this.takeoffCalculatorState.result;
+    const result = this.takeoffCalculator.takeoffCalculatorState.result;
 
     try {
       // this is mainly for easy testing, and a future where we might allow a user to type in result directly...
@@ -2784,8 +2721,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         const trackableChangeUpdate = estimateItem.recalcOnFieldChange(fieldName, oldValue, newValue);
         trackableChangeUpdate.changeMethod = changeMethod;
         const pass = new Pass(passType);
-        pass.result = new PassValue("", this.takeoffCalculatorState.result.unit, this.takeoffCalculatorState.result.value)
-        this.takeoffCalculatorState.values.forEach(value => {
+        pass.result = new PassValue("", this.takeoffCalculator.takeoffCalculatorState.result.unit, this.takeoffCalculator.takeoffCalculatorState.result.value)
+        this.takeoffCalculator.takeoffCalculatorState.values.forEach(value => {
           pass.values.push(new PassValue(value.name, value.unit, value.value));
         });
 
@@ -2807,41 +2744,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  onTakeoffCalculatorValueChange(event: { name: string; value: number; otherFieldsHasError: boolean }) {
-    const changed = this.updateCalculatorValueChange(
-      this.takeoffCalculatorValues,
-      this.takeoffCalculatorState.variablesList,
-      event.name,
-      event.value
-    );
-
-    if (changed) {
-      this.isTakeoffCalcValueChanged = true;
-    }
-    if (this.isTakeoffCalcValueChanged && !event.otherFieldsHasError) {
-      this.calculateQuantityResult(this.takeoffCalculatorValues);
-    }
-  }
-
-  updateCalculatorValueChange(values: VariableValue[], variables: Variable[], name: string, value: number): boolean {
-    let changed = false;
-    const existingValue = values.firstOrDefault((v) => v.name === name);
-
-    if (existingValue) {
-      if (existingValue.value !== value) {
-        existingValue.value = value;
-        changed = true;
-      }
-    } else {
-      const variable = variables.firstOrDefault((v) => v.name === name);
-      if (variable) {
-        values.push(new VariableValue(variable.name, value, variable.unit));
-        changed = true;
-      }
-    }
-    return changed;
-  }
-
   doUnitConversion(value: number, fromUnit: string, toUnit: string): number {
     let result: number;
 
@@ -2860,110 +2762,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     return result;
-  }
-
-  canConvertUnits(fromUnit: string, toUnit: string): boolean {
-    let convertible = true;
-    if (fromUnit !== toUnit) {
-      const unitWithCodeFrom = this.unitByCodeRepository.getByKey(fromUnit);
-      const unitWithCodeTo = this.unitByCodeRepository.getByKey(toUnit);
-
-      convertible = UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo);
-    }
-
-    return convertible;
-  }
-
-  calculateQuantityResult(values: VariableValue[]) {
-    if (!this.takeoffCalculatorEstimateItem) {
-      return;
-    }
-    if (values) {
-      this.takeoffCalculatorState.clearErrorMessage();
-      this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
-      this.getFormulasFromRepository(this.takeoffCalculatorEstimateItem).subscribe(
-        (formulas) => {
-          this.checkForDeletedMemberItemFormula(formulas, values);
-        },
-        // tslint:disable-next-line: no-unused-expression
-        error => {
-          this.takeoffCalculatorState.setErrorMessage(JSON.stringify(error));
-          this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-        }
-      );
-    }
-  }
-
-  doCalculateQuantityResult(formulas: Formula[], values: VariableValue[]) {
-    this.ensureFormulas(formulas);
-    this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
-    this.takeoffCalculatorState.calculateQuantityResult(
-      formulas,
-      values,
-      this.assemblyMemberCalculationResults,
-      (unit: string) => this.unitByCodeRepository.getByKey(unit)
-    );
-    this.isTakeoffCalcValueChanged = false;
-  }
-
-  ensureFormulas(formulas: Formula[]) {
-    formulas.forEach((formula, index) => {
-      if (!formula) {
-        const item =
-          index === 0 ? this.takeoffCalculatorEstimateItem : this.takeoffCalculatorEstimateItem.childItems[index - 1];
-        formulas[index] = this.createAutoFormulaFromEstItem(item);
-      }
-    });
-  }
-
-  createAutoFormulaFromEstItem(estimateItem: EstimateItem): Formula {
-    let formula: Formula = undefined;
-    if (!estimateItem.isAssemblyHeader && !estimateItem.isAssemblyMember) {
-      const unitTypeNameOfNumber = this.translation.translate('units.unitType.number');
-      formula = FormulaTools.createAutoFormula(
-        estimateItem.takeoffUnit,
-        (code: string) => this.unitByCodeRepository.getByKey(code),
-        unitTypeNameOfNumber
-      );
-    }
-    return formula;
-  }
-
-  private getFormulaFromEstItem(estimateItem: EstimateItem): Observable<Formula> {
-    let result: Observable<Formula>;
-
-    if (estimateItem.formulaId) {
-      result = this.formulaRepository.getById(estimateItem.formulaId);
-    } else if (estimateItem.isAssemblyMember) {
-      result = this.assemblyFormulaRepository.getAssemblyMemberFormulaById(
-        estimateItem.assemblyHeaderId,
-        estimateItem.assemblyMemberId
-      );
-    } else if (estimateItem.isAssemblyHeader) {
-      result = this.assemblyFormulaRepository.getAssemblyFormulaById(estimateItem.assemblyHeaderId);
-    } else {
-      const formula = this.createAutoFormulaFromEstItem(estimateItem);
-      result = of(formula);
-    }
-    return result;
-  }
-
-  getFormulasFromRepository(estimateItem: EstimateItem): Observable<Formula[]> {
-    const getFormulas$: Observable<Formula>[] = [];
-    let getFormula$ = this.getFormulaFromEstItem(estimateItem);
-
-    getFormulas$.push(getFormula$);
-
-    if (estimateItem.isAssemblyHeader) {
-      estimateItem.childItems.forEach((member) => {
-        getFormula$ = this.getFormulaFromEstItem(member);
-        getFormulas$.push(getFormula$);
-      });
-    }
-
-    const observable = forkJoin(getFormulas$);
-
-    return observable;
   }
 
   setEstimateItemFieldInfoDisplayCategories() {
@@ -3440,61 +3238,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.setFocusOnItem();
   }
 
-  checkForDeletedMemberItemFormula(formulas: Formula[], values: VariableValue[]) {
-    //this.takeoffCalculatorState.formulaNotFound = false;
-    this.takeoffCalculatorState.errorArgs = [];
-
-    const index = formulas.findIndex((item) => item === undefined);
-    if (index > -1) {
-      if (this.takeoffCalculatorEstimateItem.isAssemblyHeader || this.takeoffCalculatorEstimateItem.isAssemblyMember) {
-        this.takeoffCalculatorState.formulaNotFound = true;
-      }
-      formulas.forEach((formula, i) => {
-        if (!formula) {
-          this.takeoffCalculatorState.errorArgs?.push(
-            this.takeoffCalculatorEstimateItem.childItems[i - 1]?.description
-          );
-        }
-      });
-      formulas = formulas.filter((item) => item !== undefined);
-    }
-    this.doCalculateQuantityResult(formulas, values);
-  }
-
-  showTakeoff2DPopup(variablesList: Variable[]) {
-    const sourceInfo = this.getTakeoff2DModelInfo(variablesList);
-    const data = { sourceInfo: sourceInfo, translationKeyPath: "estimates.estimate.Takeoff2DPopup.", popupMessage: this.translation.translate("estimates.estimate.Takeoff2DPopup.popupDescription") };
-    this.selectDialogComponent.id = 'takeoff-2D-popup';
-    this.selectDialogComponent.init(data);
-    this.selectModal.show();
-  }
-
-  getTakeoff2DModelInfo(variablesList: Variable[]): SourceInfo {
-    const takeoffToolsList = this.loadTakeoffTools();
-    const estimateItem: EstimateItem = this.viewState.getActiveViewRec() as EstimateItem;
-    const sourceInfo = new SourceInfo();
-    sourceInfo.sourceId = estimateItem.id;
-    sourceInfo.sourceName = estimateItem.description;
-    sourceInfo.itemsSourceList = [{ dropdownName: 'dimensionVariables', dropdownList: variablesList }, { dropdownName: 'takeoffTool', dropdownList: takeoffToolsList }];
-    sourceInfo.sourceItemCode = estimateItem.code;
-    sourceInfo.sourceItemDescription = estimateItem.description;
-    return sourceInfo;
+  navigateToDrawingsPage(){
+    const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+    window.open(url, '_blank');
   }
 
   get selectModalStyle(): { [key: string]: string } {
     return { width: '600px', left: 'calc(50% - 305px)', minheight: '484px', height: 'auto', top: 'calc(50% - 245px)' };
-  }
-
-  selectPopupApplyClicked(event: selectionInfo) {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "selectModal");
-    if (modalAdapter) {
-      modalAdapter.confirmClicked(event);
-    } 
-    if (this.selectDialogComponent.id === 'takeoff-2D-popup') {
-      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
-      window.open(url, '_blank');
-      this.selectDialogComponent.id = 'cost-center-dialog';
-    }
   }
 
   loadTakeoffTools(): any[] {
@@ -3509,5 +3259,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     takeoffToolsList.push(item);
 
     return takeoffToolsList;
+  }
+
+  selectPopupApplyClicked(event: selectionInfo) {
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'selectModal');
+    if (modalAdapter) {
+      modalAdapter.confirmClicked(event);
+    }
   }
 }

@@ -7,7 +7,7 @@
 <div *dxTemplate="let action of 'deleteAction'" id="deleteContainer" #deleteContainer>
   <button
     *ngIf="!(action.hideItem$ | async)"
-    id="deleteButton"
+    id="{{ action.id ? action.id : 'deleteButton' }}"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon icon-small"
@@ -61,6 +61,24 @@
   </button>
   <ng-container
       *ngTemplateOutlet="tooltipContent; context: { action: action, target: createContainer }"
+  ></ng-container>
+</div>
+
+<div *dxTemplate="let action of 'selectAction'" id="selectContainer" #selectContainer>
+  <button
+    *ngIf="!(action.hideItem$ | async)"
+    id="{{ action.id ? action.id : 'selectButton' }}"
+    [disabled]="action.disableItem$ | async"
+    class="btn button-outline-secondary action-button"
+    type="button"
+    data-dismiss="selected"
+    lang="{{ browserLang }}"
+    (click)="onItemClicked('select', action)"
+  >
+    {{ action.text }}
+  </button>
+  <ng-container
+      *ngTemplateOutlet="tooltipContent; context: { action: action, target: selectContainer }"
   ></ng-container>
 </div>
 

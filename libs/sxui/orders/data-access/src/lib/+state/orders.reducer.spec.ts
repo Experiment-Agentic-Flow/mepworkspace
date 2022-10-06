@@ -1,9 +1,11 @@
 import {
   CreateOrdersRequest,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel,
+  OrderViewModel
 } from '@hcworkspace/sxui/orders/model';
+import { isEmptyObject } from 'jquery';
 import * as OrdersActions from './orders.actions';
 import { OrdersState, initialState, reducer } from './orders.reducer';
 
@@ -78,13 +80,24 @@ describe('Orders Reducer', () => {
 
       expect(result.orderIds).toEqual([]);
     });
+  });
 
-    it('should assign order id(s) when creating orders got success', () => {
-      const action = OrdersActions.createOrdersSuccess({ orderIds: ['1', '2'] });
+  describe('Sync Order', () => {
+    it('should clear order object when sync order', () => {
+      const action = OrdersActions.syncOrder({ order: mockOrder1, orderLines: mockOrderLineViews });
+
+      const result = reducer({ order: mockOrder1 } as OrdersState, action);
+
+      expect(result.order).toEqual(mockOrder1);
+    });
+
+    it('should assign order object when sync order got success', () => {
+      const action = OrdersActions.syncOrderSuccess({ order: mockOrder1 });
 
       const result = reducer(initialState, action);
 
-      expect(result.orderIds).toEqual(['1', '2']);
+      expect(result.order.hasSynced).toBeTruthy()
+      expect(result.order.syncDateTime).toBeDefined()
     });
   });
 
@@ -208,6 +221,16 @@ describe('Orders Reducer', () => {
       const result = reducer(initialState, action);
 
       expect(result.orders).toEqual(mockOrderViews);
+    });
+  });
+
+  describe('Load Orders By OrderIds', () => {
+    it('should assign order id(s) when load multiple orders', () => {
+      const action = OrdersActions.loadOrdersByOrderIds({ orderIds: ['1', '2'] });
+
+      const result = reducer(initialState, action);
+
+      expect(result.orderIds).toEqual(['1', '2']);
     });
   });
 
@@ -357,7 +380,7 @@ describe('Orders Reducer', () => {
 
     it('should not change the status of the order if the previous status was not "draft"', () => {
       const action = OrdersActions.sendOrderSuccess();
-
+    
       const result = reducer(
         {
           order: {
@@ -369,6 +392,16 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.order.status).toEqual(OrderStatusEnum.Ordered);
+    });
+  });
+  describe('Send Order', () => {
+    it('should set the order in state', () => {
+      const mockEmailRequest = { subject: 'subject', htmlContent: 'htmlContent'} as OrderEmailRequestModel;
+      const action = OrdersActions.sendOrder({ order: mockOrder1 , emailRequest: mockEmailRequest });
+
+      const result = reducer(initialState, action);
+
+      expect(result.order).toEqual(mockOrder1);
     });
   });
 });

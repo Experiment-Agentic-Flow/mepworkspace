@@ -5,7 +5,7 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 
 import { ToolsProvider } from './tools.provider';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
@@ -43,7 +43,6 @@ describe('ToolsService', () => {
     enableStyles$: of(),
     enableLayers$: of(),
     selectedOrDefaultStyle$: of(),
-    enableInsertPoint$: of(),
     showSegmentLength$: of(),
     showVerticalLength$: of(),
     showPointText$: of(),

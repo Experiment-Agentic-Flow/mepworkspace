@@ -22,13 +22,16 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 //import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
-import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';
-import { EstimateWbsComponent } from './components/estimate/estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
 import { ImportEstimateComponent } from './components/import-estimate/import-estimate.component';
-import { TakeoffCalculatorComponent } from './components/estimate/takeoff-calculator/takeoff-calculator.component';
+import { DuplicateEstimateComponent } from './components/duplicate-estimate/duplicate-estimate.component';
 import { UtilsCommonModule, UserAppDataResolverService, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
+import { SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
+import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';
+import { EstimateWbsComponent } from './components/estimate/estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { CostLibraryWithCostCenterResolverService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ManageTotalsPageItemComponent } from './components/estimate/manage-totalspageitem/manage-totalspageitem.component';
 import { EditSubtotalComponent } from './components/estimate/manage-totalspageitem/edit-subtotal/edit-subtotal.component';
@@ -44,13 +47,11 @@ import { Route } from '@angular/router';
 //import { TwineFeatureGuard } from "@hcworkspace/ecui/twine-persist";
 import { SystemWbsesResolverService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
-import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { ItemExplorerComponent } from './components/item-explorer/item-explorer.component';
 import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
 import { AlternateComponent } from './components/estimate/alternate/alternate.component';
 import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 
 const authGuards: any[] = [MepAuthenticateGuard];
 
@@ -113,6 +114,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     SharedWorkBreakdownStructuresFeatureModule,
     TwineSharedComponentsModule,
     SharedNavigationFeatureModule,
+    EcuiSharedTakeoffCalculatorFeatureModule,
   ],
   declarations: [
     EstimatesComponent,
@@ -121,8 +123,8 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     EstimateInfoComponent,
     EstimateWbsComponent,
     ImportEstimateComponent,
+    DuplicateEstimateComponent,
     ChooseBoxComponent,
-    TakeoffCalculatorComponent,
     ManageTotalsPageItemComponent,
     EditSubtotalComponent,
     EditMarkupComponent,

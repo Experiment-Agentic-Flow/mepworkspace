@@ -1,5 +1,5 @@
 import { createReducer, on, Action } from '@ngrx/store';
-import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
+import { SymbolPoint } from '@hcworkspace/shared/symbol-points/model';
 import * as SymbolPointsActions from './symbol-points.actions';
 
 export const SYMBOL_POINTS_FEATURE_KEY = 'symbolPoints';

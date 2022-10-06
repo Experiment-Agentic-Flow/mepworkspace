@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/shared/styles/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -132,15 +132,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-  describe('enableFilters$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Filters: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableFilters$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
   describe('enableAreaTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -152,7 +143,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     );
   });
   describe('enableLegend$', () => {
-    [true, false].forEach((value) =>
+    [true].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingLegend: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
@@ -198,12 +189,12 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     );
   });
 
-  describe('enableInsertPoint$', () => {
+  describe('enableDrawingCompare$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_InsertPoint: value } });
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingCompare: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableInsertPoint$).toBeObservable(hot('a', { a: value }));
+        expect(subject.enableDrawingCompare$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

@@ -8,10 +8,10 @@ import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { environment } from '../../environments/environment';
-import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/shared/styles/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { MockService } from 'ng-mocks';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
@@ -158,15 +158,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-  describe('enableFilters$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Filters: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableFilters$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
   describe('enablePolarModeTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -186,6 +177,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
   describe('enableMultiPageRuns$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -205,15 +197,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-  describe('enableInsertPoint$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_InsertPoint: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableInsertPoint$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
   describe('enableDrawingCompare$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -223,7 +206,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-
   describe('enableDebugTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -233,7 +215,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-
   describe('enableLinkedViewTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -243,7 +224,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-
   describe('enableDetachedWindowSelect$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

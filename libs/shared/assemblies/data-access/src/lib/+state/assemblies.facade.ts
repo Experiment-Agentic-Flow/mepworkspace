@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, AssemblyFolder, AssemblyItem, MeasureType, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
@@ -79,7 +79,19 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.addTopazItem({ topazItem }));
   }
 
-  addAssemblyItem (assemblyItem: AssemblyItem) {
+  addAssemblyItem(assemblyItem: AssemblyItem) {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
+  }
+
+  updateAssemblyItemIn3D(id: string, measureType: MeasureType, quantity: number) {
+    this.store.dispatch(AssembliesActions.updateAssemblyItemIn3D({ id, measureType, quantity }));
+  }
+
+  updateAssemblyItem(id: string, quantity: number) {
+    this.store.dispatch(AssembliesActions.updateAssemblyItem({ id, quantity }));
+  }
+
+  searchForTopazItems(topazIds: string[]) {
+    this.store.dispatch(AssembliesActions.searchForTopazItems({ topazIds }));
   }
 }

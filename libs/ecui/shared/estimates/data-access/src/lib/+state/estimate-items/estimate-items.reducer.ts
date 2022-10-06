@@ -1,3 +1,4 @@
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { EstimateError } from '../../models/model';
 import { EstimateItemsAction, EstimateItemsActionTypes } from './estimate-items.actions';
 
@@ -16,6 +17,7 @@ export interface EstimateItemsState {
   item: any;
   error?: EstimateError; // last none error (if any)
   deletedEstimateItemId?: string;
+  selectedEstimateItem: EstimateItem
 }
 
 export interface EstimateItemsPartialState {
@@ -23,7 +25,8 @@ export interface EstimateItemsPartialState {
 }
 
 export const initialEstimateItemsState: EstimateItemsState = {
-  item: undefined
+  item: undefined,
+  selectedEstimateItem: undefined
 };
 
 export function estimateItemsReducer(state: EstimateItemsState = initialEstimateItemsState, action: EstimateItemsAction): EstimateItemsState {
@@ -82,6 +85,18 @@ export function estimateItemsReducer(state: EstimateItemsState = initialEstimate
       };
       break;
     }
+
+    case EstimateItemsActionTypes.SelectEstimateItem: {
+      let selectedEstimateItem: EstimateItem;
+      selectedEstimateItem = Object.assign({}, action.payload) as EstimateItem;
+      selectedEstimateItem.takeoffUnit = action.payload.takeoffUnit;
+      state = {
+        ...state,
+        selectedEstimateItem: selectedEstimateItem
+      };
+      break;
+    }
+
   }
   return state;
 }

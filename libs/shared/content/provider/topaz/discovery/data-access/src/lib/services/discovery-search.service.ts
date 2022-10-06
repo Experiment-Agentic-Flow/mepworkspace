@@ -127,6 +127,15 @@ export class DiscoverySearchService {
           mappedData.manufacturerName = splitManufacturer[0];
         }
       }
+      const sources = [];
+      if(topazItem.references.internalSources?.find(src => src === "BuildingData") !== undefined) {
+        sources.push("buildingData");
+      }
+      if(topazItem.contributors?.find(cont => cont.provider === "materia") !== undefined) {
+        sources.push("materia");
+      }
+      mappedData.modelSources = sources
+
     }
 
     return mappedData;
