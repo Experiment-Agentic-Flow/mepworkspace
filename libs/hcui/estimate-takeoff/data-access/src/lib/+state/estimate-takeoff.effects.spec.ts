@@ -58,7 +58,6 @@ describe('EstimateTakeoffEffects', () => {
       error(message: string) {},
     };
 
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
