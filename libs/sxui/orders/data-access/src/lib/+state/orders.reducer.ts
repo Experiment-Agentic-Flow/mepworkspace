@@ -46,8 +46,14 @@ const ordersReducer = createReducer(
     const orderLines = cloneDeep(state.orderLines);
     const orderLine = orderLines.find((orderLine) => orderLine.id === id);
     orderLine.isDeleted = true;
+    let { totalOrderCost, totalOrderQuantity } = calculateTotalCostAndQuantity(orderLines);
     return {
       ...state,
+      order: {
+        ...state.order,
+        totalOrderCost,
+        totalOrderQuantity,
+      },
       orderLines: orderLines,
     };
   }),
@@ -73,11 +79,7 @@ const ordersReducer = createReducer(
     orderLine.quantity = newQuantity;
     orderLine.totalPrice = newTotalPrice;
 
-    let { totalOrderCost, totalOrderQuantity } = { totalOrderCost: 0, totalOrderQuantity: 0 };
-    orderLines.forEach((orderLine) => {
-      totalOrderCost += orderLine.totalPrice;
-      totalOrderQuantity += orderLine.quantity;
-    });
+    let { totalOrderCost, totalOrderQuantity } = calculateTotalCostAndQuantity(orderLines);
 
     return {
       ...state,
@@ -104,7 +106,7 @@ const ordersReducer = createReducer(
       orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted),
     };
   }),
-  on(OrdersActions.sendOrder, (state, {order}) => ({...state, order})),
+  on(OrdersActions.sendOrder, (state, { order }) => ({ ...state, order })),
   on(OrdersActions.sendOrderSuccess, (state) => {
     const status = state.order.status === OrderStatusEnum.Draft ? OrderStatusEnum.Submitted : state.order.status;
     return {
@@ -124,4 +126,20 @@ const ordersReducer = createReducer(
 
 export function reducer(state: OrdersState | undefined, action: Action) {
   return ordersReducer(state, action);
+}
+
+function calculateTotalCostAndQuantity(orderLines: OrderLineViewModel[]): {
+  totalOrderCost: number;
+  totalOrderQuantity: number;
+} {
+  const totalCostAndQuantity = { totalOrderCost: 0, totalOrderQuantity: 0 };
+
+  orderLines.forEach((orderLine) => {
+    if (!orderLine.isDeleted) {
+      totalCostAndQuantity.totalOrderCost += orderLine.totalPrice;
+      totalCostAndQuantity.totalOrderQuantity += orderLine.quantity;
+    }
+  });
+
+  return totalCostAndQuantity;
 }
