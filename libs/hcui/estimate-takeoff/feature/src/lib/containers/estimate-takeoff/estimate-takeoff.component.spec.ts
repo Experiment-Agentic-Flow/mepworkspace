@@ -4,14 +4,13 @@ import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common'
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
-  HcuiEstimateTakeoffUiModule,
   TakeoffToolbarComponent,
   ToolbarOptions,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { Router } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 
 describe('EstimateTakeoffComponent', () => {
@@ -26,11 +25,10 @@ describe('EstimateTakeoffComponent', () => {
         imports: [
           UiCommonTestDoublesModule,
           RouterTestingModule,
-          MockModule(HcuiEstimateTakeoffUiModule),
           HttpClientTestingModule,
           TranslocoModule,
         ],
-        declarations: [EstimateTakeoffComponent],
+        declarations: [EstimateTakeoffComponent, MockComponent(TakeoffToolbarComponent)],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: StateService, useFactory: () => stateService },

@@ -178,7 +178,7 @@ describe('ProjectsComponent', () => {
       component.projectsFacade = projectsFacade;
     });
 
-    it('should call onEditClick when edit button clicked', () => {
+    it('should call editProject when edit button clicked', () => {
       component.projectsGrid = projectsGridStub;
 
       const editSpy = spyOn(projectsGridStub, 'editProject');

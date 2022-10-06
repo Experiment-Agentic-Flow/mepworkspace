@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffMode } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffIdentifier } from '../../models/takeoff-identifier';
 

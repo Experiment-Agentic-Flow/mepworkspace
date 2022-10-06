@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { AssemblyType, ItemMeasureType, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCalculationService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { BehaviorSubject, combineLatest, merge, of, Subject, Observable } from 'rxjs';
 import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
@@ -66,6 +67,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
   currentAnnotation: AnnotationGroup;
   userName: string;
   shouldSaveAnnotation: boolean = false;
+  isPriceLaborSplitEnabled: boolean;
 
   get assemblyDescriptionControl() {
     return this.addAssemblyForm?.get('assemblyDescriptionFormControl');
@@ -85,7 +87,8 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
-    private stateService: StateService
+    private stateService: StateService,
+    private assemblyCalculationService: AssemblyCalculationService
   ) {}
 
   ngOnInit() {
@@ -185,6 +188,7 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
       .subscribe((currentAnnotation) => (this.currentAnnotation = cloneDeep(currentAnnotation)));
 
     this.stateService.userName$.pipe(take(1)).subscribe((result) => (this.userName = result));
+    this.stateService.splitPriceAndLaborUnitEnabled$.pipe(take(1)).subscribe((result) => (this.isPriceLaborSplitEnabled = result));
   }
 
   ngAfterViewInit() {
@@ -260,6 +264,17 @@ export class TakeoffAddAssemblyComponent implements OnInit, OnDestroy, AfterView
         wbsNodes = Object.values(this.addAssemblyForm.value.workBreakdowns);
       }
       this.takeoffWbsService.setWbsPropertiesForLineItem(this.estimateLineItem, wbsNodes);
+
+      const assemblyLength = this.estimateLineItem.assemblyLength;
+      const assemblyCount = this.estimateLineItem.assemblyCount;
+      this.estimateLineItem.children = <any>this.estimateLineItem.children.map(
+        (child) =>
+          <any>{
+            ...child,
+            quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
+            priceLaborUnit: this.isPriceLaborSplitEnabled ? 0 : child.priceLaborUnit,
+          }
+      );
 
       if (this.isDevAddTakeoffSagaEnabled && this.annotationGroupId != null) {
         if (!this.currentAnnotation.user) {

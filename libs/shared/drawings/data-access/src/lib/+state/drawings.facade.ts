@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import { Drawing, Legend, StatusType, UploadRequest } from '@hcworkspace/shared/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
