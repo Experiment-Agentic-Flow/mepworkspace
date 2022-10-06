@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { DiscriminatorIndustry, Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/styles/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';

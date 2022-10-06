@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/canvas-framework/util';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { CanvasRenderSettings, CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -7,6 +6,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SymbolPoint } from '@hcworkspace/shared/symbol-points/model';
 
 @Injectable({
   providedIn: 'root',

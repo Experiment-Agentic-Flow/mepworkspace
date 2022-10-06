@@ -11,7 +11,8 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { QuantityIs } from '@hcworkspace/hcui/item-manager/model';
 import { CustomItemFormModel, QuantityType } from '@hcworkspace/hcui/item-manager/data-access';
 import { sizeType, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 import { takeWhile } from 'rxjs/operators';

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 
 @Injectable({
   providedIn: 'root'

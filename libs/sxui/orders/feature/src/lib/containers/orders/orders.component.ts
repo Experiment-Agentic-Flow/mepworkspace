@@ -1,6 +1,6 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, Observable, of,  Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, takeUntil, map, take, withLatestFrom, switchMap } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -32,6 +32,7 @@ import { OrderDetailsComponent } from '../../components/order-details/order-deta
 export class OrdersComponent implements OnInit, CanComponentDeactivate {
   @ViewChild('orderSelection', { static: true }) orderSelectionComponent: any;
   @ViewChild('returnToBom', { static: true }) returnToBom: TemplateRef<any>;
+  @ViewChild('returnToOrders', { static: true }) returnToOrders: TemplateRef<any>;
   @ViewChild(OrderDetailsComponent) orderDetailsComponent: OrderDetailsComponent;
 
   private readonly unsubscribe$ = new Subject<void>();
@@ -39,8 +40,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private contractorName: string;
   private contractorContactDetails: string;
   private numberOfItems: string;
+  private previousRoute: string;
   private readonly ADDRESS: string = 'mep@buildings.trimble.com';
+  private readonly myOrdersUrl = '/orders/myorders';
 
+  displayBreadcrumb = true;
   order: OrderViewModel;
   orderStatusIsOrdered: boolean;
   breadCrumbs: Breadcrumb[];
@@ -68,6 +72,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   ) {
     const breadCrumbs = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
+    this.previousRoute = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
+
     if (breadCrumbs?.length > 0) {
       this.ordersFacade.setOrdersBreadcrumbs(breadCrumbs);
     }
@@ -75,8 +81,17 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   ngOnInit() {
     this.route.queryParams
-      .pipe(filter((params) => !!params['orderIds'], takeUntil(this.unsubscribe$)))
-      .subscribe((params) => this.ordersFacade.loadOrdersByOrderIds(params['orderIds']));
+      .pipe(
+        switchMap((params) => {
+          let orderIds = params['orderIds'];
+          if (!Array.isArray(orderIds)) {
+            orderIds = !!orderIds ? [orderIds] : [];
+          }
+          return of(orderIds);
+        }),
+        filter((orderIds) => orderIds.length > 0, takeUntil(this.unsubscribe$))
+      )
+      .subscribe((orderIds) => this.ordersFacade.loadOrdersByOrderIds(orderIds));
 
     this.ordersFacade.isLoadOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = true;
@@ -129,6 +144,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.router.navigate([this.breadCrumbs[this.breadCrumbs.length - 2].path]);
   }
 
+  performReturnToOrders() {
+    this.router.navigate([this.previousRoute]);
+  }
+
   onOrderLineEditingChanged(isEditing: boolean) {
     this.isEditingOrderLine$.next(isEditing);
   }
@@ -170,10 +189,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.isOrderDetailsInvalid$.next(!e.isFormValid);
   }
 
-  calculateSendOrderButtonStatus(
-    isEmailToSupplier: boolean,
-    isDigitalOrder
-  ) {
+  calculateSendOrderButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
     if (!isEmailToSupplier && !isDigitalOrder) {
       return {
         isDisabled: true,
@@ -205,6 +221,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private setupBreadCrumbs() {
+    if(this.previousRoute === this.myOrdersUrl) {
+      this.displayBreadcrumb = false;
+      return;
+    }
+
     this.ordersFacade.ordersBreadcrumbs$
       .pipe(
         map((breadCrumbs) => [
@@ -222,6 +243,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         id: 'return-to-bom',
         location: 'before',
         htmlTemplateRef: this.returnToBom,
+        hideItem$: of(this.previousRoute === this.myOrdersUrl)
+      },
+      {
+        ...defaultCustomHtmlToolbarItem,
+        id: 'return-to-orders',
+        location: 'before',
+        htmlTemplateRef: this.returnToOrders,
+        hideItem$: of(this.previousRoute !== this.myOrdersUrl)
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -253,7 +282,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         tooltipText$: this.sendOrderButtonDisabledStatus$.pipe(map((status) => status.tooltipText)),
         itemClicked: () => {
           this.orderDetailsComponent.submit();
-          this.sendOrder$.next()
+          this.sendOrder$.next();
         },
       },
     ] as MEPToolbarItem[];
@@ -378,8 +407,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     });
   }
 
-  private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>)
-  {
+  private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.saveOrder$
       .pipe(
         withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
@@ -398,29 +426,28 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
   }
 
-  private setupSendOrderStream(hasZeroQuantityLines$: Observable<boolean>)
-  {
+  private setupSendOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.sendOrder$
-    .pipe(
-      withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-      filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
-      switchMap((_) => {
-        return hasZeroQuantityLines$.pipe(take(1));
-      }),
-      takeUntil(this.unsubscribe$)
-    )
-    .subscribe((hasZeroQuantityLines) => {
-      if (hasZeroQuantityLines) {
-        this.showZeroQuantityItemsErrorDialog();
-      } else {
-        this.sendOrder();
-      }
-    });
+      .pipe(
+        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
+        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+        switchMap((_) => {
+          return hasZeroQuantityLines$.pipe(take(1));
+        }),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((hasZeroQuantityLines) => {
+        if (hasZeroQuantityLines) {
+          this.showZeroQuantityItemsErrorDialog();
+        } else {
+          this.sendOrder();
+        }
+      });
   }
 
   private setupSendButtonDisabledStream() {
     this.sendOrderButtonDisabledStatus$ = combineLatest([
-      this.ordersFacade.order$.pipe(map(order => order?.isDigital)),
+      this.ordersFacade.order$.pipe(map((order) => order?.isDigital)),
       this.isOrderEmailToSupplier$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
