@@ -201,6 +201,18 @@ export const saveLinkedViewAnnotationsSuccess = createAction(
 
 export const saveLinkedViewAnnotationsError = createAction('[Annotations] Save Linked View Annotations Error');
 
+export const moveLinkedViewAnnotation = createAction(
+  '[Annotations] Move Linked View Annotation',
+  (payload: AnnotationGroup) => ({ payload })
+);
+
+export const moveLinkedViewAnnotationSuccess = createAction(
+  '[Annotations] Move Linked View Annotation Success',
+  (payload: AnnotationGroup[]) => ({ payload })
+);
+
+export const moveLinkedViewAnnotationError = createAction('[Annotations] Move Linked View Annotation Error');
+
 export const deleteLinkedViewAnnotations = createAction(
   '[Annotations] Delete Linked View Annotations',
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
@@ -442,6 +454,9 @@ const allAnnotationActions = union({
   toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
+  moveLinkedViewAnnotationSuccess,
+  moveLinkedViewAnnotation,
+  moveLinkedViewAnnotationError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

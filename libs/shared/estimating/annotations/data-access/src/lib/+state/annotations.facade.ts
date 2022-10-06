@@ -312,6 +312,10 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.saveLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects));
   }
 
+  moveLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup) {
+    this.store.dispatch(AnnotationActions.moveLinkedViewAnnotation(linkedViewAnnotationGroup));
+  }
+
   deleteLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
     this.store.dispatch(AnnotationActions.deleteLinkedViewAnnotations(linkedViewAnnotationGroupSaveObjects));
   }

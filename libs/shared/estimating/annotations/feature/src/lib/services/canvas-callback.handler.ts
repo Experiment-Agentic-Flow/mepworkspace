@@ -176,7 +176,10 @@ export class CanvasCallbackHandler {
       } else {
         this.updateLinkedAnnotationObjects(annotationGroup, groupCount, takeoffIdsToDelete, dataHandlerOptions);
       }
-    } else {
+    }else if (annotationGroup.annotations[0].groupType === "linkedView"){
+      this.annotationsFacade.moveLinkedViewAnnotation(annotationGroup);
+    } 
+    else {
       this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
     }
   }
