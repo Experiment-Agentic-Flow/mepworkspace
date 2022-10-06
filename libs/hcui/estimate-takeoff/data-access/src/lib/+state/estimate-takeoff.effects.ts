@@ -50,9 +50,8 @@ export class EstimateTakeoffEffects {
   createAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createAssembly),
-      withLatestFrom(this.stateService.isPriceLaborSplitEnabled$),
-      concatMap(([action, isPriceLaborSplitEnabled]) =>
-        this.estimateItemService.createAssembly(action.assembly, isPriceLaborSplitEnabled).pipe(
+      concatMap((action) =>
+        this.estimateItemService.createAssembly(action.assembly).pipe(
           map((assembly) => {
             const itemDescription = assembly.itemDescription;
             this.toastService.success(
