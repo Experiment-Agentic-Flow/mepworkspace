@@ -157,7 +157,7 @@ describe('OrdersComponent', () => {
     });
   });
 
-  describe('Return to BOM', () => {
+  describe('Return to BOM Button', () => {
     it('should be first item in the toolbar', () => {
       initComponent();
 
@@ -184,7 +184,7 @@ describe('OrdersComponent', () => {
     });
   });
 
-  describe('Return to Orders', () => {
+  describe('Return to Orders Button', () => {
     it('should be first item in the toolbar', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
@@ -254,7 +254,7 @@ describe('OrdersComponent', () => {
     });
   });
 
-  describe('Delete Order', () => {
+  describe('Delete Order Button', () => {
     const getDeleteOrderToolbarItem = () => component.ordersToolbarItems.find((x) => x.id === 'delete-order');
 
     it('should provide id to identify delete order toolbar item', () => {
@@ -268,7 +268,7 @@ describe('OrdersComponent', () => {
       expect(getDeleteOrderToolbarItem().tooltipText).toEqual('Delete Order');
     });
 
-    describe('Delete Order Click', () => {
+    describe('Delete Order Button Click', () => {
       it('should show the delete confirmation dialog', () => {
         const confirmationDialog = TestBed.inject(MepConfirmationDialogService);
         spyOn(confirmationDialog, 'customOkConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -809,13 +809,13 @@ describe('OrdersComponent', () => {
           expect(actualTooltip).toEqual(expectedStatus.tooltipText);
         });
 
-        describe('Refresh Status', () => {
-          it('should not be visible', () => {
+        describe('Refresh Status Button', () => {
+          it('should not be visible when order is not digital and status is not submitted', () => {
             const ordersFacade = TestBed.inject(OrdersFacade);
             ordersFacade.order$ = of({
               id: '1',
               isDigital: false,
-              status: OrderStatusEnum.Submitted,
+              status: OrderStatusEnum.Draft,
             } as OrderViewModel);
             initComponent();
 
@@ -824,6 +824,22 @@ describe('OrdersComponent', () => {
             resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
 
             expect(emit).toBeTruthy();
+          });
+
+          it('should be visible when order is digital and status is submitted', () => {
+            const ordersFacade = TestBed.inject(OrdersFacade);
+            ordersFacade.order$ = of({
+              id: '1',
+              isDigital: true,
+              status: OrderStatusEnum.Submitted,
+            } as OrderViewModel);
+            initComponent();
+
+            let emit: boolean;
+            const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
+            resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+            expect(emit).toBeFalsy();
           });
         });
       });
@@ -887,7 +903,7 @@ describe('OrdersComponent', () => {
               let emit: boolean;
               const resetStatusButton = component.ordersToolbarItems.find((x) => x.id === 'refresh-status-button');
               resetStatusButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
-  
+
               expect(emit).toBeTruthy();
             });
           });
@@ -906,7 +922,7 @@ describe('OrdersComponent', () => {
             resetStatusButton.itemClicked({});
 
             expect(ordersFacade.refreshStatus).toHaveBeenCalled();
-          })
+          });
         });
       });
 

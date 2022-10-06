@@ -407,8 +407,8 @@ describe('OrdersFacade', () => {
     });
   });
 
-  describe('refreshOrder', () => {
-    it('should dispatch an action to refresh order', () => {
+  describe('refreshStatus', () => {
+    it('should dispatch an action to refresh order status', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 

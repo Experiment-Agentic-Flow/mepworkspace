@@ -88,14 +88,7 @@ export class OrderDetailsComponent implements OnInit {
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
         this.resetForm();
-
         this.setupOrderStatuses();
-        if(this.order.isDigital) {
-          this.orderStatuses.push({
-            key: OrderStatusEnum.ChangesPending,
-            translation: this.translocoService.translateObject('orders.orderStatuses.changesPending'),
-          });
-        }
       });
   }
 
@@ -163,6 +156,13 @@ export class OrderDetailsComponent implements OnInit {
         translation: this.translocoService.translateObject('orders.orderStatuses.declined'),
       },
     ];
+
+    if(this.order.isDigital) {
+      this.orderStatuses.push({
+        key: OrderStatusEnum.ChangesPending,
+        translation: this.translocoService.translateObject('orders.orderStatuses.changesPending'),
+      });
+    }
   }
 
   private setupOrderForm() {
