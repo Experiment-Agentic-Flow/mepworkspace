@@ -695,4 +695,38 @@ describe('AlertSetupComponent', () => {
 
     expect(component.catalogsSelected).toEqual(1);
   });
+
+  it('should return the email address', () => {
+    const res = component.newEmail('a@a.com');
+    expect(res).toEqual('a@a.com');
+  });
+
+  it('should add the email to the list', () => {
+    component.onAdd('a@a.com');
+    expect(component.emails).toContain('a@a.com');
+  });
+
+  it('should add the email to the list', () => {
+    component.onAdd('a@a.com');
+    component.onRemove({value: 'a@a.com'});
+    expect(component.emails).not.toContain('a@a.com');
+  });
+
+  it('should set valid email address to true if the email array is empty', () => {
+    component.emails = [];
+    component.validateEmailList();
+    expect(component.validEmailList).toBeTrue();
+  });
+
+  it('should set valid email address to false if there is an invalid address', () => {
+    component.emails = ['a'];
+    component.validateEmailList();
+    expect(component.validEmailList).toBeFalse();
+  });
+
+  it('should set valid email address to true if all addresses are valid', () => {
+    component.emails = ['a@a.com', 'b@b.com'];
+    component.validateEmailList();
+    expect(component.validEmailList).toBeTrue();
+  });
 });
