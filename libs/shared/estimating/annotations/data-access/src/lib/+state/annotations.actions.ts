@@ -203,16 +203,16 @@ export const saveLinkedViewAnnotationsSuccess = createAction(
 export const saveLinkedViewAnnotationsError = createAction('[Annotations] Save Linked View Annotations Error');
 
 export const updateLinkedViewAnnotation = createAction(
-  '[Annotations] Move Linked View Annotation',
+  '[Annotations] Update Linked View Annotation',
   (linkedView: AnnotationGroup, viewport: TransformMatrix) => ({ linkedView,viewport })
 );
 
 export const updateLinkedViewAnnotationSuccess = createAction(
-  '[Annotations] Move Linked View Annotation Success',
+  '[Annotations] Update Linked View Annotation Success',
   (payload: AnnotationGroup[]) => ({ payload })
 );
 
-export const updateLinkedViewAnnotationError = createAction('[Annotations] Move Linked View Annotation Error');
+export const updateLinkedViewAnnotationError = createAction('[Annotations] Update Linked View Annotation Error');
 
 export const deleteLinkedViewAnnotations = createAction(
   '[Annotations] Delete Linked View Annotations',
