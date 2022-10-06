@@ -1,12 +1,14 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { BehaviorSubject, combineLatest, Observable, of, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { Column } from 'devextreme/ui/data_grid';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 import {
+  addOrRemoveReadOnlyCSS,
   createExtensionMethods,
   createScrollOptions,
+  MEPGridComponent,
   MEPGridOptions,
   redCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -15,7 +17,7 @@ import { OrderItemsGridColumnDefinitions } from './configuration/order-items-gri
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
-import { OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { MepConfirmationDialogService } from '@hcworkspace/shared/user-interface/mep-dialog/ui';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { StateService } from '../../application-services/state.service';
@@ -27,6 +29,12 @@ import { StateService } from '../../application-services/state.service';
   providers: [OrderItemsGridConfig, OrderItemsGridColumnDefinitions],
 })
 export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
+  @ViewChild(MEPGridComponent) set setGridInitialization(mepGrid: MEPGridComponent) {
+    if (mepGrid) {
+      this.mepGrid = mepGrid;
+      this.isGridInitialized$.next(true);
+    }
+  }
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
 
@@ -34,6 +42,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
 
+  private mepGrid: MEPGridComponent;
   private unsubscribe$ = new Subject();
 
   selectedOrderLines: OrderLineViewModel[];
@@ -45,6 +54,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineViewModel[]>([]);
   isSendToERPEnabled$: Observable<boolean>;
+  isGridInitialized$ = new BehaviorSubject(false);
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -70,6 +80,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.gridOptions.dataSource = this.selectedOrderLines;
       });
     });
+
+    combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
+      .pipe(
+        filter(([order, isGridInitialized]) => !!order && isGridInitialized),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([order, _]) => {
+      });
   }
 
   ngOnChanges(): void {
@@ -98,9 +116,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isOrderSynchronized(): void {
-    if(this.order?.hasSynced === true) {
+    if (this.order?.hasSynced === true) {
       this.isOrderSync = true;
-      this.syncDateTime =  this.order.syncDateTime;
+      this.syncDateTime = this.order.syncDateTime;
     } else {
       this.syncDateTime = undefined;
     }
@@ -204,7 +222,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     );
 
     result.afterClosed$
-      .pipe(filter((isConfirmed) => !!isConfirmed), take(1))
+      .pipe(
+        filter((isConfirmed) => !!isConfirmed),
+        take(1)
+      )
       .subscribe(() => {
         this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
 
@@ -213,17 +234,20 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         });
 
         this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-        const orderNumber = this.order.purchaseOrderNo;
+          const orderNumber = this.order.purchaseOrderNo;
 
-        this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber }));
+          this.toastService.error(
+            this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
+          );
+        });
       });
-    });
   }
 
   private setVisibilityOfSyncButton() {
-    this.isSendToERPEnabled$ = combineLatest([this.stateService.isSendToERPEnabled$,
-      this.ordersFacade.order$.pipe(map(order => order?.hasSynced))])
-      .pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
+    this.isSendToERPEnabled$ = combineLatest([
+      this.stateService.isSendToERPEnabled$,
+      this.ordersFacade.order$.pipe(map((order) => order?.hasSynced)),
+    ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
   }
 
   ngOnDestroy() {
