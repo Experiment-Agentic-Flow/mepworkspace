@@ -26,7 +26,7 @@ export class AlertSetupComponent implements OnInit {
   @Input() alert = new AlertViewModel();
   @Output() returnEvent = new EventEmitter<any>();
 
-  public emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
+  public emailRegex = '^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$';
   public step = 1;
   public userEmail = '';
   public alertForm: FormGroup;
@@ -372,22 +372,22 @@ export class AlertSetupComponent implements OnInit {
     };
   }
 
-  processAlertForCreation(){
-    const ret: CreateAlertViewModel = {
-      name: this.alertForm.value.alertName,
-      alertDefinitionId: this.alert.alertDefinitionId,
-      trigger: +AlertTrigger[this.alertForm.value.triggerSelection],
-      count: this.alertForm.value.triggerCount,
-      monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
-      ads: this.adSelection ? this.alertForm.value.selectedAds : null,
-      companies: this.checkCompanies(),
-      commodities: this.sortCommodities(),
-      dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
-      dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
-      notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
-      alertsEmailSharing: this.alertForm.value.alertsEmailSharing.split(',')
-    };
-  }
+  // processAlertForCreation(){
+  //   const ret: CreateAlertViewModel = {
+  //     name: this.alertForm.value.alertName,
+  //     alertDefinitionId: this.alert.alertDefinitionId,
+  //     trigger: +AlertTrigger[this.alertForm.value.triggerSelection],
+  //     count: this.alertForm.value.triggerCount,
+  //     monitor: +AlertMonitor[this.alertForm.value.monitorSelection],
+  //     ads: this.adSelection ? this.alertForm.value.selectedAds : null,
+  //     companies: this.checkCompanies(),
+  //     commodities: this.sortCommodities(),
+  //     dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
+  //     dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
+  //     notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
+  //     alertsEmailSharing: this.emails
+  //   };
+  // }
 
   processNewAlert(): AlertViewModel{
     const ret: AlertViewModel = {
@@ -402,7 +402,7 @@ export class AlertSetupComponent implements OnInit {
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
-      alertsEmailSharing: this.alertForm.value.alertsEmailSharing.split(',')
+      alertsEmailSharing: null
     };
 
     return ret;
@@ -435,31 +435,38 @@ export class AlertSetupComponent implements OnInit {
     }
   }
 
-  validateEmailList(event: string){
+  validateEmailList(){
     if (this.emails.length <= 0){
       this.validEmailList = true;
+      return;
     }
     let invalidEntry = false;
-    console.log('entering change function');
 
     this.emails.forEach(element => {
-      console.log(element);
 
       console.log(element.match(this.emailRegex));
       if((element.match(this.emailRegex) ? element.match(this.emailRegex).length : 0) <= 0){
-        console.log('does not match');
         this.validEmailList = false;
         invalidEntry = true;
       }
     });
     if (!invalidEntry){
-      console.log('entering the end');
       this.validEmailList = true;
     }
   }
 
   newEmail(address){
     return address;
+  }
+
+  onAdd(event: string){
+    this.emails.push(event.toLowerCase());
+    this.validateEmailList();
+  }
+
+  onRemove(event){
+    this.emails = this.emails.filter(e => e !== event.value);
+    this.validateEmailList();
   }
 
   searchCommodities(term) {
