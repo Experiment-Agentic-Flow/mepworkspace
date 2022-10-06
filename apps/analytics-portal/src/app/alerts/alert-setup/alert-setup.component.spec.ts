@@ -53,7 +53,7 @@ describe('AlertSetupComponent', () => {
   it('should run onTriggerFreqChange() for daily', () => {
     expect(component).toBeTruthy();
 
-    component.onTriggerFreqChange(AlertTrigger.Daily);
+    component.onTriggerFreqChange(AlertTrigger.DAILY);
     const endDateControl = component.alertForm.get('notificationEndDate');
     const countControl = component.alertForm.get('triggerCount');
 
@@ -64,7 +64,7 @@ describe('AlertSetupComponent', () => {
   it('should run onTriggerFreqChange() for weekly', () => {
     expect(component).toBeTruthy();
 
-    component.onTriggerFreqChange(AlertTrigger.Weekly);
+    component.onTriggerFreqChange(AlertTrigger.WEEKLY);
     const endDateControl = component.alertForm.get('notificationEndDate');
     const countControl = component.alertForm.get('triggerCount');
 
@@ -86,7 +86,7 @@ describe('AlertSetupComponent', () => {
   it('should run onTriggerFreqChange() for monthly', () => {
     expect(component).toBeTruthy();
 
-    component.onTriggerFreqChange(AlertTrigger.Monthly);
+    component.onTriggerFreqChange(AlertTrigger.MONTHLY);
     const endDateControl = component.alertForm.get('notificationEndDate');
     const countControl = component.alertForm.get('triggerCount');
 
@@ -118,7 +118,7 @@ describe('AlertSetupComponent', () => {
   it('should run onTriggerFreqChange() for count', () => {
     expect(component).toBeTruthy();
 
-    component.onTriggerFreqChange('Count');
+    component.onTriggerFreqChange(AlertTrigger[AlertTrigger.COUNT]);
     const endDateControl = component.alertForm.get('notificationEndDate');
     const countControl = component.alertForm.get('triggerCount');
 
@@ -129,7 +129,7 @@ describe('AlertSetupComponent', () => {
   it('should run onTriggerFreqChange() for daily', () => {
     expect(component).toBeTruthy();
 
-    component.onTriggerFreqChange('Daily');
+    component.onTriggerFreqChange(AlertTrigger[AlertTrigger.DAILY]);
     const endDateControl = component.alertForm.get('notificationEndDate');
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
@@ -138,7 +138,7 @@ describe('AlertSetupComponent', () => {
   it('should run onTriggerFreqChange() for monthly', () => {
     expect(component).toBeTruthy();
 
-    component.onTriggerFreqChange('Monthly');
+    component.onTriggerFreqChange(AlertTrigger[AlertTrigger.MONTHLY]);
     const endDateControl = component.alertForm.get('notificationEndDate');
 
     expect(endDateControl.hasValidator(Validators.required)).toBeTruthy();
@@ -146,8 +146,8 @@ describe('AlertSetupComponent', () => {
 
 
   it('should fill out the form on init', () => {
-    component.alert.monitor = AlertMonitor.AdClick;
-    component.alert.trigger = AlertTrigger.Weekly;
+    component.alert.monitor = AlertMonitor.ADCLICKS;
+    component.alert.trigger = AlertTrigger.WEEKLY;
     component.alert.dataStartDate = new Date(moment().format('YYYY-MM-DD')).toISOString();
     component.alert.dataEndDate = new Date(moment().add(1, 'year').format('YYYY-MM-DD')).toISOString();
     component.alert.notificationEndDate = new Date(moment().format('YYYY-MM-DD')).toISOString();
@@ -197,7 +197,7 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should call create on submit when the trigger is daily', () => {
-    component.alertForm.get('triggerSelection').patchValue('Daily');
+    component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.DAILY]);
     const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
     component.submit();
 
@@ -206,7 +206,7 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should call create on submit when the trigger is monthly', () => {
-    component.alertForm.get('triggerSelection').patchValue('Monthly');
+    component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.MONTHLY]);
     const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
     component.submit();
 
@@ -215,7 +215,7 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should call create on submit when the trigger is weekly', () => {
-    component.alertForm.get('triggerSelection').patchValue('Weekly');
+    component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.WEEKLY]);
     const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(of(''));
     component.submit();
 
@@ -243,27 +243,27 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should return true from adSelection when the monitor is adClick', () => {
-    component.alertForm.value.monitorSelection = 'AdClick';
+    component.alertForm.value.monitorSelection = AlertMonitor[AlertMonitor.ADCLICKS];
     expect(component.adSelection).toEqual(true);
   });
 
   it('should return true from adSelection when the monitor is adImpressions', () => {
-    component.alertForm.value.monitorSelection = 'AdImpressions';
+    component.alertForm.value.monitorSelection = AlertMonitor[AlertMonitor.ADIMPRESSIONS];
     expect(component.adSelection).toEqual(true);
   });
 
   it('should return true from searchSelection when the monitor is itemSearches', () => {
-    component.alertForm.value.monitorSelection = 'ItemSearches';
+    component.alertForm.value.monitorSelection = AlertMonitor[AlertMonitor.SEARCH];
     expect(component.searchSelection).toEqual(true);
   });
 
   it('should return text for filterInfoText when the filter is ads', () => {
-    component.alertForm.value.monitorSelection = 'AdClick';
+    component.alertForm.value.monitorSelection = AlertMonitor[AlertMonitor.ADCLICKS];
     expect(component.filterInfoText).not.toBeNull();
   });
 
   it('should not return text for filterInfoText when the filter is not ads', () => {
-    component.alertForm.value.monitorSelection = 'ItemSearches';
+    component.alertForm.value.monitorSelection = AlertMonitor[AlertMonitor.SEARCH];
     expect(component.filterInfoText).toBeNull();
   });
 
@@ -285,7 +285,7 @@ describe('AlertSetupComponent', () => {
       }
     ];
     component.alertForm.patchValue({
-      monitorSelection: 'ItemSearches'
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
     });
     const sortSpy = spyOn(component, 'commoditiesToCatalogs');
     component.proceedToNextStep(2);
@@ -295,7 +295,7 @@ describe('AlertSetupComponent', () => {
   it('should select all catalogs if an existing search alert with all commodities selected is being edited', () => {
     component.alert.commodities = [];
     component.alertForm.patchValue({
-      monitorSelection: 'ItemSearches'
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
     });
     const sortSpy = spyOn(component, 'selectAllCatalogs').and.callThrough();
     component.proceedToNextStep(2);
@@ -325,7 +325,7 @@ describe('AlertSetupComponent', () => {
 
   it('should call getAds on the second step if monitor selection is ads', () => {
     component.alertForm.patchValue({
-      monitorSelection: 'AdImpressions'
+      monitorSelection: AlertMonitor[AlertMonitor.ADIMPRESSIONS]
     });
     const spy = spyOn(component.filtersService, 'getAds').and.returnValue(of());
     component.proceedToNextStep(2);
@@ -334,7 +334,7 @@ describe('AlertSetupComponent', () => {
 
   it('should call getSearch on the second step if monitor selection is itemSearch', () => {
     component.alertForm.patchValue({
-      monitorSelection: 'ItemSearches'
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
     });
     const spy = spyOn(component.filtersService, 'getSearch').and.returnValue(of());
     component.proceedToNextStep(2);
@@ -343,7 +343,7 @@ describe('AlertSetupComponent', () => {
 
   it('should return an array of the correct size from sortCommodities', () => {
     component.alertForm.patchValue({
-      monitorSelection: 'ItemSearches'
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
     });
     component.alertForm.value.catalogNumbers = [
       {
@@ -396,7 +396,7 @@ describe('AlertSetupComponent', () => {
   */
   it('should return an empty array from sortCommodities if all catalog numbers are selected', () => {
     component.alertForm.patchValue({
-      monitorSelection: 'ItemSearches'
+      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
     });
     component.alertForm.value.catalogNumbers = [
       {

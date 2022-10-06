@@ -28,9 +28,9 @@ describe('AlertsComponent', () => {
 
   const fakeAlert: AlertViewModel = {
     alertDefinitionId: 'id',
-    trigger: AlertTrigger.Count,
+    trigger: AlertTrigger.COUNT,
     count: 2,
-    monitor: AlertMonitor.AdClick,
+    monitor: AlertMonitor.ADCLICKS,
     ads: ['ad1', 'ad2'],
     name: 'name',
     dataStartDate: 'startDate',

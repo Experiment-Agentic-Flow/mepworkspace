@@ -63,16 +63,16 @@ export class AlertSetupComponent implements OnInit {
   }
 
   public get adSelection(): boolean {
-    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.AdClick] ||
-    this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.AdImpressions];
+    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ADCLICKS] ||
+    this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ADIMPRESSIONS];
   }
 
   public get searchSelection(): boolean {
-    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.ItemSearches];
+    return this.alertForm.value.monitorSelection === AlertMonitor[AlertMonitor.SEARCH];
   }
 
   public get triggerIsCount(): boolean {
-    return this.alertForm.value.triggerSelection === AlertTrigger[AlertTrigger.Count];
+    return this.alertForm.value.triggerSelection === AlertTrigger[AlertTrigger.COUNT];
   }
 
   public get filterInfoText(): string {
@@ -103,7 +103,6 @@ export class AlertSetupComponent implements OnInit {
   ngOnInit(): void {
     this.userEmail = this.stateService.currentUser.email;
     this.emails = [this.userEmail];
-
     this.alertForm = new FormGroup({
       monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
       triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
@@ -125,7 +124,7 @@ export class AlertSetupComponent implements OnInit {
       alertsEmailSharing: new FormControl([this.userEmail])
     });
 
-    if (this.alertForm.get('triggerSelection').value !== 'Count'){
+    if (this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
       this.alertForm.controls['start'].disable();
       this.alertForm.get('start').patchValue([null, null]);
       this.dateRangeRequired = false;
@@ -136,7 +135,7 @@ export class AlertSetupComponent implements OnInit {
       this.alertForm.controls['start'].enable();
     }
 
-    if (this.alert.trigger !== AlertTrigger.Count){
+    if (this.alert.trigger !== AlertTrigger.COUNT){
       this.alertForm.controls['triggerCount'].disable();
     }
     if(this.alert.trigger !== undefined){
@@ -147,7 +146,7 @@ export class AlertSetupComponent implements OnInit {
 
   onChanges(){
     this.alertForm.get('triggerSelection').valueChanges.subscribe(() => {
-      if(this.alertForm.get('triggerSelection').value !== 'Count'){
+      if(this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
         this.alertForm.controls['triggerCount'].disable();
         this.alertForm.get('triggerCount').patchValue(null);
       }
@@ -182,7 +181,7 @@ export class AlertSetupComponent implements OnInit {
     else{
       this.alertForm.enable();
     }
-    if(nextstep === 1 && this.alertForm.get('triggerSelection').value !== 'Count'){
+    if(nextstep === 1 && this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]){
       this.alertForm.controls['triggerCount'].disable();
       this.alertForm.get('triggerCount').patchValue(null);
     }
@@ -191,13 +190,13 @@ export class AlertSetupComponent implements OnInit {
     }
     if(nextstep === 2){
       const monitor = this.alertForm.get('monitorSelection').value;
-      if(monitor === 'AdClick' || monitor === 'AdImpressions'){
+      if(monitor === AlertMonitor[AlertMonitor.ADCLICKS] || monitor === AlertMonitor[AlertMonitor.ADIMPRESSIONS]){
         this.filtersService.getAds().subscribe((response: ResponseModel<AdViewModel[]>) => {
           this.adList = response? response.data : [];
         },
         (err) => this.errorService.navigateToErrorPage());
       }
-      else if(monitor === 'ItemSearches'){
+      else if(monitor === AlertMonitor[AlertMonitor.SEARCH]){
         this.stateService.showModalProgress('Getting Filters...');
 
         this.filtersService.getSearch().subscribe((response: ResponseModel<SearchFiltersViewModel>) => {
@@ -264,15 +263,15 @@ export class AlertSetupComponent implements OnInit {
 
   setDateRange(alert){
     switch (alert.trigger) {
-      case AlertTrigger.Daily:
+      case AlertTrigger.DAILY:
         alert.dataStartDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
         alert.dataEndDate = new Date(moment().add(-1, 'days').format('YYYY-MM-DD z')).toDateString();
         break;
-      case AlertTrigger.Weekly:
+      case AlertTrigger.WEEKLY:
         alert.dataStartDate = new Date(moment().add(-1, 'weeks').startOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
         alert.dataEndDate = new Date(moment().add(-1, 'weeks').endOf('isoWeek').format('YYYY-MM-DD z')).toDateString();
         break;
-      case AlertTrigger.Monthly:
+      case AlertTrigger.MONTHLY:
         alert.dataStartDate = new Date(moment().add(-1, 'months').startOf('month').format('YYYY-MM-DD z')).toDateString();
         alert.dataEndDate = new Date(moment().add(-1, 'months').endOf('month').format('YYYY-MM-DD z')).toDateString();
         break;
@@ -290,18 +289,18 @@ export class AlertSetupComponent implements OnInit {
     this.alertForm.get('triggerCount').setValidators([Validators.min(1), Validators.max(9999)]);
 
     switch(+AlertTrigger[trigFreq]) {
-      case AlertTrigger.Daily:
+      case AlertTrigger.DAILY:
         // notificationDateValidation parameters:
         // Count boolean, min date for validator, min date for date picker, default date
         this.notificationDateValidation(false, 1, 2);
         break;
-      case AlertTrigger.Weekly:
+      case AlertTrigger.WEEKLY:
         this.notificationDateValidation(false, 7, 8);
         break;
-      case AlertTrigger.Monthly:
+      case AlertTrigger.MONTHLY:
         this.notificationDateValidation(false, 31, 30);
         break;
-      case AlertTrigger.Count:
+      case AlertTrigger.COUNT:
         this.alertForm.get('triggerCount').addValidators([Validators.required]);
         this.notificationDateValidation(true, 1, 2);
         break;
@@ -426,7 +425,7 @@ export class AlertSetupComponent implements OnInit {
   }
 
   validateDateRange(event: Date[]){
-    if(this.dateRangeRequired && this.alertForm.get('triggerSelection').value !== 'Count'
+    if(this.dateRangeRequired && this.alertForm.get('triggerSelection').value !== AlertTrigger[AlertTrigger.COUNT]
       && event[1] <= new Date(moment().add(1, 'days').format('YYYY-MM-DD'))){
       this.validDateRange = false;
     }
