@@ -75,24 +75,22 @@ export class ScalesService {
       map((scaleLists: { scales: []; metricOrIsoScale: [] }) => {
         let result = 0;
         const sortedScales = scaleLists.scales.sort((a, b) => {
-          let property1A = a[this.sortByPropertyName1];
-          let property1B = b[this.sortByPropertyName1];
-          if (property1A === property1B) {
-            if (this.sortByPropertyName2) {
-              property1A = a[this.sortByPropertyName2];
-              property1B = b[this.sortByPropertyName2];
-              if (property1A < property1B) result = -1;
-              else if (property1A > property1B) result = 1;
-            }
-          } else {
-            if (property1A < property1B) result = -1;
-            else result = 1;
+          let stringProperty1A: string = a[this.sortByPropertyName1];
+          let stringproperty1B: string = b[this.sortByPropertyName1];
+          result = stringProperty1A.localeCompare(stringproperty1B);
+          if (result === 0 && this.sortByPropertyName2) {
+            const numberProperty1A: number = a[this.sortByPropertyName2];
+            const numberProperty1B: number = b[this.sortByPropertyName2];
+            if (numberProperty1A < numberProperty1B) result = -1;
+            else if (numberProperty1A > numberProperty1B) result = 1;
           }
 
           if (this.sortOrder === 'desc') return -result;
           return result;
         });
 
+        // console.log([...sortedScales, ...scaleLists.metricOrIsoScale]); //!MW!
+        // return [/*...sortedScales,*/ ...scaleLists.metricOrIsoScale]; //!MW!
         return [...sortedScales, ...scaleLists.metricOrIsoScale];
       })
     );
