@@ -12,19 +12,19 @@
                   <div>
                     <label for="monitorSelection">What do you want to monitor?</label>
                     <div>
-                        <input id="ad-impressions-count" type="radio"  value="AdImpressions" name="monitorSelection"
+                        <input id="ad-impressions-count" type="radio"  value="ADIMPRESSIONS" name="monitorSelection"
                             formControlName="monitorSelection">
                         <label for="ad-impressions-count" class="radio-label">Ad Impression Count</label>
                     </div>
 
                     <div>
-                        <input id="ad-click-count" type="radio" value="AdClick" name="monitorSelection"
+                        <input id="ad-click-count" type="radio" value="ADCLICKS" name="monitorSelection"
                             formControlName="monitorSelection">
                         <label for="ad-click-count" class="radio-label">Ad Click Count</label>
                     </div>
 
                     <div>
-                      <input id="item-searches-count" type="radio" value="ItemSearches" name="monitorSelection"
+                      <input id="item-searches-count" type="radio" value="SEARCH" name="monitorSelection"
                           formControlName="monitorSelection">
                       <label for="item-searches" class="radio-label item-search-count-label">Item Search Count</label>
                     </div>
@@ -34,25 +34,25 @@
                 <div class="form-group">
                     <label for="triggerSelection">How frequently do you want to receive notifications?</label>
                     <div>
-                        <input id="daily" type="radio" value="Daily" name="triggerSelection"
+                        <input id="daily" type="radio" value="DAILY" name="triggerSelection"
                             formControlName="triggerSelection" (click)="onTriggerFreqChange('Daily')">
                         <label for="daily" class="radio-label">Daily</label>
                     </div>
 
                     <div>
-                        <input id="weekly" type="radio" value="Weekly" name="triggerSelection"
+                        <input id="weekly" type="radio" value="WEEKLY" name="triggerSelection"
                             formControlName="triggerSelection" (click)="onTriggerFreqChange('Weekly')">
                         <label for="weekly" class="radio-label">Weekly</label>
                     </div>
 
                     <div>
-                        <input id="monthly" type="radio" value="Monthly" name="triggerSelection"
+                        <input id="monthly" type="radio" value="MONTHLY" name="triggerSelection"
                             formControlName="triggerSelection" (click)="onTriggerFreqChange('Monthly')">
                         <label for="monthly" class="radio-label">Monthly</label>
                     </div>
 
                     <div>
-                        <input id="specific-count" type="radio" value="Count" name="triggerSelection"
+                        <input id="specific-count" type="radio" value="COUNT" name="triggerSelection"
                             formControlName="triggerSelection" (click)="onTriggerFreqChange('Count')">
                         <label for="specific-count" class="radio-label">Only when a specific count is reached</label>
                     </div>

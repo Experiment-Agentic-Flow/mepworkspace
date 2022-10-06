@@ -49,12 +49,12 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     public logService: LogService ) { }
 
   public get triggerType(): string {
-    if(this.alert.trigger === AlertTrigger.Daily ||
-       this.alert.trigger === AlertTrigger.Monthly ||
-       this.alert.trigger === AlertTrigger.Weekly){
+    if(this.alert.trigger === AlertTrigger.DAILY ||
+       this.alert.trigger === AlertTrigger.MONTHLY ||
+       this.alert.trigger === AlertTrigger.WEEKLY){
       return 'frequency';
     }
-    else if(this.alert.trigger === AlertTrigger.Count){
+    else if(this.alert.trigger === AlertTrigger.COUNT){
       return 'count';
     }
     else{
@@ -63,18 +63,18 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
 
   public get trigger(): string {
-    if(this.alert.trigger === AlertTrigger.Count) {
+    if(this.alert.trigger === AlertTrigger.COUNT) {
       let counter = this.monitor;
       counter = counter.substring(counter.indexOf(' '));
       return this.alert.count + counter;
     }
-    else if(this.alert.trigger === AlertTrigger.Daily){
+    else if(this.alert.trigger === AlertTrigger.DAILY){
       return 'Daily';
     }
-    else if(this.alert.trigger === AlertTrigger.Weekly){
+    else if(this.alert.trigger === AlertTrigger.WEEKLY){
       return 'Weekly';
     }
-    else if(this.alert.trigger === AlertTrigger.Monthly){
+    else if(this.alert.trigger === AlertTrigger.MONTHLY){
       return 'Monthly';
     }
     else{
@@ -84,15 +84,15 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
 
   public get monitor(): string {
     switch(this.alert.monitor){
-      case AlertMonitor.AdClick:
+      case AlertMonitor.ADCLICKS:
         return 'Ad Clicks';
-      case AlertMonitor.AdImpressions:
+      case AlertMonitor.ADIMPRESSIONS:
         return 'Ad Impressions';
-      case AlertMonitor.ItemSearches:
+      case AlertMonitor.SEARCH:
         return 'Item Searches';
-      case AlertMonitor.ModelDownloads:
+      case AlertMonitor.MODELDOWNLOADS:
         return 'Model Downloads';
-      case AlertMonitor.ProductDownloads:
+      case AlertMonitor.PRODUCTDOWNLOADS:
         return 'Product Downloads';
       default:
         return null;
@@ -112,10 +112,10 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
 
   public get reportLink(): string {
-    if(this.alert.monitor === AlertMonitor.AdClick ||
-      this.alert.monitor === AlertMonitor.AdImpressions){
+    if(this.alert.monitor === AlertMonitor.ADCLICKS ||
+      this.alert.monitor === AlertMonitor.ADIMPRESSIONS){
         return '/reports/ads';
-    } else if(this.alert.monitor === AlertMonitor.ItemSearches){
+    } else if(this.alert.monitor === AlertMonitor.SEARCH){
       return '/reports/itemSearch';
     }
     else {
@@ -124,11 +124,11 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
 
   public isAdType(monitor: AlertMonitor): boolean {
-    return monitor === AlertMonitor.AdClick || monitor === AlertMonitor.AdImpressions;
+    return monitor === AlertMonitor.ADCLICKS || monitor === AlertMonitor.ADIMPRESSIONS;
   }
 
   public isSearchType(monitor: AlertMonitor): boolean {
-    return monitor === AlertMonitor.ItemSearches;
+    return monitor === AlertMonitor.SEARCH;
   }
 
   ngOnInit(): void {
