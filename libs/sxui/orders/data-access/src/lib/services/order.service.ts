@@ -1,14 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import {
   CreateOrdersRequest,
-  MantaEmailRequestModel,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderViewModel,
   SaveOrderRequest,
-  SendOrderRequest,
+  SendOrderRequest
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
@@ -48,13 +48,17 @@ export class OrderService {
     return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/saveorder`, saveOrderRequest);
   }
 
-  sendOrder(order: OrderViewModel, orderLines: OrderLineViewModel[], emailRequest: MantaEmailRequestModel) {
+  sendOrder(order: OrderViewModel, orderLines: OrderLineViewModel[], emailRequest: OrderEmailRequestModel) {
     const sendOrderRequest = {
       order,
       orderLines,
       emailRequest
     } as SendOrderRequest;
     return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/sendorder`, sendOrderRequest);
+  }
+
+  sendDigitalOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]) {
+    return of(true);
   }
 
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {

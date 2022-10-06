@@ -18,9 +18,10 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -82,7 +83,7 @@ describe('DrawingGridComponent', () => {
           visible: false,
           items: [],
         },
-        columns:[{ dataField:'status', sortOrder:'asc'}, { dataField:'scale'}]
+        columns: [{ dataField: 'status', sortOrder: 'asc' }, { dataField: 'scale' }],
       };
     },
   };
@@ -111,50 +112,48 @@ describe('DrawingGridComponent', () => {
     hoverStateEnabled: true,
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      drawingsFacade = MockService(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of();
-      drawingsFacade.allScales$ = of();
-      drawingsFacade.activeSort$ = of();
-      drawingsFacade.sortDrawings('status', 'asc');
-      drawingsFacade.convertingDrawings$ = of();
+  beforeEach(waitForAsync(() => {
+    drawingsFacade = MockService(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of();
+    drawingsFacade.allScales$ = of();
+    drawingsFacade.activeSort$ = of();
+    drawingsFacade.sortDrawings('status', 'asc');
+    drawingsFacade.convertingDrawings$ = of();
 
-      const stateServiceStub = {
-        userId$: of(),
-        selectedEstimate$: of(),
-        accessToken$: of(),
-        updateAnnotationsScale() {},
-        updateEstimateItemsScale() {},
-        clearSession() {},
-      };
+    const stateServiceStub = {
+      userId$: of(),
+      selectedEstimate$: of(),
+      accessToken$: of(),
+      updateAnnotationsScale() {},
+      updateEstimateItemsScale() {},
+      clearSession() {},
+    };
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, RouterTestingModule],
-        declarations: [
-          DrawingGridComponent,
-          MockComponent(MEPGridComponent),
-          DxPopupTestDoubleComponent,
-          DevExtremeFileUploaderStubComponent,
-          DxContextMenuDoubleComponent,
-          DxTemplateTestDoubleDirective,
-          MockDirective(SpinnerDirective),
-        ],
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, RouterTestingModule],
+      declarations: [
+        DrawingGridComponent,
+        MockComponent(MEPGridComponent),
+        DxPopupTestDoubleComponent,
+        DevExtremeFileUploaderStubComponent,
+        DxContextMenuDoubleComponent,
+        DxTemplateTestDoubleDirective,
+        MockDirective(SpinnerDirective),
+      ],
 
-        providers: [
-          { provide: DrawingsFacade, useFactory: () => drawingsFacade },
-          { provide: DrawingGridConfig, useFactory: () => scalesGridConfigMock },
-          { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
-          { provide: TranslocoService },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: ScalesService, useFactory: () => scalesServiceStub },
-          { provide: Router, useFactory: () => router },
-          { provide: ConfirmationDialog, useValue: confirmationDialogStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        ],
-      }).compileComponents();
-    })
-  );
+      providers: [
+        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
+        { provide: DrawingGridConfig, useFactory: () => scalesGridConfigMock },
+        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
+        { provide: TranslocoService },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ScalesService, useFactory: () => scalesServiceStub },
+        { provide: Router, useFactory: () => router },
+        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingGridComponent);
@@ -373,7 +372,13 @@ describe('DrawingGridComponent', () => {
     it('should filter out non physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([
-        { id: 'drawing-id-1', scaleId: NOT_SET_SCALE_ID, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+        {
+          id: 'drawing-id-1',
+          scaleId: NOT_SET_SCALE_ID,
+          hasAnnotations: true,
+          isConverting: false,
+          isDigitalDrawing: true,
+        },
         {
           id: 'drawing-id-3',
           scaleId: NOT_SET_SCALE_ID,
@@ -384,11 +389,15 @@ describe('DrawingGridComponent', () => {
           pngPath: 'mock-png-path',
         },
       ]);
-      drawingsFacade.convertingDrawings$ = <any>(
-        of([
-          { id: 'drawing-id-2', scaleId: NOT_SET_SCALE_ID, hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
-        ])
-      );
+      drawingsFacade.convertingDrawings$ = <any>of([
+        {
+          id: 'drawing-id-2',
+          scaleId: NOT_SET_SCALE_ID,
+          hasAnnotations: false,
+          isConverting: true,
+          isDigitalDrawing: true,
+        },
+      ]);
 
       const fixture = TestBed.createComponent(DrawingGridComponent);
       fixture.detectChanges();
@@ -398,8 +407,20 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId: NOT_SET_SCALE_ID, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId: NOT_SET_SCALE_ID, hasAnnotations: false, isConverting: true, isDigitalDrawing: true },
+          {
+            id: 'drawing-id-1',
+            scaleId: NOT_SET_SCALE_ID,
+            hasAnnotations: true,
+            isConverting: false,
+            isDigitalDrawing: true,
+          },
+          {
+            id: 'drawing-id-2',
+            scaleId: NOT_SET_SCALE_ID,
+            hasAnnotations: false,
+            isConverting: true,
+            isDigitalDrawing: true,
+          },
         ],
       ]);
     });
@@ -627,7 +648,7 @@ describe('DrawingGridComponent', () => {
       };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       fixture.detectChanges();
-  
+
       mepGrid.gridOptions.onOptionChanged(<any>optionChangeArgs);
       const previousScale = { scaleId: 'testId' };
       fixture.detectChanges();
@@ -658,14 +679,15 @@ describe('DrawingGridComponent', () => {
     fixture.detectChanges();
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
-    mepGrid.gridOptions.columns = [{ dataField: 'status', sortOrder: 'desc' }, { dataField: 'scale' }]
+    mepGrid.gridOptions.columns = [{ dataField: 'status', sortOrder: 'desc' }, { dataField: 'scale' }];
 
     component.currentOrDefaultSortOrder = {
-      sortBy: 'status', sortOrder: 'asc'
-    }
+      sortBy: 'status',
+      sortOrder: 'asc',
+    };
     fixture.detectChanges();
 
-    expect(component.gridOptions.columns).toEqual([{ dataField: 'status', sortOrder: 'asc' }, { dataField: 'scale' }])
+    expect(component.gridOptions.columns).toEqual([{ dataField: 'status', sortOrder: 'asc' }, { dataField: 'scale' }]);
   });
 
   it('should not update coulmns when activeSort$ is undefined', () => {
@@ -676,13 +698,13 @@ describe('DrawingGridComponent', () => {
     fixture.detectChanges();
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
-    mepGrid.gridOptions.columns = [{ dataField: 'status', sortOrder: 'asc' }, { dataField: 'scale' }]
+    mepGrid.gridOptions.columns = [{ dataField: 'status', sortOrder: 'asc' }, { dataField: 'scale' }];
 
     fixture.detectChanges();
-    expect(component.gridOptions.columns).toEqual([{ dataField: 'status', sortOrder: 'asc' }, { dataField: 'scale' }])
+    expect(component.gridOptions.columns).toEqual([{ dataField: 'status', sortOrder: 'asc' }, { dataField: 'scale' }]);
   });
 
-  it('should call columnOption when active sort is not equal to name  ',  fakeAsync(() => {
+  it('should call columnOption when active sort is not equal to name  ', fakeAsync(() => {
     const drawingFacade = TestBed.inject(DrawingsFacade);
     drawingFacade.activeSort$ = of({ sortBy: 'status', sortOrder: 'asc' });
     const fixture = TestBed.createComponent(DrawingGridComponent);
@@ -694,20 +716,21 @@ describe('DrawingGridComponent', () => {
 
     component.mepGrid.dxGrid = <any>{
       instance: <any>{
-        columnOption: jasmine.createSpy('columnOption')
+        columnOption: jasmine.createSpy('columnOption'),
       },
     };
     fixture.detectChanges();
     mepGrid.dxGrid.instance.columnOption('status', 'sortIndex', 0);
-    mepGrid.dxGrid.instance.columnOption('status', 'sortOrder', 'asc')
+    mepGrid.dxGrid.instance.columnOption('status', 'sortOrder', 'asc');
     component.currentOrDefaultSortOrder = {
-      sortBy: 'status', sortOrder: 'asc'
-    }
+      sortBy: 'status',
+      sortOrder: 'asc',
+    };
     fixture.detectChanges();
     flush();
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('status', 'sortIndex', 0);
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('status', 'sortOrder', 'asc')
-  }))
+    expect(component.mepGrid.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('status', 'sortIndex', 0);
+    expect(component.mepGrid.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('status', 'sortOrder', 'asc');
+  }));
 
   it('should push the old scale data into the scales list when drawings have old scales on them', () => {
     const scaleService = TestBed.inject(ScalesService);
@@ -777,17 +800,19 @@ describe('DrawingGridComponent', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
-      spyOn(drawingsFacade, 'sortDrawings')
+      spyOn(drawingsFacade, 'sortDrawings');
       component.currentOrDefaultSortOrder = {
         sortBy: 'scale',
-        sortOrder: 'desc'
+        sortOrder: 'desc',
       };
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const mockEvent = <any>{
         component: {
-          state: jasmine.createSpy('state').and.returnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex:0 }] })
-        }
+          state: jasmine
+            .createSpy('state')
+            .and.returnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 0 }] }),
+        },
       };
       mepGrid.gridOptions.onContentReady(mockEvent);
       expect(drawingsFacade.sortDrawings).toHaveBeenCalled();
@@ -796,17 +821,19 @@ describe('DrawingGridComponent', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
-      spyOn(drawingsFacade, 'sortDrawings')
+      spyOn(drawingsFacade, 'sortDrawings');
       component.currentOrDefaultSortOrder = {
         sortBy: 'scale',
-        sortOrder: 'desc'
+        sortOrder: 'desc',
       };
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const mockEvent = <any>{
         component: {
-          state: jasmine.createSpy('state').and.returnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex:1 }] })
-        }
+          state: jasmine
+            .createSpy('state')
+            .and.returnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }] }),
+        },
       };
       mepGrid.gridOptions.onContentReady(mockEvent);
       expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
@@ -814,23 +841,24 @@ describe('DrawingGridComponent', () => {
 
     it('should not call sortDrawings  when currentOrDefaultSortOrder is same as column sort order ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, 'sortDrawings')
+      spyOn(drawingsFacade, 'sortDrawings');
       drawingsFacade.activeSort$ = of({ sortBy: 'status', sortOrder: 'asc' });
       const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       component.currentOrDefaultSortOrder = {
         sortBy: 'status',
-        sortOrder: 'asc'
+        sortOrder: 'asc',
       };
 
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const mockEvent = <any>{
         component: {
-          state: jasmine.createSpy('state').and.returnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex:1 }, { name: 'thumnail' }] })
-
-        }
+          state: jasmine
+            .createSpy('state')
+            .and.returnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }, { name: 'thumnail' }] }),
+        },
       };
 
       mepGrid.gridOptions.onContentReady(mockEvent);
@@ -1384,6 +1412,32 @@ describe('DrawingGridComponent', () => {
 
       component.download();
       fixture.detectChanges();
+      expect(drawingFacade.downloadDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
+    });
+
+    it('should only export by drawing ids of digital drawings', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingFacade, 'downloadDrawings');
+
+      component.drawings = [
+        { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
+        { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
+        { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
+        { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
+      ] as Drawing[];
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getSelectedRowKeys: () => ['drawing-1', 'drawing-2'],
+          },
+        },
+      };
+      component.mepGrid.dxGrid.selectedRowKeys = ['drawing-1', 'drawing-2'];
+      fixture.detectChanges();
+
+      component.download();
+      fixture.detectChanges();
+
       expect(drawingFacade.downloadDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
     });
   });

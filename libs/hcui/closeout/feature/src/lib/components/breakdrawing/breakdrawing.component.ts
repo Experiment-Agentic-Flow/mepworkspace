@@ -4,11 +4,13 @@ import ArrayStore from 'devextreme/data/array_store';
 import { map, takeWhile, withLatestFrom } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { CloseoutFacade, UpdatablePropertyNamesBreakdown } from '@hcworkspace/hcui/closeout/data-access';
 import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Component({
   selector: 'mep-breakdrawing',
@@ -32,7 +34,7 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
   drawingAdjHours: string;
   globalAdjHours: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private translocoLocaleService: TranslocoLocaleService, private stateService: CloseoutStateService) { }
+  constructor(private closeoutFacade: CloseoutFacade, private translocoLocaleService: TranslocoLocaleService, private translocoService: TranslocoService, private stateService: CloseoutStateService) { }
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
@@ -54,17 +56,29 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
 
     this.closeoutFacade.breakdown$
       .pipe(
-        withLatestFrom(this.stateService.allDrawings$),
+        withLatestFrom(this.stateService.allDrawings$, this.stateService.selectedEstimatePhysicalDrawings$),
         takeWhile(() => this.alive)
       )
-      .subscribe(([data, drawings]) => {
+      .subscribe(([data, allDrawings, physicalDrawings]) => {
+        let drawing: Drawing;
+        let physicalDrawing: PhysicalDrawing;
         data.drawingBreakdowns.forEach((drawingBreakdown) => {
-          const drawing = drawings.find((drawing) => drawing.id === drawingBreakdown.drawingId);
-          const noDrawing = drawings.find((drawing) => drawing.id === drawing.estimateId);
+          if (physicalDrawings.length > 0) {
+            //get drawings from physical drawings when line item has 3D Model origin
+            physicalDrawing = physicalDrawings.find(
+              (physicalDrawing) => physicalDrawing.id === drawingBreakdown.drawingId
+            );
+          }
+          drawing = allDrawings.find((drawing) => drawing.id === drawingBreakdown.drawingId);
+
           // set No Drawingname if the drawing was deleted
-          drawingBreakdown.name = drawing ? drawing.name : noDrawing.name;
+          drawingBreakdown.name = physicalDrawing
+            ? physicalDrawing.name
+            : drawing
+            ? drawing.name
+            : this.translocoService.translate('estimateTakeoff.grid.noDrawing');
         });
-        this.updatedBreakdownPayload = cloneDeep(data);
+        this.updatedBreakdownPayload = cloneDeep(data);;
       });
   }
 

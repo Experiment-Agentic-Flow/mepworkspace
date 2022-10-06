@@ -35,7 +35,8 @@ import {
   MEPEstimateDto,
   EstimateItemService,
   SharedEstimateService,
-  BrowserListItem
+  BrowserListItem,
+  EstimateItemsFacade
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
@@ -93,6 +94,7 @@ import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/d
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
+import { TakeoffCalculatorComponent, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -135,6 +137,10 @@ export function estCompBeforeEachAsync() {
     saveUserAppSettings: () => {}
   };
 
+  const estimateItemFacadeStub = <any>{
+    selectEstimateItem() {}
+  }
+
   TestBed.configureTestingModule({
     imports: [
       RouterTestingModule,
@@ -164,6 +170,7 @@ export function estCompBeforeEachAsync() {
       ItemFormCostRowComponent,
       ItemFormGrandRowComponent,
       MockComponent(AddEstimateItemComponent),
+      MockComponent(TakeoffCalculatorComponent),
     ],
     providers: [
       { provide: Store },
@@ -178,6 +185,7 @@ export function estCompBeforeEachAsync() {
       { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
       { provide: UnitRepository, useFactory: () => unitRepositoryStub },
+      { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub},
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
@@ -255,6 +263,10 @@ export function setupRows(numRows: number, component: EstimateComponent) {
 describe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
+
+  const takeoffCalculatorComponent = jasmine.createSpyObj("TakeoffCalculatorComponent", [
+    "takeoffCalculator",
+  ]);
 
   beforeEach(waitForAsync(() => {
     estCompBeforeEachAsync();
@@ -490,7 +502,10 @@ describe('EstimateComponent', () => {
     item.takeoffQuantity = 5;
     item.takeoffUnit = "acre";
     component.takeoffCalculatorEstimateItem = item;
-    component.takeoffCalculatorState.result.unit = "acre";
+    component.takeoffCalculator = takeoffCalculatorComponent;
+    component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculator.takeoffCalculatorState.result = new FormulaResult();
+    component.takeoffCalculator.takeoffCalculatorState.result.unit = "acre";
 
     component.onAdd(11);
     expect(component.takeoffCalculatorEstimateItem.takeoffQuantity).toBe(16);
@@ -512,34 +527,6 @@ describe('EstimateComponent', () => {
     // Error
     spyOn(component, 'updateItemTakeoffQty').and.throwError('error');
     component.onAdd(11);
-  });
-
-  it('should updateCalculatorValueChange', () => {
-    let values: VariableValue[] = [];
-    let variables: Variable[] = [new Variable('id1', 'Wall length', 'ft'), new Variable('id2', 'Wall height', 'ft')];
-
-    let result = component.updateCalculatorValueChange(values, variables, 'Wall length', 30);
-    expect(result).toBe(true);
-    expect(values.length).toBe(1);
-    expect(values[0].value).toBe(30);
-
-    result = component.updateCalculatorValueChange(values, variables, 'Wall length', 40);
-    expect(result).toBe(true);
-    expect(values.length).toBe(1);
-    expect(values[0].value).toBe(40);
-
-    result = component.updateCalculatorValueChange(values, variables, 'Pizza length', 50);
-    expect(result).toBe(false);
-    expect(values.length).toBe(1);
-    expect(values[0].value).toBe(40);
-
-    result = component.updateCalculatorValueChange(values, variables, 'Wall height', 10);
-    expect(result).toBe(true);
-    expect(values.length).toBe(2);
-    expect(values[1].value).toBe(10);
-
-    spyOn(component, 'updateCalculatorValueChange').and.returnValue(true as any);
-    component.onTakeoffCalculatorValueChange({name: 'Wall height', value: 10, otherFieldsHasError: false});
   });
 
   it('clear deleted WbsType', () => {
@@ -1033,17 +1020,24 @@ describe('EstimateComponent', () => {
   it('takeoff calculator state values should be empty if the selected item is an empty bottom row', () => {
     // for empty bottom row the entity should be undefined
     const entity = undefined;
-    const setupTakeoffCalculatorOnEstimateItemSpy = spyOn(component, 'setupTakeoffCalculatorOnEstmateItem');
+    component.takeoffCalculator = takeoffCalculatorComponent;
+    component.takeoffCalculator.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
+    component.takeoffCalculator.takeoffCalculatorState.values = [];
+    component.takeoffCalculator.takeoffCalculatorState.variablesList = [];
+    const setupTakeoffCalculatorOnEstimateItemSpy = spyOn(component, 'setTakeoffCalculatorEstimateItem');
     component.gridSelectedItemChanged(entity);
     expect(setupTakeoffCalculatorOnEstimateItemSpy).toHaveBeenCalledWith(undefined);
-    expect(component.takeoffCalculatorState.values.length).toBe(0);
-    expect(component.takeoffCalculatorState.variablesList.length).toBe(0);
+    expect(component.takeoffCalculator.takeoffCalculatorState.values.length).toBe(0);
+    expect(component.takeoffCalculator.takeoffCalculatorState.variablesList.length).toBe(0);
     expect(component.takeoffCalculatorValues.length).toBe(0);
   });
 
   it('gridSelectedItemChanged', () => {
     expect(component.takeoffCalculatorEstimateItem).toBeUndefined();
 
+    component.takeoffCalculator = takeoffCalculatorComponent;
+    component.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem = jasmine.createSpy();
+    component.takeoffCalculator.isAutoFormulaLoaded = jasmine.createSpy();
     component.panelToolbarHelper.panelToolbarItemTakeoffCalc.selected = true;
     component.gridSelectedItemChanged(new ViewRow(new EstimateItem('eid', 'id')));
     expect(component.takeoffCalculatorEstimateItem).toBeDefined();
@@ -1077,7 +1071,7 @@ describe('EstimateComponent', () => {
 
     it('most cases', () => {
       // Footer case
-      component.setupTakeoffCalculatorOnEstmateItem(new EstimateItemParentFooter(eid, '0'));
+      component.setTakeoffCalculatorEstimateItem(new EstimateItemParentFooter(eid, '0'));
       expect(component.takeoffCalculatorEstimateItem).toBeUndefined();
 
       // Formula found
@@ -1089,7 +1083,7 @@ describe('EstimateComponent', () => {
       formula.variables[0].initialValue = 0;
 
       spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula) as any);
-      component.setupTakeoffCalculatorOnEstmateItem(estItem);
+      component.setTakeoffCalculatorEstimateItem(estItem);
 
       // Header
       const header = new EstimateItem(eid, '1');
@@ -1102,10 +1096,10 @@ describe('EstimateComponent', () => {
       child.assemblyMemberId = '1';
 
       spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').and.returnValue(of(formula) as any);
-      component.setupTakeoffCalculatorOnEstmateItem(header);
+      component.setTakeoffCalculatorEstimateItem(header);
 
       spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyMemberFormulaById').and.returnValue(of(formula) as any);
-      component.setupTakeoffCalculatorOnEstmateItem(child);
+      component.setTakeoffCalculatorEstimateItem(child);
     })
 
     it('formula not found for assembly header', () => {
@@ -1114,7 +1108,7 @@ describe('EstimateComponent', () => {
       spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
       spyOn(TestBed.inject(AssemblyFormulaRepository), 'getAssemblyFormulaById').and.returnValue(of(undefined) as any);
 
-      component.setupTakeoffCalculatorOnEstmateItem(header);
+      component.setTakeoffCalculatorEstimateItem(header);
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
     })
 
@@ -1122,16 +1116,7 @@ describe('EstimateComponent', () => {
       const estItem = new EstimateItem(eid, '0');
       estItem.formulaId = '1';
       spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
-      component.setupTakeoffCalculatorOnEstmateItem(estItem);
-      expect(component.takeoffCalculatorEstimateItem).toBeDefined();
-    })
-
-    it('catch error from getAssemblyFormulaById', () => {
-      const estItem = new EstimateItem(eid, '0');
-      estItem.formulaId = '1';
-      spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(undefined) as any);
-      spyOn(component, 'createAutoFormulaFromEstItem').and.throwError('error');
-      component.setupTakeoffCalculatorOnEstmateItem(estItem);
+      component.setTakeoffCalculatorEstimateItem(estItem);
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
     })
 
@@ -1141,63 +1126,10 @@ describe('EstimateComponent', () => {
       estItem.assemblyHeaderId = undefined;
       estItem.assemblyMemberId = '1';
       spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error') as any);
-      component.setupTakeoffCalculatorOnEstmateItem(estItem);
+      component.setTakeoffCalculatorEstimateItem(estItem);
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
     })
   })
-
-  it('calculateQuantityResult', () => {
-    const eid = 'eid';
-
-    component.setupTakeoffCalculatorOnEstmateItem(new EstimateItemParentFooter(eid, '0'));
-    expect(component.takeoffCalculatorEstimateItem).toBeUndefined();
-    component.calculateQuantityResult(undefined);
-
-    const variable1 = new Variable();
-    variable1.name = "Length";
-    variable1.unit = "ft";
-    variable1.order = 0;
-    const variable2 = new Variable();
-    variable2.name = "Width";
-    variable2.unit = "ft";
-    variable2.order = 1;
-
-    const formula = new Formula();
-    formula.id = 'f1';
-    formula.name = 'Formula1';
-    formula.variables = [variable1, variable2];
-    formula.unit = "sqft";
-    formula.formulaDefinition = "Length * Width";
-    let formulas = [formula];
-
-    component.doCalculateQuantityResult(formulas, [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]);
-
-    const perimeter = new Formula();
-    perimeter.id = 'f2';
-    perimeter.name = 'Formula2';
-    perimeter.variables = [variable1, variable2];
-    perimeter.unit = "ft";
-    perimeter.formulaDefinition = "2 * (Length + Width)";
-
-    component.doCalculateQuantityResult([formula, perimeter], [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]);
-
-    spyOn(component.formulaEngineManager, 'evaluateFormula').and.returnValue(throwError('error') as any);
-    component.doCalculateQuantityResult([formula], [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]);
-    spyOn(component.formulaEngineManager, 'evaluateFormulas').and.returnValue(throwError('error') as any);
-    component.doCalculateQuantityResult([formula, perimeter], [new VariableValue('Length', 1, 'ft'), new VariableValue('Width', 1, 'ft')]);
-
-    component.takeoffCalculatorEstimateItem = new EstimateItem(eid, '1');
-    component.takeoffCalculatorEstimateItem.assemblyMemberId = '1';
-
-    component.takeoffCalculatorEstimateItem.childItems = [new EstimateItem(eid, '2')];
-    formulas = [new Formula(), undefined];
-    component.ensureFormulas(formulas);
-
-    component.takeoffCalculatorEstimateItem = new EstimateItem(eid, '1');
-    component.takeoffCalculatorEstimateItem.formulaId = '1';
-    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error') as any);
-    component.calculateQuantityResult([]);
-  });
 
   it("On adding new wbs, It should update the list of field Infos",()=>{
     const eid = '1';
@@ -1246,49 +1178,23 @@ describe('EstimateComponent', () => {
   })
 
   it('should open drawings page in new window when 2d takeoff button dialog applied', () => {
-    let mockModalAdapters: ModalAdapter[] = [];
-    mockModalAdapters.push(new ModalAdapter('selectModal', component.selectModal, component.selectDialogComponent));
-    component.modalAdapters = [];
-    component.modalAdapters = mockModalAdapters;
-
-    let mockVariablesList: Variable[] = [];
-    mockVariablesList.push(new Variable('1', 'x', 'cm'));
-
-    component.showTakeoff2DPopup(mockVariablesList);
-    expect(component.selectDialogComponent.id).toBe('takeoff-2D-popup');
-
     const router = TestBed.inject(Router);
     const serializeUrlSpy = spyOn(router, 'serializeUrl');
     spyOn(window, 'open');
 
-    let event = new selectionInfo();
-    event.applyForAll = true;
-    event.selectedId = '1';
-    event.sourceId = '11';
-    component.selectPopupApplyClicked(event);
+    component.navigateToDrawingsPage();
 
     expect(serializeUrlSpy).toHaveBeenCalled();
-    expect(component.selectDialogComponent.id).toBe('cost-center-dialog');
   });
 
-  it('should not open drawings page when cost center button dialog applied', () => {
-    let mockModalAdapters: ModalAdapter[] = [];
-    mockModalAdapters.push(new ModalAdapter('repriceModal', component.selectModal, component.selectDialogComponent));
-    component.modalAdapters = [];
-    component.modalAdapters = mockModalAdapters;
+  it('should show simplePopupOk', () => {
+    const spy = spyOn(component.simpleModal, 'hide');
+    component.simplePopupOk();
 
-    component.selectDialogComponent.id = 'cost-center-dialog';
-    const router = TestBed.inject(Router);
-    const serializeUrlSpy = spyOn(router, 'serializeUrl');
-    let event = new selectionInfo();
-    event.applyForAll = true;
-    event.selectedId = '2';
-    event.sourceId = '22';
-    component.selectPopupApplyClicked(event);
+    expect(spy).toHaveBeenCalled();
+  });
 
-    expect(serializeUrlSpy).not.toHaveBeenCalled();
-  }); 
-
+  
   //TODO:
   // it('Ctrl-cvxd', () => {
   //   setupViewColumns();

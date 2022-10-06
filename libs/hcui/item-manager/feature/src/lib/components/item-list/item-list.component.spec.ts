@@ -25,7 +25,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { MockComponent } from 'ng-mocks';
-import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { QuantityIs } from '@hcworkspace/hcui/item-manager/model';
 import { StateService } from '../../application-services/state.service';
 import { FormBuilder } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
@@ -40,11 +40,11 @@ describe('ItemManagerListComponent', () => {
   let fixture: ComponentFixture<ItemManagerListComponent>;
   let itemManagerFacadeStub;
 
-  @Directive({ selector: '[mepBusy]' })
-  class BusyStubDirective {
-    @Input() mepBusy;
-    @Input() mepBusySize;
-    @Input() mepBusyPosition;
+  @Directive({ selector: '[mepSpinner]' })
+  class MepSpinnerDirectiveStub {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+    @Input() mepSpinnerPosition;
   }
 
   const activatedRouteMock = <any>{
@@ -171,7 +171,7 @@ describe('ItemManagerListComponent', () => {
           MockComponent(CreateCustomItemComponent),
           MockComponent(SliderPanelComponent),
           NoItemsComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
         ],
         providers: [
           FormBuilder,

@@ -24,10 +24,10 @@ class NoItemsStub {
   @Input() toolbarHeight: 0;
 }
 
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
 }
 
 describe('FavoriteListsComponent', () => {
@@ -116,7 +116,7 @@ describe('FavoriteListsComponent', () => {
         MockComponent(MEPGridComponent),
         UniqueItemNameStubDirective,
         NoItemsStub,
-        BusyStubDirective,
+        MepSpinnerDirectiveStub,
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -401,7 +401,7 @@ describe('FavoriteListsComponent', () => {
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.editItemTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.favorites.seed.editItemTooltip');
     });
 
     it('should get the non-seed tooltip for edit if isSeedData is false', () => {
@@ -423,7 +423,7 @@ describe('FavoriteListsComponent', () => {
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('itemManager.favorites.seed.deleteItemTooltip');
+      expect(translateSpy).toHaveBeenCalledWith('itemManagerFeature.favorites.seed.deleteItemTooltip');
     });
 
     it('should get the non-seed tooltip for delete if isSeedData is false', () => {
@@ -498,7 +498,7 @@ describe('FavoriteListsComponent', () => {
 
       expect(component.modalParameters.action).toEqual('create');
       expect(component.modalParameters.type).toEqual('');
-      expect(component.modalParameters.title).toEqual('itemManager.favorites.createList');
+      expect(component.modalParameters.title).toEqual('itemManagerFeature.favorites.createList');
       expect(component.modalParameters.name.label).toEqual('name');
       expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
       expect(component.modalParameters.name.value).toEqual('');
@@ -510,7 +510,7 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('create');
       expect(component.modalParameters.sender).toEqual(component);
-      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.favorites.duplicateNameMessage');
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManagerFeature.favorites.duplicateNameMessage');
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$); //Needs to be changed when favoriteLists$ is reimplemented
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();
@@ -580,7 +580,7 @@ describe('FavoriteListsComponent', () => {
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
       component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
       component.allIndustriesList = [
-        { industry: 'Electrical', localisedIndustry: 'Électricité' }, 
+        { industry: 'Electrical', localisedIndustry: 'Électricité' },
         { industry: 'Mechanical', localisedIndustry: 'CVS' }
       ];
 
@@ -589,7 +589,7 @@ describe('FavoriteListsComponent', () => {
 
       expect(component.modalParameters.action).toEqual('edit');
       expect(component.modalParameters.type).toEqual('');
-      expect(component.modalParameters.title).toEqual('itemManager.favorites.editList');
+      expect(component.modalParameters.title).toEqual('itemManagerFeature.favorites.editList');
       expect(component.modalParameters.name.label).toEqual('name');
       expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
       expect(component.modalParameters.name.value).toEqual('Favorito');
@@ -601,7 +601,7 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('save');
       expect(component.modalParameters.sender).toEqual(component);
-      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.favorites.duplicateNameMessage');
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManagerFeature.favorites.duplicateNameMessage');
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();
@@ -617,7 +617,7 @@ describe('FavoriteListsComponent', () => {
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
       component.industryList = [{ industry: 'Mechanical', localisedIndustry: 'CVS' }];
       component.allIndustriesList = [
-        { industry: 'Electrical', localisedIndustry: 'Électricité' }, 
+        { industry: 'Electrical', localisedIndustry: 'Électricité' },
         { industry: 'Mechanical', localisedIndustry: 'CVS' }
       ];
 
@@ -626,7 +626,7 @@ describe('FavoriteListsComponent', () => {
 
       expect(component.modalParameters.action).toEqual('edit');
       expect(component.modalParameters.type).toEqual('');
-      expect(component.modalParameters.title).toEqual('itemManager.favorites.editList');
+      expect(component.modalParameters.title).toEqual('itemManagerFeature.favorites.editList');
       expect(component.modalParameters.name.label).toEqual('name');
       expect(component.modalParameters.name.placeholder).toEqual('itemManager.namePlaceholder');
       expect(component.modalParameters.name.value).toEqual('Favorito');
@@ -638,7 +638,7 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('save');
       expect(component.modalParameters.sender).toEqual(component);
-      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManager.favorites.duplicateNameMessage');
+      expect(component.modalParameters.duplicateNameErrorMessage).toEqual('itemManagerFeature.favorites.duplicateNameMessage');
       expect(component.modalParameters.list$).toEqual(component.favouriteLists$);
       expect(component.modalHeight).toBeTruthy();
       expect(languageSpy).toHaveBeenCalled();

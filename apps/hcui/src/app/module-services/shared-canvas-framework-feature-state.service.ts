@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { LinePatternType, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/shared/styles/model';
+import { ScaleType } from '@hcworkspace/shared/scales/model';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
@@ -36,7 +37,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;
-  enableFilters$: Observable<boolean>;
   enableStyles$: Observable<boolean>;
   enableLayers$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
@@ -44,7 +44,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
-  enableInsertPoint$: Observable<boolean>;
   enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   showSegmentLength$: Observable<boolean>;
@@ -75,9 +74,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
-    );
-    this.enableInsertPoint$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_InsertPoint || environmentFeatures.insertPoint)
     );
     this.enableDrawingCompare$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
@@ -112,14 +108,13 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
     );
-    this.enableFilters$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Filters || environmentFeatures.filters));
     this.enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingLegend || environmentFeatures.drawingLegend)
     );
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
-    this.enableStyles$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.filters));
+    this.enableStyles$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles));
     this.enableLayers$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(

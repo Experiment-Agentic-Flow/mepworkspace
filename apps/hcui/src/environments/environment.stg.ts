@@ -1,4 +1,5 @@
-import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -68,10 +69,8 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     areaTool: false,
-    filters: false,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: false,

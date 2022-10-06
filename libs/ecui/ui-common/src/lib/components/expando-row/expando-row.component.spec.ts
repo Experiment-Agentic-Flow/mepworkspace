@@ -30,11 +30,11 @@ describe(ExpandoRowComponent.name, () => {
 
   it('set circle Color', () => {
     component.disabled = true;
-    expect(component.circleColor).toEqual('transparent');
+    expect(component.highlightColor).toEqual('transparent');
 
     component.disabled = false;
     component.focusing = true;
-    expect(component.circleColor).toEqual('#E2E2E7');
+    expect(component.highlightColor).toEqual('#E2E2E7');
   });
 
   it('check Row Height Specified', () => {

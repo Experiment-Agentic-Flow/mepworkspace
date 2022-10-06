@@ -39,6 +39,10 @@
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Failed to recalculate edited item values"
   },
+  "region": {
+    "mechanical": "Mechanical",
+    "electrical": "Electrical"
+  },
   "countries": {
     "AF": "Afghanistan",
     "AX": "Åland Islands",

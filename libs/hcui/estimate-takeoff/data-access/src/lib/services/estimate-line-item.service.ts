@@ -39,21 +39,7 @@ export class EstimateLineItemService {
     private assemblyCalculationService: AssemblyCalculationService
   ) {}
 
-  createAssembly(assembly: EstimateLineItem, isPriceLaborSplitEnabled: boolean) {
-    const assemblyLength = assembly.assemblyLength;
-    const assemblyCount = assembly.assemblyCount;
-    assembly.children = <any>assembly.children.map(
-      (child) =>
-        <any>{
-          ...child,
-          discountMultiplier: child.discountMultiplier,
-          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
-          unitPrice: child.unitPrice,
-          priceLaborUnit: isPriceLaborSplitEnabled ? 0 : child.priceLaborUnit,
-          labor: child.labor,
-        }
-    );
-
+  createAssembly(assembly: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
       `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem`,
       assembly
@@ -126,7 +112,7 @@ export class EstimateLineItemService {
     formData.append('key', estimateLineItemId);
     formData.append('values', JSON.stringify({ quantity: quantityNum }));
 
-    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
+    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`, formData);
   }
 
   updateLineItemQuantities(estimateLineItemId: string, count: number, length: number) {
@@ -135,7 +121,7 @@ export class EstimateLineItemService {
     formData.append('key', estimateLineItemId);
     formData.append('values', JSON.stringify({ count: count, length: length }));
 
-    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`, formData);
+    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`, formData);
   }
 
   replaceEstimateLineItem(requestData) {
@@ -151,18 +137,18 @@ export class EstimateLineItemService {
       substituteItem: requestData.selectedLineItem,
     };
 
-    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/replace`, request);
+    return this.httpClient.put(`${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records/replace`, request);
   }
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
     if (sizeString != null) {
       const encodedSize = encodeURIComponent(sizeString);
       return this.httpClient.get<number>(
-        `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${encodedSize}`
+        `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}?sizeString=${encodedSize}`
       );
     }
     return this.httpClient.get<number>(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
+      `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records/items-count/${estimateId}/${lineItemId}`
     );
   }
 
@@ -172,12 +158,12 @@ export class EstimateLineItemService {
     if (!requestOptions.filterOptions.estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
 
-    let loadUrl = this.takeoffConfig.estimateLineItemURI;
+    let loadUrl: string;
 
     if (requestOptions.filterOptions.catalog === Catalog.Custom) {
-      loadUrl += '/customlineitem/records/custom-items';
+      loadUrl = `${this.takeoffConfig.estimateLineItemURI}/customlineitem/records/custom-items`
     } else {
-      loadUrl += '/estimatelineitem/records';
+      loadUrl =  `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`;
     }
 
     let errorHandlerWithMethod: (error) => void;
@@ -189,7 +175,7 @@ export class EstimateLineItemService {
       },
       loadUrl: loadUrl,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
-      updateUrl: `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      updateUrl: `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`,
       errorHandler: (error) => errorHandlerWithMethod(error),
     };
 
@@ -256,14 +242,14 @@ export class EstimateLineItemService {
     formData.append('values', JSON.stringify(estimateLineItem));
 
     return this.httpClient.post<EstimateLineItem>(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/duplicate`,
+      `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records/duplicate`,
       formData
     );
   }
 
   createMultipleEstimateLineItems(estimateLineItems: EstimateLineItem[]) {
     return this.httpClient.post<EstimateLineItem[]>(
-      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`,
       estimateLineItems
     );
   }
@@ -292,7 +278,7 @@ export class EstimateLineItemService {
       body: request,
     };
 
-    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURI}/v2/estimatelineitem/records`, httpOptions);
+    return this.httpClient.delete(`${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records`, httpOptions);
   }
 
   private isNewCustomItem(estimateLineItem: EstimateLineItem) {

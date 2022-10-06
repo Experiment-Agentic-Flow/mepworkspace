@@ -7,6 +7,8 @@
   "createNewButton": "Create New",
   "delete": "Delete",
   "edit": "Edit",
+  "code": "Code",
+  "name": "Name",
   "owner": "Owner",
   "confirm": "confirm",
   "confirmButton": "Confirm",
@@ -267,6 +269,7 @@
     "addButton": "Add",
     "addSuccess": "Cost Type successfully added.",
     "deleteSuccess": "Cost Type successfully deleted",
+    "duplicateSuccess": "Cost Type successfully duplicated",
     "reorderError": "An error occured while changing the order of cost types.",
     "costTypeNamePlaceHolder": "Enter a cost type name",
     "costCategoryPlaceHolder": "Choose",
@@ -1021,6 +1024,7 @@
       "chooseCostCenterPopup":{
         "title": "Update Estimate Item Fields",
         "chooseCostCenterDescription": "This item's cost center was not found in {{costLibrary}}. Please choose a cost center to be used for the update.",
+        "costCenterDescription": "Some or all of the estimate items selected can not be repriced as the associated cost center is no longer available.",
         "rememberCheckBoxDescription": "Remember this choice for all items in this update",
         "costCenter": "Cost Center",
         "costCenterPlaceholder": "Select Cost Center",
@@ -1063,16 +1067,16 @@
       "estimateLabel": "Estimate",
       "estimatePlaceholder": "Choose the estimate you wish to import",
       "optionsLabel": "Options:",
-      "importItemsAndAssemblies": "Import Estimate Items and Assemblies",
+      "includeItemsAndAssemblies": "Import Estimate Items and Assemblies",
       "clearQuantities": "Clear Takeoff Quantities",
-      "importEstWbs": "Import Estimate-Level Work Breakdown Structures",
-      "importTotalsPageItems": "Import Totals Page Items (Markups, etc.)",
+      "includeEstWbs": "Import Estimate-Level Work Breakdown Structures",
+      "includeTotalsPageItems": "Import Totals Page Items (Markups, etc.)",
       "nameLabel": "Name this New Estimate",
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
       "projectMovePlaceholder": "Choose the project you wish to move to",
       "noProjects":"No Projects to choose from",
-      "okButton": "Ok",
+      "okButton": "OK",
       "cancelButton": "Cancel"
     },
     "deleteEstimate": {
@@ -1083,7 +1087,15 @@
     },
     "duplicateEstimate": {
       "title": "Duplicate Estimate",
-      "para1": "Enter a new name for your duplicated estimate."
+      "optionsLabel": "Options",
+      "includeItemsAndAssemblies": "Duplicate Estimate Items and Assemblies",
+      "clearQuantities": "Clear Takeoff Quantities",
+      "includeEstWbs": "Duplicate Estimate-Level Work Breakdown Structures",
+      "includeTotalsPageItems": "Duplicate Totals Page Items (Markups, etc.)",
+      "nameLabel": "Name this new Estimate",
+      "namePlaceholder": "Give your duplicated estimate a new name",
+      "okButton": "OK",
+      "cancelButton": "Cancel"
     },
     "createEstimate": {
       "title": "Create New Estimate",
@@ -1530,11 +1542,11 @@
       "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
-      "spreadsheetFind.Find": "Find",
-      "spreadsheetFind.FindPrevious": "Find Previous",
-      "spreadsheetFind.FindNext": "Find Next",
-      "spreadsheetFind.FindMatchCase": "Match Case",
-      "spreadsheetFind.FindMatchWholeWord": "Match Whole Word"
+      "find.Find": "Find",
+      "find.FindPrevious": "Find Previous",
+      "find.FindNext": "Find Next",
+      "find.FindMatchCase": "Match Case",
+      "find.FindMatchWholeWord": "Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
@@ -1542,7 +1554,7 @@
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
     },
     "placeholders": {
-      "spreadsheetFind.FindTextInput": "Find"
+      "find.FindTextInput": "Find"
     }
   },
 
@@ -1734,6 +1746,7 @@
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
     "drawingCompare": "Drawing Compare",
+    "renameDrawing":"Rename Drawing",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
@@ -1805,10 +1818,14 @@
     }
   },
   "labeqdbs": {
-    "title": "Labor Databases",
-    "name": "Name",
-    "lastModified": "Last Modified",
-    "addButton":"Create",
-    "namePlaceHolder": "Enter a labor database name"
+    "title": "Labor Databases"
+  },
+  "canvasSidePanel": {
+    "annotationProperties": "Annotation Properties",
+    "close": "Close",
+    "takeoffCalculator": "Takeoff Calculator",
+    "fill-label": "Fill",
+    "outline-label": "Outline",
+    "line-label": "Line"
   }
 }

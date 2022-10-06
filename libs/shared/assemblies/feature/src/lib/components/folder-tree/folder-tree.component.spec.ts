@@ -81,6 +81,31 @@ describe('FolderTreeComponent', () => {
     });
   });
 
+  describe('onCellClick', () => {
+    [
+      { selected: true, ctrlOn: true, stopPropagationCalledTimes: 1 },
+      { selected: true, ctrlOn: false, stopPropagationCalledTimes: 0 },
+      { selected: false, ctrlOn: true, stopPropagationCalledTimes: 0 }
+    ].forEach((testData) => {
+      it(`when clicked row selected=${testData.selected} and CTRLKyePressed=${testData.ctrlOn}, stopImmediatePropagation calls=${testData.stopPropagationCalledTimes}`, () => {
+        initializeComponent();
+
+        const eventStub = {
+          row: { isSelected: testData.selected },
+          event: {
+            ctrlKey: testData.ctrlOn,
+            stopImmediatePropagation() { }
+          }
+        } as any;
+        const stopImmediatePropagationSpy = spyOn(eventStub.event, 'stopImmediatePropagation');
+
+        component.onCellClick(eventStub);
+
+        expect(stopImmediatePropagationSpy).toHaveBeenCalledTimes(testData.stopPropagationCalledTimes);
+      });
+    });
+  });
+
   describe('isRowSelected', () => {
     [null, undefined].forEach((value) =>
       it('should return false when tree component is ${value}', () => {
@@ -111,7 +136,7 @@ describe('FolderTreeComponent', () => {
       initializeComponent();
 
       const treeMock = {
-        isRowSelected() {
+        isRowSelected(rowId: string) {
           return false;
         },
       };

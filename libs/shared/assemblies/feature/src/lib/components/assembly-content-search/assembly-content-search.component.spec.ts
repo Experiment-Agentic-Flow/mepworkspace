@@ -28,7 +28,6 @@ describe('AssemblyContentSearchComponent', () => {
     addTopazItem() {},
   };
 
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
@@ -91,14 +90,16 @@ describe('AssemblyContentSearchComponent', () => {
         },
       };
       fixture.componentInstance.onContentSearchReady(searchOptions);
-      const expectedItem: TopazItem ={
+      const expectedItem: TopazItem = {
         id: 'assembly ID',
         itemDescription: 'description',
         size: '1/2',
         price: 0,
         labor: 0,
         priceLaborUnit: 1,
-      }
+        measureType: 'Count',
+        hasMateria3DImage: false
+      };
 
       const item = {
         id: 'assembly ID',
@@ -107,6 +108,8 @@ describe('AssemblyContentSearchComponent', () => {
         unitPrice: undefined,
         laborHours: undefined,
         priceLaborUnit: 0,
+        measureType: 'Count',
+        modelSources :['buildingData']
       };
       addItemSubject.next({ data: item });
 
@@ -128,14 +131,16 @@ describe('AssemblyContentSearchComponent', () => {
         },
       };
       fixture.componentInstance.onContentSearchReady(searchOptions);
-      const expectedItem: TopazItem ={
+      const expectedItem: TopazItem = {
         id: 'assembly ID',
         itemDescription: 'description',
         size: '1/2',
         price: 2,
         labor: 3,
         priceLaborUnit: 10,
-      }
+        measureType: 'Count',
+        hasMateria3DImage: false
+      };
 
       const item = {
         id: 'assembly ID',
@@ -144,6 +149,8 @@ describe('AssemblyContentSearchComponent', () => {
         unitPrice: 2,
         laborHours: 3,
         priceLaborUnit: 10,
+        measureType: 'Count',
+        modelSources :['buildingData']
       };
       addItemSubject.next({ data: item });
 

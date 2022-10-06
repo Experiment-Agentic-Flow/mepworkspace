@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, getDateFormatter, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { BomLineModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping-template.component';
+import { OrderNotificationCellTemplateComponent } from '../templates/order-notification-cell-template.component';
 import { SupplierPriceCellTemplateComponent } from '../templates/supplier-price-cell-template.component';
 
 @Injectable()
@@ -110,6 +112,13 @@ export class BomGridColumnDefinition {
     dataField: 'orderedQuantity',
     name: 'orderedQuantity',
     alignment: 'right',
+    calculateCellValue: (rowData: BomLineModel) => {
+      if (rowData.orders?.length > 0) {
+        return rowData.orders.map((order) => order.quantity).reduce((q1, q2) => q1 + q2);
+      }
+
+      return 0;
+    },
   });
 
   outstandingQuantity = createColumnOptions({
@@ -117,15 +126,23 @@ export class BomGridColumnDefinition {
     dataField: 'outstandingQuantity',
     name: 'outstandingQuantity',
     alignment: 'right',
+    calculateCellValue: (rowData: BomLineModel) => {
+      const outstandingQuantity = rowData.requiredQuantity - this.orderedQuantity.calculateCellValue(rowData);
+      return outstandingQuantity > 0 ? outstandingQuantity : 0;
+    },
   });
 
   order = createColumnOptions({
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.Order#'),
-    dataField: 'order',
+    dataField: 'orders',
     name: 'order',
+    customCellTemplate: {
+      templateName: 'orderNotificationCellTemplate',
+      component: OrderNotificationCellTemplateComponent,
+    },
   });
 
-  localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+  private localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
       maximumFractionDigits,

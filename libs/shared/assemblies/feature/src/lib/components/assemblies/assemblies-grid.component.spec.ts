@@ -1,3 +1,4 @@
+import { select } from '@ngrx/store';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -39,11 +40,11 @@ describe('AssembliesGridComponent', () => {
     });
 
     const routerStub: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
     const translocoServiceStub: TranslocoService = {
-      translateObject: () => { },
+      translateObject: () => {},
       translate: (item) => item,
       getActiveLang: () => '',
       config: {
@@ -76,13 +77,13 @@ describe('AssembliesGridComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         {
           provide: ConfirmationDialog,
-          useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation: () => { } }),
+          useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation: () => {} }),
         },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         {
           provide: AssembliesFacade,
           useValue: assembliesFacade,
-        }
+        },
       ],
     }).compileComponents();
   });
@@ -136,51 +137,29 @@ describe('AssembliesGridComponent', () => {
 
       expect(component.hasNoFolders).toEqual(false);
     });
-
-    [null, undefined].forEach((value) =>
-      it('should not set selectedAssemblyId when selectedAssembly is null or undefined', () => {
-        const assembliesFacade = TestBed.inject(AssembliesFacade);
-        const folders = [];
-        assembliesFacade.folders$ = of(folders);
-        assembliesFacade.selectedAssembly$ = of(value);
-        initializeComponent();
-        component.selectedAssemblyId = '5';
-
-        component.ngOnInit();
-
-        expect(component.selectedAssemblyId).toEqual('5');
-      }));
-
-    it('should set selectedAssemblyId when selectedAssembly is set', () => {
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const folders = [];
-      assembliesFacade.folders$ = of(folders);
-      assembliesFacade.selectedAssembly$ = of({ id: '2' } as any);
-      initializeComponent();
-
-      component.ngOnInit();
-
-      expect(component.selectedAssemblyId).toEqual('2');
-    });
   });
 
   describe('Grid configuration', () => {
     it('should set grid configurations', () => {
       const assembliesService = TestBed.inject(AssembliesService);
+      const assembly :Assembly =
+      {
+        id: '123',
+        path: '',
+        assemblyDescription: 'assemblyDescription',
+        createdDate: null,
+        createdBy: 'createdBy',
+        modifiedDate: null,
+        modifiedBy: 'modifiedBy',
+        assetName: 'name',
+      };
       spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
         of([
-          {
-            id: '123',
-            path: '',
-            assemblyDescription: 'assemblyDescription',
-            createdDate: null,
-            createdBy: 'createdBy',
-            modifiedDate: null,
-            modifiedBy: 'modifiedBy',
-            assetName: 'name'
-          },
+          assembly
         ])
       );
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedAssembly$ = of(assembly);
 
       initializeComponent();
 
@@ -239,11 +218,11 @@ describe('AssembliesGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getRowIndexByKey: () => { },
-            deleteRow: () => { },
-            getDataSource: () => { },
-            getSelectedRowsData: () => { },
-            getSelectedRowKeys: () => { },
+            getRowIndexByKey: () => {},
+            deleteRow: () => {},
+            getDataSource: () => {},
+            getSelectedRowsData: () => {},
+            getSelectedRowKeys: () => {},
           },
           selectedRowKeys: [],
         },
@@ -255,6 +234,59 @@ describe('AssembliesGridComponent', () => {
       component.gridOptions.onSelectionChanged({ selectedRowsData: [undefined] } as any);
 
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.deleteButtonDisabledTooltip');
+    });
+
+    it('should set selectedRowKeys when data is loaded and selectedAssembly is in the dataSource', () =>
+    {
+       const assembly = { id: '123',
+       path: '',
+       assemblyDescription: 'assemblyDescription',
+       createdDate: null,
+       createdBy: 'createdBy',
+       modifiedDate: null,
+       modifiedBy: 'modifiedBy',
+       assetName: 'name',
+      };
+
+      const assembliesService = TestBed.inject(AssembliesService);
+      spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
+        of([
+          assembly
+        ])
+      );
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedAssembly$ = of(assembly);
+
+      initializeComponent();
+
+      expect(component.gridOptions.selectedRowKeys[0]).toEqual(assembly.id);
+    });
+
+    it('should set selectedRowKeys empty when data is loaded and selectedAssembly does not exist', () =>
+    {
+       const assembly = { id: '123',
+       path: '',
+       assemblyDescription: 'assemblyDescription',
+       createdDate: null,
+       createdBy: 'createdBy',
+       modifiedDate: null,
+       modifiedBy: 'modifiedBy',
+       assetName: 'name',
+      };
+
+      const assembliesService = TestBed.inject(AssembliesService);
+      spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
+        of([
+          assembly
+        ])
+      );
+
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedAssembly$ = of(null);
+      initializeComponent();
+
+      expect(component.gridOptions.selectedRowKeys.length).toEqual(0);
+      expect(component.gridOptions.selectedRowKeys[0]).toEqual(undefined);
     });
   });
 
@@ -289,7 +321,7 @@ describe('AssembliesGridComponent', () => {
       spyOn(component, 'deleteSelectedAssembly');
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
-      expect(component.deleteSelectedAssembly).toHaveBeenCalledWith({ id: '1' });
+      expect(component.deleteSelectedAssembly).toHaveBeenCalledWith({ id: '1' } as Assembly);
     });
   });
 
@@ -304,22 +336,26 @@ describe('AssembliesGridComponent', () => {
     });
   });
 
-  it('should remove loading spinner when data is loaded', () => {
+  it('should remove loading spinner when data is loaded', () =>
+  {
+     const assembly = { id: '123',
+     path: '',
+     assemblyDescription: 'assemblyDescription',
+     createdDate: null,
+     createdBy: 'createdBy',
+     modifiedDate: null,
+     modifiedBy: 'modifiedBy',
+     assetName: 'name',
+    };
+
     const assembliesService = TestBed.inject(AssembliesService);
     spyOn(assembliesService, 'getAssembliesGridDataSource').and.returnValue(
       of([
-        {
-          id: '123',
-          path: '',
-          assemblyDescription: 'assemblyDescription',
-          createdDate: null,
-          createdBy: 'createdBy',
-          modifiedDate: null,
-          modifiedBy: 'modifiedBy',
-          assetName: 'name'
-        },
+        assembly
       ])
     );
+    const assembliesFacade = TestBed.inject(AssembliesFacade);
+    assembliesFacade.selectedAssembly$ = of(assembly);
 
     initializeComponent();
 
@@ -399,17 +435,17 @@ describe('AssembliesGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getRowIndexByKey: () => { },
-            deleteRow: () => { },
-            getDataSource: () => { },
-            getSelectedRowsData: () => { },
-            getSelectedRowKeys: () => { },
+            getRowIndexByKey: () => {},
+            deleteRow: () => {},
+            getDataSource: () => {},
+            getSelectedRowsData: () => {},
+            getSelectedRowKeys: () => {},
           },
           selectedRowKeys: [],
         },
       } as any;
 
-      const dataSource = { items: () => { } };
+      const dataSource = { items: () => {} };
       dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
       component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
 
@@ -427,17 +463,17 @@ describe('AssembliesGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getRowIndexByKey: () => { },
-            deleteRow: () => { },
-            getDataSource: () => { },
-            getSelectedRowsData: () => { },
-            getSelectedRowKeys: () => { },
+            getRowIndexByKey: () => {},
+            deleteRow: () => {},
+            getDataSource: () => {},
+            getSelectedRowsData: () => {},
+            getSelectedRowKeys: () => {},
           },
           selectedRowKeys: [],
         },
       } as any;
 
-      const dataSource = { items: () => { } };
+      const dataSource = { items: () => {} };
       dataSource.items = jasmine.createSpy().and.returnValue({ length: 3 });
       component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
 
@@ -458,17 +494,17 @@ describe('AssembliesGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getRowIndexByKey: () => { },
-            deleteRow: () => { },
-            getDataSource: () => { },
-            getSelectedRowsData: () => { },
-            getSelectedRowKeys: () => { },
+            getRowIndexByKey: () => {},
+            deleteRow: () => {},
+            getDataSource: () => {},
+            getSelectedRowsData: () => {},
+            getSelectedRowKeys: () => {},
           },
           selectedRowKeys: [],
         },
       } as any;
 
-      const dataSource = { items: () => { } };
+      const dataSource = { items: () => {} };
       dataSource.items = jasmine.createSpy().and.returnValue({ length: 1 });
       component.mepGrid.dxGrid.instance.getDataSource = jasmine.createSpy().and.callFake(() => dataSource);
 
@@ -495,11 +531,11 @@ describe('AssembliesGridComponent', () => {
         component.mepGrid = {
           dxGrid: {
             instance: {
-              getRowIndexByKey: () => { },
-              deleteRow: () => { },
-              getDataSource: () => { },
-              getSelectedRowsData: () => { },
-              getSelectedRowKeys: () => { },
+              getRowIndexByKey: () => {},
+              deleteRow: () => {},
+              getDataSource: () => {},
+              getSelectedRowsData: () => {},
+              getSelectedRowKeys: () => {},
             },
             selectedRowKeys: [],
           },
@@ -524,11 +560,11 @@ describe('AssembliesGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getRowIndexByKey: () => { },
-            deleteRow: () => { },
-            getDataSource: () => { },
-            getSelectedRowsData: () => { },
-            getSelectedRowKeys: () => { },
+            getRowIndexByKey: () => {},
+            deleteRow: () => {},
+            getDataSource: () => {},
+            getSelectedRowsData: () => {},
+            getSelectedRowKeys: () => {},
           },
           selectedRowKeys: [],
         },
@@ -555,11 +591,11 @@ describe('AssembliesGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getRowIndexByKey: () => { },
-            deleteRow: () => { },
-            getDataSource: () => { },
-            getSelectedRowsData: () => { },
-            getSelectedRowKeys: () => { },
+            getRowIndexByKey: () => {},
+            deleteRow: () => {},
+            getDataSource: () => {},
+            getSelectedRowsData: () => {},
+            getSelectedRowKeys: () => {},
           },
           selectedRowKeys: [],
         },
@@ -588,11 +624,11 @@ describe('AssembliesGridComponent', () => {
       component.mepGrid = {
         dxGrid: {
           instance: {
-            getRowIndexByKey: () => { },
-            deleteRow: () => { },
-            getDataSource: () => { },
-            getSelectedRowsData: () => { },
-            getSelectedRowKeys: () => { },
+            getRowIndexByKey: () => {},
+            deleteRow: () => {},
+            getDataSource: () => {},
+            getSelectedRowsData: () => {},
+            getSelectedRowKeys: () => {},
           },
           selectedRowKeys: [],
         },
@@ -614,6 +650,7 @@ describe('AssembliesGridComponent', () => {
       expect(deleteRowFromGridDataSourceSpy).toHaveBeenCalledTimes(1);
       expect(toastServiceSuccessSpy).toHaveBeenCalledTimes(1);
       expect(component.isSpinnerVisible).toBeFalsy();
+      expect(component.selectedRow.value).not.toBeDefined();
     });
 
     it('should enter on error subscription when deleteAssembly throws error', () => {
