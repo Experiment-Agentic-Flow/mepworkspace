@@ -157,9 +157,9 @@ export class OrdersEffects {
       switchMap(([action, orderLines]) => {
         let response: Observable<boolean>;
         if(action.order.isDigital) {
-          response = this.orderService.sendOrder(action.order, orderLines, action.emailRequest);
-        } else {
           response = this.orderService.sendDigitalOrder(action.order, orderLines);
+        } else {
+          response = this.orderService.sendOrder(action.order, orderLines, action.emailRequest);
         }
         return response.pipe(
           map((isSaved) => {
