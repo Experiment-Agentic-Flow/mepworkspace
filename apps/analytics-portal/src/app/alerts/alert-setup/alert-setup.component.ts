@@ -44,6 +44,7 @@ export class AlertSetupComponent implements OnInit {
   public companySelect: CompanyViewModel[] = [];
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
+  public emails: string[];
   public initialBuffer = 500;
   public fetchMore = 50;
   public catalogSearching = false;
@@ -100,6 +101,9 @@ export class AlertSetupComponent implements OnInit {
 
 
   ngOnInit(): void {
+    this.userEmail = this.stateService.currentUser.email;
+    this.emails = [this.userEmail];
+
     this.alertForm = new FormGroup({
       monitorSelection: new FormControl(this.alert.monitor !== undefined ? AlertMonitor[this.alert.monitor] : '', [Validators.required]),
       triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
@@ -118,11 +122,8 @@ export class AlertSetupComponent implements OnInit {
         new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))
         : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
          [Validators.required, this.dateValidator(1)]),
-      alertsEmailSharing: new FormControl(this.alert.alertsEmailSharing.map(x => x.email))
+      alertsEmailSharing: new FormControl([this.userEmail])
     });
-
-    this.userEmail = this.stateService.currentUser.email;
-    this.emailList = this.alert.alertsEmailSharing.map(x => x.email);
 
     if (this.alertForm.get('triggerSelection').value !== 'Count'){
       this.alertForm.controls['start'].disable();
@@ -435,19 +436,17 @@ export class AlertSetupComponent implements OnInit {
   }
 
   validateEmailList(event: string){
-    const emailList = this.alertForm.get('alertsEmailSharing').value.split(',');
-    let invalidEntry = false;
-    console.log('validating emails');
-    console.log(emailList);
-    if (this.alertForm.get('alertsEmailSharing').value[0]===''){
+    if (this.emails.length <= 0){
       this.validEmailList = true;
     }
+    let invalidEntry = false;
+    console.log('entering change function');
 
-    emailList.forEach(element => {
+    this.emails.forEach(element => {
       console.log(element);
 
-      console.log(element.trim().match(this.emailRegex));
-      if((element.trim().match(this.emailRegex) ? element.trim().match(this.emailRegex).length : 0) <= 0){
+      console.log(element.match(this.emailRegex));
+      if((element.match(this.emailRegex) ? element.match(this.emailRegex).length : 0) <= 0){
         console.log('does not match');
         this.validEmailList = false;
         invalidEntry = true;
@@ -457,6 +456,10 @@ export class AlertSetupComponent implements OnInit {
       console.log('entering the end');
       this.validEmailList = true;
     }
+  }
+
+  newEmail(address){
+    return address;
   }
 
   searchCommodities(term) {
