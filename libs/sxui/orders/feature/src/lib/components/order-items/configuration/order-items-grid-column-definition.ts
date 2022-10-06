@@ -43,6 +43,23 @@ export class OrderItemsGridColumnDefinitions {
     });
   }
 
+  get costCode() {
+    return createColumnOptions({
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.costCode`),
+      dataField: 'costCode',
+      name: 'costCode',
+      allowEditing: true,
+      editorOptions: { format: '#0', step: 0, showClearButton: true },
+      validationRules: [
+        createRequiredRule({
+          type: 'required',
+          message: this.translocoService.translate(`${this.translationBaseSelector}.costCodeWarning`),
+        })
+      ],
+      minWidth: 80
+    });
+  }
+
   get quantity() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.quantity`),

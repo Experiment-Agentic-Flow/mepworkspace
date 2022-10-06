@@ -163,57 +163,6 @@ describe('ContentService', () => {
       expect(service.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
     });
 
-  [
-    {
-      bendablePipesFeatureFlagValue: true,
-      expectResult: [],
-      returnValue: {
-        id: 'someId',
-        product: {
-          name: 'Flexible Bend',
-        },
-        contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
-      },
-      fitting: 'elbow',
-    },
-    {
-      bendablePipesFeatureFlagValue: false,
-      expectResult: [],
-      returnValue: {
-        id: 'someId',
-        product: {
-          name: 'Flexible Bend',
-        },
-        contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
-      },
-      fitting: 'elbow',
-    },
-    {
-      bendablePipesFeatureFlagValue: false,
-      expectResult: [],
-      returnValue: {
-        id: 'someId',
-        product: {
-          name: 'Bendable Pipe',
-        },
-        contributors: [{ provider: 'stabi', data: { templateAttributes: { subcategory: 'BENDABLE' } } }],
-      },
-      fitting: 'pipe',
-    },
-  ].forEach((args) => {
-    it('getCollectionList - Bendable Pipe', async () => {
-      (UserConfig as any).featureFlags = { ShowBendablePipes: args.bendablePipesFeatureFlagValue };
-      const productLine = 'productLine';
-
-      spyOn(service, 'getAllComponents').and.returnValue(of([args.returnValue]));
-
-      const result = await service.getCollectionList(args.fitting, 'Piping', 'shape', productLine, false).toPromise();
-
-      expect(service.getAllComponents).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(args.expectResult);
-    });
-  });
-
   it('getCollectionList - Not Flexible Bend', async () => {
     const productLine = 'productLine';
 

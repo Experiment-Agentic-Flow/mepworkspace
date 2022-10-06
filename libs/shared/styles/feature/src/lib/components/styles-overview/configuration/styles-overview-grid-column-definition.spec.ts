@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/shared/styles/model';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StylesOverviewGridColumnDefinition } from './styles-overview-grid-column-definition';
 

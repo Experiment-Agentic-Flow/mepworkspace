@@ -47,6 +47,7 @@ export class AssemblyContentSearchComponent implements OnInit {
         labor: item.data.laborHours ?? 0,
         priceLaborUnit: item.data.priceLaborUnit || 1,
         measureType: item.data.measureType,
+        hasMateria3DImage:item.data.modelSources?.find(cont => cont === "materia") !== undefined
       };
 
       this.assembliesFacade.addTopazItem(topazItem);
