@@ -232,22 +232,22 @@ export class AnnotationsEffects {
     )
   );
 
-  moveLinkedViewAnnotation$ = createEffect(() =>
+  updateLinkedViewAnnotation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationActions.moveLinkedViewAnnotation),
+      ofType(AnnotationActions.updateLinkedViewAnnotation),
       withLatestFrom(this.stateService.userId$, this.stateService.userName$),
       concatMap(([action, userId, userName]) => {
-        if (!action.payload.user) {
-          action.payload.user = {
+        if (!action.linkedView.user) {
+          action.linkedView.user = {
             id: userId,
             name: userName,
           };
         }
 
-        return this.annotationsService.moveLinkedViewAnnotation(action.payload).pipe(
+        return this.annotationsService.updateLinkedViewAnnotation(action.linkedView,action.viewport).pipe(
           map((linkedViewAnnotationGroups) => {
             this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.moveLinkedViewAnnotationSuccess(linkedViewAnnotationGroups);
+            return AnnotationActions.updateLinkedViewAnnotationSuccess(linkedViewAnnotationGroups);
           }),
           catchError((_) => {
             return of(AnnotationActions.annotationsError());
