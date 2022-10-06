@@ -110,6 +110,11 @@ export class AppComponent implements OnInit {
       this.showEstimateHeader(undefined);
     });
     //this.idleTimeout = this.credentialsService.setIdleTimeoutMinutes;
+    window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
+      if(event.key == "closeTabs" && event.newValue == "true"){
+        window.close();
+      }
+    });
   }
 
   ngOnInit() {
@@ -413,22 +418,9 @@ export class AppComponent implements OnInit {
   isModal = false;
 
   signOut() {
+    localStorage.setItem("closeTabs","true");
     this.mepAuthenticateFacade.logout();
-    // const auth = JSON.parse(localStorage.getItem('auth'));
-    // const id_token_hint = auth?.token?.idToken ?? '';
-    // localStorage.clear();
-    // this.store.dispatch(new ClearToken());
-    // this.isSignOut = true;
-    // this.router.navigate([
-    //   'externalRedirect',
-    //   {
-    //     externalUrl:
-    //      // this.credentialsService.logoutUrl +
-    //       id_token_hint// +
-    //       //this.credentialsService.logoutRedirectUrl +
-    //       //this.credentialsService.redirectUrl,
-    //   },
-    // ]);
+    localStorage.removeItem("closeTabs");
   }
 
   setLanguage(lang: string) {
