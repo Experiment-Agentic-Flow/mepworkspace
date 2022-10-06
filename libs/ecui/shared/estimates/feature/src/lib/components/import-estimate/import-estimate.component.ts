@@ -6,7 +6,7 @@ import { EstimateValidator } from '../create/create-estimate.component';
 import { BsComboBoxComponent } from 'libs/ecui/ui-common/src/lib/components/bs-combobox/bs-combobox.component';
 import { DropdownItem } from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
-import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from "@ngneat/transloco";
 
 export class ImportEstimateData {
@@ -19,14 +19,20 @@ export class ImportEstimateData {
   clearQuantities = false;
   includeWbses = true;
   isImport = true;
-  static readonly panelHeightImportWithSource = 515;
-  static readonly panelHeightImportWithoutSource = 284;
-  static readonly panelHeightNoImport = 197;
+
+  includeItemsFieldName = FieldPath.nameof<ImportEstimateData>("includeItems");
+  clearQuantitiesFieldName = FieldPath.nameof<ImportEstimateData>("clearQuantities");
+  includeWbsesFieldName = FieldPath.nameof<ImportEstimateData>("includeWbses");
+  includeTotalsPageItemsFieldName = FieldPath.nameof<ImportEstimateData>("includeTotalsPageItems");  
+  
+  static readonly panelHeightBase = 197;
+  static readonly panelHeightImportWithoutSource = ImportEstimateData.panelHeightBase + 87; // add room for import
+  static readonly panelHeightImportWithSource = ImportEstimateData.panelHeightImportWithoutSource + 228; // add room for source and 'include' checkboxes
 
   // h0=197px, h1=284px, h2=515px
   get panelHeight() {
     if (!this.isImport)
-      return ImportEstimateData.panelHeightNoImport;
+      return ImportEstimateData.panelHeightBase;
     
     return this.sourceEstimate ? ImportEstimateData.panelHeightImportWithSource : ImportEstimateData.panelHeightImportWithoutSource;
   }
@@ -74,58 +80,26 @@ export class ImportEstimateComponent {
     }
   };
 
-  name: TextInputLogic = new TextInputLogic();
-
-  static getFreeName(est: MEPEstimateDto, estimates: MEPEstimateDto[]): string {
-    let temp: string;
-    for (let i = 1; ; i++) {
-      temp = `${est.name}_${i}`;
-      if (!estimates.any(est => est.name === temp)) {
-        break;
-      }
-    }
-    //Due to MEPTW-2813 when duplicate name is above maxlength then removed last 2 char of alphavalue
-    //TODO: can make this as generic...
-    if (temp.length > MEPEstimateDto.constraints.name.maxLength) {
-      const index = temp.indexOf('_');
-      const output = temp.substring(index + 1);
-
-      const str =  temp.replace(/[^a-zA-Z]+/g, '');
-      const newValue = str.substring(0, str.length-2);
-      const name = newValue.concat("_" + output);
-      let replace: string;
-
-      if (estimates.any(est => est.name === name)) {
-        for (let i = 1; ; i++) {
-          let newIndex: number = i;
-          replace = name.replace(/.$/, newIndex.toString());
-          if (!estimates.any(est => est.name === replace)) {
-            break;
-          }
-        }
-        return replace;
-      }
-      else
-        return name;
-    }
-    else
-     return temp;
-  }
+  nameLogic: TextInputLogic = new TextInputLogic();
 
   get toolTipName() {
-    return this.name.hasValue ? this.name.value : '';
+    return this.nameLogic.hasValue ? this.nameLogic.value : '';
   }
 
   get okDisabled() {
-    return this.data.isImport? (!this.data.sourceProjectId || !this.data.sourceEstimate || this.name.hasError) : !this.data.sourceProjectId;
+    return this.data.isImport? (!this.data.sourceProjectId || !this.data.sourceEstimate || this.nameLogic.hasError) : !this.data.sourceProjectId;
   }
 
   constructor(private readonly translation: TranslocoService) {
     this.copyOfTemplate = this.translation.translate("copyOf");
     this.copyCountOfTemplate = this.translation.translate("copyCountOf");
     
-    this.name.validatorKey = () => this.validateNameKey();
-    this.name.validatorBlur = () => this.validateNameBlur();
+    this.nameLogic.validatorKey = () => this.validateNameKey();
+    this.nameLogic.validatorBlur = () => this.validateNameBlur();
+  }
+
+  nameEditingComplete() {
+    this.data.name = this.nameLogic.value;
   }
 
   init(data: ImportEstimateData, projects: ProjectDto[], estimates: MEPEstimateDto[]) {
@@ -161,33 +135,20 @@ export class ImportEstimateComponent {
     this.data.sourceEstimate = this.estimates.mustFind(es => es.id === id);
     const newName = FieldUtils.getCopyOfName(this.data.sourceEstimate.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
 
-    this.data.name = this.name.value = newName;//ImportEstimateComponent.getFreeName(this.data.sourceEstimate, this.estimates);
+    this.data.name = this.nameLogic.value = newName;//ImportEstimateComponent.getFreeName(this.data.sourceEstimate, this.estimates);
   }
 
-  checkBoxClicked(key: string) {
-    switch (key) {
-      case 'item':
-        this.data.includeItems = !this.data.includeItems;
-        //if (!this.data.includeItems) 
-        //  this.data.clearQuantities = false;
-        break;
-      case 'quant':
-        this.data.clearQuantities = !this.data.clearQuantities;
-        break;
-      case 'wbs':
-        this.data.includeWbses = !this.data.includeWbses;
-        break;
-      case 'totalspageitem':
-        this.data.includeTotalsPageItems = !this.data.includeTotalsPageItems;
-        break;
-      }
+  checkBoxClicked(fieldName: string) {
+    this.data[fieldName] = ! this.data[fieldName];
+    if (fieldName == this.data.includeItemsFieldName && ! this.data.includeItems) 
+        this.data.clearQuantities = false;
   }
 
   private validateNameKey(): boolean {
-    return EstimateValidator.validateNameKey(this.name, this.consts.name.maxLength);
+    return EstimateValidator.validateNameKey(this.nameLogic, this.consts.name.maxLength);
   }
 
   private validateNameBlur(): boolean {
-    return this.validateNameKey()? EstimateValidator.validateNameBlur(this.name, this.estimates) : false;
+    return this.validateNameKey()? EstimateValidator.validateNameBlur(this.nameLogic, this.estimates) : false;
   }
 }
