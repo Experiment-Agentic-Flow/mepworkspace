@@ -342,7 +342,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           WbsTypeVM.connectWbsTypes(systemWbsTypes);
           const systemWbses = wbsitems.map((wbsDto) => WbsVM.fromDto(wbsDto, systemWbsTypes));
           WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
-          const costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
+          let costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
           CostTypeVM.cleanupCostTypes(costTypes);
           const keyQuantityTypes = keyQuantityTypeDtos.filter(dto => ! dto.isDeleted).map((dto) => KeyQuantityType.fromDto(dto));
           
@@ -365,6 +365,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             if (this.library.wbsTypes.firstOrDefault(lwt => lwt.wbsHierarchyId == syswt.wbsHierarchyId))
             wbsTypesForImport.push(syswt);
           });
+
+          // remove deleted costTypes for fieldname list
+          costTypes = costTypes.filter(ct => ! ct.isDeleted);
 
           const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypesForImport);          
           const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");

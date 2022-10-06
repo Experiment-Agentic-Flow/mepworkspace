@@ -10,7 +10,7 @@ import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { map, catchError, concatMap, withLatestFrom, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 
 @Injectable()
 export class ItemManagerEffects {

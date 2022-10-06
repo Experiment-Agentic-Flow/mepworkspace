@@ -3,7 +3,7 @@ import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
-import { Style } from '@hcworkspace/data-models/estimate-models';
+import { Style } from '@hcworkspace/shared/styles/model';
 import CustomStore from 'devextreme/data/custom_store';
 
 @Injectable({

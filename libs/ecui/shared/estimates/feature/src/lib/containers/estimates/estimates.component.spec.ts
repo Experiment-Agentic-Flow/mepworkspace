@@ -427,15 +427,15 @@ describe('EstimatesComponent', () => {
     expect(component.duplicatingEstimate).toBeDefined();
     expect(component.duplicatingEstimate.sourceEstimate.id).toBe(component.estimates[0].id);
 
-    expect(component.confirmWhat).toBe(MoreKeys.Duplicate);
-    helper.mustHaveIds(['dialog-bs-confirm']);
+    //expect(component.confirmWhat).toBe(MoreKeys.Duplicate);
+    //helper.mustHaveIds(['dialog-bs-confirm']);
 
     // Click Cancel
-    component.confirmModal.onCancel();
-    fixture.detectChanges();
-
+    //component.confirmModal.onCancel();
+    //fixture.detectChanges();
+    component.closeDuplicateModal(false);
     expect(component.duplicatingEstimate).toBeUndefined();
-    expect(component.confirmWhat).toBeUndefined();
+    //expect(component.confirmWhat).toBeUndefined();
   });
 
   it('can duplicate - Validation', () => {
@@ -446,16 +446,16 @@ describe('EstimatesComponent', () => {
     fixture.detectChanges();
 
     // Validation
-    component.confirmModal.value = 'a'.repeat(MEPEstimateDto.constraints.name.maxLength + 1);
-    expect(component.confirmModal.errorCode).toBe(TextInputErrorCodes.FieldMustBeFewerChars);
+    // component.confirmModal.value = 'a'.repeat(MEPEstimateDto.constraints.name.maxLength + 1);
+    // expect(component.confirmModal.errorCode).toBe(TextInputErrorCodes.FieldMustBeFewerChars);
 
-    component.confirmModal.value = 'Test Estimate';
-    component.confirmModal.onFocusOut();
-    expect(component.confirmModal.errorCode).toBe('estimateAlreadyExists');
+    // component.confirmModal.value = 'Test Estimate';
+    // component.confirmModal.onFocusOut();
+    // expect(component.confirmModal.errorCode).toBe('estimateAlreadyExists');
 
-    component.confirmModal.value = 'Test Estimate1';
-    component.confirmModal.onFocusOut();
-    expect(component.confirmModal.hasError).toBeFalsy();
+    // component.confirmModal.value = 'Test Estimate1';
+    // component.confirmModal.onFocusOut();
+    // expect(component.confirmModal.hasError).toBeFalsy();
   });
 
   it('can duplicate - OK w/o EI and WT', () => {
@@ -466,8 +466,10 @@ describe('EstimatesComponent', () => {
     fixture.detectChanges();
 
     // Click OK
-    component.confirmOk({});
-    expect(component.duplicatingEstimate.name).toBe(component.confirmModal.value);
+    //component.confirmOk({});
+    component.closeDuplicateModal(true);
+
+    //expect(component.duplicatingEstimate.name).toBe(component.confirmModal.value);
 
     // Setup for duplication
     const dup = new MEPEstimateDto();
@@ -475,7 +477,6 @@ describe('EstimatesComponent', () => {
     dup.name = component.duplicatingEstimate.name;
     component.estimates.push(dup);
 
-    component.duplicatingEstimate.isImport = true;
     component.duplicateEstimateData(dup.id);
   });
 
@@ -488,8 +489,9 @@ describe('EstimatesComponent', () => {
     expect(component.duplicatingEstimate).toBeDefined();
 
     // Click OK
-    component.confirmOk({});
-    expect(component.duplicatingEstimate.name).toBe(component.confirmModal.value);
+    //component.confirmOk({});
+    component.closeDuplicateModal(true);
+    //expect(component.duplicatingEstimate.name).toBe(component.confirmModal.value);
 
     // Setup for duplication
     const dup = new MEPEstimateDto();
@@ -566,14 +568,15 @@ describe('EstimatesComponent', () => {
     expect(component.duplicatingEstimate).toBeDefined();
 
     // Change name
-    component.confirmModal.value = component.estimates[0].name + '.1';
+   // component.duplicatePopup.data.name = component.estimates[0].name + '.1';
 
     // Click OK
     const facade = TestBed.inject(EstimatesFacade);
     const spy = spyOn(facade, 'createEstimate');
-    component.confirmOk({});
+    //component.confirmOk({});
+    component.closeDuplicateModal(true);
     expect(spy).toHaveBeenCalled();
-    expect(component.duplicatingEstimate.name).toBe(component.confirmModal.value);
+    //expect(component.duplicatingEstimate.name).toBe(component.duplicatePopup.data.name);
 
     // Setup for duplication
     const dup = new MEPEstimateDto();
@@ -665,7 +668,9 @@ describe('EstimatesComponent', () => {
 
     //if part for duplicate estimatedata
     component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
-    component.confirmOk({});
+    //component.confirmOk({});
+    component.closeDuplicateModal(true);
+
     dto.name = component.duplicatingEstimate.name
     component.duplicatingEstimate.sourceEstimate.projectId = '2'
     component.duplicateEstimateData('4');

@@ -25,7 +25,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { MockComponent } from 'ng-mocks';
-import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { QuantityIs } from '@hcworkspace/hcui/item-manager/model';
 import { StateService } from '../../application-services/state.service';
 import { FormBuilder } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';

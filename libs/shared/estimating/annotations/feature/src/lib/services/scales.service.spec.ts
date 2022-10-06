@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import { IsometricScalesService } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';

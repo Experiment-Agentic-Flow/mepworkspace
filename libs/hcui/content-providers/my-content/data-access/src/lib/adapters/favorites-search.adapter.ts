@@ -10,7 +10,7 @@ import { filter, map, mergeMap, toArray, withLatestFrom } from "rxjs/operators";
 import { Guid } from "guid-typescript";
 import { FavoritesSearchService } from "../services/favorites-search.service";
 import { StateService } from '../application-services/state.service';
-import { FavoriteViewModel } from "@hcworkspace/data-models/estimate-models";
+import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 
 @Injectable({ providedIn: 'root' })
 export class FavoritesSearchAdapter implements ContentSearchAdapter {

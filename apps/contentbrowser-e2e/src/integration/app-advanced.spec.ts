@@ -171,6 +171,20 @@ test.describe('Content Browser advanced tests', () => {
     }
   });
 
+  test('Test if 3DViewer and Image content exists when selecting an entity', async () => {
+    await pageObject.clickEntityListEntry(0);
+    const web3DViewer = await pageObject.getWeb3DViewer();
+
+    expect(web3DViewer).toBeDefined();
+
+    const imageButton = await pageObject.getImageButton();
+    await imageButton.click();
+    const image = await pageObject.getImage();
+    const src = await image.getAttribute('src');
+
+    expect(src.length).toBeGreaterThan(0);
+  });
+
   test.afterEach(async () => {
     await pageObject.close();
   });
