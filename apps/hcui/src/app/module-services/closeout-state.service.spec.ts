@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -35,7 +34,7 @@ describe('CloseoutStateService', () => {
       get wbsTreeList$() {
         return EMPTY;
       },
-      get selectedEstimatePhysicalDrawings() {
+      get selectedEstimatePhysicalDrawings$() {
         return EMPTY;
       },
     };
@@ -164,7 +163,7 @@ describe('CloseoutStateService', () => {
       id: 'drawingId',
       name: 'drawingName',
     };
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     spyOnProperty(estimatesFacade, 'selectedEstimatePhysicalDrawings$').and.returnValue(of([physicalDrawing]));
 
     const emits = [];

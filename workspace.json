@@ -210,7 +210,6 @@
     "shared-views-data-access": "libs/shared/views/data-access",
     "shared-views-feature": "libs/shared/views/feature",
     "shared-views-model": "libs/shared/views/model",
-    "shared-views-ui": "libs/shared/views/ui",
     "sxui": "apps/sxui",
     "sxui-e2e": "apps/sxui-e2e",
     "sxui-orders-data-access": "libs/sxui/orders/data-access",
