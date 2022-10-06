@@ -1,4 +1,4 @@
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
 
 export class HcuiEstimateViewModel extends EstimateViewModel {

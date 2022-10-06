@@ -22,12 +22,12 @@ describe('EcuiAnnotationPropertiesComponent', () => {
   let annotationsFacade: AnnotationsFacade;
 
   const { GROUP_TYPE } = AnnotationsConstants;
-  
+
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
     annotationsFacade.annotationGroupType$ = EMPTY;
-    
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -38,8 +38,8 @@ describe('EcuiAnnotationPropertiesComponent', () => {
         MockComponent(AnnotationPointTextComponent),
         MockComponent(AnnotationLayerComponent),
         MockComponent(AnnotationDetailsComponent),
+        MockComponent(AnnotationStyleInputsComponent),
         MockComponent(AnnotationAdderElevationComponent),
-        MockComponent(AnnotationStyleInputsComponent)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

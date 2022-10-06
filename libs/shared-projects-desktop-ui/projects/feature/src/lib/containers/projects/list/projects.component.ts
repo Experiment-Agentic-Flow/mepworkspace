@@ -5,8 +5,8 @@ import {
   defaultSelectToolbarItem, MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { MEPGridComponent } from 'libs/shared/user-interface/mep-grid/src/lib/components/mep-grid/mep-grid.component';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
 
