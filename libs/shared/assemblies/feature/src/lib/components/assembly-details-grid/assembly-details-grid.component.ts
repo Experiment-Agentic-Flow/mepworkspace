@@ -154,5 +154,11 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
 
   onRowUpdated = (event) => {
     event.data.quantity.oldValue = event.data.quantity.value;
-  }
+    const updateAssemblyItem = event.data as AssemblyItemView;
+    this.assembliesFacade.updateAssemblyItemIn3D(
+      updateAssemblyItem.id,
+      updateAssemblyItem.measureType,
+      updateAssemblyItem.quantity.value
+    );
+  };
 }

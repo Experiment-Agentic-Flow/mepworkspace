@@ -36,15 +36,17 @@ describe('AssemblyLibrarySearchService', () => {
         files: [
           {
             id: "1234",
-            assemblyDescription: "assembly 1",
+            assetName: "assembly 1",
             assetType: "struct",
-            path: "root/folder1"
+            path: "root/folder1",
+            downloadUrl: "http://test"
           },
           {
             id: "5678",
-            assemblyDescription: "assembly 2",
+            assetName: "assembly 2",
             assetType: "wire",
-            path: "root/folder3"
+            path: "root/folder3",
+            downloadUrl: "http://test2"
           },
         ],
         count: "53"        
@@ -57,6 +59,7 @@ describe('AssemblyLibrarySearchService', () => {
           name: "assembly 1",
           assemblyType: "struct",
           path: "root/folder1",
+          downloadUrl: "http://test",
           components:[]
         },
         {
@@ -64,6 +67,7 @@ describe('AssemblyLibrarySearchService', () => {
           name:  "assembly 2",
           assemblyType: "wire",
           path: "root/folder3",
+          downloadUrl: "http://test2",
           components:[]
         }]
       }
@@ -72,7 +76,7 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssembliesByKeywordSearch(size, searchString).subscribe((result) => results.push(result));
 
-      const expectedUrl = `${config.assetServiceURI}/files/search?searchString=${searchString}&size=${size}`;
+      const expectedUrl = `${config.assetServiceURI}/files/search?searchString=${searchString}&size=${size}&verbose=false`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(serverResponse);
 
