@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-user-settings-model',
-      outputFile: 'shared-user-settings-model.xml',
+      outputDir: '../../../../../testreports/shared-platform-user-settings-model',
+      outputFile: 'shared-platform-user-settings-model.xml',
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/shared-user-settings-model/coverage'),
+      dir: join(__dirname, '../../../../../testreports/shared-platform-user-settings-model/coverage'),
       check: {
         emitWarning: false,
         global: {

@@ -17,7 +17,7 @@
         "tsConfig": "libs/shared/platform/user-settings/model/tsconfig.spec.json",
         "karmaConfig": "libs/shared/platform/user-settings/model/karma.conf.js"
       },
-      "outputs": ["testreports/shared-user-settings-model"]
+      "outputs": ["testreports/shared-platform-user-settings-model"]
     }
   },
   "tags": ["scope:shared", "type:model"]
