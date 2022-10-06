@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { DRAFT, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';

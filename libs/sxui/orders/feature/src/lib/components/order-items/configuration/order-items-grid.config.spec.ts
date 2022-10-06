@@ -18,6 +18,9 @@ describe('OrderItemsGridConfig', () => {
       size: {
         dataField: 'size',
       },
+      costCode: {
+        dataField: 'costCode'
+      },
       quantity: {
         dataField: 'quantity',
       },
@@ -32,7 +35,7 @@ describe('OrderItemsGridConfig', () => {
   });
 
   it('should provide right columns to the bom grid', () => {
-    const dataFields = ['id', 'description', 'size', 'totalPrice', 'quantity'];
+    const dataFields = ['id', 'description', 'size', 'totalPrice', 'costCode', 'quantity'];
     const config = TestBed.inject(OrderItemsGridConfig);
     const options = config.getGridOptions();
 

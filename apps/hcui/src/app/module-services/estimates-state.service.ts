@@ -9,9 +9,8 @@ import {
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
-  Tier,
-  WbsTreeFilter,
 } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsTreeFilter } from  '@hcworkspace/hcui/wbs/model';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';

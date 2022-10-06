@@ -1,4 +1,4 @@
-import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { Scale, UnitOfMeasure } from '@hcworkspace/shared/scales/model';
 import { Drawing, Legend, Page, TransformMatrix, UploadRequest, UploadRequestResponse } from '@hcworkspace/shared/drawings/model';
 import { Action } from '@ngrx/store';
 

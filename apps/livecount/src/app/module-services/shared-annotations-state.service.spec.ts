@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { LinePatternType, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/shared/styles/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
