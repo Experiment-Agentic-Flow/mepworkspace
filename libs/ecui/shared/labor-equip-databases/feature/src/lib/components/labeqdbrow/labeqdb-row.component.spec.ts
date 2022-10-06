@@ -24,7 +24,6 @@ describe('LabEqDbRowComponent', () => {
   let component: LabEqDbRowComponent;
   let fixture: ComponentFixture<LabEqDbRowComponent>;
   let LabEqDbService: LabEqDbService;
-  let allLabEqDbDtos: LabEqDbDto[] = [];
 
   beforeEach(async(() => {
     const LabEqDbFacadeStub = <any>{
@@ -60,7 +59,7 @@ describe('LabEqDbRowComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [LabEqDbRowComponent, LabEqDbTableComponent, FormatDatePipe],
+      declarations: [LabEqDbRowComponent, LabEqDbTableComponent, TextInputComponent, FormatDatePipe],
       imports: [
         RouterTestingModule,
         MatIconModule,
