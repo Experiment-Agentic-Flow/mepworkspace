@@ -1,10 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective } from 'ng-mocks';
-import { WbsExtendedEditCellTemplateComponent } from './wbs-extended-edit-cell-template.component';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
+import { WbsExtendedEditCellTemplateComponent } from './wbs-extended-edit-cell-template.component';
 
 describe('WbsExtendedEditCellTemplateComponentComponent', () => {
   let component: WbsExtendedEditCellTemplateComponent;
