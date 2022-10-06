@@ -294,7 +294,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           map((order) => !(order?.isDigital && order?.status === OrderStatusEnum.Submitted))
         ),
         itemClicked: () => {
-          this.refreshStatus();
+          this.ordersFacade.refreshStatus();
         },
       },
     ] as MEPToolbarItem[];
@@ -364,10 +364,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isBusy = false;
       this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
     });
-  }
-
-  private refreshStatus() {
-    this.ordersFacade.refreshStatus();
   }
 
   private sendOrder() {
