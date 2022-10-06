@@ -1,10 +1,10 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Observable, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/annotations/feature';
+import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -16,9 +16,9 @@ import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
   styleUrls: ['./ecui-graphical-takeoff.component.scss'],
 })
 export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
   readonly unsubscribe = new Subject();
   isSpinnerVisible: boolean;
-  @ViewChild('canvasBase') canvasBase: DrawingsCanvasBaseComponent;
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   isAnnotationPropertiesOpen$: Observable<boolean>;
 
@@ -44,7 +44,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy, AfterVi
   }
 
   ngAfterViewInit(): void {
-    this.isAnnotationPropertiesOpen$ = this.canvasBase?.isAnnotationPropertiesOpen$
+    this.isAnnotationPropertiesOpen$ = this.canvasBase?.isAnnotationPropertiesOpen$;
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {

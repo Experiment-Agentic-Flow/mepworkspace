@@ -1,5 +1,5 @@
 import { Injectable, NgZone } from '@angular/core';
-import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/annotations/data-access';
+import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,

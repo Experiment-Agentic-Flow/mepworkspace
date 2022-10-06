@@ -5,7 +5,7 @@ import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { combineLatest, Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { map, takeWhile } from 'rxjs/operators';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';

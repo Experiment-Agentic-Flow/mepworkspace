@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Catalog, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { FavoriteItemViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ItemManagerFacade } from '../+state/item-manager.facade';
 import { StateService } from '../application-services/state.service';
 

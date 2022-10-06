@@ -8,10 +8,10 @@ import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { environment } from '../../environments/environment';
-import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/shared/styles/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { MockService } from 'ng-mocks';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {

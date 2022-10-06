@@ -170,7 +170,6 @@ import { selectionInfo, SourceInfo } from 'libs/ecui/ui-common/src/lib/component
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from "./services/estimateitem-commandnames";
-import { Key } from 'ts-key-enum';
 
 import { Guid } from 'guid-typescript';
 import { DefaultTwineViews } from "../../views/DefaultTwineViews";
@@ -453,7 +452,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     );
 
-    this.findState = new FindState(this.viewState);
+    this.findState = new FindState();
+    this.viewState.loadFindState(this.findState);
 
     this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
       this.userAppData.loadFromDto(userAppDataDto);
@@ -2065,12 +2065,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onKeyUpGridOptions(event: KeyboardEvent) {
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         this.gridOptions = this.gridOptionsPopup.gridOptions;
         this.spreadsheet.setGridOptions(this.gridOptions);
         this.gridOptionsModal.hide();
         break;
-      case Key.Escape:
+      case KeyboardEventKey.Escape:
         this.gridOptionsModal.hide();
         break;
     }
@@ -3259,5 +3259,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     takeoffToolsList.push(item);
 
     return takeoffToolsList;
+  }
+
+  selectPopupApplyClicked(event: selectionInfo) {
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == 'selectModal');
+    if (modalAdapter) {
+      modalAdapter.confirmClicked(event);
+    }
   }
 }

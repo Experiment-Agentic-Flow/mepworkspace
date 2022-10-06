@@ -5,6 +5,7 @@ export class PanelToolbarItem {
     name: string;
     caption: string;
     icon: string;
+    isSvgIcon: boolean = false;
     disabled = false;
     selected = false;
     visible = true;

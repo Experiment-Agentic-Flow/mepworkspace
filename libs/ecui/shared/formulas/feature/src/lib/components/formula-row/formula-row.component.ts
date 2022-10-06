@@ -5,7 +5,7 @@ import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 //import { FormulaService } from '../../services/formula.service';
 import { Router } from '@angular/router';
-import { DropdownItem, MoreKeys, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { DropdownItem, MoreKeys, KeyboardEventKey, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 
 @Component({
@@ -25,6 +25,7 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
     private translation: TranslocoService,
     //private formulaService: FormulaService,
     private formulaRepository: FormulaRepository,
+    private readonly _snackbarService: SnackbarService,
     private readonly router: Router)
   { }
 
@@ -61,6 +62,12 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
   deleteFormula(formula: Formula) {
     this.formulaRepository.delete(formula.id).subscribe(
       () => {
+        const localizationMessage = this.translation.translate('formulas.deleteSuccess');
+        this.showSnackbar(
+          localizationMessage,
+          SnackbarEntryMessageType.Success,
+          SnackbarEntryActionType.None,
+        );
         this.allFormulas.remove(formula);
       }
       // Commented out for coverage
@@ -91,6 +98,14 @@ export class FormulaRowComponent implements OnInit, OnDestroy {
         this.router.navigate(["formulas/formulastable", formula.id]);
       }
     }
+  }
+
+  showSnackbar(
+    message: string,
+    messageType: SnackbarEntryMessageType,
+    actionType: SnackbarEntryActionType
+  ) {
+      this._snackbarService.show('formula', messageType, message, actionType);
   }
 
   onClickRow() {
