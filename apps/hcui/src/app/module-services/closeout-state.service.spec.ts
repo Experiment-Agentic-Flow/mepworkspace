@@ -1,11 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -31,6 +33,9 @@ describe('CloseoutStateService', () => {
         return EMPTY;
       },
       get wbsTreeList$() {
+        return EMPTY;
+      },
+      get selectedEstimatePhysicalDrawings() {
         return EMPTY;
       },
     };
@@ -152,5 +157,20 @@ describe('CloseoutStateService', () => {
     subject.allDrawings$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual([drawing]);
+  });
+
+  it('should set selectedEstimatePhysicalDrawings$ to value of selectedEstimatePhysicalDrawings$ from the estimatesFacade', () => {
+    const physicalDrawing: PhysicalDrawing = {
+      id: 'drawingId',
+      name: 'drawingName',
+    };
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'selectedEstimatePhysicalDrawings$').and.returnValue(of([physicalDrawing]));
+
+    const emits = [];
+    const subject = TestBed.inject(CloseoutStateApiService);
+    subject.selectedEstimatePhysicalDrawings$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual([physicalDrawing]);
   });
 });
