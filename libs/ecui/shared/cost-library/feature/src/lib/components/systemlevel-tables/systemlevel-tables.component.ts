@@ -304,7 +304,6 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
   }
 
   clickLaborDatabases() {
-     //alert("Labor Rates and Crews feature is coming soon.");
      this.router.navigate(['labor/databases']);
   }
 
