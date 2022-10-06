@@ -139,7 +139,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.deleteLineItem),
       concatMap((action) =>
-        this.estimateItemService.deleteEstimateLineItems([action.itemId], action.itemId).pipe(
+        this.estimateItemService.deleteEstimateLineItems([action.itemId]).pipe(
           map((item) => {
             return EstimateTakeoffActions.deleteLineItemSuccess();
           }),
@@ -155,9 +155,8 @@ export class EstimateTakeoffEffects {
   deleteLineItemsByAnnotations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.deleteLineItemsByAnnotations),
-      withLatestFrom(this.stateService.selectedEstimateId$),
-      concatMap(([action, estimateId]) =>
-        this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
+      concatMap((action) =>
+        this.estimateItemService.deleteEstimateLineItems(action.itemIds).pipe(
           map(() => {
             return EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
               annotationDetails: action.annotationDetails,
@@ -175,9 +174,8 @@ export class EstimateTakeoffEffects {
   deleteLineItemsByAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup),
-      withLatestFrom(this.stateService.selectedEstimateId$),
-      concatMap(([action, estimateId]) =>
-        this.estimateItemService.deleteEstimateLineItems(action.itemIds, estimateId).pipe(
+      concatMap((action) =>
+        this.estimateItemService.deleteEstimateLineItems(action.itemIds).pipe(
           map(() => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoff.deleteItem.successDeleteGeneric')

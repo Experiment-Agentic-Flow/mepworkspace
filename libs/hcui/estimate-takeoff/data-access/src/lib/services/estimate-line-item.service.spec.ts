@@ -593,7 +593,7 @@ describe('EstimateLineItemService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
-    subject.deleteEstimateLineItems(['id1', 'id2'], 'id3').subscribe();
+    subject.deleteEstimateLineItems(['id1', 'id2']).subscribe();
 
     const request = httpTestingController.expectOne('http://estimatelineitem.service/v2/estimatelineitem/records');
     expect(request.request.method).toEqual('DELETE');
