@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import {
   CreateOrdersRequest,
@@ -55,6 +55,10 @@ export class OrderService {
       emailRequest
     } as SendOrderRequest;
     return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/order/sendorder`, sendOrderRequest);
+  }
+
+  sendDigitalOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]) {
+    return of(true);
   }
 
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {

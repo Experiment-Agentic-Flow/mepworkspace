@@ -75,8 +75,8 @@ export class ScalesService {
       map((scaleLists: { scales: []; metricOrIsoScale: [] }) => {
         let result = 0;
         const sortedScales = scaleLists.scales.sort((a, b) => {
-          let stringProperty1A: string = a[this.sortByPropertyName1];
-          let stringproperty1B: string = b[this.sortByPropertyName1];
+          const stringProperty1A: string = a[this.sortByPropertyName1];
+          const stringproperty1B: string = b[this.sortByPropertyName1];
           result = stringProperty1A.localeCompare(stringproperty1B);
           if (result === 0 && this.sortByPropertyName2) {
             const numberProperty1A: number = a[this.sortByPropertyName2];
@@ -89,8 +89,6 @@ export class ScalesService {
           return result;
         });
 
-        // console.log([...sortedScales, ...scaleLists.metricOrIsoScale]); //!MW!
-        // return [/*...sortedScales,*/ ...scaleLists.metricOrIsoScale]; //!MW!
         return [...sortedScales, ...scaleLists.metricOrIsoScale];
       })
     );

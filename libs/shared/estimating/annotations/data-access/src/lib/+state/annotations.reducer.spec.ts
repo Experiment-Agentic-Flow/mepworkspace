@@ -2146,4 +2146,10 @@ describe('Annotations Reducer', () => {
     const result: AnnotationsState = annotationsReducer(initialState, action);
     expect(result.showAnnotationDetailsPanel).toBe(true);
   });
+
+  it('toggleEstimationFilters should set isEstimationFilteringToggled to false', () => {
+    const action = annotationsActions.toggleEstimatingFilters(false);
+    const result: AnnotationsState = annotationsReducer(initialState, action);
+    expect(result.isEstimatingFilteringEnabled).toBe(false);
+  });
 });
