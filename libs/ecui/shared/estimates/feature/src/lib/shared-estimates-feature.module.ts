@@ -24,6 +24,7 @@ import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 //import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
 import { ImportEstimateComponent } from './components/import-estimate/import-estimate.component';
+import { DuplicateEstimateComponent } from './components/duplicate-estimate/duplicate-estimate.component';
 import { UtilsCommonModule, UserAppDataResolverService, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from 'libs/ecui/ui-common/src/lib/ui-common.module';
 import { SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
@@ -122,6 +123,7 @@ export class TwineTranslocoMissingHandler implements TranslocoMissingHandler {
     EstimateInfoComponent,
     EstimateWbsComponent,
     ImportEstimateComponent,
+    DuplicateEstimateComponent,
     ChooseBoxComponent,
     ManageTotalsPageItemComponent,
     EditSubtotalComponent,
