@@ -296,9 +296,10 @@ describe('ManageEstimateComponent', () => {
         ];
       });
 
-      window.localStorage.getItem = jasmine
-        .createSpy('getItem')
-        .and.returnValue(JSON.stringify({ type: 'Another', name: 'en.mepEstimates.industry.another' }));
+      const _localStorage = Object.getPrototypeOf(localStorage);
+      (_localStorage.getItem as jasmine.Spy).and.returnValue(
+        JSON.stringify({ type: 'Another', name: 'en.mepEstimates.industry.another' })
+      );
 
       fixture.detectChanges();
       expect(component.currentIndustry).toEqual({
