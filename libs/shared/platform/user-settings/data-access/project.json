@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/platform/user-settings/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/platform/user-settings/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-estimating-user-settings-data-access"]
+      "outputs": ["testreports/shared-platform-user-settings-data-access"]
     }
   },
   "generators": {
