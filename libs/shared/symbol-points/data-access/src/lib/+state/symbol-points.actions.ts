@@ -1,5 +1,5 @@
 import { Action, createAction, props } from '@ngrx/store';
-import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
+import { SymbolPoint } from '@hcworkspace/shared/symbol-points/model';
 
 export enum SymbolPointsActionTypes {
   loadSymbolPoints = '[Symbol Points] Load Symbol Points',

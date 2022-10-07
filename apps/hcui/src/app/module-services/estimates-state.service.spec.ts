@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { DiscriminatorIndustry, LocalesRecord, Tier, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
@@ -12,6 +12,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
+import { Tier, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {

@@ -1,43 +1,34 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
-import { EstimateTakeoffComponent } from './estimate-takeoff.component';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import {
-  HcuiEstimateTakeoffUiModule,
   TakeoffToolbarComponent,
-  ToolbarOptions,
+  ToolbarOptions
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { Router } from '@angular/router';
+import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { By } from '@angular/platform-browser';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
+import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      const stateService = MockService(StateService);
+  beforeEach(waitForAsync(() => {
+    const stateService = MockService(StateService);
 
-      TestBed.configureTestingModule({
-        imports: [
-          UiCommonTestDoublesModule,
-          RouterTestingModule,
-          MockModule(HcuiEstimateTakeoffUiModule),
-          HttpClientTestingModule,
-          TranslocoModule,
-        ],
-        declarations: [EstimateTakeoffComponent],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: StateService, useFactory: () => stateService },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [UiCommonTestDoublesModule, RouterTestingModule, HttpClientTestingModule, TranslocoModule],
+      declarations: [EstimateTakeoffComponent, MockComponent(TakeoffToolbarComponent)],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateService },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateTakeoffComponent);

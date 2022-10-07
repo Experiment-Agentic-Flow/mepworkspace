@@ -1,4 +1,4 @@
-﻿import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+﻿import { UnitOfMeasure } from '@hcworkspace/shared/scales/model';
 
 export const defaultKnownLength = {
   value: 0,
