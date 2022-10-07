@@ -43,7 +43,7 @@
             {{ t('erpJobCode') }}
           </label>
 
-          <input class="theme-input" name="erpJobCode" formControlName="erpJobCode" [readonly]="isDigitalAndSubmitted()"/>
+          <input class="theme-input" name="erpJobCode" formControlName="erpJobCode" [attr.disabled]="isOrderReadonly"/>
         </div>
 
         <div fxFlex="19">
@@ -54,7 +54,7 @@
               {{ t('glCode') }}
             </label>
 
-          <input class="theme-input" name="glCode" formControlName="glCode" [readonly]="isDigitalAndSubmitted()"/>
+          <input class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="isOrderReadonly"/>
         </div>
       </div>
 
@@ -82,7 +82,7 @@
               {{ t('vendorCode') }}
           </label>
 
-          <input class="theme-input" name="vendorCode" formControlName="vendorCode" [readonly]="isDigitalAndSubmitted()"/>
+          <input class="theme-input" name="vendorCode" formControlName="vendorCode" [attr.disabled]="isOrderReadonly"/>
         </div>
       </div>
 
@@ -144,7 +144,7 @@
           applyValueMode="useButtons"
           cancelButtonText="{{ t('cancel') }}"
           [showClearButton]="true"
-          [readOnly]="isDigitalAndSubmitted()"
+          [disabled]="isOrderReadonly"
         >
         </dx-date-box>
 
@@ -162,7 +162,7 @@
         >
           {{ t('shippingAddress') }}
         </label>
-        <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" [readOnly]="isDigitalAndSubmitted()" />
+        <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" [attr.disabled]="isOrderReadonly" />
         <label
           *ngIf="orderForm.get('shippingAddress').errors?.required && isSubmitted"
           class="t-input-error-message"
@@ -174,7 +174,7 @@
 
       <div>
         <label class="theme-input-label">{{ t('billingAddress') }}</label>
-        <input class="theme-input" name="billingAddress" formControlName="billingAddress" />
+        <input class="theme-input" name="billingAddress" formControlName="billingAddress" [attr.disabled]="isOrderReadonly" />
       </div>
 
       <div>
@@ -191,7 +191,7 @@
           name="internalNotes"
           formControlName="internalNotes"
           maxlength="500"
-          [readonly]="isDigitalAndSubmitted()"
+          [attr.disabled]="isOrderReadonly"
         ></textarea>
       </div>
     </div>
