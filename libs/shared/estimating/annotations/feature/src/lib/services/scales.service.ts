@@ -11,9 +11,9 @@ import { IsometricScalesService } from '@hcworkspace/shared/drawings/data-access
 export class ScalesService {
   scales$: Observable<Scale[]>;
   selectedScale$: Observable<Scale>;
-  sortByPropertyName1 = 'name';
-  sortByPropertyName2: string = undefined;
-  sortOrder: 'asc' | 'desc' = 'asc';
+  private sortByPropertyName1 = 'name';
+  private sortByPropertyName2: string = undefined;
+  private sortOrder: 'asc' | 'desc' = 'asc';
 
   constructor(private stateService: StateService, private isometricScaleService: IsometricScalesService) {
     this.scales$ = combineLatest([
@@ -73,11 +73,10 @@ export class ScalesService {
         return { scales: [...newScales, ...calibratedScales], metricOrIsoScale: [...metricOrIsoScale] };
       }),
       map((scaleLists: { scales: []; metricOrIsoScale: [] }) => {
-        let result = 0;
         const sortedScales = scaleLists.scales.sort((a, b) => {
           const stringProperty1A: string = a[this.sortByPropertyName1];
           const stringproperty1B: string = b[this.sortByPropertyName1];
-          result = stringProperty1A.localeCompare(stringproperty1B);
+          let result = stringProperty1A.localeCompare(stringproperty1B);
           if (result === 0 && this.sortByPropertyName2) {
             const numberProperty1A: number = a[this.sortByPropertyName2];
             const numberProperty1B: number = b[this.sortByPropertyName2];
