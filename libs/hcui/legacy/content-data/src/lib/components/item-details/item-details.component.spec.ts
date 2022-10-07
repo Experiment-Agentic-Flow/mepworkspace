@@ -1,9 +1,10 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { ItemDetailsComponent } from './item-details.component';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevExtremeModule } from 'devextreme-angular';
-import { BusyDirective } from '@hcworkspace/shared/legacy/utils-common';
-import { ContentDataService } from '../../services/content-data.service';
+import { MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
+import { ContentDataService } from '../../services/content-data.service';
+import { ItemDetailsComponent } from './item-details.component';
 
 describe('ItemDetailsComponent', () => {
   let component: ItemDetailsComponent;
@@ -20,15 +21,13 @@ describe('ItemDetailsComponent', () => {
     },
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DevExtremeModule],
-        declarations: [ItemDetailsComponent, BusyDirective],
-        providers: [{ provide: ContentDataService, useFactory: () => contentDataServiceStub }],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DevExtremeModule],
+      declarations: [ItemDetailsComponent, MockDirective(SpinnerDirective)],
+      providers: [{ provide: ContentDataService, useFactory: () => contentDataServiceStub }],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ItemDetailsComponent);

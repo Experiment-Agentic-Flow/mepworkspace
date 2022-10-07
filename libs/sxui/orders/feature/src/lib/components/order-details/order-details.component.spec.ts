@@ -13,6 +13,7 @@ import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contact
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { By } from '@angular/platform-browser';
+import { StateService } from '../../application-services/state.service';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -27,6 +28,10 @@ describe('OrderDetailsComponent', () => {
     const ordersFacadeStub = MockService(OrdersFacade, {
       order$: EMPTY,
     });
+
+      const stateServiceStub = MockService(StateService, {
+        selectedProject$: EMPTY,
+      });
 
     TestBed.configureTestingModule({
       declarations: [OrderDetailsComponent],
@@ -44,6 +49,7 @@ describe('OrderDetailsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
 
@@ -128,6 +134,7 @@ describe('OrderDetailsComponent', () => {
         requiredByDate,
         shippingAddress: 'shipping-address-1',
         internalNotes: 'internal-notes-1',
+        billingAddress: 'billing-address-1'
       },
       jasmine.anything()
     );
@@ -176,6 +183,7 @@ describe('OrderDetailsComponent', () => {
         requiredByDate,
         shippingAddress: 'shipping-address-2',
         internalNotes: 'internal-notes-2',
+        billingAddress: 'billing-address-2'
       },
       jasmine.anything()
     );
@@ -224,6 +232,7 @@ describe('OrderDetailsComponent', () => {
         requiredByDate,
         shippingAddress: 'shipping-address-3',
         internalNotes: 'internal-notes-3',
+        billingAddress: 'billing-address-3'
       },
       jasmine.anything()
     );
@@ -295,6 +304,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: [],
       requiredByDate: null,
       shippingAddress: null,
+      billingAddress: null,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -306,6 +316,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: null,
+      billingAddress: null,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -318,6 +329,7 @@ describe('OrderDetailsComponent', () => {
       requiredByDate: new Date(),
       shippingAddress: 'test',
       glCode: null,
+      billingAddress: null,
       vendorCode: null,
       erpJobCode: null,
       valid: true,
@@ -328,6 +340,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: [],
       requiredByDate: null,
       shippingAddress: null,
+      billingAddress: 'address',
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -339,6 +352,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: null,
+      billingAddress: 'address',
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -350,6 +364,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: null,
+      billingAddress: 'address',
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -361,6 +376,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: null,
       shippingAddress: 'test',
+      billingAddress: 'address',
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -372,6 +388,7 @@ describe('OrderDetailsComponent', () => {
       contactEmails: ['a@test.com'],
       requiredByDate: new Date(),
       shippingAddress: 'test',
+      billingAddress: 'address',
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
@@ -388,6 +405,7 @@ describe('OrderDetailsComponent', () => {
       component.contactEmailsControl.setValue(data.contactEmails);
       component.requiredByDateControl.setValue(data.requiredByDate);
       component.shippingAddressControl.setValue(data.shippingAddress);
+      component.billingAddressControl.setValue(data.billingAddress);
       component.glCodeControl.setValue(data.glCode);
       component.vendorCodeControl.setValue(data.vendorCode);
       component.erpJobCode.setValue(data.erpJobCode);
@@ -438,6 +456,7 @@ describe('OrderDetailsComponent', () => {
         requiredByDate: new Date(),
         shippingAddress: 'shipping',
         internalNotes: 'notes',
+        billingAddress: 'billingAddress'
       } as OrderViewModel;
 
       // Act
@@ -452,6 +471,7 @@ describe('OrderDetailsComponent', () => {
           requiredByDate: expected.requiredByDate,
           shippingAddress: expected.shippingAddress,
           internalNotes: expected.internalNotes,
+          billingAddress: expected.billingAddress
         },
         jasmine.anything()
       );
@@ -795,37 +815,39 @@ describe('OrderDetailsComponent', () => {
         });
 
         describe('Non-Draft Order >', () => {
-          [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach((testOrderStatus) => {
-            it('should publish a validation passed if required fields are populated', () => {
-              component.order.status = testOrderStatus;
-              fixture.detectChanges();
+          [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach(
+            (testOrderStatus) => {
+              it('should publish a validation passed if required fields are populated', () => {
+                component.order.status = testOrderStatus;
+                fixture.detectChanges();
 
-              const emits = [];
-              component.validationChanged.subscribe((isValid) => emits.push(isValid));
+                const emits = [];
+                component.validationChanged.subscribe((isValid) => emits.push(isValid));
 
-              // Act
-              component.orderForm.patchValue({
-                shippingAddress: 'address',
-                contactEmails: ['email'],
-                requiredByDate: new Date(),
+                // Act
+                component.orderForm.patchValue({
+                  shippingAddress: 'address',
+                  contactEmails: ['email'],
+                  requiredByDate: new Date(),
+                });
+
+                // Assert
+                expect(emits.pop()).toEqual({ isFormValid: true });
               });
 
-              // Assert
-              expect(emits.pop()).toEqual({ isFormValid: true });
-            });
+              it('should publish a validation failure if required fields are empty', () => {
+                component.order.status = testOrderStatus;
+                fixture.detectChanges();
 
-            it('should publish a validation failure if required fields are empty', () => {
-              component.order.status = testOrderStatus;
-              fixture.detectChanges();
+                const emits = [];
+                component.validationChanged.subscribe((isValid) => emits.push(isValid));
+                component.submit();
 
-              const emits = [];
-              component.validationChanged.subscribe((isValid) => emits.push(isValid));
-              component.submit();
-
-              // Assert
-              expect(emits.pop()).toEqual({ isFormValid: false });
-            });
-          });
+                // Assert
+                expect(emits.pop()).toEqual({ isFormValid: false });
+              });
+            }
+          );
         });
       });
     });

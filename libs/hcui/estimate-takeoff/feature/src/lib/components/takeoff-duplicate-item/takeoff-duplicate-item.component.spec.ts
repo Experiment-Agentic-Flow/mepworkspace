@@ -1,27 +1,27 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
-import { PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
-import { By } from '@angular/platform-browser';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { StateService } from '../../application-services/state.service';
-import { BehaviorSubject, of, throwError } from 'rxjs';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxNumberBoxComponent } from 'devextreme-angular';
-import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
-import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
-import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
+import { By } from '@angular/platform-browser';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
+import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
+import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { Guid } from 'guid-typescript';
 import {
   SliderPanelComponent,
-  SliderPanelTestDoubleComponent,
+  SliderPanelTestDoubleComponent
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxNumberBoxComponent } from 'devextreme-angular';
+import { Guid } from 'guid-typescript';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { BehaviorSubject, of, throwError } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
 
 describe('TakeoffDuplicateItemComponent', () => {
   let component: TakeoffDuplicateItemComponent;
