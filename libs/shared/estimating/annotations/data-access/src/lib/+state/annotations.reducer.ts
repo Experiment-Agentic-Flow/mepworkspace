@@ -85,7 +85,7 @@ export interface AnnotationsState {
   isCloneAndUnlinkAnnotationsError: boolean;
   showRenameCurrentDrawingForm: boolean;
   isDetailsPanelPinned: boolean;
-  showAnnotationDetailsPanel:boolean;
+  showAnnotationDetailsPanel: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -330,17 +330,16 @@ export function annotationsReducer(
       const linkedViewgroups = action.payload;
       const updatedList = [...state.annotationGroups];
 
-      linkedViewgroups.forEach(group => {
+      linkedViewgroups.forEach((group) => {
         const groupIndex = updatedList.findIndex((x) => x.id === group.id);
-        if (groupIndex > -1){
-          updatedList.splice(groupIndex, 1,group);
+        if (groupIndex > -1) {
+          updatedList.splice(groupIndex, 1, group);
         }
       });
-     
+
       state = {
         ...state,
-        annotationGroups: [...updatedList],        
-        isAnnotationGroupUpdated: true,
+        annotationGroups: [...updatedList],
       };
       break;
     }
@@ -652,14 +651,14 @@ export function annotationsReducer(
       state = {
         ...state,
         isDetailsPanelPinned: action.isAnnotationDetailsPanelPinned,
-      }
+      };
       break;
     }
     case toggleAnnotationDetailsPanel.type: {
       state = {
         ...state,
         showAnnotationDetailsPanel: action.showAnnotationDetailsPanel,
-      }
+      };
       break;
     }
   }

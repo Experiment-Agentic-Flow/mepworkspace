@@ -244,13 +244,13 @@ export class AnnotationsEffects {
           };
         }
 
-        return this.annotationsService.updateLinkedViewAnnotation(action.linkedView,action.viewport).pipe(
+        return this.annotationsService.updateLinkedViewAnnotation(action.linkedView, action.viewport).pipe(
           map((linkedViewAnnotationGroups) => {
             this.stateService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.updateLinkedViewAnnotationSuccess(linkedViewAnnotationGroups);
           }),
           catchError((_) => {
-            return of(AnnotationActions.annotationsError());
+            return of(AnnotationActions.updateLinkedViewAnnotationError());
           })
         );
       })

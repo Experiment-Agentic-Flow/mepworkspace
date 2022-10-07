@@ -264,9 +264,10 @@ describe('CanvasCallbackHandler', () => {
 
           const groupCount = { countedLength: 20, countedCount: 30 };
           const options = { runEnded: false, isNew: testCase.isNew };
+          const viewport = { zoomValue: 1.5, absolutePanX: 259.43, absolutePanY: -1456.78 };
           const fakeEvent = {
             action: 'save',
-            data: { objects: mockCanvasObjects, options, groupCount },
+            data: { objects: mockCanvasObjects, options, groupCount,viewport: viewport },
           };
 
           const spySaveAnnotationObjects = spyOn(canvasCallbackHandler, 'saveAnnotationObjects');
@@ -280,7 +281,8 @@ describe('CanvasCallbackHandler', () => {
             options,
             undefined,
             dataHandlerOptions,
-            'testId'
+            'testId',
+            viewport
           );
         });
       });
@@ -646,6 +648,66 @@ describe('CanvasCallbackHandler', () => {
       beforeEach(() => {
         takeoffId = null;
         (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(false);
+      });
+
+      it('should call updateLinkedViewAnnotation from annotationsFacade if the annotation group type is "linkedView"', () => {
+        const mockObject = {
+          groupType: 'linkedView',
+          groupId: 'a1',
+          id: 'foo42',
+          takeoffId,
+          multiPageId: null,
+        } as Annotation;
+        const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (Annotation & { rawShape: string })[];
+
+        const annotationGroup = {
+          id: 'a1',
+          drawingId: 'c3',
+          estimateId: 'b2',
+          estimateLineItemId: null,
+          annotations: mockCanvasObjects,
+          multiPageId: null,
+          subJobId: undefined,
+          totalIsoLength: null,
+        } as AnnotationGroup;
+        const options = { runEnded: false, isNew: false };
+        const groupCount = { countedLength: 5, countedCount: 20 };
+        const viewport = { zoomValue: 1.5, absolutePanX: 259.43, absolutePanY: -1456.78 };
+        const transform = {
+          a: 1.5,
+          b: 0,
+          c: 0,
+          d: 1.5,
+          tx: 259.43,
+          ty: -1456.78,
+        };
+
+        (stateService.selectedEstimateId$ as Subject<string>).next('b2');
+        (stateService.selectedSubJob$ as Subject<SubJob>).next(null);
+        (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([]);
+
+        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
+
+        canvasCallbackHandler.saveAnnotationObjects(
+          mockCanvasObjects,
+          groupCount,
+          options,
+          [],
+          dataHandlerOptions,
+          'c3',
+          viewport
+        );
+
+        expect(annotationsFacade.updateLinkedViewAnnotation).toHaveBeenCalledWith({
+          id: 'a1',
+          drawingId: 'c3',
+          estimateId: 'b2',
+          estimateLineItemId: null,
+          annotations: mockCanvasObjects,
+          multiPageId: null,
+          subJobId: undefined,
+          totalIsoLength: null,
+        },transform);
       });
 
       it('should call saveNonTakeoffAnnotations from annotationsFacade', () => {
