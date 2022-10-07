@@ -163,12 +163,13 @@ describe('SearchResultsTool', () => {
         })
       );
 
+      const getPointer = (ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.first().args[0];
       const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
       const points = ActiveRun.run;
       expect(points.length).toEqual(2);
       expect(points[0]).toBe(spyResult.Selector.getObjectGroup[0]);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
+      expect(getPointer).toEqual(event);
       expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 5, 10);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
@@ -180,12 +181,13 @@ describe('SearchResultsTool', () => {
       searchResultTool.onMouseUp({ e: event });
 
       const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
+      const getPointer = (ActiveCanvas.canvas.getPointer as jasmine.Spy).calls.first().args[0];
 
       const points = ActiveRun.run;
       expect(points.length).toEqual(1);
       expect(points[0]).not.toBe(spyResult.Selector.getObjectGroup[0]);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
+      expect(getPointer).toEqual(event);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();

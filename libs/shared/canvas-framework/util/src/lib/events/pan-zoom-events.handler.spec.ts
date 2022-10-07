@@ -15,7 +15,7 @@ describe('PanZoomEventsHandler', () => {
     spyOnAllFunctions(processor);
 
     fabricEvent = {
-      e: { type: 'testMouseEvent' } as MouseEvent,
+      e: { type: 'testMouseEvent' } as any,
       target: { id: 'targetObjectId' } as any,
     } as fabric.IEvent;
 
@@ -60,9 +60,10 @@ describe('PanZoomEventsHandler', () => {
         .args[1];
       expect(callback).toBeDefined();
 
-      callback(fabricEvent);
+      const mouseEvent = new MouseEvent('testMouseEvent')
+      callback(mouseEvent);
 
-      expect(processor.onMouseUp).toHaveBeenCalledWith(fabricEvent.e);
+      expect(processor.onMouseUp).toHaveBeenCalled();
       expect(processor.onMouseUpAfter).not.toHaveBeenCalled();
       tick();
       expect(processor.onMouseUpAfter).toHaveBeenCalled();
