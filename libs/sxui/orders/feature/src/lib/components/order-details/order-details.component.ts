@@ -2,6 +2,7 @@ import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/cor
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil, tap } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -10,6 +11,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { OrderStatusService } from '../../services/order-status.service';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -29,6 +31,7 @@ export class OrderDetailsComponent implements OnInit {
   order = <OrderViewModel>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
   OrderStatus = OrderStatusEnum;
+  selectedProjectAddress: string;
 
   private unsubscribe$ = new Subject();
 
@@ -59,6 +62,9 @@ export class OrderDetailsComponent implements OnInit {
   get orderStatus() {
     return this.order.status;
   }
+  get billingAddressControl() {
+    return this.orderForm?.get('billingAddress');
+  }
 
   isSubmitted = false;
 
@@ -66,7 +72,8 @@ export class OrderDetailsComponent implements OnInit {
     private formBuilder: FormBuilder,
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
-    private orderStatusService: OrderStatusService
+    private orderStatusService: OrderStatusService,
+    private stateService: StateService
   ) {}
 
   submit() {
@@ -75,6 +82,10 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
+      this.selectedProjectAddress = project.address?.text;
+    });
+
     this.setupOrderForm();
 
     this.orderContacts$ = this.ordersFacade.order$.pipe(
@@ -144,6 +155,7 @@ export class OrderDetailsComponent implements OnInit {
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
       requiredByDate: [null, [this.requiredValidator.bind(this)]],
       shippingAddress: [null, [this.requiredValidator.bind(this)]],
+      billingAddress: null,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -161,6 +173,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.requiredByDate = this.requiredByDateControl.value;
         this.order.shippingAddress = this.shippingAddressControl.value;
         this.order.internalNotes = this.internalNotesControl.value;
+        this.order.billingAddress = this.billingAddressControl.value;
 
         this.detailsChanged.emit(this.order);
       });
@@ -185,6 +198,7 @@ export class OrderDetailsComponent implements OnInit {
         contactEmails: this.order.contactEmails,
         requiredByDate: this.order.requiredByDate,
         shippingAddress: this.order.shippingAddress,
+        billingAddress: this.order.billingAddress ? this.order.billingAddress : this.selectedProjectAddress,
         internalNotes: this.order.internalNotes,
       },
       { emitEvent: false }

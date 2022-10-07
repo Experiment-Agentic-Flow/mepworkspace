@@ -698,7 +698,7 @@ describe('OrdersComponent', () => {
         purchaseOrderNo: 'PO13',
       } as OrderViewModel);
       const stateService = TestBed.inject(StateService);
-      stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com' });
+      stateService.sessionToken$ = of(<SessionToken>{ email: 'test@example.com', name: 'name' });
       stateService.selectedCustomer$ = of(<Customer>{ accountName: 'accountName' });
     });
 
