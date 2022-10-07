@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
