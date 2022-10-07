@@ -13,6 +13,12 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { ResultsGridComponent } from './results-grid.component';
 import { BeginYourSearchComponent } from '../begin-your-search/begin-your-search.component';
+import { Component } from '@angular/core';
+import { ContentHostDirective } from '../../directives/content-host.directive';
+
+@Component({ selector: 'mock-cell-template' })
+class MockCellTemplateComponent {
+}
 
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
@@ -21,7 +27,7 @@ describe('ResultsGridComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        declarations: [ResultsGridComponent, BeginYourSearchComponent],
+        declarations: [ResultsGridComponent, BeginYourSearchComponent, ContentHostDirective],
         imports: [TranslocoTestingModule, FormsModule, DevextremeTestDoublesModule],
         providers: [
           { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
@@ -598,16 +604,31 @@ describe('ResultsGridComponent', () => {
 
     it('should clear selection if no selected items', () => {
       component.config = { columnDefinitions: [] };
+      component.dataGrid.instance.selectRows = jasmine.createSpy('selectRows');
+      
       component.selectedItems = ['1'];
       component.showBeginYourSearchImage = false;
       fixture.detectChanges();
-
+      
       component.dataGrid.instance.clearSelection = jasmine.createSpy('clearSelection');
 
       component.selectedItems = undefined;
       fixture.detectChanges();
 
       expect(component.dataGrid.instance.clearSelection).toHaveBeenCalled();
+    });
+  });
+
+  describe('custom templates', () => {
+    it(`should create the cell template in the DOM`, () => {
+      const fixture = TestBed.createComponent(ResultsGridComponent);
+      fixture.componentInstance.config = <any>{
+        columnDefinitions: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
+      };
+      fixture.detectChanges();
+
+      const templateElement = fixture.debugElement.query(By.directive(MockCellTemplateComponent));
+      expect(templateElement).toBeTruthy();
     });
   });
 });

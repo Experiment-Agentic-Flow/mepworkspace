@@ -54,7 +54,7 @@ test.describe('Element Selector edit tests', () => {
     })
   );
 
-   test(`Test if loading screen apear for properties and tree view `, async () => {
+  test(`Test if loading screen apear for properties and tree view `, async () => {
     const loadingScreenTreeView = await pageObject.getProductLinesLoadingScreen();
     const isVisibleLoadingTreeView = await loadingScreenTreeView.isVisible();
 
@@ -64,10 +64,10 @@ test.describe('Element Selector edit tests', () => {
     const loadingScreenSelectablePropsDiam = await pageObject.getSelectablePropsLoadingScreen(1);
     const isVisibleLoadingSelectablePropsDiam = await loadingScreenSelectablePropsDiam.isVisible();
 
-     expect(isVisibleLoadingTreeView).toEqual(true);
-     expect(isVisibleLoadingSelectablePropsType).toEqual(true);
-     expect(isVisibleLoadingSelectablePropsDiam).toEqual(true);
-   });
+    expect(isVisibleLoadingTreeView).toEqual(true);
+    expect(isVisibleLoadingSelectablePropsType).toEqual(true);
+    expect(isVisibleLoadingSelectablePropsDiam).toEqual(true);
+  });
 
   test('Test if selecting another product line resets the properties columns', async () => {
     const secondProductLine = await pageObject.getProductLine(1);
@@ -122,5 +122,9 @@ test.describe('Element Selector edit tests', () => {
     const error = await pageObject.getError();
 
     expect(error).toBeDefined();
+  });
+  
+  test.afterEach(async () => {
+    await pageObject.close();
   });
 });

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { combineLatest, forkJoin, from, Observable, throwError } from 'rxjs';
 import { catchError, map, switchMap, take } from 'rxjs/operators';
@@ -14,7 +14,7 @@ export const libs = {
   JSZip,
   jsPDF,
   saveAs,
-}
+};
 
 @Injectable({
   providedIn: 'root',
@@ -37,17 +37,17 @@ export class ExportService {
       });
 
       return forkJoin(exportedDrawings$).pipe(
-          catchError((e) => {
-            return throwError(e);
-          }),
-          switchMap((_) => {
-            return from(zip.generateAsync({ type: 'blob' })).pipe(
-              map((content) => {
-                libs.saveAs(content, `${estimateName}.zip`);
-                window.alert = this.WINDOW_ALERT;
-              })
-            );
-          })
+        catchError((e) => {
+          return throwError(e);
+        }),
+        switchMap((_) => {
+          return from(zip.generateAsync({ type: 'blob' })).pipe(
+            map((content) => {
+              libs.saveAs(content, `${estimateName}.zip`);
+              window.alert = this.WINDOW_ALERT;
+            })
+          );
+        })
       );
     }
     return this.exportDrawing(drawingIds[0]);
@@ -55,22 +55,22 @@ export class ExportService {
 
   private exportDrawing(drawingId: string, zipFile: JSZip = undefined): Observable<any> {
     return this.getDrawingWithAnnotations(drawingId).pipe(
-        switchMap(({ drawing, annotations }) => {
-          return from(
-              (async () => {
-                const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
-                try {
-                  const doc = await this.exportProcessor.exportCanvasToSvgPdf(canvas);
-                  this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
-                } catch (error) {
-                  console.error('Conversion from SVG to PDF failed.', error);
-                  console.info('Trying again with PNG instead.');
-                  const doc = this.exportProcessor.exportCanvasToPngPdf(canvas);
-                  this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
-                }
-              })()
-          );
-        })
+      switchMap(({ drawing, annotations }) => {
+        return from(
+          (async () => {
+            const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
+            try {
+              const doc = await this.exportProcessor.exportCanvasToSvgPdf(canvas);
+              this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
+            } catch (error) {
+              console.error('Conversion from SVG to PDF failed.', error);
+              console.info('Trying again with PNG instead.');
+              const doc = this.exportProcessor.exportCanvasToPngPdf(canvas);
+              this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
+            }
+          })()
+        );
+      })
     );
   }
 
@@ -96,7 +96,7 @@ export class ExportService {
   }
 
   private getDrawingWithAnnotations(
-      drawingId: string
+    drawingId: string
   ): Observable<{ drawing: Drawing; annotations: AnnotationGroup[] }> {
     const selectedDrawing$ = this.drawingsFacade.allDrawings$.pipe(
       take(1),

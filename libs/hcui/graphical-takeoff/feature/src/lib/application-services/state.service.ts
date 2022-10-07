@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;

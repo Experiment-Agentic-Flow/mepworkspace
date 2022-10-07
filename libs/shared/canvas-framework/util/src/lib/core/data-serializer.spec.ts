@@ -1,17 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType } from '@hcworkspace/shared/annotations/model';
+import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectStyler,
   AnnotationQuantityProcessor,
   AnnotationSerializer,
-  ObjectUtils
-} from '@hcworkspace/shared/annotations/util';
+  ObjectUtils,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { MockService } from 'ng-mocks';
 import CallbackInvoker from './callback-invoker';
 import DataSerializer from './data-serializer';
 import Utilities from './utilities';
-
 
 describe('DataSerializer', () => {
   let annotationObjectStyler: AnnotationObjectStyler;

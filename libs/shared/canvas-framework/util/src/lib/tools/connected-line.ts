@@ -1,5 +1,9 @@
-import { DrawingCount } from '@hcworkspace/shared/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationQuantityProcessor,
+  AnnotationsConstants,
+  ObjectUtils,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME, MultiPageRunInfo } from '@hcworkspace/shared/canvas-framework/model';
 import last from 'lodash/last';
 import sortBy from 'lodash/sortBy';
@@ -46,7 +50,8 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   isActive(methodName?: keyof AnnotationTool) {
-    return super.isActive() && (
+    return (
+      super.isActive() &&
       ActiveTool.tool &&
       ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.connectedLine &&
       (Config.isValidScale(Config.DRAWINGSCALE) || methodName === 'cancelRun')

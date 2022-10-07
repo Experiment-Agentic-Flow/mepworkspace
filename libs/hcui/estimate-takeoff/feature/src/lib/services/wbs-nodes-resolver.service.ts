@@ -5,7 +5,8 @@ import { filter, switchMap, take, switchMapTo } from 'rxjs/operators';
 import { Observable, merge, throwError, combineLatest } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import { DiscriminatorIndustry, Tier } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
 
 @Injectable({
   providedIn: 'root',

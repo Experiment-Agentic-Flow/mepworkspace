@@ -25,31 +25,64 @@
 
     <div fxLayout="column" fxLayoutGap="13px" class="order-details-content-container">
       <div fxLayout="row" fxLayoutAlign="space-between center">
-        <div fxFlex="33">
+        <div fxFlex="15">
           <label class="theme-input-label">{{ t('projectName') }}</label>
           <div class="order-field-value">{{ order.projectName }}</div>
         </div>
 
-        <div fxFlex="67">
+        <div fxFlex="18">
           <label class="theme-input-label">{{ t('bomName') }}</label>
           <div class="order-field-value">{{ order.bomName }}</div>
+        </div>
+
+        <div fxFlex="19">
+          <label
+          class="theme-input-label"
+          data-test-label="erp-job-code"
+          >
+            {{ t('erpJobCode') }}
+          </label>
+
+          <input class="theme-input" name="erpJobCode" formControlName="erpJobCode" />
+        </div>
+
+        <div fxFlex="19">
+          <label
+            class="theme-input-label"
+            data-test-label="gl-code"
+            >
+              {{ t('glCode') }}
+            </label>
+
+          <input class="theme-input" name="glCode" formControlName="glCode" />
         </div>
       </div>
 
       <div fxLayout="row" fxLayoutAlign="space-between center">
-        <div fxFlex="33">
+        <div fxFlex="24">
           <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
           <div class="order-field-value">{{ order.purchaseOrderNo }}</div>
         </div>
 
-        <div fxFlex="33">
+        <div fxFlex="27">
           <label class="theme-input-label">{{ t('supplier') }}</label>
           <div class="order-field-value">{{ order.supplierName }}</div>
         </div>
 
-        <div fxFlex="34">
+        <div fxFlex="28">
           <label class="theme-input-label">{{ t('account') }}</label>
           <div class="order-field-value">{{ order.accountNo }}&nbsp;</div>
+        </div>
+
+        <div fxFlex="19">
+          <label
+            class="theme-input-label"
+            data-test-label="vendor-code"
+            >
+              {{ t('vendorCode') }}
+          </label>
+
+          <input class="theme-input" name="vendorCode" formControlName="vendorCode" />
         </div>
       </div>
 
@@ -140,7 +173,7 @@
 
       <div>
         <label class="theme-input-label">{{ t('billingAddress') }}</label>
-        <div class="order-field-value">{{ order.billingAddress }}</div>
+        <input class="theme-input" name="billingAddress" formControlName="billingAddress" />
       </div>
 
       <div>

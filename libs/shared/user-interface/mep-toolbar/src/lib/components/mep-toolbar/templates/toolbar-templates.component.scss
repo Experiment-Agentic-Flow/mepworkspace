@@ -85,3 +85,42 @@
   font-size: 14px;
   color: #0d6aa8;
 }
+
+.button-outline-secondary {
+  box-sizing: border-box;
+
+  padding: 7px 16px 8px 16px;
+  margin-top: 1px;
+
+  min-width: 96px;
+  min-height: 15px;
+
+  /* Primary Palette/Trimble Blue */
+  border: 1px solid $col_trimble_blue;
+  border-radius: 2px;
+
+  color: $col_trimble_blue;
+
+  &:active {
+    color: #0E416C;
+    border-color: #0E416C;
+    background-color: #DCEDF9;
+  }
+
+  &:hover {
+    color: $col_blue_light;
+    border-color: $col_blue_light;
+    background-color: #DCEDF9;
+  }
+
+
+} 
+
+.button-outline-secondary:disabled {
+  color: rgba($col_trimble_blue, 0.3);
+  border-color: rgba($col_trimble_blue, 0.3);
+  background-color: $col_white;
+}
+
+
+

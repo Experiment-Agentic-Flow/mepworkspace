@@ -1,7 +1,7 @@
 import { Component, Input, SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   CanvasCallback,
   CanvasCommand,
@@ -9,7 +9,7 @@ import {
   CANVAS_CALLBACK_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
@@ -238,7 +238,7 @@ describe('CanvasComponent', () => {
       (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
-      
+
       component.ngOnChanges({
         activeDrawing: new SimpleChange(null, component.activeDrawing, true),
       });
@@ -255,7 +255,7 @@ describe('CanvasComponent', () => {
       component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
 
       const oldAnnotations = { objects: [{ id: 'foo' }] };
-      const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
+      const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] as Annotation[] };
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
       });
@@ -274,7 +274,7 @@ describe('CanvasComponent', () => {
         callback();
       });
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
-      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
+      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] as Annotation[] };
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -290,7 +290,7 @@ describe('CanvasComponent', () => {
         callback();
       });
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
-      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
+      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] as Annotation[] };
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
