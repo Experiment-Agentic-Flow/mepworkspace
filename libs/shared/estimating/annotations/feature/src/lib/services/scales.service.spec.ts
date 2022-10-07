@@ -62,11 +62,11 @@ describe('ScalesService', () => {
     beforeEach(() => {
       stateServiceStub.allNewScales$ = newScalesMock$;
       stateServiceStub.allScales$ = oldScalesMock$;
-      stateServiceStub.allCalibratedScales$ = of(<any>[]);
+      stateServiceStub.allCalibratedScales$ = of([]);
     });
 
     it('should return the new scales', () => {
-      stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any>{ id: '132558' } });
+      stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any>{ id: '132558', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -77,7 +77,7 @@ describe('ScalesService', () => {
 
     it('should return the new scales & drawing scale', () => {
       stateServiceStub.isMetric$ = of(true);
-      stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132559', scale: <any>{ id: '132559' } });
+      stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132559', scale: <any>{ id: '132559', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -88,7 +88,10 @@ describe('ScalesService', () => {
 
     it('should return the new scales + the orphaned old scale', () => {
       stateServiceStub.isMetric$ = of(false);
-      stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: 'old-scaleId', scale: <any>{ id: '132559' } });
+      stateServiceStub.selectedDrawing$ = of(<any>{
+        scaleId: 'old-scaleId',
+        scale: <any>{ id: '132559', name: 'scale-1' },
+      });
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -100,7 +103,7 @@ describe('ScalesService', () => {
     });
 
     it('should return the new scales + calibrated scales when scaleId on the drawing is not set', () => {
-      stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: null, scale: <any>{ id: '132559' } });
+      stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: null, scale: <any>{ id: '132559', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
@@ -114,35 +117,38 @@ describe('ScalesService', () => {
         {
           name: 'Name C',
           screenLength: 1,
-          screenLengthUoM: 'Inches',
+          screenUnitType: 'Inches',
           drawingLength: 3,
-          drawingUoM: 'Inches',
+          drawingUnitType: 'Inches',
         },
         {
           name: 'Name B',
           screenLength: 4,
-          screenLengthUoM: 'Inches',
+          screenUnitType: 'Inches',
           drawingLength: 4,
-          drawingUoM: 'Inches',
+          drawingUnitType: 'Inches',
         },
         {
           name: 'Name A',
           screenLength: 3,
-          screenLengthUoM: 'Inches',
+          screenUnitType: 'Inches',
           drawingLength: 2,
-          drawingUoM: 'Inches',
+          drawingUnitType: 'Inches',
         },
         {
           name: 'Name D',
           screenLength: 2,
-          screenLengthUoM: 'Inches',
+          screenUnitType: 'Inches',
           drawingLength: 1,
-          drawingUoM: 'Inches',
+          drawingUnitType: 'Inches',
         },
       ];
 
       beforeEach(() => {
         stateServiceStub.allNewScales$ = of(testScalesSortMock);
+        stateServiceStub.allScales$ = of([]);
+        stateServiceStub.allCalibratedScales$ = of([]);
+        stateServiceStub.selectedDrawing$ = of(<any>{});
       });
 
       it('should sort by ascending name if no user customization is found', () => {
@@ -328,13 +334,13 @@ describe('ScalesService', () => {
     it('should return scale on the drawing', () => {
       const mockActiveDrawingScale = <any>{ id: 'old-scale' };
       stateServiceStub.activeDrawingScale$ = of(mockActiveDrawingScale);
-      stateServiceStub.selectedDrawing$ = of(<any>{ scale: <any>{ id: 'new-scale' } });
+      stateServiceStub.selectedDrawing$ = of(<any>{ scale: <any>{ id: 'new-scale', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
       const emits = [];
       subject.selectedScale$.subscribe((e) => emits.push(e));
 
-      expect(emits[0]).toEqual(<any>{ id: 'new-scale' });
+      expect(emits[0]).toEqual(<any>{ id: 'new-scale', name: 'scale-1' });
     });
   });
 });
