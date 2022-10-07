@@ -246,4 +246,19 @@ describe('ProjectsComponent', () => {
       expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
     });
   });
+
+  describe('onEditClick', () => {
+    it('should dispatch an action from the facade to get the project', () => {
+      const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
+      const getProjectSpy = spyOn(projectsFacade, 'getProject').and.callFake(() => {});
+      const fixture = TestBed.createComponent(ProjectsComponent);
+      const component = fixture.componentInstance;
+
+      const clickEvent = { projectId: 'test' };
+      component.onEditClick(clickEvent);
+
+      expect(getProjectSpy).toHaveBeenCalledWith(clickEvent as any);
+      expect(getProjectSpy).toHaveBeenCalled();
+    });
+  });
 });
