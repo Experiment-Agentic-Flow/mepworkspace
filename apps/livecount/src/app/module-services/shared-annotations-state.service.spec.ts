@@ -10,7 +10,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
@@ -522,21 +522,6 @@ describe('SharedAnnotationStateService', () => {
     subject.setActiveLayer('test');
 
     expect(facadeSpy).toHaveBeenCalledWith('test');
-  });
-
-  it('should return style id based on active layer with styleReferenceId defined', () => {
-    const mockLayer = { id: 'node-id', metadata: { styleReferenceId: '12' } };
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
-    const stylesFacadeStub = TestBed.inject(StylesFacade);
-    stylesFacadeStub.activeStyleId$ = of('1');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emits = [];
-    subject.activeStyleId$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual('12');
   });
 
   it('should return style id not based on active layer if styleReferenceId is undefined', () => {

@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
-import { cold, hot } from '@nrwl/angular/testing';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -17,6 +16,7 @@ import { NodeSolverService } from '../services/nodesolver.service';
 import * as AutomaticFittingsActions from './automatic-fittings.actions';
 import { AutomaticFittingsEffects } from './automatic-fittings.effects';
 import { AutomaticFittingsFacade } from './automatic-fittings.facade';
+import { cold, hot } from 'jasmine-marbles';
 
 describe('AutomaticFittingsEffects', () => {
   let actions$: Observable<any>;
@@ -36,9 +36,9 @@ describe('AutomaticFittingsEffects', () => {
       getSolution: () => of([]),
     };
 
-    const stateServiceStub = <any> {
+    const stateServiceStub = <any>{
       featureDevNodeSolver$: of(),
-      splitPriceAndLaborUnitEnabled$: of(false)
+      splitPriceAndLaborUnitEnabled$: of(false),
     };
 
     const automaticFittingsSolverServiceStub = MockService(AutomaticFittingsSolverService);
@@ -121,7 +121,7 @@ describe('AutomaticFittingsEffects', () => {
       hot('(a)', {
         a: AutomaticFittingsActions.generateLineItemFittings({
           estimateLineItem: <any>{ id: 'lineItemId' },
-          automaticFittings: []
+          automaticFittings: [],
         }),
       })
     );
@@ -222,9 +222,7 @@ describe('AutomaticFittingsEffects', () => {
     expect(afSolverServiceStub.getAnnotationDetails).toHaveBeenCalled();
   });
 
-  [
-    { featureDevNodeSolver: of(true) }, { featureDevNodeSolver: of(false) }
-  ].forEach((testcase) => {
+  [{ featureDevNodeSolver: of(true) }, { featureDevNodeSolver: of(false) }].forEach((testcase) => {
     it('should return getCurrentAnnotationSolution action when annotationDetailsList is empty', () => {
       const annotationDetailsList = [];
       const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
@@ -291,7 +289,7 @@ describe('AutomaticFittingsEffects', () => {
         annotationId: '123',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
-        isSplitPriceAndLaborUnitEnabled: false
+        isSplitPriceAndLaborUnitEnabled: false,
       };
       spyOn(afSolverServiceStub, 'getLineItemBendSolution').and.returnValue(lineItemBendSolution);
 
@@ -338,7 +336,7 @@ describe('AutomaticFittingsEffects', () => {
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         bendAngle: 90,
-        isSplitPriceAndLaborUnitEnabled: false
+        isSplitPriceAndLaborUnitEnabled: false,
       };
       const afSolverServiceStub = TestBed.inject(AutomaticFittingsSolverService);
       spyOn(afSolverServiceStub, 'getLineItemBendSolution').and.returnValue(lineItemBendSolution);

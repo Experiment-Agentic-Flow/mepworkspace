@@ -2,9 +2,10 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import {
   CreateOrdersRequest,
+  OrderEmailRequestModel,
   OrderLineViewModel,
   OrderStatusEnum,
-  OrderViewModel,
+  OrderViewModel
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 import { OrderService } from './order.service';
@@ -157,6 +158,39 @@ describe('OrderService', () => {
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('POST');
       expect(request.request.url).toEqual('http://procurementorderuri/order/saveorder');
+    });
+  });
+
+  describe('Send Order', () => {
+    it('should send order', () => {
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.procurementOrderURI = 'http://procurementorderuri';
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const order = { id: '1' } as OrderViewModel;
+      const emailRequest = { subject: 'testSubject' } as OrderEmailRequestModel;
+      const orderLines = [
+        {
+          id: '1',
+        },
+        {
+          id: '2',
+          isDeleted: true,
+        },
+      ] as OrderLineViewModel[];
+
+      const subject = TestBed.inject(OrderService);
+      const results = [];
+      subject
+        .sendOrder(order, orderLines, emailRequest)
+        .subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne('http://procurementorderuri/order/sendorder');
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.url).toEqual('http://procurementorderuri/order/sendorder');
     });
   });
 

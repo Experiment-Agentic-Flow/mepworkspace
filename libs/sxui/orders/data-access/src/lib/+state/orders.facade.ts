@@ -5,9 +5,12 @@ import { Store } from '@ngrx/store';
 import * as OrdersActions from './orders.actions';
 import * as OrdersSelectors from './orders.selectors';
 
-import { CreateOrdersRequest, OrderLineViewModel, OrderViewModel } from '@hcworkspace/sxui/orders/model';
+import {
+  CreateOrdersRequest,
+  OrderEmailRequestModel,
+  OrderLineViewModel,
+  OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { mapTo } from 'rxjs/operators';
 
 @Injectable()
 export class OrdersFacade {
@@ -20,10 +23,14 @@ export class OrdersFacade {
 
   isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
   isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
+  isSyncOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.syncOrderSuccess));
+  isSyncOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.syncOrderFailure));
   isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
   isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
   isSaveOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.saveOrderSuccess));
+  isSendOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.sendOrderSuccess));
   isSaveOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.saveOrderFailure));
+  isSendOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.sendOrderFailure));
   isLoadOrder$ = this.actions$.pipe(ofType(OrdersActions.loadOrder));
   isRecalculateOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.orderLineRecalculateFailure));
 
@@ -31,6 +38,10 @@ export class OrdersFacade {
 
   createOrders(createOrdersRequest: CreateOrdersRequest) {
     this.store.dispatch(OrdersActions.createOrders({ createOrdersRequest }));
+  }
+
+  syncOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]) {
+    this.store.dispatch(OrdersActions.syncOrder({ order, orderLines }));
   }
 
   deleteOrder(id: string) {
@@ -49,6 +60,10 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.saveOrder({ order }));
   }
 
+  sendOrder(order: OrderViewModel, emailRequest: OrderEmailRequestModel) {
+    this.store.dispatch(OrdersActions.sendOrder({order, emailRequest}));
+  }
+
   orderLineQuantityUpdated(lineId: string, newQuantity: number) {
     this.store.dispatch(OrdersActions.orderLineQuantityUpdated({ lineId, newQuantity }));
   }
@@ -63,5 +78,9 @@ export class OrdersFacade {
 
   loadOrdersByProjectId(projectId: string) {
     this.store.dispatch(OrdersActions.loadOrdersByProjectId({ projectId }));
+  }
+
+  loadOrdersByOrderIds(orderIds: string[]) {
+    this.store.dispatch(OrdersActions.loadOrdersByOrderIds({ orderIds }));
   }
 }

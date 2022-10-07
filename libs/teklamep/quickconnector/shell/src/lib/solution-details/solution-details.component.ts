@@ -4,10 +4,8 @@
 
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-
 import { TrimbimPlugin } from '@technology/web3d-plugin-trimbim';
-import { Fly, Orbit, Pan, QualityPreset, SelectionTool, Web3DViewer, Matrix4, Zoom, Color } from '@technology/web3d';
-
+import { Fly, Orbit, Pan, QualityPreset, SelectionTool, Web3DViewer, Matrix4, Zoom, Color, Quaternion } from '@technology/web3d';
 import { NodeSolution, Transform } from '../util/element-model';
 import * as fromQCState from '../+state/quick-connector-shell.reducer';
 
@@ -20,6 +18,10 @@ export class SolutionDetailsComponent implements OnInit {
   selectedSolutionLabel = 'selectedSolution';
   selectSolutionLabel = 'selectSolution';
   trbExtension = '.trb';
+  isSelectedSolution = false;
+
+  //Default quaternion for the camera angle
+  cameraRotation = new Quaternion(0.55, 0.228, 0.307, 0.742);
 
   selectedSolution: NodeSolution;
   deserializedSolution: any;
@@ -34,6 +36,7 @@ export class SolutionDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.solutionStore.pipe(select(fromQCState.getSelectedSolution)).subscribe((selectedSolution: NodeSolution) => {
       this.selectedSolution = selectedSolution;
+      this.isSelectedSolution = this.selectedSolution ? true : false;
       this.setViewer();
     });
 
@@ -91,14 +94,20 @@ export class SolutionDetailsComponent implements OnInit {
             if (matrixTransform != null) {
               this.getGeometryAsFile(articleData.trimbnail, element.id + this.trbExtension).then(async (file) => {
                 this.viewer.load(file, { transform: matrixTransform });
-                this.viewer.camera.fitToView();
               });
             }
           }
         });
       });
 
+      //Focus camera after loading the preview
+      this.focusCamera();
     }
+  }
+
+  private focusCamera() {
+    this.viewer.camera.quaternion = this.cameraRotation;
+    this.viewer.camera.fitToView();
   }
 
   /**
@@ -111,8 +120,8 @@ export class SolutionDetailsComponent implements OnInit {
 
     const settings = {
       background: {
-        topColor: new Color(0xffeeeeee),
-        bottomColor: new Color(0xffeeeeee),
+        topColor: new Color(0xffffffff),
+        bottomColor: new Color(0xffffffff),
       },
       staticRootUrl: 'web3d/',
       animationTime: 0,

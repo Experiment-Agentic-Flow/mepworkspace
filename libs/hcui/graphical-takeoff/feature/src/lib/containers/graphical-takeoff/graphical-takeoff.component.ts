@@ -6,7 +6,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
@@ -47,8 +47,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
-  private takeoffAddItemPanelApi;
   drawingCompareConfig: DrawingCompareConfig;
+  private takeoffAddItemPanelApi;
   isSpinnerVisible: boolean;
   showAssembliesTakeoff$: Observable<boolean>;
   isDevAutomaticFittings: boolean;

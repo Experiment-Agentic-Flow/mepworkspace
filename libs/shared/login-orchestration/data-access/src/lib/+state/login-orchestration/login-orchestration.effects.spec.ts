@@ -7,7 +7,7 @@ import {
     TokenParserService
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
-import { CustomerActions, LicenseActions } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerActions, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';

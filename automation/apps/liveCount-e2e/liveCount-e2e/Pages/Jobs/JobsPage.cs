@@ -18,7 +18,7 @@ namespace liveCount_e2e.Pages.Jobs
       private IReadOnlyCollection<IWebElement> AllJobsDisplayed => WebDriver.FindElements(By.CssSelector("[data-test-field=\"name\"]"));
       private IReadOnlyCollection<IWebElement> AllJobsCreatedDate => WebDriver.FindElements(By.CssSelector("[data-test-field=\"createdDate\"]"));
       private IWebElement CreateJobButton => WebDriver.FindElement(By.Id("createEstimate"));
-      private IWebElement DeleteJobButton => WebDriver.FindElement(By.Id("deleteButton"));
+      private IWebElement DeleteJobButton => WebDriver.FindElement(By.Id("deleteEstimate"));
       private IWebElement NoItemsCard => WebDriver.FindElement(By.Id("noItemsCard"));
 
     //Methods

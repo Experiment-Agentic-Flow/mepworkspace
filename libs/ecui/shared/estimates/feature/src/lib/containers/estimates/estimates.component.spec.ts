@@ -637,9 +637,11 @@ describe('EstimatesComponent', () => {
     expect(component.importData.isImport).toBeFalsy();
     component.closeImportModal(false);
 
+    const estimateUpdateSpy = spyOn(component, 'estimateUpdated');
     component.moreClicked(component.estimates[0].id, EstimatesComponent.moveKey);
     fixture.detectChanges();
     component.closeImportModal(true);
+    expect(estimateUpdateSpy).toHaveBeenCalled();
   });
 
   it('can update moved estimate', () => {
@@ -659,6 +661,14 @@ describe('EstimatesComponent', () => {
     component.projects = [project];
 
     component.estimateUpdated(dto);
+    expect(dto.projectName).toBe(project.name);
+
+    //if part for duplicate estimatedata
+    component.moreClicked(component.estimates[0].id, MoreKeys.Duplicate);
+    component.confirmOk({});
+    dto.name = component.duplicatingEstimate.name
+    component.duplicatingEstimate.sourceEstimate.projectId = '2'
+    component.duplicateEstimateData('4');
     expect(dto.projectName).toBe(project.name);
   });
 

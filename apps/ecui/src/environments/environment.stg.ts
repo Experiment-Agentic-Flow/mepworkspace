@@ -1,4 +1,4 @@
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment = {
   env: 'stg',
@@ -24,6 +24,7 @@ export const environment = {
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   projectURI: 'https://stg-services.trimbleplatform.ninja/projects',
   costLibraryURI: 'https://stg-services.trimbleplatform.ninja/costlibraries',
+  laborEquipDatabasesURI: 'https://stg-services.trimbleplatform.ninja/laborequipdatabases',
   unitURI: 'https://stg-services.trimbleplatform.ninja/units',
   wbsURI: 'https://stg-services.trimbleplatform.ninja/workbreakdowns',
   formulaEngineURI: 'https://stg-services.trimbleplatform.ninja/formulas',
@@ -84,7 +85,7 @@ export const environment = {
     <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
   ],
   applicationHome: 'libraries',
-  regionLocales: { US: 'en-US', CA: '', UK: '', CH: '' },
+  regionLocales: { US: 'en-US', CH: 'de'},
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   features: {
@@ -96,7 +97,7 @@ export const environment = {
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
-    drawingLegend: false,
+    drawingLegend: true,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
@@ -109,10 +110,8 @@ export const environment = {
     autoCountTool: false,
     createJobs: false,
     areaTool: true,
-    filters: false,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: true,

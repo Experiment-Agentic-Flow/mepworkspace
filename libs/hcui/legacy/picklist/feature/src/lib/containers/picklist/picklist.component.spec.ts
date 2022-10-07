@@ -59,10 +59,10 @@ export function clickButton(fixture: ComponentFixture<any>, selector: string) {
   fixture.detectChanges();
 }
 
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
 }
 
 @Component({ template: '' })
@@ -127,7 +127,7 @@ describe('PicklistComponent', () => {
           PicklistComponent,
           MeppicklistDoubleComponent,
           MepSystemHostListDoubleComponent,
-          BusyStubDirective,
+          MepSpinnerDirectiveStub,
           RouterLinkDirectiveStub,
           FakeComponent,
         ],

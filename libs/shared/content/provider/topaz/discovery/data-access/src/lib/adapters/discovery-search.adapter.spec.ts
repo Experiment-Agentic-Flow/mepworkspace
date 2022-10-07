@@ -130,6 +130,7 @@ describe('DiscoverySearchAdapter', () => {
           priceLaborUnit: 100,
           priceQuantity: 0,
           unitPrice: 1000,
+          modelSources: []
         });
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
@@ -157,6 +158,7 @@ describe('DiscoverySearchAdapter', () => {
             priceLaborUnit: 100,
             priceQuantity: 0,
             unitPrice: 1000,
+            modelSources: [],
           },
         ]);
       });
@@ -213,6 +215,7 @@ describe('DiscoverySearchAdapter', () => {
           priceLaborUnit: 0,
           priceQuantity: 100,
           unitPrice: 1000,
+          modelSources: [],
         });
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
@@ -241,6 +244,7 @@ describe('DiscoverySearchAdapter', () => {
             priceLaborUnit: 0,
             priceQuantity: 100,
             unitPrice: 1000,
+            modelSources: [],
           },
         ]);
       });
@@ -294,6 +298,13 @@ describe('DiscoverySearchAdapter', () => {
           expect(emits[0]).toEqual(error);
         });
       });
+    });
+  });
+
+  describe('Results Filtering', () => {
+    it('should be configured to support results filtering', () => {
+      const subject = TestBed.inject(DiscoverySearchAdapter);
+      expect(subject.resultsFilteringSupported).toEqual(true);
     });
   });
 });

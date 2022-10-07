@@ -11,7 +11,7 @@ import { EstimateItemsEffects } from './estimate-items.effects';
 import { EstimateItemsFacade } from './estimate-items.facade';
 import { EstimateItemsState, estimateItemsReducer, initialEstimateItemsState } from './estimate-items.reducer';
 import { HttpClientModule } from '@angular/common/http';
-import { SelectEstimateItems, AddEstimateItem, ClearEstimateItemsState } from './estimate-items.actions';
+import { SelectEstimateItems, AddEstimateItem, ClearEstimateItemsState, SelectEstimateItem } from './estimate-items.actions';
 import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
 import { EstimatesConfig } from '../../config/estimate.config';
 
@@ -77,4 +77,9 @@ describe('EstimateItemsFacade', () => {
       facade.clearEstimateItemsState();
       expect(dispatchSpy).toHaveBeenCalledWith(new ClearEstimateItemsState());
   });
+
+  it('selectEstimateItem should dispatch SelectEstimateItem action', () => {
+    facade.selectEstimateItem({id: '1'} as any );
+    expect(dispatchSpy).toHaveBeenCalledWith(new SelectEstimateItem({id: '1'} as any));
+});
 });

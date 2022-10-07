@@ -1,0 +1,9 @@
+[
+  {
+    // Scenario : Draw unlinked 3 segment run with adders
+    "adders": "33.33",
+    "totalCount": "4 of 4",
+    "totalLength": "95.1 m",
+    "totalSegments": "3 of 3"
+  }
+]

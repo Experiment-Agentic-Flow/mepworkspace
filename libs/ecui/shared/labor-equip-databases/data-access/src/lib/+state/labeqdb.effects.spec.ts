@@ -8,7 +8,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { hot, cold } from '@nrwl/angular/testing';
 
 import { LabEqDbsEffects } from './labeqdb.effects';
 import {
@@ -31,13 +30,13 @@ import {
   LabEqDbDeleteError,
   RestoreLabEqDb,
   LabEqDbRestored,
-  LabEqDbRestoreError
+  LabEqDbRestoreError,
 } from './labeqdb.actions';
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
-import { LabEqDbService, LabEqDbDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { LabEqDbsState } from './labeqdb.reducer';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { LabEqDbService } from '../services/labeqdbs.service';
+import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
+import { hot, cold } from 'jasmine-marbles';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe(LabEqDbsEffects.name, () => {
@@ -46,13 +45,13 @@ describe(LabEqDbsEffects.name, () => {
 
   beforeEach(() => {
     const serviceStub: LabEqDbService = <any>{
-      getAllLabEqDbs() {},
-      add() {},
-      update() {},
-      delete() {},
-      restore() {},
-      hardDeleteLabEqDb() {},
-      duplicateLabEqDb() {}
+      getAllLabEqDbs() { return of([]);},
+      add() { return of(); },
+      update() { return of(); },
+      delete() { return of(); },
+      restore() { return of(); },
+      hardDeleteLabEqDb() { return of(); },
+      duplicateLabEqDb() { return of(); },
     };
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -60,8 +59,8 @@ describe(LabEqDbsEffects.name, () => {
         LabEqDbsEffects,
         DataPersistence,
         provideMockActions(() => actions),
-        { provide: LabEqDbService, useFactory: () => serviceStub }
-      ]
+        { provide: LabEqDbService, useFactory: () => serviceStub },
+      ],
     });
     effects = TestBed.inject(LabEqDbsEffects);
   });
@@ -102,9 +101,7 @@ describe(LabEqDbsEffects.name, () => {
       spyOn(serviceStub, 'add').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new CreateLabEqDb(LabEqDb) });
-      expect(effects.createLabEqDb$).toBeObservable(
-        hot('-a-|', { a: new LabEqDbsLoadError('Error') })
-      );
+      expect(effects.createLabEqDb$).toBeObservable(hot('-a-|', { a: new LabEqDbsLoadError('Error') }));
     });
   });
 
@@ -126,9 +123,9 @@ describe(LabEqDbsEffects.name, () => {
       const response = cold('#', null, { error: 'Error' } as HttpErrorResponse);
       spyOn(serviceStub, 'update').and.returnValue(response as any);
 
-      actions = hot('-a-|', { a: new LabEqDbEdit(LabEqDb,patch) });
+      actions = hot('-a-|', { a: new LabEqDbEdit(LabEqDb, patch) });
       expect(effects.editLabEqDb$).toBeObservable(
-        hot('-a-|', { a: new LabEqDbEditError({ id: undefined, error: {error: 'Error'} as HttpErrorResponse }) })
+        hot('-a-|', { a: new LabEqDbEditError({ id: undefined, error: { error: 'Error' } as HttpErrorResponse }) })
       );
     });
   });
@@ -146,13 +143,11 @@ describe(LabEqDbsEffects.name, () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(LabEqDbService);
       const id = 'Product-AAA';
-      const response = cold('#', null, 'Error' );
+      const response = cold('#', null, 'Error');
       spyOn(serviceStub, 'delete').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new LabEqDbDelete(id) });
-      expect(effects.deleteLabEqDb$).toBeObservable(
-        hot('-a-|', { a: new LabEqDbDeleteError(  'Error') })
-      );
+      expect(effects.deleteLabEqDb$).toBeObservable(hot('-a-|', { a: new LabEqDbDeleteError('Error') }));
     });
   });
 
@@ -171,13 +166,11 @@ describe(LabEqDbsEffects.name, () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(LabEqDbService);
       const id = 'Product-AAA';
-      const response = cold('#', null, 'Error' );
+      const response = cold('#', null, 'Error');
       spyOn(serviceStub, 'hardDeleteLabEqDb').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new LabEqDbHardDelete(id) });
-      expect(effects.hardDeleteLabEqDb$).toBeObservable(
-        hot('-a-|', { a: new LabEqDbHardDeleteError('Error') })
-      );
+      expect(effects.hardDeleteLabEqDb$).toBeObservable(hot('-a-|', { a: new LabEqDbHardDeleteError('Error') }));
     });
   });
 
@@ -195,13 +188,11 @@ describe(LabEqDbsEffects.name, () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(LabEqDbService);
       const id = 'Product-AAA';
-      const response = cold('#', null, 'Error' );
+      const response = cold('#', null, 'Error');
       spyOn(serviceStub, 'restore').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new RestoreLabEqDb(id) });
-      expect(effects.restoreLabEqDb$).toBeObservable(
-        hot('-a-|', { a: new LabEqDbRestoreError('Error') })
-      );
+      expect(effects.restoreLabEqDb$).toBeObservable(hot('-a-|', { a: new LabEqDbRestoreError('Error') }));
     });
   });
 
@@ -218,13 +209,11 @@ describe(LabEqDbsEffects.name, () => {
     it('should emit an appropriate action error', () => {
       const serviceStub = TestBed.inject(LabEqDbService);
       const LabEqDb = new LabEqDbDto();
-      const response = cold('#', null, 'Error' );
+      const response = cold('#', null, 'Error');
       spyOn(serviceStub, 'duplicateLabEqDb').and.returnValue(response as any);
 
       actions = hot('-a-|', { a: new DuplicateLabEqDb('1') });
-      expect(effects.duplicateLabEqDb$).toBeObservable(
-        hot('-a-|', { a: new LabEqDbDuplicateError('Error') })
-      );
+      expect(effects.duplicateLabEqDb$).toBeObservable(hot('-a-|', { a: new LabEqDbDuplicateError('Error') }));
     });
   });
 });
