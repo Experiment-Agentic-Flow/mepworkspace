@@ -425,7 +425,7 @@ const appRoutes: Routes = [
     path: 'settings',
     loadChildren: () =>
       import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
-        (m) => m.SharedUserSettingsFeatureModule
+        (m) => m.SharedGraphicalTakeoffSettingsFeatureModule
       ),
     data: {
       topBarElements: {
