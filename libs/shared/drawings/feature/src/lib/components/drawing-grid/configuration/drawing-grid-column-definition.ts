@@ -1,5 +1,10 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { createColumnOptions, createRequiredRule, MEPColumnOptions, createAsyncRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createColumnOptions,
+  createRequiredRule,
+  MEPColumnOptions,
+  createAsyncRule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ThumbnailCellTemplateComponent, HasAnnotationsCellTemplateComponent } from '@hcworkspace/shared/drawings/ui';
 import { Scale } from '@hcworkspace/shared/scales/model';
@@ -10,17 +15,15 @@ import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { of } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class DrawingGridColumnDefinition implements OnDestroy {
-
   isAlive = true;
   drawings: Drawing[];
   statusItems = [
-    { 'id': 0, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
-    { 'id': 1, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
-    { 'id': 2, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') }
+    { id: 0, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
+    { id: 1, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
+    { id: 2, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') },
   ];
   scalesData: Array<Scale> = [];
 
@@ -39,15 +42,14 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     });
   }
 
-  get selection(): MEPColumnOptions{
+  get selection(): MEPColumnOptions {
     return <Partial<MEPColumnOptions>>{
       type: 'selection',
       width: '7%',
       headerCellTemplate: 'multiSelection',
-      cssClass: 'large-checkbox'
+      cssClass: 'large-checkbox',
     };
   }
-
 
   get thumbnailPath(): MEPColumnOptions {
     return createColumnOptions({
@@ -56,9 +58,9 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       width: '13%',
       customCellTemplate: {
         templateName: 'drawingThumbnailTemplate',
-        component: ThumbnailCellTemplateComponent
+        component: ThumbnailCellTemplateComponent,
       },
-      allowSorting: false
+      allowSorting: false,
     });
   }
 
@@ -82,11 +84,11 @@ export class DrawingGridColumnDefinition implements OnDestroy {
           type: 'async',
           message: this.translocoService.translate('drawingsFeature.newDrawingList.uniqueNameValidation'),
           reevaluate: false,
-          validationCallback: this.validateUniqueName.bind(this)
-        })
+          validationCallback: this.validateUniqueName.bind(this),
+        }),
       ],
       width: '20%',
-      calculateCellValue: (rowData) => rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name
+      calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }
 
@@ -97,9 +99,9 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       width: '10%',
       customCellTemplate: {
         templateName: 'hasAnnotationsCelltemplate',
-        component: HasAnnotationsCellTemplateComponent
+        component: HasAnnotationsCellTemplateComponent,
       },
-      allowSorting: false
+      allowSorting: false,
     });
   }
 
@@ -132,7 +134,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     });
   }
 
-  get uploaded(): MEPColumnOptions{
+  get uploaded(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'createdDate',
       dataType: 'date',
@@ -140,7 +142,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
       width: '10%',
-      allowSorting: true,   
+      allowSorting: true,
     });
   }
 
@@ -152,13 +154,12 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
   }
 
- 
-
   validateUniqueName(event) {
-    const drawingName = this.drawings.find(x => x.id === event.data.id).name;
+    const drawingName = this.drawings.find((x) => x.id === event.data.id).name;
     if (drawingName === event.value) return of(true).toPromise();
-    return this.drawingsService.drawingNameExists(event.data.estimateId, event.value)
-      .pipe(map(result => !result))
+    return this.drawingsService
+      .drawingNameExists(event.data.estimateId, event.value)
+      .pipe(map((result) => !result))
       .toPromise();
   }
 
