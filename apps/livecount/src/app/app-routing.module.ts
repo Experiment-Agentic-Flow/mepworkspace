@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
-import { CustomerResolverService, InvalidLicenseComponent, MepCustomerComponent } from '@hcworkspace/shared/mep-license/feature';
+import { CustomerResolverService, InvalidLicenseComponent, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -160,7 +160,7 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.DRAWING_VIEWER,
-    loadChildren: () => import('@hcworkspace/shared/annotations/feature').then((m) => m.DrawingViewerModule),
+    loadChildren: () => import('@hcworkspace/shared/estimating/annotations/feature').then((m) => m.DrawingViewerModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,

@@ -28,8 +28,8 @@ import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
-import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/mep-license/feature';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import {
@@ -65,7 +65,9 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { TermsStateService } from './module-services/terms-state.service';
 import { TranslocoRootModule } from './transloco-root.module';
 import { CtuiAssembliesStateService } from './module-services/ctui-assemblies-state.service';
+import { AssembliesDataAccessStateService } from './module-services/assemblies-data-access-state.service';
 import { StateService as SharedAssembliesStateServiceInterface } from '@hcworkspace/shared/assemblies/feature';
+import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/assemblies/data-access';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
@@ -141,9 +143,10 @@ import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-pro
     },
     {
       provide: AssetManagerConfig,
-      useFactory: () => new AssetManager('stg'),
+      useFactory: () => new AssetManager(env.environment.type as 'dev' | 'stg' | 'prod' | 'local'),
     },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
+    { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],

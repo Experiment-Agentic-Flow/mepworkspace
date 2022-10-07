@@ -43,6 +43,7 @@ describe('ScalesSettingsComponent', () => {
         dataSource: {
           data: [{ id: 'test' }],
         },
+        sorting: { mode: 'single' },
         wordWrapEnabled: false,
         hoverStateEnabled: false,
         onSelectionChanged: undefined,
@@ -99,6 +100,7 @@ describe('ScalesSettingsComponent', () => {
             pageSize: 100,
             enabled: true,
           },
+          sorting: { mode: 'single' },
           wordWrapEnabled: false,
           hoverStateEnabled: true,
         })
@@ -138,32 +140,29 @@ describe('ScalesSettingsComponent', () => {
     });
   });
 
-  it(
-    'should assign scales data to gridOptions dataSource when region is UK',
-    waitForAsync(() => {
-      const scalesFacade = TestBed.inject(ScalesFacade);
-      scalesFacade.scales$ = of([
-        {
-          id: '132557',
-          name: '1/39 = 1',
-          screenLength: 1,
-          screenLengthUoM: 'Inches',
-          drawingLength: 5,
-          drawingUoM: null,
-          category: 'Metric',
-        },
-      ]);
+  it('should assign scales data to gridOptions dataSource when region is UK', waitForAsync(() => {
+    const scalesFacade = TestBed.inject(ScalesFacade);
+    scalesFacade.scales$ = of([
+      {
+        id: '132557',
+        name: '1/39 = 1',
+        screenLength: 1,
+        screenLengthUoM: 'Inches',
+        drawingLength: 5,
+        drawingUoM: null,
+        category: 'Metric',
+      },
+    ]);
 
-      const stateService = TestBed.inject(StateService);
-      stateService.region$ = of('UK');
-      const fixture = TestBed.createComponent(ScalesSettingsComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      scalesFacade.scales$.subscribe((data) => {
-        expect(component.gridOptions.dataSource).toEqual(data);
-      });
-    })
-  );
+    const stateService = TestBed.inject(StateService);
+    stateService.region$ = of('UK');
+    const fixture = TestBed.createComponent(ScalesSettingsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    scalesFacade.scales$.subscribe((data) => {
+      expect(component.gridOptions.dataSource).toEqual(data);
+    });
+  }));
 
   describe('onToolbarPreparing', () => {
     it('should add the search panel to the beginning of the toolbar', () => {

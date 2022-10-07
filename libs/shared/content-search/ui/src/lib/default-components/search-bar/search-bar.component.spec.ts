@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SearchBarComponent } from './search-bar.component';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -165,5 +165,31 @@ describe('SearchBarComponent', () => {
 
       expect(contentSourceChangeSpy).toHaveBeenCalledWith('2');
     });
+  });
+
+  describe('filter icon', () => {
+    it('should show the icon when the filter icon visibile property is set to true',() => {
+      fixture.componentInstance.isFilterIconVisible = true;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const filterButton = fixture.debugElement.query(By.css('#filterSearch'));
+      fixture.detectChanges();
+      expect(filterButton).not.toBeNull();
+    })
+
+    it('should not show the icon when the filter icon visibile property is set to false',() => {
+      fixture.componentInstance.isFilterIconVisible = false;
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const filterButton = fixture.debugElement.query(By.css('#filterSearch'));
+      fixture.detectChanges();
+      expect(filterButton).toBeNull();
+    })
   });
 });

@@ -1,4 +1,4 @@
-import { Feature, LicenseType } from '@hcworkspace/shared/mep-license/model';
+import { Feature, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment = {
   env: 'prod',
@@ -24,6 +24,7 @@ export const environment = {
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   projectURI: 'https://services.trimbleplatform.com/projects',
   costLibraryURI: 'https://services.trimbleplatform.com/costlibraries',
+  laborEquipDatabasesURI: 'https://services.trimbleplatform.com/laborequipdatabases',
   unitURI: 'https://services.trimbleplatform.com/units',
   wbsURI: 'https://services.trimbleplatform.com/workbreakdowns',
   formulaEngineURI: 'https://services.trimbleplatform.com/formulas',
@@ -85,7 +86,7 @@ export const environment = {
     <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
   ],
   applicationHome: 'libraries',
-  regionLocales: { US: 'en-US', CA: '', UK: '', CH: '' },
+  regionLocales: { US: 'en-US', CH: 'de' },
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   features: {
@@ -97,7 +98,7 @@ export const environment = {
     highlighterTool: false,
     rectangularWorkspaceTool: false,
     showOnDrawing: false,
-    drawingLegend: false,
+    drawingLegend: true,
     polarModeSettings: false,
     symbolPoints: false,
     polygonWorkspaceTool: false,
@@ -110,10 +111,8 @@ export const environment = {
     autoCountTool: false,
     createJobs: false,
     areaTool: true,
-    filters: false,
     mergeSplit: false,
     canvasRendering: false,
-    insertPoint: false,
     drawingCompare: false,
     keyboardShortcuts: false,
     multiPageRuns: true,

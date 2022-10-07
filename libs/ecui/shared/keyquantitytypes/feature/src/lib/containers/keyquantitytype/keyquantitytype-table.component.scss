@@ -1,8 +1,13 @@
+.title-bar {
+  padding-top: 16px;
+}
+
 .box-system {
   border-radius: 2px;
   box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
   margin-left: 19px;
   margin-right: 17px;
+  width: 97%;  
 }
 
 .text-title {
@@ -56,37 +61,5 @@
   overflow-x: hidden;
 }
 
-.twine-modal-dialog {
-  background-color: white;
-  box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.2);
-}
-
-.modal-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #363545;
-}
-.modal-content {
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  border-radius: 0px;
-}
-
-.modal-footer {
-  padding: 0px !important;
-  border-top: none;
-  margin-bottom: 5px;
-}
-
-#cantRemoveModal button {
-  height: 32px;
-  width: 112px;
-  color: #ffffff;
-  background-color: #005f9e;
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  float: right;
-  border: 0;
-}
 
 

@@ -1,6 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { AssembliesActions } from '@hcworkspace/shared/assemblies/data-access';
-import { Assembly, AssemblyFolder, AssemblyItem, FolderStatusMode } from '@hcworkspace/shared/assemblies/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyItem,
+  FolderStatusMode,
+  TopazItem,
+} from '@hcworkspace/shared/assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
@@ -17,6 +23,7 @@ describe('AssembliesFacade', () => {
     selectedAssembly: undefined,
     error: null,
     saveFolderStatus: null,
+    topazItems: [],
   };
   const router: Router = {
     navigate: () => {},
@@ -118,25 +125,23 @@ describe('AssembliesFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteFolder({ folderId: '123456' }));
   });
 
-  it('addAssemblyItem should dispatch addAssemblyItem action', () => {
+  it('addAssemblyItemIn3D should dispatch addAssemblyItemIn3D action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(AssembliesFacade);
-    const assemblyItem: AssemblyItem = {
+    const topazItem: TopazItem = {
       itemDescription: 'Item description 1',
       size: '1/2',
-      base: 'Cnt',
-      quantity: 5,
       price: 250,
       labor: 12,
       priceLaborUnit: 10,
       id: '11',
-      topazId: '11topazId',
+      measureType: 'Count',
     };
 
-    subject.addAssemblyItem(assemblyItem);
+    subject.addAssemblyItemIn3D(topazItem);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ item: assemblyItem }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItemIn3D({ item: topazItem }));
   });
 
   it('loadAssemblyItems should dispatch loadAssemblyItems action', () => {
@@ -247,7 +252,7 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const selectedAssembly: Assembly = {
       assemblyDescription: 'descr',
-      assetName:'name',
+      assetName: 'name',
       createdBy: 'smb',
       createdDate: new Date(),
       id: '1',
@@ -287,16 +292,55 @@ describe('AssembliesFacade', () => {
     });
   });
 
-  describe('addAssemblyItemSuccess', () => {
-    it('should dispatch an action to add assembly item success', () => {
+  describe('addTopazItem', () => {
+    it('should dispatch an action to add a topazItem ', () => {
       const storeMock = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(AssembliesFacade);
 
-      const assemblyItem = { id: 'test' } as AssemblyItem;
-      subject.addAssemblyItemSuccess(assemblyItem);
+      const topazItem: TopazItem = {
+        id: '1',
+        itemDescription: 'description',
+        size: '12',
+        price: 10,
+        labor: 1,
+        priceLaborUnit: 1,
+        measureType: 'Count',
+      };
+      subject.addTopazItem(topazItem);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addAssemblyItemSuccess({assemblyItem}));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addTopazItem({ topazItem: topazItem }));
+    });
+  });
+
+  describe('addAssemblyItem', () => {
+    it('should dispatch an action to add a assemblyItem ', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const assemblyItem: AssemblyItem = {
+        id: '1',
+        topazId: '12',
+        quantity: 1,
+        base: 'Count',
+      };
+      subject.addAssemblyItem(assemblyItem);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ assemblyItem: assemblyItem }));
+    });
+  });
+
+  describe('searchForTopazItems', () => {
+    it('should dispatch an action to search for topaz items', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const topazIds = ['1', '2'];
+      subject.searchForTopazItems(topazIds);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssembliesActions.searchForTopazItems({ topazIds }));
     });
   });
 });
