@@ -105,7 +105,8 @@ describe('UtilsService', () => {
         shape,
         input.category,
         'test',
-        pipeFittingsCategories, false
+        pipeFittingsCategories, 
+        false
       );
 
       expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(1);
@@ -113,31 +114,15 @@ describe('UtilsService', () => {
     });
 
   [
-    { productLine: null, fitting: 'fitting' },
-    { productLine: 'productLine', fitting: '' },
+    { productLine: null, fitting: 'fitting',isBatchChanges:false },
+    { productLine: 'productLine', fitting: '', isBatchChanges:false },
+    { productLine: 'productLine', fitting: '', isBatchChanges:true },
   ].forEach((args) => {
     it('getSelectableProperties null productLine or fitting', async () => {
       spyOn((utilService as any).contentService, 'getCollectionList');
 
       const result = await utilService
-        .getSelectableProperties('discipline', 'shape', args.fitting, args.productLine, pipeFittingsCategories, false)
-        .toPromise();
-
-      expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(0);
-      expect(result.selectableItems).toEqual({});
-      expect(result.components).toEqual([]);
-    });
-  });
-
-  [
-    { productLine: null, fitting: 'fitting' },
-    { productLine: 'productLine', fitting: '' },
-  ].forEach((args) => {
-    it('getSelectableProperties null productLine or fitting', async () => {
-      spyOn((utilService as any).contentService, 'getCollectionList');
-
-      const result = await utilService
-        .getSelectableProperties('discipline', 'shape', args.fitting, args.productLine, pipeFittingsCategories, false)
+        .getSelectableProperties('discipline', 'shape', args.fitting, args.productLine, pipeFittingsCategories, args.isBatchChanges)
         .toPromise();
 
       expect((utilService as any).contentService.getCollectionList).toHaveBeenCalledTimes(0);
