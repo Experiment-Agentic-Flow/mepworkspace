@@ -19,11 +19,10 @@ export class AssemblyLibrarySearchService {
 
   getAssembliesByKeywordSearch(
     resultSetsize: number,
-    startFrom: number,
     searchString: string
   ): Observable<AssemblyLibrarySearchResponse> {
 
-    return this.httpClient.get<any>(`${this.config.assetServiceURI}/file/search?searchString=${searchString}&size=${resultSetsize}&from=${startFrom}`).pipe(
+    return this.httpClient.get<any>(`${this.config.assetServiceURI}/files/search?searchString=${searchString}&size=${resultSetsize}&verbose=false`).pipe(
       map((response) => {
       const searchResponse: AssemblyLibrarySearchResponse = {
         totalItems: response.count,
@@ -38,9 +37,10 @@ export class AssemblyLibrarySearchService {
     let mappedData = <LengthCountAssemblyDetail>{};
   
     mappedData.assemblyId = file.id;
-    mappedData.name = file.assemblyDescription;
+    mappedData.name = file.assetName;
     mappedData.assemblyType = file.assetType;
     mappedData.path = file.path;
+    mappedData.downloadUrl = file.downloadUrl;
     mappedData.components = [];
 
     return mappedData;

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Annotation } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, Legend, LegendPosition, SortItem, SORT_DIRECTION } from '@hcworkspace/shared/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';

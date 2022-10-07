@@ -72,5 +72,17 @@ namespace MEP.automation.core.Helpers
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
       _wait.Until(d => d.FindElements(locator).Count != countRetrievedBeforeChange);
     }
+
+    public void WaitUntilCountIs(By locator, int expectedCount, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(d => d.FindElements(locator).Count == expectedCount);
+    }
+
+    public void WaitUntilVisibilityOfAllElementsLocatedBy(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions.VisibilityOfAllElementsLocatedBy(locator));
+    }
   }
 }

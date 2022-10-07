@@ -21,12 +21,7 @@ export class SolutionDetailsComponent implements OnInit {
   isSelectedSolution = false;
 
   //Default quaternion for the camera angle
-  cameraRotation: Quaternion = {
-    w: 0.742,
-    x: 0.55,
-    y: 0.228,
-    z: 0.307
-  };
+  cameraRotation = new Quaternion(0.55, 0.228, 0.307, 0.742);
 
   selectedSolution: NodeSolution;
   deserializedSolution: any;

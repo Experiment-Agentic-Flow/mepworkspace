@@ -7,6 +7,7 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { forkJoin, Observable, of } from 'rxjs';
 import { concatMap, map, mergeMap, switchMap } from 'rxjs/operators';
 import { ProductLine } from '../..';
+import { Dimension } from '../dimension';
 import { EType } from '../enums/eType';
 import { ViewBodyFilter } from '../models/body-filter-property';
 import { ComponentBodyFilter } from '../models/component-filter-property';
@@ -26,6 +27,100 @@ export class ContentService implements IContentService {
   private readonly noPropValue = '-';
 
   constructor(private helpers: ServiceHelper) {}
+
+  // hardcoded data
+  readonly listOFDimensions: Record<string, string[]> = {
+    width1Description: ['100', '200', '300'],
+    height1Description: ['100', '200', '300'],
+  };
+  // hardcoded data
+  readonly listOFDimensionsConnectionTypes: Record<string, string> = {
+    connectionType1: '0',
+  };
+  // hardcoded data
+  readonly listOFDimensionCategroyData: Record<string, string>[] = [
+    {
+      type: 'Aluminium',
+      material: 'Aluminium',
+      subcategory: 'Standard',
+    },
+    {
+      type: 'Galvanized Steel',
+      material: 'Galvanized Steel',
+      subcategory: 'Standard',
+    },
+  ];
+
+  // hardcoded data
+  readonly listOFDimensionsBend: Record<string, string[]> = {
+    width1Description: ['100', '200', '300'],
+    height1Description: ['100', '200', '300'],
+    width2Description: ['100', '200', '300'],
+    height2Description: ['100', '200', '300'],
+  };
+  // hardcoded data
+  readonly listOFDimensionsBendConnectionTypes: Record<string, string> = {
+    connectionType1: '0',
+    connectionType2: '0',
+  };
+  // hardcoded data
+  readonly listOFDimensionBendData: Record<string, string>[] = [
+    {
+      type: '15',
+      angle: '15',
+      subcategory: 'Flowing',
+    },
+    {
+      type: '30',
+      angle: '30',
+      subcategory: 'Flowing',
+    },
+    {
+      type: '15 InsideSharp',
+      angle: '15',
+      subcategory: 'SharpInside',
+    },
+    {
+      type: '15 Sharp',
+      angle: '15',
+      subcategory: 'Sharp',
+    },
+  ];
+
+  // hardcoded data
+  readonly listOFDimensionsTee: Record<string, string[]> = {
+    width1Description: ['100', '200', '300'],
+    height1Description: ['100', '200', '300'],
+    width2Description: ['100', '200', '300'],
+    height2Description: ['100', '200', '300'],
+    width3Description: ['100', '200', '300'],
+    height3Description: ['100', '200', '300'],
+  };
+  // hardcoded data
+  readonly listOFDimensionsTeeConnectionTypes: Record<string, string> = {
+    connectionType1: '0',
+    connectionType2: '0',
+    connectionType3: '0',
+  };
+  // hardcoded data
+  readonly listOFDimensionTeeData: Record<string, string>[] = [
+    {
+      type: 'T piece 45',
+      angle: '45',
+      subcategory: 'Sharp',
+    },
+    {
+      type: 'T piece 90',
+      angle: '90',
+      subcategory: 'Sharp',
+    },
+  ];
+
+  readonly listUnspecifiedElems: Dimension = {
+    openings: this.listOFDimensions,
+    categoryData: this.listOFDimensionCategroyData,
+    connectionTypes: this.listOFDimensionsConnectionTypes,
+  };
 
   /**
    *
@@ -108,18 +203,6 @@ export class ContentService implements IContentService {
     let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
     return this.getAllComponents(bodyFilters).pipe(
       map((data) => {
-        if (
-          (!UserConfig.FeatureFlags[UserConfig.showBendablePipes] && fitting.toLocaleUpperCase() === 'PIPE') ||
-          fitting.toLocaleUpperCase() === 'ELBOW'
-        ) {
-          return data.filter(
-            (item) =>
-              !this.getJsonProperty(
-                this.getComponentContributors(item, ComponentPropertyPathConstants.subcategoryPath.contributorName),
-                ComponentPropertyPathConstants.subcategoryPath.path
-              ).includes('BENDABLE')
-          );
-        }
         if (fitting.toLocaleUpperCase() === 'TEE') {
           return data.filter((item) => !item.product.type.toLocaleLowerCase().includes('saddle'));
         }
@@ -297,6 +380,28 @@ export class ContentService implements IContentService {
     return source?.contributors?.find((contributor) => contributor.provider === contributorName);
   }
 
+  /**
+   * Get dimensions data for unspecified PLS
+   * @param category
+   * @returns
+   */
+  getDimensionsForUnspecifiedPLs(category: string): Observable<Dimension> {
+    if (category.toLowerCase().includes('elbow')) {
+      return of({
+        categoryData: this.listOFDimensionBendData,
+        openings: this.listOFDimensionsBend,
+        connectionTypes: this.listOFDimensionsBendConnectionTypes,
+      });
+    }
+    if (category.toLowerCase().includes('tee')) {
+      return of({
+        categoryData: this.listOFDimensionTeeData,
+        openings: this.listOFDimensionsTee,
+        connectionTypes: this.listOFDimensionsTeeConnectionTypes,
+      });
+    }
+    return of(this.listUnspecifiedElems);
+  }
   /**
    * Gets json property
    * @param source any

@@ -274,7 +274,7 @@ export class ElementSelectorEffects {
       withLatestFrom(this.store$.select((store) => store.editComponent)),
       switchMap(([action]) =>
         this.contentService.getProductById(action.id).pipe(
-             map((editComponentQueryResult) =>
+          map((editComponentQueryResult) =>
             editComponentQueryResult
               ? actions.loadToBeEditedComponentSuccess({
                   editComponent: editComponentQueryResult,

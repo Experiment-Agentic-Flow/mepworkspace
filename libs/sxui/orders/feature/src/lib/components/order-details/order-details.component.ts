@@ -2,7 +2,7 @@ import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/cor
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
-import { filter, map, takeUntil, tap } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -10,6 +10,7 @@ import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model'
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -29,6 +30,7 @@ export class OrderDetailsComponent implements OnInit {
   order = <OrderViewModel>{};
   INTERNAL_NOTES_MAX_LENGTH = 500;
   OrderStatus = OrderStatusEnum;
+  selectedProjectAddress: string;
 
   private unsubscribe$ = new Subject();
 
@@ -44,11 +46,23 @@ export class OrderDetailsComponent implements OnInit {
   get shippingAddressControl() {
     return this.orderForm?.get('shippingAddress');
   }
+  get glCodeControl() {
+    return this.orderForm?.get('glCode');
+  }
+  get vendorCodeControl() {
+    return this.orderForm?.get('vendorCode');
+  }
+  get erpJobCode() {
+    return this.orderForm?.get('erpJobCode');
+  }
   get internalNotesControl() {
     return this.orderForm?.get('internalNotes');
   }
   get orderStatus() {
     return this.order.status;
+  }
+  get billingAddressControl() {
+    return this.orderForm?.get('billingAddress');
   }
 
   isSubmitted = false;
@@ -57,7 +71,8 @@ export class OrderDetailsComponent implements OnInit {
     private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
     private ordersFacade: OrdersFacade,
-    private ordersTranslocoLoadService: OrdersTranslocoLoadService
+    private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private stateService: StateService
   ) {}
 
   submit() {
@@ -66,6 +81,10 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
+      this.selectedProjectAddress = project.address?.text;
+    });
+
     this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
       this.setupOrderStatuses();
     });
@@ -101,7 +120,6 @@ export class OrderDetailsComponent implements OnInit {
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
     this.isSubmitted = false;
-    
     this.emailToSupplierCheckChanged.emit(e.value);
     this.validate();
   }
@@ -162,6 +180,10 @@ export class OrderDetailsComponent implements OnInit {
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
       requiredByDate: [null, [this.requiredValidator.bind(this)]],
       shippingAddress: [null, [this.requiredValidator.bind(this)]],
+      billingAddress: null,
+      glCode: null,
+      vendorCode: null,
+      erpJobCode: null,
       internalNotes: null,
     });
 
@@ -176,6 +198,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.requiredByDate = this.requiredByDateControl.value;
         this.order.shippingAddress = this.shippingAddressControl.value;
         this.order.internalNotes = this.internalNotesControl.value;
+        this.order.billingAddress = this.billingAddressControl.value;
 
         this.detailsChanged.emit(this.order);
       });
@@ -200,6 +223,7 @@ export class OrderDetailsComponent implements OnInit {
         contactEmails: this.order.contactEmails,
         requiredByDate: this.order.requiredByDate,
         shippingAddress: this.order.shippingAddress,
+        billingAddress: this.order.billingAddress ? this.order.billingAddress : this.selectedProjectAddress,
         internalNotes: this.order.internalNotes,
       },
       { emitEvent: false }

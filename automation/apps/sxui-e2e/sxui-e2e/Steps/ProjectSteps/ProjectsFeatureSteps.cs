@@ -16,11 +16,14 @@ namespace sxui_e2e.Steps.ProjectSteps
   {
     private ProjectDetailPage _projectDetailPage;
     private ProjectHelper _projectHelper;
-    private ProjectsPage _projectsPage;    
+    private ProjectsPage _projectsPage;
 
+   
     public string CreateProjectName = "CreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");   
     public string DeleteProjectName = "DeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string EditProjectName = "EditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
+    public string NewEditProjectName = "NewEditProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");    
+
 
     public ProjectsFeatureSteps(ProjectHelper projectHelper, ProjectsPage projectsPage, ProjectDetailPage projectDetailPage)
     {
@@ -65,6 +68,29 @@ namespace sxui_e2e.Steps.ProjectSteps
       string value = _projectsPage.ReturnNoItemsMessage();      
       Messages message = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];
       Assert.Equal(message.NoProjectMessage, value);
+    }
+
+    [When(@"the user edits a project")]
+    public void WhenTheUserEditsAProject()
+    {
+      _projectHelper.CreateProject(EditProjectName, "projects");
+      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _projectDetailPage.WaitUntilFeatureCardsIsVisible();
+      _projectsPage.ClickProjectsLink();     
+      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
+      _projectsPage.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _projectsPage.WaitUntilCreateButtonVisible();
+      _projectsPage.WaitUntilProjectNameVisible();
+      _projectHelper.EditProject(EditProjectName, NewEditProjectName);
+      _projectsPage.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    [Then(@"the project is edited")]
+    public void ThenTheProjectIsEdited()
+    {
+      string value = _projectsPage.ReturnProjectName(NewEditProjectName);
+      Assert.Equal(NewEditProjectName, value);
+      _projectHelper.DeleteAllProjects();
     }
   }
 }
