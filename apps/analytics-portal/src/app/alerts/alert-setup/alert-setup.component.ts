@@ -251,10 +251,9 @@ export class AlertSetupComponent implements OnInit {
       const alert = this.processOldAlert();
       this.alertsService.editAlert(alert).subscribe((response: ResponseModel<string>) => {
         this.stateService.hideModalProgress();
-        this.setDateRange(alert);
         alert.trigger = AlertTrigger[alert.trigger.toString()];
         alert.monitor = AlertMonitor[alert.monitor.toString()];
-        console.log(alert);
+        this.setDateRange(alert);
         this.stateService.editAlert(alert);
         this.returnEvent.emit(alert);
       },
@@ -264,13 +263,12 @@ export class AlertSetupComponent implements OnInit {
       const alert = this.processNewAlert();
       this.alertsService.createAlert(alert).subscribe((response: ResponseModel<string>)  => {
         this.stateService.hideModalProgress();
-        this.setDateRange(alert);
         const alerts = this.stateService.alerts;
         const newAlert = this.processOldAlert();
         newAlert.alertDefinitionId = response.data;
         newAlert.trigger = AlertTrigger[alert.trigger.toString()];
         newAlert.monitor = AlertMonitor[alert.monitor.toString()];
-        console.log(newAlert);
+        this.setDateRange(newAlert);
         alerts.push(newAlert);
         this.stateService.setAlerts(alerts);
         this.returnEvent.emit(newAlert);
@@ -439,7 +437,8 @@ export class AlertSetupComponent implements OnInit {
     const deletedEmails: EmailSharingModel[] = [];
     const keptEmails: EmailSharingModel[] = [];
     const newEmails: string[] = enteredEmails;
-    if(this.alert.alertsEmailSharing !== undefined){
+    if(this.alert.alertsEmailSharing !== undefined &&
+        this.alert.alertsEmailSharing !== null){
       //sort emails into 3 groups
       existingEmails.forEach((email) => {
         if(enteredEmails.indexOf(email.email.toLowerCase()) === -1){

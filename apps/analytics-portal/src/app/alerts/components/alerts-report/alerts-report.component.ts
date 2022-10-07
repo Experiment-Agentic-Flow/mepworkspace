@@ -123,11 +123,11 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
 
   public isAdType(monitor: AlertMonitor): boolean {
-    return +monitor === AlertMonitor.ADCLICKS || monitor === AlertMonitor.ADIMPRESSIONS;
+    return monitor === AlertMonitor.ADCLICKS || monitor === AlertMonitor.ADIMPRESSIONS;
   }
 
   public isSearchType(monitor: AlertMonitor): boolean {
-    return +monitor === AlertMonitor.SEARCH;
+    return monitor === AlertMonitor.SEARCH;
   }
 
   ngOnInit(): void {
