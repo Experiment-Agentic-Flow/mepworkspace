@@ -168,7 +168,7 @@ describe('SearchResultsTool', () => {
       expect(points.length).toEqual(2);
       expect(points[0]).toBe(spyResult.Selector.getObjectGroup[0]);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
+      expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(event);
       expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 5, 10);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
@@ -185,7 +185,7 @@ describe('SearchResultsTool', () => {
       expect(points.length).toEqual(1);
       expect(points[0]).not.toBe(spyResult.Selector.getObjectGroup[0]);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
+      expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(event);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
