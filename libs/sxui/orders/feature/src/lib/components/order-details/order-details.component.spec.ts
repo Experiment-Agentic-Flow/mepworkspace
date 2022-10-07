@@ -63,25 +63,6 @@ describe('OrderDetailsComponent', () => {
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-      ],
-    }).compileComponents();
-
-    TestBed.configureTestingModule({
-      declarations: [OrderDetailsComponent],
-      imports: [
-        FormsModule,
-        TranslocoTestingModule,
-        ReactiveFormsModule,
-        MockModule(FlexLayoutModule),
-        MockModule(NgSelectModule),
-        MockModule(DxCheckBoxModule),
-        MockModule(DxDateBoxModule),
-        MockModule(SharedContactsUiModule),
-      ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
-        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: OrderStatusService, useFactory: () => orderStatusServiceStub },
       ],
     }).compileComponents();
