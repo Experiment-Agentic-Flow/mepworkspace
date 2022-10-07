@@ -19,7 +19,7 @@ describe('DiscoverySearchService', () => {
     mockDiscoveryItemResponse = {
       componentId: 'foo1',
       componentName: 'big hammer',
-      references: { upcCode: '', catalogNumber: 'abc1' },
+      references: { upcCode: '', catalogNumber: 'abc1',  internalSources:['BuildingData']},
       attributes: { material: 'spam spam bacon eggs', measureType: 'spam spam bacon eggs and spam', units: '' },
       componentGroup: 'spam spam sausage eggs spam bacon and spam',
       contributors: [
@@ -33,6 +33,12 @@ describe('DiscoverySearchService', () => {
           provider: 'traser',
           version: '',
           data: <any>{ column3Price: 11.11, uom: 'C', uomQuantity: 100, currency: 'USD' },
+          files: undefined,
+        },
+        {
+          provider: 'materia',
+          version: '',
+          data: <any>{ column3Price: 12.11, uom: 'C', uomQuantity: 100, currency: 'USD' },
           files: undefined,
         },
       ],
@@ -79,6 +85,7 @@ describe('DiscoverySearchService', () => {
       materialName: 'spam spam bacon eggs',
       componentGroup: 'spam spam sausage eggs spam bacon and spam',
       currency: 'USD',
+      modelSources:[]
     };
 
     TestBed.configureTestingModule({
@@ -195,9 +202,12 @@ describe('DiscoverySearchService', () => {
       const mapSpy = spyOn<any>(subject, 'mapTopazResponseToViewModel').and.callThrough();
       const mockTopazItemResponse2 = mockDiscoveryItemResponse;
       mockTopazItemResponse2.componentId = 'foo2';
+
       const mappedTopazViewModel2 = mappedDiscoveryViewModel;
       mappedTopazViewModel2.id = 'foo2';
       mappedTopazViewModel2.fittingEntryID = 'foo2';
+      mappedTopazViewModel2.modelSources = ['buildingData', 'materia'];
+
       const itemResponseArray = [mockDiscoveryItemResponse, mockTopazItemResponse2];
       const mappedTopazViewModelArray = [mappedDiscoveryViewModel, mappedTopazViewModel2];
 

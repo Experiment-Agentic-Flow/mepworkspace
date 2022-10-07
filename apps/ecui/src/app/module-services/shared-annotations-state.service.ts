@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService } from '@hcworkspace/shared/annotations/feature';
+import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/drawings/data-access';
@@ -22,6 +21,7 @@ import { View } from '@hcworkspace/shared/views/model';
 import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {

@@ -2,7 +2,7 @@ import { SyncOrderService } from './sync-order.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { OrdersDataAccessConfig } from "../config/orders-data-access.config";
-import { Billing, CivicAddress, Cost, CreatedBy, CrossReference, Delivery, Distributor, OrderLineViewModel, OrderStatusEnum, OrderViewModel, Pricing, PurchaseOrderItem, SyncOrder, WorkBreakDown } from '@hcworkspace/sxui/orders/model';
+import { OrderLineViewModel, OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('SyncOrderService', () => {
@@ -18,7 +18,6 @@ describe('SyncOrderService', () => {
     isEmailToSupplier: false,
     projectName: 'project-name-1',
     purchaseOrderNo: 'purchase-order-no-1',
-    requiredByDate: new Date(),
     shippingAddress: 'shipping-address-1',
     status: OrderStatusEnum.Draft,
     supplierName: 'supplier-name-1',
@@ -95,22 +94,25 @@ describe('SyncOrderService', () => {
   });
 
   describe('syncOrder', () => {
-    it('should sync order', () => {
-      const config = TestBed.inject(OrdersDataAccessConfig);
-      config.contractorIntegrationURI = 'http://contractorintegrationuri';
+    [new Date(), null].forEach((requiredByDate) => {
+      it('should sync order', () => {
+        const config = TestBed.inject(OrdersDataAccessConfig);
+        config.contractorIntegrationURI = 'http://contractorintegrationuri';
 
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(SyncOrderService);
+        const httpTestingController = TestBed.inject(HttpTestingController);
+        const subject = TestBed.inject(SyncOrderService);
+        const results = [];
 
-      const results = [];
-      subject.syncOrder(mockOrder, mockOrderLineViews, mockSessionToken).subscribe((result) => results.push(result));
+        mockOrder.requiredByDate = requiredByDate;
+        subject.syncOrder(mockOrder, mockOrderLineViews, mockSessionToken).subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne('http://contractorintegrationuri/purchaseOrders');
-      request.flush('1');
+        const request = httpTestingController.expectOne('http://contractorintegrationuri/purchaseOrders');
+        request.flush('1');
 
-      expect(results[0]).toEqual('1');
-      expect(request.request.method).toEqual('POST');
-      expect(request.request.url).toEqual('http://contractorintegrationuri/purchaseOrders');
+        expect(results[0]).toEqual('1');
+        expect(request.request.method).toEqual('POST');
+        expect(request.request.url).toEqual('http://contractorintegrationuri/purchaseOrders');
+      });
     });
   });
 });

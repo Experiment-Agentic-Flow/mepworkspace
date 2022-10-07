@@ -80,7 +80,6 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { EstimateFieldsLoader } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldsLoader";
 import { EstimateFieldInfoTemplates } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateFieldInfoTemplates";
 import { ImportOptions, ImportPopupComponent } from 'libs/ecui/ui-common/src/lib/components/import-popup/import-popup.component';
-import { Key } from 'ts-key-enum';
 import { CostLibrary } from 'libs/ecui/shared/cost-library/data-access/src/lib/+state/costlibraries/costlibraries.reducer';
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service";
 import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/viewmodel/keyquantitytype";
@@ -343,7 +342,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           WbsTypeVM.connectWbsTypes(systemWbsTypes);
           const systemWbses = wbsitems.map((wbsDto) => WbsVM.fromDto(wbsDto, systemWbsTypes));
           WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
-          const costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
+          let costTypes = costTypeDtos.map((ctDto) => CostTypeVM.fromDto(ctDto));
           CostTypeVM.cleanupCostTypes(costTypes);
           const keyQuantityTypes = keyQuantityTypeDtos.filter(dto => ! dto.isDeleted).map((dto) => KeyQuantityType.fromDto(dto));
           
@@ -366,6 +365,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             if (this.library.wbsTypes.firstOrDefault(lwt => lwt.wbsHierarchyId == syswt.wbsHierarchyId))
             wbsTypesForImport.push(syswt);
           });
+
+          // remove deleted costTypes for fieldname list
+          costTypes = costTypes.filter(ct => ! ct.isDeleted);
 
           const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypesForImport);          
           const wbsLabel = this.translation.translate("fieldDisplayNames.displayCategory.wbsHeader");
@@ -1477,12 +1479,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   onKeyUpCostLibraryItemsImport(event: KeyboardEvent) {
     switch (event.key) {
-      case Key.Enter:
+      case KeyboardEventKey.Enter:
         const ops = this.costLibraryItemsImportOptions = this.costLibraryItemsImportPopup.importOptions;
         this.importItems(ops);
         this.costLibraryItemsImportModal.hide();
         break;
-      case Key.Escape:
+      case KeyboardEventKey.Escape:
         this.costLibraryItemsImportModal.hide();
         break;
     }

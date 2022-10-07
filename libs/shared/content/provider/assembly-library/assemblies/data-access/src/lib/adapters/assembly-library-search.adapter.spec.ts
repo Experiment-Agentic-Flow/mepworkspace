@@ -57,7 +57,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, searchTerm })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(pageNumber, pageSize, searchTerm);
+      expect(assemblySearchService.getAssembliesByKeywordSearch).toHaveBeenCalledWith(pageSize, searchTerm);
     });
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
@@ -135,6 +135,13 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
       expect(emits[0]).toEqual(error);
       expect(toastService.error).not.toHaveBeenCalled();
+    });
+  });
+  
+  describe('Results Filtering', () => {
+    it('should be configured to not support results filtering', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      expect(subject.resultsFilteringSupported).toEqual(false);
     });
   });
 });

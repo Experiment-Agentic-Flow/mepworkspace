@@ -1,125 +1,34 @@
-<div class="modus-content-columns">
-  <div class="modus-content">
-    <div class="widgets-container">
-      <div class="report-container">
-        <div class="title">
-          <div class="card-text">Engagement Trends</div>
-          <div class="button">
-          </div>
-        </div>
-        <img
-        src="../../../../assets/images/loader2.gif"
-        alt="Loading Animation"
-        />
-        <div class="report" #engagementTrendsReport></div>
+<div class="modus-content-rows">
+  <div class="modus-content-columns">
+    <div class="modus-content">
+      <div class="top-title">
+        <h1>Content Usage Dashboard</h1>
+        <p>This dashboard provides an overview of the usage of a manufacturer's content in the Trimble construction management ecosystem.</p>
       </div>
-      <div class="report-container">
-        <div class="title">
-          <div class="card-text">Search</div>
-          <div class="button">
-            <button class="btn btn-sm btn-primary" routerLink="/reports/itemSearch">
-              More details
-            </button>
-          </div>
-        </div>
-        <img
-          src="../../../../assets/images/loader2.gif"
-          alt="Loading Animation"
-        />
-        <div class="report" #searchReport></div>
-      </div>
-      <div class="report-container">
-        <div class="title">
-          <div class="card-text">Advertisements</div>
-          <div class="button">
-            <button class="btn btn-sm btn-primary" routerLink="/reports/ads">
-              More details
-            </button>
-          </div>
-        </div>
-        <img
-          src="../../../../assets/images/loader2.gif"
-          alt="Loading Animation"
-        />
-        <div class="report" #adsReport></div>
-      </div>
-      <div class="report-container">
-        <div class="title">
-          <div class="card-text">Market Share</div>
-            <span [tooltip]="lockPremium? 'Requires Premium' : null" class="tooltip-wrapper">
+      <div class="widgets-container">
+        <div class="report-container" *ngFor="let template of reportTiles">
+          <div class="title">
+            <div class="card-text">{{template.title}}</div>
+            <span
+            [tooltip]="lockPremium && template.premium? 'Requires Premium' : null"
+            class="tooltip-wrapper">
               <div class="button">
-                <button class="btn btn-sm btn-primary" routerLink="/reports/marketShare"  [disabled]="lockPremium">
+                <button *ngIf="template.buttonLink !== null"
+                class="btn btn-sm btn-primary"
+                [routerLink]="template.buttonLink"
+                [disabled]="lockPremium && template.premium">
                   More details
                 </button>
               </div>
             </span>
-        </div>
-        <img
+          </div>
+          <img
           src="../../../../assets/images/loader2.gif"
           alt="Loading Animation"
-        />
-        <div class="report" #marketShareReport></div>
-      </div>
-      <div class="report-container">
-        <div class="title">
-          <div class="card-text">Quote Wins</div>
-            <span [tooltip]="lockPremium? 'Requires Premium' : null"  class="tooltip-wrapper">
-              <div class="button">
-                <button class="btn btn-sm btn-primary" routerLink="/reports/quotes" [disabled]="lockPremium">
-                  More details
-                </button>
-              </div>
-            </span>
-        </div>
-        <img
-          src="../../../../assets/images/loader2.gif"
-          alt="Loading Animation"
-        />
-        <div class="report" #quoteWinsReport></div>
-      </div>
-      <div class="report-container">
-        <div class="title">
-          <div class="card-text">Quote Losses</div>
-            <span [tooltip]="lockPremium? 'Requires Premium' : null"  class="tooltip-wrapper">
-                <div class="button">
-                  <button class="btn btn-sm btn-primary" routerLink="/reports/quotes" [disabled]="lockPremium">
-                    More details
-                  </button>
-                </div>
-            </span>
-        </div>
-        <img
-          src="../../../../assets/images/loader2.gif"
-          alt="Loading Animation"
-        />
-        <div class="report" #quoteLossesReport></div>
-      </div>
-      <div class="report-container">
-        <div class="title">
-          <div class="card-text">Downloads</div>
-          <div class="button">
-            <button class="btn btn-sm btn-primary" routerLink="/reports/downloads">
-              More details
-            </button>
+          />
+          <div class="report" #reportViews id="{{template.name}}">
           </div>
         </div>
-        <img
-          src="../../../../assets/images/loader2.gif"
-          alt="Loading Animation"
-        />
-        <div class="report" #downloadsReport></div>
-      </div>
-      <div class="report-container">
-        <div class="title">
-          <div class="card-text">Analytics Score</div>
-          <div class="button">
-          </div>
-        </div>
-        <img
-        src="../../../../assets/images/loader2.gif"
-        alt="Loading Animation"
-        />
-        <div class="report" #scoreReport></div>
       </div>
     </div>
   </div>
