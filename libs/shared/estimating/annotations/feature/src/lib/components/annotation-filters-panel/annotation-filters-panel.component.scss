@@ -2,6 +2,17 @@
 
 .filters-panel {
   padding-top: 16px;
+  color: $col_trimble_gray;
+
+  #estimating-filters-enabled-warning {
+    margin: 25px 10px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .disabled-text {
+    color: $col_gray_5;
+  }
 }
 
 .filter {
@@ -16,7 +27,6 @@
   display: flex;
   align-items: center;
   letter-spacing: 0.15px;
-  color: $col_trimble_gray;
   padding-bottom: 8px;
   padding-left: 17px;
 }
@@ -36,10 +46,27 @@
     line-height: 18px;
     letter-spacing: 0.0025em;
     padding-left: 8px;
-    color: $col_trimble_gray;
   }
   & span {
     vertical-align: middle;
     padding-left: 8px;
+  }
+}
+
+:host ::ng-deep #estimating-filters-toggle {
+  .toggle-container {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+    padding-left: 17px;
+    font-size: 12px;
+    padding-right: 21px;
+    line-height: 18px;
+    align-items: baseline;
+    letter-spacing: 0.15px;
+    margin-bottom: 5px;
+    .toggle-label {
+      color: #363545;
+    }
   }
 }

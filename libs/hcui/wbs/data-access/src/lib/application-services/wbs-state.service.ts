@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
-import { CompanySettings, DiscriminatorIndustry, Region, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-
+import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 export abstract class WbsStateService {
   abstract accessToken$: Observable<string>;
   abstract companySettings$: Observable<CompanySettings>;
