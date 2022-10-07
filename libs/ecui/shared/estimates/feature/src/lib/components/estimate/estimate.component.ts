@@ -178,7 +178,7 @@ import { KeyQuantityType } from "libs/ecui/shared/keyquantitytypes/data-access/s
 import { KeyQuantityTypeDto } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/models/dto/keyquantitytype";
 import { KeyQuantityTypeService } from "libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service"
 import { EstimateAutoCompleteCustomEditor } from "./estimate-autocomplete-custom-editor";
-import { TakeoffCalculatorComponent } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffQuantityResultService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -423,7 +423,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimateItemHistoryService: EstimateItemHistoryService,
     private costLibraryFacade: CostLibrariesFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private readonly estimateItemFacade: EstimateItemsFacade
+    private readonly estimateItemFacade: EstimateItemsFacade,
+    private takeoffQuantityResultService: TakeoffQuantityResultService
   ) {
     // do this first
     if (this.licenseFacade) {
@@ -1011,6 +1012,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     //removed the below call and added in a new function since the same code is called to refresh the grid on chenging language
     this.getEstimateData();
     this.navigationFacade.setIsSidebarExpanded(false);
+
+    this.takeoffQuantityResultService.changes$.subscribe((change) => {
+      let value: { resultValue: number; subtract: boolean };
+
+      if (change.value.hasOwnProperty('value')) {
+        value = JSON.parse(change.value.value);
+      } else {
+        value = JSON.parse(change.value);
+      }
+
+      this.onAddOrSubtract(value.resultValue, value.subtract);
+    });
 
     // Clear undo/redo stack
     // TODO: Revisit for navitation between EC and its WBS edit/create
@@ -2645,11 +2658,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   onAdd(result: number) {
-    this.onAddOrSubtract(result, false);
+    let value = JSON.stringify({ resultValue: result, subtract: false });
+    this.takeoffQuantityResultService.store({ value });
   }
 
   onSubtract(result: number) {
-    this.onAddOrSubtract(result, true);
+    let value = JSON.stringify({ resultValue: result, subtract: true });
+    this.takeoffQuantityResultService.store({ value });
   }
 
   onAddOrSubtract(resultValue: number, subtract: boolean) {
