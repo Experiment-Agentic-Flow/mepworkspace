@@ -46,7 +46,7 @@ export class OrderDetailsComponent implements OnInit {
   get shippingAddressControl() {
     return this.orderForm?.get('shippingAddress');
   }
-  get glCodeControlControl() {
+  get glCodeControl() {
     return this.orderForm?.get('glCode');
   }
   get vendorCodeControl() {
@@ -94,7 +94,7 @@ export class OrderDetailsComponent implements OnInit {
 
     this.validateSyncRequest();
     this.syncOrderValidationChnaged.emit(this.erpJobCodeControl.valid
-      && this.glCodeControlControl.valid && this.vendorCodeControl.valid);
+      && this.glCodeControl.valid && this.vendorCodeControl.valid);
   }
 
   ngOnInit(): void {
@@ -211,7 +211,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.shippingAddress = this.shippingAddressControl.value;
         this.order.internalNotes = this.internalNotesControl.value;
         this.order.erpJobCode = this.erpJobCodeControl.value;
-        this.order.glCode = this.glCodeControlControl.value;
+        this.order.glCode = this.glCodeControl.value;
         this.order.vendorCode = this.vendorCodeControl.value;
 
         this.detailsChanged.emit(this.order);
@@ -245,7 +245,7 @@ export class OrderDetailsComponent implements OnInit {
 
   private validateSyncRequest() {
     this.erpJobCodeControl.updateValueAndValidity();
-    this.glCodeControlControl.updateValueAndValidity();
+    this.glCodeControl.updateValueAndValidity();
     this.vendorCodeControl.updateValueAndValidity();
   }
 

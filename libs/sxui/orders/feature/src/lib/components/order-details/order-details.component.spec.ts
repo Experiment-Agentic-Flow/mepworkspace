@@ -13,6 +13,7 @@ import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contact
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { By } from '@angular/platform-browser';
+import { StateService } from '../../application-services/state.service';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -27,6 +28,10 @@ describe('OrderDetailsComponent', () => {
 
       const ordersFacadeStub = MockService(OrdersFacade, {
         order$: EMPTY,
+      });
+
+      const stateServiceStub = MockService(StateService, {
+        isSendToERPEnabled$: EMPTY
       });
 
       TestBed.configureTestingModule({
@@ -45,6 +50,7 @@ describe('OrderDetailsComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
           { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+          { provide: StateService, useFactory: () => stateServiceStub }
         ],
       }).compileComponents();
 
@@ -120,6 +126,9 @@ describe('OrderDetailsComponent', () => {
       supplierName: 'supplier-name-1',
       totalOrderCost: 1000,
       totalOrderQuantity: 10,
+      erpJobCode: 'erpJobCode-test',
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test'
     });
 
     expect(component.orderForm.reset).toHaveBeenCalledWith(
@@ -165,6 +174,9 @@ describe('OrderDetailsComponent', () => {
       totalOrderCost: 1000,
       totalOrderQuantity: 10,
       isDigital: true,
+      erpJobCode: 'erpJobCode-test',
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test'
     });
 
     const statusElement = fixture.debugElement.query(By.css('.order-field-value'));
@@ -213,6 +225,9 @@ describe('OrderDetailsComponent', () => {
       totalOrderCost: 1000,
       totalOrderQuantity: 10,
       isDigital: false,
+      erpJobCode: 'erpJobCode-test',
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test'
     });
 
     const statusElement = fixture.debugElement.query(By.css('#orderStatus'));
@@ -258,6 +273,9 @@ describe('OrderDetailsComponent', () => {
       supplierName: 'supplier-name-1',
       totalOrderCost: 1000,
       totalOrderQuantity: 10,
+      erpJobCode: 'erpJobCode-test',
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test'
     });
 
     fixture.detectChanges();
@@ -392,7 +410,7 @@ describe('OrderDetailsComponent', () => {
       component.shippingAddressControl.setValue(data.shippingAddress);
       component.glCodeControl.setValue(data.glCode);
       component.vendorCodeControl.setValue(data.vendorCode);
-      component.erpJobCode.setValue(data.erpJobCode);
+      component.erpJobCodeControl.setValue(data.erpJobCode);
 
       expect(component.validationChanged.emit).toHaveBeenCalledWith({ isFormValid: data.valid });
     })
@@ -589,6 +607,56 @@ describe('OrderDetailsComponent', () => {
               fixture.detectChanges();
 
               // Assert
+              const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(requiredDateLabel).toBe(null);
+            });
+          });
+
+          ['erp-job-code', 'gl-code', 'vendor-code'].forEach((selector) => {
+            it('should display that fields are required', () => {
+              const stateService = TestBed.inject(StateService);
+              stateService.isSendToERPEnabled$ = of(true);
+
+              fixture = TestBed.createComponent(OrderDetailsComponent);
+              fixture.detectChanges();
+              spyOn(fixture.componentInstance.orderForm, 'reset');
+
+              fixture.componentInstance.submitSyncRequest();
+              fixture.detectChanges();
+
+              const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${selector}']`))
+                .nativeElement as HTMLLabelElement;
+              expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+            });
+
+            it('should show validation errors when form submitted and required fields are empty', () => {
+              const stateService = TestBed.inject(StateService);
+              stateService.isSendToERPEnabled$ = of(true);
+
+              fixture = TestBed.createComponent(OrderDetailsComponent);
+              fixture.detectChanges();
+              spyOn(fixture.componentInstance.orderForm, 'reset');
+
+              fixture.componentInstance.submitSyncRequest();
+              fixture.detectChanges();
+
+              const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
+              expect(requiredDateLabel).not.toBe(null);
+              expect(Object.values(requiredDateLabel.nativeElement.classList)).toContain('t-input-error-message');
+            })
+
+            it('should NOT show validation errors when submitted and required fields are populated', () => {
+              const stateService = TestBed.inject(StateService);
+              stateService.isSendToERPEnabled$ = of(true);
+
+              component.orderForm.patchValue({
+                glCode: 'goCode',
+                erpJobCode: 'erpJobCode',
+                vendorCode: 'vendorCode'
+              });
+
+              fixture.componentInstance.submitSyncRequest();
+              fixture.detectChanges();
               const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
               expect(requiredDateLabel).toBe(null);
             });
