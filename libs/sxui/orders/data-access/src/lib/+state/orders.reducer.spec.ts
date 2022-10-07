@@ -196,8 +196,8 @@ describe('Orders Reducer', () => {
         action
       );
 
-      expect(result.order.totalOrderQuantity).toEqual(10);
-      expect(result.order.totalOrderCost).toEqual(100);
+      expect(result.order.totalOrderQuantity).toEqual(20);
+      expect(result.order.totalOrderCost).toEqual(200);
     });
   });
 
