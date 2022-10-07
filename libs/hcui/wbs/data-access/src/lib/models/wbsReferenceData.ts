@@ -1,6 +1,6 @@
 import { WbsIndustry } from './wbsIndustry';
 import { WbsRegion } from './wbsRegion';
-import { Tier } from '@hcworkspace/data-models/estimate-models';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
 
 export interface WbsReferenceData {
   id: string;

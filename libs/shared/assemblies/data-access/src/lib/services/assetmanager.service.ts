@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { Assembly, TopazItem } from '@hcworkspace/shared/assemblies/model';
+import { Assembly, MeasureType, TopazItem } from '@hcworkspace/shared/assemblies/model';
 import { AssemblyItemData, IAssetManager, Item } from '@trimble-creator/creator-craft-table/lib/manager/IAssetManager';
 import { Subject, from, Observable, of } from 'rxjs';
 
@@ -11,6 +11,9 @@ import { AssetManagerConfig } from '../config/assetmanager-config.service';
 export class AssetManagerService {
   private addedItemSubject = new Subject<Item>();
   addedItem$ = this.addedItemSubject.asObservable();
+
+  private updatedItemSubject = new Subject<Item>();
+  updatedItem$ = this.updatedItemSubject.asObservable();
 
   private deletedItemSubject = new Subject<string>();
   deletedItem$ = this.deletedItemSubject.asObservable();
@@ -32,6 +35,13 @@ export class AssetManagerService {
   subscribeItemDeleted() {
     this.assetManager.subscribeItemDeleted((id) => {
       this.deletedItemSubject.next(id);
+    });
+  }
+
+  // the subscribe should be done after createAssembly or openAssembly
+  subscribeItemUpdated() {
+    this.assetManager.subscribeItemUpdated((item) => {
+      this.updatedItemSubject.next(item);
     });
   }
 
@@ -57,7 +67,7 @@ export class AssetManagerService {
     return of(true);
   }
 
-  getItems() {
+  getItems(): Observable<Item[]> {
     return of(this.assetManager.getItems());
   }
 
@@ -71,6 +81,15 @@ export class AssetManagerService {
 
   openAssembly(id: string, accessToken: string) {
     return from(this.assetManager.openAssembly(id, accessToken));
+  }
+
+  updateItem(id: string, measureType: MeasureType, quantity: number): Observable<boolean> {
+    if (measureType === 'Count') {
+      this.assetManager.updateItemCount(id, quantity);
+    } else {
+      this.assetManager.updateItemLength(id, quantity);
+    }
+    return of(true);
   }
 
   getViewer() {

@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { BreakWorkBreakdownStructureComponent } from './break-work-breakdown-structure.component';
 import { using } from 'jasmine-test-cases';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-color.directive';
 import { MockDirective } from 'ng-mocks';
 

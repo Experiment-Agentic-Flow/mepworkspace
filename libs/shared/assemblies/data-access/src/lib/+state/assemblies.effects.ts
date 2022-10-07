@@ -164,6 +164,23 @@ export class AssembliesEffects {
     )
   );
 
+  updateAssemblyItemIn3D$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.updateAssemblyItemIn3D),
+      concatMap((action) => {
+        return this.assetManagerService.updateItem(action.id, action.measureType, action.quantity).pipe(
+          map(() => {
+            return AssembliesActions.updateAssemblyItemIn3DSuccess();
+          }),
+          catchError((error) => {
+            this.toastService.error(error);
+            return of(AssembliesActions.updateAssemblyItem3DFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   addAssemblyItemIn3D$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.addAssemblyItemIn3D),
@@ -241,6 +258,7 @@ function mapDiscoveryItemToTopazItem(item: DiscoveryItemViewModel): TopazItem {
     labor: item.trimbleLabor ?? 0,
     priceLaborUnit: Number(item.pricePerUnit) || 1,
     measureType: item.measureType as MeasureType,
+    hasMateria3DImage : item.modelSources.find(cont => cont === "materia") !== undefined
   };
 
   return topazItem;
