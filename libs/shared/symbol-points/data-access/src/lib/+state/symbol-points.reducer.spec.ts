@@ -1,6 +1,6 @@
+import { SymbolPoint } from '@hcworkspace/shared/symbol-points/model';
 import * as SymbolPointsActions from './symbol-points.actions';
 import { SymbolPointsState, initialState, reducer } from './symbol-points.reducer';
-import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
 
 describe('SymbolPoints Reducer', () => {
 

@@ -1067,16 +1067,16 @@
       "estimateLabel": "Estimate",
       "estimatePlaceholder": "Choose the estimate you wish to import",
       "optionsLabel": "Options:",
-      "importItemsAndAssemblies": "Import Estimate Items and Assemblies",
+      "includeItemsAndAssemblies": "Import Estimate Items and Assemblies",
       "clearQuantities": "Clear Takeoff Quantities",
-      "importEstWbs": "Import Estimate-Level Work Breakdown Structures",
-      "importTotalsPageItems": "Import Totals Page Items (Markups, etc.)",
+      "includeEstWbs": "Import Estimate-Level Work Breakdown Structures",
+      "includeTotalsPageItems": "Import Totals Page Items (Markups, etc.)",
       "nameLabel": "Name this New Estimate",
       "namePlaceholder": "Give your imported estimate a new name",
       "titleMove": "Move Estimate to Project",
       "projectMovePlaceholder": "Choose the project you wish to move to",
       "noProjects":"No Projects to choose from",
-      "okButton": "Ok",
+      "okButton": "OK",
       "cancelButton": "Cancel"
     },
     "deleteEstimate": {
@@ -1087,7 +1087,15 @@
     },
     "duplicateEstimate": {
       "title": "Duplicate Estimate",
-      "para1": "Enter a new name for your duplicated estimate."
+      "optionsLabel": "Options",
+      "includeItemsAndAssemblies": "Duplicate Estimate Items and Assemblies",
+      "clearQuantities": "Clear Takeoff Quantities",
+      "includeEstWbs": "Duplicate Estimate-Level Work Breakdown Structures",
+      "includeTotalsPageItems": "Duplicate Totals Page Items (Markups, etc.)",
+      "nameLabel": "Name this new Estimate",
+      "namePlaceholder": "Give your duplicated estimate a new name",
+      "okButton": "OK",
+      "cancelButton": "Cancel"
     },
     "createEstimate": {
       "title": "Create New Estimate",
@@ -1811,6 +1819,9 @@
   },
   "labeqdbs": {
     "title": "Labor Databases"
+  },
+  "labeqdbtables": {
+    "title": "Labor Database Tables"
   },
   "canvasSidePanel": {
     "annotationProperties": "Annotation Properties",
