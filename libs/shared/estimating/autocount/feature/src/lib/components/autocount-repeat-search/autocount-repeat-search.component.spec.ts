@@ -8,7 +8,7 @@ import { NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AutocountRepeatSearchComponent } from './autocount-repeat-search.component';
 import { hot } from 'jasmine-marbles';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SearchResultService } from '../../application-services/search-result.service';
 
 describe('AutocountRepeatSearchComponent', () => {

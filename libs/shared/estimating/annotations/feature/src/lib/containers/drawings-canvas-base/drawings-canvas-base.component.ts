@@ -41,9 +41,9 @@ import {
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade, RefreshDrawingsSuccess } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { DrawingsFacade, RefreshDrawingsSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
