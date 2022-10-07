@@ -503,7 +503,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 event.preventDefault();
             }
         }
-        else{
+        if(event.key === KeyboardEventKey.Escape) {
             if(this.escapeKeyReverts) {
                 this.textInput.revertToOriginal();
             }
@@ -521,7 +521,8 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 event.preventDefault();
             }
         }
-        else{
+
+        if(event.key === KeyboardEventKey.Escape) {
             if(this.escapeKeyReverts) {
                 this.textInput.revertToOriginal();
             }
