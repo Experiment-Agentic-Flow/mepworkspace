@@ -47,6 +47,13 @@ describe('OrderItemsGridColumnDefinitions', () => {
         },
       },
       {
+        propertyName: 'costCode',
+        expect: {
+          dataField: 'costCode',
+          name: 'costCode'
+        }
+      },
+      {
         propertyName: 'quantity',
         expect: {
           dataField: 'quantity',

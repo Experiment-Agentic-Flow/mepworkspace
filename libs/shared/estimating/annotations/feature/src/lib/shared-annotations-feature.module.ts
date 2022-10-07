@@ -54,6 +54,7 @@ import { ColorPickerModule } from 'ngx-color-picker';
 import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { AnnotationFlyoutComponent } from './components/annotation-flyout/annotation-flyout.component';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @NgModule({
   imports: [
@@ -83,6 +84,7 @@ import { AnnotationFlyoutComponent } from './components/annotation-flyout/annota
     DxTextBoxModule,
     SharedUserInterfaceMepInfographicModule,
     AngularSvgIconModule,
+    SharedLegacyUiModule,
   ],
   declarations: [
     DrawingsCanvasBaseComponent,

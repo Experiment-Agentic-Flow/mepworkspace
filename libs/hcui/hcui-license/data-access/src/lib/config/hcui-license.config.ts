@@ -1,4 +1,4 @@
-import { Product } from '@hcworkspace/data-models/estimate-models';
+import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 
 export interface HcuiLicenseConfig {
   productSKUs: Product[];
