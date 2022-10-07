@@ -87,6 +87,24 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([order, _]) => {
+        if (order.isDigital && order.status === OrderStatusEnum.Submitted) {
+          this.mepGrid.dxGrid.instance.beginUpdate();
+          this.gridOptions.columns
+            .filter((column) => column.allowEditing)
+            .forEach((column) => {
+              this.mepGrid.dxGrid.instance.columnOption(
+                column.dataField,
+                'allowEditing',
+                false
+              );
+              this.mepGrid.dxGrid.instance.columnOption(
+                column.dataField,
+                'cssClass',
+                addOrRemoveReadOnlyCSS(false, column.cssClass)
+              );
+            });
+          this.mepGrid.dxGrid.instance.endUpdate();
+        }
       });
   }
 
@@ -111,7 +129,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
-    this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
+    this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
     this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
   }
 
@@ -154,14 +172,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private onEditCanceled = (event) => {
     this.editingChanged.emit(false);
-  };
-
-  private onEditingStart = (event) => {
-    if (this.order.isDigital && this.order.status === OrderStatusEnum.Submitted) {
-      event.cancel = true;
-      return;
-    }
-    this.editingChanged.emit(true);
   };
 
   private setupToolbar() {

@@ -31,6 +31,7 @@ export class OrderDetailsComponent implements OnInit {
   INTERNAL_NOTES_MAX_LENGTH = 500;
   OrderStatus = OrderStatusEnum;
   selectedProjectAddress: string;
+  isOrderReadonly = false;
 
   private unsubscribe$ = new Subject();
 
@@ -103,6 +104,7 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe((order) => {
         this.order = cloneDeep(order);
+        this.isOrderReadonly = this.order.isDigital && this.order.status === OrderStatusEnum.Submitted;
         this.resetForm();
       });
   }
@@ -238,9 +240,5 @@ export class OrderDetailsComponent implements OnInit {
       this.isEmailToSupplierControl?.value ||
       this.order.isDigital;
     return validationEnabled;
-  }
-
-  isDigitalAndSubmitted() {
-    return this.order.isDigital && this.order.status === 'Submitted';
   }
 }
