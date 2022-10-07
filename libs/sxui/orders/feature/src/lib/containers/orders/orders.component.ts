@@ -40,6 +40,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private readonly unsubscribe$ = new Subject<void>();
   private orderIds: string[];
   private contractorName: string;
+  private requestorName: string;
   private contractorContactDetails: string;
   private numberOfItems: string;
   private previousRoute: string;
@@ -109,6 +110,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
     this.stateService.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
       this.contractorContactDetails = sessionToken.email;
+      this.requestorName = sessionToken.name;
     });
 
     this.ordersFacade.activeOrderLines$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeOrderLines) => {
@@ -376,6 +378,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         fromName: this.translocoService.translate('orders.sendOrder.emailFromName', {
           name: this.ADDRESS,
         }),
+        contractorName: this.contractorName,
+        requestorName: this.requestorName,
       },
     };
 

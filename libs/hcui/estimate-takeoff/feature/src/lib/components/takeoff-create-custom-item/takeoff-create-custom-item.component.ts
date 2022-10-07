@@ -66,7 +66,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit, AfterViewInit, 
   }
 
   public get isSubmitDisabled() {
-    return (
+    return Boolean(
       !this.quantityControl ||
       (!this.quantityControl.value && this.quantityControl.value !== 0) ||
       this.quantityControl.invalid ||
