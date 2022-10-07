@@ -2,7 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { SymbolPointsConfig } from '../config/symbolPointsConfig';
-import { DefaultSymbolPointIds, SymbolPointIds, SymbolPoints } from '@hcworkspace/data-models/estimate-models';
+import { DefaultSymbolPointIds, SymbolPointIds, SymbolPoints } from '@hcworkspace/shared/symbol-points/model';
 
 @Injectable({
   providedIn: 'root'

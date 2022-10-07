@@ -4,10 +4,10 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScalesService } from './scales.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { StateService } from '../application-services/state.service';
 import { IsometricScalesService } from '@hcworkspace/shared/drawings/data-access';
+import { ScaleType } from '@hcworkspace/shared/scales/model';
 
 describe('ScalesService', () => {
   const scalesFacadeStub: ScalesFacade = <any>{

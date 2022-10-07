@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
+import { Scale, UnitOfMeasure } from '@hcworkspace/shared/scales/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -63,321 +63,335 @@ describe('Drawings Selectors', () => {
         conversionResults: [],
         isDrawingSwapComplete: false,
         isDrawingSwapError: false,
-        activeSort:{ sortBy:'scale', sortOrder: 'asc'}
+        activeSort: { sortBy: 'scale', sortOrder: 'asc' },
       },
       busy: false,
     };
   });
 
-  describe('Drawings Selectors', () => {
-    describe('getAllDrawings()', () => {
-      it('should return the list of drawings', () => {
-        const results = drawingsQuery.getAllDrawings(storeState);
-        const selId = results[1].id;
+  describe('getAllDrawings()', () => {
+    it('should return the list of drawings', () => {
+      const results = drawingsQuery.getAllDrawings(storeState);
+      const selId = results[1].id;
 
-        expect(results.length).toBe(3);
-        expect(selId).toBe('DRAWING-BBB');
-      });
-
-      it('should return list of drawings as desc order when  sortOrder is desc', () => {
-        const drawings = [{ scale: 'drawing-1' }, { scale: 'drawing-3' }, { scale: 'drawing-2' }];
-        storeState = {
-          drawings: {
-            ...storeState.drawings,
-            drawingsList: drawings,
-            activeSort: { sortBy: 'scale', sortOrder: 'desc' }
-          },
-        };
-
-        const results = drawingsQuery.getAllDrawings(storeState);
-        expect(results.length).toBe(3);
-        expect(results).toEqual([{ scale: 'drawing-3' }, { scale: 'drawing-2' }, { scale: 'drawing-1' }] as any);
-      });
-
-      it('should return list of drawings as asc order when  sortOrder is asc', () => {
-        const drawings = [{ scale: 'drawing-1' }, { scale: 'drawing-3' }, { scale: 'drawing-2' }];
-        storeState = {
-          drawings: {
-            ...storeState.drawings,
-            drawingsList: drawings,
-            activeSort: { sortBy: 'scale', sortOrder: 'asc' }
-          },
-        };
-
-        const results = drawingsQuery.getAllDrawings(storeState);
-        expect(results.length).toBe(3);
-        expect(results).toEqual([{ scale: 'drawing-1' }, { scale: 'drawing-2' }, { scale: 'drawing-3' }] as any);
-      });
-
-      it('should return list of drawings as desc order when  sortOrder is desc and values are equal in list', () => {
-        const drawings = [{ scale: 'drawing-1', name: 'bca' }, { scale: 'drawing-1', name: 'abc' }, { scale: 'drawing-2', name: 'zac' }];
-        storeState = {
-          drawings: {
-            ...storeState.drawings,
-            drawingsList: drawings,
-            activeSort: { sortBy: 'scale', sortOrder: 'desc' }
-          },
-        };
-
-        const results = drawingsQuery.getAllDrawings(storeState);
-        expect(results.length).toBe(3);
-        expect(results).toEqual([
-          { scale: 'drawing-2', name: 'zac' },
-          { scale: 'drawing-1', name: 'bca' },
-          { scale: 'drawing-1', name: 'abc' },
-        ] as any);
-      });
-    });
-
-    it('getSelectedDrawings() should return the selected Entity', () => {
-      const result = drawingsQuery.getSelectedDrawings(storeState);
-      const selId = result.id;
-
+      expect(results.length).toBe(3);
       expect(selId).toBe('DRAWING-BBB');
     });
 
-    it("getDrawingsLoaded() should return the current 'loaded' status", () => {
-      const result = drawingsQuery.getDrawingsLoaded(storeState);
+    it('should return list of drawings as desc order when sortOrder is desc', () => {
+      const drawings = [{ scale: 'drawing-1' }, { scale: 'drawing-3' }, { scale: 'drawing-2' }];
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: { sortBy: 'scale', sortOrder: 'desc' },
+        },
+      };
 
-      expect(result).toBe(true);
+      const results = drawingsQuery.getAllDrawings(storeState);
+      expect(results.length).toBe(3);
+      expect(results).toEqual([{ scale: 'drawing-3' }, { scale: 'drawing-2' }, { scale: 'drawing-1' }] as any);
     });
 
-    it("getError() should return the current 'error' storeState", () => {
-      const result = drawingsQuery.getError(storeState);
+    it('should return list of drawings as asc order when sortOrder is asc', () => {
+      const drawings = [
+        { scale: 'drawing-1', name: 'Drawing Page 10' },
+        { scale: 'drawing-1', name: 'Drawing Page 2' },
+        { scale: 'drawing-1', name: 'Drawing Page 1' },
+        { scale: 'drawing-1', name: 'Drawing Page 12' },
+      ];
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: { sortBy: 'scale', sortOrder: 'asc' },
+        },
+      };
 
-      expect(result).toBe(ERROR_MSG);
+      const results = drawingsQuery.getAllDrawings(storeState);
+      expect(results.length).toBe(4);
+      expect(results).toEqual([
+        { scale: 'drawing-1', name: 'Drawing Page 1' },
+        { scale: 'drawing-1', name: 'Drawing Page 2' },
+        { scale: 'drawing-1', name: 'Drawing Page 10' },
+        { scale: 'drawing-1', name: 'Drawing Page 12' },
+      ] as any);
     });
 
-    it("getActiveSort() should return the current active sort storeState", () => {
-      const result = drawingsQuery.getActiveSort(storeState);
+    it('should return list of drawings as desc order when sortOrder is desc and values are equal in list', () => {
+      const drawings = [
+        { scale: 'drawing-1', name: 'Drawing Page 10' },
+        { scale: 'drawing-1', name: 'Drawing Page 2' },
+        { scale: 'drawing-1', name: 'Drawing Page 1' },
+        { scale: 'drawing-1', name: 'Drawing Page 12' },
+      ];
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: { sortBy: 'scale', sortOrder: 'desc' },
+        },
+      };
 
-      expect(result).toEqual({ sortBy: 'scale', sortOrder: 'asc' });
+      const results = drawingsQuery.getAllDrawings(storeState);
+      expect(results.length).toBe(4);
+      expect(results).toEqual([
+        { scale: 'drawing-1', name: 'Drawing Page 12' },
+        { scale: 'drawing-1', name: 'Drawing Page 10' },
+        { scale: 'drawing-1', name: 'Drawing Page 2' },
+        { scale: 'drawing-1', name: 'Drawing Page 1' },
+      ] as any);
+    });
+  });
+
+  it('getSelectedDrawings() should return the selected Entity', () => {
+    const result = drawingsQuery.getSelectedDrawings(storeState);
+    const selId = result.id;
+
+    expect(selId).toBe('DRAWING-BBB');
+  });
+
+  it("getDrawingsLoaded() should return the current 'loaded' status", () => {
+    const result = drawingsQuery.getDrawingsLoaded(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getError() should return the current 'error' storeState", () => {
+    const result = drawingsQuery.getError(storeState);
+
+    expect(result).toBe(ERROR_MSG);
+  });
+
+  it('getActiveSort() should return the current active sort storeState', () => {
+    const result = drawingsQuery.getActiveSort(storeState);
+
+    expect(result).toEqual({ sortBy: 'scale', sortOrder: 'asc' });
+  });
+
+  it("getLoadedUoMs() should return the current 'uomsLoaded' status", () => {
+    const result = drawingsQuery.getLoadedUoMs(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  describe('selectedDrawingIds Selectors', () => {
+    it("getSelectedDrawingIds() should return the current 'selectedDrawingIds' values", () => {
+      const result = drawingsQuery.getSelectedDrawingIds(storeState);
+
+      expect(result).toEqual([]);
     });
 
-    it("getLoadedUoMs() should return the current 'uomsLoaded' status", () => {
-      const result = drawingsQuery.getLoadedUoMs(storeState);
+    it("getSelectedDrawingIds() should return the updated 'selectedDrawingIds' values", () => {
+      storeState.drawings.selectedDrawingIds = ['drawing-1', 'drawing2'];
+      const results = drawingsQuery.getSelectedDrawingIds(storeState);
 
-      expect(result).toBe(true);
+      expect(results.length).toEqual(2);
+    });
+  });
+
+  it('getConvertingDrawings() should return the converting list', () => {
+    const results = drawingsQuery.getConvertingDrawings(storeState);
+    const selId = results[1].id;
+
+    expect(results.length).toBe(2);
+    expect(selId).toBe('DRAWING-EEE');
+  });
+
+  describe('getAllDrawingScales()', () => {
+    it('should return the list of drawing scales', () => {
+      const newDrawing = createDrawings('foo', 'bar', 'baz');
+      storeState.drawings.drawingsList.push(newDrawing);
+      const results = drawingsQuery.getAllDrawingScales(storeState);
+
+      expect(results.length).toEqual(1);
+      expect(results[0].drawingName).toEqual('bar');
+      expect(results[0].scale).toEqual('baz');
     });
 
-    describe('selectedDrawingIds Selectors', () => {
-      it("getSelectedDrawingIds() should return the current 'selectedDrawingIds' values", () => {
-        const result = drawingsQuery.getSelectedDrawingIds(storeState);
+    it('should return an empty list', () => {
+      storeState.drawings.loaded = false;
+      const results = drawingsQuery.getAllDrawingScales(storeState);
 
-        expect(result).toEqual([]);
-      });
-
-      it("getSelectedDrawingIds() should return the updated 'selectedDrawingIds' values", () => {
-        storeState.drawings.selectedDrawingIds = ['drawing-1', 'drawing2'];
-        const results = drawingsQuery.getSelectedDrawingIds(storeState);
-
-        expect(results.length).toEqual(2);
-      });
+      expect(results.length).toEqual(0);
     });
+  });
 
-    it('getConvertingDrawings() should return the converting list', () => {
-      const results = drawingsQuery.getConvertingDrawings(storeState);
-      const selId = results[1].id;
-
-      expect(results.length).toBe(2);
-      expect(selId).toBe('DRAWING-EEE');
-    });
-
-    describe('getAllDrawingScales()', () => {
-      it('should return the list of drawing scales', () => {
-        const newDrawing = createDrawings('foo', 'bar', 'baz');
-        storeState.drawings.drawingsList.push(newDrawing);
-        const results = drawingsQuery.getAllDrawingScales(storeState);
-
-        expect(results.length).toEqual(1);
-        expect(results[0].drawingName).toEqual('bar');
-        expect(results[0].scale).toEqual('baz');
-      });
-
-      it('should return an empty list', () => {
-        storeState.drawings.loaded = false;
-        const results = drawingsQuery.getAllDrawingScales(storeState);
-
-        expect(results.length).toEqual(0);
-      });
-    });
-
-    describe('getIsDigitalDrawing()', () => {
-      it('should return true', () => {
-        const selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
-        selDrawing.isDigitalDrawing = true;
-        const result = drawingsQuery.getIsDigitalDrawing(storeState);
-
-        expect(result).toEqual(true);
-      });
-
-      it('should return false', () => {
-        const selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
-        selDrawing.isDigitalDrawing = false;
-        const result = drawingsQuery.getIsDigitalDrawing(storeState);
-
-        expect(result).toEqual(false);
-      });
-    });
-
-    describe('getAllScales()', () => {
-      it('should return the list of scales', () => {
-        const results = drawingsQuery.getAllScales(storeState);
-
-        expect(results.length).toEqual(3);
-        expect(results[0].id).toEqual('veni');
-      });
-
-      it('should return an empty list', () => {
-        storeState.drawings.scalesLoaded = false;
-        const results = drawingsQuery.getAllScales(storeState);
-
-        expect(results.length).toEqual(0);
-      });
-    });
-
-    it("getScalesLoaded() should return the current 'scalesLoaded' status", () => {
-      const result = drawingsQuery.getScalesLoaded(storeState);
+  describe('getIsDigitalDrawing()', () => {
+    it('should return true', () => {
+      const selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
+      selDrawing.isDigitalDrawing = true;
+      const result = drawingsQuery.getIsDigitalDrawing(storeState);
 
       expect(result).toEqual(true);
     });
 
-    it('getSelectedScaleId() should return the selected drawing scale ID', () => {
-      const result = drawingsQuery.getSelectedScaleId(storeState);
+    it('should return false', () => {
+      const selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
+      selDrawing.isDigitalDrawing = false;
+      const result = drawingsQuery.getIsDigitalDrawing(storeState);
 
-      expect(result).toEqual('vidi');
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getAllScales()', () => {
+    it('should return the list of scales', () => {
+      const results = drawingsQuery.getAllScales(storeState);
+
+      expect(results.length).toEqual(3);
+      expect(results[0].id).toEqual('veni');
     });
 
-    it('getCalibratedDrawingScale() should return the calibrated drawing scale', () => {
-      const result = drawingsQuery.getCalibratedDrawingScale(storeState);
+    it('should return an empty list', () => {
+      storeState.drawings.scalesLoaded = false;
+      const results = drawingsQuery.getAllScales(storeState);
+
+      expect(results.length).toEqual(0);
+    });
+  });
+
+  it("getScalesLoaded() should return the current 'scalesLoaded' status", () => {
+    const result = drawingsQuery.getScalesLoaded(storeState);
+
+    expect(result).toEqual(true);
+  });
+
+  it('getSelectedScaleId() should return the selected drawing scale ID', () => {
+    const result = drawingsQuery.getSelectedScaleId(storeState);
+
+    expect(result).toEqual('vidi');
+  });
+
+  it('getCalibratedDrawingScale() should return the calibrated drawing scale', () => {
+    const result = drawingsQuery.getCalibratedDrawingScale(storeState);
+
+    expect(result.id).toEqual('vici');
+  });
+
+  describe('getActiveDrawingScale()', () => {
+    it('should return the active drawing scale', () => {
+      let selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
+      selDrawing.scaleId = 'vici';
+
+      const result = drawingsQuery.getActiveDrawingScale(storeState);
 
       expect(result.id).toEqual('vici');
     });
 
-    describe('getActiveDrawingScale()', () => {
-      it('should return the active drawing scale', () => {
-        let selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
-        selDrawing.scaleId = 'vici';
+    it('should return undefined', () => {
+      storeState.drawings.selectedId = undefined;
+      storeState.drawings.scalesLoaded = false;
 
-        const result = drawingsQuery.getActiveDrawingScale(storeState);
+      const result = drawingsQuery.getActiveDrawingScale(storeState);
 
-        expect(result.id).toEqual('vici');
-      });
-
-      it('should return undefined', () => {
-        storeState.drawings.selectedId = undefined;
-        storeState.drawings.scalesLoaded = false;
-
-        const result = drawingsQuery.getActiveDrawingScale(storeState);
-
-        expect(result).toBeUndefined();
-      });
-
-      it('should return the scale directly from the drawing if it exists', () => {
-        let selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
-        let testScale = <Scale>{ name: 'testScale' }
-        selDrawing.scale = testScale;
-
-        const result = drawingsQuery.getActiveDrawingScale(storeState);
-
-        expect(result).toEqual(testScale);
-      });
+      expect(result).toBeUndefined();
     });
 
-    describe('getAllCalibratedDrawingScales()', () => {
-      it('should not return calibrate drawing scales', () => {
-        const result = drawingsQuery.getAllCalibratedDrawingScales(storeState);
-        expect(result.length).toBe(0);
-      });
+    it('should return the scale directly from the drawing if it exists', () => {
+      let selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
+      let testScale = <Scale>{ name: 'testScale' };
+      selDrawing.scale = testScale;
+
+      const result = drawingsQuery.getActiveDrawingScale(storeState);
+
+      expect(result).toEqual(testScale);
+    });
+  });
+
+  describe('getAllCalibratedDrawingScales()', () => {
+    it('should not return calibrate drawing scales', () => {
+      const result = drawingsQuery.getAllCalibratedDrawingScales(storeState);
+      expect(result.length).toBe(0);
+    });
+  });
+
+  describe('getSelectedDrawingScale()', () => {
+    it('should return the selected drawing scale', () => {
+      const result = drawingsQuery.getSelectedDrawingScale(storeState);
+
+      expect(result.id).toEqual('vidi');
     });
 
-    describe('getSelectedDrawingScale()', () => {
-      it('should return the selected drawing scale', () => {
-        const result = drawingsQuery.getSelectedDrawingScale(storeState);
+    it('should return undefined', () => {
+      storeState.drawings.selectedDrawingScaleId = undefined;
+      storeState.drawings.scalesLoaded = false;
 
-        expect(result.id).toEqual('vidi');
-      });
+      const result = drawingsQuery.getSelectedDrawingScale(storeState);
 
-      it('should return undefined', () => {
-        storeState.drawings.selectedDrawingScaleId = undefined;
-        storeState.drawings.scalesLoaded = false;
+      expect(result).toBeUndefined();
+    });
+  });
 
-        const result = drawingsQuery.getSelectedDrawingScale(storeState);
+  describe('getSuggestedScale()', () => {
+    it('should return the suggested drawing scale', () => {
+      storeState.drawings.calibratedDrawingScale.drawingLength = 42;
 
-        expect(result).toBeUndefined();
-      });
+      const result = drawingsQuery.getSuggestedScale(storeState);
+
+      expect(result.id).toEqual('vidi');
+      expect(result.drawingLength).toEqual(50);
     });
 
-    describe('getSuggestedScale()', () => {
-      it('should return the suggested drawing scale', () => {
-        storeState.drawings.calibratedDrawingScale.drawingLength = 42;
+    it('should return null', () => {
+      storeState.drawings.calibratedDrawingScale = null;
 
-        const result = drawingsQuery.getSuggestedScale(storeState);
+      const result = drawingsQuery.getSuggestedScale(storeState);
 
-        expect(result.id).toEqual('vidi');
-        expect(result.drawingLength).toEqual(50);
-      });
+      expect(result).toBeNull();
+    });
+  });
 
-      it('should return null', () => {
-        storeState.drawings.calibratedDrawingScale = null;
+  describe('getAllUoMs()', () => {
+    it('should return the list of UoMs', () => {
+      const results = drawingsQuery.getAllUoMs(storeState);
 
-        const result = drawingsQuery.getSuggestedScale(storeState);
-
-        expect(result).toBeNull();
-      });
+      expect(results.length).toBe(2);
     });
 
-    describe('getAllUoMs()', () => {
-      it('should return the list of UoMs', () => {
-        const results = drawingsQuery.getAllUoMs(storeState);
-
-        expect(results.length).toBe(2);
-      });
-
-      it('should return an empty list', () => {
-        storeState.drawings.uomsLoaded = false;
-        const results = drawingsQuery.getAllUoMs(storeState);
-
-        expect(results.length).toEqual(0);
-      });
-    });
-
-    it('should return the pending conversion list', () => {
+    it('should return an empty list', () => {
       storeState.drawings.uomsLoaded = false;
-      const results = drawingsQuery.getPendingConversions(storeState);
+      const results = drawingsQuery.getAllUoMs(storeState);
 
       expect(results.length).toEqual(0);
     });
+  });
 
-    it('should return the conversion result list', () => {
-      storeState.drawings.uomsLoaded = false;
-      const results = drawingsQuery.getConversionResults(storeState);
+  it('should return the pending conversion list', () => {
+    storeState.drawings.uomsLoaded = false;
+    const results = drawingsQuery.getPendingConversions(storeState);
 
-      expect(results.length).toEqual(0);
-    });
+    expect(results.length).toEqual(0);
+  });
 
-    it('should return the busy status', () => {
-      storeState.drawings.busy = true;
-      const result = drawingsQuery.getBusy(storeState);
-      expect(result).toBe(true);
-    });
+  it('should return the conversion result list', () => {
+    storeState.drawings.uomsLoaded = false;
+    const results = drawingsQuery.getConversionResults(storeState);
 
-    it('should return the drawing swap completion status', () => {
-      storeState.drawings.isDrawingSwapComplete = true;
-      const result = drawingsQuery.getIsDrawingSwapComplete(storeState);
-      expect(result).toBe(true);
-    });
+    expect(results.length).toEqual(0);
+  });
 
-    it('should return the drawing swap error status', () => {
-      storeState.drawings.isDrawingSwapError = true;
-      const result = drawingsQuery.getIsDrawingSwapError(storeState);
-      expect(result).toBe(true);
-    });
+  it('should return the busy status', () => {
+    storeState.drawings.busy = true;
+    const result = drawingsQuery.getBusy(storeState);
+    expect(result).toBe(true);
+  });
 
-    it('should return the success status of fetching and updating drawings with annotations', () => {
-      storeState.drawings.isLoadDrawingsWithAnnotationsSuccess = true;
-      const result = drawingsQuery.getLoadDrawingsWithAnnotationsSuccess(storeState);
-      expect(result).toBe(true);
-    });
+  it('should return the drawing swap completion status', () => {
+    storeState.drawings.isDrawingSwapComplete = true;
+    const result = drawingsQuery.getIsDrawingSwapComplete(storeState);
+    expect(result).toBe(true);
+  });
+
+  it('should return the drawing swap error status', () => {
+    storeState.drawings.isDrawingSwapError = true;
+    const result = drawingsQuery.getIsDrawingSwapError(storeState);
+    expect(result).toBe(true);
+  });
+
+  it('should return the success status of fetching and updating drawings with annotations', () => {
+    storeState.drawings.isLoadDrawingsWithAnnotationsSuccess = true;
+    const result = drawingsQuery.getLoadDrawingsWithAnnotationsSuccess(storeState);
+    expect(result).toBe(true);
   });
 });

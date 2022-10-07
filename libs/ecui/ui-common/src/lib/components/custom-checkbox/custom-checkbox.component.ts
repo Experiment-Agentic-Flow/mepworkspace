@@ -40,16 +40,16 @@ export class CustomCheckBoxComponent {
     readonly focusingOpacity = 0.15;
     readonly hoveringOpacity = 0.5;
 
-    get showCircle() {
+    get showHighlight() {
         return !this.disabled && (this.hovering || this.focusing);
     }
 
     // Prefer clicking to hover to focus
-    get circleColor() {
+    get highlightColor() {
         return this.hovering ? this.hoveringColor : this.focusingColor;
     }
 
-    get circleOpacity() {
+    get highlightOpacity() {
         return this.hovering ? this.hoveringOpacity : this.focusingOpacity;
     }
 

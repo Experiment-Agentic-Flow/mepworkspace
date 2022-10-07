@@ -46,8 +46,16 @@ export class SyncOrderService {
 
     //Delivery Fields
     syncOrder.delivery = new Delivery();
-    syncOrder.delivery.dueDate = order.requiredByDate.toLocaleDateString();
+    syncOrder.delivery.dueDate = order.requiredByDate !== null ? order.requiredByDate.toLocaleString() : null;
     syncOrder.delivery.specialInstructions = order.internalNotes;
+    const shipTo = new CivicAddress();
+    shipTo.address1 = 'adr1';
+    shipTo.address2 = 'adr2';
+    shipTo.city = 'city';
+    shipTo.country = 'country';
+    shipTo.postalCode = 'postalCode';
+    shipTo.stateProvince = 'stateService';
+    syncOrder.delivery.shipTo = shipTo;
 
     // Billing Fields
     syncOrder.billing = new Billing();
@@ -76,7 +84,7 @@ export class SyncOrderService {
     syncOrder.items[index].pricing.unitPrice = item.unitPrice;
     syncOrder.items[index].pricing.uom = item.uom === 1000 ? "M" : item.uom === 100 ? "C": "E"
     syncOrder.items[index].pricing.uomQuantity = item.uom;
-    syncOrder.items[index].pricing.uomType = 'uomType';
+    syncOrder.items[index].pricing.uomType = item.uom === 1000 ? "M" : item.uom === 100 ? "C": "E"
 
     // Items WorkBreakDown Fields
     syncOrder.items[index].workBreakDown = new WorkBreakDown();

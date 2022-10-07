@@ -13,7 +13,7 @@ import { LabEqDbDto, LabEqDbService, LabEqDbsFacade } from '@hcworkspace/ecui/sh
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ChangeDetectorRef } from '@angular/core';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   SnackbarService,
   TextInputComponent,
@@ -27,7 +27,8 @@ import {
   BsSimpleModalComponent,
   TextInputErrorComponent,
   MoreMenuComponent,
-  BsComponentModalComponent
+  BsComponentModalComponent,
+  IconButtonComponent
 } from '@hcworkspace/ecui/ui-common';
 import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
@@ -105,7 +106,9 @@ describe('LabEqDbTableComponent', () => {
     };
     
     TestBed.configureTestingModule({
-      declarations: [LabEqDbTableComponent, LabEqDbRowComponent, BsComponentModalComponent ],
+      declarations: [LabEqDbTableComponent, LabEqDbRowComponent, 
+        TextInputComponent, IconButtonComponent, SpinnerComponent, PrimaryButtonComponent, 
+        BsComponentModalComponent ],
       imports: [
         UtilsCommonModule,
         RouterTestingModule,
@@ -121,7 +124,7 @@ describe('LabEqDbTableComponent', () => {
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-        { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://localhost:49792/LabEqDbs' } },
+        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
       ]
