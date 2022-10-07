@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {} from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsCanvasBaseComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
@@ -13,6 +12,7 @@ import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.componen
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { EcuiAnnotationPropertiesComponent } from '../../components/ecui-annotation-properties/ecui-annotation-properties.component';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -39,8 +39,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     isAnnotationPropertiesOpen$() {
       return of(false);
     },
-  }
-
+  };
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService);
@@ -68,6 +67,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       declarations: [
         EcuiGraphicalTakeoffComponent,
         MockComponent(DrawingsCanvasBaseComponent),
+        MockComponent(EcuiAnnotationPropertiesComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [

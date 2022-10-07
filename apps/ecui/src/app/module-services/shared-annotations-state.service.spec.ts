@@ -9,7 +9,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { LinePatternType, Scale, ScaleType, Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, Style } from '@hcworkspace/shared/styles/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';

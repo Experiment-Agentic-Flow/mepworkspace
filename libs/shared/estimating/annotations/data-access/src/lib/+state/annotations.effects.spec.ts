@@ -1,5 +1,4 @@
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { Scale, Style } from '@hcworkspace/data-models/estimate-models';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
@@ -30,6 +29,8 @@ import { DrawingCompareService } from '../services/drawing-compare.service';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MockService } from 'ng-mocks';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { Scale } from '@hcworkspace/shared/scales/model';
+import { Style } from '@hcworkspace/shared/styles/model';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;

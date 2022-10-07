@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationBaseFilter,
   AnnotationFilterState,
@@ -21,14 +22,19 @@ export class AnnotationFiltersService {
   private filterTakeoffIds: string[] = null;
   private hasAnnotationFiltersInUse: boolean;
   private isUnlinkedEnabled: boolean;
+  private isEstimatingFilteringEnabled: boolean;
 
   constructor(
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private annotationObjectInfo: AnnotationObjectInfo
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationsFacade: AnnotationsFacade
   ) {
     this.stateService.enableUnlinkedFeature$.pipe(take(1)).subscribe((enableUnlinkedFeature) => {
       this.isUnlinkedEnabled = enableUnlinkedFeature;
+    });
+    this.annotationsFacade.isEstimatingFilteringEnabled$.subscribe((isEstimationFilteringToggled) => {
+      this.isEstimatingFilteringEnabled = isEstimationFilteringToggled;
     });
   }
 
@@ -189,7 +195,7 @@ export class AnnotationFiltersService {
   ): AnnotationGroup[] {
     let filteredAnnotationGroups: AnnotationGroup[];
 
-    if (this.filterTakeoffIds) {
+    if (this.filterTakeoffIds && this.isEstimatingFilteringEnabled) {
       filteredAnnotationGroups = annotationGroups.filter((group) => {
         return !Boolean(group.estimateLineItemId) || this.filterTakeoffIds.includes(group.estimateLineItemId);
       });

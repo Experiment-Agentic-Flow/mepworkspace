@@ -5,8 +5,8 @@ import { Store } from '@ngrx/store';
 import { WbsPartialState } from './wbs.reducer';
 import * as WbsActions from './wbs.actions';
 import { WbsReferenceData } from '../models/wbsReferenceData';
-import { Region, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
-
+import { Region } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 @Injectable({
   providedIn: 'root',
 })

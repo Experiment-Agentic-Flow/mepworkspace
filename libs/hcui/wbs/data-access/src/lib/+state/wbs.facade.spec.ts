@@ -6,7 +6,8 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { WbsPartialState, WbsState } from './wbs.reducer';
 import { EMPTY, of } from 'rxjs';
 import * as WbsActions from './wbs.actions';
-import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {

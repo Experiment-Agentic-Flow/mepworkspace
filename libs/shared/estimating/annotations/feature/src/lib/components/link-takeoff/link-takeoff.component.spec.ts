@@ -35,7 +35,7 @@ describe('LinkTakeoffComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [],
+      declarations: [LinkTakeoffComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },

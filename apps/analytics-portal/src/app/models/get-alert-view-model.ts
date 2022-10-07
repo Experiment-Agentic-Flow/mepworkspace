@@ -19,17 +19,18 @@
 import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor';
 import { AlertSearchFiltersViewModel } from 'apps/analytics-portal/src/app/models/alert-search-filters-view-model';
 import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
+import { EmailSharingModel } from './email-sharing-model';
 
 export class GetAlertViewModel {
   public alertDefinitionId: string;
-  public trigger: AlertTrigger;
+  public trigger: string;
   public count: number;
-  public monitor: AlertMonitor;
+  public monitor: string;
   public ads: string[];
   public searchFilters: AlertSearchFiltersViewModel;
   public name: string;
   public dataStartDate: string;
   public dataEndDate: string;
   public notificationEndDate: string;
-  isNotifiedByEmail: boolean;
+  public emailSharing: EmailSharingModel[];
 }
