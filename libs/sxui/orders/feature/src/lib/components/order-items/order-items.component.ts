@@ -87,24 +87,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([order, _]) => {
-        if (order.isDigital && order.status === OrderStatusEnum.Submitted) {
-          this.mepGrid.dxGrid.instance.beginUpdate();
-          this.gridOptions.columns
-            .filter((column) => column.allowEditing)
-            .forEach((column) => {
-              this.mepGrid.dxGrid.instance.columnOption(
-                column.dataField,
-                'allowEditing',
-                false
-              );
-              this.mepGrid.dxGrid.instance.columnOption(
-                column.dataField,
-                'cssClass',
-                addOrRemoveReadOnlyCSS(false, column.cssClass)
-              );
-            });
-          this.mepGrid.dxGrid.instance.endUpdate();
-        }
+        this.mepGrid.dxGrid.instance.beginUpdate();
+        this.setGridColumnEditing(order);
+        this.mepGrid.dxGrid.instance.endUpdate();
       });
   }
 
@@ -266,6 +251,21 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.stateService.isSendToERPEnabled$,
       this.ordersFacade.order$.pipe(map((order) => order?.hasSynced)),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
+  }
+
+  private setGridColumnEditing(order: OrderViewModel) {
+    const isEditable = !(order.isDigital && order.status === OrderStatusEnum.Submitted);
+    const gridOptions = this.gridConfig.getGridOptions();
+    gridOptions.columns
+      .filter((column) => column.allowEditing)
+      .forEach((column) => {
+        this.mepGrid.dxGrid.instance.columnOption(column.dataField, 'allowEditing', isEditable);
+        this.mepGrid.dxGrid.instance.columnOption(
+          column.dataField,
+          'cssClass',
+          addOrRemoveReadOnlyCSS(isEditable, column.cssClass)
+        );
+      });
   }
 
   ngOnDestroy() {

@@ -710,8 +710,7 @@ describe('OrderItemsComponent', () => {
     it('should emit an event to notify a cell is editing when a cell edit starts', () => {
       component.editingChanged.emit = jasmine.createSpy('emit');
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-        .componentInstance as MEPGridComponent;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onEditingStart({} as any);
 
       expect(component.editingChanged.emit).toHaveBeenCalledWith(true);
@@ -720,8 +719,7 @@ describe('OrderItemsComponent', () => {
     it('should emit an event to notify a cell is no longer being edited when editing is cancelled', () => {
       component.editingChanged.emit = jasmine.createSpy('emit');
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-        .componentInstance as MEPGridComponent;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onEditCanceled({} as any);
 
       expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
@@ -730,15 +728,14 @@ describe('OrderItemsComponent', () => {
     it('should emit an event to notify a cell is no longer being edited when editing is complete', () => {
       component.editingChanged.emit = jasmine.createSpy('emit');
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-        .componentInstance as MEPGridComponent;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onRowUpdated({} as any);
 
       expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
     });
   });
 
-  describe('Digital Order - Submitted Status', () => {
+  describe('Grid Editability >', () => {
     let orderSubject: Subject<OrderViewModel>;
     let mepGrid: MEPGridComponent;
     beforeEach(() => {
@@ -778,47 +775,92 @@ describe('OrderItemsComponent', () => {
       component.setGridInitialization = mepGrid;
     });
 
-    it('should call begin update before updating column option', () => {
-      spyOn(mepGrid.dxGrid.instance, 'beginUpdate');
+    describe('Disable Column Editing > Digital > Submitted Order >', () => {
+      it('should call begin update', () => {
+        spyOn(mepGrid.dxGrid.instance, 'beginUpdate');
 
-      orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
 
-      expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+        expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+      });
+
+      it('should not allow editing', () => {
+        const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+
+        expect(columnOptionSpy.calls.all()[0].args).toEqual(['costCode', 'allowEditing', false]);
+        expect(columnOptionSpy.calls.all()[2].args).toEqual(['quantity', 'allowEditing', false]);
+      });
+
+      it('should add readonly css class', () => {
+        const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+
+        const readyOnlyCSS = addOrRemoveReadOnlyCSS(false, undefined);
+        expect(columnOptionSpy.calls.all()[1].args).toEqual(['costCode', 'cssClass', readyOnlyCSS]);
+        expect(columnOptionSpy.calls.all()[3].args).toEqual(['quantity', 'cssClass', readyOnlyCSS]);
+      });
+
+      it('should call end update', () => {
+        spyOn(mepGrid.dxGrid.instance, 'endUpdate');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+
+        expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+      });
     });
 
-    it('should disable editable column', () => {
-      const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+    describe('Enable Column Editing >', () => {
+      (
+        [
+          { isDigital: true, status: OrderStatusEnum.Draft },
+          { isDigital: true, status: OrderStatusEnum.Ordered },
+          { isDigital: true, status: OrderStatusEnum.ChangesPending },
+          { isDigital: false, status: OrderStatusEnum.Draft },
+          { isDigital: false, status: OrderStatusEnum.Submitted },
+          { isDigital: false, status: OrderStatusEnum.Ordered },
+          { isDigital: false, status: OrderStatusEnum.ChangesPending },
+        ] as OrderViewModel[]
+      ).forEach((order) => {
+        describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
+          it('should call begin update', () => {
+            spyOn(mepGrid.dxGrid.instance, 'beginUpdate');
 
-      orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+            orderSubject.next(order);
 
-      expect(columnOptionSpy.calls.all()[0].args).toEqual(['costCode', 'allowEditing', false]);
-      expect(columnOptionSpy.calls.all()[2].args).toEqual(['quantity', 'allowEditing', false]);
-    });
+            expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+          });
 
-    it('should add readonly css class for editable column', () => {
-      const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+          it('should allow editing', () => {
+            const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
 
-      orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+            orderSubject.next(order);
 
-      const readyOnlyCSS = addOrRemoveReadOnlyCSS(false, undefined)
-      expect(columnOptionSpy.calls.all()[1].args).toEqual([
-        'costCode',
-        'cssClass',
-        readyOnlyCSS,
-      ]);
-      expect(columnOptionSpy.calls.all()[3].args).toEqual([
-        'quantity',
-        'cssClass',
-        readyOnlyCSS,
-      ]);
-    });
+            expect(columnOptionSpy.calls.all()[0].args).toEqual(['costCode', 'allowEditing', true]);
+            expect(columnOptionSpy.calls.all()[2].args).toEqual(['quantity', 'allowEditing', true]);
+          });
 
-    it('should call begin update after updating column option', () => {
-      spyOn(mepGrid.dxGrid.instance, 'endUpdate');
+          it('should not add readonly css class', () => {
+            const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
 
-      orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+            orderSubject.next(order);
 
-      expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+            const readyOnlyCSS = addOrRemoveReadOnlyCSS(true, undefined);
+            expect(columnOptionSpy.calls.all()[1].args).toEqual(['costCode', 'cssClass', readyOnlyCSS]);
+            expect(columnOptionSpy.calls.all()[3].args).toEqual(['quantity', 'cssClass', readyOnlyCSS]);
+          });
+
+          it('should call end update', () => {
+            spyOn(mepGrid.dxGrid.instance, 'endUpdate');
+
+            orderSubject.next(order);
+
+            expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+          });
+        });
+      });
     });
   });
 });
