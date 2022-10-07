@@ -1,5 +1,5 @@
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -70,6 +70,9 @@ describe('OrderItemsComponent', () => {
         },
         totalPrice: {
           dataField: 'totalPrice',
+        },
+        costCode: {
+          dataField: 'costCode',
         },
         quantity: {
           dataField: 'quantity',
@@ -189,6 +192,40 @@ describe('OrderItemsComponent', () => {
       const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
         data: { [`${columnDefinition.quantity.dataField}`]: 1 },
         column: { dataField: columnDefinition.quantity.dataField },
+      });
+
+      expect(result.visible).toEqual(false);
+    });
+
+    ['', null].forEach((costCodeValue) => {
+      it('should show warning notification if order item costCode value is empty', () => {
+        const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+        columnDefinition.costCode.dataField = 'costCode';
+
+        const fixture = TestBed.createComponent(OrderItemsComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+          data: { [`${columnDefinition.costCode.dataField}`]: costCodeValue },
+          column: { dataField: columnDefinition.costCode.dataField },
+        });
+
+        expect(result.visible).toEqual(true);
+      });
+    });
+
+    it('should hide warning notification if order item costCode value is not empty', () => {
+      const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+      columnDefinition.costCode.dataField = 'costCode';
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: { [`${columnDefinition.costCode.dataField}`]: '123' },
+        column: { dataField: columnDefinition.costCode.dataField },
       });
 
       expect(result.visible).toEqual(false);
@@ -467,8 +504,75 @@ describe('OrderItemsComponent', () => {
       });
     });
   });
-  describe('Sync to ERP button', () => {
 
+  describe('CostCode Changed', () => {
+    it('should populate the orderLines with the castCode value from cell', () => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const rowUpdateArgs = <any>{
+        newData: { costCode: 'costCodeValue' },
+        oldData: {
+          id: 'test-id',
+          unitPrice: 100,
+          uom: 1,
+          quantity: 1
+        },
+      };
+      const orderLineViews = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'test-id',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1,
+        }
+      ] as OrderLineViewModel[];
+      component.selectedOrderLines = orderLineViews;
+
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+
+      expect(component.selectedOrderLines[0].costCode).toEqual('costCodeValue');
+    });
+  });
+
+  describe('Sync Order Event', () => {
+    it('should call the syncOrderEvent when the ErpSync button was clicked', fakeAsync( () => {
+      const stateService = TestBed.inject(StateService);
+      const ordersFacade = TestBed.inject(OrdersFacade);
+
+      stateService.isSendToERPEnabled$ = of(true);
+      ordersFacade.order$ = of(mockOrder);
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      component.syncToERPButtonEnabled = false;
+
+      fixture.detectChanges();
+      spyOn(component, 'syncOrderEvent');
+
+      const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP'));
+      btnSyncToERP.triggerEventHandler('click', null);
+      tick();
+
+      expect(component.syncOrderEvent).toHaveBeenCalled();
+    }));
+
+    it('should set the syncOrderEmitter to true when was emit syncOrderEvent', () => {
+      component.syncOrderEmitter.emit = jasmine.createSpy('emit');
+      component.syncOrderEvent(true);
+
+      expect(component.syncOrderEmitter.emit).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('Sync to ERP button', () => {
     it('should be visible when isSendToERPEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -531,6 +635,44 @@ describe('OrderItemsComponent', () => {
 
       const btnSyncToERP = fixture.debugElement.query(By.css('#btnSyncToERP')).nativeElement as HTMLButtonElement;
       expect(btnSyncToERP.disabled).toBeFalsy();
+    });
+
+    it('should display the error-toast message when order can not be sync', () => {
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('orders.orderItems.costCodeItemsWarning')
+        .and.returnValue('Please complete the cost code for all purchase order items');
+
+      const orderLineViews = [
+        {
+          bomLineId: 'bom-line-id-1',
+          catalogNumber: 'catalog-number-1',
+          componentId: 'component-id-1',
+          currency: 'USD',
+          description: 'description-1',
+          id: 'id-1',
+          manufacturer: 'manufacturer-1',
+          orderId: 'order-id-1',
+          quantity: 10,
+          size: 'size-1',
+          totalPrice: 100,
+          unitPrice: 10,
+          uom: 1
+        }
+      ] as OrderLineViewModel[];
+
+      component.selectedOrderLines = orderLineViews;
+
+      component.syncOrder();
+      fixture.detectChanges();
+
+      expect(toastService.error).toHaveBeenCalledWith(
+        'Please complete the cost code for all purchase order items',
+        null,
+        3000);
     });
   });
 
@@ -675,6 +817,7 @@ describe('OrderItemsComponent', () => {
           totalPrice: 100,
           unitPrice: 10,
           uom: 1,
+          costCode: 'cost-code-test'
         }
       ] as OrderLineViewModel[];
 
@@ -712,6 +855,22 @@ describe('OrderItemsComponent', () => {
         });
         expect(component.syncDateTime).not.toEqual(undefined);
       });
+
+      it('should display error-toast message', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+          spyOn(translocoService, 'translate')
+          .withArgs('orders.orderItems.syncFailed', { orderNumber: component.order.purchaseOrderNo})
+          .and.returnValue('Purchase Order purchase-order-no-1 sync failed');
+
+        isSyncOrderFailureSubject.next(true);
+        fixture.detectChanges();
+
+        component.isSendToERPEnabled$.subscribe(val => {
+          expect(val).toEqual(true);
+        });
+        expect(component.syncDateTime).toEqual(undefined);
+        expect(toastService.error).toHaveBeenCalledWith('Purchase Order purchase-order-no-1 sync failed');
+      });
     });
 
     describe('sync cancelled dialog', () => {
@@ -728,14 +887,6 @@ describe('OrderItemsComponent', () => {
           expect(val).toEqual(true);
         });
         expect(component.syncDateTime).toEqual(undefined);
-      });
-
-      it('should display error-toast message', () => {
-        component.isSendToERPEnabled$.subscribe(val => {
-          expect(val).toEqual(true);
-        });
-        expect(component.syncDateTime).toEqual(undefined);
-        expect(toastService.error).not.toHaveBeenCalled();
       });
     });
   });

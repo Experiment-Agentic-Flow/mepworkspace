@@ -55,7 +55,7 @@
           <label
             *ngIf="orderForm.get('erpJobCode').errors?.maxlength && isSyncSubmitted"
             class="t-input-error-message"
-            data-test-error="erpJobCode"
+            data-test-error="erp-job-code"
           >
             {{ t('orderItems.maxLenghtWarning') }}
           </label>
@@ -63,7 +63,7 @@
           <label
             *ngIf="orderForm.get('erpJobCode').errors?.required && isSyncSubmitted"
             class="t-input-error-message"
-            data-test-error="erpJobCode"
+            data-test-error="erp-job-code"
           >
             {{ t('orderItems.requiredWarning') }}
           </label>
@@ -78,7 +78,7 @@
               {{ t('glCode') }}
             </label>
 
-          <input class="theme-input" name="glCode" formControlName="glCode" />
+          <input class="theme-input" name="gl-code" formControlName="glCode" />
 
           <dx-tooltip [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
             <p>
@@ -89,7 +89,7 @@
           <label
             *ngIf="orderForm.get('glCode').errors?.required && isSyncSubmitted"
             class="t-input-error-message"
-            data-test-error="glCode"
+            data-test-error="gl-code"
           >
             {{ t('orderItems.requiredWarning') }}
           </label>
@@ -121,7 +121,7 @@
               {{ t('vendorCode') }}
           </label>
 
-          <input class="theme-input" name="vendorCode" formControlName="vendorCode" />
+          <input class="theme-input" name="vendor-code" formControlName="vendorCode" />
 
           <dx-tooltip [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
             <p>
@@ -132,7 +132,7 @@
           <label
             *ngIf="orderForm.get('vendorCode').errors?.required && isSyncSubmitted"
             class="t-input-error-message"
-            data-test-error="vendorCode"
+            data-test-error="vendor-code"
 
           >
             {{ t('orderItems.requiredWarning') }}
@@ -141,7 +141,7 @@
           <label
             *ngIf="orderForm.get('vendorCode').errors?.required && isSaveSubmitted"
             class="t-input-error-message"
-            data-test-error="vendorCode"
+            data-test-error="vendor-code"
 
           >
             {{ t('orderItems.requiredWarning') }}
