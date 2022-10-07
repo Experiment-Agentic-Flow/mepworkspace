@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { SelectedProject } from '@hcworkspace/shared-projects-desktop-ui/projects/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsActions, ProjectsService } from '@hcworkspace/shared/projects/data-access';
 import { SaveProjectConfig } from '@hcworkspace/shared/projects/model';
@@ -26,6 +27,8 @@ describe('ProjectsEffects', () => {
     } as any;
     const SharedProjectsDesktopUiProjectsFacadeStub = {
       connectLicenseId$: of('LIC_123456'),
+      selectedProjectEvent$: of({event: 'OnTest', projectId: 'PRJ_123456' }),
+      setSelectedProjectEvent(selectedProject: SelectedProject) {}
     } as any;
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
@@ -54,6 +57,7 @@ describe('ProjectsEffects', () => {
       const service = TestBed.inject(ProjectsService);
       const projectCreated = { id: '123456', name: 'Project 1' };
       service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
+      
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {

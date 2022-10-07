@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { SharedProjectsDesktopUiProjectsFacade } from './projects.facade';
 import { forkJoin, Observable, of } from 'rxjs';
-import { switchMap, catchError, map, concatMap } from 'rxjs/operators';
+import { catchError, map, concatMap } from 'rxjs/operators';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
@@ -29,6 +29,7 @@ export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
         concatMap((project: ProjectResponse) => {
           project.currentUserRole = 'ADMIN';
           this.messageHandler.sendRequest('OnProjectCreated', [project.id]);
+          this.projectsFacade.setSelectedProjectEvent({ event: 'OnProjectCreated', projectId: project.id });
           if (!action.payload.usersToAdd || action.payload.usersToAdd.length < 1) {
             return of(ProjectsActions.createProjectSuccess(project));
           }
@@ -59,6 +60,7 @@ export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
         }),
         catchError((error) => {
           this.messageHandler.sendRequest('OnError', [ error.message ]);
+          this.projectsFacade.setSelectedProjectEvent({ event: 'OnError', projectId: undefined });
           this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
           return of(ProjectsActions.createProjectError());
         }))
@@ -119,6 +121,7 @@ export class SharedProjectsDesktopUiProjectsEffects extends ProjectsEffects {
         }),
         catchError((error) => {
           this.messageHandler.sendRequest('OnError', [ error.message ]);
+          this.projectsFacade.setSelectedProjectEvent({ event: 'OnError', projectId: undefined });
           this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
           return of(ProjectsActions.editProjectError());
         })
