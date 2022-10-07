@@ -22,6 +22,7 @@ import { forkJoin, Observable, of } from 'rxjs';
 import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 
 export enum TakeoffCalculatorStatus {
   None = "none",
@@ -147,13 +148,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   // not sure why we need this, but it probably should be translated
   public missingUnitPlaceholderText = "Unit";
 
-
   constructor(
     private translation: TranslocoService,
     private changeDetectionRef: ChangeDetectorRef,
     private readonly formulaRepository: FormulaRepository,
     private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
     private formulaEngineService: FormulaEngineService,
+    private annotationsFacade: AnnotationsFacade,
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
@@ -162,6 +163,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       assemblyFormulaRepository,
       formulaEngineService
     );
+
+    this.annotationsFacade.annotationLength$.subscribe(length => {
+      if(this.variablesList)
+      // TODO list index should be dynamically updated based on link button click
+          this.variablesList[0].textInputLogic.setValueDirect(length);
+    });
 
     this.takeoffCalculatorState = new TakeoffCalculatorState(translation, this.formulaEngineManager, (unit1, unit2) =>
       this.canConvertUnits(unit1, unit2)

@@ -1,12 +1,13 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { TakeoffQuantityResultService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Observable, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { map } from 'rxjs/operators';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
@@ -32,7 +33,11 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
   canApplyLineColor$: Observable<boolean>;
   getLineLabel$: Observable<string>;
 
-  constructor(private annotationsFacade: AnnotationsFacade, private translocoService: TranslocoService) {}
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private translocoService: TranslocoService,
+    private takeoffQuantityResultService: TakeoffQuantityResultService
+  ) {}
 
   ngOnInit() {
     this.isOpen$ = this.annotationsFacade.selectedAnnotationGroup$.pipe(
@@ -114,5 +119,15 @@ export class EcuiAnnotationPropertiesComponent implements OnInit {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  onAdd(result: number) {
+    let value = JSON.stringify({ resultValue: result, subtract: false });
+    this.takeoffQuantityResultService.store({ value });
+  }
+
+  onSubtract(result: number) {
+    let value = JSON.stringify({ resultValue: result, subtract: true });
+    this.takeoffQuantityResultService.store({ value });
   }
 }
