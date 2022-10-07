@@ -24,6 +24,7 @@ export class ProjectsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() additionalGridToolbarItems: MEPToolbarItem[];
   @Input() additionalEmptyGridToolbarItems: MEPToolbarItem[];
+  @Input() isDeleteButtonHidden: boolean;
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
 
@@ -113,6 +114,7 @@ export class ProjectsComponent implements OnInit {
       {
         ...defaultDeleteToolbarItem,
         disableItem$: this.toolbarItemDisabled$,
+        hideItem$: of(this.isDeleteButtonHidden),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteProject(this.selectedProject);
         },
@@ -136,6 +138,10 @@ export class ProjectsComponent implements OnInit {
       },
     ];
 
+    this.setToolbarOrder();
+  }
+
+  setToolbarOrder() {
     if (this.additionalGridToolbarItems) {
       this.additionalGridToolbarItems.forEach((element) => {
         this.gridOptions.toolbarOptions.items.unshift(element);

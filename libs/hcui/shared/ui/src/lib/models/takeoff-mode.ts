@@ -1,4 +1,4 @@
-﻿export enum TakeoffMode{
+﻿export enum TakeoffMode {
   'NewCustomItem',
   'ExistingCustomItem',
   'ContentSearch',
