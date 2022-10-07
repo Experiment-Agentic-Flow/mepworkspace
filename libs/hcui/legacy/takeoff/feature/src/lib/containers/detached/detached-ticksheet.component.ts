@@ -11,7 +11,7 @@ import { StateService, TakeoffFacade } from '@hcworkspace/hcui/legacy/takeoff/da
 import { AuditTrailRecord, TakeoffViewModel } from '@hcworkspace/hcui/legacy/takeoff/model';
 import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { CanvasCommandRequest, CanvasObject, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 

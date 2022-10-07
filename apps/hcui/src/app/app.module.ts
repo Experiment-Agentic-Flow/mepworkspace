@@ -124,11 +124,11 @@ import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspac
 import {
   SharedDrawingsDataAccessModule,
   StateService as DrawingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/drawings/data-access';
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
   StateService as SharedDrawingsStateServiceInterface,
-} from '@hcworkspace/shared/drawings/feature';
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   MepFeatureApi,
@@ -444,7 +444,7 @@ import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeo
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
     OrchestrationFacade,
-    MenuConfigFactory
+    MenuConfigFactory,
   ],
   imports: [
     SharedLegacyUtilsCommonModule,
@@ -552,4 +552,4 @@ import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeo
 })
 export class AppModule {
   constructor() {}
-} 
+}

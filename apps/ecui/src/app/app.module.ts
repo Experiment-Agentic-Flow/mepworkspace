@@ -134,11 +134,11 @@ import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components
 import {
   SharedDrawingsDataAccessModule,
   StateService as DrawingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/drawings/data-access';
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsStateServiceInterface,
-} from '@hcworkspace/shared/drawings/feature';
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
@@ -147,16 +147,25 @@ import {
   SharedAnnotationsDataAccessModule,
   StateService as SharedAnnonationsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { SharedAnnotationsFeatureModule, StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
+import {
+  SharedAnnotationsFeatureModule,
+  StateService as SharedAnnotationsStateServiceInterface,
+} from '@hcworkspace/shared/estimating/annotations/feature';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
-import { SharedCanvasFrameworkFeatureModule, StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
+import {
+  SharedCanvasFrameworkFeatureModule,
+  StateService as SharedCanvasFrameworkFeatureStateServiceInterface,
+} from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
-import { EcuiGraphicalTakeoffFeatureModule, StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/ecui/graphical-takeoff/feature';
+import {
+  EcuiGraphicalTakeoffFeatureModule,
+  StateService as GraphicalTakeoffStateServiceInterface,
+} from '@hcworkspace/ecui/graphical-takeoff/feature';
 import {
   SharedUserSettingsDataAccessModule,
   StateService as SharedUserSettingsDataAccessStateServiceInterface,

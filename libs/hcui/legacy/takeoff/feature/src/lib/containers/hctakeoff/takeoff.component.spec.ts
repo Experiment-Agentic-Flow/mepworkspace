@@ -29,14 +29,14 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingListComponent,
   DrawingListItemComponent,
   DrawingRotationComponent,
   DrawingScaleComponent,
   DrawingSelectComponent,
-} from '@hcworkspace/shared/drawings/feature';
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/user-settings/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
