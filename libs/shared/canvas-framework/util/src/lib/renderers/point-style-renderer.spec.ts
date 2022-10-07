@@ -219,7 +219,7 @@ describe('Point Style Renderer', () => {
       const mockRenderStyle = <any>{
         circleStyle: CIRCLE_STYLES.symbolPoint,
         symbolPointId: 'symbolPointId-1',
-        size: '',
+        size: 0,
         fill: '',
         stroke: { color: '' },
         left: 0,
@@ -232,7 +232,7 @@ describe('Point Style Renderer', () => {
       const result = pointStyleRenderer.toSVG(mockRenderStyle);
 
       expect(result).toBe('symbol-point-svg-result');
-      expect(symbolPointRenderer.toSVG).toHaveBeenCalledWith(mockRenderStyle.symbolPointId, '', '', '', 0, 0);
+      expect(symbolPointRenderer.toSVG).toHaveBeenCalledWith(mockRenderStyle.symbolPointId, 0, '', '', 0, 0);
     });
 
     const mockSVGString = 'fake-serialized-svg';

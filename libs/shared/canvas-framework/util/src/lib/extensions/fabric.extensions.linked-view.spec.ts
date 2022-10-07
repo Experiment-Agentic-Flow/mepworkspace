@@ -46,7 +46,7 @@ describe('fabricExtensionsLinkedView', () => {
       const linkedView = new fabric.LinkedView();
       linkedView._render(<any>{ id: '1234' });
 
-      expect(svgRendererStub.setCanvasContext).toHaveBeenCalledWith({ id: '1234' });
+      expect(svgRendererStub.setCanvasContext).toHaveBeenCalled();
       expect(svgRendererStub.renderFromCacheByUrl).toHaveBeenCalledWith(
         '/assets/estimation/images/play2.svg',
         25,

@@ -226,9 +226,9 @@ describe('AnnotationMergeProcessor', () => {
     it('should get the object group of the first and second item selected, check they are valid and call mergeGroups if the groupType is a pointGroup ', () => {
       spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
         if (groupId === 'group1') {
-          return <any>{ id: 'group1' };
+          return <any>[{ id: 'group1' }];
         } else if (groupId === 'group2') {
-          return <any>{ id: 'group2' };
+          return <any>[{ id: 'group2' }];
         }
         return null;
       });
@@ -242,16 +242,16 @@ describe('AnnotationMergeProcessor', () => {
       );
 
       expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
-      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith({ id: 'group1' }, { id: 'group2' });
-      expect(annotationMergeProcessor.mergeGroups).toHaveBeenCalledWith({ id: 'group1' }, { id: 'group2' });
+      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith([{ id: 'group1' }], [{ id: 'group2' }]);
+      expect(annotationMergeProcessor.mergeGroups).toHaveBeenCalledWith([{ id: 'group1' }], [{ id: 'group2' }]);
     });
 
     it('should not call mergeGroups if the groups arent valid ', () => {
       spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => {
         if (groupId === 'group1') {
-          return <any>{ id: 'group1' };
+          return <any>[{ id: 'group1' }];
         } else if (groupId === 'group2') {
-          return <any>{ id: 'group2' };
+          return <any>[{ id: 'group2' }];
         }
         return null;
       });
@@ -264,7 +264,7 @@ describe('AnnotationMergeProcessor', () => {
       );
 
       expect(Selector.getObjectGroup).toHaveBeenCalledTimes(2);
-      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith({ id: 'group1' }, { id: 'group2' });
+      expect(annotationMergeProcessor.isMergeSelectionValid).toHaveBeenCalledWith([{ id: 'group1' }], [{ id: 'group2' }]);
       expect(annotationMergeProcessor.mergeGroups).not.toHaveBeenCalled();
     });
 
