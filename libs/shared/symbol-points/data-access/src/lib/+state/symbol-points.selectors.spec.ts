@@ -1,4 +1,4 @@
-import { SymbolPoint } from '@hcworkspace/data-models/estimate-models';
+import { SymbolPoint } from '@hcworkspace/shared/symbol-points/model';
 import { initialState } from './symbol-points.reducer';
 import { symbolPointsQuery } from './symbol-points.selectors';
 

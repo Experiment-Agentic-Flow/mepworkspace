@@ -1,7 +1,7 @@
 import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CIRCLE_STYLES, LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES, LinePatternType, Style } from '@hcworkspace/shared/styles/model';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';

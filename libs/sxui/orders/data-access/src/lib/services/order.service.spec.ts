@@ -194,6 +194,29 @@ describe('OrderService', () => {
     });
   });
 
+  describe('Send Digital Order', () => {
+    it('should return observable of true', () => {
+      const order = { id: '1' } as OrderViewModel;
+      const orderLines = [
+        {
+          id: '1',
+        },
+        {
+          id: '2',
+          isDeleted: true,
+        },
+      ] as OrderLineViewModel[];
+
+      const subject = TestBed.inject(OrderService);
+      const results = [];
+      subject
+        .sendDigitalOrder(order, orderLines)
+        .subscribe((result) => results.push(result));
+
+      expect(results[0]).toBeTruthy();
+    });
+  });
+
   describe('getOrderById', () => {
     it('should get order by id', () => {
       const config = TestBed.inject(OrdersDataAccessConfig);

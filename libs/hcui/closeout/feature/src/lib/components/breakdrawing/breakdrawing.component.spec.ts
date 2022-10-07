@@ -4,11 +4,12 @@ import { BreakdrawingComponent } from './breakdrawing.component';
 import { of } from 'rxjs';
 import { Breakdown, BreakdownPayloadModel, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { using } from 'jasmine-test-cases';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('BreakdrawingComponent', () => {
   let component: BreakdrawingComponent;
@@ -60,6 +61,14 @@ describe('BreakdrawingComponent', () => {
           }
         ]);
       },
+      get selectedEstimatePhysicalDrawings$() {
+        return of([
+          {
+            id: 'drawingId',
+            name: 'drawingName'
+          }
+        ]);
+      },
     };
 
     TestBed.configureTestingModule({
@@ -68,7 +77,7 @@ describe('BreakdrawingComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: CloseoutStateService, useFactory: () => stateService }
+        { provide: CloseoutStateService, useFactory: () => stateService },
       ]
     })
       .compileComponents();
@@ -200,47 +209,184 @@ describe('BreakdrawingComponent', () => {
       }
     });
 
-    it('should map the drawings name based on drawingId or set No Drawing if the drawing was removed', () => {
-      const drawings: Drawing[] = [
-        <any>{
-          id: '0',
-          name: 'No Drawing',
-          estimateId: '0'
-        },
-        <any>{
-          id: '1',
-          name: 'drawing1',
-        },
-        <any>{
-          id: '2',
-          name: 'drawing2',
-        },
-      ];
-
-      const breakdown: BreakdownPayloadModel = <any>{
-        drawingBreakdowns: [
+    [
+      {
+        drawings: <any>[
           {
-            name: 'oldName1',
-            drawingId: '3',
+            id: '0',
+            name: 'No Drawing',
+            estimateId: '0',
           },
           {
-            name: 'oldName1',
-            drawingId: '1',
+            id: '1',
+            name: 'drawing1',
+          },
+          {
+            id: '2',
+            name: 'drawing2',
+          },
+          {
+            id: '4',
+            name: 'drawing4',
           },
         ],
-      };
+        physicalDrawings: [],
+        breakdown: <any>{
+          drawingBreakdowns: [
+            {
+              name: 'oldName1',
+              drawingId: '3',
+            },
+            {
+              name: 'oldName1',
+              drawingId: '1',
+            },
+            {
+              name: 'oldName4',
+              drawingId: '4',
+            },
+          ],
+        },
+        expectedDrawings: [
+          {
+            id: '0',
+            name: 'No Drawing',
+            estimateId: '0',
+          },
+          {
+            id: '1',
+            name: 'drawing1',
+          },
+          {
+            id: '4',
+            name: 'drawing4',
+          },
+        ],
+      },
+      {
+        drawings: <any>[],
+        physicalDrawings: [
+          {
+            id: '0',
+            name: 'No Drawing',
+          },
+          {
+            id: '1',
+            name: 'drawing1',
+          },
+          {
+            id: '2',
+            name: 'drawing2',
+          },
+          {
+            id: '4',
+            name: 'drawing4',
+          },
+        ],
+        breakdown: <any>{
+          drawingBreakdowns: [
+            {
+              name: 'oldName1',
+              drawingId: '3',
+            },
+            {
+              name: 'oldName1',
+              drawingId: '1',
+            },
+            {
+              name: 'oldName4',
+              drawingId: '4',
+            },
+          ],
+        },
+        expectedDrawings: [
+          {
+            id: '0',
+            name: 'No Drawing',
+            estimateId: '0',
+          },
+          {
+            id: '1',
+            name: 'drawing1',
+          },
+          {
+            id: '4',
+            name: 'drawing4',
+          },
+        ],
+      },
+      {
+        drawings: <any>[
+          {
+            id: '4',
+            name: 'drawing4',
+          },
+        ],
+        physicalDrawings: [
+          {
+            id: '0',
+            name: 'No Drawing',
+          },
+          {
+            id: '1',
+            name: 'drawing1',
+          },
+          {
+            id: '2',
+            name: 'drawing2',
+          },
+        ],
+        breakdown: <any>{
+          drawingBreakdowns: [
+            {
+              name: 'oldName1',
+              drawingId: '3',
+            },
+            {
+              name: 'oldName1',
+              drawingId: '1',
+            },
+            {
+              name: 'oldName4',
+              drawingId: '4',
+            },
+          ],
+        },
+        expectedDrawings: [
+          {
+            id: '0',
+            name: 'No Drawing',
+            estimateId: '0',
+          },
+          {
+            id: '1',
+            name: 'drawing1',
+          },
+          {
+            id: '4',
+            name: 'drawing4',
+          },
+        ],
+      },
+    ].forEach((testCase) => {
+      it('should map the drawings name based on drawingId and allDrawings$ or set No Drawing if the drawing was removed', () => {
+        const stateService = TestBed.inject(CloseoutStateService);
+        spyOnProperty(stateService, 'allDrawings$').and.returnValue(of(testCase.drawings));
+        spyOnProperty(stateService, 'selectedEstimatePhysicalDrawings$').and.returnValue(of(testCase.physicalDrawings));
 
-      const stateService = TestBed.inject(CloseoutStateService);
-      spyOnProperty(stateService, 'allDrawings$').and.returnValue(of(drawings));
+        const closeoutFacade = TestBed.inject(CloseoutFacade);
+        spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of(testCase.breakdown));
 
-      const closeoutFacade = TestBed.inject(CloseoutFacade);
-      spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of(breakdown));
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.returnValue('No Drawing');
 
-      fixture = TestBed.createComponent(BreakdrawingComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+        fixture = TestBed.createComponent(BreakdrawingComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      expect(component.updatedBreakdownPayload.drawingBreakdowns[0].name).toEqual(drawings[0].name);
-      expect(component.updatedBreakdownPayload.drawingBreakdowns[1].name).toEqual(drawings[1].name);
+        expect(component.updatedBreakdownPayload.drawingBreakdowns[0].name).toEqual(testCase.expectedDrawings[0].name);
+        expect(component.updatedBreakdownPayload.drawingBreakdowns[1].name).toEqual(testCase.expectedDrawings[1].name);
+        expect(component.updatedBreakdownPayload.drawingBreakdowns[2].name).toEqual(testCase.expectedDrawings[2].name);
+      });
     });
 });

@@ -27,7 +27,8 @@ import {
   BsSimpleModalComponent,
   TextInputErrorComponent,
   MoreMenuComponent,
-  BsComponentModalComponent
+  BsComponentModalComponent,
+  IconButtonComponent
 } from '@hcworkspace/ecui/ui-common';
 import { nameof, TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
@@ -105,7 +106,9 @@ describe('LabEqDbTableComponent', () => {
     };
     
     TestBed.configureTestingModule({
-      declarations: [LabEqDbTableComponent, LabEqDbRowComponent, BsComponentModalComponent ],
+      declarations: [LabEqDbTableComponent, LabEqDbRowComponent, 
+        TextInputComponent, IconButtonComponent, SpinnerComponent, PrimaryButtonComponent, 
+        BsComponentModalComponent ],
       imports: [
         UtilsCommonModule,
         RouterTestingModule,

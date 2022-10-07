@@ -18,7 +18,7 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
