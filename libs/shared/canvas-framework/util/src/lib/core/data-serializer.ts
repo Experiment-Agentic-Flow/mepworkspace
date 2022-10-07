@@ -165,7 +165,7 @@ export default class DataSerializer {
   getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options, takeoffIdsToDelete?) {
     let objects = [];
     const groupCount = this.annotationQuantityProcessor.getQuantities(groupedAnnotations);
-    let viewport;
+    let viewport = null;
 
     for (let obj in groupedAnnotations) {
       if (objectsToSave.hasOwnProperty(obj)) {
@@ -208,8 +208,8 @@ export default class DataSerializer {
             }
           }
         }
-        
-        if (annotation.groupType === "linkedView"){
+
+        if (annotation.groupType === 'linkedView') {
           viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
         }
 
@@ -224,7 +224,13 @@ export default class DataSerializer {
       }
     }
 
-    return { objects: objects, takeoffIdsToDelete: takeoffIdsToDelete, options: options, groupCount: groupCount, viewport: viewport };
+    return {
+      objects: objects,
+      takeoffIdsToDelete: takeoffIdsToDelete,
+      options: options,
+      groupCount: groupCount,
+      viewport: viewport,
+    };
   }
 
   /**

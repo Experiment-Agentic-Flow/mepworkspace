@@ -65,7 +65,7 @@ describe('LinkTakeoffComponent', () => {
         isLinkToEstimatingStep: true,
         command: { tool: { name: 'valid-tool' } },
       } as NextTakeoff;
-      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.callFake(() => nextTakeoff);
+      spyOnProperty(activeCanvasService, 'nextTakeoff', 'get').and.returnValue(nextTakeoff);
 
       (annotationObjectInfo.canBeLinkedWithEstimating as jasmine.Spy).and.callFake((obj, toolName) => {
         return obj?.id === 'valid-annotation-id' && toolName === 'valid-tool';
@@ -114,7 +114,7 @@ describe('LinkTakeoffComponent', () => {
       } as AnnotationGroup);
 
       component.canLinkSelectedAnnotationGroup$.pipe(take(1)).subscribe((canLink) => {
-        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(annotation, undefined);
+        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(annotation, 'valid-tool');
         expect(canLink).toBe(false);
         done();
       });
