@@ -259,7 +259,7 @@ describe('CanvasComponent', () => {
       component.activeAnnotations = { objects: [{ id: 'test-aid' } as Annotation] };
 
       const oldAnnotations = { objects: [{ id: 'foo' }] };
-      const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
+      const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] as Annotation[] };
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
       });
@@ -278,7 +278,7 @@ describe('CanvasComponent', () => {
         callback();
       });
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
-      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
+      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] as Annotation[] };
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -294,7 +294,7 @@ describe('CanvasComponent', () => {
         callback();
       });
       const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
-      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
+      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] as Annotation[] };
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),

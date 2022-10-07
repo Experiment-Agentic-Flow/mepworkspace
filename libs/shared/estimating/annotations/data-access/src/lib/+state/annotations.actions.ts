@@ -350,12 +350,17 @@ export const toggleRenameCurrentDrawingForm = createAction(
 
 export const pinAnnotationDetailsPanel = createAction(
   '[Annotations] Change annotation details panel pinned state',
-  (isAnnotationDetailsPanelPinned: boolean) => ({isAnnotationDetailsPanelPinned})
+  (isAnnotationDetailsPanelPinned: boolean) => ({ isAnnotationDetailsPanelPinned })
 );
 
-export const toggleAnnotationDetailsPanel= createAction(
+export const toggleAnnotationDetailsPanel = createAction(
   '[Annotations] Toggle annotation details panel',
-  (showAnnotationDetailsPanel: boolean) => ({showAnnotationDetailsPanel})
+  (showAnnotationDetailsPanel: boolean) => ({ showAnnotationDetailsPanel })
+);
+
+export const toggleEstimatingFilters = createAction(
+  '[Annotations] Toggle estimation filters',
+  (isEstimatingFilteringEnabled: boolean) => ({ isEstimatingFilteringEnabled })
 );
 
 const allAnnotationActions = union({
@@ -442,6 +447,7 @@ const allAnnotationActions = union({
   toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
+  toggleEstimatingFilters,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
