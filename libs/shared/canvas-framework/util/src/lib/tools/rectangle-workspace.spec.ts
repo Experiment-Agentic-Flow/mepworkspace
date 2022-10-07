@@ -6,7 +6,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import RectangleWorkspaceTool from './rectangle-workspace';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { ScaleType } from '@hcworkspace/shared/scales/model';
 import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { MODES } from '../config/constants';

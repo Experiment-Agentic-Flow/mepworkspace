@@ -784,7 +784,7 @@ describe('EstimateGridComponent', () => {
       copyButton.itemClicked(undefined);
       fixture.detectChanges();
 
-      expect(copySpy).toHaveBeenCalledWith({ id: '123456' });
+      expect(copySpy).toHaveBeenCalledWith({ id: '123456' } as HcuiEstimateViewModel);
     });
   });
 });

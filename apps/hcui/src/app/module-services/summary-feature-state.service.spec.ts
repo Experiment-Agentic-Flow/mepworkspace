@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
