@@ -317,6 +317,7 @@ describe(AutoCompleteComponent.name, () => {
     fixture.detectChanges();
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent, item);
+    component.escapeKeyReverts = true;
     component.onKeyDownItem({ key: KeyboardEventKey.Escape } as KeyboardEvent, item);
     component.onKeyDownItem({ key: KeyboardEventKey.Tab, shiftKey:true } as KeyboardEvent, item);
 
@@ -387,6 +388,7 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   it('on Key Up Item, prevent event propagation',()=>{
+    component.escapeKeyReverts = true;
     let event = { key: KeyboardEventKey.Escape, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
     component.onKeyUpItem(event);
 
