@@ -63,7 +63,7 @@ describe('PanZoomEventsHandler', () => {
       const mouseEvent = new MouseEvent('testMouseEvent')
       callback(mouseEvent);
 
-      expect(processor.onMouseUp).toHaveBeenCalled();
+      expect(processor.onMouseUp).toHaveBeenCalledWith(fabricEvent.e as MouseEvent);
       expect(processor.onMouseUpAfter).not.toHaveBeenCalled();
       tick();
       expect(processor.onMouseUpAfter).toHaveBeenCalled();

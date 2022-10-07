@@ -1248,4 +1248,15 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleAnnotationDetailsPanel(true));
     });
   });
+
+  describe('toggleEstimationFilters', () => {
+    it('should dispatch action to toggle annotation estimation filters off', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      subject.toggleEstimatingFilters(false);
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleEstimatingFilters(false));
+    });
+  });
 });

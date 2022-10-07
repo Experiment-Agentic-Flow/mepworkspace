@@ -57,6 +57,7 @@ import {
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
   updateLinkedViewAnnotationSuccess,
+  toggleEstimatingFilters,
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
@@ -86,6 +87,7 @@ export interface AnnotationsState {
   showRenameCurrentDrawingForm: boolean;
   isDetailsPanelPinned: boolean;
   showAnnotationDetailsPanel: boolean;
+  isEstimatingFilteringEnabled: boolean;
 }
 
 export const initialState: AnnotationsState = {
@@ -110,6 +112,7 @@ export const initialState: AnnotationsState = {
   showRenameCurrentDrawingForm: false,
   isDetailsPanelPinned: false,
   showAnnotationDetailsPanel: false,
+  isEstimatingFilteringEnabled: true,
 };
 
 export interface AnnotationsPartialState {
@@ -658,6 +661,13 @@ export function annotationsReducer(
       state = {
         ...state,
         showAnnotationDetailsPanel: action.showAnnotationDetailsPanel,
+      };
+      break;
+    }
+    case toggleEstimatingFilters.type: {
+      state = {
+        ...state,
+        isEstimatingFilteringEnabled: action.isEstimatingFilteringEnabled,
       };
       break;
     }

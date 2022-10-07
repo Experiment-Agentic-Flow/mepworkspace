@@ -2,7 +2,7 @@ import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { createAction, props, union } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',

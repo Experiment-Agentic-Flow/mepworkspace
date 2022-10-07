@@ -23,6 +23,7 @@ import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcwor
 import { ROUTE_PATHS } from './app.constants';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { LabEqDbTableComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { LabEqDbTablesComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { KeyQuantityTypeTableComponent } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/containers/keyquantitytype/keyquantitytype-table.component';
 
 const authGuards: any[] = [MepAuthenticateGuard, AccessGuard];
@@ -72,6 +73,7 @@ const appRoutes: Routes = [
   { path: 'projects/estimates', children: [...estimatingRoutes], canActivate: [...authGuards] },
   { path: 'libraries/cost/costtypetable', component: CostTypeTableComponent, canActivate: [...authGuards] },
   { path: 'labor/databases', component: LabEqDbTableComponent, canActivate: [...authGuards] },
+  { path: 'labor/tables/:labeqdbId', component: LabEqDbTablesComponent, canActivate: [...authGuards] },
   { path: 'libraries/cost/keyquantitytypetable', component: KeyQuantityTypeTableComponent, canActivate: [...authGuards] },
   {
     path: ROUTE_PATHS.API_ERROR,

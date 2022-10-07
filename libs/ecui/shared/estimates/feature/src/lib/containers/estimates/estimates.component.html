@@ -147,3 +147,8 @@
   <import-estimate #importPopup (close)="closeImportModal($event)">
   </import-estimate>
 </twineworkspace-bs-component-modal>
+
+<twineworkspace-bs-component-modal [id]="'duplicate-modal'" #duplicateModal [style]="duplicateModalStyle">
+  <duplicate-estimate #duplicatePopup (close)="closeDuplicateModal($event)">
+  </duplicate-estimate>
+</twineworkspace-bs-component-modal>
