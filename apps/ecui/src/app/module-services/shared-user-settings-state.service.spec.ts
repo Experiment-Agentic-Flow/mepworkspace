@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SharedUserSettingsStateService } from './shared-user-settings-state.service';
-import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
