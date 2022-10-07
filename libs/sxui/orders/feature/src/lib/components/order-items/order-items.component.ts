@@ -30,6 +30,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
 
+  @Output() syncOrderEmitter = new EventEmitter<boolean>();
   @Output() editingChanged = new EventEmitter<boolean>();
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
@@ -39,6 +40,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   selectedOrderLines: OrderLineViewModel[];
   syncDateTime: Date;
   isOrderSync = false;
+  orderCanBeSync = false;
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -114,8 +116,17 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     switch (cell.column.dataField) {
       case this.ordersColumnsDefinitions.quantity.dataField:
         return this.showQuantityCellNotification(cell);
+      case this.ordersColumnsDefinitions.costCode.dataField:
+        return this.showCostCodeCellNotification(cell);
     }
   };
+
+  private showCostCodeCellNotification = (cell) => {
+    const notification = redCellNotificationOptions;
+    notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.requiredWarning`)
+    notification.visible = !(cell.data[cell.column.dataField]);
+    return notification;
+  }
 
   private showQuantityCellNotification = (cell) => {
     const notification = redCellNotificationOptions;
@@ -130,6 +141,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       this.orderLineChanged.emit(event.oldData.id);
       this.ordersFacade.isRecalculateOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
         this.toastService.error(this.translocoService.translateObject('ordersGrid.saveOrderQuantityUpdateFailed'));
+      });
+    }
+
+    if(event.newData.costCode != undefined) {
+      this.selectedOrderLines.forEach(orderLines => {
+        if(orderLines.id === event.oldData.id) {
+          orderLines.costCode = event.newData.costCode;
+        }
       });
     }
   };
@@ -188,36 +207,46 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       });
   }
 
+  syncOrderEvent = (event: boolean) => {
+    this.syncOrderEmitter.emit(event);
+  }
+
   public syncOrder() {
-    const confirmationDialogTitle = `${this.translationBaseSelector}.syncConfirmation.title`;
-    const confirmationDialogMessage = `${this.translationBaseSelector}.syncConfirmation.message`;
-    const confirmationDialogContinue = `${this.translationBaseSelector}.syncConfirmation.continue`;
-    const confirmationDialogCancel = `${this.translationBaseSelector}.syncConfirmation.cancel`;
+    this.orderCanBeSync = this.selectedOrderLines.every(orderLine => orderLine.costCode);
 
-    const result = this.confirmationDialogService.customOkConfirmation(
-      confirmationDialogTitle,
-      confirmationDialogMessage,
-      confirmationDialogContinue,
-      confirmationDialogCancel,
-      false,
-      '400px'
-    );
+    if(this.orderCanBeSync) {
+      const confirmationDialogTitle = `${this.translationBaseSelector}.syncConfirmation.title`;
+      const confirmationDialogMessage = `${this.translationBaseSelector}.syncConfirmation.message`;
+      const confirmationDialogContinue = `${this.translationBaseSelector}.syncConfirmation.continue`;
+      const confirmationDialogCancel = `${this.translationBaseSelector}.syncConfirmation.cancel`;
 
-    result.afterClosed$
-      .pipe(filter((isConfirmed) => !!isConfirmed), take(1))
-      .subscribe(() => {
-        this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
+      const result = this.confirmationDialogService.customOkConfirmation(
+        confirmationDialogTitle,
+        confirmationDialogMessage,
+        confirmationDialogContinue,
+        confirmationDialogCancel,
+        false,
+        '400px'
+      );
 
-        this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-          this.syncDateTime = this.order.syncDateTime;
+      result.afterClosed$
+        .pipe(filter((isConfirmed) => !!isConfirmed), take(1))
+        .subscribe(() => {
+          this.ordersFacade.syncOrder(this.order, this.selectedOrderLines);
+
+          this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+            this.syncDateTime = this.order.syncDateTime;
+          });
+
+          this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+          const orderNumber = this.order.purchaseOrderNo;
+
+          this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber }));
         });
-
-        this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-        const orderNumber = this.order.purchaseOrderNo;
-
-        this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber }));
       });
-    });
+    } else {
+      this.toastService.error(this.translocoService.translate(`${this.translationBaseSelector}.costCodeItemsWarning`), null, 3000);
+    }
   }
 
   private setVisibilityOfSyncButton() {
