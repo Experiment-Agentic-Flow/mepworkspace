@@ -160,7 +160,7 @@ import { SharedSitesDataAccessModule } from '@hcworkspace/shared-platform-mep-si
 import { SharedSitesFeatureModule } from '@hcworkspace/shared-platform-mep-sites-feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
-import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
+import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { HcuiAutomaticFittingsDataAccessModule } from '@hcworkspace/hcui/automatic-fittings/data-access';
 import {
   SharedTermsOfServiceDataAccessModule,
@@ -444,7 +444,7 @@ import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeo
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: AutomaticFittingsDataAccessStateServiceInterface, useExisting: AutomaticFittingsDataAccessStateService },
     OrchestrationFacade,
-    MenuConfigFactory
+    MenuConfigFactory,
   ],
   imports: [
     SharedLegacyUtilsCommonModule,
