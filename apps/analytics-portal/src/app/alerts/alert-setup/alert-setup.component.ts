@@ -339,9 +339,10 @@ export class AlertSetupComponent implements OnInit {
     this.minDate = new Date(moment().add(minDate, 'days').format('YYYY-MM-DD z'));
     if(count){
       this.alertForm.controls['start'].enable();
-      if(this.alert.dataStartDate === undefined){
+      if(this.alert.dataStartDate === undefined || this.alert.trigger !== AlertTrigger.COUNT){
         this.alertForm.get('start').patchValue([new Date(moment()
          .format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]);
+         this.alertForm.get('start').updateValueAndValidity();
       }
       this.dateRangeRequired = true;
 
