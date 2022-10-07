@@ -57,7 +57,7 @@ describe('LabEqTradesFacade', () => {
           StoreModule.forFeature(LABEQTRADES_FEATURE_KEY, LabEqTradesReducer, { initialState: initialLabEqTradesState }),
           EffectsModule.forFeature([LabEqTradesEffects])
         ],
-        providers: [LabEqTradesFacade, Store, LabEqTradesService, { provide: LaborEquipTradesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequiptrades" } }]
+        providers: [LabEqTradesFacade, Store, LabEqTradesService, { provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: "http://localhost:49792/laborequiptrades" } }]
       })
       class CustomFeatureModule { }
 
