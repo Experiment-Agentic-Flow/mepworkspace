@@ -20,6 +20,7 @@ import { JsonPatch } from '@hcworkspace/ecui/twine-persist';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Guid } from 'guid-typescript';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'twineworkspace-labeqdb-table',
@@ -47,8 +48,9 @@ export class LabEqDbTableComponent implements OnInit {
     private readonly _snackbarService: SnackbarService,
     private navigationFacade: NavigationFacade,
     private translation: TranslocoService,
-    private licenseFacade: LicenseFacade
-  ) {
+    private licenseFacade: LicenseFacade,
+    private readonly router: Router)
+  {
     // do this first
     if (this.licenseFacade) {
       this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
@@ -309,7 +311,8 @@ export class LabEqDbTableComponent implements OnInit {
   }
   
   editSelectedLabEqDb() {
-    //TODO: navigate to the selected labeqdb's tables page
+    if (this.selectedLabEqDbId)
+      this.router.navigate(['labor/tables', this.selectedLabEqDbId]);
   }
 
   private blankOutNewLabEqDbName() {
