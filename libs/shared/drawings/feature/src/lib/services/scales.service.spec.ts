@@ -1,5 +1,5 @@
-import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScalesService } from './scales.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
@@ -13,6 +13,7 @@ describe('ScalesService', () => {
   const scalesFacadeStub: ScalesFacade = <any>{
     scales$: of([]),
   };
+
   const estimatesFacadeStub: EstimatesFacade = <any>{
     selectedEstimateMeasurementSystem$: of([]),
   };
@@ -20,7 +21,9 @@ describe('ScalesService', () => {
   const stateServiceStub: StateService = <any>{
     isometricScale$: of(false),
     isMetric$: of(),
+    userId$: of('user-id'),
   };
+
   const isometricScaleServiceStub = <any>{
     getIsoScale() {},
     getIsoMetricScale() {},
@@ -78,9 +81,9 @@ describe('ScalesService', () => {
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.isometricScale$ = of(true);
       stateServiceStub.isMetric$ = of(true);
+      stateServiceStub.userId$ = of('user-id');
 
       const subject = TestBed.inject(ScalesService);
-
       const emits = [];
       subject.allNewScales$.subscribe((e) => emits.push(e));
 
@@ -97,13 +100,239 @@ describe('ScalesService', () => {
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.isometricScale$ = of(true);
       stateServiceStub.isMetric$ = of(false);
+      stateServiceStub.userId$ = of('user-id');
 
       const subject = TestBed.inject(ScalesService);
-
       const emits = [];
       subject.allNewScales$.subscribe((e) => emits.push(e));
 
       expect(emits[0].length).toEqual(2);
+    });
+  });
+
+  describe('sorting', () => {
+    const testScalesSortMock = <any[]>[
+      {
+        name: 'Name C',
+        screenLength: 1,
+        screenUnitType: 'Inches',
+        drawingLength: 3,
+        drawingUnitType: 'Inches',
+        scaleType: ScaleType.Imperial,
+      },
+      {
+        name: 'Name B',
+        screenLength: 4,
+        screenUnitType: 'Inches',
+        drawingLength: 4,
+        drawingUnitType: 'Inches',
+        scaleType: ScaleType.Imperial,
+      },
+      {
+        name: 'Name A',
+        screenLength: 3,
+        screenUnitType: 'Inches',
+        drawingLength: 2,
+        drawingUnitType: 'Inches',
+        scaleType: ScaleType.Imperial,
+      },
+      {
+        name: 'Name D',
+        screenLength: 2,
+        screenUnitType: 'Inches',
+        drawingLength: 1,
+        drawingUnitType: 'Inches',
+        scaleType: ScaleType.Imperial,
+      },
+    ];
+
+    beforeEach(() => {
+      scalesFacadeStub.scales$ = of(testScalesSortMock);
+
+      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+      estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.isometricScale$ = of(true);
+      stateServiceStub.isMetric$ = of(false);
+      stateServiceStub.userId$ = of('user-id');
+    });
+
+    it('should sort by ascending name if no user customization is found', () => {
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(undefined);
+
+      const subject = TestBed.inject(ScalesService);
+      const emits = [];
+      subject.allNewScales$.subscribe((e) => emits.push(e));
+
+      expect(emits[0].length).toEqual(5);
+      expect(emits[0][0].name).toEqual('Name A');
+      expect(emits[0][1].name).toEqual('Name B');
+      expect(emits[0][2].name).toEqual('Name C');
+      expect(emits[0][3].name).toEqual('Name D');
+      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+    });
+
+    it('should sort by ascending name when stored in user customization', () => {
+      const storedGridState = {
+        columns: [
+          {
+            name: 'name',
+            sortOrder: 'asc',
+            sortIndex: 0,
+          },
+          { name: 'screenLength' },
+          { name: 'drawingLength' },
+        ],
+      };
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+
+      const subject = TestBed.inject(ScalesService);
+      const emits = [];
+      subject.allNewScales$.subscribe((e) => emits.push(e));
+
+      console.log(emits[0]);
+      expect(emits[0].length).toEqual(5);
+      expect(emits[0][0].name).toEqual('Name A');
+      expect(emits[0][1].name).toEqual('Name B');
+      expect(emits[0][2].name).toEqual('Name C');
+      expect(emits[0][3].name).toEqual('Name D');
+      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+    });
+
+    it('should sort by ascending screenLength when stored in user customization', () => {
+      const storedGridState = {
+        columns: [
+          { name: 'name' },
+          {
+            name: 'screenLength',
+            sortOrder: 'asc',
+            sortIndex: 0,
+          },
+          { name: 'drawingLength' },
+        ],
+      };
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+
+      const subject = TestBed.inject(ScalesService);
+      const emits = [];
+      subject.allNewScales$.subscribe((e) => emits.push(e));
+
+      console.log(emits[0]);
+      expect(emits[0].length).toEqual(5);
+      expect(emits[0][0].name).toEqual('Name C');
+      expect(emits[0][1].name).toEqual('Name D');
+      expect(emits[0][2].name).toEqual('Name A');
+      expect(emits[0][3].name).toEqual('Name B');
+      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+    });
+
+    it('should sort by ascending drawingLength when stored in user customization', () => {
+      const storedGridState = {
+        columns: [
+          { name: 'name' },
+          { name: 'screenLength' },
+          {
+            name: 'drawingLength',
+            sortOrder: 'asc',
+            sortIndex: 0,
+          },
+        ],
+      };
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+
+      const subject = TestBed.inject(ScalesService);
+      const emits = [];
+      subject.allNewScales$.subscribe((e) => emits.push(e));
+
+      console.log(emits[0]);
+      expect(emits[0].length).toEqual(5);
+      expect(emits[0][0].name).toEqual('Name D');
+      expect(emits[0][1].name).toEqual('Name A');
+      expect(emits[0][2].name).toEqual('Name C');
+      expect(emits[0][3].name).toEqual('Name B');
+      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+    });
+
+    it('should sort by descending name when stored in user customization', () => {
+      const storedGridState = {
+        columns: [
+          {
+            name: 'name',
+            sortOrder: 'desc',
+            sortIndex: 0,
+          },
+          { name: 'screenLength' },
+          { name: 'drawingLength' },
+        ],
+      };
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+
+      const subject = TestBed.inject(ScalesService);
+      const emits = [];
+      subject.allNewScales$.subscribe((e) => emits.push(e));
+
+      console.log(emits[0]);
+      expect(emits[0].length).toEqual(5);
+      expect(emits[0][0].name).toEqual('Name D');
+      expect(emits[0][1].name).toEqual('Name C');
+      expect(emits[0][2].name).toEqual('Name B');
+      expect(emits[0][3].name).toEqual('Name A');
+      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+    });
+
+    it('should sort by descending screenLength when stored in user customization', () => {
+      const storedGridState = {
+        columns: [
+          { name: 'name' },
+          {
+            name: 'screenLength',
+            sortOrder: 'desc',
+            sortIndex: 0,
+          },
+          { name: 'drawingLength' },
+        ],
+      };
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+
+      const subject = TestBed.inject(ScalesService);
+      const emits = [];
+      subject.allNewScales$.subscribe((e) => emits.push(e));
+
+      console.log(emits[0]);
+      expect(emits[0].length).toEqual(5);
+      expect(emits[0][0].name).toEqual('Name B');
+      expect(emits[0][1].name).toEqual('Name A');
+      expect(emits[0][2].name).toEqual('Name D');
+      expect(emits[0][3].name).toEqual('Name C');
+      expect(emits[0][4]).toEqual(undefined); // Isometric scale
+    });
+
+    it('should sort by descending drawingLength when stored in user customization', () => {
+      const storedGridState = {
+        columns: [
+          { name: 'name' },
+          { name: 'screenLength' },
+          {
+            name: 'drawingLength',
+            sortOrder: 'desc',
+            sortIndex: 0,
+          },
+        ],
+      };
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue(JSON.stringify(storedGridState));
+
+      const subject = TestBed.inject(ScalesService);
+      const emits = [];
+      subject.allNewScales$.subscribe((e) => emits.push(e));
+
+      console.log(emits[0]);
+      expect(emits[0].length).toEqual(5);
+      expect(emits[0][0].name).toEqual('Name B');
+      expect(emits[0][1].name).toEqual('Name C');
+      expect(emits[0][2].name).toEqual('Name A');
+      expect(emits[0][3].name).toEqual('Name D');
+      expect(emits[0][4]).toEqual(undefined); // Isometric scale
     });
   });
 });
