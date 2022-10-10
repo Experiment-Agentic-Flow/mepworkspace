@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
-import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { filter, map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';

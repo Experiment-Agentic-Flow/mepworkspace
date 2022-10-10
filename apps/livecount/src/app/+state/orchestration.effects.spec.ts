@@ -11,7 +11,7 @@ import { OrchestrationFacade } from './orchestration.facade';
 import { ActionWithFeatureFlag } from './orchestration.reducer';
 import * as OrchestrationActions from './orchestration.actions';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import * as StylesActions from '@hcworkspace/shared/styles/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import {
