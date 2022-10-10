@@ -19,6 +19,7 @@ export interface AssembliesState {
   error: any;
   saveFolderStatus: string;
   topazItems: TopazItem[];
+  isSpinnerVisible: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -33,6 +34,7 @@ export const initialState: AssembliesState = {
   error: null,
   saveFolderStatus: null,
   topazItems: [],
+  isSpinnerVisible: false
 };
 
 const assembliesReducer = createReducer(
@@ -160,6 +162,11 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.saveAssemblySuccess, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
+    isSpinnerVisible: false,
+  })),
+  on(AssembliesActions.saveAssembly, (state, action) => ({
+    ...state,
+    isSpinnerVisible: true,
   }))
 );
 

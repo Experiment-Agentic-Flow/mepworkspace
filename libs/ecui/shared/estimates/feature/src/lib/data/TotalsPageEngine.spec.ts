@@ -283,17 +283,7 @@ describe('TotalsPageEngine', () => {
         //insert a compounding subtotal after the 2nd markup. The 2nd markup is a 10% margin.
         engine.markups.splice(3, 0, markup);
 
-        let fin = false;
         engine.done$.subscribe(() => {
-            fin = true;
-        });
-
-        engine.start();
-
-        expect(fin).toBe(false);
-
-        setTimeout(() => {
-            expect(fin).toBe(true);
             expect(engine.gross.length).toBe(7); //totals page items
             expect(engine.gross[6].length).toBe(1); //items
             expect(engine.gross[6][0].length).toBe(1); //costs of first item
@@ -314,6 +304,8 @@ describe('TotalsPageEngine', () => {
             expect(gross).toBe(grossTotal);
 
             done();
-        }, 1000);
+        });
+
+        engine.start();
     })
 })

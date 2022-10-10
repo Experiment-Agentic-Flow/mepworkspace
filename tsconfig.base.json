@@ -216,6 +216,10 @@
       ],
       "@hcworkspace/shared/estimating/estimates/feature": ["libs/shared/estimating/estimates/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/model": ["libs/shared/estimating/estimates/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/symbol-points/data-access": [
+        "libs/shared/estimating/symbol-points/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/symbol-points/model": ["libs/shared/estimating/symbol-points/model/src/index.ts"],
       "@hcworkspace/shared/estimating/user-settings/data-access": [
         "libs/shared/estimating/user-settings/data-access/src/index.ts"
       ],
@@ -265,8 +269,6 @@
       "@hcworkspace/shared/styles/data-access": ["libs/shared/styles/data-access/src/index.ts"],
       "@hcworkspace/shared/styles/feature": ["libs/shared/styles/feature/src/index.ts"],
       "@hcworkspace/shared/styles/model": ["libs/shared/styles/model/src/index.ts"],
-      "@hcworkspace/shared/symbol-points/data-access": ["libs/shared/symbol-points/data-access/src/index.ts"],
-      "@hcworkspace/shared/symbol-points/model": ["libs/shared/symbol-points/model/src/index.ts"],
       "@hcworkspace/shared/testing/devextreme/test-double/util": [
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
@@ -287,7 +289,6 @@
       "@hcworkspace/shared/views/data-access": ["libs/shared/views/data-access/src/index.ts"],
       "@hcworkspace/shared/views/feature": ["libs/shared/views/feature/src/index.ts"],
       "@hcworkspace/shared/views/model": ["libs/shared/views/model/src/index.ts"],
-      "@hcworkspace/shared/views/ui": ["libs/shared/views/ui/src/index.ts"],
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],

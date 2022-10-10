@@ -14,7 +14,6 @@ import {
 import moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import { AlertMonitor } from '../../../models/alert-monitor';
 import { AlertTrigger } from '../../../models/alert-trigger';
 import { AlertViewModel } from '../../../models/alert-view-model';
@@ -41,6 +40,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   public bsModalRef: BsModalRef;
   public subscriptions: Subscription[] = [];
   public catalogKeys: string[];
+  public emails: string[];
   private expirationTimers: any[] = [];
 
   constructor(public modalService: ModalService,
@@ -49,12 +49,12 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     public logService: LogService ) { }
 
   public get triggerType(): string {
-    if(this.alert.trigger === AlertTrigger.Daily ||
-       this.alert.trigger === AlertTrigger.Monthly ||
-       this.alert.trigger === AlertTrigger.Weekly){
+    if(this.alert.trigger === AlertTrigger.DAILY ||
+       this.alert.trigger === AlertTrigger.MONTHLY ||
+       this.alert.trigger === AlertTrigger.WEEKLY){
       return 'frequency';
     }
-    else if(this.alert.trigger === AlertTrigger.Count){
+    else if(this.alert.trigger === AlertTrigger.COUNT){
       return 'count';
     }
     else{
@@ -63,18 +63,18 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
 
   public get trigger(): string {
-    if(this.alert.trigger === AlertTrigger.Count) {
+    if(this.alert.trigger === AlertTrigger.COUNT) {
       let counter = this.monitor;
       counter = counter.substring(counter.indexOf(' '));
       return this.alert.count + counter;
     }
-    else if(this.alert.trigger === AlertTrigger.Daily){
+    else if(this.alert.trigger === AlertTrigger.DAILY){
       return 'Daily';
     }
-    else if(this.alert.trigger === AlertTrigger.Weekly){
+    else if(this.alert.trigger === AlertTrigger.WEEKLY){
       return 'Weekly';
     }
-    else if(this.alert.trigger === AlertTrigger.Monthly){
+    else if(this.alert.trigger === AlertTrigger.MONTHLY){
       return 'Monthly';
     }
     else{
@@ -84,15 +84,15 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
 
   public get monitor(): string {
     switch(this.alert.monitor){
-      case AlertMonitor.AdClick:
+      case AlertMonitor.ADCLICKS:
         return 'Ad Clicks';
-      case AlertMonitor.AdImpressions:
+      case AlertMonitor.ADIMPRESSIONS:
         return 'Ad Impressions';
-      case AlertMonitor.ItemSearches:
+      case AlertMonitor.SEARCH:
         return 'Item Searches';
-      case AlertMonitor.ModelDownloads:
+      case AlertMonitor.MODELDOWNLOADS:
         return 'Model Downloads';
-      case AlertMonitor.ProductDownloads:
+      case AlertMonitor.PRODUCTDOWNLOADS:
         return 'Product Downloads';
       default:
         return null;
@@ -112,10 +112,10 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
 
   public get reportLink(): string {
-    if(this.alert.monitor === AlertMonitor.AdClick ||
-      this.alert.monitor === AlertMonitor.AdImpressions){
+    if(this.alert.monitor === AlertMonitor.ADCLICKS ||
+      this.alert.monitor === AlertMonitor.ADIMPRESSIONS){
         return '/reports/ads';
-    } else if(this.alert.monitor === AlertMonitor.ItemSearches){
+    } else if(this.alert.monitor === AlertMonitor.SEARCH){
       return '/reports/itemSearch';
     }
     else {
@@ -124,11 +124,11 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
 
   public isAdType(monitor: AlertMonitor): boolean {
-    return monitor === AlertMonitor.AdClick || monitor === AlertMonitor.AdImpressions;
+    return monitor === AlertMonitor.ADCLICKS || monitor === AlertMonitor.ADIMPRESSIONS;
   }
 
   public isSearchType(monitor: AlertMonitor): boolean {
-    return monitor === AlertMonitor.ItemSearches;
+    return monitor === AlertMonitor.SEARCH;
   }
 
   ngOnInit(): void {
@@ -142,10 +142,17 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
   }
   ngOnChanges(changes: SimpleChanges): void {
     this.catalogKeys = [];
+    this.emails = [];
     if(this.alert.commodities !== null){
       for(let i = 0; i < this.alert.commodities.length; i++) {
         this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
       }
+    }
+
+    if(this.alert.alertsEmailSharing !== null){
+      this.alert.alertsEmailSharing.forEach((a) => {
+        this.emails.push(a.email);
+      });
     }
     this.expirationTimers.forEach(e => clearInterval(e));
      if(!changes.alert.firstChange){

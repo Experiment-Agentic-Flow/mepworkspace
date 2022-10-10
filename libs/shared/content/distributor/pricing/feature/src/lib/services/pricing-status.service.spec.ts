@@ -184,7 +184,7 @@ describe('PricingStatusService', () => {
         pricingRequestIdSubject.next(undefined);
         tick();
 
-        expect(hubConnection.off).toHaveBeenCalledWith(key as string );
+        expect(hubConnection.off as any).toHaveBeenCalledWith(key as string);
       }));
     });
   });
