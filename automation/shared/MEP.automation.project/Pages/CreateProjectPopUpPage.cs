@@ -55,6 +55,7 @@ namespace MEP.automation.project.Pages
     public void EnterInviteEmail(string InviteEmail) => ActionsHelper.SendKeys(_inviteEmail, InviteEmail);
 
     public void EnterInternalId(string InternalId) => ActionsHelper.SendKeys(_internalId, InternalId);
+
     public void EnterManager(string Manager) => ActionsHelper.SendKeys(_manager, Manager);
 
     public void EnterProjectDescription(string ProjectDescription) => ActionsHelper.SendKeys(_description, ProjectDescription);
