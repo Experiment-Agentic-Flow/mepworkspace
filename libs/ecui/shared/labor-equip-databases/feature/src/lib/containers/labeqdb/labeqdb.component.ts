@@ -43,8 +43,8 @@ export class LabEqDbTableComponent implements OnInit {
   matchwholeword = false;
   
   constructor(
-    public LabEqDbService: LabEqDbService,
-    public LabEqDbfacade: LabEqDbsFacade,
+    //public labEqDbService: LabEqDbService,
+    public labEqDbFacade: LabEqDbsFacade,
     private readonly _snackbarService: SnackbarService,
     private navigationFacade: NavigationFacade,
     private translation: TranslocoService,
