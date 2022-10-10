@@ -66,7 +66,7 @@ export class ElementSelectorEffects {
           map((shapesQueryResult) => {    
             let shape: FilterItem =
               editStore.editComponent != undefined
-                ? { name: editStore.editComponent.attributes.shape, id: editStore.editComponent.attributes.shape }
+                ? { name: editStore.editComponent.attributes?.shape, id: editStore.editComponent.attributes.shape }
                 : undefined;
             return actions.loadShapesSuccess({
               editComponent: (action as any).editComponent,
