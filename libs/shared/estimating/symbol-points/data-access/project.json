@@ -20,7 +20,7 @@
         "tsConfig": "libs/shared/estimating/symbol-points/data-access/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/symbol-points/data-access/karma.conf.js"
       },
-      "outputs": ["testreports/shared-symbol-points-data-access"]
+      "outputs": ["testreports/shared-estimating-symbol-points-data-access"]
     }
   },
   "generators": {
