@@ -1,5 +1,6 @@
 import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input } from '@angular/core';
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbService, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqRateTableDto, LabEqTradeDto, /*, LabEqTradesFacade*/ 
+LabEqTradesFacade} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
@@ -41,6 +42,8 @@ export class LabEqDbTablesComponent implements OnInit {
   showCodeFieldForNew = true;
   codeMaxLength = "40";
   nameMaxLength = "80";
+
+  private ngUnsubscrbe = new Subject();
   
   // The tables that are displayed in this page
   tables: TableDefinition[] = [
@@ -83,8 +86,7 @@ export class LabEqDbTablesComponent implements OnInit {
 ];
 
   constructor(
-    public LabEqDbService: LabEqDbService,
-    public LabEqDbfacade: LabEqDbsFacade,
+    public labeqTradesFacade: LabEqTradesFacade,
     private readonly _snackbarService: SnackbarService,
     private navigationFacade: NavigationFacade,
     private translation: TranslocoService,
@@ -102,9 +104,6 @@ export class LabEqDbTablesComponent implements OnInit {
         });
       });
     }
-
-    //TODO: load all the tables
-    this.tablesLoaded = true;
   }
 
   ngOnInit() {
@@ -122,10 +121,23 @@ export class LabEqDbTablesComponent implements OnInit {
         this.init(this.labeqdbId);
       }
     });
+
+    //TODO: load all the tables
+    this.tablesLoaded = true;
+
   }
 
   init(labeqdbId: string) {
-    //todo
+    //TODO
+    // this.labeqTradesFacade.loadAllLabEqTrades(labeqdbId);
+
+    // this.labeqTradesFacade.allLabEqTrades$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe(
+    //   (data) => {
+    //     this.tables[0].items = data;
+    //     this.tablesLoaded = true;
+    //   },
+    //   (error) => console.log('Error getting Trades', error)
+    // );
   }
 
   toggleFind(tableId: string) {
