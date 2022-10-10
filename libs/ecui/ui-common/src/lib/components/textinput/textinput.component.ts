@@ -114,6 +114,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Output() rightIconClick = new EventEmitter<any>();
   @Output() initialized = new EventEmitter();
   @Output() escape = new EventEmitter();
+  @Output() collapseDropdown = new EventEmitter();
 
   private _fieldChangeTimer: number | undefined;
   private changeDetectionRef: ChangeDetectorRef;
@@ -237,6 +238,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   onFocusOut() {
     //if (!this.textInput.tabDown)
     {
+      this.focusout.emit();
       this.compactSpaces();
       this.validateBlurAndClearFocus();
 
@@ -250,7 +252,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
           this.setReadOnlyOnFocusIEFix(false);
         }
 
-        this.focusout.emit();
       } else {
         // on error, focus can be (optionally!) forced back to the input
         if (this.restoreFocusOnError) {
@@ -387,6 +388,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       if (this.escapeKeyReverts) {
         event.stopImmediatePropagation();
         this.textInput.revertToOriginal();
+        this.collapseDropdown.emit();
       } else {
         this.escape.emit();
       }
