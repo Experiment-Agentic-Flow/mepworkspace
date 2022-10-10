@@ -1,0 +1,24 @@
+<div
+  id="modelSourcesCell"
+  *dxTemplate="let cell of 'modelSourcesCell'"
+  class="grid-cell"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <div class="sources-cell">
+    <div class="source-icon">
+      <img
+        *ngIf="cell.value.indexOf('materia') > -1"
+        src="../../../../assets/estimation/images/3d_icon.svg"
+        alt="materia source"
+      />
+    </div>
+    <div class="source-icon">
+      <img
+        *ngIf="cell.value.indexOf('buildingData') > -1"
+        src="../../../../assets/estimation/images/sysQue_logo_gray.svg"
+        alt="buiding data source"
+      />
+    </div>
+  </div>
+</div>

@@ -51,4 +51,105 @@ export class BatchChangeConstants {
     expectedSelectedProperties: ['Elbow, 45°'],
     expectedFittingsInput: 'Bend',
   };
+
+  static readonly duct = {
+    openMode: '',
+    batchChangeProperties: {
+      productType: 'Rectangular Duct',
+      manufacturerName: 'Air Spiralo',
+      productLine: 'Air Spiralo',
+    },
+    expectedSelectedProperties: [],
+  };
+
+  static readonly genericDuct = {
+    openMode: '',
+    batchChangeProperties: {
+      manufacturerName: 'Trimble Generic',
+      productLine: 'Unspecified Ventilation Ducts',
+      productType:"Rectangular Duct"
+      
+    },
+    expectedSelectedProperties: [],
+  };
+
+  static readonly teeRect = {
+    openMode: 'forfittings',
+    batchChangeProperties: {
+      productType: 'Rectangular Tee 45 S',
+      manufacturerName: 'Air Spiralo',
+      productLine: 'Air Spiralo',
+      type: 'Rectangular - T-piece 45°',
+      width1: '170',
+      width1Description: '170',
+      height1: '70',
+      height1Description: '70',
+      width2: '170',
+      width2Description: '170',
+      height2: '70',
+      height2Description: '70',
+      width3: '170',
+      width3Description: '170',
+      height3: '70',
+      height3Description: '70',
+    },
+    expectedSelectedProperties: ['Rectangular - T-piece 45°', '70', '170', '70', '170', '70', '170'],
+    expectedFittingsInput: 'Tee',
+  };
+
+  static readonly genericTeeRect = {
+    openMode: 'forfittings',
+    batchChangeProperties: {
+      productType: 'Rectangular Tee 45 R',
+      manufacturerName: 'Trimble Generic',
+      productLine: 'Unspecified Ventilation Ducts',
+      type: 'T piece 45',
+      width1: '100',
+      width1Description: '100',
+      height1: '200',
+      height1Description: '200',
+      width2: '100',
+      width2Description: '100',
+      height2: '200',
+      height2Description: '200',
+      width3: '100',
+      width3Description: '100',
+      height3: '200',
+      height3Description: '200',
+    },
+    expectedSelectedProperties: ['T piece 45', '200', '100', '200', '100', '200', '100'],
+    expectedFittingsInput: 'Tee',
+  };
+
+  static readonly bendRect = {
+    openMode: 'forfittings',
+    batchChangeProperties: {
+      productType: 'Rectangular Elbow 45 SH-ST',
+      manufacturerName: 'Air Spiralo',
+      productLine: 'Air Spiralo',
+      type: 'Rectangular - Bend 45°',
+      width1: '170',
+      width1Description: '170',
+      height1: '70',
+      height1Description: '70',
+    },
+    expectedSelectedProperties: ['Rectangular - Bend 45°', '70', '170'],
+    expectedFittingsInput: 'Bend',
+  };
+
+  static readonly genericBendRect = {
+    openMode: 'forfittings',
+    batchChangeProperties: {
+      productType: 'Rectangular Elbow 15 RH-ST',
+      manufacturerName: 'Trimble Generic',
+      productLine: 'Unspecified Ventilation Ducts',
+      type: '15 Sharp',
+      width1: '100',
+      width1Description: '100',
+      height1: '200',
+      height1Description: '200',
+    },
+    expectedSelectedProperties: ['15 Sharp', '200', '100'],
+    expectedFittingsInput: 'Bend',
+  };
 }

@@ -92,7 +92,7 @@ export class FiltersComponent implements OnInit {
           }));
           this.categories = sortObjectsArrayByProperties(this.categories, nameof<FilterItem>('name'));
           if (this.categories && fitting) {
-            this.currentFitting = this.categories.find((f) => f.id === fitting) || this.categories[0];
+            this.currentFitting = this.categories.find((category) =>  fitting.includes(category.id)) || this.categories[0];
             this.isFitting = UserConfig.OpenMode === OpenMode.ForFittings;
           }
         });

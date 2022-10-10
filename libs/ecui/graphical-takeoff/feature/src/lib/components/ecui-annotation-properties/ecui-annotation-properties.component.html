@@ -6,7 +6,7 @@
         [panelHeight]="'calc(100% - 86px)'"
         [panelTopPosition]="'39px'"
         direction="right"
-        [isOpen]="isOpen"
+        [isOpen]="isOpen$ | async"
         [showCloseBtn]="true"
         [isFooterHidden]="false"
         [isHeaderHidden]="false"
@@ -56,9 +56,6 @@
             </ng-template>
 
             <ng-template #panelFooter>
-                <button id="cancelButton" type="button" class="theme-button-secondary cancel-button" (click)="onPanelClosed()">
-                  {{ 'canvasSidePanel.close' | transloco }}
-                </button>
             </ng-template>
     </mep-slider-panel>
 </div>

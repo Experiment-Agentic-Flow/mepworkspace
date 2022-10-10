@@ -48,7 +48,6 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   // edit mode
   private initialPreselection = false;
-  private countPreselect = 0;
   private editcomponentId: any;
   private editElement: any;
 
@@ -113,7 +112,6 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       .pipe(select(fromESState.getEditComponent))
       .pipe(first((editComponent) => !!editComponent))
       .subscribe((editComponent) => {
-        this.initialPreselection = true;
         this.editElement = editComponent;
         this.editcomponentId = editComponent.componentId;
       });
@@ -123,8 +121,11 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       .pipe(first((commonProperties) => !!commonProperties))
       .subscribe((commonProperties) => {
         this.commonProperties = commonProperties;
-        this.initialPreselection = true;
       });
+
+    this.editComponentStore.pipe(select(fromESState.getInitialPreselectionState)).subscribe((preselectionState) => {
+      this.initialPreselection = preselectionState;
+    });
   }
 
   /**
@@ -183,19 +184,6 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
     // scroll to element if the list is longer
     event.component.scrollToItem(propertyListIndex);
-
-    // increase this count to know when all the lists finish the preselection done
-    this.countPreselect++;
-
-    // set preselection boolean to false
-    // if all the selectable properties lists finished preselection
-    if (
-      this.countPreselect === Object.keys(this.selectableProperties).length ||
-      (this.commonProperties &&
-        this.countPreselect === this.utilService.getNoOfSelectableProperties(this.commonProperties))
-    ) {
-      this.initialPreselection = false;
-    }
   }
 
   /**
