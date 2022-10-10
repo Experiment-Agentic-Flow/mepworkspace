@@ -69,6 +69,7 @@ import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/wor
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 import { costLibraryConfig } from './module-configs/cost-library.config';
 import { laborEquipDatabasesConfig } from './module-configs/labor-equip-databases.config';
+import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
@@ -80,7 +81,7 @@ import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-li
 import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-engine/data-access';
 import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { SharedLabEqDbDataAccessModule, SharedLabEqTradesDataAccessModule} from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
@@ -288,6 +289,7 @@ const env = browserWindow['__environment'] || {};
     SharedCostLibraryDataAccessModule.forRoot(costLibraryConfig),
     SharedCostTypesDataAccessModule.forRoot(costLibraryConfig),
     SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
+    SharedLabEqTradesDataAccessModule.forRoot(laborEquipTradesConfig),
     TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),

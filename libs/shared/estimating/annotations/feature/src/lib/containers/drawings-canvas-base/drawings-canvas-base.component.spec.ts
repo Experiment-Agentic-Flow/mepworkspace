@@ -9,6 +9,7 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
+  defaultKnownLength,
   DetachedMessage,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -2770,6 +2771,33 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.pendingWorkspaceCalibration).toBe(data);
         expect(component.startCalibration).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('knownLength', () => {
+    it('if scales are available, uom should follow first scale', () => {
+      stateService.allScales$ = of([
+        {
+          drawingUoM: { isMetric: true, abbreviation: 'm', name: 'Test Metric UoM', id: 'test-metric-uom' },
+        } as Scale,
+      ]);
+
+      component.ngOnInit();
+
+      expect(component.knownLength.uom).toEqual({
+        isMetric: true,
+        abbreviation: 'm',
+        name: 'Test Metric UoM',
+        id: 'test-metric-uom',
+      });
+    });
+
+    it('if scales are not available, uom should use default value', () => {
+      stateService.allScales$ = of([]);
+
+      component.ngOnInit();
+
+      expect(component.knownLength.uom).toEqual(defaultKnownLength.uom);
     });
   });
 

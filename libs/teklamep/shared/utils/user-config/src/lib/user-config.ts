@@ -181,8 +181,6 @@ export class UserConfig {
     } else {
       this.initializeParameters();
     }
-    this.mapCommonPropertiesProductType();
-
     return this.resultBoundObjectName;
   }
 
@@ -259,24 +257,6 @@ export class UserConfig {
 
     if (params.searchParams.get(showSearchBar)) {
       this.featureFlags[UserConfig.showSearchBar] = params.searchParams.get(showSearchBar) === 'true';
-    }
-  }
-
-  /**
-   * maps common properties product type
-   */
-  private static mapCommonPropertiesProductType() {
-    for (const [key, _] of Object.entries(this.commonProperties)) {
-      const property = this.commonProperties[key].toLowerCase();
-      if (key === 'productType') {
-        if (property.includes('elbow')) {
-          this.commonProperties[key] = 'elbow';
-        } else if (property.includes('reducer')) {
-          this.commonProperties[key] = 'reducer';
-        } else if (property.includes('duct')) {
-          this.commonProperties[key] = 'duct';
-        }
-      }
     }
   }
 
