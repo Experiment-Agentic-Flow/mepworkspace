@@ -1,0 +1,116 @@
+import { Injectable } from '@angular/core';
+import { createEffect, Actions } from '@ngrx/effects';
+import { DataPersistence } from '@nrwl/angular';
+
+import { LabEqTradesPartialState } from './labeqtrades.reducer';
+import {
+  LoadLabEqTrades,
+  LabEqTradesLoaded,
+  LabEqTradesLoadError,
+  LabEqTradesActionTypes,
+  CreateLabEqTrade,
+  LabEqTradeCreated,
+  LabEqTradeEdit,
+  LabEqTradeEdited,
+  LabEqTradeDelete,
+  LabEqTradeDeleted,
+  LabEqTradeDeleteError,
+  LabEqTradeDuplicated,
+  DuplicateLabEqTrade,
+  LabEqTradeDuplicateError,
+  RestoreLabEqTrade,
+  LabEqTradeRestored,
+  LabEqTradeRestoreError,
+  LabEqTradeEditError,
+  LabEqTradeHardDeleted,
+  LabEqTradeHardDeleteError
+} from './labeqtrades.actions';
+import { map, mapTo, mergeMap } from 'rxjs/operators';
+import { HttpErrorResponse } from '@angular/common/http';
+import { LabEqTradesService } from '../services/labeqtrades.service';
+import { LabEqTradeDto } from '../models/dto/labeqtradedto';
+
+@Injectable()
+export class LabEqTradesEffects {
+  loadLabEqTrades$ = createEffect(() => this.dataPersistence.fetch(LabEqTradesActionTypes.LoadLabEqTrades, {
+    run: (action: LoadLabEqTrades, state: LabEqTradesPartialState) => {
+      // Your custom REST 'load' logic goes here. For now just return an empty list...
+      return this.LabEqTradesService.getAllLabEqTrades().pipe(
+        map(data => {
+          return new LabEqTradesLoaded(data);
+        })
+      );
+    },
+
+    onError: (action: LoadLabEqTrades, error) => {
+      console.error('Error', error);
+      return new LabEqTradesLoadError(error);
+    }
+  }));
+
+  createLabEqTrade$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqTradesActionTypes.CreateLabEqTrade, {
+    run: (action: CreateLabEqTrade) => {
+      return this.LabEqTradesService.add(action.payload).pipe(mergeMap(data => [new LabEqTradeCreated(data)]));
+    },
+    onError: (action: CreateLabEqTrade, error) => {
+      console.error('Error', error);
+      return new LabEqTradesLoadError(error);
+    }
+  }));
+
+  editLabEqTrade$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LabEqTradesActionTypes.LabEqTradeEdit, {
+    run: (action: LabEqTradeEdit) => {
+      return this.LabEqTradesService.update<LabEqTradeDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new LabEqTradeEdited(data)]));
+    },
+    onError: (action: LabEqTradeEdit, error: HttpErrorResponse) => {
+      console.error('Error', error);
+      return new LabEqTradeEditError({ id: action.payload.id, error: error });
+    }
+  }));
+
+  deleteLabEqTrade$ = createEffect(() => this.dataPersistence.fetch(LabEqTradesActionTypes.LabEqTradeDelete, {
+    run: (action: LabEqTradeDelete) => {
+      return this.LabEqTradesService.delete(action.id).pipe(mapTo(new LabEqTradeDeleted(action.id)));
+    },
+    onError: (action: LabEqTradeDelete, error) => {
+      console.error('Error', error);
+      return new LabEqTradeDeleteError(error);
+    }
+  }));
+
+  hardDeleteLabEqTrade$ = createEffect(() => this.dataPersistence.fetch(LabEqTradesActionTypes.LabEqTradeHardDelete, {
+    run: (action: LabEqTradeDelete) => {
+      return this.LabEqTradesService.hardDeleteLabEqTrade(action.id).pipe(mapTo(new LabEqTradeHardDeleted(action.id)));
+    },
+    onError: (action: LabEqTradeDelete, error) => {
+      console.error('Error', error);
+      return new LabEqTradeHardDeleteError(error);
+    }
+  }));
+
+  duplicateLabEqTrade$ = createEffect(() => this.dataPersistence.fetch(LabEqTradesActionTypes.DuplicateLabEqTrade, {
+    run: (action: DuplicateLabEqTrade) => {
+      return this.LabEqTradesService.duplicateLabEqTrade(action.payload).pipe(mergeMap(data => [new LabEqTradeDuplicated(data)]));
+    },
+    onError: (action: DuplicateLabEqTrade, error) => {
+      console.error('Error', error);
+      return new LabEqTradeDuplicateError(error);
+    }
+  }));
+
+  restoreLabEqTrade$ = createEffect(() => this.dataPersistence.fetch(LabEqTradesActionTypes.RestoreLabEqTrade, {
+    run: (action: RestoreLabEqTrade) => {
+      return this.LabEqTradesService.restore<LabEqTradeDto>(action.payload).pipe(mergeMap(data => [new LabEqTradeRestored(data)]));
+    },
+    onError: (action: RestoreLabEqTrade, error) => {
+      console.error('Error', error);
+      return new LabEqTradeRestoreError(error);
+    }
+  }));
+
+  constructor(
+    private actions$: Actions,
+    private dataPersistence: DataPersistence<LabEqTradesPartialState>,
+    private LabEqTradesService: LabEqTradesService
+  ) { }
+}
