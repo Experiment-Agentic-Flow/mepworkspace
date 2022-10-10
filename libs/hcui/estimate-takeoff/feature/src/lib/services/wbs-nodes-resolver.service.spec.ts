@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
+import { using } from 'jasmine-test-cases';
 import { Observable, of } from 'rxjs';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { StateService } from '../application-services/state.service';
 import { WbsNodesResolverService } from './wbs-nodes-resolver.service';
-import { using } from 'jasmine-test-cases';
-import { Tier } from '@hcworkspace/data-models/estimate-models';
 
 describe('WbsNodesResolverService', () => {
   let actions$: Observable<any> = <any>{};
