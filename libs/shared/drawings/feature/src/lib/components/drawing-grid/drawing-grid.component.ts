@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
-import { distinctUntilChanged, map, take, takeWhile, tap } from 'rxjs/operators';
+import { Observable, combineLatest, BehaviorSubject, Subject } from 'rxjs';
+import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -29,7 +29,7 @@ import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 export class DrawingGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
-  alive = true;
+  private unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
   drawings: Drawing[];
@@ -73,10 +73,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.isBusy$ = this.drawingsFacade.busy$;
 
     this.drawingsFacade.activeSort$
-      .pipe(
-        takeWhile(() => this.alive),
-        distinctUntilChanged()
-      )
+      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
       .subscribe((activeSort) => {
         if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
           return;
@@ -122,7 +119,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     );
 
     combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$])
-      .pipe(takeWhile(() => this.alive))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([allDrawings, oldScales, allScales]) => {
         this.drawings = allDrawings.map((drawing) => {
           const oldScale = oldScales.find((x) => x.id === drawing?.scaleId);
@@ -142,12 +139,13 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
           }
           return drawing;
         });
+
         this.scalesData = [...this.oldScales, ...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
       });
 
-    this.scalesService.scales$.pipe(takeWhile(() => this.alive)).subscribe((scaleData) => {
+    this.scalesService.scales$.pipe(takeUntil(this.unsubscribe$)).subscribe((scaleData) => {
       this.scalesMenuData = scaleData.map((scale) => {
         return {
           id: scale.id,
@@ -513,7 +511,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.alive = false;
+    this.unsubscribe$.next();
   }
 
   uploadChunk = (file: File) => {
@@ -535,7 +533,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   download() {
     const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
-    const selectedDigitalDrawings = this.drawings.filter((drawing) => drawing.isDigitalDrawing && selectedDrawingIds.includes(drawing.id));
+    const selectedDigitalDrawings = this.drawings.filter(
+      (drawing) => drawing.isDigitalDrawing && selectedDrawingIds.includes(drawing.id)
+    );
     const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
 
     this.drawingsFacade.downloadDrawings(selectedDigitalDrawingIds, this.selectedEstimateName);

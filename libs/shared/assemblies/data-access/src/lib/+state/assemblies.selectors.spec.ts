@@ -125,4 +125,13 @@ describe('Assemblies Selectors', () => {
 
     expect(result).toEqual(expectedItem);
   });
+
+  it("getIsSpinnerVisible should return the 'isSpinnerVisible'", () => {
+    const expectedItem = true;
+    storeState.assemblies.isSpinnerVisible = expectedItem;
+
+    const result = assembliesQuery.getIsSpinnerVisible(storeState);
+
+    expect(result).toEqual(expectedItem);
+  });
 });
