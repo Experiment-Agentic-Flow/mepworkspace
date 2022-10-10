@@ -180,11 +180,15 @@ describe(AutoCompleteComponent.name, () => {
 
   it('on text input KeyDown', () => {
     component.keyIndex = -1;
+    component.tabPressed = true;
     component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent)
     expect(component.keyIndex).toBe(-1);
+    expect(component.textInput.value).toBe(component.searchProvider.suggestions[0].text);
     component.keyIndex = 1;
     component.onKeyDown({key: KeyboardEventKey.Enter} as KeyboardEvent)
     expect(component.keyIndex).toBe(1);
+
+    component.tabPressed = false;
     const enterSuggestionSpy= spyOn<any>(component,'enterSuggestion');
     component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent)
     expect(enterSuggestionSpy).toHaveBeenCalled();
