@@ -85,6 +85,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.onRowValidating = this.onRowValidating;
+    this.gridOptions.onKeyDown = (event) => this.onKeyDown(event);
     this.gridOptions.width = '100%';
     this.gridOptions.scrolling = createScrollOptions({
       showScrollbar: 'onHover',
@@ -143,6 +144,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     this.validateAssembly.emit(e.isValid);
   };
 
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
@@ -161,4 +163,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       updateAssemblyItem.quantity.value
     );
   };
+
+  onKeyDown(e) {
+    if (e.event.key === 'Escape') {
+      this.validateAssembly.emit(true);
+    }
+  }
 }
