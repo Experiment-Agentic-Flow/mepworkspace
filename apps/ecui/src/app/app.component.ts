@@ -421,9 +421,7 @@ export class AppComponent implements OnInit {
   isModal = false;
 
   signOut() {
-    localStorage.setItem("closeTabs","true");
-    this.mepAuthenticateFacade.logout();
-    localStorage.removeItem("closeTabs");
+    this.mepAuthenticateFacade.logout();    
   }
 
   setLanguage(lang: string) {
