@@ -148,8 +148,8 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
       }
     }
 
-    if(this.alert.alertsEmailSharing !== null){
-      this.alert.alertsEmailSharing.forEach((a) => {
+    if(this.alert.emailSharing !== null){
+      this.alert.emailSharing.forEach((a) => {
         if(!a.isDeleted) { this.emails.push(a.email); }
       });
     }
