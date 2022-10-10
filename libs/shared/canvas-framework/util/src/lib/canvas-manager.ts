@@ -1479,7 +1479,7 @@ export class CanvasManager {
   private prepareObjectDetailScaleToSave(obj: any, objectGroup: any[], objectsToSave: any[]) {
     const collidingObjects = this.workspaceUtil.getCollidingObjects(obj);
 
-    if (collidingObjects.length > 0 && obj.detailScale?.drawingUoM?.isMetric) {
+    if (collidingObjects.length > 0) {
       let changedObjects = this.workspaceUtil.updateAnnotationsScale(collidingObjects, obj.detailScale);
 
       changedObjects = changedObjects.filter(
@@ -1958,7 +1958,7 @@ export class CanvasManager {
           delete imageOptions.top;
           delete imageOptions.left;
         }
-        
+
         image.setOptions(imageOptions);
         CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
         this.fitToViewport();
