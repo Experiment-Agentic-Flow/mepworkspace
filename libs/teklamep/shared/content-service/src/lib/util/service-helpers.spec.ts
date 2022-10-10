@@ -128,7 +128,7 @@ describe('ServiceHelper', () => {
       { property: 'property1', values: ['prop1Value1'] },
       { property: 'property2', values: ['prop2Value1', 'prop2Value2'] },
     ];
-    const expectedResult = '1972419121';
+    const expectedResult = '1978657680';
     const result = helper.composeViewName(viewFilters);
 
     expect(result).toEqual(expectedResult);

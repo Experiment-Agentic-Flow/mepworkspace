@@ -39,6 +39,7 @@ import {
   FlatSystemsView,
   TakeoffPartView,
   CustomSizeData,
+  CreateJobItemModel,
 } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -959,7 +960,7 @@ describe('TakeoffTicksheetComponent', () => {
     component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
     fixture.detectChanges();
 
-    const event = { tag: false, value: 10 };
+    const event = { tag: false, value: '10' };
     component.addNewTakeoffSizeChanged(event);
 
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(event.value, 0);
@@ -2392,16 +2393,15 @@ describe('TakeoffTicksheetComponent', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-    const data = { setValue: () => {} };
+    const data = { setValue: jasmine.createSpy() };
     const data2 = { foo: 'bar' };
-    const setSpy = spyOn(data, 'setValue');
 
     // Act
     component.onQuantityChanged(data, data2);
     fixture.detectChanges();
 
     // Assert
-    expect(setSpy).toHaveBeenCalledWith(data2);
+    expect(data.setValue).toHaveBeenCalledWith(data2);
   });
 
   it('showCreateNewSize() should set values', () => {
@@ -2457,7 +2457,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     // Assert
     expect(setJobSpy).toHaveBeenCalledWith(false);
-    expect(createSpy).toHaveBeenCalledWith({ estimateId: 'estimate-id' });
+    expect(createSpy).toHaveBeenCalledWith({ estimateId: 'estimate-id' } as CreateJobItemModel);
   });
 
   it('onCancelJobItem() should set job item status', () => {

@@ -1,26 +1,26 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Component, forwardRef } from '@angular/core';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
+import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/legacy/ui';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockModule, MockPipe, MockService } from 'ng-mocks';
-import { TakeoffAddItemComponent } from './takeoff-add-item.component';
-import { StateService } from '../../application-services/state.service';
 import { EMPTY, of, Subject } from 'rxjs';
-import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { Component, forwardRef } from '@angular/core';
-import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { StateService } from '../../application-services/state.service';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem, Origin } from '@hcworkspace/hcui/estimate-takeoff/model';
+import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
+import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
+import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 
 @Component({
   selector: 'mep-item-quantity',
@@ -39,75 +39,73 @@ export class MockItemQuantityComponent extends MockComponent(ItemQuantityCompone
 }
 
 describe('TakeoffAddItemComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      const formBuilder: FormBuilder = new FormBuilder();
-      const translocoPipeStub = <any>{ transform() {} };
+  beforeEach(waitForAsync(() => {
+    const formBuilder: FormBuilder = new FormBuilder();
+    const translocoPipeStub = <any>{ transform() {} };
 
-      const stateServiceStub = MockService(StateService, {
-        featureServerSideCalculations$: of(undefined),
-        contentViewType$: of(undefined),
-        currencySymbol$: of(undefined),
-        userId$: of(undefined),
-        userName$: of(undefined),
-        get isAutomaticFittingsEnabled$() {
-          return of(false);
-        },
-        isDevAddTakeoffSagaEnabled$: of(false),
-        currentAnnotation$: of(),
-        saveTakeoff() {},
-      });
-      const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
-        availableLineItemSizes$: EMPTY,
-        selectedLineItem$: EMPTY,
-        isLineItemError$: EMPTY,
-        get isAutoFittingsToggled$() {
-          return of(false);
-        },
-      });
-      const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
-        assemblyItemExists() {
-          return of(false);
-        },
-      });
-      const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
-        setWbsPropertiesForLineItem: () => {},
-      });
+    const stateServiceStub = MockService(StateService, {
+      featureServerSideCalculations$: of(undefined),
+      contentViewType$: of(undefined),
+      currencySymbol$: of(undefined),
+      userId$: of(undefined),
+      userName$: of(undefined),
+      get isAutomaticFittingsEnabled$() {
+        return of(false);
+      },
+      isDevAddTakeoffSagaEnabled$: of(false),
+      currentAnnotation$: of(),
+      saveTakeoff() {},
+    });
+    const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
+      availableLineItemSizes$: EMPTY,
+      selectedLineItem$: EMPTY,
+      isLineItemError$: EMPTY,
+      get isAutoFittingsToggled$() {
+        return of(false);
+      },
+    });
+    const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
+      assemblyItemExists() {
+        return of(false);
+      },
+    });
+    const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
+      setWbsPropertiesForLineItem: () => {},
+    });
 
-      TestBed.configureTestingModule({
-        imports: [
-          TranslocoTestingModule,
-          TranslocoLocaleModule.init(),
-          FormsModule,
-          ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
-          MockModule(NgSelectModule),
-        ],
-        declarations: [
-          TakeoffAddItemComponent,
-          SliderPanelComponent,
-          MockDirective(CdkTrapFocus),
-          MockDirective(SpinnerDirective),
-          MockDirective(SpinnerDirective),
-          MockItemQuantityComponent,
-          MockComponent(TakeoffAssemblyItemSearchComponent),
-          MockComponent(PricingLaborComponent),
-          MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
-          MockComponent(ManageExtendedWbsComponent),
-          MockComponent(WbsExtendedSelectionComponent),
-          MockComponent(ToggleButtonComponent),
-        ],
-        providers: [
-          { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: FormBuilder, useFactory: () => formBuilder },
-          { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-          { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        FormsModule,
+        ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
+        MockModule(NgSelectModule),
+      ],
+      declarations: [
+        TakeoffAddItemComponent,
+        SliderPanelComponent,
+        MockDirective(CdkTrapFocus),
+        MockDirective(SpinnerDirective),
+        MockDirective(SpinnerDirective),
+        MockItemQuantityComponent,
+        MockComponent(TakeoffAssemblyItemSearchComponent),
+        MockComponent(PricingLaborComponent),
+        MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
+        MockComponent(ManageExtendedWbsComponent),
+        MockComponent(WbsExtendedSelectionComponent),
+        MockComponent(ToggleButtonComponent),
+      ],
+      providers: [
+        { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: FormBuilder, useFactory: () => formBuilder },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+        { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
@@ -435,7 +433,7 @@ describe('TakeoffAddItemComponent', () => {
         expect(spyOnCreateLineItem).toHaveBeenCalledWith(component.estimateLineItem);
         expect(component.takeoffCommitted.emit).toHaveBeenCalledWith({ shouldSaveAnnotation: true });
       });
-    })
+    });
 
     it('should call generateAutoFittingsWithLineItems when generateAutomaticFittings is true', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);

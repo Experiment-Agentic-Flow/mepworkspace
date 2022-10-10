@@ -199,8 +199,8 @@ describe('ContentBrowserShellComponent', () => {
     spyOn(component as any, 'setSelectedItem');
     spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
-    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
-    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('test');
+    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue({});
     spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
     spyOnProperty(UserConfig, 'ClearCache').and.returnValue(true);
     spyOn((component as any).cacheService, 'clearCache');
@@ -229,8 +229,8 @@ describe('ContentBrowserShellComponent', () => {
     spyOn(component as any, 'setSelectedItem');
     spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'TrimbleIdForEdit', 'get').and.returnValue(trimbleIdMock);
-    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
-    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(true);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('test');
+    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue({});
     spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(true);
     spyOnProperty(UserConfig, 'ClearCache').and.returnValue(false);
     spyOn((component as any).cacheService, 'clearCache');
@@ -258,8 +258,8 @@ describe('ContentBrowserShellComponent', () => {
     spyOn(component as any, 'setError');
     spyOn(component as any, 'setSelectedItem');
     spyOn(component as any, 'setupDataSharing');
-    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue(true);
-    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(false);
+    spyOnProperty(UserConfig, 'PreselectedProductType', 'get').and.returnValue('test');
+    spyOnProperty(UserConfig, 'CommonProperties', 'get').and.returnValue(undefined);
     spyOnProperty(UserConfig, 'IsEditMode', 'get').and.returnValue(false);
     component.boundObjectName = 'bndObjName';
     window[component.boundObjectName] = {
