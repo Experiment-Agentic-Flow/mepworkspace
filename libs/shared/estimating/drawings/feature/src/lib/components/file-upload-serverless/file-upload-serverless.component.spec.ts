@@ -2,10 +2,9 @@ import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angul
 
 import { FileUploadServerlessComponent } from './file-upload-serverless.component';
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AzureSignalRService } from 'libs/shared/drawings/data-access/src/lib/services/azure-signalr.service';
 import { Subject } from 'rxjs';
 import { HubConnection } from '@microsoft/signalr';
-import { Page } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { AzureSignalRService, Page } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { FormsModule } from '@angular/forms';
 
 describe('UploadServerlessComponent', () => {
