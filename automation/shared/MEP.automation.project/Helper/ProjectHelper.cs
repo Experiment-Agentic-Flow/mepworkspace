@@ -51,7 +51,7 @@ namespace MEP.automation.project.Helper
     _createProjectPopUpPage.ClickCreateButton();
       WaitHelper.WaitUntilUrlContains(urlName);
     }
-    public void CancelCreateProject(string projectName)
+    public void CancelCreateProject(string projectName)  
     {
       _projectsPage.ClickCreateProjectButton();
       _createProjectPopUpPage.EnterProjectName(projectName);
