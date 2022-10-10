@@ -11,16 +11,18 @@ namespace MEP.automation.project.Helper
     private CreateProjectPopUpPage _createProjectPopUpPage;
     private DeleteProjectPopUpPage _deleteProjectPopUpPage;
     private EditProjectPopUpPage _editProjectPopUpPage;
+    private ProjectFields _projectFields;
     private ProjectsPage _projectsPage;
     private WebDriverManager _webDriverManager;
    
 
     public ProjectHelper(WebDriverManager webDriverManager, ProjectsPage projectsPage, CreateProjectPopUpPage createProjectPopUpPage,
-                         EditProjectPopUpPage editProjectPopUpPage, DeleteProjectPopUpPage deleteProjectPopUpPage) : base(webDriverManager)
+                         EditProjectPopUpPage editProjectPopUpPage, DeleteProjectPopUpPage deleteProjectPopUpPage, ProjectFields projectFields) : base(webDriverManager)
     {
       _createProjectPopUpPage = createProjectPopUpPage;
       _deleteProjectPopUpPage = deleteProjectPopUpPage;
       _editProjectPopUpPage = editProjectPopUpPage;
+      _projectFields = projectFields;
       _projectsPage = projectsPage;
       _webDriverManager = webDriverManager;
     }
@@ -30,12 +32,23 @@ namespace MEP.automation.project.Helper
       return _webDriverManager.WebDriver.Url;
     }
 
-    public void CreateProject(string ProjectName, string UrlName = "estimates")
-    {
+    public void CreateProject(string projectName, string UrlName = "estimates", ProjectFields projectFields = null)
+    {      
       _projectsPage.WaitUntilSpinnerIsNotVisible();
       _projectsPage.ClickCreateProjectButton();
-      _createProjectPopUpPage.EnterProjectName(ProjectName);
-      _createProjectPopUpPage.ClickCreateButton();
+
+      _createProjectPopUpPage.EnterProjectName(projectName);
+      if (_projectFields.ProjectDescription != null)  _createProjectPopUpPage.EnterProjectDescription(projectFields.ProjectDescription);
+      if (_projectFields.ProjectStartDate != null) _createProjectPopUpPage.EnterStartDate(projectFields.ProjectStartDate);
+      if (_projectFields.ProjectEndDate != null) _createProjectPopUpPage.EnterEndDate(projectFields.ProjectEndDate);
+      if (_projectFields.ProjectAddress != null) _createProjectPopUpPage.EnterAddress(projectFields.ProjectAddress);
+      if (_projectFields.ProjectInviteEmail != null) _createProjectPopUpPage.EnterInviteEmail(projectFields.ProjectInviteEmail);
+      if (_projectFields.ProjectEstimator != null) _createProjectPopUpPage.EnterEstimator(projectFields.ProjectEstimator);
+      if (_projectFields.ProjectManager != null) _createProjectPopUpPage.EnterManager(projectFields.ProjectManager);
+      if (_projectFields.ProjectInternalId != null) _createProjectPopUpPage.EnterInternalId(projectFields.ProjectInternalId);
+      if (_projectFields.ProjectAccountId != null) _createProjectPopUpPage.EnterAccountId(projectFields.ProjectAccountId);                         
+
+    _createProjectPopUpPage.ClickCreateButton();
       WaitHelper.WaitUntilUrlContains(UrlName);
     }
     public void CancelCreateProject(string ProjectName)
