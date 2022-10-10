@@ -175,33 +175,6 @@ describe('UserConfig', () => {
 
   using
     .cases(
-      [
-        { productType: 'Elbow 45', type: 'test' },
-        { productType: 'elbow', type: 'test' },
-      ],
-      [
-        { productType: 'Concentric Reducer', type: 'test' },
-        { productType: 'reducer', type: 'test' },
-      ],
-      [
-        { productType: 'Tee', type: 'test' },
-        { productType: 'Tee', type: 'test' },
-      ],
-      [
-        { productType: 'Duct Rectangular', type: 'test' },
-        { productType: 'duct', type: 'test' },
-      ]
-    )
-    .it('map common properties product type', (commonProperties, expectedCommonProperties) => {
-      (UserConfig as any).commonProperties = commonProperties;
-
-      (UserConfig as any).mapCommonPropertiesProductType();
-
-      expect(UserConfig.CommonProperties).toEqual(expectedCommonProperties);
-    });
-
-  using
-    .cases(
       ['', OpenMode.ForFlowpaths],
       [OpenMode.ForPumps, OpenMode.ForPumps],
       [OpenMode.ForValves, OpenMode.ForValves],

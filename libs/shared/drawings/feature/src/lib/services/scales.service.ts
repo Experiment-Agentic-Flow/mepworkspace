@@ -7,33 +7,84 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { map } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { IsometricScalesService } from '@hcworkspace/shared/drawings/data-access';
+
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ScalesService {
   scales$: Observable<Scale[]>;
   allNewScales$: Observable<any[]>;
+
+  private sortByPropertyName1 = 'name';
+  private sortByPropertyName2: string = undefined;
+  private sortOrder: 'asc' | 'desc' = 'asc';
+
   constructor(
     private scalesFacade: ScalesFacade,
     private estimatesFacade: EstimatesFacade,
     private stateService: StateService,
     private isometricScaleService: IsometricScalesService
   ) {
-    this.allNewScales$ = combineLatest([this.scalesFacade.scales$, this.estimatesFacade.selectedEstimateMeasurementSystem$, this.stateService.isometricScale$, this.stateService.isMetric$]).pipe(
-      map(([scales, measurementSystem, isometricScale, isMetric]) => {
-        const allNewScales =  measurementSystem === MeasurementSystem.UsScale
-        ? scales.filter(scale => scale.scaleType !== ScaleType.Metric)
-        : scales.filter(scale => scale.scaleType !== ScaleType.Imperial);
-            if (isometricScale) {
-              if (isMetric) {
-                allNewScales.push(this.isometricScaleService.getIsoMetricScale());
-              } else {
-                allNewScales.push(this.isometricScaleService.getIsoScale());
-              }
-            }
-        return allNewScales;
+    this.allNewScales$ = combineLatest([
+      this.scalesFacade.scales$,
+      this.estimatesFacade.selectedEstimateMeasurementSystem$,
+      this.stateService.isometricScale$,
+      this.stateService.isMetric$,
+      this.stateService.userId$,
+    ]).pipe(
+      map(([scales, measurementSystem, isometricScale, isMetric, userId]) => {
+        this.lookupScaleSorting(userId);
+
+        const allNewScales =
+          measurementSystem === MeasurementSystem.UsScale
+            ? scales.filter((scale) => scale.scaleType !== ScaleType.Metric)
+            : scales.filter((scale) => scale.scaleType !== ScaleType.Imperial);
+
+        const sortedScales = allNewScales.sort((a, b) => {
+          const stringProperty1A: string = a[this.sortByPropertyName1];
+          const stringproperty1B: string = b[this.sortByPropertyName1];
+          let result = stringProperty1A.localeCompare(stringproperty1B);
+          if (result === 0 && this.sortByPropertyName2) {
+            const numberProperty1A: number = a[this.sortByPropertyName2];
+            const numberProperty1B: number = b[this.sortByPropertyName2];
+            if (numberProperty1A < numberProperty1B) result = -1;
+            else if (numberProperty1A > numberProperty1B) result = 1;
+          }
+
+          if (this.sortOrder === 'desc') return -result;
+          return result;
+        });
+
+        if (isometricScale) {
+          if (isMetric) {
+            sortedScales.push(this.isometricScaleService.getIsoMetricScale());
+          } else {
+            sortedScales.push(this.isometricScaleService.getIsoScale());
+          }
+        }
+        return sortedScales;
       })
     );
-    this.scales$ = this.allNewScales$
+    this.scales$ = this.allNewScales$;
+  }
+
+  lookupScaleSorting(userId: string) {
+    let gridStateString = localStorage.getItem('user-settings-scales-state-' + userId);
+    const gridState = gridStateString ? JSON.parse(gridStateString) : undefined;
+    if (gridState?.columns) {
+      if (gridState.columns[0].sortIndex !== undefined) {
+        this.sortByPropertyName1 = 'name';
+        this.sortByPropertyName2 = undefined;
+        this.sortOrder = gridState.columns[0].sortOrder;
+      } else if (gridState.columns[1].sortIndex !== undefined) {
+        this.sortByPropertyName1 = 'screenUnitType';
+        this.sortByPropertyName2 = 'screenLength';
+        this.sortOrder = gridState.columns[1].sortOrder;
+      } else if (gridState.columns[2].sortIndex !== undefined) {
+        this.sortByPropertyName1 = 'drawingUnitType';
+        this.sortByPropertyName2 = 'drawingLength';
+        this.sortOrder = gridState.columns[2].sortOrder;
+      }
+    }
   }
 }

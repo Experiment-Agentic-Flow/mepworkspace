@@ -25,6 +25,7 @@ describe('AssembliesFacade', () => {
     error: null,
     saveFolderStatus: null,
     topazItems: [],
+    isSpinnerVisible: false
   };
   const router: Router = {
     navigate: () => {},
@@ -331,5 +332,19 @@ describe('AssembliesFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItem({ id: '1', quantity: 10 }));
     });
+  });
+
+  it('isSpinnerVisible$ should return isSpinnerVisible', () => {
+    const expected = true;
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === assembliesQuery.getIsSpinnerVisible) {
+        return of(expected);
+      }
+    });
+    const subject = TestBed.inject(AssembliesFacade);
+
+    const emits = [];
+    subject.isSpinnerVisible$.subscribe((isSpinnerVisible) => emits.push(isSpinnerVisible));
+    expect(emits[0]).toEqual(expected);
   });
 });

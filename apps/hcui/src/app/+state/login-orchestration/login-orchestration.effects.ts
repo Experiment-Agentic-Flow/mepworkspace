@@ -11,7 +11,6 @@ import {
   clearApplicationSettings,
   saveApplicationSettingsSuccess,
   updateApplicationSettingsLoading,
-  
   applicationSettingsFailure,
   selectRegionForApplicationSettings,
 } from '@hcworkspace/shared/application-settings/data-access';
@@ -47,7 +46,7 @@ import { OrchestrationFacade } from '../orchestration.facade';
 import * as OrchestrationActions from '../orchestration.actions';
 import { TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import cloneDeep from 'lodash/cloneDeep';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
