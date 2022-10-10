@@ -508,4 +508,17 @@ describe('AssemblyBuilderComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
     });
   });
+
+  it('should set isSpinnerVisible from assembliesFacade.isSpinnerVisible$', () => {
+    initComponent();
+    component.isSpinnerVisible$ = of(false);
+    assembliesFacade.isSpinnerVisible$ = of(true);
+    component.ngOnInit();
+
+    const result = [];
+    component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+      result.push(isSpinnerVisible);
+    });
+     expect(result[0]).toEqual(true);
+  });
 });

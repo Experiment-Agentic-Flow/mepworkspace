@@ -368,4 +368,17 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(event.data.quantity.oldValue).toEqual(event.data.quantity.value);
     });
   });
+  describe('onKeyDown', () => {
+    it('should emit a validateAssembly event on KeyDown when the key is Escape', () => {
+      const event = {
+        event:{
+          key:'Escape'
+        }
+      };
+      const spy = spyOn(component.validateAssembly, 'emit');
+      component.gridOptions.onKeyDown(event as any);
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
 });
