@@ -503,6 +503,12 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 event.preventDefault();
             }
         }
+        if(event.key === KeyboardEventKey.Escape) {
+            if(this.escapeKeyReverts) {
+                this.textInput.revertToOriginal();
+            }
+            this.hideDropdown();
+        }
     }
 
     onKeyDownItem(event: KeyboardEvent, item: ISearchType) {
@@ -515,6 +521,14 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                 event.preventDefault();
             }
         }
+
+        if(event.key === KeyboardEventKey.Escape) {
+            if(this.escapeKeyReverts) {
+                this.textInput.revertToOriginal();
+            }
+            this.hideDropdown();
+        }
+
         if (event.key === KeyboardEventKey.Tab) {
             let index = this.suggestions.findIndex((suggestion) => suggestion.toString() === item.toString());
             this.textInput.value = this.searchProvider.suggestions[index].text;
