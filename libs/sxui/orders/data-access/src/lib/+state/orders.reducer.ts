@@ -101,6 +101,15 @@ const ordersReducer = createReducer(
       orderLines: state.orderLines.filter((orderLine) => !orderLine.isDeleted)
     }
   }),
+  on(OrdersActions.refreshStatus, (state) => {
+    return {
+      ...state,
+      order: {
+        ...state.order,
+        status: OrderStatusEnum.ChangesPending
+      }
+    }
+  }),
   on(OrdersActions.setOrdersBreadcrumbs, (state, { ordersBreadcrumbs }) => ({
     ...state,
     ordersBreadcrumbs,
