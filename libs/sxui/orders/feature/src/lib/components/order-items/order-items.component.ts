@@ -83,7 +83,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
-      this.isSubtitleVisible = order.isDigital && order.status === OrderStatusEnum.ChangesPending ? true : false;
+      this.isSubtitleVisible = order?.isDigital && order.status === OrderStatusEnum.ChangesPending;
     });
 
     combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
