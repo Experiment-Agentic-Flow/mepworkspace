@@ -19,7 +19,7 @@ import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
-import { environment } from "../environments/environment";
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'twine-root',
@@ -39,7 +39,6 @@ export class AppComponent implements OnInit {
   featureFlagLoaded$ = this.licenseFacade.flagsLoaded$;
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
-  //customerError$ = this.customerFacade.error$;
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
   isSignOut = false;
 
@@ -122,7 +121,7 @@ export class AppComponent implements OnInit {
 
     this.mepAuthenticateFacade.sessionAcquired$
       .pipe(takeWhile(() => this.alive))
-      .subscribe((status)=> this.navigationFacade.setIsSidebarShown(status));
+      .subscribe((status) => this.navigationFacade.setIsSidebarShown(status));
 
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
@@ -145,7 +144,7 @@ export class AppComponent implements OnInit {
         localStorage.setItem('userId', x.uuid);
         localStorage.setItem('environment_env', environment.env);
         localStorage.setItem('environment_production', environment.production ? true.toString() : false.toString());
-        
+
         if (lr) {
           this.aptrinsicService.initializeGainsight();
           // if (this.env.logRocketProjectId) {
@@ -209,7 +208,9 @@ export class AppComponent implements OnInit {
             } else if (
               !data['Twine_Estimate'] &&
               data['Twine_CostLib'] &&
-              (this.router.url.includes(ROUTE_PATHS.LOGIN) || this.router.url.includes(ROUTE_PATHS.ESTIMATES) || this.router.url === '/')
+              (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
+                this.router.url.includes(ROUTE_PATHS.ESTIMATES) ||
+                this.router.url === '/')
             ) {
               this.router.navigate([ROUTE_PATHS.LIBRARIES]);
               this.featureMenuItems.find((data) => {
@@ -218,7 +219,9 @@ export class AppComponent implements OnInit {
             } else if (
               !data['Twine_CostLib'] &&
               data['Twine_Estimate'] &&
-              (this.router.url.includes(ROUTE_PATHS.LOGIN) || this.router.url.includes(ROUTE_PATHS.LIBRARIES) || this.router.url === '/')
+              (this.router.url.includes(ROUTE_PATHS.LOGIN) ||
+                this.router.url.includes(ROUTE_PATHS.LIBRARIES) ||
+                this.router.url === '/')
             ) {
               this.router.navigate([ROUTE_PATHS.ESTIMATES]);
               this.featureMenuItems.find((data) => {
@@ -363,7 +366,7 @@ export class AppComponent implements OnInit {
         featureName: 'Twine_2DTO',
         id: 'left-nav-menu-item-settings',
       },
-    ]
+    ];
   }
 
   // private addEstimateToFeatureMenu() {

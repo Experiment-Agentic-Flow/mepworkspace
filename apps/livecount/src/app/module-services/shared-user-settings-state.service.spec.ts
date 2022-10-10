@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SharedUserSettingsStateService } from './shared-user-settings-state.service';
-import { SymbolPointsFacade } from '@hcworkspace/shared/symbol-points/data-access';
+import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -51,7 +51,7 @@ describe('SharedSettingsStateService', () => {
       symbolPointsFacadeStub.allSymbolPoints$ = hot('a', { a: symbolPoints });
       const subject = TestBed.inject(SharedUserSettingsStateService);
       expect(subject.allSymbolPoints$).toBeObservable(hot('a', { a: symbolPoints }));
-    })
+    });
   });
 
   describe('selectedSymbolPointIds$', () => {
@@ -61,12 +61,12 @@ describe('SharedSettingsStateService', () => {
       symbolPointsFacadeStub.selectedSymbolPointIds$ = hot('a', { a: selectedSymbolPointIDs });
       const subject = TestBed.inject(SharedUserSettingsStateService);
       expect(subject.selectedSymbolPointIds$).toBeObservable(hot('a', { a: selectedSymbolPointIDs }));
-    })
+    });
   });
 
   it('should call loadSymbolPoints on loadAllSymbolPoints()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService);
     spyOn(symbolPointsFacadeStub, 'loadSymbolPoints').and.callThrough();
     service.loadAllSymbolPoints();
     expect(symbolPointsFacadeStub.loadSymbolPoints).toHaveBeenCalled();
@@ -74,7 +74,7 @@ describe('SharedSettingsStateService', () => {
 
   it('should call loadSelectedSymbolPointIds on loadSelectedSymbolPointIds()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService);
     spyOn(symbolPointsFacadeStub, 'loadSelectedSymbolPointIds').and.callThrough();
     service.loadSelectedSymbolPointIds();
     expect(symbolPointsFacadeStub.loadSelectedSymbolPointIds).toHaveBeenCalled();
@@ -82,7 +82,7 @@ describe('SharedSettingsStateService', () => {
 
   it('should call saveSelectedSymbolPointIds on updateSelectedSymbolPointIds()', () => {
     const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade) as SymbolPointsFacade;
-    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService);
     spyOn(symbolPointsFacadeStub, 'saveSelectedSymbolPointIds').and.callThrough();
     const selectedIDs = ['1', '2'];
     service.updateSelectedSymbolPointIds(selectedIDs);
@@ -158,7 +158,7 @@ describe('SharedSettingsStateService', () => {
 
   it('should call setDefaultMeasurementUnits', () => {
     const applicationSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
-    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService)
+    const service: SharedUserSettingsStateService = TestBed.inject(SharedUserSettingsStateService);
     spyOn(applicationSettingsFacadeStub, 'setDefaultMeasurementUnits').and.callThrough();
     service.setDefaultMeasurementUnits('UsScale');
 

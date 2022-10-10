@@ -102,9 +102,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     },
   ];
   isScaleSet = false;
-  isMetric = false;
   activeCommandId: string;
   knownLength = defaultKnownLength;
+  isMetric = defaultKnownLength.uom.isMetric;
   activeDrawing: Drawing = null;
   currentRotation = 0;
   activeCommand: CanvasCommand = null;
@@ -368,8 +368,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.streamActiveScale();
 
     this.stateService.allScales$.pipe(take(1)).subscribe((data) => {
-      this.isMetric = data[0]?.drawingUoM.isMetric;
-      this.knownLength.uom = data[0]?.drawingUoM;
+      if (!data[0] || !data[0].drawingUoM) {
+        console.error('Failed to determine known length uom.');
+        return;
+      }
+      this.isMetric = data[0].drawingUoM.isMetric;
+      this.knownLength.uom = data[0].drawingUoM;
     });
 
     this.stateService.allLayers$.pipe(takeWhile(() => this.alive)).subscribe((layers) => {

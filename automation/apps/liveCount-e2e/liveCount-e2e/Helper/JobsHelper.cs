@@ -1,18 +1,24 @@
 using MEP.automation.core;
 using liveCount_e2e.Pages.Jobs;
-using System.Threading;
 using System;
 
 namespace liveCount_e2e.Helper
 {
   public class JobsHelper
   {
+    private CreateJobPopUpPage _createJobPopUpPage;
+    private DeleteJobPopUpPage _deleteJobPopUpPage;
+    private JobsPage _jobsPage;
     private WebDriverManager _webDriverManager;
+
     static Guid id = Guid.NewGuid();
     public string JobName = "LCC " + id;
 
     public JobsHelper(WebDriverManager webDriverManager)
     {
+      _createJobPopUpPage = new CreateJobPopUpPage(webDriverManager);
+      _deleteJobPopUpPage = new DeleteJobPopUpPage(webDriverManager);
+      _jobsPage = new JobsPage(webDriverManager);
       _webDriverManager = webDriverManager;
     }
 
@@ -23,26 +29,22 @@ namespace liveCount_e2e.Helper
 
     public void CreateJob(string unitOfMeasure)
     {
-      JobsPage jobsPage = new JobsPage(_webDriverManager);
-      CreateJobPopUpPage createJobPopUpPage = new CreateJobPopUpPage(_webDriverManager);
-      jobsPage.IsCreateJobButtonDisplayed();
-      jobsPage.ClickCreateJobButton();
-      createJobPopUpPage.SendKeysJobName(JobName);
-      createJobPopUpPage.SelectMeasurementUnit(unitOfMeasure);
-      createJobPopUpPage.ClickCreateButton();
-      createJobPopUpPage.WaitforInvisibilityOfCreateJobButton();
+      _jobsPage.IsCreateJobButtonDisplayed();
+      _jobsPage.ClickCreateJobButton();
+      _createJobPopUpPage.SendKeysJobName(JobName);
+      _createJobPopUpPage.SelectMeasurementUnit(unitOfMeasure);
+      _createJobPopUpPage.ClickCreateButton();
+      _createJobPopUpPage.WaitforInvisibilityOfCreateJobButton();
     }
 
     public string ReturnJobNameByIndex()
     {
-      JobsPage jobsPage = new JobsPage(_webDriverManager);
-
-      var JobCount = jobsPage.CountOfAllJobsDisplayed();
+      var JobCount = _jobsPage.CountOfAllJobsDisplayed();
       string ReturnJobName;
 
       for (var i = 0; i < JobCount; i++)
       {
-        ReturnJobName = jobsPage.ReturnTextJobName(i);
+        ReturnJobName = _jobsPage.ReturnTextJobName(i);
         if (ReturnJobName == JobName)
         {
           return ReturnJobName;
@@ -54,22 +56,19 @@ namespace liveCount_e2e.Helper
 
     public void DeleteAllJobs()
     {
-      JobsPage jobsPage = new JobsPage(_webDriverManager);
-      DeleteJobPopUpPage deleteJobPopUpPage = new DeleteJobPopUpPage(_webDriverManager);
-
-      var firstJobDisplayed = jobsPage.IsFirstJobDisplayed();
+      var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
 
       if (firstJobDisplayed == true)
       {
-        var count = jobsPage.CountOfAllJobsDisplayed();
+        var count = _jobsPage.CountOfAllJobsDisplayed();
+        var internalCount = count;
 
         for (var i = 0; i < count; i++)
         {
-          jobsPage.ClickFirstJobDisplayed();
-          jobsPage.ClickDeleteJobButton();
-          deleteJobPopUpPage.ClickConfirmJobDelete();
-          //small sleep is required to allow job to be deleted from jobs list
-          Thread.Sleep(300);
+          _jobsPage.ClickFirstJobDisplayed();
+          _jobsPage.ClickDeleteJobButton();
+          _deleteJobPopUpPage.ClickConfirmJobDelete();
+          _jobsPage.WaitForCountOfJobsToBe(internalCount--);
         }
       }
     }
