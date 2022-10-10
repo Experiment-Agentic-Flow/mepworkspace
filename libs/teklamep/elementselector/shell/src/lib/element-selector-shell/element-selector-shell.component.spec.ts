@@ -640,6 +640,8 @@ describe('ElementSelectorShellComponent', () => {
 
   it('getAdditionalParametersForNewRelic - not edit mode', () => {
     spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(undefined);
+    component.selectedManufacturerName = undefined;
+    component.selectedProductLineName = undefined;
 
     const result = (component as any).getAdditionalParametersForNewRelic();
 
