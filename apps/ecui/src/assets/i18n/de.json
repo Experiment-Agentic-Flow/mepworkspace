@@ -265,6 +265,7 @@
     "addButton": "Toevoegen\t",
     "addSuccess": "Kostentype is toegevoegd.",
     "deleteSuccess": "Kostentype is verwijderd.",
+    "duplicateSuccess": "nl - Cost Type successfully duplicated",
     "reorderError": "nl - An error occured while changing the order of cost types.",
     "costTypeNamePlaceHolder": "Voer een kostentype naam in",
     "costCategoryPlaceHolder": "nl - Choose",
@@ -1063,10 +1064,10 @@
       "estimateLabel": "nl - Estimate",
       "estimatePlaceholder": "nl - Choose the estimate you wish to import",
       "optionsLabel": "nl - Options",
-      "importItemsAndAssemblies": "nl - Import Estimate Items and Assemblies",
+      "includeItemsAndAssemblies": "nl - Import Estimate Items and Assemblies",
       "clearQuantities": "nl - Clear Takeoff Quantities",
-      "importEstWbs": "nl - Import Estimate-Level Work Breakdown Structures",
-      "importTotalsPageItems": "nl - Import Totals Page Items (Markups, etc.)",
+      "includeEstWbs": "nl - Import Estimate-Level Work Breakdown Structures",
+      "includeTotalsPageItems": "nl - Import Totals Page Items (Markups, etc.)",
       "nameLabel": "nl - Name this New Estimate",
       "namePlaceholder": "nl - Give your imported estimate a new name",
       "titleMove": "nl - Move Estimate to Project",
@@ -1083,8 +1084,18 @@
     },
     "duplicateEstimate": {
       "title": "nl - Duplicate Estimate",
-      "para1": "nl - Provide a new name for your duplicated estimate."
+      "optionsLabel": "nl - Options",
+      "includeItemsAndAssemblies": "nl - Duplicate Estimate Items and Assemblies",
+      "clearQuantities": "nl - Clear Takeoff Quantities",
+      "includeEstWbs": "nl - Duplicate Estimate-Level Work Breakdown Structures",
+      "includeTotalsPageItems": "nl - Duplicate Totals Page Items (Markups, etc.)",
+      "nameLabel": "nl - Name this new Estimate",
+      "namePlaceholder": "nl - Give your duplicated estimate a new name",
+      "okButton": "nl - OK",
+      "cancelButton": "nl - Cancel"
     },
+
+
     "createEstimate": {
       "title": "nl - Create New Estimate",
       "estimateName": "nl - Estimate name",
@@ -1513,11 +1524,11 @@
       "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
       "spreadsheetRowCell.CollapseAllRows": "nl - Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "nl - Expand Row",
-      "spreadsheetFind.Find": "nl - Find",
-      "spreadsheetFind.FindPrevious": "nl - Find Previous",
-      "spreadsheetFind.FindNext": "nl - Find Next",
-      "spreadsheetFind.FindMatchCase": "nl - Match Case",
-      "spreadsheetFind.FindMatchWholeWord": "nl - Match Whole Word"
+      "find.Find": "nl - Find",
+      "find.FindPrevious": "nl - Find Previous",
+      "find.FindNext": "nl - Find Next",
+      "find.FindMatchCase": "nl - Match Case",
+      "find.FindMatchWholeWord": "nl - Match Whole Word"
       },
     "tooltips": {
       "spreadsheetRowCell.Delete": "nl - Delete selected cells or rows",
@@ -1525,7 +1536,7 @@
       "estimate.manageTotalsPageItems": "nl - Manage Totals Page Items"
     },
     "placeholders": {
-      "spreadsheetFind.FindTextInput": "nl - Find"
+      "find.FindTextInput": "nl - Find"
     }
   },
   "spreadsheet": {
@@ -1783,7 +1794,10 @@
   "labeqdbs": {
     "title": "nl - Labor Databases"
   },
-  "canvasSidePanel": {
+  "labeqdbtables": {
+    "title": "nl - Labor Database Tables"
+  },
+ "canvasSidePanel": {
     "annotationProperties": "nl - Annotation Properties",
     "close": "nl - Close",
     "takeoffCalculator": "nl - Takeoff Calculator",

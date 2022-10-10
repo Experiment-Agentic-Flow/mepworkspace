@@ -14,6 +14,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { BeginYourSearchComponent } from './default-components/begin-your-search/begin-your-search.component';
+import { ContentHostDirective } from './directives/content-host.directive';
 
 @NgModule({
   imports: [
@@ -36,6 +37,7 @@ import { BeginYourSearchComponent } from './default-components/begin-your-search
     CategorySelectorComponent,
     SearchBreadcrumbComponent,
     BeginYourSearchComponent,
+    ContentHostDirective,
   ],
   declarations: [
     SearchBarComponent,
@@ -44,6 +46,7 @@ import { BeginYourSearchComponent } from './default-components/begin-your-search
     CategorySelectorComponent,
     SearchBreadcrumbComponent,
     BeginYourSearchComponent,
+    ContentHostDirective,
   ],
 })
 export class SharedContentSearchUiModule {}

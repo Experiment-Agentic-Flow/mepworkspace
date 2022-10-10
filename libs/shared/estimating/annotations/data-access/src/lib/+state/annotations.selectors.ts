@@ -227,15 +227,14 @@ const getShowRenameCurrentDrawingForm = createSelector(
   (state) => state.showRenameCurrentDrawingForm
 );
 
-const getIsAnnotationDetailsPanelPinned = createSelector(
-  getAnnotationsState,
-  (state) => state.isDetailsPanelPinned
-)
+const getIsAnnotationDetailsPanelPinned = createSelector(getAnnotationsState, (state) => state.isDetailsPanelPinned);
 
-const getShowAnnotationDetailsPanel = createSelector(
+const getShowAnnotationDetailsPanel = createSelector(getAnnotationsState, (state) => state.showAnnotationDetailsPanel);
+
+const getIsEstimatingFilteringEnabled = createSelector(
   getAnnotationsState,
-  (state) => state.showAnnotationDetailsPanel
-)
+  (state) => state.isEstimatingFilteringEnabled
+);
 
 function isCountedAnnotation(selectedAnnotation: any): boolean {
   return (
@@ -277,4 +276,5 @@ export const annotationsQuery = {
   getShowRenameCurrentDrawingForm,
   getIsAnnotationDetailsPanelPinned,
   getShowAnnotationDetailsPanel,
+  getIsEstimatingFilteringEnabled,
 };

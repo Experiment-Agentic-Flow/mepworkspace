@@ -5,7 +5,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxButtonModule } from 'devextreme-angular';
-import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/scales/model';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
