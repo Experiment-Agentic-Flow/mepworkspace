@@ -1,4 +1,4 @@
-import { SymbolPoint } from '@hcworkspace/shared/symbol-points/model';
+import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { CanvasRenderSettings, CanvasSettings } from '@hcworkspace/shared/estimating/user-settings/model';
 import { Observable } from 'rxjs';
 
