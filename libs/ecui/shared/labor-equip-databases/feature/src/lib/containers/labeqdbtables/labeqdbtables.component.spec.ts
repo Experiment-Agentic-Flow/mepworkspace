@@ -9,11 +9,11 @@ import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqDbDto, LabEqDbService, LabEqDbsFacade, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqTradeDto, LabEqTradesFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ChangeDetectorRef } from '@angular/core';
-import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LaborEquipTradesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   SnackbarService,
   TextInputComponent,
@@ -44,7 +44,7 @@ describe('LabEqDbTablesComponent', () => {
   let fixture: ComponentFixture<LabEqDbTablesComponent>;
 
   beforeEach(waitForAsync(() => {
-    const LabEqDbFacadeStub = <any>{
+    const LabEqTradesFacadeStub = <any>{
       get allLabEqDbs$() {
         return of([]);
       },
@@ -124,8 +124,8 @@ describe('LabEqDbTablesComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
-        { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
+        { provide: LabEqTradesFacade, useFactory: () => LabEqTradesFacadeStub },
+        { provide: LaborEquipTradesConfig, useValue: { laborEquipTradesURI: 'http://localhost:49792/labeqtrades' } },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: NavigationFacade, useFactory: () =>  navigationFacadeStub }
       ]
