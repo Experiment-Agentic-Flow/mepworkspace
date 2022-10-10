@@ -56,6 +56,7 @@ export class AppComponent implements OnInit {
 
   userName: string;
   userEmail: string;
+  closeTabs: string = "closeTabs";
   private unsubscribe = new Subject<void>();
   // Or just use {id, name} instead
   estimate: Estimate;
@@ -108,12 +109,18 @@ export class AppComponent implements OnInit {
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
       this.showEstimateHeader(undefined);
     });
-    //this.idleTimeout = this.credentialsService.setIdleTimeoutMinutes;
     window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
       if(event.key == "closeTabs" && event.newValue == "true"){
-        window.close();
+        window.close();      
       }
     });
+    window.addEventListener('beforeunload', ()=>{
+      /** Setting to close all opened tabs when closing the window */
+       localStorage.setItem(this.closeTabs,"true");   
+      });
+    window.addEventListener('unload', ()=>{
+      localStorage.removeItem(this.closeTabs);     
+      });
   }
 
   ngOnInit() {
