@@ -105,10 +105,10 @@ export class AlertSetupComponent implements OnInit {
     this.userEmail = this.stateService.currentUser.email;
     this.emails = [this.userEmail];
     let emailSharing;
-    if(this.alert.alertsEmailSharing !== undefined){
+    if(this.alert.emailSharing !== undefined){
       emailSharing = [];
-      if(this.alert.alertsEmailSharing !== null) {
-        this.alert.alertsEmailSharing.forEach((email) => {
+      if(this.alert.emailSharing !== null) {
+        this.alert.emailSharing.forEach((email) => {
           emailSharing.push(email.email);
         });
       }
@@ -420,7 +420,7 @@ export class AlertSetupComponent implements OnInit {
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
       notificationEndDate: this.convertToUtc(this.alertForm.value.notificationEndDate),
-      alertsEmailSharing: emailSharingList
+      emailSharing: emailSharingList
     };
 
     return ret;
@@ -428,7 +428,7 @@ export class AlertSetupComponent implements OnInit {
 
   processEmails(): EmailSharingModel[] {
     const processedEmails: EmailSharingModel[] = [];
-    const existingEmails: EmailSharingModel[] = this.alert.alertsEmailSharing;
+    const existingEmails: EmailSharingModel[] = this.alert.emailSharing;
     let enteredEmails: string[] = this.alertForm.value.alertsEmailSharing;
     if(enteredEmails.length === 0) { return null; }
     enteredEmails = enteredEmails.map(addr => addr.toLowerCase());
@@ -437,8 +437,8 @@ export class AlertSetupComponent implements OnInit {
     const deletedEmails: EmailSharingModel[] = [];
     const keptEmails: EmailSharingModel[] = [];
     const newEmails: string[] = enteredEmails;
-    if(this.alert.alertsEmailSharing !== undefined &&
-        this.alert.alertsEmailSharing !== null){
+    if(this.alert.emailSharing !== undefined &&
+        this.alert.emailSharing !== null){
       //sort emails into 3 groups
       existingEmails.forEach((email) => {
         if(enteredEmails.indexOf(email.email.toLowerCase()) === -1){
