@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -13,6 +13,7 @@ import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contact
 import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { By } from '@angular/platform-browser';
+import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
 import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
@@ -30,6 +31,17 @@ describe('OrderDetailsComponent', () => {
       order$: EMPTY,
     });
 
+    const orderStatusServiceStub = MockService(OrderStatusService, {
+      getOrderStatuses() {
+        return [
+          { key: OrderStatusEnum.Draft, translation: 'Draft' },
+          { key: OrderStatusEnum.Submitted, translation: 'Submitted' },
+          { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
+          { key: OrderStatusEnum.Declined, translation: 'Declined' },
+          { key: OrderStatusEnum.ChangesPending, translation: 'ChangesPending' },
+        ];
+      },
+    });
     const stateServiceStub = MockService(StateService, {
       selectedProject$: EMPTY,
     });
@@ -51,6 +63,7 @@ describe('OrderDetailsComponent', () => {
         { provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: OrderStatusService, useFactory: () => orderStatusServiceStub },
       ],
     }).compileComponents();
 
@@ -517,6 +530,35 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('Non Digital order >', () => {
+    it('statuses shall be available', () => {
+      const orderSubject = new Subject<OrderViewModel>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+      fixture = TestBed.createComponent(OrderDetailsComponent);
+      fixture.detectChanges();
+
+      orderSubject.next({ isDigital: false } as any);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Submitted,
+        translation: 'Submitted',
+      });
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Declined,
+        translation: 'Declined',
+      });
+      expect(fixture.componentInstance.orderStatuses).toContain({ key: OrderStatusEnum.Draft, translation: 'Draft' });
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Ordered,
+        translation: 'Ordered',
+      });
+      expect(fixture.componentInstance.orderStatuses).not.toContain({
+        key: OrderStatusEnum.ChangesPending,
+        translation: 'ChangedPending',
+      });
+    });
+
     [{ isDigital: false }].forEach((data) => {
       it('Email order supplier checkbox details should be available', () => {
         const orderSubject = new Subject<OrderViewModel>();
@@ -701,6 +743,35 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('Digital order >', () => {
+    it('statuses shall be available', () => {
+      const orderSubject = new Subject<OrderViewModel>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = orderSubject.asObservable();
+      fixture = TestBed.createComponent(OrderDetailsComponent);
+      fixture.detectChanges();
+
+      orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as any);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Submitted,
+        translation: 'Submitted',
+      });
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Declined,
+        translation: 'Declined',
+      });
+      expect(fixture.componentInstance.orderStatuses).toContain({ key: OrderStatusEnum.Draft, translation: 'Draft' });
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.Ordered,
+        translation: 'Ordered',
+      });
+      expect(fixture.componentInstance.orderStatuses).toContain({
+        key: OrderStatusEnum.ChangesPending,
+        translation: 'ChangesPending',
+      });
+    });
+
     it('Email order supplier checkbox details should not be available', async () => {
       const orderSubject = new Subject<OrderViewModel>();
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -918,6 +989,7 @@ describe('OrderDetailsComponent', () => {
         { key: OrderStatusEnum.Submitted, translation: 'Submitted' },
         { key: OrderStatusEnum.Ordered, translation: 'Ordered' },
         { key: OrderStatusEnum.Declined, translation: 'Declined' },
+        { key: OrderStatusEnum.ChangesPending, translation: 'ChangesPending' },
       ];
     });
 
@@ -943,6 +1015,12 @@ describe('OrderDetailsComponent', () => {
       const result = component.getStatusTranslation(OrderStatusEnum.Declined);
 
       expect(result).toEqual(OrderStatusEnum.Declined);
+    });
+
+    it('should return translated text when order status is changes pending', () => {
+      const result = component.getStatusTranslation(OrderStatusEnum.ChangesPending);
+
+      expect(result).toEqual(OrderStatusEnum.ChangesPending);
     });
   });
 });
