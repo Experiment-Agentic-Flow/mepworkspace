@@ -1,7 +1,7 @@
 import { loadStyles } from '@hcworkspace/shared/styles/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as OrchestrationAction from './orchestration.actions';
-import * as SymbolPointsAction from '@hcworkspace/shared/symbol-points/data-access';
+import * as SymbolPointsAction from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import * as LayersAction from '@hcworkspace/shared/layers/data-access';
 
 export interface ActionWithFeatureFlag {
