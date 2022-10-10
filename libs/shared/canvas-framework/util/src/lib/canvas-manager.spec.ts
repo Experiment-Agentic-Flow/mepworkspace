@@ -7,7 +7,7 @@ import {
   CANVAS_OBJECT_TYPE,
   COMMAND,
   ISO_METRIC_SCALE_ID,
-  MultiPageRunInfo
+  MultiPageRunInfo,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/drawings/model';
 import {
@@ -19,13 +19,13 @@ import {
   ManualAlignStep,
   OriginalImageConfig,
   RevisedImageConfig,
-  SCALE_TO_BE_CALIBRATED_ID
+  SCALE_TO_BE_CALIBRATED_ID,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
@@ -1898,23 +1898,24 @@ describe('CanvasManager', () => {
       };
       spyResults.Selector.getObjectGroup = [groupObj2];
     });
+    [true, false].forEach((isMetric) =>
+      it('should save objects with updated detail scale', () => {
+        const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace();
+        const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace();
+        (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValues([polygonWorkspace]);
+        (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValues([rectangleWorkspace]);
+        const properties = { groupId: 'gid2', detailScale: { id: '1', drawingUoM: { isMetric } } };
+        canvasManager.updateObjectDetailScale(properties);
 
-    it('should save objects with updated detail scale', () => {
-      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace();
-      const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace();
-      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValues([polygonWorkspace]);
-      (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValues([rectangleWorkspace]);
-      const properties = { groupId: 'gid2', detailScale: { id: '1', drawingUoM: { isMetric: true } } };
-      canvasManager.updateObjectDetailScale(properties);
+        groupObj2.dirty = true;
+        const expectedObjectsToSave = groupObj2;
 
-      groupObj2.dirty = true;
-      const expectedObjectsToSave = groupObj2;
-
-      expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric: true } } });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-    });
+        expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric } } });
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+        expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+      })
+    );
 
     it('should not allow to save objects if group id is undefined', () => {
       const properties = { groupId: undefined };
@@ -3355,7 +3356,7 @@ describe('CanvasManager', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }));
 
-   it(`should adjust the images position if revised image transformation is only an x and y change, 
+    it(`should adjust the images position if revised image transformation is only an x and y change,
       set the canvas size to the sum of the width of original image width and revised image width if the width is greater than the height
       set the viewport to the image with the largest width
       `, fakeAsync(() => {
