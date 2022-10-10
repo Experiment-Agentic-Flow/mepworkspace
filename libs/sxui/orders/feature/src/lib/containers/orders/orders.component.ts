@@ -225,7 +225,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private setupBreadCrumbs() {
-    if(this.previousRoute === this.myOrdersUrl) {
+    if (this.previousRoute === this.myOrdersUrl) {
       this.displayBreadcrumb = false;
       return;
     }
@@ -247,14 +247,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         id: 'return-to-bom',
         location: 'before',
         htmlTemplateRef: this.returnToBom,
-        hideItem$: of(this.previousRoute === this.myOrdersUrl)
+        hideItem$: of(this.previousRoute === this.myOrdersUrl),
       },
       {
         ...defaultCustomHtmlToolbarItem,
         id: 'return-to-orders',
         location: 'before',
         htmlTemplateRef: this.returnToOrders,
-        hideItem$: of(this.previousRoute !== this.myOrdersUrl)
+        hideItem$: of(this.previousRoute !== this.myOrdersUrl),
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -262,6 +262,18 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         id: 'order-selection',
         location: 'center',
         hideItem$: this.ordersFacade.orderIds$.pipe(map((orderIds) => orderIds.length <= 1)),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'refresh-status-button',
+        imageSrc: 'assets/icons/refresh.svg',
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map((order) => !(order.isDigital && order.status === OrderStatusEnum.Submitted))
+        ),
+        itemClicked: () => {
+          this.ordersFacade.refreshStatus();
+        },
       },
       {
         ...defaultDeleteToolbarItem,
@@ -457,7 +469,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isOrderEmailToSupplier$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isEmailToSupplier, isDigitalOrder]) =>
+      map(([isDigitalOrder, isEmailToSupplier]) =>
         this.calculateSendOrderButtonStatus(isEmailToSupplier, isDigitalOrder)
       )
     );

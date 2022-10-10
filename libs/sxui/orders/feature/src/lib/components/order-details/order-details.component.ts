@@ -1,7 +1,6 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -10,6 +9,7 @@ import { OrderStatusEnum, OrderViewModel } from '@hcworkspace/sxui/orders/model'
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -71,10 +71,10 @@ export class OrderDetailsComponent implements OnInit {
   isSendToERPEnabled$: Observable<boolean>;
 
   constructor(
-    private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
     private ordersFacade: OrdersFacade,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
+    private orderStatusService: OrderStatusService,
     private stateService: StateService
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
@@ -106,10 +106,6 @@ export class OrderDetailsComponent implements OnInit {
       this.selectedProjectAddress = project.address?.text;
     });
 
-    this.ordersTranslocoLoadService.isTranslationLoaded$.subscribe(() => {
-      this.setupOrderStatuses();
-    });
-
     this.setupOrderForm();
 
     this.orderContacts$ = this.ordersFacade.order$.pipe(
@@ -117,18 +113,17 @@ export class OrderDetailsComponent implements OnInit {
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
-    this.ordersFacade.order$
-      .pipe(
-        filter((order) => !!order),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((order) => {
+    combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$]).pipe(
+      filter(([order, _]) => !!order),
+      takeUntil(this.unsubscribe$))
+      .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
         this.resetForm();
+        this.orderStatuses = this.orderStatusService.getOrderStatuses(this.order.isDigital);
       });
   }
 
-  onStatusChanged(event) {
+  onStatusChanged(_: any) {
     this.statusChanged.emit(this.order.status);
   }
 
@@ -171,27 +166,6 @@ export class OrderDetailsComponent implements OnInit {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-  }
-
-  private setupOrderStatuses() {
-    this.orderStatuses = [
-      {
-        key: OrderStatusEnum.Draft,
-        translation: this.translocoService.translateObject('orders.orderStatuses.draft'),
-      },
-      {
-        key: OrderStatusEnum.Submitted,
-        translation: this.translocoService.translateObject('orders.orderStatuses.submitted'),
-      },
-      {
-        key: OrderStatusEnum.Ordered,
-        translation: this.translocoService.translateObject('orders.orderStatuses.ordered'),
-      },
-      {
-        key: OrderStatusEnum.Declined,
-        translation: this.translocoService.translateObject('orders.orderStatuses.declined'),
-      },
-    ];
   }
 
   private setupOrderForm() {
