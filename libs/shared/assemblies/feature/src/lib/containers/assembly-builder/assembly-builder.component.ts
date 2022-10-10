@@ -4,7 +4,7 @@ import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/assem
 import { AssemblyItem, BaseType } from '@hcworkspace/shared/assemblies/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { Web3DViewer } from '@technology/web3d';
-import { combineLatest, Subject } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -26,6 +26,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
   currentCustomerId: string;
   assemblyName: string;
   assemblyItems: AssemblyItem[];
+  isSpinnerVisible$: Observable<boolean>;
 
   constructor(
     private assetManager: AssetManagerService,
@@ -89,6 +90,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy {
         this.assemblyName = this.assemblyName || assembly?.assetName;
         this.isAssemblyValid = this.isValidAssembly();
       });
+
+      this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
   }
 
   onValidateAssembly(e) {
