@@ -218,12 +218,10 @@
       ],
       "@hcworkspace/shared/estimating/estimates/feature": ["libs/shared/estimating/estimates/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/estimates/model": ["libs/shared/estimating/estimates/model/src/index.ts"],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-feature": [
-        "libs/shared/estimating/graphical-takeoff-settings/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": [
-        "libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"
-      ],
+      "@hcworkspace/shared/estimating/graphical-takeoff-settings-feature": ["libs/shared/estimating/graphical-takeoff-settings/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/graphical-takeoff-settings-model": ["libs/shared/estimating/graphical-takeoff-settings/model/src/index.ts"],
+      "@hcworkspace/shared/estimating/symbol-points/data-access": ["libs/shared/estimating/symbol-points/data-access/src/index.ts"],
+      "@hcworkspace/shared/estimating/symbol-points/model": ["libs/shared/estimating/symbol-points/model/src/index.ts"],           
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/gainsight/data-access": ["libs/shared/gainsight/data-access/src/index.ts"],
@@ -266,8 +264,6 @@
       "@hcworkspace/shared/styles/data-access": ["libs/shared/styles/data-access/src/index.ts"],
       "@hcworkspace/shared/styles/feature": ["libs/shared/styles/feature/src/index.ts"],
       "@hcworkspace/shared/styles/model": ["libs/shared/styles/model/src/index.ts"],
-      "@hcworkspace/shared/symbol-points/data-access": ["libs/shared/symbol-points/data-access/src/index.ts"],
-      "@hcworkspace/shared/symbol-points/model": ["libs/shared/symbol-points/model/src/index.ts"],
       "@hcworkspace/shared/testing/devextreme/test-double/util": [
         "libs/shared/testing/devextreme/test-double/util/src/index.ts"
       ],
