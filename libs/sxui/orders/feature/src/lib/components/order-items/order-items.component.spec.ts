@@ -198,11 +198,15 @@ describe('OrderItemsComponent', () => {
     });
 
     ['', null].forEach((costCodeValue) => {
-      it('should show warning notification if order item costCode value is empty', () => {
+      it('should show warning notification if user has right to sync order and order item costCode value is empty', () => {
         const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
         columnDefinition.costCode.dataField = 'costCode';
 
+        const stateService = TestBed.inject(StateService);
+        stateService.isSendToERPEnabled$ = of(true);
+
         const fixture = TestBed.createComponent(OrderItemsComponent);
+        component = fixture.componentInstance;
         fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -215,11 +219,15 @@ describe('OrderItemsComponent', () => {
       });
     });
 
-    it('should hide warning notification if order item costCode value is not empty', () => {
+    it('should hide warning notification if user has right to sync order and order item costCode value is not empty', () => {
       const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
       columnDefinition.costCode.dataField = 'costCode';
 
+      const stateService = TestBed.inject(StateService);
+      stateService.isSendToERPEnabled$ = of(true);
+
       const fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -229,6 +237,26 @@ describe('OrderItemsComponent', () => {
       });
 
       expect(result.visible).toEqual(false);
+    });
+
+    it('should hide warning notification if user doesn t have right to sync order', () => {
+      const columnDefinition = TestBed.inject(OrderItemsGridColumnDefinitions);
+      columnDefinition.costCode.dataField = 'costCode';
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isSendToERPEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(OrderItemsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        data: '',
+        column: { dataField: columnDefinition.costCode.dataField },
+      });
+
+      expect(result).toEqual(undefined);
     });
 
     it(
@@ -564,11 +592,11 @@ describe('OrderItemsComponent', () => {
       expect(component.syncOrderEvent).toHaveBeenCalled();
     }));
 
-    it('should set the syncOrderEmitter to true when was emit syncOrderEvent', () => {
-      component.syncOrderEmitter.emit = jasmine.createSpy('emit');
+    it('should set the synOrderButtonClicked to true when was emit syncOrderEvent', () => {
+      component.synOrderButtonClicked.emit = jasmine.createSpy('emit');
       component.syncOrderEvent(true);
 
-      expect(component.syncOrderEmitter.emit).toHaveBeenCalledWith(true);
+      expect(component.synOrderButtonClicked.emit).toHaveBeenCalledWith(true);
     });
   });
 

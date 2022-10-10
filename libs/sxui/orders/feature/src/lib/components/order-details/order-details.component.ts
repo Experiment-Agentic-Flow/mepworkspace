@@ -89,7 +89,7 @@ export class OrderDetailsComponent implements OnInit {
     this.isSyncSubmitted = true;
 
     this.isSendToERPEnabled$.subscribe((result) => {
-      if(result === true) {
+      if(result) {
         this.orderForm.controls.glCode.setValidators([Validators.required]);
         this.orderForm.controls.vendorCode.setValidators([Validators.required]);
         this.orderForm.controls.erpJobCode.setValidators([Validators.required, Validators.maxLength(50)]);

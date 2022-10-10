@@ -23,7 +23,7 @@
       <mep-sxui-order-items
         [order]="order"
         [syncToERPButtonEnabled]="orderStatusIsOrdered"
-        (syncOrderEmitter)="onSyncOrder()"
+        (synOrderButtonClicked)="onSyncOrder()"
         (editingChanged)="onOrderLineEditingChanged($event)"
         (orderLineDeleted)="onOrderLineDeleted()"
         (orderLineChanged)="onOrderLineChanged()"

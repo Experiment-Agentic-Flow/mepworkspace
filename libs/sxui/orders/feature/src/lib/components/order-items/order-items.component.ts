@@ -7,6 +7,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import {
   createExtensionMethods,
   createScrollOptions,
+  MEPCellNotificationOptions,
   MEPGridOptions,
   redCellNotificationOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -30,7 +31,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() syncToERPButtonEnabled = false;
   @Input() order: OrderViewModel;
 
-  @Output() syncOrderEmitter = new EventEmitter<boolean>();
+  @Output() synOrderButtonClicked = new EventEmitter<boolean>();
   @Output() editingChanged = new EventEmitter<boolean>();
   @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
@@ -122,9 +123,16 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   private showCostCodeCellNotification = (cell) => {
-    const notification = redCellNotificationOptions;
-    notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.requiredWarning`)
-    notification.visible = !(cell.data[cell.column.dataField]);
+    let notification: MEPCellNotificationOptions;
+
+    this.stateService.isSendToERPEnabled$.subscribe((result) => {
+      if(result) {
+        notification = redCellNotificationOptions;
+        notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.requiredWarning`)
+        notification.visible = !(cell.data[cell.column.dataField]);
+      }
+    });
+
     return notification;
   }
 
@@ -208,7 +216,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   syncOrderEvent = (event: boolean) => {
-    this.syncOrderEmitter.emit(event);
+    this.synOrderButtonClicked.emit(event);
   }
 
   public syncOrder() {
