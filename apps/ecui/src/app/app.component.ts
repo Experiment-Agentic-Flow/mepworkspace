@@ -56,6 +56,7 @@ export class AppComponent implements OnInit {
 
   userName: string;
   userEmail: string;
+  closeTabs: string = "closeTabs";
   private unsubscribe = new Subject<void>();
   // Or just use {id, name} instead
   estimate: Estimate;
@@ -108,7 +109,18 @@ export class AppComponent implements OnInit {
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
       this.showEstimateHeader(undefined);
     });
-    //this.idleTimeout = this.credentialsService.setIdleTimeoutMinutes;
+    window.addEventListener('storage',  function(event: { key: string; newValue: string; }):void{
+      if(event.key == "closeTabs" && event.newValue == "true"){
+        window.close();      
+      }
+    });
+    window.addEventListener('beforeunload', ()=>{
+      /** Setting to close all opened tabs when closing the window */
+       localStorage.setItem(this.closeTabs,"true");   
+      });
+    window.addEventListener('unload', ()=>{
+      localStorage.removeItem(this.closeTabs);     
+      });
   }
 
   ngOnInit() {
@@ -416,22 +428,7 @@ export class AppComponent implements OnInit {
   isModal = false;
 
   signOut() {
-    this.mepAuthenticateFacade.logout();
-    // const auth = JSON.parse(localStorage.getItem('auth'));
-    // const id_token_hint = auth?.token?.idToken ?? '';
-    // localStorage.clear();
-    // this.store.dispatch(new ClearToken());
-    // this.isSignOut = true;
-    // this.router.navigate([
-    //   'externalRedirect',
-    //   {
-    //     externalUrl:
-    //      // this.credentialsService.logoutUrl +
-    //       id_token_hint// +
-    //       //this.credentialsService.logoutRedirectUrl +
-    //       //this.credentialsService.redirectUrl,
-    //   },
-    // ]);
+    this.mepAuthenticateFacade.logout();    
   }
 
   setLanguage(lang: string) {

@@ -215,6 +215,7 @@ describe('DrawingGridComponent', () => {
       expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
     });
   });
+
   describe('onMenuItemClick', () => {
     it("menu type 'all' should call grid's selectAll method", () => {
       const fixture = TestBed.createComponent(DrawingGridComponent);
