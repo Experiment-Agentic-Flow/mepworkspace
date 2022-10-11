@@ -1,10 +1,11 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
-import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
-import { of } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { TestBed } from '@angular/core/testing';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
+import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
@@ -197,7 +198,7 @@ describe('AssemblyLibrarySearchService', () => {
               unitPrice: 0,
               productType: "Wedge Anchor"
           }
-      ]
+      ] as DiscoveryItemViewModel[]
       ));
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       spyOn(subject, "getAssembly").and.returnValue(of({

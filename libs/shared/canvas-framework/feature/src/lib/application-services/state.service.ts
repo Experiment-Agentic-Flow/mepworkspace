@@ -1,5 +1,5 @@
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
-import { Drawing, Legend } from '@hcworkspace/shared/drawings/model';
+import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasSettings, KeyboardShortcuts, PolarSettings } from '@hcworkspace/shared/estimating/user-settings/model';
 import { Observable } from 'rxjs';
 
