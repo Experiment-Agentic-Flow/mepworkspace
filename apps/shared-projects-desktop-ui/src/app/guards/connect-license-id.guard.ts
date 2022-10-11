@@ -6,9 +6,7 @@ import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/shared-proje
   providedIn: 'root',
 })
 export class ConnectLicenseIdGuard implements CanActivate {
-  public window = window;
-
-  constructor(
+    constructor(
     private projectsFacade: SharedProjectsDesktopUiProjectsFacade,
   ) {}
 
