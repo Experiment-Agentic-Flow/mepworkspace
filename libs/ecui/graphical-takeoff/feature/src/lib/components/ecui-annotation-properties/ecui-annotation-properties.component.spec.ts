@@ -16,18 +16,21 @@ import { hot } from 'jasmine-marbles';
 
 import { EcuiAnnotationPropertiesComponent } from './ecui-annotation-properties.component';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { TakeoffCalculatorComponent } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffCalculatorService } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 describe('EcuiAnnotationPropertiesComponent', () => {
   let component: EcuiAnnotationPropertiesComponent;
   let fixture: ComponentFixture<EcuiAnnotationPropertiesComponent>;
   let annotationsFacade: AnnotationsFacade;
+  let takeoffCalculatorService: TakeoffCalculatorService;
 
   const { GROUP_TYPE } = AnnotationsConstants;
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade, { annotationGroupType$: EMPTY, selectedAnnotationGroup$: EMPTY });
     spyOnAllFunctions(annotationsFacade);
+    takeoffCalculatorService = MockService(TakeoffCalculatorService);
+    spyOnAllFunctions(takeoffCalculatorService);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -46,6 +49,7 @@ describe('EcuiAnnotationPropertiesComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
       ],
     }).compileComponents();
   });

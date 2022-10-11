@@ -345,6 +345,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private wbsItemChangedSubscription: Subscription;
 
   variableLinkStatusChanged: TakeoffVariable;
+  takeoffQuantityResultKey = 'takeoffQuantityResult';
+  variableKey = 'variable';
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -1016,12 +1018,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.navigationFacade.setIsSidebarExpanded(false);
 
     this.takeoffCalculatorService.changes$.subscribe((change) => {
-      if (change.key === 'variable') {
-        console.log('change key variable', change.value.value)
+      if (change.key === this.variableKey) {
         this.variableLinkStatusChanged = JSON.parse(change.value.value);
       }
       
-      if (change.key === 'takeoffQuantityResult') {
+      if (change.key === this.takeoffQuantityResultKey) {
         let value: { resultValue: number; subtract: boolean };
   
         if (change.value.hasOwnProperty('value')) {
@@ -2668,12 +2669,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   onAdd(result: number) {
     let value = JSON.stringify({ resultValue: result, subtract: false });
-    this.takeoffCalculatorService.store('takeoffQuantityResult', {value});
+    this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value});
   }
 
   onSubtract(result: number) {
     let value = JSON.stringify({ resultValue: result, subtract: true });
-    this.takeoffCalculatorService.store('takeoffQuantityResult', {value});
+    this.takeoffCalculatorService.store(this.takeoffQuantityResultKey, {value});
   }
 
   onAddOrSubtract(resultValue: number, subtract: boolean) {
