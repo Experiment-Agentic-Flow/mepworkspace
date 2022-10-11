@@ -33,7 +33,6 @@ describe('GraphicalTakeoffComponent', () => {
     const stateServiceStub = MockService(StateService, {
       currentAnnotation$: EMPTY,
       isAnnotationGroupUpdated$: EMPTY,
-      featureDevAutomaticFittings$: EMPTY,
       featureAutomaticFittings$: EMPTY,
       isAnnotationGroupDeleted$: EMPTY,
       currentLineItemQuantity$: EMPTY,
@@ -198,11 +197,10 @@ describe('GraphicalTakeoffComponent', () => {
       expect(refreshAuditTrailSpy).toHaveBeenCalled();
     });
 
-    it('should refresh audit trail when annotation group was deleted and featureDevAutomaticFittings is true', () => {
+    it('should refresh audit trail when annotation group was deleted', () => {
       const stateService = TestBed.inject(StateService);
       const deletedSubject = new BehaviorSubject(false);
       stateService.isAnnotationGroupDeleted$ = deletedSubject.asObservable();
-      stateService.featureDevAutomaticFittings$ = of(true);
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -300,26 +298,6 @@ describe('GraphicalTakeoffComponent', () => {
     it('should not refresh audit trail when annotations were not deleted successfully', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isAnnotationGroupDeleted$ = of(false);
-      stateService.featureDevAutomaticFittings$ = of(true);
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
-      component.takeoffBottomPanel.auditTrail = <any>{
-        refreshAuditTrail() {},
-      };
-      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
-      fixture.detectChanges();
-
-      expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
-    });
-
-    it('should not refresh audit trail when featureDevAutomaticFittings is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isAnnotationGroupDeleted$ = of(true);
-      stateService.featureDevAutomaticFittings$ = of(false);
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -430,7 +408,6 @@ describe('GraphicalTakeoffComponent', () => {
     it('sholuld delete line items by annotation group when related canvas deleted and automatic fittings', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittings$ = of(true);
 
       graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
       spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotationGroup');
@@ -453,7 +430,6 @@ describe('GraphicalTakeoffComponent', () => {
     it('sholuld delete line items by annotation group when main item with annotation is deleted from audit trail', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittings$ = of(true);
       const expectedAnnotationGroups = [
         {
           id: 'test-group-id',
@@ -496,7 +472,6 @@ describe('GraphicalTakeoffComponent', () => {
     it('sholuld delete takeoff when a sub item with annotation is deleted from audit trail', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittings$ = of(true);
       const expectedAnnotationGroups = [
         {
           id: 'test-group-id',
@@ -536,7 +511,6 @@ describe('GraphicalTakeoffComponent', () => {
     it('sholuld not delete takeoff when item with null id is selected from audit trail', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureAutomaticFittings$ = of(true);
-      stateService.featureDevAutomaticFittings$ = of(true);
 
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
@@ -1354,17 +1328,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.isAutomaticFittings).toEqual(false);
   });
 
-  it('should set isDevAutomaticFittings from StateService', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureDevAutomaticFittings$ = of(false);
-
-    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.isDevAutomaticFittings).toEqual(false);
-  });
-
   describe('onToggleSpinner()', () => {
     it('should show the spinner', () => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -1423,10 +1386,9 @@ describe('GraphicalTakeoffComponent', () => {
     expect(results[0]).toBe(eventMock);
   });
 
-  it('updateLineItemAnnotationGroup should call deleteLineItemsByAnnotations on the graphicalTakeoffFacade when isDevAutomaticFittings and there are objects to delete', () => {
+  it('updateLineItemAnnotationGroup should call deleteLineItemsByAnnotations on the graphicalTakeoffFacade when there are objects to delete', () => {
     const stateService = TestBed.inject(StateService);
     stateService.featureAutomaticFittings$ = of(true);
-    stateService.featureDevAutomaticFittings$ = of(true);
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
     const deleteLineItemsByAnnotationsSpy = spyOn(graphicalTakeoffFacade, 'deleteLineItemsByAnnotations');
 

@@ -11,7 +11,6 @@ export abstract class StateService {
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
-  abstract featureDevAutomaticFittings$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract isDevAddTakeoffSagaEnabled$: Observable<boolean>;

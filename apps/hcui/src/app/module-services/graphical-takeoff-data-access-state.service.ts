@@ -10,7 +10,6 @@ import { environment } from '../../environments/environment';
   providedIn: 'root',
 })
 export class GraphicalTakeoffDataAccessStateService {
-  featureDevAutomaticFittings$: Observable<boolean>;
   userId$: Observable<string>;
   userName$: Observable<string>;
   enableDetachedWindows$: Observable<boolean>;
@@ -21,7 +20,6 @@ export class GraphicalTakeoffDataAccessStateService {
     private notifyDetachedWindowService: NotifyDetachedWindowService
   ) {
     const environmentFeatures = environment.features;
-    this.featureDevAutomaticFittings$ = this.licenseFacade.featureDevAutomaticFittings$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
