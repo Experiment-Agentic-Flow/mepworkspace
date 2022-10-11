@@ -97,8 +97,8 @@ namespace MEP.automation.project.Pages
     {
       IWebElement element = WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
       ActionsHelper.DoubleClick(element, By.CssSelector("div[title='" + projectName + "']"));
-    }    
-
+    }
+    
     public IWebElement returnElement(string projectName) => WebDriver.FindElement(By.CssSelector("div[title='" + projectName + "']"));
 
     public string ReturnNoItemsMessage() => ActionsHelper.ReturnText(NoItemsMessage, _byNoItemsMessage);
