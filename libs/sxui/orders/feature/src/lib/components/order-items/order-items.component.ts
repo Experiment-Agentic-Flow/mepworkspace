@@ -163,13 +163,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private showCostCodeCellNotification = (cell) => {
     let notification: MEPCellNotificationOptions;
 
-    this.stateService.isSendToERPEnabled$.subscribe((result) => {
-      if(result && this.syncToERPButtonEnabled) {
-        notification = redCellNotificationOptions;
-        notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.requiredWarning`)
-        notification.visible = !(cell.data[cell.column.dataField]);
-      }
-    });
+    if(this.syncToERPButtonEnabled) {
+      notification = redCellNotificationOptions;
+      notification.tooltip = this.translocoService.translate(`${this.translationBaseSelector}.requiredWarning`)
+      notification.visible = !(cell.data[cell.column.dataField]);
+    }
 
     return notification;
   }
