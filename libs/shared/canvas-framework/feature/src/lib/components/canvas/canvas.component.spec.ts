@@ -12,8 +12,12 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing, LegendPosition } from '@hcworkspace/shared/drawings/model';
-import { PointTexts, PolarSettings, VerticalLengths } from '@hcworkspace/shared/estimating/user-settings/model';
+import {
+  PointTexts,
+  PolarSettings,
+  VerticalLengths,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';

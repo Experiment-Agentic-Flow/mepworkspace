@@ -1,5 +1,5 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
@@ -195,7 +195,7 @@ describe('OrderService', () => {
   });
 
   describe('Send Digital Order', () => {
-    it('should return observable of true', () => {
+    it('should return observable of true', fakeAsync(() => {
       const order = { id: '1' } as OrderViewModel;
       const orderLines = [
         {
@@ -212,9 +212,10 @@ describe('OrderService', () => {
       subject
         .sendDigitalOrder(order, orderLines)
         .subscribe((result) => results.push(result));
+      tick(50);
 
       expect(results[0]).toBeTruthy();
-    });
+    }));
   });
 
   describe('getOrderById', () => {

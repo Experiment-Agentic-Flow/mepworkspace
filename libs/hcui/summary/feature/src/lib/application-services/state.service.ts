@@ -4,7 +4,7 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
