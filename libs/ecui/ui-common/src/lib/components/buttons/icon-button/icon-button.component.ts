@@ -51,7 +51,7 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
   public readonly highlightSquareClass = "highlight-square";
   public readonly highlightCircleClass = "highlight-circle";
 
-  public readonly _disabledColor = "lightgray";
+  public readonly defaultDisabledColor = "lightgray";
  
   // NOTE: google sheets toolbar buttons - color:#137333 bkgdColor:#e6f4ea notselectedcolor: rgba(0,0,0,.7); hoverbk: f1f3f4
   // These colors are based on https://sites.google.com/trimble.com/twine-styleguide/components/buttons but there is no accounting for pressed state
@@ -95,7 +95,7 @@ export class IconButtonComponent extends BaseButton implements OnChanges { //}, 
 
       this.state.iconColor = this.iconColor ? this.iconColor : this.defaultColor;
       if (this.disabled)
-          this.state.iconColor = this.disabledColor ?? this._disabledColor;
+          this.state.iconColor = this.disabledColor ?? this.defaultDisabledColor;
       else if (this.pressed)
           this.state.iconColor = this.pressedColor ? this.pressedColor : this.defaultPressedColor;
 

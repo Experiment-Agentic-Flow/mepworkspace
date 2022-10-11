@@ -32,29 +32,29 @@ import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating
 import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
 
 export enum TakeoffCalculatorStatus {
-  None = 'none',
-  Loading = 'loading',
-  Calculating = 'calculating',
+  None = "none",
+  Loading = "loading",
+  Calculating = "calculating",
 }
 
 @Component({
-  selector: 'twineworkspace-takeoff-calculator',
-  templateUrl: './takeoff-calculator.component.html',
-  styleUrls: ['./takeoff-calculator.component.scss'],
+  selector: "twineworkspace-takeoff-calculator",
+  templateUrl: "./takeoff-calculator.component.html",
+  styleUrls: ["./takeoff-calculator.component.scss"],
 })
 export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   variablesList: TakeoffVariable[];
-  quantityResult = new TextInputLogic(TextInputLogicMode.FloatingPoint, 'V6:Z-');
-  closeButtonId = 'closeButton';
+  quantityResult = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
+  closeButtonId = "closeButton";
   variable: Variable[];
   annotationLength: number;
   annotationCount: { counted: number; totalCount: number };
 
   @Input() canLinkVariable: boolean;
-  @Input('isActive') set isActive(newActiveState: boolean) {
+  @Input("isActive") set isActive(newActiveState: boolean) {
     // if activating, set focus
     if (newActiveState && newActiveState !== this.isActiveState) {
-      let idOfFirstVariable = '';
+      let idOfFirstVariable = "";
       if (this.variablesList && this.variablesList.length) idOfFirstVariable = this.variablesList[0].id;
 
       if (idOfFirstVariable) this.focusHelper.requestFocusOnId(idOfFirstVariable);
@@ -66,7 +66,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     this.isActiveState = newActiveState;
   }
 
-  @Input('status') set status(newStatus: TakeoffCalculatorStatus) {
+  @Input("status") set status(newStatus: TakeoffCalculatorStatus) {
     if (newStatus !== this.currentStatus) {
       if (newStatus === TakeoffCalculatorStatus.Calculating) {
         //this.statusText = this.statusTextCalculating;
@@ -87,19 +87,19 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
   /*@Input()*/ formulaUnit: string;
 
-  @Input('variablesList') set setvariablesList(variables: Variable[]) {
-    this.quantityResult.value = '';
+  @Input("variablesList") set setvariablesList(variables: Variable[]) {
+    this.quantityResult.value = "";
     this.variablesList = [];
     this.variable = variables ? [...variables] : [];
     variables?.forEach((variable) => {
       this.variablesList.push(new TakeoffVariable(variable));
     });
 
-    //Unlink variable for now - Need to update it based on the DB persistence later
-    this.unLinkVariable();
+    //For now, Unlink takeoffs for unlinked variables - Need to update it based on the DB persistence later
+    this.unlinkTakeoffs();
   }
 
-  @Input('variableLinkStatus') set setVariableLinkStatus(variable: any) {
+  @Input("variableLinkStatus") set setVariableLinkStatus(variable: any) {
     if (variable) {
       this.variablesList.forEach((v) => {
         if (v.id == variable.variable.variable.id) {
@@ -111,9 +111,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     }
   }
 
-  @Input('result') set setResultValue(result: FormulaResult) {
+  @Input("result") set setResultValue(result: FormulaResult) {
     let value = 0;
-    let unit = '';
+    let unit = "";
     if (result) {
       value = result.value;
       unit = result.unit;
@@ -128,7 +128,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     this.formulaUnit = unit;
   }
 
-  @Input('estimateItem') set setEstimateItem(estimateItem: EstimateItem) {
+  @Input("estimateItem") set setEstimateItem(estimateItem: EstimateItem) {
     this.takeoffCalculatorState.clear();
     this.takeoffCalculatorEstimateItem = estimateItem;
     this.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
@@ -140,7 +140,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   formulaEngineManager: FormulaEngineManager;
   unitByCodeRepository: RepositoryByKey<UnitWithCode>;
 
-  @Input('unitByCodeRepository') set setUnitByCodeRepository(repo: RepositoryByKey<UnitWithCode>) {
+  @Input("unitByCodeRepository") set setUnitByCodeRepository(repo: RepositoryByKey<UnitWithCode>) {
     this.unitByCodeRepository = repo;
   }
   assemblyMemberCalculationResults: FormulaResult[] = [];
@@ -156,22 +156,21 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   // tslint:disable-next-line: no-output-on-prefix
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
-  // @Output() variableLinked = new EventEmitter<boolean>();
-  @ViewChild('variableField') variableField: ElementRef;
-  @ViewChild('addSubtract') addSubtract: ElementRef;
+  @ViewChild("variableField") variableField: ElementRef;
+  @ViewChild("addSubtract") addSubtract: ElementRef;
 
   public currentStatus = TakeoffCalculatorStatus.None;
   public isActiveState = false;
   private focusHelper = new FocusHelper();
   //public statusText = "";
   //public statusTextNone = "";
-  public statusTextLoading = '';
-  public statusTextCalculating = '';
+  public statusTextLoading = "";
+  public statusTextCalculating = "";
 
   private translationLanguageChanged: TranslationLanguageChanged;
 
   // not sure why we need this, but it probably should be translated
-  public missingUnitPlaceholderText = 'Unit';
+  public missingUnitPlaceholderText = "Unit";
   selectedAnnotationGroup: AnnotationGroup;
 
   constructor(
@@ -200,12 +199,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     });
 
     this.annotationsFacade.selectedAnnotationGroup$.subscribe((annotationGroup) => {
-      console.log('selectedAnnotationGroup$', annotationGroup);
       this.selectedAnnotationGroup = annotationGroup;
     });
 
     this.annotationsFacade.annotationsSaved$.subscribe((annotationsSaved) => {
-      console.log('annotationsSaved$', annotationsSaved);
       if (this.variablesList) {
         this.updateLinkedVariableValues(annotationsSaved.annotationGroupIds[0]);
       }
@@ -240,7 +237,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    const propName = 'errorMessage';
+    const propName = "errorMessage";
     if (changes[propName] && changes[propName].currentValue) {
       this.takeoffCalculatorState.setErrorMessage(changes[propName].currentValue);
     }
@@ -251,7 +248,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   }
 
   get resultPlaceholder(): string {
-    let placeholder = '';
+    let placeholder = "";
     if (this.currentStatus === TakeoffCalculatorStatus.Calculating) {
       placeholder = this.statusTextCalculating;
     } else if (this.currentStatus === TakeoffCalculatorStatus.Loading) {
@@ -263,8 +260,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
 
   loadStatusLabels() {
     //this.statusTextNone = "";
-    this.statusTextLoading = this.translation.translate('takeoffCalculator.loading');
-    this.statusTextCalculating = this.translation.translate('takeoffCalculator.calculating');
+    this.statusTextLoading = this.translation.translate("takeoffCalculator.loading");
+    this.statusTextCalculating = this.translation.translate("takeoffCalculator.calculating");
   }
 
   // not sure if we should actually disable the add/subtract buttons, might be a bit distracting.
@@ -281,8 +278,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       this.variablesList.any(
         (x) =>
           x.textInputLogic.hasError &&
-          x.textInputLogic.errorCode !== 'valueBelowMinError' &&
-          x.textInputLogic.errorCode !== 'valueAboveMaxError'
+          x.textInputLogic.errorCode !== "valueBelowMinError" &&
+          x.textInputLogic.errorCode !== "valueAboveMaxError"
       ) ||
       this.takeoffCalculatorState.errorMessage
     )
@@ -295,10 +292,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     if (!variable.textInputLogic.hasError) {
       variable.validateValue();
       if (
-        variable.textInputLogic.errorCode === '' ||
-        variable.textInputLogic.errorCode === 'valueBelowMinError' ||
+        variable.textInputLogic.errorCode === "" ||
+        variable.textInputLogic.errorCode === "valueBelowMinError" ||
         // errorCode is never undefined
-        variable.textInputLogic.errorCode === 'valueAboveMaxError'
+        variable.textInputLogic.errorCode === "valueAboveMaxError"
       ) {
         this.onValueChange(
           variable.variable.name,
@@ -314,10 +311,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
     // Validate other fileds error state
     for (let i = 0; i < this.variablesList.length; i++) {
       if (
-        this.variablesList[i].textInputLogic.errorCode !== '' &&
-        this.variablesList[i].textInputLogic.errorCode !== 'valueBelowMinError' &&
+        this.variablesList[i].textInputLogic.errorCode !== "" &&
+        this.variablesList[i].textInputLogic.errorCode !== "valueBelowMinError" &&
         // errorCode is never undefined
-        this.variablesList[i].textInputLogic.errorCode != 'valueAboveMaxError'
+        this.variablesList[i].textInputLogic.errorCode != "valueAboveMaxError"
       ) {
         isError = true;
         break;
@@ -431,7 +428,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
   createAutoFormulaFromEstItem(estimateItem: EstimateItem): Formula {
     let formula: Formula = undefined;
     if (!estimateItem.isAssemblyHeader && !estimateItem.isAssemblyMember) {
-      const unitTypeNameOfNumber = this.translation.translate('units.unitType.number');
+      const unitTypeNameOfNumber = this.translation.translate("units.unitType.number");
       formula = FormulaTools.createAutoFormula(
         estimateItem.takeoffUnit,
         (code: string) => this.unitByCodeRepository.getByKey(code),
@@ -492,7 +489,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
           // Um, passing undefined will cause formulaLoaded to throw error. Is it the right way for SURE?
           // TODO: Uncomment to revise the logic
           //this.takeoffCalculatorState.formulaLoaded(undefined);
-          console.log('*** TODO: Revise logic here');
+          console.log("*** TODO: Revise logic here");
           /*
         this.loadAutoFormulaOnFormulaLoadFail(estimateItem);
         this.takeoffCalculatorStatus = TakeoffCalculatorStatus.None;
@@ -627,11 +624,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
         });
       }
 
-      this.unLinkVariable();
+      this.unlinkTakeoffs();
     }
   }
 
-  private unLinkVariable() {
+  private unlinkTakeoffs() {
     let linkedVariables = this.variablesList.filter((variable) => variable.linked);
 
     if (linkedVariables.length <= 0) {
@@ -660,7 +657,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy {
       return this.annotationCount.counted;
     }
 
-    if (this.selectedAnnotationGroup?.annotations[0].area.toFixed(2)) {
+    if (this.selectedAnnotationGroup?.annotations[0].area) {
       return Number(this.selectedAnnotationGroup.annotations[0].area.toFixed(2));
     }
 

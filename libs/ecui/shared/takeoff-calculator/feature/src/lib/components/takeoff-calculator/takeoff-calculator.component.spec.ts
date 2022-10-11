@@ -12,18 +12,22 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { StoreModule } from '@ngrx/store';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
 import { FormulaEngineService } from '@hcworkspace/ecui/formula-engine/data-access';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { MockService } from 'ng-mocks';
+import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
 
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
   let fixture: ComponentFixture<TakeoffCalculatorComponent>;
-
+  let annotationsFacade: AnnotationsFacade;
+  let takeoffCalculatorService: TakeoffCalculatorService;
   beforeEach(waitForAsync(() => {
     const formulaRepositoryStub = <any>{
       getById() {
@@ -37,6 +41,16 @@ describe('TakeoffCalculatorComponent', () => {
       validateFormula() { return of([]); },
       validateFormulas() { return of([]); }
     };
+
+    annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade);
+    annotationsFacade.annotationLength$ = EMPTY;
+    annotationsFacade.annotationCount$ = EMPTY;
+    annotationsFacade.selectedAnnotationGroup$ = EMPTY;
+    annotationsFacade.annotationsSaved$ = EMPTY;
+
+    takeoffCalculatorService = MockService(TakeoffCalculatorService);
+    spyOnAllFunctions(takeoffCalculatorService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -53,6 +67,8 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }, 
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub },
+        { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         AssemblyFormulaRepositoryStub.provide(),
       ]
     }).overrideModule(MatIconModule, {

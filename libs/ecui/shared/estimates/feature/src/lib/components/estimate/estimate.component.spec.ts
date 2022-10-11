@@ -9,8 +9,8 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { of, throwError } from 'rxjs';
-import { MockComponent } from 'ng-mocks';
+import { EMPTY, of, throwError } from 'rxjs';
+import { MockComponent, MockService } from 'ng-mocks';
 
 import { EstimateComponent } from './estimate.component';
 // Long path
@@ -94,7 +94,7 @@ import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/d
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
-import { TakeoffCalculatorComponent, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { TakeoffCalculatorComponent, TakeoffCalculatorService, TakeoffCalculatorState } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -140,7 +140,12 @@ export function estCompBeforeEachAsync() {
   const estimateItemFacadeStub = <any>{
     selectEstimateItem() {}
   }
+  let takeoffCalculatorService: TakeoffCalculatorService;
 
+  takeoffCalculatorService = MockService(TakeoffCalculatorService);
+  spyOnAllFunctions(takeoffCalculatorService);
+  takeoffCalculatorService.changes$ = EMPTY;
+  
   TestBed.configureTestingModule({
     imports: [
       RouterTestingModule,
@@ -186,6 +191,7 @@ export function estCompBeforeEachAsync() {
       { provide: ProjectViewService, useFactory: () => projectViewServiceStub },
       { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub},
+      { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
       AssemblyFormulaRepositoryStub.provide(),
       CostLibrariesFacadeStub.provide(),
       CostLibraryAssemblyServiceStub.provide(),
