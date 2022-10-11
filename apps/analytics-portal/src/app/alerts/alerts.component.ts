@@ -67,7 +67,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
             dataStartDate: alert.dataStartDate,
             dataEndDate: alert.dataEndDate,
             notificationEndDate: alert.notificationEndDate,
-            alertsEmailSharing: alert.emailSharing
+            emailSharing: alert.emailSharing
           });
         }
       }

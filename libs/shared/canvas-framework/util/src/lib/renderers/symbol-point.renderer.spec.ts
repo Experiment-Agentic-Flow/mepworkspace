@@ -1,5 +1,5 @@
 ﻿import { TestBed } from '@angular/core/testing';
-import { SymbolPoint } from '@hcworkspace/shared/symbol-points/model';
+import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { StateService } from '../..';
