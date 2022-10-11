@@ -66,8 +66,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void ClickMenuMyContent() => ActionsHelper.Click(_menuMyContent);
     public void ClickMenuProjects() => ActionsHelper.Click(_menuProjects);
     public void ClickYesDeleteButton() => ActionsHelper.Click(_yesDeleteButton);
-    public int CountOfAllFoldersDisplayed() => ActionsHelper.ReturnCount(_allFolderNames, _byAllFolderNames);
-    public int CountOfAllItemListsDisplayed() => ActionsHelper.ReturnCount(_allItemListNames, _byAllItemListNames);
+    public int CountOfAllFoldersDisplayed() => ActionsHelper.ReturnCount(_allFolderNames, _byAllFolderNames, Times.ONE_SECOND);
+    public int CountOfAllItemListsDisplayed() => ActionsHelper.ReturnCount(_allItemListNames, _byAllItemListNames, Times.ONE_SECOND);
     public void EnterFolderName(string folderName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, folderName);
     public void EnterItemListName(string itemListName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, itemListName);
     public void EnterUpdatedFolderName(string folderName) => ActionsHelper.ClearAndSendKeys(_folderTextbox, folderName);

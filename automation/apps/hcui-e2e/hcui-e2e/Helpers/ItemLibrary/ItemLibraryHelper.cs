@@ -36,7 +36,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddNewFolder();
       _itemLibraryPage.EnterFolderName(folderName);
       _itemLibraryPage.ClickAddFolderButton();
-      _itemLibraryPage.WaitForAddButtonToBeVisible();
+      //_itemLibraryPage.WaitForAddButtonToBeVisible();
       WaitForAllThreeSpinnersToBeInvisible();
     }
 
@@ -65,7 +65,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickMenuMyContent();
       _waitHelper.WaitUntilUrlContains("mycontent");
       WaitForAllThreeSpinnersToBeInvisible();
-      _itemLibraryPage.ClickAddNewButton();
+      //_itemLibraryPage.ClickAddNewButton();
       var count = _itemLibraryPage.CountOfAllFoldersDisplayed();
       for (int i = 0; i < count; i++)
       {
@@ -86,7 +86,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickMenuMyContent();
       _waitHelper.WaitUntilUrlContains("mycontent");
       WaitForAllThreeSpinnersToBeInvisible();
-      _itemLibraryPage.ClickAddNewButton();
+      //_itemLibraryPage.ClickAddNewButton();
 
       var count = _itemLibraryPage.CountOfAllItemListsDisplayed();
       for (int i = 0; i < count; i++)
