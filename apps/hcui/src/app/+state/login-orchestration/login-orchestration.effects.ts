@@ -48,7 +48,7 @@ import { TokenParserService } from '@hcworkspace/shared-platform-mep-authenticat
 import cloneDeep from 'lodash/cloneDeep';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
-import { RequestLoadUserSettings } from '@hcworkspace/shared/estimating/user-settings/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
@@ -333,7 +333,7 @@ export class LoginOrchestrationEffects {
         applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.wbsTreeResponse.forestId,
         };
-        return saveApplicationWbsForest({applicationSettings: applicationSettingsToUpdate});
+        return saveApplicationWbsForest({ applicationSettings: applicationSettingsToUpdate });
       })
     )
   );
@@ -347,7 +347,7 @@ export class LoginOrchestrationEffects {
         applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.forestId,
         };
-        return saveApplicationWbsForest({applicationSettings: applicationSettingsToUpdate});
+        return saveApplicationWbsForest({ applicationSettings: applicationSettingsToUpdate });
       })
     )
   );

@@ -213,6 +213,32 @@ describe('OrderItemsComponent', () => {
     }));
   });
 
+  describe('Order items Subtitle', () => {
+    [
+      { order: { isDigital: true, status: OrderStatusEnum.Draft } as OrderViewModel, expect: false },
+      { order: { isDigital: true, status: OrderStatusEnum.Ordered } as OrderViewModel, expect: false },
+      { order: { isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel, expect: false },
+      { order: { isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel, expect: true },
+      { order: { isDigital: true, status: OrderStatusEnum.Declined } as OrderViewModel, expect: false },
+      { order: { isDigital: false, status: OrderStatusEnum.Draft } as OrderViewModel, expect: false },
+      { order: { isDigital: false, status: OrderStatusEnum.Ordered } as OrderViewModel, expect: false },
+      { order: { isDigital: false, status: OrderStatusEnum.Submitted } as OrderViewModel, expect: false },
+      { order: { isDigital: false, status: OrderStatusEnum.ChangesPending } as OrderViewModel, expect: false },
+      { order: { isDigital: false, status: OrderStatusEnum.Declined } as OrderViewModel, expect: false },
+    ].forEach((testData) => {
+      it(`should set isSubtitleVisible to ${testData.expect} if the order is ${testData.order.isDigital} and status is ${testData.order.status}`, () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of(testData.order);
+
+        const fixture = TestBed.createComponent(OrderItemsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isSubtitleVisible).toEqual(testData.expect);
+      });
+    });
+  });
+
   describe('Datasource', () => {
     it('should show order lines which are not deleted', () => {
       const orderLineViews = [
@@ -794,7 +820,7 @@ describe('OrderItemsComponent', () => {
     });
   });
 
-  describe('Grid Editability >', () => {
+  describe('Grid Edibility >', () => {
     let orderSubject: Subject<OrderViewModel>;
     let mepGrid: MEPGridComponent;
     beforeEach(() => {
@@ -834,40 +860,49 @@ describe('OrderItemsComponent', () => {
       component.setGridInitialization = mepGrid;
     });
 
-    describe('Disable Column Editing > Digital > Submitted Order >', () => {
-      it('should call begin update', () => {
-        spyOn(mepGrid.dxGrid.instance, 'beginUpdate');
+    describe('Disable Column Editing >', () => {
+      (
+        [
+          { isDigital: true, status: OrderStatusEnum.Submitted },
+          { isDigital: true, status: OrderStatusEnum.ChangesPending },
+        ] as OrderViewModel[]
+      ).forEach((order) => {
+        describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
+          it('should call begin update', () => {
+            spyOn(mepGrid.dxGrid.instance, 'beginUpdate');
 
-        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+            orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
 
-        expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
-      });
+            expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+          });
 
-      it('should not allow editing', () => {
-        const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+          it('should not allow editing', () => {
+            const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
 
-        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+            orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
 
-        expect(columnOptionSpy.calls.all()[0].args).toEqual(['costCode', 'allowEditing', false]);
-        expect(columnOptionSpy.calls.all()[2].args).toEqual(['quantity', 'allowEditing', false]);
-      });
+            expect(columnOptionSpy.calls.all()[0].args).toEqual(['costCode', 'allowEditing', false]);
+            expect(columnOptionSpy.calls.all()[2].args).toEqual(['quantity', 'allowEditing', false]);
+          });
 
-      it('should add readonly css class', () => {
-        const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+          it('should add readonly css class', () => {
+            const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
 
-        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+            orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
 
-        const readyOnlyCSS = addOrRemoveReadOnlyCSS(false, undefined);
-        expect(columnOptionSpy.calls.all()[1].args).toEqual(['costCode', 'cssClass', readyOnlyCSS]);
-        expect(columnOptionSpy.calls.all()[3].args).toEqual(['quantity', 'cssClass', readyOnlyCSS]);
-      });
+            const readyOnlyCSS = addOrRemoveReadOnlyCSS(false, undefined);
+            expect(columnOptionSpy.calls.all()[1].args).toEqual(['costCode', 'cssClass', readyOnlyCSS]);
+            expect(columnOptionSpy.calls.all()[3].args).toEqual(['quantity', 'cssClass', readyOnlyCSS]);
+          });
 
-      it('should call end update', () => {
-        spyOn(mepGrid.dxGrid.instance, 'endUpdate');
+          it('should call end update', () => {
+            spyOn(mepGrid.dxGrid.instance, 'endUpdate');
 
-        orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
+            orderSubject.next({ isDigital: true, status: OrderStatusEnum.Submitted } as OrderViewModel);
 
-        expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+            expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+          });
+        });
       });
     });
 
@@ -876,7 +911,6 @@ describe('OrderItemsComponent', () => {
         [
           { isDigital: true, status: OrderStatusEnum.Draft },
           { isDigital: true, status: OrderStatusEnum.Ordered },
-          { isDigital: true, status: OrderStatusEnum.ChangesPending },
           { isDigital: false, status: OrderStatusEnum.Draft },
           { isDigital: false, status: OrderStatusEnum.Submitted },
           { isDigital: false, status: OrderStatusEnum.Ordered },
@@ -909,6 +943,160 @@ describe('OrderItemsComponent', () => {
             const readyOnlyCSS = addOrRemoveReadOnlyCSS(true, undefined);
             expect(columnOptionSpy.calls.all()[1].args).toEqual(['costCode', 'cssClass', readyOnlyCSS]);
             expect(columnOptionSpy.calls.all()[3].args).toEqual(['quantity', 'cssClass', readyOnlyCSS]);
+          });
+
+          it('should call end update', () => {
+            spyOn(mepGrid.dxGrid.instance, 'endUpdate');
+
+            orderSubject.next(order);
+
+            expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+          });
+        });
+      });
+    });
+
+    describe('Enable Column Visibility > Digital > Pending Changes Order >', () => {
+      it('should call begin update', () => {
+        spyOn(mepGrid.dxGrid.instance, 'beginUpdate');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+
+        expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+      });
+
+      it('should be visible', () => {
+        const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+
+        expect(columnOptionSpy.calls.all()[4].args).toEqual(['supplierPrice', 'visible', true]);
+        expect(columnOptionSpy.calls.all()[5].args).toEqual(['supplierQuantity', 'visible', true]);
+        expect(columnOptionSpy.calls.all()[6].args).toEqual(['resolution', 'visible', true]);
+      });
+
+      it('should call end update', () => {
+        spyOn(mepGrid.dxGrid.instance, 'endUpdate');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+
+        expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+      });
+    });
+
+    describe('Disable Column Visibility >', () => {
+      (
+        [
+          { isDigital: true, status: OrderStatusEnum.Draft },
+          { isDigital: true, status: OrderStatusEnum.Ordered },
+          { isDigital: true, status: OrderStatusEnum.Submitted },
+          { isDigital: false, status: OrderStatusEnum.Draft },
+          { isDigital: false, status: OrderStatusEnum.Submitted },
+          { isDigital: false, status: OrderStatusEnum.Ordered },
+          { isDigital: false, status: OrderStatusEnum.ChangesPending },
+        ] as OrderViewModel[]
+      ).forEach((order) => {
+        describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
+          it('should call begin update', () => {
+            spyOn(mepGrid.dxGrid.instance, 'beginUpdate');
+
+            orderSubject.next(order);
+
+            expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+          });
+
+          it('should be invisible', () => {
+            const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+
+            orderSubject.next(order);
+
+            expect(columnOptionSpy.calls.all()[4].args).toEqual(['supplierPrice', 'visible', false]);
+            expect(columnOptionSpy.calls.all()[5].args).toEqual(['supplierQuantity', 'visible', false]);
+            expect(columnOptionSpy.calls.all()[6].args).toEqual(['resolution', 'visible', false]);
+          });
+
+          it('should call end update', () => {
+            spyOn(mepGrid.dxGrid.instance, 'endUpdate');
+
+            orderSubject.next(order);
+
+            expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+          });
+        });
+      });
+    });
+
+    describe('Edit Column Caption > Digital > Pending Changes Order >', () => {
+      it('should call begin update', () => {
+        spyOn(mepGrid.dxGrid.instance, 'beginUpdate');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+
+        expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+      });
+
+      it('should change caption', () => {
+        const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+
+        expect(columnOptionSpy.calls.all()[7].args).toEqual([
+          'totalPrice',
+          'caption',
+          'en.orders.orderItems.submittedPrice',
+        ]);
+        expect(columnOptionSpy.calls.all()[8].args).toEqual([
+          'quantity',
+          'caption',
+          'en.orders.orderItems.submittedQuantity',
+        ]);
+      });
+
+      it('should call end update', () => {
+        spyOn(mepGrid.dxGrid.instance, 'endUpdate');
+
+        orderSubject.next({ isDigital: true, status: OrderStatusEnum.ChangesPending } as OrderViewModel);
+
+        expect(mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+      });
+    });
+
+    describe('Restore Column Caption >', () => {
+      (
+        [
+          { isDigital: true, status: OrderStatusEnum.Draft },
+          { isDigital: true, status: OrderStatusEnum.Ordered },
+          { isDigital: true, status: OrderStatusEnum.Submitted },
+          { isDigital: false, status: OrderStatusEnum.Draft },
+          { isDigital: false, status: OrderStatusEnum.Submitted },
+          { isDigital: false, status: OrderStatusEnum.Ordered },
+          { isDigital: false, status: OrderStatusEnum.ChangesPending },
+        ] as OrderViewModel[]
+      ).forEach((order) => {
+        describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
+          it('should call begin update', () => {
+            spyOn(mepGrid.dxGrid.instance, 'beginUpdate');
+
+            orderSubject.next(order);
+
+            expect(mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+          });
+
+          it('should restore to previous caption', () => {
+            const columnOptionSpy = spyOn(mepGrid.dxGrid.instance, 'columnOption');
+
+            orderSubject.next(order);
+
+            expect(columnOptionSpy.calls.all()[7].args).toEqual([
+              'totalPrice',
+              'caption',
+              'en.orders.orderItems.price',
+            ]);
+            expect(columnOptionSpy.calls.all()[8].args).toEqual([
+              'quantity',
+              'caption',
+              'en.orders.orderItems.quantity',
+            ]);
           });
 
           it('should call end update', () => {

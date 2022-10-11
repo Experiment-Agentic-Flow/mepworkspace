@@ -48,6 +48,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   selectedOrderLines: OrderLineViewModel[];
   syncDateTime: Date;
   isOrderSync = false;
+  isSubtitleVisible: boolean;
 
   readonly translationBaseSelector = 'orders.orderItems';
 
@@ -83,6 +84,10 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       });
     });
 
+    this.ordersFacade.order$.pipe(takeUntil(this.unsubscribe$)).subscribe((order) => {
+      this.isSubtitleVisible = order?.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    });
+
     combineLatest([this.ordersFacade.order$, this.isGridInitialized$])
       .pipe(
         filter(([order, isGridInitialized]) => !!order && isGridInitialized),
@@ -91,6 +96,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       .subscribe(([order, _]) => {
         this.mepGrid.dxGrid.instance.beginUpdate();
         this.setGridColumnEditing(order);
+        this.setGridColumnVisibility(order);
+        this.setGridColumnCaption(order);
         this.mepGrid.dxGrid.instance.endUpdate();
       });
   }
@@ -265,7 +272,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private setGridColumnEditing(order: OrderViewModel) {
-    const isEditable = !(order.isDigital && order.status === OrderStatusEnum.Submitted);
+    const isEditable = !(order.isDigital && (order.status === OrderStatusEnum.Submitted || order.status === OrderStatusEnum.ChangesPending))
     const gridOptions = this.gridConfig.getGridOptions();
     gridOptions.columns
       .filter((column) => column.allowEditing)
@@ -277,6 +284,31 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           addOrRemoveReadOnlyCSS(isEditable, column.cssClass)
         );
       });
+  }
+
+  setGridColumnVisibility(order: OrderViewModel) {
+    const isVisible = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const columnsToBeVisible = ['supplierPrice', 'supplierQuantity', 'resolution'];
+   
+    columnsToBeVisible.forEach((columnName) => {
+      this.mepGrid.dxGrid.instance.columnOption(columnName, 'visible', isVisible);
+    });
+  }
+
+  setGridColumnCaption(order: OrderViewModel) {
+    const isRenamed = order.isDigital && order.status === OrderStatusEnum.ChangesPending;
+    const columnsToRename = ['totalPrice', 'quantity'];
+    const currentColumnsCaption = ['price', 'quantity'];
+    const newColumnsCaption = ['submittedPrice', 'submittedQuantity'];
+
+    columnsToRename.forEach((columnName, index) => {
+      const caption = isRenamed ? newColumnsCaption[index] : currentColumnsCaption[index];
+      this.mepGrid.dxGrid.instance.columnOption(
+        columnName,
+        'caption',
+        this.translocoService.translate(`${this.translationBaseSelector}.${caption}`)
+      );
+    });
   }
 
   ngOnDestroy() {

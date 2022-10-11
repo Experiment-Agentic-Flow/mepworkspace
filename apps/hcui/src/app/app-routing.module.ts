@@ -3,47 +3,47 @@ import { Route, RouterModule, Routes } from '@angular/router';
 import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import {
-    closeoutRoutes,
-    EquipmentResolverService,
-    estimateCloseoutRoutes,
-    GeneralExpenseResolverService,
-    LaborResolverService,
+  closeoutRoutes,
+  EquipmentResolverService,
+  estimateCloseoutRoutes,
+  GeneralExpenseResolverService,
+  LaborResolverService,
     SubResolverService
 } from '@hcworkspace/hcui/closeout/feature';
 import {
-    estimateTakeoffRoutes,
-    EstimateV2Guard,
+  estimateTakeoffRoutes,
+  EstimateV2Guard,
     WbsNodesResolverService
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import {
-    EstimatesComponent,
-    EstimatesGuard,
-    EstimatesProjectGuard,
-    EstimatesResolverService,
-    EstimateV1Guard,
+  EstimatesComponent,
+  EstimatesGuard,
+  EstimatesProjectGuard,
+  EstimatesResolverService,
+  EstimateV1Guard,
     UserResolverService
 } from '@hcworkspace/hcui/estimates/feature';
 import {
-    CustomerResolverService,
-    LicenseExpiredComponent,
+  CustomerResolverService,
+  LicenseExpiredComponent,
     MepCustomerComponent
 } from '@hcworkspace/hcui/hcui-license/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import {
-    picklistRoutes,
-    PicklistSetupEstimateResolver,
+  picklistRoutes,
+  PicklistSetupEstimateResolver,
     SystemSetupEstimateResolver
 } from '@hcworkspace/hcui/legacy/picklist/feature';
 import {
-    TakeoffGuard,
-    TakeoffResolverService,
-    takeoffRoutes,
+  TakeoffGuard,
+  TakeoffResolverService,
+  takeoffRoutes,
     ticksheetRoutes
 } from '@hcworkspace/hcui/legacy/takeoff/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { ProjectsComponent } from '@hcworkspace/hcui/projects/feature';
 import {
-    MepAuthenticateGuard,
+  MepAuthenticateGuard,
     MepLoginAuthenticateGuard
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -424,7 +424,9 @@ const appRoutes: Routes = [
   {
     path: 'settings',
     loadChildren: () =>
-      import('@hcworkspace/shared/estimating/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
+      import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
+        (m) => m.SharedGraphicalTakeoffSettingsFeatureModule
+      ),
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,
@@ -461,4 +463,4 @@ const appRoutes: Routes = [
   ],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
