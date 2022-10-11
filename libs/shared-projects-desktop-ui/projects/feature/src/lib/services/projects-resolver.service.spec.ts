@@ -20,7 +20,6 @@ describe('ProjectsResolverService', () => {
 
   const projectsFacadeStub = <any>{
     loadCustomerProjects() {},
-    setCustomersConnectLicenseId() {},
     deleteProject() {},
     selectProject() {},
   };
@@ -51,33 +50,15 @@ describe('ProjectsResolverService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should get the users license then call setCustomersConnectLicenseId and loadCustomerProjects on the projects facade', () => {
+  it('should call loadCustomerProjects on the projects facade', () => {
     const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-    const setCustomersSpy = spyOn(projectsFacade, 'setCustomersConnectLicenseId');
     const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
 
     const emits = [];
     const service = TestBed.inject(ProjectsResolverService);
     service.resolve().subscribe((projects) => emits.push(projects));
 
-    expect(setCustomersSpy).toHaveBeenCalledWith('ACC_123456', 'TEST-SKU');
     expect(loadCustomerSpy).toHaveBeenCalled();
-  });
-
-  it('should not call setCustomersConnectLicenseId and loadCustomerProjects when license is null', () => {
-    const projectsFacade = TestBed.inject(SharedProjectsDesktopUiProjectsFacade);
-    const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.license$ = of(null);
-
-    const setCustomersSpy = spyOn(projectsFacade, 'setCustomersConnectLicenseId');
-    const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
-
-    const emits = [];
-    const service = TestBed.inject(ProjectsResolverService);
-    service.resolve().subscribe((projects) => emits.push(projects));
-
-    expect(setCustomersSpy).not.toHaveBeenCalled();
-    expect(loadCustomerSpy).not.toHaveBeenCalled();
   });
 
   it('should provide true on action loadUserProjectsSuccess', () => {

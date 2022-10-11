@@ -9,7 +9,7 @@ import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-f
 import { ProjectsResolverService } from '@hcworkspace/shared-projects-desktop-ui/projects/feature';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { ConnectLicenseIdGuard } from './connect-license-id.guard'
+import { ConnectLicenseIdGuard } from './guards/connect-license-id.guard'
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },

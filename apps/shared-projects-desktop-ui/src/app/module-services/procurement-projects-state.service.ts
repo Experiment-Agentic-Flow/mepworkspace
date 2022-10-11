@@ -12,7 +12,7 @@ import { environment } from '../../environments/environment';
 export class ProcurementProjectsStateService extends StateService {
   applicationName = environment.applicationName;
 
-  license$: Observable<TrimbleLicense>;
+  license$: undefined; //TODO
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
 
