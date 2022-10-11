@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ComponentStore } from '@ngrx/component-store';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
