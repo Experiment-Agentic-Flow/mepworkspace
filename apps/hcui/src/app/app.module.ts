@@ -124,11 +124,11 @@ import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspac
 import {
   SharedDrawingsDataAccessModule,
   StateService as DrawingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/drawings/data-access';
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
   StateService as SharedDrawingsStateServiceInterface,
-} from '@hcworkspace/shared/drawings/feature';
+} from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   MepFeatureApi,
@@ -167,11 +167,8 @@ import {
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import {
-  SharedUserSettingsDataAccessModule,
-  StateService as SharedUserSettingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/estimating/user-settings/data-access';
-import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/user-settings/feature';
+import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
@@ -288,8 +285,7 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
-import { SharedUserSettingsDataAccessStateService } from './module-services/shared-user-settings-data-access-state.service';
-import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
+import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
@@ -341,11 +337,7 @@ import { HcuiTakeoffOrchestratorDataAccessModule } from '@hcworkspace/hcui/takeo
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
     { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
-    { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
-    {
-      provide: SharedUserSettingsDataAccessStateServiceInterface,
-      useExisting: SharedUserSettingsDataAccessStateService,
-    },
+    { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },

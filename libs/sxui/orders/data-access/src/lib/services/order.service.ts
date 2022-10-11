@@ -11,6 +11,7 @@ import {
   SendOrderRequest
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
+import { delay } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -58,7 +59,7 @@ export class OrderService {
   }
 
   sendDigitalOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]) {
-    return of(true);
+    return of(true).pipe(delay(50));
   }
 
   calculateOrderLineTotalPrice(unitPrice: number, uom: number, newQuantity: number): Observable<number> {
