@@ -1,13 +1,12 @@
 import { Injectable } from "@angular/core";
 import { ViewInfo, ViewInfoType, ViewInfoKeys, ViewSettingsDto } from "@hcworkspace/ecui/ui-common";
 import { TranslocoService } from "@ngneat/transloco";
-import { ApplicationSettingsFacade } from "@hcworkspace/ecui/application-settings";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { JsonPatch } from "@hcworkspace/ecui/twine-persist";
 //import { ConditionCriteria, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DefaultTwineViews } from "@hcworkspace/ecui/shared/estimates/feature";
 import { UserAppDataViewModel, UserDataModelValue } from "@hcworkspace/ecui/shared/components";
-
+import { StateService } from "../../../application-services/state.service";
 // a fair bit of this might change as we figure out how viewInfos will be managed, but this
 // is a basic first pass that can be adjusted/extended
 
@@ -32,14 +31,13 @@ export class ViewInfoLoader {
     readonly defaultViewKey = "DefaultView";
     public projectViewService: ProjectViewService;
     // can set a new method here tpo do fixup on lad
-    public upgradeOnLoad = (vi: ViewInfo) => { /* do nothing*/};
+    public upgradeOnLoad = (vi: ViewInfo) => { /* do nothing*/ };
 
     constructor(
         private translation: TranslocoService,
-        private applicationSettingsFacade: ApplicationSettingsFacade)
-    {
+        private stateService: StateService) {
         // userAppData is loaded by TwineEstimateModule as a resolver for :estimateId, so it's ready even before the first estimate
-        this.applicationSettingsFacade.userAppData$.subscribe(userAppDataDto => {
+        this.stateService.userSettings$.subscribe(userAppDataDto => {
             this.userAppData.loadFromDto(userAppDataDto);
             this.userAppDataLoaded(this.userAppData);
         });
@@ -49,20 +47,17 @@ export class ViewInfoLoader {
     }
 
     userAppDataLoaded(userAppData: UserAppDataViewModel) {
-        if (!userAppData.value)
-        {
+        if (!userAppData.value) {
             userAppData.value = { settings: { "Views": new ViewSettingsDto() } } as UserDataModelValue;
-            this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+            this.stateService.saveUserSettings(userAppData);
         }
-        else if (!userAppData.value.settings)
-        {
+        else if (!userAppData.value.settings) {
             userAppData.value.settings = { "Views": new ViewSettingsDto(), dontAskClipboardFF: false };
-            this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+            this.stateService.saveUserSettings(userAppData);
         }
-        else if (!userAppData.value.settings[this.settingsSection])
-        {
+        else if (!userAppData.value.settings[this.settingsSection]) {
             userAppData.value.settings[this.settingsSection] = new ViewSettingsDto();
-            this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+            this.stateService.saveUserSettings(userAppData);
         }
         else {
             let dirty = false;
@@ -92,13 +87,13 @@ export class ViewInfoLoader {
             this.defaultViewId = userAppData.value.settings[this.settingsSection][this.defaultViewKey];
 
             dtos.forEach((dto: any) => {
-                if (this.userViews.any(uv => uv.name === dto.name)) 
+                if (this.userViews.any(uv => uv.name === dto.name))
                     console.log("Found duplicated view", dto.name)
                 else {
                     // Reconstruct view from DTO
                     const view = ViewInfo.deepClone(dto);
                     if (this.upgradeOnLoad)
-                      this.upgradeOnLoad(view);
+                        this.upgradeOnLoad(view);
                     this.userViews.push(view);
                 }
             });
@@ -114,8 +109,8 @@ export class ViewInfoLoader {
                 }
             });*/
 
-            if (dirty) 
-              this.applicationSettingsFacade.saveUserAppSettings(userAppData);
+            if (dirty)
+                this.stateService.saveUserSettings(userAppData);
         }
     }
 
@@ -166,7 +161,7 @@ export class ViewInfoLoader {
                 // Give them clone, for restoration when needed
                 const clone = ViewInfo.deepClone(vi);
                 if (this.upgradeOnLoad)
-                  this.upgradeOnLoad(clone);
+                    this.upgradeOnLoad(clone);
                 list.push(clone);
             });
         }
@@ -242,7 +237,7 @@ export class ViewInfoLoader {
         // Give them clone, for restoration when needed
         const clone = ViewInfo.deepClone(found);
         if (this.upgradeOnLoad)
-          this.upgradeOnLoad(clone);
+            this.upgradeOnLoad(clone);
 
         return clone;
     }
@@ -264,9 +259,9 @@ export class ViewInfoLoader {
                 patch.replace('/Value', JSON.stringify(view));
 
                 this.projectViewService.update<ProjectViewDto>(view.id, patch).subscribe(
-                    () => {},
+                    () => { },
                     error => console.log("Error updating PV", error)
-                  );
+                );
                 break;
             /*case ViewInfoType.Company:
                 this.saveCompanyViews();
@@ -287,9 +282,9 @@ export class ViewInfoLoader {
                     break;
                 case ViewInfoType.Project:
                     this.projectViewService.delete(found.id).subscribe(
-                        () => {},
+                        () => { },
                         error => console.log("Error deleting PV", error)
-                      );
+                    );
                     break;
                 /*case ViewInfoType.Company:
                     this.saveCompanyViews();
@@ -319,7 +314,7 @@ export class ViewInfoLoader {
                     pv.value = JSON.stringify(clone);
 
                     this.projectViewService.add(pv).subscribe(
-                        () => {},
+                        () => { },
                         error => console.log("Error adding PV", error)
                     );
                     break;
@@ -344,7 +339,7 @@ export class ViewInfoLoader {
         }
 
         this.userAppData.value.settings[section][key] = value;
-        this.applicationSettingsFacade.saveUserAppSettings(this.userAppData.toDto());
+        this.stateService.saveUserSettings(this.userAppData.toDto());
     }
 
     /*private saveCompanyViews() {

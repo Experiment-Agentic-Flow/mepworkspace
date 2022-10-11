@@ -2,15 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { of } from 'rxjs';
 import { LoginOrchestrationStateService } from './login-ochestration-state.service';
-// import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/ecui/application-settings';
 
 describe('LoginOrchestrationStateService', () => {
   beforeEach(() => {
-    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      userAppData$: of(<any>{ region: 'region', industry: 'industry' }),
-    };
-
     const customerFacadeStub = {
       get sku$() {
         return '';
@@ -31,7 +25,6 @@ describe('LoginOrchestrationStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationStateService,
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
@@ -52,14 +45,6 @@ describe('LoginOrchestrationStateService', () => {
     });
   });
 
-  describe('applicationSettings$', () => {
-    it('should provide the applicationSettings', () => {
-      const subject = TestBed.inject(LoginOrchestrationStateService);
-      const emits = [];
-      subject.applicationSettings$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toEqual({ region: 'region', industry: 'industry' });
-    });
-  });
   describe('license$', () => {
     it('should provide the license', () => {
       const subject = TestBed.inject(LoginOrchestrationStateService);
