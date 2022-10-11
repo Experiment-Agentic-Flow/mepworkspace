@@ -516,10 +516,8 @@ describe('GraphicalTakeoffEffects', () => {
   describe('deleteLineItemsByAnnotationGroup$', () => {
     it('should call estimateTakeoffFacade.deleteLineItemsByAnnotationGroup method when there are no errors', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const stateService = TestBed.inject(StateService);
 
       spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotationGroup');
-      spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.deleteLineItemsByAnnotationGroup({
@@ -1220,10 +1218,8 @@ describe('GraphicalTakeoffEffects', () => {
   describe('deleteLineItemsByAnnotations$', () => {
     it('should call estimateTakeoffFacade.deleteLineItemsByAnnotations method', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const stateService = TestBed.inject(StateService);
 
       spyOn(estimateTakeoffFacade, 'deleteLineItemsByAnnotations');
-      spyOnProperty(stateService, 'featureDevAutomaticFittings$').and.returnValue(of(true));
 
       const annotationGroup = {
         id: 'test-group-id',
