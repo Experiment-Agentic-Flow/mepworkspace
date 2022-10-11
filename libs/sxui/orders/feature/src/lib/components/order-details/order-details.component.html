@@ -38,7 +38,7 @@
         <div fxFlex="19" #erpJobCode>
           <label
             class="theme-input-label"
-            [class.theme-input-required-asterisk]="!orderForm.get('erpJobCode').value && (isSendToERPEnabled$ | async)"
+            [class.theme-input-required-asterisk]="!orderForm.get('erpJobCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
             data-test-label="erp-job-code"
           >
             {{ t('erpJobCode') }}
@@ -72,7 +72,7 @@
         <div fxFlex="19" #glCode>
           <label
             class="theme-input-label"
-            [class.theme-input-required-asterisk]="!orderForm.get('glCode').value && (isSendToERPEnabled$ | async)"
+            [class.theme-input-required-asterisk]="!orderForm.get('glCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
             data-test-label="gl-code"
             >
               {{ t('glCode') }}
@@ -115,7 +115,7 @@
         <div fxFlex="19" #vendorCode>
           <label
             class="theme-input-label"
-            [class.theme-input-required-asterisk]="!orderForm.get('vendorCode').value && (isSendToERPEnabled$ | async)"
+            [class.theme-input-required-asterisk]="!orderForm.get('vendorCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
             data-test-label="vendor-code"
             >
               {{ t('vendorCode') }}
@@ -131,15 +131,6 @@
 
           <label
             *ngIf="orderForm.get('vendorCode').errors?.required && isSyncSubmitted"
-            class="t-input-error-message"
-            data-test-error="vendor-code"
-
-          >
-            {{ t('orderItems.requiredWarning') }}
-          </label>
-
-          <label
-            *ngIf="orderForm.get('vendorCode').errors?.required && isSaveSubmitted"
             class="t-input-error-message"
             data-test-error="vendor-code"
 

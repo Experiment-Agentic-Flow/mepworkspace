@@ -1,5 +1,5 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
@@ -19,6 +19,7 @@ import { StateService } from '../../application-services/state.service';
 })
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
+  @Input() syncOrderEnabled: boolean;
   @Output() detailsChanged = new EventEmitter();
   @Output() statusChanged = new EventEmitter<OrderStatusEnum>();
   @Output() emailToSupplierCheckChanged = new EventEmitter<boolean>();
@@ -87,15 +88,6 @@ export class OrderDetailsComponent implements OnInit {
 
   submitSyncRequest() {
     this.isSyncSubmitted = true;
-
-    this.isSendToERPEnabled$.subscribe((result) => {
-      if(result) {
-        this.orderForm.controls.glCode.setValidators([Validators.required]);
-        this.orderForm.controls.vendorCode.setValidators([Validators.required]);
-        this.orderForm.controls.erpJobCode.setValidators([Validators.required, Validators.maxLength(50)]);
-      }
-    });
-
     this.validateSyncRequest();
     this.syncOrderValidationChnaged.emit(this.erpJobCodeControl.valid
       && this.glCodeControl.valid && this.vendorCodeControl.valid);
@@ -124,7 +116,10 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onStatusChanged(_: any) {
+    this.isSyncSubmitted = false;
     this.statusChanged.emit(this.order.status);
+    this.syncOrderValidationChnaged.emit(false);
+    this.validateSyncRequest();
   }
 
   onSelectedContactsChange(contacts) {
@@ -159,6 +154,17 @@ export class OrderDetailsComponent implements OnInit {
     return null;
   }
 
+  maxLenghtValidator(control: AbstractControl) {
+    const value = control?.value;
+    const validation = (typeof(value) === 'string' && value.length > 50);
+
+    if(validation && this.isFormValidationEnabled()) {
+      return { maxlength: true };
+    }
+
+    return null;
+  }
+
   getStatusTranslation(statusKey) {
     const orderStatus = this.orderStatuses.find((obj) => obj.key === statusKey);
     return orderStatus.translation;
@@ -176,9 +182,9 @@ export class OrderDetailsComponent implements OnInit {
       requiredByDate: [null, [this.requiredValidator.bind(this)]],
       shippingAddress: [null, [this.requiredValidator.bind(this)]],
       billingAddress: null,
-      glCode: null,
-      vendorCode: null,
-      erpJobCode: null,
+      glCode: [null, [this.requiredValidator.bind(this)]],
+      vendorCode: [null, [this.requiredValidator.bind(this)]],
+      erpJobCode: [null, [this.requiredValidator.bind(this), this.maxLenghtValidator.bind(this)]],
       internalNotes: null,
     });
 

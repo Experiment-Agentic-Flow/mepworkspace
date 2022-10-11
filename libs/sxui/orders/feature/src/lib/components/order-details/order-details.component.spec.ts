@@ -678,6 +678,7 @@ describe('OrderDetailsComponent', () => {
               fixture.detectChanges();
               spyOn(fixture.componentInstance.orderForm, 'reset');
 
+              fixture.componentInstance.syncOrderEnabled = true;
               fixture.componentInstance.submitSyncRequest();
               fixture.detectChanges();
 
@@ -687,12 +688,9 @@ describe('OrderDetailsComponent', () => {
             });
 
             it('should show validation errors when form submitted and required fields are empty', () => {
-              const stateService = TestBed.inject(StateService);
-              stateService.isSendToERPEnabled$ = of(true);
-
-              fixture = TestBed.createComponent(OrderDetailsComponent);
-              fixture.detectChanges();
-              spyOn(fixture.componentInstance.orderForm, 'reset');
+              spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
 
               fixture.componentInstance.submitSyncRequest();
               fixture.detectChanges();
@@ -703,9 +701,6 @@ describe('OrderDetailsComponent', () => {
             })
 
             it('should NOT show validation errors when submitted and required fields are populated', () => {
-              const stateService = TestBed.inject(StateService);
-              stateService.isSendToERPEnabled$ = of(true);
-
               component.orderForm.patchValue({
                 glCode: 'goCode',
                 erpJobCode: 'erpJobCode',

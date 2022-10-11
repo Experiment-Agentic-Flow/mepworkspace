@@ -16,6 +16,7 @@
         (statusChanged)="onOrderStatusChanged($event)"
         (emailToSupplierCheckChanged)="onOrderEmailToSupplierCheckChanged($event)"
         (validationChanged)="onOrderDetailsValidationChanged($event)"
+        [syncOrderEnabled]="orderStatusIsOrdered"
       ></mep-sxui-order-details>
     </div>
 
