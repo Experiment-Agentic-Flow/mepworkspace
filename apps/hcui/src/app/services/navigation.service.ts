@@ -3,7 +3,7 @@ import { Observable, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { HideSystemsService } from './hide-systems.service';
 
 @Injectable({ providedIn: 'root' })
