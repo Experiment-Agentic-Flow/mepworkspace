@@ -1,4 +1,4 @@
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 export class DrawingCompareConfig {
   originalDrawing: Drawing;

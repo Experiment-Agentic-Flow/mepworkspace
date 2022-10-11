@@ -8,7 +8,7 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
-import { LegendPosition } from '@hcworkspace/shared/drawings/model';
+import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import groupBy from 'lodash/groupBy';
 import Config from '../config/config';
 import CallbackInvoker from './callback-invoker';
