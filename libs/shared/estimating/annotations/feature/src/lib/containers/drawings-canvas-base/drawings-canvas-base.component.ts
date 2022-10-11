@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Scale, ScaleType } from '@hcworkspace/shared/scales/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -41,7 +41,7 @@ import {
   SaveWorkspaceCallbackData,
   TOOLS,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { DrawingsFacade, RefreshDrawingsSuccess } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/drawings/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/scales/model';
@@ -287,7 +287,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.selectAnnotationsByTakeoffId(takeoffId);
       });
 
-       this.defaultUserSettings = this.getDefaultUserSettings();
+    this.defaultUserSettings = this.getDefaultUserSettings();
   }
 
   getScalesData() {
