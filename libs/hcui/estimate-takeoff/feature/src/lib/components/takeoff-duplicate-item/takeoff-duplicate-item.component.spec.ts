@@ -7,12 +7,12 @@ import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-take
 import { PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingSelectionComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   SliderPanelComponent,
-  SliderPanelTestDoubleComponent
+  SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
@@ -28,50 +28,48 @@ describe('TakeoffDuplicateItemComponent', () => {
   let fixture: ComponentFixture<TakeoffDuplicateItemComponent>;
   let splitPriceAndLaborUnitEnabledSubject: BehaviorSubject<boolean>;
 
-  beforeEach(
-    waitForAsync(() => {
-      splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
-      const stateServiceStub = MockService(StateService, {
-        currencySymbol$: of(undefined),
-        customerWbsNodes$: of([]),
-        splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
-      });
-      const estimateItemServiceStub = MockService(EstimateLineItemService, {
-        getAssemblyContents() {
-          return of([]);
-        },
-      });
-      const toastServiceStub: ToastService = <any>{
-        error() {},
-        success() {},
-      };
-      const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
-        setWbsPropertiesForLineItem: () => {},
-      });
+  beforeEach(waitForAsync(() => {
+    splitPriceAndLaborUnitEnabledSubject = new BehaviorSubject(false);
+    const stateServiceStub = MockService(StateService, {
+      currencySymbol$: of(undefined),
+      customerWbsNodes$: of([]),
+      splitPriceAndLaborUnitEnabled$: splitPriceAndLaborUnitEnabledSubject.asObservable(),
+    });
+    const estimateItemServiceStub = MockService(EstimateLineItemService, {
+      getAssemblyContents() {
+        return of([]);
+      },
+    });
+    const toastServiceStub: ToastService = <any>{
+      error() {},
+      success() {},
+    };
+    const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
+      setWbsPropertiesForLineItem: () => {},
+    });
 
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
-        declarations: [
-          TakeoffDuplicateItemComponent,
-          SliderPanelTestDoubleComponent,
-          MockComponent(TakeoffItemBasicDetailComponent),
-          MockComponent(PricingLaborComponent),
-          MockComponent(DxNumberBoxComponent),
-          MockComponent(DrawingSelectionComponent),
-          MockDirective(ClearButtonDirective),
-          MockComponent(ManageExtendedWbsComponent),
-          MockComponent(WbsExtendedSelectionComponent),
-        ],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
-          { provide: ToastService, useFactory: () => toastServiceStub },
-          { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
-        ],
-      }).compileComponents();
-    })
-  );
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
+      declarations: [
+        TakeoffDuplicateItemComponent,
+        SliderPanelTestDoubleComponent,
+        MockComponent(TakeoffItemBasicDetailComponent),
+        MockComponent(PricingLaborComponent),
+        MockComponent(DxNumberBoxComponent),
+        MockComponent(DrawingSelectionComponent),
+        MockDirective(ClearButtonDirective),
+        MockComponent(ManageExtendedWbsComponent),
+        MockComponent(WbsExtendedSelectionComponent),
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
+        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);

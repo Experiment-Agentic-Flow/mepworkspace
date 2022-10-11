@@ -3,7 +3,7 @@
     <div fxLayout="row" fxLayoutAlign="space-between center" class="order-details-header-container">
       <h3 id="order-details-header">{{ t('orderDetails') }}</h3>
       <ng-select
-        *ngIf="!order.isDigital else showStatusAsLabel"
+        *ngIf="!order.isDigital; else showStatusAsLabel"
         id="orderStatus"
         class="order-status-select"
         [items]="orderStatuses"
@@ -44,7 +44,7 @@
             {{ t('erpJobCode') }}
           </label>
 
-          <input class="theme-input" name="erpJobCode" formControlName="erpJobCode" />
+          <input class="theme-input" name="erpJobCode" formControlName="erpJobCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
 
           <dx-tooltip [target]="erpJobCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
             <p>
@@ -78,7 +78,7 @@
               {{ t('glCode') }}
             </label>
 
-          <input class="theme-input" name="gl-code" formControlName="glCode" />
+          <input class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="isOrderReadonly ? true : undefined" />
 
           <dx-tooltip [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
             <p>
@@ -121,7 +121,7 @@
               {{ t('vendorCode') }}
           </label>
 
-          <input class="theme-input" name="vendor-code" formControlName="vendorCode" />
+          <input class="theme-input" name="vendorCode" formControlName="vendorCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
 
           <dx-tooltip [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
             <p>
@@ -198,11 +198,15 @@
           applyValueMode="useButtons"
           cancelButtonText="{{ t('cancel') }}"
           [showClearButton]="true"
+          [disabled]="isOrderReadonly"
         >
         </dx-date-box>
 
-        <label *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted" class="t-input-error-message"
-          data-test-error="required-date">
+        <label
+          *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted"
+          class="t-input-error-message"
+          data-test-error="required-date"
+        >
           {{ t('requiredByDateWarning') }}
         </label>
       </div>
@@ -215,7 +219,12 @@
         >
           {{ t('shippingAddress') }}
         </label>
-        <input class="theme-input" name="shippingAddress" formControlName="shippingAddress" />
+        <input
+          class="theme-input"
+          name="shippingAddress"
+          formControlName="shippingAddress"
+          [attr.disabled]="isOrderReadonly ? true : undefined"
+        />
         <label
           *ngIf="orderForm.get('shippingAddress').errors?.required && isSubmitted"
           class="t-input-error-message"
@@ -227,7 +236,12 @@
 
       <div>
         <label class="theme-input-label">{{ t('billingAddress') }}</label>
-        <input class="theme-input" name="billingAddress" formControlName="billingAddress" />
+        <input
+          class="theme-input"
+          name="billingAddress"
+          formControlName="billingAddress"
+          [attr.disabled]="isOrderReadonly ? true : undefined"
+        />
       </div>
 
       <div>
@@ -244,6 +258,7 @@
           name="internalNotes"
           formControlName="internalNotes"
           maxlength="500"
+          [attr.disabled]="isOrderReadonly ? true : undefined"
         ></textarea>
       </div>
     </div>

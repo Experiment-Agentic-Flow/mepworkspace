@@ -4,7 +4,7 @@ import { EstimateCreated, EstimatesActionTypes, SelectEstimate } from '@hcworksp
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as StylesActions from '@hcworkspace/shared/styles/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
@@ -38,7 +38,7 @@ describe('OrchestrationEffects', () => {
         return EMPTY;
       },
     };
-    
+
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
