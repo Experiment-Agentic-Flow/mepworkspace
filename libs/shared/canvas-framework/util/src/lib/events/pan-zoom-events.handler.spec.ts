@@ -59,15 +59,13 @@ describe('PanZoomEventsHandler', () => {
       const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === eventName)
         .args[1];
       expect(callback).toBeDefined();
-
-      const mouseEvent = new MouseEvent('testMouseEvent')
-      callback(mouseEvent);
+      
+      callback(fabricEvent);
 
       expect(processor.onMouseUp).toHaveBeenCalledWith(fabricEvent.e as MouseEvent);
       expect(processor.onMouseUpAfter).not.toHaveBeenCalled();
       tick();
       expect(processor.onMouseUpAfter).toHaveBeenCalled();
-      
     }));
   });
 });
