@@ -84,7 +84,7 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
   duplicatedFormula(formulaToDuplicate: Formula) {
     const duplicateFormula = FormulasComponent.clone(formulaToDuplicate);
     duplicateFormula.name = this.getDuplicateFormulaDescription(formulaToDuplicate.name);
-    const localizationMessage = this.translation.translate('costTypes.deleteSuccess');
+    const localizationMessage = this.translation.translate('formulas.duplicateSuccess');
       this.formulaRepository.add(duplicateFormula).subscribe(
         (result) => {         
           const formula = Formula.fromDto(result);
@@ -126,7 +126,7 @@ export class FormulasComponent implements OnInit /*, OnDestroy*/ {
   deleteFormula(formula: Formula) {
     this.formulaRepository.delete(formula.id).subscribe(
       () => {
-        const localizationMessage = this.translation.translate('costTypes.deleteSuccess');
+        const localizationMessage = this.translation.translate('formulas.deleteSuccess');
         this.showSnackbar(
           localizationMessage,
           SnackbarEntryMessageType.Success,
