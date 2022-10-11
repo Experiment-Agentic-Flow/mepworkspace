@@ -3,8 +3,7 @@ import { Router } from '@angular/router';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, switchMap, tap } from 'rxjs/operators';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
+import { map, tap } from 'rxjs/operators';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -25,18 +24,5 @@ export class LoginOrchestrationEffects {
       ofType(ApplicationSettingsActionTypes.clearApplicationSettings),
       map(() => new GetSession())
     )
-  );
-
-  dispatchGainSight$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(
-          ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
-          ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
-        ),
-        switchMap((action) => [
-          LoginOrchestrationActions.sendGainsightInfo(),
-        ]),
-      )
   );
 }

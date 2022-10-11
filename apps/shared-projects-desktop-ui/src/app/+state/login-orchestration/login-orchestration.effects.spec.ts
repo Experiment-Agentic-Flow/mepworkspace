@@ -10,7 +10,6 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/login-orchestration/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -56,22 +55,5 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() });
 
     expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
-  });
-
-  it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    const payload = {
-      region: 'UK',
-    };
-    actions$ = hot('a', {
-      a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({ applicationSettings: payload } as any),
-    });
-
-    expect(subject.dispatchGainSight$).toBeObservable(
-      hot('(a)', {
-        a: LoginOrchestrationActions.sendGainsightInfo(),
-      })
-    );
   });
 });

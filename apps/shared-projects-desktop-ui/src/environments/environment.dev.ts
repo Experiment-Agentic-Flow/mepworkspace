@@ -1,13 +1,9 @@
-import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
 
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'projects',
-  applicationId: 'supplier-xchange',
-  applicationName: 'SupplierXchange',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
-  aptrinsicKey: 'AP-HULTHRGJRD8X-2-4',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
@@ -17,7 +13,6 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  logRocketKey: 'nrtgow/construction-xchange',
   productId: '4ecf2337-31e7-4461-b76e-75030032c312',
   production: false,
   redirectUrl: 'https://dev-shared-projects-desktop-ui.trimbleplatform.ninja/login',

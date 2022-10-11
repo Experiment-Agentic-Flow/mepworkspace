@@ -1,11 +1,7 @@
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  applicationHome: 'projects',
-  applicationId: 'supplier-xchange',
-  applicationName: 'SupplierXchange',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
-  aptrinsicKey: 'AP-HULTHRGJRD8X-2-4',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
@@ -15,7 +11,6 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects', // http://localhost:35663/extendedprojects
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  logRocketKey: 'nrtgow/construction-xchange',
   productId: 'e7149d23-0631-42db-9942-fe9cdc25b051',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
