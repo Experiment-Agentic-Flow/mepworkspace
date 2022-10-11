@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';

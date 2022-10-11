@@ -14,7 +14,7 @@ import {
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateSuccess,
-} from '@hcworkspace/shared/drawings/data-access';
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LicenseActions, LicenseFacade, CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';

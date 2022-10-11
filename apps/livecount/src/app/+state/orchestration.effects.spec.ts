@@ -30,7 +30,7 @@ import {
   RefreshDrawings,
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateSuccess,
-} from '@hcworkspace/shared/drawings/data-access';
+} from '@hcworkspace/shared/estimating/drawings/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';

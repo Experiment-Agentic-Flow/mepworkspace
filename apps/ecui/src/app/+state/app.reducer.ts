@@ -5,7 +5,7 @@ import { AppAction, AppActionTypes } from './app.actions';
 import { MEP_AUTHENTICATE_FEATURE_KEY } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ESTIMATEITEMS_FEATURE_KEY, ESTIMATES_FEATURE_KEY } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
+import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
