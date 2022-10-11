@@ -43,7 +43,7 @@
       }}</label>
     </div>
 
-    <div id="order-total-quntity" fxLayout="column">
+    <div id="order-total-quantity" fxLayout="column">
       <label class="theme-input-label">{{ t('totalQuantity') }}</label>
       <label class="order-total-value">{{
         orderTotalQuantity$ | async | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
